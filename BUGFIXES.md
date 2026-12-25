@@ -19,6 +19,8 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 | B-11 | Lautstärkeänderung geht bei "Restart Game" verloren | niedrig | behoben, im Spiel noch zu testen |
 | B-12 | Kleine Werte für "Healed HP per level" bleiben nicht erhalten | niedrig | behoben, im Spiel noch zu testen |
 | B-13 | README nennt falsche Taste für die Statistik | niedrig | behoben |
+| B-14 | Krabben stecken im Wasserbiom ineinander | mittel | behoben, auf Bildern geprüft |
+| B-15 | Umgebungsschleifen springen hörbar am Schleifenpunkt | niedrig | behoben durch neue Schleifen, gemessen, nicht angehört |
 
 ## B-01 Gorilla lässt keine Angel fallen
 
@@ -108,3 +110,17 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 
 - **Befund:** "Tab displays the amber projection", die Standardtaste ist aber V (`statsKey`).
 - **Lösung:** Text anpassen.
+
+## B-14 Krabben stecken ineinander
+
+- **Reproduktion:** Das Wasserbiom betreten und stehen bleiben, bis mehrere Krabben angreifen.
+- **Auswirkung:** Bis zu acht Krabben stapeln sich am selben Punkt, einzelne Angriffe sind nicht zu erkennen.
+- **Ursache:** Die Tiere laufen alle auf denselben Punkt zu, ein Mindestabstand fehlte.
+- **Lösung:** `KeepApart` in `Creatures/Fernlicht.Creatures.cs` schiebt nahe Tiere auseinander.
+
+## B-15 Hörbarer Sprung in den Umgebungsschleifen
+
+- **Reproduktion:** Im Dschungel oder Wasserbiom stehen und die Schleife bis zum Neubeginn abwarten.
+- **Auswirkung:** Der Sprung beträgt im Dschungel das 9,6-Fache, beim Regen das 4,1-Fache eines üblichen Schritts zwischen zwei Abtastwerten.
+- **Ursache:** Anfang und Ende der alten Dateien `ambience_*` passen nicht zusammen, die ersten zwei Sekunden wiederholen sich.
+- **Lösung:** Neue Schleifen `bed*_day` und `bed*_night` (höchstens 1,9). Die alten Dateien liegen weiter im Projekt, werden aber nicht mehr gespielt.

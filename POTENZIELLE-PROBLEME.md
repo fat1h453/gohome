@@ -6,8 +6,8 @@ Risiken und Vermutungen, die noch nicht bestätigt sind. Belegte Fehler stehen i
 
 | Nr. | Risiko | Anhaltspunkt | Prüfung |
 |---|---|---|---|
-| P-01 | Ohne Gamepad-Eingabe ist das Spiel nur über ein Steam-Input-Layout spielbar. | `Update` fragt nur Tastatur und Maus ab. | Mit Controller durchspielen |
-| P-02 | Menüs lassen sich mit Controller nicht bedienen. | IMGUI ohne Fokussteuerung; Editor und Todesbildschirm brauchen die Maus. | Jedes Menü ohne Maus öffnen und schließen |
+| P-01 | Controller-Bedienung ist eingebaut (`Input/Fernlicht.Gamepad.cs`), aber noch mit keinem echten Controller gespielt. | Achsen sind für das Xbox-Layout gesetzt; Steam Input kann sie anders liefern. | Mit Controller durchspielen |
+| P-02 | Menüs haben eine Fokussteuerung (`UI/Fernlicht.MenuFocus.cs`), sind aber noch nicht mit echtem Controller bedient. | Nur Elemente über `MenuButton`, `MenuSlider` und `MenuToggle` sind erreichbar. | Jedes Menü ohne Maus öffnen und schließen |
 | P-03 | Der Tastenhinweis passt nicht zum Controller. | `Satz13` ist ein Bild der Taste "E". | Sichtprüfung |
 | P-04 | Text ist bei 1280x800 zu klein. | Kompassbeschriftung rechnerisch 10 px (`DrawCompass`), Versionszeile der Statistik ca. 12 px. | Screenshot auf dem Gerät |
 | P-05 | Schrift sieht anders aus oder Zeichen fehlen. | `hudFont` nutzt die Systemschriften Bahnschrift und Arial, die unter Proton fehlen können. | Unter Proton starten; besser eine Schrift mitliefern |
@@ -17,9 +17,21 @@ Risiken und Vermutungen, die noch nicht bestätigt sind. Belegte Fehler stehen i
 
 ## Leistung
 
+Gemessen im Editor bei 1280x800 auf einem PC mit Ryzen 7 7800X3D und RX 7900 GRE, Rechenzeit je Bild:
+
+| Biom | vorher | Sammelzeichnen | dazu Fernmodelle und neue Dekoration |
+|---|---|---|---|
+| Dschungel | 10,4 ms | 4,7 ms | 4,2 ms |
+| Herbst | 10,8 ms | 5,0 ms | 4,3 ms |
+| Wüste | 4,1 ms | 2,4 ms | 2,3 ms |
+| Schnee | 6,4 ms | 3,6 ms | 3,3 ms |
+| Wasser | 7,6 ms | 3,7 ms | 3,4 ms |
+
+Auf dem Steam Deck ist nichts gemessen. Die Werte lassen sich nicht umrechnen.
+
 | Nr. | Risiko | Anhaltspunkt |
 |---|---|---|
-| P-09 | Sehr viele Draw Calls, besonders im Schnee. | Jedes Teil ist ein eigener `Graphics.DrawMesh` ohne Instancing. Im Winter bis zu 1760 Flocken, die zusätzlich in den Schattenpass gehen. |
+| P-09 | Erledigt für Weltobjekte und Wetter: Beides wird gesammelt gezeichnet. Einzeln gezeichnet werden weiterhin Tiere, Figur und Dekoration (höchstens 24 Stücke). | `Rendering/Fernlicht.Batches.cs`, `World/Fernlicht.Weather.cs` |
 | P-10 | Teurer Pixel-Shader. | `Island.shader` rechnet je Pixel 9 Schattenabfragen und 8 Lichter mit Lichthof, ohne Backface-Culling. |
 | P-11 | CPU-Last je Frame. | `DrawScene` prüft jedes Mal alle Props, also bis zu rund 15.000. |
 | P-12 | Collider ohne Nutzen. | Keine Physikabfrage im Code, trotzdem werden `MeshCollider` gebaut und Kapseln je Frame bewegt. |
@@ -31,7 +43,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 
 ## Welt und Seeds
 
-- **P-16** Neue Props, Tiere oder andere `Rand`-Aufrufe ändern die Welt zu bestehenden Seeds. Für Seed-Kompatibilität zusätzliche Inhalte mit eigenem Zufallsgenerator nach `Layout` platzieren.
+- **P-16** Neue Props, Tiere oder andere `Rand`-Aufrufe ändern die Welt zu bestehenden Seeds. Neue Tierarten und Dekoration nutzen deshalb eigene Zufallsfolgen. `FernCheck` vergleicht fünf bekannte Seeds.
 - **P-17** Findet `Shuffle`, `Beast` oder `Layout` in den begrenzten Versuchen keinen guten Platz, wird der letzte oder ein Standardwert genommen. Ungünstige Seeds sind möglich. Ein Massentest über viele Seeds fehlt.
 - **P-18** Die Grapple-Route hat zwischen Anker 2 und 3 nur 0,8 m Reserve.
 - **P-19** Neue Tiere, die nicht hinten angehängt werden, verschieben feste Indizes (Wölfe 7-9, Gorilla 13, Fische ab 14, Krabben ab 21).
@@ -54,8 +66,16 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 ## Werkzeuge und Repository
 
 - **P-29** `Unity-Start.cmd` startet einen vorhandenen Build auch nach Codeänderungen. Vor Tests neu bauen.
-- **P-30** `/Windows/` und `Unity-Build.log` stehen nicht in `.gitignore` und könnten versehentlich eingecheckt werden.
+- **P-30** Erledigt: `/Windows/` und `Unity-Build.log` stehen in `.gitignore`.
 - **P-31** `build_run_cycle.py` und `build_scuba_canister.py` sind für Blender 4.3 geschrieben und könnten mit 5.3.1 scheitern. `bake_motion.py` wurde im Arbeitsverzeichnis bereits auf 5.x angepasst; ob das Ergebnis der bisherigen `RunCycle.csv` entspricht, ist hier nicht geprüft.
 - **P-32** `bake_motion.py`, `build_run_cycle.py` und `build_scuba_canister.py` schreiben auch in `Fernlicht.html`. Diese Datei soll unverändert bleiben, also vor dem Ausführen anpassen.
-- **P-33** Im Repository findet sich kein allgemeiner Export von Blender nach `Lumen.bytes`; nur `build_scuba_canister.py` nennt die Datei. Für neue Modelle wird ein Exporter gebraucht.
+- **P-33** Erledigt: `Blender/lumen.py` exportiert Modelle in das Format von `Lumen.bytes`.
 - **P-34** Speichert Blender die `.blend`-Datei in neuerer Version, lässt sie sich in 4.3 eventuell nicht mehr öffnen. Vorher sichern.
+
+## Neue Inhalte
+
+- **P-35** Die 61 neuen Klänge sind berechnet und nur gemessen, nicht angehört. Glaubwürdigkeit der Tierstimmen und das Verhältnis von Musik, Umgebung und Rufen müssen mit Kopfhörern beurteilt werden.
+- **P-36** Harte Dekoration (Solarwracks, Kühlrohre, Masten, vereiste Felsen, Holzstapel, junge Ahorne) ist ein Hindernis. Sie hält Abstand zu Wegen und Questorten, die Kollision ist aber noch nicht im Spiel abgelaufen.
+- **P-37** Bäume, Farne, Blüten und einige Bauten stammen weiter aus `Lumen.bytes`. "Vollständig neu gestaltet" aus dem KI-Plan ist dafür nicht erfüllt, weil sie zum neuen Stil passten.
+- **P-38** Haltungen, Antenne, Flüssigkeit in der HP-Kugel und Steppenläufer sind nur auf Standbildern geprüft, nicht in Bewegung.
+- **P-39** Zwei Lizenzfragen bleiben beim Herausgeber: die Umsatzgrenze von Unity Personal (siehe ENTWICKLER.md) und die Nutzungsrechte an Schriften, falls eine mitgeliefert wird (V-06).

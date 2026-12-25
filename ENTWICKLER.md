@@ -118,6 +118,8 @@ Der Weg führt vom Leichten zum Schweren: Dschungel und Herbst mit schwachen Tie
 
 Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in `Resources/CreatureModels.bytes`, `PropModels.bytes` und `PlayerModels.bytes`. Beim Start ersetzen sie gleichnamige Modelle aus `Lumen.bytes`. Zum Zurücknehmen eines Modells genügt es, es aus dem Bauskript zu entfernen und neu zu exportieren.
 
+Häufige Modelle haben eine vereinfachte Fassung für die Ferne (`FarModels.bytes`, gleicher Name mit angehängtem `~`). Nach Änderungen an einem Modell aus der Liste `KEEP` das Skript `Blender/build_far_models.py` neu ausführen, sonst springt das Aussehen bei 30 m Abstand. Harte Dekoration bekommt ihr Hindernis in `DecorHull` (`World/Fernlicht.Decor.cs`).
+
 ## Startbildschirm und Unity-Lizenz
 
 Der Hinweis "Made with Unity" ist in `ProjectSettings.asset` abgeschaltet (`m_ShowUnitySplashScreen: 0`). Mit Unity 6 ist das auch in Unity Personal erlaubt. Personal gilt bis 200.000 US-Dollar Umsatz und Finanzierung in zwölf Monaten, darüber ist Unity Pro nötig. Quelle: https://unity.com/en/products/pricing-updates (geprüft am 25.12.2026). Mit einer älteren Unity-Version darf der Hinweis nicht ohne Weiteres entfernt werden.
