@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed partial class Fernlicht
 {
     Camera viewCamera; // Spielkamera
+    float viewWidth = 1; // halbe Bildbreite in 1 m Entfernung
     readonly Vector4[] pools = new Vector4[8]; // Lichtquellen für den Shader
     RenderTexture shadowMap; // Schattenbild der Sonne
     Material caster; // Material für das Schattenbild
@@ -73,10 +74,13 @@ public sealed partial class Fernlicht
             float focus = portrait ? 1.66f : 1.04f;
             View(0, focus, -d, 0, 0, 0, 38);
             Obj("sky", 0, focus, -d, 0, 1);
+            UpdateScreenEffects(aspect);
             Person(.145f * aspect * d, 0, 0, 3.14159f + turnAngle, previewWinter ? 1 : 0, false);
             return;
         }
         CameraPose();
+        viewWidth = Mathf.Tan(fov * .5f * Mathf.Deg2Rad) * aspect;
+        UpdateScreenEffects(aspect);
         Illuminate();
         View(cx, cy, cz, ang, pan, roll, fov);
         Obj("sky", cx, cy, cz, 0, 1);
@@ -123,8 +127,9 @@ public sealed partial class Fernlicht
                 renderingCanister = false;
             }
             else
-                Obj(t.id, t.x, t.y, t.z, t.a, t.s);
+                AddToBatch(t, Sqrt(dx * dx + dz * dz));
         }
+        FlushBatches();
         if (D(-7, 9) < fireViewDistance || state == StateCrash)
         {
             float a = state == StateCrash ? 1 - Sat(sceneTime / 3.55f) : 0;
@@ -395,6 +400,7 @@ public sealed partial class Fernlicht
         {
             mat.SetVectorArray("gleams", pools);
             mat.SetFloat("_Daylight", daylight);
+            mat.SetFloat("_Dusk", Dusk());
             mat.SetVector("_Contact", new Vector4(x, state == StatePlaying ? y : -100, z, 0));
             mat.SetVector(Centre, center);
             mat.SetFloat("_Phase", clock);
@@ -499,15 +505,7 @@ public sealed partial class Fernlicht
             guardMuzzle = matrix.MultiplyPoint3x4(new Vector3(0, .031f, .397f));
         if (renderingPlayer && (id == "exo" || id == "harness0" || id == "harness1"))
             orbWorld = matrix.MultiplyPoint3x4(new Vector3(0, .432f, -.466f));
-        if (
-            id != "sky"
-            && id != "sea"
-            && id != "cloud"
-            && id != "peak"
-            && !id.StartsWith("grass", System.StringComparison.Ordinal)
-            && id != "coal"
-            && id != "line"
-        )
+        if (CastsShadow(id) && Dist(matrix.m03 - cx, matrix.m23 - cz) < 60 || id.StartsWith("land"))
         {
             depthPass.DrawMesh(model, matrix, caster, 0, 0);
         }

@@ -6,13 +6,17 @@ Shader "Fernlicht/CanopyDepth" {
    #pragma vertex vert
    #pragma fragment frag
    #pragma target 3.0
+   #pragma multi_compile_instancing
+   #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
    float4 _Centre;
    float _Phase;
    struct Varyings { float4 position:SV_POSITION; float height:TEXCOORD0; };
-   Varyings vert(float4 vertex:POSITION){
+   struct Corner { float4 vertex:POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+   Varyings vert(Corner v){
     Varyings o;
-    float3 p=mul(unity_ObjectToWorld,vertex).xyz;
+    UNITY_SETUP_INSTANCE_ID(v);
+    float3 p=mul(unity_ObjectToWorld,v.vertex).xyz;
     float2 proj=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/42.0;
     #if UNITY_UV_STARTS_AT_TOP
        proj.y=-proj.y;

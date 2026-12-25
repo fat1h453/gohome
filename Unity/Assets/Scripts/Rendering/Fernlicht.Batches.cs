@@ -1,0 +1,114 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Sammelzeichnen: gleiche Weltobjekte gehen gemeinsam an die Grafikkarte statt einzeln.
+public sealed partial class Fernlicht
+{
+    const int BatchSize = 500; // Objekte je Zeichenaufruf
+    const float ShadowRange = 50; // Umkreis des Schattenbilds samt Baumhöhe (m)
+
+    class Batch
+    {
+        public Mesh mesh;
+        public Material material;
+        public bool shadow; // wirft Schatten
+        public int visible; // Anzahl sichtbarer Objekte
+        public int shading; // Anzahl Objekte im Schattenbild
+        public Matrix4x4[] visibleAt = new Matrix4x4[BatchSize];
+        public Matrix4x4[] shadingAt = new Matrix4x4[BatchSize];
+    }
+
+    readonly Dictionary<string, Batch> batches = new Dictionary<string, Batch>(); // nach Modellname
+
+    /// <summary>Merkt ein festes Weltobjekt zum Zeichnen vor. distance ist der Abstand zur Kamera.</summary>
+    void AddToBatch(Thing thing, float distance)
+    {
+        if (!batches.TryGetValue(thing.id, out Batch batch))
+        {
+            meshes.TryGetValue(thing.id, out Mesh mesh);
+            batch = new Batch
+            {
+                mesh = mesh,
+                material = materials[IsPlant(thing.id) ? 3 : 0],
+                shadow = CastsShadow(thing.id),
+            };
+            batches[thing.id] = batch;
+        }
+        if (!batch.mesh)
+            return;
+        if (thing.matrix.m33 == 0)
+            thing.matrix = Matrix4x4.TRS(
+                new Vector3(thing.x, thing.y, thing.z),
+                Rotation(thing.a, 0, 0),
+                Vector3.one * thing.s
+            );
+        if (distance < 16 || InView(thing.x, thing.z, 11 * Max(1, thing.s)))
+        {
+            batch.visibleAt[batch.visible++] = thing.matrix;
+            if (batch.visible == BatchSize)
+                FlushVisible(batch);
+        }
+        if (batch.shadow && distance < ShadowRange)
+        {
+            batch.shadingAt[batch.shading++] = thing.matrix;
+            if (batch.shading == BatchSize)
+                FlushShading(batch);
+        }
+    }
+
+    /// <summary>Prüft, ob ein Punkt samt Spielraum seitlich im Bild liegt.</summary>
+    bool InView(float a, float c, float margin)
+    {
+        float ahead = Ahead(a, c),
+            side = (a - cx) * Cos(ang) - (c - cz) * Sin(ang);
+        return Abs(side) < Max(0, ahead) * viewWidth + margin;
+    }
+
+    /// <summary>Zeichnet alle vorgemerkten Objekte.</summary>
+    void FlushBatches()
+    {
+        foreach (Batch batch in batches.Values)
+        {
+            FlushVisible(batch);
+            FlushShading(batch);
+        }
+    }
+
+    void FlushVisible(Batch batch)
+    {
+        if (batch.visible == 0)
+            return;
+        Graphics.DrawMeshInstanced(
+            batch.mesh,
+            0,
+            batch.material,
+            batch.visibleAt,
+            batch.visible,
+            null,
+            UnityEngine.Rendering.ShadowCastingMode.Off,
+            false,
+            0,
+            viewCamera,
+            UnityEngine.Rendering.LightProbeUsage.Off
+        );
+        batch.visible = 0;
+    }
+
+    void FlushShading(Batch batch)
+    {
+        if (batch.shading == 0)
+            return;
+        depthPass.DrawMeshInstanced(batch.mesh, 0, caster, 0, batch.shadingAt, batch.shading);
+        batch.shading = 0;
+    }
+
+    /// <summary>Diese Modelle werfen keinen Schatten.</summary>
+    static bool CastsShadow(string id) =>
+        id != "sky"
+        && id != "sea"
+        && id != "cloud"
+        && id != "peak"
+        && id != "coal"
+        && id != "line"
+        && !id.StartsWith("grass", System.StringComparison.Ordinal);
+}

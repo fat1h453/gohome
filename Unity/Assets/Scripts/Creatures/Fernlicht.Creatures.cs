@@ -3,6 +3,8 @@ using UnityEngine;
 // Tiere: Erzeugung, Verhalten und Wiederkehr.
 public sealed partial class Fernlicht
 {
+    float alertSound; // Mindestabstand zwischen zwei Warnklängen (s)
+
     /// <summary>Legt ein Tier an und sucht im passenden Biom einen freien Platz.</summary>
     void Beast(int kind, string id, float a, float c, float hp)
     {
@@ -92,8 +94,7 @@ public sealed partial class Fernlicht
             {
                 beePresent = true;
                 beeHealth =
-                    animalTunings[0].hp
-                    * Mathf.Lerp(1, animalTunings[0].nightHp, Sat((.52f - daylight) / .32f));
+                    animalTunings[0].hp * Mathf.Lerp(1, animalTunings[0].nightHp, NightLevel());
                 beeFall = 0;
                 flee = 0;
                 buzz = 0;
@@ -105,8 +106,7 @@ public sealed partial class Fernlicht
                 return;
         }
         float maxBeeHealth =
-            animalTunings[0].hp
-            * Mathf.Lerp(1, animalTunings[0].nightHp, Sat((.52f - daylight) / .32f));
+            animalTunings[0].hp * Mathf.Lerp(1, animalTunings[0].nightHp, NightLevel());
         if (beeHealth > maxBeeHealth)
             beeHealth = maxBeeHealth;
         if (stage >= 2)
@@ -143,7 +143,7 @@ public sealed partial class Fernlicht
         if (!stinger && dis < 1.28f && Abs(y + 1.1f - beeY) < 1.9f && beeAttackCooldown <= 0)
         {
             AnimalTuning tuning = animalTunings[0];
-            float night = Sat((.52f - daylight) / .32f);
+            float night = NightLevel();
             Pain(
                 tuning.damage
                     * cfg.animalDamage
@@ -201,9 +201,10 @@ public sealed partial class Fernlicht
         TickSnowball(dt);
         Ambush();
         shoreSound -= dt;
+        alertSound -= dt;
         inuitShotCooldown = Max(0, inuitShotCooldown - dt);
         inuitBeamTimer = Max(0, inuitBeamTimer - dt);
-        float nightLevel = Sat((.52f - daylight) / .32f);
+        float nightLevel = NightLevel();
         Guard(dt, nightLevel);
         for (int i = 0; i < creatures.Count; i++)
         {
@@ -218,7 +219,7 @@ public sealed partial class Fernlicht
                 if (e.respawn < 0)
                     continue;
                 e.death = Max(0, e.death - dt);
-                e.respawn -= dt;
+                e.respawn -= dt * Mathf.Lerp(1, cfg.nightRespawn, nightLevel);
                 if (e.respawn <= 0)
                 {
                     e.health = e.life;
@@ -288,7 +289,12 @@ public sealed partial class Fernlicht
                 && Zone(x, z) == species.biome
                 && (species.leash == 0 || Dist(x - e.ox, z - e.oz) < species.leash);
             if (e.angry && !wasAngry)
+            {
                 e.alert = .8f;
+                if (alertSound <= 0)
+                    Sound("alert", .4f);
+                alertSound = 2.5f;
+            }
             e.alert = Max(0, e.alert - dt);
             if (e.kind == KindCrab && biome == BiomeWater)
                 e.angry = true;
@@ -359,8 +365,9 @@ public sealed partial class Fernlicht
             float oldX = e.x,
                 oldZ = e.z;
             float walkDir = e.kind == KindCrab ? Atan2(tx - e.x, tz - e.z) : e.dir;
-            float a = e.x + Sin(walkDir) * speed * dt,
-                c = e.z + Cos(walkDir) * speed * dt;
+            Vector2 apart = KeepApart(i, species);
+            float a = e.x + (Sin(walkDir) * speed + apart.x) * dt,
+                c = e.z + (Cos(walkDir) * speed + apart.y) * dt;
             Resolve(a, e.y, c, species.radius, 1.19f, false);
             a = solvedX;
             c = solvedZ;
@@ -449,6 +456,32 @@ public sealed partial class Fernlicht
         e.y = Lerp(e.y, -1.32f + lift + .05f * Sin(clock * 1.7f + e.phase), dt * 7);
         e.pace = Lerp(e.pace, Sat(travel / (dt * 2.18f)), dt * 8);
         e.stride += travel * cfg.animalCadence * species.step;
+    }
+
+    /// <summary>Schiebt Tiere auseinander, damit ein Schwarm nicht ineinander steht. Ergebnis in m/s.</summary>
+    Vector2 KeepApart(int index, Species species)
+    {
+        Animal e = creatures[index];
+        var push = Vector2.zero;
+        for (int j = 0; j < creatures.Count; j++)
+        {
+            Animal other = creatures[j];
+            if (j == index || other.health <= 0 || other.kind == KindFish)
+                continue;
+            float dx = e.x - other.x,
+                dz = e.z - other.z;
+            float room = (species.width + SpeciesOf(other).width) * .8f;
+            float square = dx * dx + dz * dz;
+            if (square >= room * room)
+                continue;
+            float distance = Max(.01f, Sqrt(square));
+            // Stehen zwei Tiere genau aufeinander, entscheidet die Reihenfolge über die Richtung
+            if (distance < .05f)
+                dx = index < j ? .05f : -.05f;
+            float strength = (1 - distance / room) * 26 / distance;
+            push += new Vector2(dx, dz) * strength;
+        }
+        return Vector2.ClampMagnitude(push, 14);
     }
 
     /// <summary>Fügt der Spielfigur den Schaden eines Tiers zu, nachts entsprechend mehr.</summary>

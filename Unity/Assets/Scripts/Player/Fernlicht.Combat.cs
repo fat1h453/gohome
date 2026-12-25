@@ -254,7 +254,7 @@ public sealed partial class Fernlicht
             tier == 2 && (enemy.kind <= KindCrab || enemy.kind == KindGorilla)
                 ? cfg.laserPower
                 : cfg.punchPower;
-        float nightArmor = Sat((.52f - daylight) / .32f);
+        float nightArmor = NightLevel();
         enemy.health -= attackDamage / (1 + cfg.armor * nightArmor);
         enemy.flash = .219f;
         enemy.angry = true;

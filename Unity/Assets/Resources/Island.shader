@@ -3,6 +3,7 @@ Shader "Fernlicht/Atmosphere" {
   _Sun ("Shadow", 2D) = "black" {}
   _Kind ("Surface",Float) = 0
   _Daylight ("Daylight",Range(0,1)) = 1
+  _Dusk ("Dusk",Range(0,1)) = 0
   _LevelPulse ("Level pulse",Vector) = (0,0,1,0)
   _HealthIndicator ("Health indicator",Float) = 0
   _Health ("Health",Range(0,1)) = 1
@@ -28,8 +29,10 @@ Shader "Fernlicht/Atmosphere" {
    #pragma vertex vert
    #pragma fragment frag
    #pragma target 3.0
+   #pragma multi_compile_instancing
+   #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
-   float _Kind, _Phase, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
+   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
 float occlusion(float3 p){
  float2 uv=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
@@ -46,11 +49,24 @@ float occlusion(float3 p){
 float field(float2 p){
  return frac(52.982*frac(dot(p,float2(.694212,.17133))));
 }
+// Ringe von Regentropfen: kleine Kreise, die in jeder Zelle nacheinander aufgehen
+float rainRings(float2 p){
+ float v=0.0;
+ for(int k=0;k<2;k++){
+  float2 q=p*(1.7+k*.9)+k*13.7, cell=floor(q);
+  float2 h=frac(sin(float2(dot(cell,float2(127.1,311.7)),dot(cell,float2(269.5,183.3))))*43758.5);
+  float t=frac(_Phase*(.7+.5*h.x)+h.y);
+  float d=length(frac(q)-.5-(h-.5)*.4);
+  v+=(1.0-t)*smoothstep(.045,.0,abs(d-t*.34));
+ }
+ return v;
+}
 float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=saturate(dot(pa,ba)/max(dot(ba,ba),1e-5));return length(pa-ba*h);}
-   struct InputVertex { float4 vertex : POSITION; float4 color : COLOR; };
+   struct InputVertex { float4 vertex : POSITION; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
    struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; };
    ToPixel vert(InputVertex v){
     ToPixel o;
+    UNITY_SETUP_INSTANCE_ID(v);
     o.vertex=UnityObjectToClipPos(v.vertex);
     o.world=mul(unity_ObjectToWorld,v.vertex).xyz;
     if(_Kind==3)o.world.x+=sin(_Phase*1.28+o.world.z*1.37+o.world.x*.68)*min(.126,max(0.0,v.vertex.y)*.075);
@@ -72,6 +88,8 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
  float3 zenith=float3(.035,.058,.191)+_Mood.x*float3(.104,-.01,.047)+_Mood.y*float3(.155,.019,.067)+_Mood.z*float3(.024,.037,.089)+_Mood.w*float3(-.022,.031,.038);
  mist+=float3(.11,.12,.134)+_Mood.y*float3(.13,.129,.036)+_Mood.z*float3(.154,.187,.135);
  zenith+=_Mood.y*float3(.12,.26,.31)+_Mood.z*float3(.14,.17,.22);
+ // Daemmerung: warmer Horizont
+ mist=lerp(mist,mist*float3(1.24,.86,.80)+float3(.13,.035,.0),_Dusk*.75);
  float daylight=dot(dir,normalize(float3(-.55,1.0,.62)));
  if(_Kind==1){
   float t=clamp(dir.y,0.0,1.0);
@@ -119,6 +137,7 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
    c+=float3(.39,.39,.27)*glint;
    c=lerp(c,mist,.43*pow(1.0-abs(dir.y),2.0));
    c*=1.0-shade*.26;
+   if(_Mood.w>.02&&dep<26.0)c+=_Mood.w*rainRings(pos.xz)*(1.0-dep/26.0)*float3(.22,.30,.33);
   }else{
    float3 tintShade=float3(.546,.675,.76)+float3(.071,.061,.142)*ht;
    float3 tintSun=float3(1.04,1.0,.907)+float3(.171,.134,.084)*facing;
@@ -128,6 +147,15 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
    float rim=pow(1.0-clamp(-dot(dir,norm),0.0,1.0),3.0);
    c+=sun*float3(1.0,.843,.531)*(.085*rim+sheen*.073);
    if(_Kind==3)c+=float3(.079,.071,.016)*sun*max(0.0,daylight)*(.3+.7*rim);
+  }
+  // Nasser Boden im Wasserbiom: dunkler, mit spiegelnden Pfuetzen
+  if(_Mood.w>.02&&_Kind<.5&&norm.y>.72){
+   float puddle=smoothstep(.50,.72,.5+.25*sin(pos.x*.83+1.9*sin(pos.z*.37))+.25*sin(pos.z*.71+1.3*sin(pos.x*.53)))*smoothstep(.80,.96,norm.y);
+   float wet=_Mood.w*(.35+.65*puddle);
+   c*=1.0-.22*wet;
+   float3 mirrored=lerp(mist,zenith,.35)*(.85+.3*sun);
+   c=lerp(c,mirrored,_Mood.w*puddle*(.18+.55*pow(1.0-saturate(-dir.y),3.0)));
+   if(dep<22.0)c+=wet*rainRings(pos.xz*1.3)*(1.0-dep/22.0)*float3(.17,.23,.25);
   }
   float3 diffuse=float3(.478,.604,.783)+_Mood.x*float3(.305,-.032,-.137)+_Mood.y*float3(.406,.011,-.21)+_Mood.z*float3(-.052,-.026,.108)+_Mood.w*float3(-.041,.039,.037);
   c*=diffuse;
@@ -181,6 +209,7 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
  c+=_Mood.y*float3(1.0,.64,.27)*(.33*pow(sunArc,11.0)+.53*pow(sunArc,135.0)+.064*veil);
  if(_Kind==1)c+=_Mood.y*float3(1.0,.87,.61)*smoothstep(.9981,.9986,sunArc);
  c+=float3(.032,.039,.066)*pow(max(daylight,0.0),5.0);
+ c=lerp(c,c*float3(1.13,.95,.86),_Dusk*.55);
  float nightBlend=1.0-_Daylight;
  float luminance=dot(c,float3(.2126,.7152,.0722));
  float3 nightColor=c*float3(.24,.34,.57)+float3(.006,.011,.035);

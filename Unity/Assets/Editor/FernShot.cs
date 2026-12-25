@@ -15,6 +15,7 @@ using UnityEngine;
 ///   view     Spielansicht. biome=0-4 day=0-1 yaw= pitch= dist= fov= secs= sowie jedes Zahlen- oder Ja/Nein-Feld
 ///            des Spiels als set.feld=wert, zum Beispiel set.coat=1 set.life=20 set.walkRate=1.8 set.gait=1
 ///   animal   wie view, dazu id=fox turn= pace= stride= wind= death= gap= (Abstand zur Figur)
+///            at=hive dx= dz= stellt die Figur neben einen Ort (Feldpaar hiveX/hiveZ; igloo steht für nx/nz)
 ///   mesh     einzelnes Modell. id= turn= tilt= dist= day=  Mehrere Modelle: id=a,b,c
 /// </summary>
 public static class FernShot
@@ -116,6 +117,13 @@ public static class FernShot
             spotZ =  { -14, 105, 0, -100, 0 };
         float px = Num("x", (float)Call("RX", biome, spotX[biome], spotZ[biome])),
             pz = Num("z", (float)Call("RZ", biome, spotX[biome], spotZ[biome]));
+        // at=n Iglu, at=hive Bienenstock, at=box Kiste, at=mast Funkmast: Umgebung eines Questorts
+        if (o.TryGetValue("at", out string site))
+        {
+            bool igloo = site == "igloo";
+            px = (float)Get(igloo ? "nx" : site + "X") + Num("dx", 5);
+            pz = (float)Get(igloo ? "nz" : site + "Z") + Num("dz", 5);
+        }
         Set("safeX", px);
         Set("safeZ", pz);
         Set("safeYaw", Num("yaw", .6f));

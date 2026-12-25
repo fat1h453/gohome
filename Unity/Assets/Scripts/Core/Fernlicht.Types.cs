@@ -17,6 +17,7 @@ public sealed partial class Fernlicht
         public float rz; // halbe Tiefe
         public float ca; // Kosinus der Drehung
         public float sa; // Sinus der Drehung
+        public Matrix4x4 matrix; // Lage fester Objekte, wird beim ersten Zeichnen berechnet
     }
 
     class Animal

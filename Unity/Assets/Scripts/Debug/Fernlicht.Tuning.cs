@@ -67,6 +67,9 @@ public sealed partial class Fernlicht
         public float healing = 13.0f; // Heilung pro Sekunde
         public float healArea = 3.38f; // Radius der Heilstationen
         public float timeScale = 1.0f; // Spieltempo
+        public float threatHint = 1.0f; // Stärke des Gefahrenhinweises am Bildrand
+        public float lightning = 1.0f; // Häufigkeit der Blitze im Wasserbiom
+        public float nightRespawn = 1.5f; // Tempo der Wiederkehr der Tiere bei Nacht
         public float weather = 2.0f; // Partikeldichte des Wetters
         public float wind = 1.0f; // Windfaktor für alle Biome
         public float snowWind = 15.6f; // Wind im Schnee

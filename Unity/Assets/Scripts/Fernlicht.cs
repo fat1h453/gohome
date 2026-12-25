@@ -97,13 +97,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         clock += dt;
         sceneTime += dt;
         speechTimer = Max(0, speechTimer - dt);
-        if (dayMode == 0)
-        {
-            dayPhase = Mathf.Repeat(dayPhase + dt / Mathf.Max(60, dayCycleSeconds), 1);
-            daylight = .5f + .5f * Cos(dayPhase * 6.2831853f);
-        }
-        else
-            daylight = Mathf.MoveTowards(daylight, dayMode == 1 ? 1 : 0, dt / 8f);
+        PassTime(dt);
+        TickWeather(dt);
         for (int i = 0; i < motes.Count; i++)
         {
             Particle f = motes[i];
@@ -240,6 +235,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             Wildlife(dt);
             if (state != StatePlaying)
                 return;
+            SenseThreat(dt);
             if (delay > 0)
             {
                 delay -= dt;
@@ -289,6 +285,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         viewCamera.backgroundColor = new Color(.58f, .9f, .98f);
         cameraGO.AddComponent<AudioListener>();
         InitializeBreathRenderer();
+        InitializeWeather();
+        InitializeScreenEffects();
         InitializeStatsIcon();
         audioOut = gameObject.AddComponent<AudioSource>();
         audioOut.playOnAwake = false;
@@ -393,6 +391,9 @@ public sealed partial class Fernlicht : MonoBehaviour
         characterSkinTone = PlayerPrefs.GetInt("fernlicht.characterSkinTone", 0);
         characterHairTone = PlayerPrefs.GetInt("fernlicht.characterHairTone", 0);
         SetCharacterAppearance();
+        foreach (Material material in materials)
+            material.enableInstancing = true;
+        caster.enableInstancing = true;
         LoadMeshes(Resources.Load<TextAsset>("Lumen").bytes);
         // Neuere Modelle liegen in eigenen Dateien und ersetzen gleichnamige aus Lumen.bytes
         foreach (string file in new[] { "CreatureModels", "PropModels", "PlayerModels" })
@@ -419,6 +420,13 @@ public sealed partial class Fernlicht : MonoBehaviour
             Destroy(breathMaterial);
         if (breathQuad)
             Destroy(breathQuad);
+        if (weatherMesh)
+            Destroy(weatherMesh);
+        foreach (WeatherLayer layer in weatherLayers)
+            if (layer.material)
+                Destroy(layer.material);
+        if (lensMaterial)
+            Destroy(lensMaterial);
         if (statsIconStanding)
             Destroy(statsIconStanding);
         if (statsIconRunning)

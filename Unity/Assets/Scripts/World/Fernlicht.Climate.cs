@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Tag und Nacht, Hitze, Kälte, Wasser und Wetter.
+// Klima: Hitze, Kälte, Wasser und Heilstationen.
 public sealed partial class Fernlicht
 {
     /// <summary>Prüft, ob die Biene freie Sicht auf die Spielfigur hat.</summary>
@@ -165,112 +165,5 @@ public sealed partial class Fernlicht
             dayPhase = 0;
         else if (mode == 2)
             dayPhase = .5f;
-    }
-
-    /// <summary>Zeichnet Schnee, Regen, Sand und Blätter rund um die Spielfigur.</summary>
-    void Weather()
-    {
-        if (state == StateCrash)
-            return;
-        int n =
-            biome == BiomeSnow
-                ? 880
-                : (biome == BiomeAutumn ? 225 : (biome == BiomeWater ? 460 : 171));
-        n = Whole(n * cfg.weather);
-        for (int j = 0; j < n; j++)
-        {
-            float seed = j * 2.39996f,
-                rate = .76f + .59f * Sin(j * 36.571f);
-            float gust = Sin(clock * .98f + j * .013f) + .52f * Cos(clock * .43f);
-            float wind =
-                (
-                    biome == BiomeSnow
-                        ? cfg.snowWind
-                        : (
-                            biome == BiomeDesert
-                                ? cfg.sandWind
-                                : (biome == BiomeWater ? cfg.rainWind : cfg.leafWind)
-                        )
-                )
-                * clock
-                * cfg.wind;
-            float px = x + Loop(seed * 56.1f + wind * (.74f + rate * .39f) + gust * 1.41f, 34) - 17;
-            float pz =
-                z
-                + Loop(j * 32.72f + 6 * Sin(seed) + clock * .9f + 3 * Cos(clock * .8f + seed), 34)
-                - 17;
-            if (Ahead(px, pz) < .71f)
-                continue;
-            float q =
-                clock * (biome == BiomeSnow ? 4.7f : (biome == BiomeWater ? 9.51f : 1.04f)) * rate
-                + seed;
-            float b = y + 9 - Loop(q, 10);
-            if (biome == BiomeSnow || biome == BiomeWater)
-                px += .82f * Sin(clock * 2.1f + pz * .43f + seed);
-            float dist = Dist(px - cx, pz - cz);
-            float fadeWind =
-                Sat((16.8f - Max(Abs(px - x), Abs(pz - z))) * .57f) * Sat((dist - .72f) * 1.46f);
-            if (fadeWind < .01f)
-                continue;
-            if (biome == BiomeSnow)
-            {
-                float sz = (.015f + .026f * rate) * fadeWind;
-                Put(
-                    "flake",
-                    px,
-                    b,
-                    pz,
-                    0,
-                    0,
-                    -.27f + .102f * gust,
-                    sz * (3.83f + 1.36f * gust),
-                    sz * .69f,
-                    sz,
-                    false
-                );
-            }
-            else if (biome == BiomeDesert)
-            {
-                float sz = .021f * fadeWind;
-                Put(
-                    "ember",
-                    px,
-                    y + .19f + Loop(q, 3.8f),
-                    pz,
-                    0,
-                    0,
-                    .12f,
-                    sz * 3.2f,
-                    sz * .44f,
-                    sz,
-                    false
-                );
-            }
-            else if (biome == BiomeWater)
-            {
-                float sz = .019f * fadeWind;
-                Put("flake", px, b, pz, 0, 0, .32f, sz * .28f, sz * 6, sz * .28f, false);
-            }
-            else
-            {
-                float sz = (.119f + .104f * rate) * fadeWind;
-                if (j % 4 == 0)
-                    Obj("glow", px, y + 2 + Sin(q) * 1.54f, pz, 0, sz * .162f);
-                else
-                    Put(
-                        "frond" + (biome * 2 + j % 2),
-                        px,
-                        b + .51f * Sin(q * 2.66f),
-                        pz,
-                        q * 1.56f,
-                        Sin(q * 2.1f) + .2f,
-                        seed + clock * 3.4f,
-                        sz,
-                        sz,
-                        sz,
-                        false
-                    );
-            }
-        }
     }
 }
