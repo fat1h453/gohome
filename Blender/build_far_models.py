@@ -1,10 +1,11 @@
-"""Erzeugt vereinfachte Fernmodelle fuer Pflanzen und andere haeufige Objekte (FarModels.bytes).
+"""Erzeugt vereinfachte Fernmodelle fuer haeufige Objekte (FarModels.bytes).
 
 blender --background --factory-startup --python-exit-code 3 --python Blender/build_far_models.py
 
 Liest Lumen.bytes und die neueren Modelldateien, reduziert die Dreiecke und speichert jedes Modell unter dem Namen
 mit angehaengtem "~". Rendering/Fernlicht.Batches.cs zeichnet es in der Ferne und im Schattenbild.
-Nach Aenderungen an einem der Modelle neu ausfuehren.
+Nach Aenderungen an einem der Modelle neu ausfuehren. Pflanzen fehlen hier: build_plants.py baut ihre Fernmodelle selbst,
+weil das Reduzieren einzelne Blaetter zerreisst.
 """
 import os
 import struct
@@ -20,8 +21,6 @@ RESOURCES = os.path.join(HERE, "..", "Unity", "Assets", "Resources")
 
 # Modell -> Anteil der Dreiecke, der uebrig bleibt
 KEEP = {
-    "canopy0": 0.16, "canopy1": 0.18, "canopy2": 0.16, "palm": 0.24, "plantain": 0.08,
-    "pine": 0.14, "fern0": 0.35, "fern1": 0.35, "fern2": 0.35, "bloom": 0.25, "lily": 0.5,
     "cactus": 0.3, "spire": 0.45, "honeycomb": 0.2, "lamp": 0.4, "ice": 0.5,
 }
 
