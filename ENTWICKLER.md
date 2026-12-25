@@ -80,6 +80,8 @@ Das Projekt darf dabei nicht im Unity-Editor geöffnet sein. Das Ergebnis liegt 
 
 `Assets/Editor/FernCheck.cs` prüft, ob bekannte Seeds dieselbe Welt ergeben, ob die Greifhaken-Route erreichbar ist und ob sich die Quest abschließen lässt. Vor jedem Commit ausführen. Neue Schaltflächen und Regler in Menüs mit `MenuButton`, `MenuSlider` und `MenuToggle` anlegen, sonst sind sie mit dem Controller nicht erreichbar.
 
+`Assets/Editor/FernSoak.cs` (Methode `FernSoak.Run`) spielt 50 Sekunden lang viele Welten mit zufälligen Eingaben durch und meldet Ausnahmen und unmögliche Zustände, zum Beispiel Tiere im Boden. Nach Änderungen an Welt, Tieren oder Bewegung ausführen.
+
 Testläufe sind stumm: Mit `-batchmode` spielt das Spiel nie Ton ab, bei einem Lauf mit Fenster hilft `Fernlicht.exe -mute` (`Silent` in `Audio/Fernlicht.Audio.cs`).
 
 ## Tag, Nacht und Schwierigkeit

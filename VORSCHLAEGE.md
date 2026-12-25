@@ -4,7 +4,7 @@
 
 ## Technik
 
-- **V-01 (optional)** Seed-Massentest als Headless-Aufruf: viele Seeds erzeugen und Ankerabstände, Erreichbarkeit der Questorte und Platzierungen prüfen. Sichert alle weiteren Weltänderungen ab.
+- **V-01** Teilweise umgesetzt: `FernSoak.Run` spielt viele Seeds mit zufälligen Eingaben durch. Offen (optional) ist die Prüfung, ob jeder Questort zu Fuß erreichbar ist.
 - **V-02 (optional)** Debug-Werte aus einer einzigen Tabelle mit Name, Schlüssel, Bereich, Einheit und Standard erzeugen. Heute steht jeder Wert an bis zu sechs Stellen; B-02 und B-08 sind Folgen davon.
 - **V-03** Umgesetzt: Sammelzeichnen für Weltobjekte, Wetter auf der Grafikkarte, Schneeflocken werfen keinen Schatten mehr.
 - **V-04 (optional)** Collider aus `BuildWorldBodies` entfernen oder nur im Editor erzeugen, da die Spiellogik sie nicht nutzt.
