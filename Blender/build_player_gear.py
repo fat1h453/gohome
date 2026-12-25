@@ -338,3 +338,7 @@ shapes += [
     lamp("newGearLampAmb", (255, 224, 90)),
 ]
 lumen.save(os.path.join(RESOURCES, "PlayerModels.bytes"), [s.build() for s in shapes])
+
+import split_boots
+
+split_boots.split()  # Stiefel als eigene Modelle anhaengen

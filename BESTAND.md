@@ -18,7 +18,7 @@ Built-in Render Pipeline, Gamma-Farbraum, Mono, alte Input-API (`activeInputHand
 
 **`Lumen.bytes`:** int Anzahl, dann je Mesh 16 Byte ASCII-Name, int Vertices, int Indizes, je Vertex 3 float und 4 Byte RGBA, danach int-Indizes. Vertex-Alpha 41 markiert Haut, 82 Haare (`Island.shader`, `vert`).
 
-**`RunCycle.csv`:** Spalten 0-12 Laufen, 13-25 Gehen, 50-62 Sprint (`GaitPose`), 26-49 Tier-Loops und Einzelbewegungen, 63-69 Faustschlag, 70-72 Rückstoß, 73-78 Tierangriffe (Fuchs, Eichhörnchen, Käfer, Wolf, Krabbe, Gorilla). Passt die Werteanzahl nicht zu 79 Spalten, greift eine einfache Ersatzbewegung in `RunPose`.
+**`RunCycle.csv`:** Spalten 0-12 Laufen, 13-25 Gehen, 50-62 Sprint (seit der neuen Figurenbewegung ungenutzt, siehe `Player/Fernlicht.BodyMotion.cs`), 26-49 Tier-Loops und Einzelbewegungen, 63-69 Faustschlag, 70-72 Rückstoß, 73-78 Tierangriffe (Fuchs, Eichhörnchen, Käfer, Wolf, Krabbe, Gorilla). Passt die Werteanzahl nicht zu 79 Spalten, greift eine einfache Ersatzbewegung in `RunPose`.
 
 ## 2. Start- und Laufzeitpfad
 

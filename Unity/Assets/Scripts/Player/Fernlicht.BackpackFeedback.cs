@@ -15,6 +15,7 @@ public sealed partial class Fernlicht
 
     // Werte des letzten Bildes, um Änderungen zu erkennen
     float bodyClock = -1;
+    float frameTime = 0; // Dauer des letzten Bildes, 0 nach einem Zeitsprung
     float bodyLife = 0;
     float bodyOuch = 0;
     float bodyToast = 0;
@@ -31,18 +32,30 @@ public sealed partial class Fernlicht
     float dropTimer = 0; // Zeit bis zum nächsten Schweiß- oder Wassertropfen
 
     /// <summary>
-    /// Aktualisiert Haltung und Geräterückmeldung einmal pro Bild. Richtet sich nach der Spieluhr und steht
-    /// deshalb in der Pause still. Nach Zeitsprüngen (neue Welt, neues Spiel) gelten sofort die Zielwerte.
+    /// Aktualisiert Haltung, Bewegung und Geräterückmeldung einmal pro Bild. Richtet sich nach der Spieluhr und
+    /// steht deshalb in der Pause still. Nach Zeitsprüngen (neue Welt, neues Spiel) gelten sofort die Zielwerte.
     /// </summary>
-    void UpdateBody()
+    void UpdateBody(float a, float h, float c, float face)
     {
         float dt = clock - bodyClock;
-        bool jumped = dt < 0 || dt > .25f;
-        bodyClock = clock;
-        if (jumped)
+        bool jumped = dt < 0 || dt > .25f || joints == null || Dist(a - bodyX, c - bodyZ) > 2.5f;
+        if (dt == 0 && !jumped && !characterEditorOpen)
+            return;
+        if (jumped || characterEditorOpen)
+        {
+            jumped = true;
             dt = 0;
+        }
         UpdatePose(dt, jumped);
+        UpdateMotion(a, h, c, face, dt, jumped);
+        UpdateGesture(dt, jumped);
+        PoseBody(h, dt, jumped);
+        StepJoints(dt, jumped);
+        UpdateFeet(h, dt, jumped);
+        lastBody = new Vector3(a, h, c);
+        frameTime = dt;
         UpdateGear(dt, jumped);
+        bodyClock = clock;
         bodyLife = life;
         bodyOuch = ouch;
         bodyToast = skillLevelUpToast;

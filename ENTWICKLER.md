@@ -67,7 +67,9 @@ Alles liegt in den Unity-PlayerPrefs:
 ## Modelle und Bewegungen
 
 - `Lumen.bytes` enthält die ursprünglichen Modelle, neuere liegen in eigenen Dateien (siehe "Neue Modelle"). Den Aufbau beschreibt `LoadMeshes`.
-- `RunCycle.csv` enthält 120 Bilder mit je 79 Bewegungskanälen und wird mit `Blender/bake_motion.py` aus `Fernlicht.blend` erzeugt.
+- `RunCycle.csv` enthält 120 Bilder mit je 79 Bewegungskanälen und wird mit `Blender/bake_motion.py` aus `Fernlicht.blend` erzeugt. Die Figur nutzt daraus noch Einzelbewegungen, die Gangarten nicht mehr.
+- Die Bewegung der Figur ist reine Darstellung und ändert keine Spielwerte. `Player/Fernlicht.BodyMotion.cs` berechnet die Haltung mit gedämpften Gelenken, `Fernlicht.Footwork.cs` setzt die Füße fest auf den Boden, `Fernlicht.Gestures.cs` enthält Aufheben, Angeln, Anlegen, Schlag und Treffer.
+- Die Stiefel sind eigene Modelle. `Blender/split_boots.py` trennt sie vom Schienbein, `build_player_gear.py` ruft es am Ende auf.
 
 ## Headless bauen
 

@@ -80,14 +80,4 @@ public sealed partial class Fernlicht
     {
         return RunPose(col, Sat(t) * .99166666f);
     }
-
-    /// <summary>Mischt Gehen, Laufen und Sprinten passend zur Geschwindigkeit.</summary>
-    float GaitPose(int col, float t)
-    {
-        return Lerp(
-            Lerp(RunPose(col + 13, t), RunPose(col, t), Curve(Sat((walkRate - 1.65f) / 2.3f))),
-            RunPose(col + 50, t),
-            sprintBlend
-        );
-    }
 }
