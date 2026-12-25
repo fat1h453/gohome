@@ -108,6 +108,8 @@ public sealed partial class Fernlicht
                 continue;
             if (Ahead(t.x, t.z) < -35 - Abs(pan) * 54)
                 continue;
+            if (HidesRescue(t))
+                continue;
             if (t.id == "wood")
             {
                 renderingCanister = true;
@@ -328,6 +330,20 @@ public sealed partial class Fernlicht
         BubblePose(aspect);
         ProjectKey(aspect);
         state = paused;
+    }
+
+    /// <summary>
+    /// Bäume und Eis, die im Abspann zwischen der festen Kamera, dem Inuit und dem Shuttle stünden. Die ganze
+    /// Kamerafahrt liegt dicht an der Linie vom Inuit nach (+16, +19), siehe FrameCamera im Zustand StateEnding.
+    /// </summary>
+    bool HidesRescue(Thing t)
+    {
+        if (state != StateEnding && state != StateFinished || t.id != "pine" && t.id != "ice")
+            return false;
+        float dx = t.x - nx,
+            dz = t.z - nz;
+        float along = Mathf.Clamp01((dx * 16 + dz * 19) / (16 * 16 + 19 * 19));
+        return Dist(dx - 16 * along, dz - 19 * along) < 4.2f + 1.5f * t.s;
     }
 
     /// <summary>Lädt alle Modelle aus Lumen.bytes. Aufbau je Modell: Name (16 Zeichen), Anzahl Punkte, Anzahl Indizes, Punkte mit Farbe, Indizes.</summary>
