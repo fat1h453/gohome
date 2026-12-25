@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed partial class Fernlicht
 {
     const int BatchSize = 500; // Objekte je Zeichenaufruf
+    const float FarModelRange = 30; // ab hier genügt das vereinfachte Fernmodell (m)
     const float ShadowRange = 50; // Umkreis des Schattenbilds samt Baumhöhe (m)
 
     class Batch
@@ -12,6 +13,7 @@ public sealed partial class Fernlicht
         public Mesh mesh;
         public Material material;
         public bool shadow; // wirft Schatten
+        public Batch far; // Stapel des Fernmodells oder null
         public int visible; // Anzahl sichtbarer Objekte
         public int shading; // Anzahl Objekte im Schattenbild
         public Matrix4x4[] visibleAt = new Matrix4x4[BatchSize];
@@ -23,18 +25,8 @@ public sealed partial class Fernlicht
     /// <summary>Merkt ein festes Weltobjekt zum Zeichnen vor. distance ist der Abstand zur Kamera.</summary>
     void AddToBatch(Thing thing, float distance)
     {
-        if (!batches.TryGetValue(thing.id, out Batch batch))
-        {
-            meshes.TryGetValue(thing.id, out Mesh mesh);
-            batch = new Batch
-            {
-                mesh = mesh,
-                material = materials[IsPlant(thing.id) ? 3 : 0],
-                shadow = CastsShadow(thing.id),
-            };
-            batches[thing.id] = batch;
-        }
-        if (!batch.mesh)
+        Batch near = BatchOf(thing.id);
+        if (!near.mesh)
             return;
         if (thing.matrix.m33 == 0)
             thing.matrix = Matrix4x4.TRS(
@@ -44,16 +36,37 @@ public sealed partial class Fernlicht
             );
         if (distance < 16 || InView(thing.x, thing.z, 11 * Max(1, thing.s)))
         {
+            Batch batch = distance > FarModelRange && near.far != null ? near.far : near;
             batch.visibleAt[batch.visible++] = thing.matrix;
             if (batch.visible == BatchSize)
                 FlushVisible(batch);
         }
-        if (batch.shadow && distance < ShadowRange)
+        if (near.shadow && distance < ShadowRange)
         {
+            // Im groben Schattenbild fällt die Vereinfachung schon früher nicht mehr auf
+            Batch batch = distance > 14 && near.far != null ? near.far : near;
             batch.shadingAt[batch.shading++] = thing.matrix;
             if (batch.shading == BatchSize)
                 FlushShading(batch);
         }
+    }
+
+    /// <summary>Sammelstapel eines Modells. Das Fernmodell heißt wie das Modell mit angehängtem "~".</summary>
+    Batch BatchOf(string id)
+    {
+        if (batches.TryGetValue(id, out Batch batch))
+            return batch;
+        meshes.TryGetValue(id, out Mesh mesh);
+        batch = new Batch
+        {
+            mesh = mesh,
+            material = materials[IsPlant(id.TrimEnd('~')) ? 3 : 0],
+            shadow = CastsShadow(id),
+        };
+        if (meshes.ContainsKey(id + "~"))
+            batch.far = BatchOf(id + "~");
+        batches[id] = batch;
+        return batch;
     }
 
     /// <summary>Prüft, ob ein Punkt samt Spielraum seitlich im Bild liegt.</summary>

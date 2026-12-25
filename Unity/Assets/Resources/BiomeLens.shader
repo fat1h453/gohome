@@ -47,7 +47,7 @@ Shader "Fernlicht/BiomeLens" {
     // Weicher Schein heller Flächen
     float3 glow=0;
     for(int k=0;k<6;k++){float a=k*1.0472+.4;glow+=max(0,tex2D(_MainTex,uv+float2(cos(a)/_Aspect,sin(a))*(.006+.006*(k%2))).rgb-.62);}
-    c+=glow*.10*s;
+    c+=glow*(.10-.06*_Biome.y)*s;
     // Farbstimmung je Biom
     float grey=dot(c,float3(.3,.59,.11));
     float3 tone=c;
