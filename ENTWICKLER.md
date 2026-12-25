@@ -79,3 +79,43 @@ Das Projekt darf dabei nicht im Unity-Editor geöffnet sein. Das Ergebnis liegt 
 ```
 
 `Assets/Editor/FernCheck.cs` prüft, ob bekannte Seeds dieselbe Welt ergeben, ob die Greifhaken-Route erreichbar ist und ob sich die Quest abschließen lässt. Vor jedem Commit ausführen. Neue Schaltflächen und Regler in Menüs mit `MenuButton`, `MenuSlider` und `MenuToggle` anlegen, sonst sind sie mit dem Controller nicht erreichbar.
+
+## Tag, Nacht und Schwierigkeit
+
+`World/Fernlicht.DayNight.cs` steuert die Zeit. Ein Tag dauert 1200 Sekunden: etwa 7,5 Minuten hell, 5,7 Minuten dunkel, dazwischen je rund 3,4 Minuten Dämmerung. `daylight` läuft von 1 (Tag) bis 0 (Nacht). `NightLevel()` macht daraus den Wert für die Tiere, er steigt erst in der zweiten Hälfte der Dämmerung.
+
+Mit der Nacht ändern sich alle Tiere gleichzeitig. Vorgaben in der Klasse `Tuning`, einstellbar im Debug-Menü:
+
+| Wert | Tag | Nacht |
+|---|---|---|
+| Schaden | 1 | Tierfaktor 1,55 mal `nightDamageMultiplier` 1,55 = 2,40 |
+| Tempo | 1 | 1,24 (`nightRush`) |
+| Aufmerksamkeit | 1 | 1,25 (`nightSense`) |
+| Ausholzeit (Warnsignal) | 1 | 0,82 |
+| Pause zwischen Angriffen | 1 | 0,74 |
+| Widerstand gegen Faustschläge | 1 | 1,65 (`armor`) |
+| Wiederkehr besiegter Tiere | 1 | 1,5-mal so schnell (`nightRespawn`) |
+
+Die Arten stehen in `Creatures/Fernlicht.Species.cs`. `daySense` macht eine Art tagsüber friedlich: Huskys greifen dann nur an, wenn man sie trifft, Eidechsen und Affen nur, wenn man sie fast berührt.
+
+Damit Angriffe fair bleiben, kündigt sich jedes Tier an: Warnklang und Zeichen beim Bemerken, sichtbares Ausholen vor dem Biss und ein warmer Bildrand auf der Seite, aus der die Gefahr kommt (`SenseThreat`, Stärke `threatHint`).
+
+Der Weg führt vom Leichten zum Schweren: Dschungel und Herbst mit schwachen Tieren, die Wüste mit Skorpionen und Schlangen, die man noch mit der Faust besiegt. Feuer-Dinos, Eisbären, Wölfe und Haie lassen sich erst mit dem Schneeball-Handschuh besiegen, bis dahin muss man ausweichen.
+
+## Wetter und Bildschirmeffekte
+
+- `World/Fernlicht.Weather.cs`: Liste `weatherLayers`. Eine Schicht ist ein Zeichenaufruf, die Teilchen bewegt `Resources/Weather.shader` auf der Grafikkarte.
+- `Rendering/Fernlicht.ScreenEffects.cs` und `Resources/BiomeLens.shader`: Hitzeflimmern, Frost, Tropfen, Lichtbahnen, Blitz. `screenEffects` (0 bis 1) schwächt alles ab, `flashes` dämpft Blitze.
+- `Rendering/Fernlicht.Batches.cs`: Feste Weltobjekte werden gesammelt gezeichnet. Das Bild braucht dadurch nur noch etwa halb so viel Rechenzeit.
+
+## Bilder ohne Fenster
+
+`Assets/Editor/FernShot.cs` nimmt Biome, Tiere und einzelne Modelle headless auf. Die Aufrufzeile und das Format der Aufnahmeliste stehen am Anfang der Datei.
+
+## Neue Modelle
+
+Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in `Resources/CreatureModels.bytes`, `PropModels.bytes` und `PlayerModels.bytes`. Beim Start ersetzen sie gleichnamige Modelle aus `Lumen.bytes`. Zum Zurücknehmen eines Modells genügt es, es aus dem Bauskript zu entfernen und neu zu exportieren.
+
+## Startbildschirm und Unity-Lizenz
+
+Der Hinweis "Made with Unity" ist in `ProjectSettings.asset` abgeschaltet (`m_ShowUnitySplashScreen: 0`). Mit Unity 6 ist das auch in Unity Personal erlaubt. Personal gilt bis 200.000 US-Dollar Umsatz und Finanzierung in zwölf Monaten, darüber ist Unity Pro nötig. Quelle: https://unity.com/en/products/pricing-updates (geprüft am 25.12.2026). Mit einer älteren Unity-Version darf der Hinweis nicht ohne Weiteres entfernt werden.
