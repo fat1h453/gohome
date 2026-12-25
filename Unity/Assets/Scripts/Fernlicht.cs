@@ -295,7 +295,6 @@ public sealed partial class Fernlicht : MonoBehaviour
         audioOut.spatialBlend = 0;
         ambientOut = gameObject.AddComponent<AudioSource>();
         foley = gameObject.AddComponent<AudioSource>();
-        feedbackBalloon = MakeSpeechBubble();
         master = Pref("master");
         music = Pref("music");
         effects = Pref("effects");
@@ -316,8 +315,6 @@ public sealed partial class Fernlicht : MonoBehaviour
         depthPass = new UnityEngine.Rendering.CommandBuffer { name = "Fernlicht • Sonnenlicht" };
         foreach (AudioClip clip in Resources.LoadAll<AudioClip>(""))
             clips[clip.name] = clip;
-        for (int i = 0; i < balloons.Length; i++)
-            balloons[i] = Resources.Load<Texture2D>("Satz" + i);
         oldSave =
             !PlayerPrefs.HasKey("fernlicht.nacht") && PlayerPrefs.GetInt("fernlicht.wild", 0) > 0;
         stored = PlayerPrefs.GetInt(oldSave ? "fernlicht.wild" : "fernlicht.nacht", 0);
@@ -443,8 +440,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             Destroy(statsIconStanding);
         if (statsIconRunning)
             Destroy(statsIconRunning);
-        if (feedbackBalloon)
-            Destroy(feedbackBalloon);
+        ReleaseSpeechPlates();
         if (introBackdrop)
             Destroy(introBackdrop);
         if (padPrompt)

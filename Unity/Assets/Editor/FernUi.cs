@@ -230,6 +230,13 @@ public static class FernUi
         Set("bxScreen", .5f);
         Set("byScreen", .4f);
         Shot("hud_night_pad");
+        Set("speaker", 1);
+        Set(
+            "feedbackText",
+            "I need a fish for my soup. Here, take this snowball glove. Maybe it will help."
+        );
+        Shot("hud_hint_long");
+        Set("speaker", 0);
         Set("showFeedbackText", false);
         Set("feedbackTimer", 0f);
         Call("Speak", 1);
@@ -239,6 +246,11 @@ public static class FernUi
         Set("dayMode", 0);
         Set("daylight", 1f);
         Shot("hud_speech");
+        foreach (int line in new[] { 0, 5, 7 }) // zweizeilig, je Sprecher eine Farbe
+        {
+            Set("bubbleId", line);
+            Shot("hud_speech" + line);
+        }
         Set("speechTimer", 0f);
 
         Set("state", 2);

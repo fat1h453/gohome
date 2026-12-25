@@ -140,7 +140,12 @@ public sealed partial class Fernlicht
             flee = cfg.escapeTime;
             SoundAt("fly", .56f, beeX, beeY, beeZ);
         }
-        if (!stinger && dis < 1.28f && Abs(y + 1.1f - beeY) < 1.9f && beeAttackCooldown <= 0)
+        if (
+            !stinger
+            && dis < cfg.stingReach
+            && Abs(y + 1.1f - beeY) < 1.9f
+            && beeAttackCooldown <= 0
+        )
         {
             AnimalTuning tuning = animalTunings[0];
             float night = NightLevel();
@@ -150,7 +155,7 @@ public sealed partial class Fernlicht
                     * Mathf.Lerp(1, tuning.nightDamage, night)
                     * Mathf.Lerp(1, cfg.nightDamageMultiplier, night)
             );
-            beeAttackCooldown = 2.2f;
+            beeAttackCooldown = cfg.stingPause;
         }
     }
 
@@ -284,7 +289,7 @@ public sealed partial class Fernlicht
             sense *= Mathf.Lerp(1, cfg.nightSense, nightLevel);
             bool wasAngry = e.angry;
             e.angry =
-                dis < cfg.aggro * (e.angry ? 18 : (sneak ? Min(sense, 3.7f) : sense))
+                dis < cfg.aggro * (e.angry ? 18 : (sneak ? Min(sense, cfg.sneakSense) : sense))
                 && invul < 1.53f
                 && Zone(x, z) == species.biome
                 && (species.leash == 0 || Dist(x - e.ox, z - e.oz) < species.leash);
@@ -319,9 +324,9 @@ public sealed partial class Fernlicht
                 {
                     // Die übrigen Krabben umkreisen die Figur, bis eine Angreiferin ausfällt
                     float arc = Atan2(e.x - x, e.z - z) + (i % 2 == 0 ? .35f : -.35f);
-                    tx = x + Sin(arc) * CrabRing;
-                    tz = z + Cos(arc) * CrabRing;
-                    if (Abs(dis - CrabRing) < 1)
+                    tx = x + Sin(arc) * cfg.crabRing;
+                    tz = z + Cos(arc) * cfg.crabRing;
+                    if (Abs(dis - cfg.crabRing) < 1)
                         speed *= .4f;
                 }
             }
@@ -349,9 +354,9 @@ public sealed partial class Fernlicht
                 speed = 0;
                 if (e.timer <= 0)
                 {
-                    e.wind = species.windup * Mathf.Lerp(1, .82f, nightLevel);
+                    e.wind = species.windup * Mathf.Lerp(1, cfg.nightWindup, nightLevel);
                     e.windSpan = e.wind;
-                    e.timer = species.cooldown * Mathf.Lerp(1, .74f, nightLevel);
+                    e.timer = species.cooldown * Mathf.Lerp(1, cfg.nightPause, nightLevel);
                     if (e.kind != KindCrab || shoreSound <= 0)
                     {
                         SoundAt(
@@ -442,8 +447,8 @@ public sealed partial class Fernlicht
         }
         else if (e.angry && dis < species.strike && e.timer <= 0)
         {
-            e.wind = e.windSpan = species.windup * Mathf.Lerp(1, .82f, nightLevel);
-            e.timer = species.cooldown * Mathf.Lerp(1, .74f, nightLevel);
+            e.wind = e.windSpan = species.windup * Mathf.Lerp(1, cfg.nightWindup, nightLevel);
+            e.timer = species.cooldown * Mathf.Lerp(1, cfg.nightPause, nightLevel);
             SoundAt("sharkAtk", .6f, e.x, e.y + 1, e.z);
         }
         if (e.flash > 0)
@@ -466,8 +471,6 @@ public sealed partial class Fernlicht
         e.pace = Lerp(e.pace, Sat(travel / (dt * 2.18f)), dt * 8);
         e.stride += travel * cfg.animalCadence * species.step;
     }
-
-    const float CrabRing = 4.6f; // Abstand wartender Krabben (m)
 
     /// <summary>Zahl der lebenden Krabben, die näher an der Spielfigur sind als diese.</summary>
     int CrabsCloser(Animal crab, float distance)

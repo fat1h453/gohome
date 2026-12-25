@@ -92,8 +92,15 @@ public sealed partial class Fernlicht
         {
             id = "speech",
             label = "Speech bubbles",
-            standard = () => Anchored(.36f, .36f, SpeechSize(1).x / Unit, SpeechSize(1).y / Unit),
-            draw = area => Picture(area, balloons[1]),
+            standard = () =>
+                Anchored(
+                    .36f,
+                    .36f,
+                    SpeechSize(spokenLines[1].text).x,
+                    SpeechSize(spokenLines[1].text).y
+                ),
+            draw = area =>
+                DrawSpeech(area, SpeechSize(spokenLines[1].text).x, spokenLines[1].text, 0, 1),
             getSize = () => dialogueScale,
             setSize = v => dialogueScale = v,
         };
@@ -102,7 +109,7 @@ public sealed partial class Fernlicht
             id = "feedback",
             label = "Hints",
             standard = () => Anchored(.3f, .62f, 460, 130),
-            draw = area => DrawFeedbackBubble(area, "This is a hint.", 1),
+            draw = area => DrawSpeech(area, 460, "This is a hint.", 1, 1),
             getSize = () => feedbackScale,
             setSize = v => feedbackScale = v,
         };

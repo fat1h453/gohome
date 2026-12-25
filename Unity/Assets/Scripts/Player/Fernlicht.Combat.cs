@@ -45,7 +45,8 @@ public sealed partial class Fernlicht
         snowballFlying = true;
         float cp = Cos(pan);
         snowballPosition = new Vector3(x + .38f * Cos(yaw), y + 1.34f, z - .38f * Sin(yaw));
-        snowballVelocity = new Vector3(Sin(ang) * cp, -Sin(pan), Cos(ang) * cp).normalized * 26f;
+        snowballVelocity =
+            new Vector3(Sin(ang) * cp, -Sin(pan), Cos(ang) * cp).normalized * cfg.snowballSpeed;
         attack = 1f / Mathf.Max(.1f, cfg.snowballFireRate);
         kick = .12f / attackSpeed;
         Sound("shot", .55f);

@@ -167,7 +167,6 @@ public sealed partial class Fernlicht
         )
     ]
     AudioClip[] biomeAmbience = new AudioClip[5];
-    Texture2D feedbackBalloon; // Grafik für Text-Sprechblasen
     float cx = 0; // Position der Kamera
     float cy = 0;
     float cz = 0;

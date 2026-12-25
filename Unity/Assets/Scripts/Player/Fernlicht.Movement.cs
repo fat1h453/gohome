@@ -55,7 +55,7 @@ public sealed partial class Fernlicht
         {
             Thing t = Anchor(i);
             float dis = D(t.x, t.z);
-            if (dis > 37 || dis < 2.1f)
+            if (dis > cfg.grappleRange || dis < 2.1f)
                 continue;
             if (action != ActionGrappleReturn && Abs(i - peak) > 1)
                 continue;

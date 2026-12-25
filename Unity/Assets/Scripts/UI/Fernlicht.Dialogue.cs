@@ -13,7 +13,38 @@ public sealed partial class Fernlicht
     float bOpacity = 0; // Deckkraft der Sprechblase
     float bSize = 1; // Größe der Sprechblase
     int speaker = 0; // Sprecher: 0 = Spielfigur, 1 = Inuit, 2 = Funk
-    readonly Texture2D[] balloons = new Texture2D[14]; // vorbereitete Sprechblasen
+
+    /// <summary>Vorbereiteter Satz: Sprecher, Dauer in Sekunden und Text.</summary>
+    readonly struct SpokenLine
+    {
+        public readonly int speaker;
+        public readonly float seconds;
+        public readonly string text;
+
+        public SpokenLine(int speaker, float seconds, string text)
+        {
+            this.speaker = speaker;
+            this.seconds = seconds;
+            this.text = text;
+        }
+    }
+
+    static readonly SpokenLine[] spokenLines =
+    {
+        new SpokenLine(0, 2.81f, "Mayday! Both engines\nare out!"),
+        new SpokenLine(0, 2.81f, "I... I made it."),
+        new SpokenLine(0, 2.81f, "That should hold."),
+        new SpokenLine(0, 2.81f, "Warm at last."),
+        new SpokenLine(1, 2.16f, "I need a fish for my soup."),
+        new SpokenLine(1, 3.16f, "My radio can reach\nthe rescue shuttle."),
+        new SpokenLine(1, 2.54f, "Thank you! I'll call them."),
+        new SpokenLine(2, 2.81f, "Shuttle here.\nWe have your signal."),
+        new SpokenLine(0, 1.57f, "There they are!"),
+        new SpokenLine(1, 2.15f, "Safe travels, my friend."),
+        new SpokenLine(0, 2.81f, "I'm going home."),
+        new SpokenLine(0, 2.81f, "A moment by the fire..."),
+        new SpokenLine(0, 2.81f, "My own patch of shade."),
+    };
 
     /// <summary>Kurzer Kommentar mit Stimme, auf Wunsch als Sprechblase mit Text.</summary>
     void Feedback(string message, float duration, bool vocal, bool dialogue = false)
@@ -33,27 +64,16 @@ public sealed partial class Fernlicht
         chatter = vocal ? .13f : .41f;
     }
 
-    /// <summary>Zeigt eine vorbereitete Sprechblase (Satz0 bis Satz13).</summary>
+    /// <summary>Zeigt einen Satz aus spokenLines als Sprechblase.</summary>
     void Speak(int number)
     {
+        SpokenLine line = spokenLines[number];
         bubbleId = number;
         chatter = 0;
         feedbackTimer = 0;
         showFeedbackText = false;
-        speechLength =
-            number == 4
-                ? 2.16f
-                : (
-                    number == 8
-                        ? 1.57f
-                        : (
-                            number == 6
-                                ? 2.54f
-                                : (number == 9 ? 2.15f : (number == 5 ? 3.16f : 2.81f))
-                        )
-                );
-        speechTimer = speechLength;
-        speaker = number == 7 ? 2 : ((number >= 4 && number <= 6) || number == 9 ? 1 : 0);
+        speechTimer = speechLength = line.seconds;
+        speaker = line.speaker;
     }
 
     /// <summary>Berechnet die Bildschirmposition der Sprechblase.</summary>
@@ -136,59 +156,139 @@ public sealed partial class Fernlicht
         showKey = ex > .01f && ex < .99f && ey > .01f && ey < .98f;
     }
 
-    /// <summary>Erzeugt die Grafik für Text-Sprechblasen.</summary>
-    Texture2D MakeSpeechBubble()
+    const float SpeechText = 22; // Schriftgröße in Sprechblasen
+    const float SpeechTail = 20; // Höhe der Spitze unter der Blase
+
+    static readonly Color Ink = new Color(.035f, .095f, .15f);
+
+    // Spielfigur, Inuit, Funk. Feste Zahlen statt Brass: Die Reihenfolge, in der C# statische Felder verschiedener
+    // Dateien anlegt, ist nicht festgelegt.
+    static readonly Color[] speakerColors =
     {
-        const int width = 512,
-            height = 144;
-        var pixels = new Color32[width * height];
-        Color32 ink = new Color32(9, 24, 46, 255),
-            accent = new Color32(231, 151, 53, 255),
-            paper = new Color32(255, 244, 215, 255);
-        bool Rounded(float px, float py, float inset)
+        new Color(.93f, .66f, .27f),
+        new Color(.2f, .72f, .62f),
+        new Color(.6f, .5f, .92f),
+    };
+    static readonly Color[] speakerPapers =
+    {
+        new Color(1f, .955f, .835f),
+        new Color(.84f, .985f, .93f),
+        new Color(.905f, .88f, 1f),
+    };
+    readonly GUIStyle[] speechPlates = new GUIStyle[3];
+    readonly Texture2D[] speechTails = new Texture2D[3];
+    int speechCorner; // Eckengröße, für die die Grafiken gebaut wurden
+
+    /// <summary>Baut die Grafiken der Sprechblasen im Stil der Oberfläche, für jeden Sprecher eine Farbe.</summary>
+    void BuildSpeechPlates()
+    {
+        if (speechCorner == uiSkinCorner && speechTails[0])
+            return;
+        ReleaseSpeechPlates();
+        speechCorner = uiSkinCorner;
+        int line = Mathf.Max(2, Mathf.RoundToInt(2.4f * Unit));
+        for (int i = 0; i < speechPlates.Length; i++)
         {
-            float left = 8 + inset,
-                right = 504 - inset,
-                bottom = 27 + inset,
-                top = 137 - inset,
-                r = 25 - inset;
-            float qx = Mathf.Max(left + r - px, Mathf.Max(px - (right - r), 0));
-            float qy = Mathf.Max(bottom + r - py, Mathf.Max(py - (top - r), 0));
-            if (px >= left + r && px <= right - r && py >= bottom && py <= top)
-                return true;
-            if (py >= bottom + r && py <= top - r && px >= left && px <= right)
-                return true;
-            return qx * qx + qy * qy <= r * r;
+            Texture2D plate = MakePlate(
+                uiSkinCorner + 3,
+                line,
+                speakerPapers[i],
+                speakerColors[i],
+                1
+            );
+            int edge = plate.width / 2 - 2;
+            speechPlates[i] = new GUIStyle { border = new RectOffset(edge, edge, edge, edge) };
+            speechPlates[i].normal.background = plate;
+            speechTails[i] = MakeSpeechTail(speakerPapers[i], speakerColors[i]);
         }
-        bool Tail(float px, float py, float inset)
+    }
+
+    void ReleaseSpeechPlates()
+    {
+        for (int i = 0; i < speechPlates.Length; i++)
         {
-            float tipY = 5 + inset,
-                baseY = 47 - inset,
-                half = 35 - inset;
-            if (py < tipY || py > baseY)
-                return false;
-            float halfAtY = half * (py - tipY) / (baseY - tipY);
-            return Mathf.Abs(px - width * .5f) <= halfAtY;
+            if (speechPlates[i] != null)
+                Discard(speechPlates[i].normal.background);
+            Discard(speechTails[i]);
+            speechPlates[i] = null;
+            speechTails[i] = null;
         }
-        for (int y = 0; y < height; y++)
-        for (int x = 0; x < width; x++)
+    }
+
+    /// <summary>Spitze der Sprechblase mit dunklem Umriss und farbigem Rand.</summary>
+    static Texture2D MakeSpeechTail(Color paper, Color edge)
+    {
+        const int width = 96,
+            height = 64;
+        var pixels = new Color[width * height];
+        for (int row = 0; row < height; row++)
+        for (int column = 0; column < width; column++)
         {
-            float px = x + .5f,
-                py = y + .5f;
-            bool outer = Rounded(px, py, 0) || Tail(px, py, 0);
-            bool middle = Rounded(px, py, 3) || Tail(px, py, 3);
-            bool inner = Rounded(px, py, 6) || Tail(px, py, 6);
-            pixels[y * width + x] = !outer
-                ? new Color32(0, 0, 0, 0)
-                : (!middle ? ink : (!inner ? accent : paper));
+            float half = 44f * (row + .5f) / height;
+            // Abstand zur schrägen Kante, innen positiv
+            float inside = (half - Mathf.Abs(column + .5f - width * .5f)) * .824f;
+            Color color = inside < 5 ? Ink : (inside < 12 ? edge : paper);
+            color.a = Mathf.Clamp01(inside);
+            pixels[row * width + column] = color;
         }
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-        texture.name = "Character speech bubble";
-        texture.SetPixels32(pixels);
-        texture.filterMode = FilterMode.Bilinear;
-        texture.wrapMode = TextureWrapMode.Clamp;
-        texture.Apply();
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        {
+            name = "Speech tail",
+            wrapMode = TextureWrapMode.Clamp,
+            hideFlags = HideFlags.HideAndDontSave,
+        };
+        texture.SetPixels(pixels);
+        texture.Apply(false, true);
         return texture;
+    }
+
+    /// <summary>
+    /// Zeichnet eine Sprechblase: Schatten, dunkler Umriss, Fläche in der Farbe des Sprechers, Signalleuchte und
+    /// Spitze unten in der Mitte. width ist die Entwurfsbreite der Fläche.
+    /// </summary>
+    void DrawSpeech(Rect area, float width, string text, int voice, float shown)
+    {
+        Fit(area, width);
+        BuildSpeechPlates();
+        uiAlpha *= shown;
+        float s = uiScale,
+            tail = SpeechTail * s;
+        var body = new Rect(area.x, area.y, area.width, area.height - tail);
+        Color old = GUI.color;
+        void Tinted(Rect place, Color tint)
+        {
+            GUI.color = tint;
+            speechPlates[0].Draw(place, false, false, false, false);
+            GUI.color = old;
+        }
+        Tinted(
+            new Rect(body.x - s, body.y + 4 * s, body.width + 2 * s, body.height),
+            new Color(0, 0, 0, .3f * uiAlpha)
+        );
+        Color ink = Ink;
+        ink.a = uiAlpha;
+        // Der Umriss entsteht aus derselben Platte, dunkel eingefärbt und etwas größer
+        Tinted(
+            new Rect(body.x - 2 * s, body.y - 2 * s, body.width + 4 * s, body.height + 4 * s),
+            ink
+        );
+        DrawPlate(body, speechPlates[voice]);
+        Picture(
+            new Rect(body.center.x - 17 * s, body.yMax - 4.6f * s, 34 * s, tail + 4 * s),
+            speechTails[voice]
+        );
+        // Signalleuchte des Funkgeräts
+        for (int i = 0; i < 3; i++)
+            Fill(At(13, (body.height / s - 25) * .5f + i * 9, 5, 7), speakerColors[voice]);
+        Write(
+            At(28, 7, width - 42, body.height / s - 14),
+            text,
+            SpeechText,
+            Ink,
+            TextAnchor.MiddleCenter,
+            true,
+            true
+        );
     }
 
     Texture2D padPrompt; // runder Hintergrund für den Controller-Hinweis
@@ -215,23 +315,19 @@ public sealed partial class Fernlicht
         Write(spot, "X", 28, new Color(.55f, .86f, 1f), TextAnchor.MiddleCenter, true);
     }
 
-    /// <summary>Hinweis mit Text in einer Sprechblase.</summary>
-    void DrawFeedbackBubble(Rect area, string text, float shown)
-    {
-        Fit(area, 460);
-        uiAlpha *= shown;
-        Picture(area, feedbackBalloon);
-        Write(At(26, 12, 408, 86), text, 23, Petrol, TextAnchor.MiddleCenter, false, true);
-    }
+    const float SpeechWidth = 460; // größte Entwurfsbreite einer Sprechblase
 
-    /// <summary>Größe einer vorbereiteten Sprechblase in Pixeln bei Größe 1.</summary>
-    Vector2 SpeechSize(int id)
+    /// <summary>Größe einer Sprechblase in Entwurfseinheiten. Sie wächst mit Text und Textgröße.</summary>
+    Vector2 SpeechSize(string text)
     {
-        Texture2D card = balloons[id];
-        if (!card)
-            return new Vector2(400, 120) * Unit;
-        float scale = Min(ScreenW * .88f / card.width, Mathf.Clamp(ScreenH / 2520f, .283f, .71f));
-        return new Vector2(card.width, card.height) * scale;
+        writer.fontStyle = FontStyle.Bold;
+        writer.fontSize = Mathf.Max(8, Mathf.RoundToInt(SpeechText * Unit * textScale));
+        writer.wordWrap = false;
+        writing.text = text;
+        float width = Min(SpeechWidth, writer.CalcSize(writing).x / Unit + 52);
+        writer.wordWrap = true;
+        float height = writer.CalcHeight(writing, (width - 42) * Unit) / Unit;
+        return new Vector2(width, height + 26 + SpeechTail);
     }
 
     /// <summary>Zeichnet Tastenhinweis, Hinweise und Sprechblasen.</summary>
@@ -249,25 +345,38 @@ public sealed partial class Fernlicht
         if (showFeedbackText && state == StatePlaying && feedbackTimer > 0)
         {
             if (HudShown(hudFeedback))
-                DrawFeedbackBubble(
+            {
+                Vector2 hint = SpeechSize(feedbackText);
+                DrawSpeech(
                     HudRect(
                         hudFeedback,
-                        new Rect(speech.x - 230 * u, speech.y - 130 * u, 460 * u, 130 * u)
+                        new Rect(
+                            speech.x - hint.x * .5f * u,
+                            speech.y - hint.y * u,
+                            hint.x * u,
+                            hint.y * u
+                        )
                     ),
+                    hint.x,
                     feedbackText,
+                    Mathf.Clamp(speaker, 0, 2),
                     Sat(feedbackTimer)
                 );
+            }
             return;
         }
         if (bOpacity <= 0 || bubbleId < 0 || !HudShown(hudSpeech))
             return;
-        Vector2 size = SpeechSize(bubbleId) * bSize;
-        Picture(
+        Vector2 design = SpeechSize(spokenLines[bubbleId].text);
+        Vector2 size = design * u * bSize;
+        DrawSpeech(
             HudRect(
                 hudSpeech,
                 new Rect(speech.x - size.x * .5f, speech.y - size.y * .97f, size.x, size.y)
             ),
-            balloons[bubbleId],
+            design.x,
+            spokenLines[bubbleId].text,
+            spokenLines[bubbleId].speaker,
             bOpacity
         );
     }

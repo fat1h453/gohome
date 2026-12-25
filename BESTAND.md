@@ -12,7 +12,7 @@ Stand: Commit `3056909`, vor der Aufteilung des Codes. Die neue Ordnerstruktur b
 | Modelle | `Resources/Lumen.bytes` | 319 Meshes (ca. 433.000 Vertices), Vertexfarben, keine Texturen; gelesen von `LoadMeshes` |
 | Animation | `Resources/RunCycle.csv` | 120 Zeilen mal 79 Spalten; gelesen von `LoadRunCycle` und `RunPose` |
 | Shader | `Island`, `CanopyDepth`, `Breath` | Welt/Himmel/Wasser/HP-Kugel, Schattenkarte, Atemdunst |
-| Sprechblasen | `Satz0` bis `Satz13` | Englischer Text als Bild; `Satz13` ist die Taste "E" |
+| Sprechblasen | `spokenLines` in `UI/Fernlicht.Dialogue.cs` | Text im Stil der Oberfläche; die früheren Bilder `Satz0` bis `Satz13` werden nicht mehr geladen |
 
 Built-in Render Pipeline, Gamma-Farbraum, Mono, alte Input-API (`activeInputHandler: 0`). Es gibt keine Prefabs, Animator-Controller oder UI-Canvases.
 

@@ -78,6 +78,6 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-36** Harte Dekoration (Solarwracks, Kühlrohre, Masten, vereiste Felsen, Holzstapel, junge Ahorne) ist ein Hindernis. Sie hält Abstand zu Wegen und Questorten, die Kollision ist aber noch nicht im Spiel abgelaufen.
 - **P-37** Bäume, Farne, Blüten und einige Bauten stammen weiter aus `Lumen.bytes`. "Vollständig neu gestaltet" aus dem KI-Plan ist dafür nicht erfüllt, weil sie zum neuen Stil passten.
 - **P-40** Die Presets Cozy und Hard sowie die Werte der neuen Tiere sind geschätzt, nicht gespielt.
-- **P-41** Die fertigen Sprechblasen (`Satz0` bis `Satz13`) sind Bilder. Sie folgen der Textgröße nicht, nur ihrem eigenen Größenregler.
+- **P-41** (erledigt) Sprechblasen sind jetzt Text statt Bild und folgen der Textgröße. Die alten Bilder `Satz0` bis `Satz13` liegen noch in `Resources` und vergrößern den Build um ihre Dateigröße, das Spiel lädt sie nicht.
 - **P-38** Haltungen, Antenne, Flüssigkeit in der HP-Kugel und Steppenläufer sind nur auf Standbildern geprüft, nicht in Bewegung.
 - **P-39** Zwei Lizenzfragen bleiben beim Herausgeber: die Umsatzgrenze von Unity Personal (siehe ENTWICKLER.md) und die Nutzungsrechte an Schriften, falls eine mitgeliefert wird (V-06).

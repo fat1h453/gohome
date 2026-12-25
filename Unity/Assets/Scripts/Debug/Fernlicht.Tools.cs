@@ -148,6 +148,7 @@ public sealed partial class Fernlicht
             Cfg(PagePlayer, nameof(Tuning.wetSpeed), "Speed in water", "x", .2f, 2),
             Cfg(PagePlayer, nameof(Tuning.aimSpeed), "Speed while aiming", "x", .1f, 1),
             Cfg(PagePlayer, nameof(Tuning.grappleSpeed), "Grapple travel", "x", .25f, 3),
+            Cfg(PagePlayer, nameof(Tuning.grappleRange), "Grapple range", "m", 10, 80),
             Cfg(PagePlayer, nameof(Tuning.cadence), "Gait frequency", "x", .5f, 2),
             Skill(
                 "hpSkillLevel",
@@ -303,6 +304,7 @@ public sealed partial class Fernlicht
                 2.5f
             ),
             Cfg(PageCombat, nameof(Tuning.snowballFireRate), "Snowballs per second", "/s", .5f, 10),
+            Cfg(PageCombat, nameof(Tuning.snowballSpeed), "Snowball flight speed", "m/s", 5, 80),
             Cfg(PageCombat, nameof(Tuning.beamRange), "Snowball range", "m", 5, 100),
             Cfg(PageCombat, nameof(Tuning.punchPower), "Punch damage", "HP", .2f, 12),
             Cfg(PageCombat, nameof(Tuning.punchReach), "Melee reach", "m", 1, 6),
@@ -384,6 +386,12 @@ public sealed partial class Fernlicht
             Cfg(PageWildlife, nameof(Tuning.swarmSpeed), "Crab rush", "m/s", 1, 20),
             Cfg(PageWildlife, nameof(Tuning.crabSpeed), "Crab speed with glove", "m/s", 1, 15),
             Cfg(PageWildlife, nameof(Tuning.crabPack), "Crabs attacking at once", "", 1, 8, 2, 5),
+            Cfg(PageWildlife, nameof(Tuning.crabRing), "Distance of waiting crabs", "m", 2, 12),
+            Cfg(PageWildlife, nameof(Tuning.sneakSense), "Alert radius while sneaking", "m", 0, 15),
+            Cfg(PageWildlife, nameof(Tuning.nightWindup), "Attack windup at night", "x", .2f, 2),
+            Cfg(PageWildlife, nameof(Tuning.nightPause), "Attack pause at night", "x", .2f, 2),
+            Cfg(PageWildlife, nameof(Tuning.stingReach), "Bee sting reach", "m", .3f, 4),
+            Cfg(PageWildlife, nameof(Tuning.stingPause), "Bee sting pause", "s", .3f, 10),
             Cfg(PageWildlife, nameof(Tuning.vision), "Bee sight range", "m", 2, 30),
             Cfg(PageWildlife, nameof(Tuning.cone), "Bee view threshold", "", -.95f, .99f),
             Cfg(PageWildlife, nameof(Tuning.hearing), "Bee hearing", "x", 0, 2),
@@ -503,8 +511,51 @@ public sealed partial class Fernlicht
                     v => a.nightHp = v
                 )
             );
+            AddBehaviour(list, a);
         }
         return tools = list.ToArray();
+    }
+
+    /// <summary>Verhaltenswerte einer Tierart. Biene und Fische haben kein Angriffsverhalten aus der Artentabelle.</summary>
+    static void AddBehaviour(List<Tool> list, AnimalTuning animal)
+    {
+        if (
+            !speciesTable.TryGetValue(animal.id, out Species now)
+            || now.kind == KindFish
+            || !standardSpecies.TryGetValue(animal.id, out Species standard)
+        )
+            return;
+        void Add(string field, string label, string unit, float low, float high)
+        {
+            FieldInfo info = typeof(Species).GetField(field);
+            list.Add(
+                Beast(
+                    animal,
+                    field,
+                    label,
+                    unit,
+                    low,
+                    high,
+                    (float)info.GetValue(standard),
+                    () => (float)info.GetValue(now),
+                    v => info.SetValue(now, v)
+                )
+            );
+        }
+        // Gorilla, Wolf und Krabbe: Tempo bei der Verfolgung auf der Seite Wildlife
+        if (now.kind != KindGorilla && now.kind != KindWolf && now.kind != KindCrab)
+            Add(nameof(Species.speed), "Pursuit speed", "m/s", 0, 15);
+        Add(nameof(Species.stroll), "Patrol speed", "m/s", 0, 8);
+        Add(nameof(Species.sense), "Alert radius", "m", 0, 40);
+        if (standard.daySense >= 0)
+            Add(nameof(Species.daySense), "Alert radius by day", "m", 0, 40);
+        if (standard.leash > 0)
+            Add(nameof(Species.leash), "Territory radius", "m", 1, 80);
+        Add(nameof(Species.strike), "Attack distance", "m", .5f, 8);
+        Add(nameof(Species.reach), "Extra reach", "m", 0, 4);
+        Add(nameof(Species.windup), "Attack windup", "s", .1f, 3);
+        Add(nameof(Species.cooldown), "Attack pause", "s", .2f, 10);
+        Add(nameof(Species.turn), "Turning", "x", .5f, 20);
     }
 
     static readonly Tuning standardTuning = new Tuning(); // unveränderte Vorgaben

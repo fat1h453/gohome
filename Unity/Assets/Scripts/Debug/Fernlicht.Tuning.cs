@@ -13,6 +13,7 @@ public sealed partial class Fernlicht
         public float wetSpeed = 0.71f; // Tempofaktor im Wasser
         public float aimSpeed = 0.81f; // Tempofaktor beim Zielen
         public float grappleSpeed = 0.856f; // Tempo des Greifhakens
+        public float grappleRange = 37.0f; // Reichweite des Greifhakens (m)
         public float cadence = 1.0f; // Schrittfrequenz
         public float xp = 1.0f; // Faktor für das Sprint-Training
         public float notice = 3.5f; // Dauer der Stufenanzeige in Sekunden
@@ -22,6 +23,7 @@ public sealed partial class Fernlicht
         public float grace = 0.91f; // Unverwundbarkeit nach einem Treffer in Sekunden
         public float laserPower = 3.0f; // Schaden der früheren Strahlenwaffe
         public float snowballPower = 3.0f; // Schaden des Schneeballs
+        public float snowballSpeed = 26.0f; // Fluggeschwindigkeit des Schneeballs (m/s)
         public float snowballFireRate = 3.0f; // Würfe pro Sekunde
         public float animalDamage = 1.0f; // Faktor für Schaden durch Tiere
         public float nightDamageMultiplier = 1.55f; // zusätzlicher Schadensfaktor bei Nacht
@@ -49,6 +51,12 @@ public sealed partial class Fernlicht
         public float swarmSpeed = 12.4f; // Tempo der Krabben ohne Handschuh
         public float crabSpeed = 4.8f; // Tempo der Krabben, wenn man den Handschuh hat
         public float crabPack = 3; // so viele Krabben greifen gleichzeitig an
+        public float crabRing = 4.6f; // Abstand der wartenden Krabben (m)
+        public float sneakSense = 3.7f; // größter Abstand, auf den Tiere eine schleichende Figur bemerken (m)
+        public float nightWindup = 0.82f; // Dauer des Ausholens bei Nacht im Verhältnis zum Tag
+        public float nightPause = 0.74f; // Pause zwischen Angriffen bei Nacht im Verhältnis zum Tag
+        public float stingReach = 1.28f; // Reichweite des Bienenstichs (m)
+        public float stingPause = 2.2f; // Pause zwischen zwei Stichen (s)
         public float vision = 15.0f; // Sichtweite der Biene
         public float cone = 0.26f; // Sichtfeld der Biene (1 = nur geradeaus)
         public float hearing = 1.0f; // Gehör der Biene
