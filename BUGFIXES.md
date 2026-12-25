@@ -21,6 +21,7 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 | B-13 | README nennt falsche Taste für die Statistik | niedrig | behoben |
 | B-14 | Krabben stecken im Wasserbiom ineinander | mittel | behoben, auf Bildern geprüft, Schwierigkeit noch nicht gespielt |
 | B-15 | Umgebungsschleifen springen hörbar am Schleifenpunkt | niedrig | behoben durch neue Schleifen, gemessen, nicht angehört |
+| B-16 | Bäume verdecken im Abspann das Shuttle | niedrig | behoben, mit vier Seeds auf Bildern geprüft |
 
 ## B-01 Gorilla lässt keine Angel fallen
 
@@ -124,3 +125,10 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Auswirkung:** Der Sprung beträgt im Dschungel das 9,6-Fache, beim Regen das 4,1-Fache eines üblichen Schritts zwischen zwei Abtastwerten.
 - **Ursache:** Anfang und Ende der alten Dateien `ambience_*` passen nicht zusammen, die ersten zwei Sekunden wiederholen sich.
 - **Lösung:** Neue Schleifen `bed*_day` und `bed*_night` (höchstens 1,9). Die alten Dateien liegen weiter im Projekt, werden aber nicht mehr gespielt.
+
+## B-16 Bäume verdecken im Abspann das Shuttle
+
+- **Reproduktion:** Seed 1 oder 42 laden und die Quest abschließen.
+- **Auswirkung:** Eine Tanne steht direkt vor der festen Kamera, vom Shuttle ist kaum etwas zu sehen.
+- **Ursache:** Die Kamerafahrt nimmt keine Rücksicht auf den Baumbestand des Seeds.
+- **Lösung:** Im Abspann werden Tannen und Eis nahe der Sichtlinie nicht gezeichnet (`HidesRescue`). Geprüft mit den Seeds 1, 42, 12345 und 20261225.

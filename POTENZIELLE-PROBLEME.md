@@ -76,7 +76,9 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 
 - **P-35** Die 61 neuen Klänge sind berechnet und nur gemessen, nicht angehört. Glaubwürdigkeit der Tierstimmen und das Verhältnis von Musik, Umgebung und Rufen müssen mit Kopfhörern beurteilt werden.
 - **P-36** Harte Dekoration (Solarwracks, Kühlrohre, Masten, vereiste Felsen, Holzstapel, junge Ahorne) ist ein Hindernis. Sie hält Abstand zu Wegen und Questorten, die Kollision ist aber noch nicht im Spiel abgelaufen.
-- **P-37** Bäume, Farne, Blüten und einige Bauten stammen weiter aus `Lumen.bytes`. "Vollständig neu gestaltet" aus dem KI-Plan ist dafür nicht erfüllt, weil sie zum neuen Stil passten.
+- **P-37** (erledigt) Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut. Aus `Lumen.bytes` kommen noch Gelände, Himmel, Meer, einfache Effektformen sowie Körper, Gesicht, Haare und Kleidung der Spielfigur.
+- **P-42** Pflanzen und Tiere sind nur auf Standbildern geprüft: Schwingen im Wind, der Wechsel zum Fernmodell bei 30 m und die Übergänge zwischen Gangarten müssen im Spiel angesehen werden.
+- **P-43** Bei hohem Tempo rutschen die Füße mancher Tiere leicht, weil die Schrittrate fest an den Weg gekoppelt ist (`Species.step`).
 - **P-40** Die Presets Cozy und Hard sowie die Werte der neuen Tiere sind geschätzt, nicht gespielt.
 - **P-41** (erledigt) Sprechblasen sind jetzt Text statt Bild und folgen der Textgröße. Die alten Bilder `Satz0` bis `Satz13` liegen noch in `Resources` und vergrößern den Build um ihre Dateigröße, das Spiel lädt sie nicht.
 - **P-38** Haltungen, Antenne, Flüssigkeit in der HP-Kugel und Steppenläufer sind nur auf Standbildern geprüft, nicht in Bewegung.

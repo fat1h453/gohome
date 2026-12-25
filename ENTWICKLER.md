@@ -129,9 +129,21 @@ Der Weg führt vom Leichten zum Schweren: Dschungel und Herbst mit schwachen Tie
 
 ## Neue Modelle
 
-Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in `Resources/CreatureModels.bytes`, `PropModels.bytes` und `PlayerModels.bytes`. Beim Start ersetzen sie gleichnamige Modelle aus `Lumen.bytes`. Zum Zurücknehmen eines Modells genügt es, es aus dem Bauskript zu entfernen und neu zu exportieren.
+Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in eigenen Dateien unter `Resources`:
 
-Häufige Modelle haben eine vereinfachte Fassung für die Ferne (`FarModels.bytes`, gleicher Name mit angehängtem `~`). Nach Änderungen an einem Modell aus der Liste `KEEP` das Skript `Blender/build_far_models.py` neu ausführen, sonst springt das Aussehen bei 30 m Abstand. Harte Dekoration bekommt ihr Hindernis in `DecorHull` (`World/Fernlicht.Decor.cs`).
+| Skript | Datei | Inhalt |
+|---|---|---|
+| `build_creatures.py` | `CreatureModels.bytes` | alle Tiere |
+| `build_props.py` | `PropModels.bytes` | Felsen, Kakteen, Lampen, Dekoration |
+| `build_plants.py` | `PlantModels.bytes` | Bäume, Farne, Gräser, Blüten, Wolken, Berge, samt Fernmodellen |
+| `build_structures.py` | `StructureModels.bytes` | Iglu, Ruine, Dock, Wabe, Funkmast, Flugzeug, Shuttle, Werkzeuge, Inuit |
+| `build_player_gear.py` | `PlayerModels.bytes` | Rückengerät und Ausrüstung |
+
+Kollision, Weltdaten und Kamera sind auf Drehpunkt, Stammradius und Durchgänge der ursprünglichen Modelle abgestimmt. Neue Fassungen müssen diese Maße einhalten.
+
+ Beim Start ersetzen sie gleichnamige Modelle aus `Lumen.bytes`. Zum Zurücknehmen eines Modells genügt es, es aus dem Bauskript zu entfernen und neu zu exportieren.
+
+Häufige Modelle haben eine vereinfachte Fassung für die Ferne (`FarModels.bytes`, gleicher Name mit angehängtem `~`). Pflanzen bringen ihre Fernmodelle aus `build_plants.py` selbst mit. Für alle Modelle aus der Liste `KEEP` nach Änderungen das Skript `Blender/build_far_models.py` neu ausführen, sonst springt das Aussehen bei 30 m Abstand. Harte Dekoration bekommt ihr Hindernis in `DecorHull` (`World/Fernlicht.Decor.cs`).
 
 ## Startbildschirm und Unity-Lizenz
 
