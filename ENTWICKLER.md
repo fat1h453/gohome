@@ -80,6 +80,8 @@ Das Projekt darf dabei nicht im Unity-Editor geöffnet sein. Das Ergebnis liegt 
 
 `Assets/Editor/FernCheck.cs` prüft, ob bekannte Seeds dieselbe Welt ergeben, ob die Greifhaken-Route erreichbar ist und ob sich die Quest abschließen lässt. Vor jedem Commit ausführen. Neue Schaltflächen und Regler in Menüs mit `MenuButton`, `MenuSlider` und `MenuToggle` anlegen, sonst sind sie mit dem Controller nicht erreichbar.
 
+Testläufe sind stumm: Mit `-batchmode` spielt das Spiel nie Ton ab, bei einem Lauf mit Fenster hilft `Fernlicht.exe -mute` (`Silent` in `Audio/Fernlicht.Audio.cs`).
+
 ## Tag, Nacht und Schwierigkeit
 
 `World/Fernlicht.DayNight.cs` steuert die Zeit. Ein Tag dauert 1200 Sekunden: etwa 7,5 Minuten hell, 5,7 Minuten dunkel, dazwischen je rund 3,4 Minuten Dämmerung. `daylight` läuft von 1 (Tag) bis 0 (Nacht). `NightLevel()` macht daraus den Wert für die Tiere, er steigt erst in der zweiten Hälfte der Dämmerung.

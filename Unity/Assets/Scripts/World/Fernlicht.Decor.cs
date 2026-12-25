@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Zusätzliche Dekoration je Biom, reine Darstellung ohne Kollision.
+// Zusätzliche Dekoration je Biom. Große, harte Stücke sind Hindernisse (DecorHull), Pflanzen und Kleinteile nicht.
 // Die Modelle stammen aus Blender/build_props.py (PropModels.bytes).
 // Die Plätze hängen nur vom Seed ab. Die Zufallsfolge der Weltgenerierung und die Liste props bleiben unberührt.
 public sealed partial class Fernlicht
@@ -157,7 +157,7 @@ public sealed partial class Fernlicht
 
     readonly List<DecorItem> decor = new List<DecorItem>(); // alle Stücke dieser Welt
     readonly List<DecorItem> decorNear = new List<DecorItem>(); // die in diesem Bild sichtbaren
-    int decorSeed; // Seed, zu dem die Liste gehört
+    int worldSolids; // Zahl der Hindernisse ohne Dekoration, sie stehen in solids zuerst
     uint decorState; // eigene Zufallsfolge, unabhängig von Rand
 
     /// <summary>Zufallszahl der Dekoration.</summary>
@@ -169,11 +169,11 @@ public sealed partial class Fernlicht
         return a + (b - a) * ((decorState >> 8) / 16777216f);
     }
 
-    /// <summary>Verteilt die Dekoration für den aktuellen Seed.</summary>
+    /// <summary>Verteilt die Dekoration für den aktuellen Seed. Läuft in Layout nach BuildHulls.</summary>
     void PlaceDecor()
     {
         decor.Clear();
-        decorSeed = worldSeed;
+        worldSolids = solids.Count;
         decorState = (uint)worldSeed * 2654435761u + 97u;
         if (decorState == 0)
             decorState = 1;
@@ -199,6 +199,29 @@ public sealed partial class Fernlicht
                     );
                     break;
                 }
+        foreach (DecorItem item in decor)
+            DecorHull(item);
+    }
+
+    /// <summary>Legt die Hindernisse eines harten Dekorationsstücks an. Maße in Metern bei Größe 1.</summary>
+    void DecorHull(DecorItem item)
+    {
+        Thing p = Spot(item.x, item.y, item.z);
+        p.id = item.kind.id;
+        p.a = item.turn;
+        p.s = item.size;
+        if (p.id == "logStack")
+            Shape(p, 0, -.3f, 0, 1.62f, 1.33f, 1.64f);
+        if (p.id == "fernMaple")
+            Shape(p, 0, -.3f, 0, .24f, 2, .24f);
+        if (p.id == "icicles")
+            Shape(p, 0, -.3f, 0, 2.5f, 2.2f, .86f);
+        if (p.id == "signalMast")
+            Shape(p, 0, -.3f, 0, .5f, 4.6f, .5f);
+        if (p.id == "solarWreck")
+            Shape(p, 0, -.4f, 0, 2.2f, 1.6f, 1.4f);
+        if (p.id == "pipeFall")
+            Shape(p, 0, -.3f, -.65f, 2.6f, 3, 1.8f);
     }
 
     /// <summary>Würfelt einen Punkt im Biom k.</summary>
@@ -280,8 +303,6 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet die nächstgelegene Dekoration und die Steppenläufer.</summary>
     void DrawDecor()
     {
-        if (decorSeed != worldSeed)
-            PlaceDecor();
         decorNear.Clear();
         foreach (DecorItem item in decor)
         {

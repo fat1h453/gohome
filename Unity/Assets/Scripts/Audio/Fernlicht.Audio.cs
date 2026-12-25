@@ -14,10 +14,15 @@ public sealed partial class Fernlicht
     /// <summary>Liest einen gespeicherten Lautstärkewert.</summary>
     static float Pref(string id) => Mathf.Clamp01(PlayerPrefs.GetFloat("fernlicht." + id, 1));
 
+    /// <summary>Kein Ton bei Testläufen: immer ohne Fenster (-batchmode), sonst mit dem Startparameter -mute.</summary>
+    static bool Silent() =>
+        Application.isBatchMode
+        || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-mute") >= 0;
+
     /// <summary>Überträgt die Lautstärkeregler auf die Tonausgänge.</summary>
     void ApplyMix()
     {
-        AudioListener.volume = master;
+        AudioListener.volume = Silent() ? 0 : master;
         ambientOut.volume = nature;
         audioOut.volume = effects;
         foley.volume = bodySounds;

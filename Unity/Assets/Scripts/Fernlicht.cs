@@ -284,6 +284,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         viewCamera.clearFlags = CameraClearFlags.SolidColor;
         viewCamera.backgroundColor = new Color(.58f, .9f, .98f);
         cameraGO.AddComponent<AudioListener>();
+        if (Silent())
+            AudioListener.volume = 0;
         InitializeBreathRenderer();
         InitializeWeather();
         InitializeScreenEffects();

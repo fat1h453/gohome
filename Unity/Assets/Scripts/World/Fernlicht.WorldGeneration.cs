@@ -554,6 +554,7 @@ public sealed partial class Fernlicht
         ReadLand();
         Sites();
         BuildHulls();
+        PlaceDecor();
         PlaceNewSpecies();
         ResetWorld(0);
     }

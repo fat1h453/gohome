@@ -273,9 +273,14 @@ public static class FernCheck
             hash = (hash ^ (ulong)(long)Math.Round(value * 1000.0)) * 1099511628211;
         }
         foreach (string list in new[] { "lands", "props", "peaks", "solids" })
-        foreach (object thing in (IList)Get(game, list))
-        foreach (string field in new[] { "x", "y", "z", "s", "a" })
-            Add((float)Get(thing, field));
+        {
+            var things = (IList)Get(game, list);
+            // Hindernisse der Dekoration stehen hinten und zählen nicht zur festen Welt
+            int count = list == "solids" ? (int)Get(game, "worldSolids") : things.Count;
+            for (int i = 0; i < count; i++)
+                foreach (string field in new[] { "x", "y", "z", "s", "a" })
+                    Add((float)Get(things[i], field));
+        }
         // Nur die 29 ursprünglichen Tiere zählen, spätere Arten dürfen hinzukommen
         var animals = (IList)Get(game, "creatures");
         for (int i = 0; i < 29; i++)
