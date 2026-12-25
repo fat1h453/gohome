@@ -1,0 +1,38 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.9f1 (7a9955a4f2fa) revision 8034645'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Professional' Language: 'de' Physical Memory: 32527 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+[Licensing::IpcConnector] Connection to channel LicenseClient-fatih refused
+Process architecture: x64
+Date: 2026-12-25T03:20:37Z
+Assertion failed on expression: 'SUCCEEDED(hr)'
+Assertion failed on expression: 'wmiOpened'
+Assertion failed on expression: 'ERROR_SUCCESS == status'
+
+COMMAND LINE ARGUMENTS:
+E:\Neuer Ordner\6000.3.9f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+C:\Users\fatih\Downloads\Fernlicht-Castaway\Fernlicht-Castaway\Unity
+-buildTarget
+Android
+-executeMethod
+FernBuild.AndroidApk
+-logFile
+C:\Users\fatih\Downloads\Fernlicht-Castaway\Fernlicht-Castaway\Unity-Android-Build.log
+Successfully changed project path to: C:\Users\fatih\Downloads\Fernlicht-Castaway\Fernlicht-Castaway\Unity
+C:/Users/fatih/Downloads/Fernlicht-Castaway/Fernlicht-Castaway/Unity
+[Licensing::Module] Successfully launched the LicensingClient (PId: 5028)
+Exiting without the bug reporter. Application will terminate with return code 1Starting IPC server.
+Named pipe Unity-LicenseClient-fatih already exists
+Shut down.
+Unable to retrieve BIOS serial number. Exception: System.UnauthorizedAccessException: Zugriff verweigert
+
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode, IntPtr errorInfo)
+   at System.Management.ManagementScope.InitializeGuts(Object o)
+   at System.Management.ManagementScope.Initialize()
+   at System.Management.ManagementObjectSearcher.Initialize()
+   at System.Management.ManagementObjectSearcher.Get()
+   at Unity.Licensing.Platform.SystemInfo.WindowsSystemInformation.get_BIOSIdentifier()

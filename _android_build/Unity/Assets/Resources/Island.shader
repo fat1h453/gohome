@@ -1,0 +1,246 @@
+Shader "Fernlicht/Atmosphere" {
+ Properties {
+  _Sun ("Shadow", 2D) = "black" {}
+  _Kind ("Surface",Float) = 0
+  _Daylight ("Daylight",Range(0,1)) = 1
+  _LevelPulse ("Level pulse",Vector) = (0,0,1,0)
+  _HealthIndicator ("Health indicator",Float) = 0
+  _Health ("Health",Range(0,1)) = 1
+  _HealthYellow ("Health yellow threshold",Range(0,1)) = .5
+  _HealthRed ("Health red threshold",Range(0,1)) = .2
+  _Beacon ("Health beacon",Float) = 0
+  _NightCreature ("Night creature",Float) = 0
+  _NightLevel ("Night level",Range(0,1)) = 0
+  _AnimalEye ("Animal eye",Float) = 0
+  _Phase ("Water time",Float) = 0
+  _CharacterTint ("Character tint",Color) = (1,1,1,1)
+  _SkinTint ("Skin tint",Color) = (1,1,1,1)
+  _HairTint ("Hair tint",Color) = (1,1,1,1)
+  _Canister ("Canister fog",Float) = 0
+  _SnowGlove ("Snow glove",Float) = 0
+ }
+ SubShader {
+  Tags {"RenderType"="Opaque" "Queue"="Geometry"}
+  Pass {
+   Cull Off
+   ZWrite On
+   CGPROGRAM
+   #pragma vertex vert
+   #pragma fragment frag
+   #pragma target 3.0
+   #include "UnityCG.cginc"
+   float _Kind, _Phase, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
+   sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
+float occlusion(float3 p){
+ float2 uv=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
+ float edge=max(abs(uv.x-.5),abs(uv.y-.5));
+ if(edge>.498)return 0.0;
+ float v=0.0;
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+  float2 texel=tex2D(_Sun,uv+float2((float)i,(float)j)*.00056).rg;
+  float diff=dot(texel,float2(80.0,.31372549))-16.0-p.y;
+  v+=smoothstep(.078,.223,diff);
+ }
+ return v*.111111*(1.0-smoothstep(.395,.49,edge));
+}
+float field(float2 p){
+ return frac(52.982*frac(dot(p,float2(.694212,.17133))));
+}
+float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=saturate(dot(pa,ba)/max(dot(ba,ba),1e-5));return length(pa-ba*h);}
+   struct InputVertex { float4 vertex : POSITION; float4 color : COLOR; };
+   struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; };
+   ToPixel vert(InputVertex v){
+    ToPixel o;
+    o.vertex=UnityObjectToClipPos(v.vertex);
+    o.world=mul(unity_ObjectToWorld,v.vertex).xyz;
+    if(_Kind==3)o.world.x+=sin(_Phase*1.28+o.world.z*1.37+o.world.x*.68)*min(.126,max(0.0,v.vertex.y)*.075);
+ float mirage=_Mood.y*smoothstep(7.0,38.0,length(o.world-_WorldSpaceCameraPos))*exp(-.094*max(0.0,o.world.y-_WorldSpaceCameraPos.y));
+ o.world.x+=mirage*(.043*sin(6.7*o.world.y+_Phase*3.2+o.world.z*.85)+.021*sin(o.world.z*3.2-_Phase*4.3));
+ o.world.y+=mirage*.047*sin(o.world.x*1.71+_Phase*3.31+sin(o.world.z*.61));
+    o.vertex=mul(UNITY_MATRIX_VP,float4(o.world,1));
+    o.col=v.color.rgb; if(abs(v.color.a*255-41)<.4)o.col*=_SkinTint.rgb; if(abs(v.color.a*255-82)<.4)o.col*=_HairTint.rgb;o.lensPos=v.vertex.xyz;
+    return o;
+   }
+   float4 frag(ToPixel i):SV_Target{
+   if(_Beacon>.5){float h=saturate(_Health);float fade=_AnimalEye>.5?1.0-smoothstep(12.0,30.0,length(i.world-_WorldSpaceCameraPos)):1.0;return float4(lerp(float3(.65,.12,.08),float3(.18,.66,.28),h)*(.75+.12*h)*fade,1.0);}
+    float3 pos=i.world; float3 col=i.col;
+ float3 d=pos-_WorldSpaceCameraPos;
+ float3 dir=normalize(d);
+ float3 c=i.col; float canisterFog=0.0;
+ if(_NightCreature>.5)c*=lerp(float3(1.0,1.0,1.0),float3(.24,.28,.4),_NightLevel);
+ float3 mist=float3(.259,.395,.551)+_Mood.x*float3(.311,-.059,-.142)+_Mood.y*float3(.435,.019,-.132)+_Mood.z*float3(.036,.024,.142)+_Mood.w*float3(-.117,.089,.023);
+ float3 zenith=float3(.035,.058,.191)+_Mood.x*float3(.104,-.01,.047)+_Mood.y*float3(.155,.019,.067)+_Mood.z*float3(.024,.037,.089)+_Mood.w*float3(-.022,.031,.038);
+ mist+=float3(.11,.12,.134)+_Mood.y*float3(.13,.129,.036)+_Mood.z*float3(.154,.187,.135);
+ zenith+=_Mood.y*float3(.12,.26,.31)+_Mood.z*float3(.14,.17,.22);
+ float daylight=dot(dir,normalize(float3(-.55,1.0,.62)));
+ if(_Kind==1){
+  float t=clamp(dir.y,0.0,1.0);
+  c=lerp(mist,zenith,smoothstep(-.074,.678,t));
+  float2 dome=dir.xz/(1.0+dir.y*.87)*164.0;
+  float seed=frac(sin(dot(floor(dome),float2(52.4,177.193)))*4712.0);
+  float spark=length(frac(dome)-float2(.5,.5));
+  c+=float3(1.0,.93,.79)*smoothstep(.952,1.0,seed)*(1.0-smoothstep(.012,.196,spark))*(.78+.22*sin(_Phase*1.71+seed*316.0))*smoothstep(-.04,.26,dir.y)*(1.0-_Daylight);
+  c+=float3(.095,.123,.23)*pow(max(0.0,daylight),16.0)*_Daylight;
+  c+=float3(.38,.319,.161)*smoothstep(.9967,.9972,daylight)*_Daylight;
+  float2 p=float2(dir.x-.354,dir.y-.346);
+  float radi=length(p);
+  float2 band=float2(p.x*.968+p.y*.251,-p.x*.251+p.y*.968);
+  float orbit=length(band*float2(1.0,4.5));
+  if(dir.z>.12&&radi<.203){
+   float glow=sqrt(max(0.0,1.0-radi*radi/.041209));
+   float3 planet=lerp(float3(.57,.48,.678),float3(1.0,.809,.61),clamp(glow*.9-p.x*2.0+p.y,0.0,1.0));
+   c=lerp(c,planet,.78);
+  }
+  if(dir.z>.12&&orbit>.241&&orbit<.41&&(radi>.203||band.y<0.0)){
+   c=lerp(c,float3(1.0,.86,.667),.6+.26*sin(orbit*156.0));
+  }
+  if(_Mood.z>.01)c+=_Mood.z*float3(.1,.45,.37)*smoothstep(.03,.46,t)*pow(.5+.5*sin(7.0*dir.x+4.0*dir.z+sin(dir.y*7.0+_Phase*.13)),4.0);
+ }else{
+  if(_Kind==2){
+   float a=sin(pos.x*1.63+pos.z*.68+_Phase)+sin(pos.z*4.28+_Phase*.84)+sin(pos.x*.81-pos.z*1.2-_Phase);
+   c=lerp(float3(.046,.266,.412),float3(.089,.628,.702),.47+.24*sin(pos.z*.44+pos.x*.23)+a*.063);
+   c+=float3(.443,.536,.72)*smoothstep(2.35,2.52,a);
+   c=lerp(c,mist,.24*pow(1.0-abs(dir.y),4.0));
+  }
+  float dep=length(d);
+  float3 norm=normalize(cross(ddx(pos),ddy(pos))+float3(.0000001,.0000001,.0000001));
+  if(dot(norm,dir)>0.0)norm=-norm;
+  float3 lightDir=normalize(float3(-.55,1.0,.62));
+  float facing=max(0.0,dot(norm,lightDir));
+  float shade=occlusion(pos);
+  float ht=clamp(pos.y*.091,0.0,1.0);
+  float speck=field(floor((pos.xz+pos.y*.42)*31.0))-.5;
+  float pigment=sin(pos.x*3.49+sin(pos.z*.731)*5.0)*sin(pos.z*4.01+pos.x*.27);
+  float sun=1.0-shade;
+  float sheen=pow(max(0.0,dot(reflect(dir,norm),lightDir)),19.0);
+  if(_Kind==2){
+   float ripple=sin(pos.z*3.97+pos.x*1.14+sin(pos.x*1.74+_Phase)+_Phase*.89);
+   float glint=smoothstep(.88,1.0,ripple)*smoothstep(.1,.94,sin(1.7*pos.x+sin(pos.z*3.0)+_Phase*.55));
+   c+=float3(.39,.39,.27)*glint;
+   c=lerp(c,mist,.43*pow(1.0-abs(dir.y),2.0));
+   c*=1.0-shade*.26;
+  }else{
+   float3 tintShade=float3(.546,.675,.76)+float3(.071,.061,.142)*ht;
+   float3 tintSun=float3(1.04,1.0,.907)+float3(.171,.134,.084)*facing;
+   c*=lerp(tintSun,tintShade,shade);
+   c+=float3(.036,.054,.083)*shade;
+   c+=.026*pigment*c+.013*speck;
+   float rim=pow(1.0-clamp(-dot(dir,norm),0.0,1.0),3.0);
+   c+=sun*float3(1.0,.843,.531)*(.085*rim+sheen*.073);
+   if(_Kind==3)c+=float3(.079,.071,.016)*sun*max(0.0,daylight)*(.3+.7*rim);
+  }
+  float3 diffuse=float3(.478,.604,.783)+_Mood.x*float3(.305,-.032,-.137)+_Mood.y*float3(.406,.011,-.21)+_Mood.z*float3(-.052,-.026,.108)+_Mood.w*float3(-.041,.039,.037);
+  c*=diffuse;
+  float edgeLight=pow(1.0-clamp(-dot(dir,norm),0.0,1.0),3.0);
+  c+=float3(.085,.084,.144)*edgeLight*(.38+.62*sun);
+  float unlit=clamp(1.0-dep/10.0,0.0,1.0);
+  c+=col*.196*unlit;
+  float igloo=length(pos.xz-(station.xz+float2(6.0,5.0)));
+  c+=float3(.496,.21,.067)*exp(-igloo*igloo*.087);
+  for(int l=0;l<8;l++){
+   float3 delta=gleams[l].xyz-pos;
+   float rad=dot(delta,delta);
+   float lum=gleams[l].w;
+   float hot=step(0.0,lum);
+   float flicker=.968+.065*sin(_Phase*4.6+gleams[l].x)+.041*sin(_Phase*8.15+gleams[l].z);
+   float3 colorLight=lerp(float3(.055,.758,.972),float3(1.0,.452,.102),hot);
+   float faceLight=.42+.58*max(0.0,dot(norm,delta)*rsqrt(rad+.005));
+   float nearLight=abs(lum)*flicker/(1.0+rad*.515);
+   float3 lightVec=gleams[l].xyz-_WorldSpaceCameraPos;
+   float closest=clamp(dot(lightVec,dir),0.0,dep);
+   float3 nearest=lightVec-dir*closest;
+   float d2=dot(nearest,nearest);
+   float halo=.057/(1.0+d2*2.35)+.27/(1.0+d2*16.0);
+   c+=colorLight*(nearLight*(.103+faceLight*(.18+col*.38))+halo*abs(lum)*flicker);
+   c+=float3(.16,.18,.152)*nearLight*nearLight*faceLight;
+  }
+  float shine=max(smoothstep(.72,.99,col.g)*smoothstep(.72,.99,col.r)*(1.0-col.b),smoothstep(.77,1.0,col.g)*smoothstep(.73,.97,col.b)*(1.0-col.r));
+  c+=col*.25*shine;
+  float3 footDistance=(pos-_Contact.xyz)*float3(1.7,3.8,1.7);
+  c*=1.0-.49*exp(-dot(footDistance,footDistance));
+  float lowMist=exp(-.292*max(pos.y,0.0))*(.81+.19*sin(pos.z*.33+pos.x*.24+_Phase*.126));
+  float path=max(0.0,dep-5.0);
+  float fog=1.0-exp(-path*(.012+.00091*path+.024*lowMist+.00127*_Mood.z*path)*(1.0+1.5*_Canister));
+  canisterFog=fog*_Canister;
+  float dune=sin(pos.x*3.1+pos.z*6.2+sin(pos.x*.86+pos.z*.56)*2.1);
+  c+=_Mood.y*float3(.143,.086,.027)*smoothstep(.06,.68,col.r-col.b)*(.86+.31*dune);
+  float3 vapor=mist+lowMist*float3(.038,.054,.072);
+  c=lerp(c,vapor,clamp(fog,0.0,.997));
+  float beam=sin((pos.x+.55*pos.y)*.87+pos.z*.24+_Phase*.061);
+  c+=float3(.056,.067,.1)*smoothstep(.48,1.0,beam)*pow(max(0.0,daylight),3.0)*smoothstep(4.0,24.0,dep);
+ }
+ float3 relayDelta=station.xyz-_WorldSpaceCameraPos;
+ float relayAlong=clamp(dot(relayDelta,dir),0.0,length(d));
+ float3 rayOffset=relayDelta-dir*relayAlong;
+ float rounding=dot(rayOffset,rayOffset);
+ float signalPower=.19+.81*pow(max(0.0,cos(_Phase*4.25)),6.0);
+ c+=float3(1.0,.26,.058)*signalPower*(1.67/(1.0+rounding*4.0)+.18/(1.0+rounding*.33))*exp(-.009*length(relayDelta));
+ float sunArc=max(0.0,dot(dir,normalize(float3(1.0,.165,.068))));
+ float veil=.5+.5*sin(dir.y*51.0+dir.x*9.0+_Phase*3.1+sin(dir.z*11.0-_Phase*2.7));
+ c+=_Mood.z*float3(.064,.075,.09)*veil;
+ c+=_Mood.y*float3(1.0,.64,.27)*(.33*pow(sunArc,11.0)+.53*pow(sunArc,135.0)+.064*veil);
+ if(_Kind==1)c+=_Mood.y*float3(1.0,.87,.61)*smoothstep(.9981,.9986,sunArc);
+ c+=float3(.032,.039,.066)*pow(max(daylight,0.0),5.0);
+ float nightBlend=1.0-_Daylight;
+ float luminance=dot(c,float3(.2126,.7152,.0722));
+ float3 nightColor=c*float3(.24,.34,.57)+float3(.006,.011,.035);
+ c=lerp(c,nightColor,nightBlend*(1.0-.82*smoothstep(.55,1.3,luminance)));
+ c*=1.048*lerp(_CharacterTint.rgb,float3(1.0,1.0,1.0),saturate(canisterFog));
+ float3 excess=max(c-.75,float3(0.0,0.0,0.0));
+ c=min(c,float3(.75,.75,.75))+excess/(1.0+excess*3.59);
+
+ if(_HealthIndicator>.5){
+    float lens=smoothstep(.50,.75,col.g)*smoothstep(.47,.70,col.b)*(1.0-smoothstep(.48,.62,col.r));
+    float2 uv=(i.lensPos.xy-float2(0.0,.432))/.100;
+    float radial=length(uv);
+    float lum=dot(c,float3(.299,.587,.114));
+    c=lerp(c,float3(1.0,.755,.046)*(.21+lum*1.08),.86);
+    float hp=saturate(_Health);
+    float rim=smoothstep(.74,.82,radial)*(1.0-smoothstep(.92,.99,radial));
+    float fill=1.0-smoothstep(hp*2.0-1.04,hp*2.0-.96,uv.y);
+    float3 hpColor=hp<=_HealthRed?lerp(float3(.82,.035,.018),float3(1.0,.12,.025),saturate(hp/max(.01,_HealthRed))):(hp<_HealthYellow?lerp(float3(1.0,.12,.025),float3(1.0,.76,.045),saturate((hp-_HealthRed)/max(.01,_HealthYellow-_HealthRed))):lerp(float3(1.0,.76,.045),float3(.12,.88,.24),saturate((hp-_HealthYellow)/max(.01,1.0-_HealthYellow))));
+    float3 glass=float3(.14,.071,.003)+hpColor*(.13+.51*fill+.24*(1.0-radial));
+    glass+=float3(.37,.28,.04)*exp(-9.0*length(uv-float2(-.28,.37)));
+    float pulse=frac(_LevelPulse.y*1.22);
+    float envelope=smoothstep(0.0,.14,_LevelPulse.y)*smoothstep(0.0,.28,_LevelPulse.x);
+    float fade=smoothstep(0.0,.16,pulse)*(1.0-smoothstep(.69,1.0,pulse))*envelope;
+    float2 p=uv/(1.0+(_LevelPulse.z-1.0)*.20);
+    float sd;
+    if(_LevelPulse.w>.5&&_LevelPulse.w<1.5){
+        sd=min(length(p-float2(.12,.29))-.09,segmentDistance(p,float2(.07,.17),float2(-.06,-.055))-.055);
+        sd=min(sd,segmentDistance(p,float2(.02,.10),float2(-.25,.21))-.045);
+        sd=min(sd,segmentDistance(p,float2(.03,.10),float2(.26,.00))-.045);
+        sd=min(sd,segmentDistance(p,float2(-.06,-.055),float2(-.30,-.30))-.052);
+        sd=min(sd,segmentDistance(p,float2(-.06,-.055),float2(.22,-.25))-.052);
+    }else if(_LevelPulse.w>1.5){
+        sd=min(segmentDistance(p,float2(-.43,.19),float2(-.24,.19)),segmentDistance(p,float2(-.43,.19),float2(-.43,-.19)));
+        sd=min(sd,segmentDistance(p,float2(-.43,-.19),float2(-.24,-.19)));
+        sd=min(sd,abs(length(p)-.155)-.045);
+        sd=min(sd,segmentDistance(p,float2(.20,.19),float2(.43,.19)));
+        sd=min(sd,segmentDistance(p,float2(.43,.19),float2(.20,-.19)));
+        sd=min(sd,segmentDistance(p,float2(.20,-.19),float2(.43,-.19)));
+        sd-=.035;
+    }else{
+        float2 arrowP=(uv-float2(0.0,lerp(-.34,.38,smoothstep(.0,1.0,pulse))))/(1.0+(_LevelPulse.z-1.0)*.44);
+        float shaft=max(abs(arrowP.x)-.115,abs(arrowP.y+.17)-.305);
+        float cap=max(abs(arrowP.x)+arrowP.y-.545,-arrowP.y+.055);
+        sd=min(shaft,cap);
+    }
+    float aa=clamp(fwidth(sd)*.63,.023,.155);
+    float glyph=1.0-smoothstep(-aa,aa,sd);
+    float stroke=1.0-smoothstep(.07-aa,.07+aa,sd);
+    float3 iconColor=_LevelPulse.w>.5&&_LevelPulse.w<1.5?float3(.62,1.35,1.65):(_LevelPulse.w>1.5?float3(.22,1.35,1.72):float3(1.47,1.21,.39));
+    glass=lerp(glass,float3(.025,.055,.075),fade*(.54+.46*stroke));
+    glass+=fade*iconColor*(.23*exp(-9.0*abs(sd))+.15*exp(-10.0*abs(sd)));
+    glass=lerp(glass,iconColor,glyph*fade);
+    glass+=rim*float3(.64,.47,.035)*(.44+.53*envelope);
+    c=lerp(c,glass,lens);
+ }
+
+ c=lerp(c,float3(.96,.98,1.0),saturate(_SnowGlove));
+ return float4(c,1);
+ }
+ ENDCG
+ }
+ }
+}
