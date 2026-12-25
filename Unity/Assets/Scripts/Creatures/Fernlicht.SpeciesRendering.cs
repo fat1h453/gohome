@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Darstellung und Animation der neueren Tierarten. Die Modelle stammen aus Blender/build_creatures.py.
+// Darstellung und Animation der Tierarten aus PlaceNewSpecies. Gorilla, Wolf, Eichhörnchen, Käfer, Krabbe und
+// Biene stehen in Fernlicht.WildlifeRendering.cs. Die Modelle stammen aus Blender/build_creatures.py.
 // Jedes Tier steht auf einem Bodenpunkt (Root). Der Rumpf bewegt sich darüber, die Beine erreichen ihre
 // Bodenpunkte über zwei Gelenke (Limb). So bleiben die Füße auch beim Ducken und Aufrichten am Boden.
 public sealed partial class Fernlicht
@@ -12,6 +13,7 @@ public sealed partial class Fernlicht
         public float still; // Gegenstück zu pace
         public float time; // Zeit für Ruhebewegungen
         public float step; // Schrittphase
+        public float windup; // Ausholen ohne Glättung: 0 bis 1 über die ganze Dauer
         public float charge; // Ausholen: 0 bis 1, das Warnsignal vor dem Angriff
         public float strike; // Zuschlagen: steigt schnell auf 1 und fällt wieder
         public float recoil; // Treffer: 1 bis 0
@@ -21,7 +23,7 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Zeichnet die Arten aus PlaceNewSpecies.
+    /// Zeichnet alle Arten außer Fuchs und Fisch, die in Fauna stehen.
     /// pace Lauftempo 0-1, e.stride Schrittphase, idle Zeit für Ruhebewegung, reach Ausholen 1-0,
     /// recoil Treffer 0-1, fallen Sterben 0-1, sink Versinken in Metern.
     /// </summary>
@@ -43,6 +45,7 @@ public sealed partial class Fernlicht
             still = 1 - pace,
             time = idle,
             step = e.stride,
+            windup = e.wind > 0 ? 1 - reach : 0,
             charge = e.wind > 0 ? Curve(Sat((1 - reach) * 1.9f)) : 0,
             strike = e.recovery > 0 ? Sin(3.14159f * Mathf.Pow(since, .55f)) : 0,
             recoil = recoil,
@@ -52,6 +55,21 @@ public sealed partial class Fernlicht
         };
         switch (e.kind)
         {
+            case KindForest:
+                DrawSquirrel(e, p, sink);
+                break;
+            case KindBeetle:
+                DrawBeetle(e, p, sink);
+                break;
+            case KindWolf:
+                DrawWolf(e, p, sink);
+                break;
+            case KindCrab:
+                DrawCrab(e, p, sink);
+                break;
+            case KindGorilla:
+                DrawGorilla(e, p, sink);
+                break;
             case KindDog:
                 DrawDog(e, p, sink);
                 break;
@@ -803,9 +821,10 @@ public sealed partial class Fernlicht
             : e.kind == KindFish ? 1.3f
             : e.kind == KindBird ? .55f
             : e.kind == KindForest ? 1.85f
-            : e.kind == KindBeetle || e.kind == KindCrab ? 1.25f
+            : e.kind == KindBeetle ? (striking ? 1.6f : 1.25f)
+            : e.kind == KindCrab ? (striking ? 2.05f : 1.35f)
             : e.kind == KindWolf ? 1.95f
-            : e.kind == KindGorilla ? 2.6f
+            : e.kind == KindGorilla ? (striking ? 3.15f : 2.6f)
             : e.kind == KindLizard ? (striking ? 2.55f : 1.35f)
             : e.kind == KindMonkey ? (striking ? 1.95f : 1.6f)
             : e.kind == KindDog ? 1.5f
