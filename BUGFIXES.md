@@ -1,0 +1,110 @@
+# Bugfixes
+
+Aufgenommen sind nur Fehler, die sich aus Code und Projektdateien eindeutig ergeben. Die Schritte unter "Reproduktion" sind aus dem Code abgeleitet. "Automatisch geprüft" heißt, dass `FernCheck.Run` den Fall headless abdeckt. Vermutungen stehen in [POTENZIELLE-PROBLEME.md](POTENZIELLE-PROBLEME.md).
+
+Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung oder Werkzeuge, mittel = spürbar falsch, niedrig = Randfall oder Kosmetik.
+
+| Nr. | Fehler | Priorität | Status |
+|---|---|---|---|
+| B-01 | Gorilla lässt keine Angel fallen, Spiel nicht abschließbar | kritisch | behoben, automatisch geprüft |
+| B-02 | Tierwerte im Debug-Menü lösen Ausnahme aus | hoch | behoben, automatisch geprüft |
+| B-03 | Todesbildschirm ohne Mauszeiger nach Pause beim Sterben | hoch | behoben, im Spiel noch zu testen |
+| B-04 | Startskripte suchen Unity 6000.3.9f1 | hoch | behoben; der Build-Befehl läuft headless, die .cmd-Dateien selbst sind noch nicht gestartet |
+| B-05 | Frühes Gespräch mit dem Inuit bringt die Quest durcheinander | mittel | behoben, automatisch geprüft |
+| B-06 | Lautstärke aus dem Optionsmenü wird beim Start überschrieben | mittel | behoben, im Spiel noch zu testen |
+| B-07 | Schneeball fliegt durch Gelände und blockiert weitere Würfe | mittel | Gelände behoben und automatisch geprüft; weiterhin nur ein Ball gleichzeitig |
+| B-08 | Presets speichern nicht alle Werte | niedrig | teilweise behoben: Schneeball-, Schadens- und Tierwerte; Seite Skills fehlt noch |
+| B-09 | Regler und Knöpfe ohne Wirkung | niedrig | teilweise behoben: "Character setup" wirkt jetzt |
+| B-10 | Heilungs-Rückmeldung rechnet fest mit 100 HP | niedrig | behoben, im Spiel noch zu testen |
+| B-11 | Lautstärkeänderung geht bei "Restart Game" verloren | niedrig | behoben, im Spiel noch zu testen |
+| B-12 | Kleine Werte für "Healed HP per level" bleiben nicht erhalten | niedrig | behoben, im Spiel noch zu testen |
+| B-13 | README nennt falsche Taste für die Statistik | niedrig | behoben |
+
+## B-01 Gorilla lässt keine Angel fallen
+
+- **Reproduktion:** Handschuh vom Inuit holen, Gorilla mit Schneebällen besiegen.
+- **Auswirkung:** Es erscheint keine Angel. Ohne Angel gibt es keinen Fisch und kein Ende. Nur Debug > Gear hilft weiter.
+- **Ursache:** Die Angel fällt nur in `Impact` bei Stufe 2 (`rodDropped=true`). Mit Handschuh ruft `Combat` aber immer `ThrowSnowball` auf und kehrt zurück; ohne Handschuh ignoriert `Impact` den Gorilla. `TickSnowball` behandelt den Tod ohne Belohnung. In `Fernlicht.html` ruft `Combat` noch `Impact(2)` auf.
+- **Lösung:** Die Todesfolgen aus `Impact` in eine gemeinsame Methode ziehen und auch in `TickSnowball` aufrufen. Dabei beachten: Der Gorilla kehrt nach 30 s zurück, darum die Angel nur vergeben, wenn weder `rod` noch `rodDropped` gesetzt ist, und `stage` nicht zurücksetzen.
+
+## B-02 Tierwerte im Debug-Menü lösen Ausnahme aus
+
+- **Reproduktion:** P > Wildlife, einen Tierregler wie "Fox damage" bewegen, dann mit P, Esc oder Resume schließen.
+- **Auswirkung:** `IndexOutOfRangeException` bei jedem Zeichnen. Das Menü lässt sich nicht schließen, bis der alte Wert genau wiederhergestellt ist, und die Tierwerte werden nie gespeichert.
+- **Ursache:** `ToolValues` liefert 91 Werte plus 32 Tierwerte, `ToolNames` nur 91 Namen. `CaptureChanges` greift mit demselben Index auf beide zu und läuft vor `debugOpen=false`.
+- **Lösung:** In `ToolNames` je Tier `solstice.cfg.animal.<id>.damage`, `.nightDamage`, `.hp`, `.nightHp` anhängen, in der Reihenfolge von `ToolValues`. `LoadTuning` liest diese Schlüssel bereits.
+
+## B-03 Todesbildschirm ohne Mauszeiger
+
+- **Reproduktion:** Sterben und während der 2,2 s langen Sterbeanimation zweimal Esc drücken.
+- **Auswirkung:** Der Todesbildschirm erscheint mit gesperrtem, unsichtbarem Zeiger. Die Knöpfe sind nicht erreichbar, und Esc ist dort abgeschaltet.
+- **Ursache:** `Pause` ruft beim Fortsetzen immer `Lock(true)` auf, auch für `state` 8. Der Wechsel zu `state` 7 in `Sim` gibt den Zeiger nicht frei.
+- **Lösung:** Beim Fortsetzen nur in `state` 1 und 4 sperren und beim Wechsel zu `state` 7 `Lock(false)` aufrufen.
+
+## B-04 Startskripte suchen Unity 6000.3.9f1
+
+- **Reproduktion:** `Unity-Start.cmd` ohne vorhandenen Build oder `Unity-Android-Build.cmd` starten, wenn nur 6000.3.10f1 installiert ist und `UNITY_EDITOR` fehlt.
+- **Auswirkung:** Abbruch mit "Unity 6000.3.9f1 was not found".
+- **Ursache:** Fester Pfad in beiden Skripten. `ProjectVersion.txt` nennt im erfassten Stand ebenfalls 6000.3.9f1.
+- **Lösung:** Beide Skripte, ihre Meldungen und `ProjectVersion.txt` auf 6000.3.10f1 umstellen. Diese Änderung liegt bereits im Arbeitsverzeichnis, ist aber noch nicht eingecheckt und die Skripte sind noch nicht probeweise gelaufen.
+
+## B-05 Frühes Gespräch mit dem Inuit
+
+- **Reproduktion:** Vor dem Fund des Anzugs zum Inuit laufen und E drücken. Bei nah gelegenem Iglu reichen 100 HP dafür aus, wenn die Wölfe nicht treffen.
+- **Auswirkung:** `stage` springt auf 8. Die Wüstentruhe verschwindet, der Anzug ist in dieser Sitzung nicht mehr zu bekommen (nach einem Neustart ist er plötzlich da). Wer danach das zweite Seil aufhebt, fällt auf `stage` 1 zurück, mit Stachel auf 3.
+- **Ursache:** `Nearby` bietet das Gespräch ohne Prüfung von `stage` an, `Interact` ruft bedingungslos `Advance(8)` auf. Beim Seil setzen `Advance(1)` und `Assemble` den Wert ebenfalls ohne Prüfung.
+- **Lösung:** Handschuh erst ab `stage` 7 vergeben und `Advance` nie rückwärts laufen lassen. Zur gewünschten Reihenfolge siehe R-01 in [RUECKFRAGEN.md](RUECKFRAGEN.md).
+
+## B-06 Lautstärke wird beim Start überschrieben
+
+- **Reproduktion:** Im Debug-Menü unter Audio die Musik ändern. Danach im Pausemenü einen anderen Wert einstellen und das Spiel neu starten.
+- **Auswirkung:** Es gilt wieder der alte Debug-Wert.
+- **Ursache:** Das Optionsmenü schreibt `fernlicht.music` (`SaveMix`), das Debug-Menü `solstice.music`. `Awake` liest erst `fernlicht.*`, danach überschreibt `LoadTuning` mit `solstice.*`. Betrifft alle fünf Lautstärken.
+- **Lösung:** Nur eine Schlüsselfamilie verwenden (`fernlicht.*`) und vorhandene `solstice.*`-Werte einmalig übernehmen.
+
+## B-07 Schneeball fliegt durch Gelände
+
+- **Reproduktion:** Handschuh ausrüsten, auf den Boden zielen und mehrmals werfen; oder ein Tier hinter einem Hügel anvisieren.
+- **Auswirkung:** Der Ball trifft Tiere durch Hügel hindurch. Nach einem Fehlwurf ist etwa 1,9 s kein weiterer Wurf möglich (49 m bei 26 m/s), obwohl drei Würfe je Sekunde eingestellt sind.
+- **Ursache:** `TickSnowball` prüft nur Tiere und `solids` (`Segment`), nicht die Geländehöhe `H`. `ThrowSnowball` erlaubt nur einen Ball gleichzeitig.
+- **Lösung:** Ball beenden, sobald er unter `H` liegt, wie es `Impact` für Stufe 1/2 tut. Optional mehrere Bälle zulassen.
+
+## B-08 Presets speichern nicht alle Werte
+
+- **Reproduktion:** "Snowball damage" ändern, Store preset, Wert erneut ändern, Load preset.
+- **Auswirkung:** Der Wert wird nicht wiederhergestellt.
+- **Ursache:** In `Preset` fehlen `snowballPower`, `snowballFireRate`, `animalDamage`, `nightDamageMultiplier`, alle Tierwerte und die Werte der Seite Skills.
+- **Lösung:** `Preset` aus derselben Liste wie `ToolNames`/`ToolValues` speisen.
+
+## B-09 Regler und Knöpfe ohne Wirkung
+
+- **"Character setup"** (Pausemenü): `characterScale` wird gespeichert, aber von `DrawCharacterEditor` nicht benutzt.
+- **"Snowball aim tolerance"** (Debug > Combat): `cfg.aimRadius` wirkt nur im nicht mehr erreichbaren Teil von `Impact`.
+- **"Glacier", "Dune", "Canopy"** (Debug > Gear): `SetCharacterPalette` färbt Material 8. Körper, Kleidung und Kopf nutzen in `Put` die Materialien 11 und 12, deshalb ändern sich nur Kleinteile wie Seil und Angel.
+- **Lösung:** Anschließen oder entfernen.
+
+## B-10 Heilungs-Rückmeldung rechnet mit 100 HP
+
+- **Reproduktion:** HP-Fähigkeit auf mindestens Stufe 2, an einer Heilstation mit mehr als 99 HP stehen.
+- **Auswirkung:** Blasen enden bei 99 HP, "I'm feeling great again!" kommt bei 99,9 HP, obwohl die Heilung bis `maxLife` weiterläuft.
+- **Ursache:** Feste Grenzen `99` und `99.9` in `Climate`.
+- **Lösung:** Auf `maxLife` beziehen.
+
+## B-11 Lautstärke geht bei "Restart Game" verloren
+
+- **Reproduktion:** Pausemenü > Audio, Regler ändern, direkt "Restart Game" drücken.
+- **Auswirkung:** Die alte Lautstärke gilt wieder.
+- **Ursache:** `RestartGame` ruft `SaveMix` nicht auf; "Quit game" schon.
+- **Lösung:** `SaveMix` zu Beginn von `RestartGame` aufrufen.
+
+## B-12 "Healed HP per level" unter 10
+
+- **Reproduktion:** Debug > Skills, Wert auf 5 stellen, Spiel neu starten.
+- **Auswirkung:** Der Wert steht auf 10.
+- **Ursache:** Der Regler erlaubt 1-600, `LoadTuning` begrenzt auf 10-600.
+- **Lösung:** Grenzen angleichen.
+
+## B-13 README
+
+- **Befund:** "Tab displays the amber projection", die Standardtaste ist aber V (`statsKey`).
+- **Lösung:** Text anpassen.

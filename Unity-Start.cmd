@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 if exist "Windows\Fernlicht.exe" if exist "Windows\Fernlicht_Data\globalgamemanagers" goto play
-set "EDITOR=%ProgramFiles%\Unity\Hub\Editor\6000.3.9f1\Editor\Unity.exe"
+set "EDITOR=%ProgramFiles%\Unity\Hub\Editor\6000.3.10f1\Editor\Unity.exe"
 if defined UNITY_EDITOR set "EDITOR=%UNITY_EDITOR%"
 if not exist "%EDITOR%" goto missing
 echo Building Fernlicht for Windows. This may take a few minutes.
@@ -14,7 +14,7 @@ if not exist "Windows\Fernlicht.exe" goto failed
 start "" "%~dp0Windows\Fernlicht.exe"
 exit /b 0
 :missing
-echo Unity 6000.3.9f1 was not found in the default Hub directory.
+echo Unity 6000.3.10f1 was not found in the default Hub directory.
 echo See README.txt for custom editor paths.
 echo Open Fernlicht.html to play immediately.
 pause

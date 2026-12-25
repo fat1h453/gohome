@@ -1,0 +1,84 @@
+using UnityEngine;
+
+// Datentypen der Spielwelt.
+public sealed partial class Fernlicht
+{
+    class Thing
+    {
+        public string id; // Modellname
+        public float x; // Position
+        public float y;
+        public float z;
+        public float s; // Größe oder Lichtstärke
+        public float a; // Drehung
+        public float r; // Radius
+        public float top; // Oberkante des Hindernisses
+        public float rx; // halbe Breite
+        public float rz; // halbe Tiefe
+        public float ca; // Kosinus der Drehung
+        public float sa; // Sinus der Drehung
+    }
+
+    class Animal
+    {
+        public string id; // Modell- und Klangname
+        public float x; // Position
+        public float y;
+        public float z;
+        public float ox; // Heimatplatz
+        public float oz; // Heimatplatz
+        public float dir; // Blickrichtung
+        public float life; // höchste Lebenspunkte
+        public float health; // Lebenspunkte
+        public float timer; // Zeit bis zum nächsten Angriff
+        public float flash; // Restzeit der Treffermarkierung
+        public float voice; // Zeit bis zum nächsten Laut
+        public float wind; // Restzeit des Ausholens vor dem Biss
+        public float phase; // zufälliger Zeitversatz
+        public float stride; // Schrittphase
+        public float pace; // Lauftempo 0 bis 1
+        public float slope; // Neigung am Hang
+        public float windSpan; // Gesamtdauer des Ausholens
+        public float recovery; // Pause nach dem Angriff
+        public float death; // Restzeit der Sterbeanimation
+        public float respawn; // Zeit bis zur Wiederkehr
+        public float breathTimer; // Zeit bis zur nächsten Atemwolke
+        public int kind; // Tierart, siehe Kind-Konstanten
+        public bool angry; // greift an
+    }
+
+    class AnimalTuning
+    {
+        public string id; // Kennung
+        public string label; // Name im Debug-Menü
+        public float damage; // Schaden
+        public float hp; // Lebenspunkte
+        public float nightDamage = 1.55f; // Schadensfaktor bei Nacht
+        public float nightHp = 1f; // Lebensfaktor bei Nacht
+        public float defaultDamage; // Vorgabe für den Reset
+        public float defaultHp; // Vorgabe für den Reset
+
+        public AnimalTuning(string id, string label, float damage, float hp)
+        {
+            this.id = id;
+            this.label = label;
+            this.damage = damage;
+            this.hp = hp;
+            defaultDamage = damage;
+            defaultHp = hp;
+        }
+    }
+
+    class Particle
+    {
+        public float x; // Position
+        public float y;
+        public float z;
+        public float u; // Geschwindigkeit
+        public float v;
+        public float w;
+        public float ttl; // Restlebensdauer
+        public float size; // Größe
+        public string id; // Modellname
+    }
+}

@@ -1,4 +1,4 @@
-"""Run in Blender 4.3 with Fernlicht.blend open. Curves are editable in Action Editor."""
+"""Run in Blender 5.3 with Fernlicht.blend open. Curves are editable in Action Editor."""
 import bpy,math,json
 from pathlib import Path
 base=Path(__file__).resolve().parents[1]
@@ -7,9 +7,17 @@ channels=[]
 def action(name,obj):
     act=bpy.data.actions.get(name) or bpy.data.actions.new(name)
     act.use_fake_user=True
-    for f in list(act.fcurves):act.fcurves.remove(f)
-    obj.animation_data_create().action=act
-    return act
+    data=obj.animation_data_create()
+    data.action=act
+    if not hasattr(act,'slots'): # Blender 4.3 (untested)
+        bag=act
+    else: # Blender 5.x: fcurves live in the channelbag of an action slot
+        from bpy_extras import anim_utils
+        slot=next((q for q in act.slots if q.target_id_type in ('OBJECT','UNSPECIFIED')),None) or act.slots.new('OBJECT',obj.name)
+        data.action_slot=slot
+        bag=anim_utils.action_ensure_channelbag_for_slot(act,slot)
+    for f in list(bag.fcurves):bag.fcurves.remove(f)
+    return bag
 def curve(act,path,i,keys,offset=0,scale=1,loop=True):
     f=act.fcurves.new(path,index=i)
     n=len(keys)

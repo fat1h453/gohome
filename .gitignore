@@ -7,3 +7,7 @@
 **/[Uu]ser[Ss]ettings/
 *.apk
 *.aab
+
+# Lokale Builds und Logs
+/Windows/
+/Unity-Build.log

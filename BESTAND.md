@@ -1,0 +1,304 @@
+# Bestand: Fernlicht / Go Home
+
+Stand: Commit `3056909`, vor der Aufteilung des Codes. Die neue Ordnerstruktur beschreibt [ENTWICKLER.md](ENTWICKLER.md). Grundlage ist das Lesen von Code und Projektdateien; das Spiel wurde dafür nicht gestartet. Verwiesen wird auf Methoden- und Feldnamen, weil `Fernlicht.cs` in mehrere partial-Dateien aufgeteilt wird.
+
+## 1. Aufbau
+
+| Teil | Ort | Inhalt |
+|---|---|---|
+| Spiellogik, UI, Rendering, Audio | `Unity/Assets/Scripts/Fernlicht*.cs` | eine einzige Klasse `Fernlicht : MonoBehaviour` |
+| Weltdaten | `ReadLand`, `PropGroupN` | 145 `Ground`- und rund 15.250 `Prop`-Aufrufe |
+| Szene | `Unity/Assets/Scenes/Lumen.unity` | nur ein GameObject mit `Fernlicht`; Kamera, Audio und Welt entstehen zur Laufzeit |
+| Modelle | `Resources/Lumen.bytes` | 319 Meshes (ca. 433.000 Vertices), Vertexfarben, keine Texturen; gelesen von `LoadMeshes` |
+| Animation | `Resources/RunCycle.csv` | 120 Zeilen mal 79 Spalten; gelesen von `LoadRunCycle` und `RunPose` |
+| Shader | `Island`, `CanopyDepth`, `Breath` | Welt/Himmel/Wasser/HP-Kugel, Schattenkarte, Atemdunst |
+| Sprechblasen | `Satz0` bis `Satz13` | Englischer Text als Bild; `Satz13` ist die Taste "E" |
+
+Built-in Render Pipeline, Gamma-Farbraum, Mono, alte Input-API (`activeInputHandler: 0`). Es gibt keine Prefabs, Animator-Controller oder UI-Canvases.
+
+**`Lumen.bytes`:** int Anzahl, dann je Mesh 16 Byte ASCII-Name, int Vertices, int Indizes, je Vertex 3 float und 4 Byte RGBA, danach int-Indizes. Vertex-Alpha 41 markiert Haut, 82 Haare (`Island.shader`, `vert`).
+
+**`RunCycle.csv`:** Spalten 0-12 Laufen, 13-25 Gehen, 50-62 Sprint (`GaitPose`), 26-49 Tier-Loops und Einzelbewegungen, 63-69 Faustschlag, 70-72 Rückstoß, 73-78 Tierangriffe (Fuchs, Eichhörnchen, Käfer, Wolf, Krabbe, Gorilla). Passt die Werteanzahl nicht zu 79 Spalten, greift eine einfache Ersatzbewegung in `RunPose`.
+
+## 2. Start- und Laufzeitpfad
+
+`Awake`: Kamera, Audioquellen, Schattenkarte (2048), Spielstand lesen, Musik- und Ambient-Loops starten, 15 Materialien, Aussehen, Meshes, `Roll(0)` (Seed), `Layout()` (Welt), `StartGame(stored>0)`, `LoadTuning()`, `BuildWorldBodies()`.
+
+- Ohne Spielstand: Charaktereditor, danach Absturzsequenz und `Wake`.
+- Mit Spielstand: direkt ins Spiel, immer an der Absturzstelle, mit 30 % Leben und neuer Welt.
+
+`Update` je Frame: Tuning sichern, ggf. `RebuildWorld`, Eingabe, `Tick`, `SyncBodies`, `DrawScene`, Schattenpass (`depthPass`).
+
+`Tick`: fester Simulationsschritt von 1/90 s, höchstens 0,1 s je Frame; `cfg.timeScale` wirkt nur in `state` 1. Danach `Mix`.
+
+`Sim` in `state` 1: `Travel` → `Swarm` (Biene) → `Nearby` (Interaktion) → Autosave → `Interact` → `Climate` → `Wildlife` → Angriff.
+
+`OnGUI` → `DrawOverlayGUI`: Debug-Menü, sonst Editor, End-/Todesbildschirm, Pausemenü oder HUD.
+
+Gerendert wird je Objekt mit `Graphics.DrawMesh` in `Put`. Die Spiellogik nutzt keine Unity-Physik: Kollision rechnen `Resolve`, `Segment` und die Höhenfunktion `H`. Die Collider aus `BuildWorldBodies` werden nur mitgeführt.
+
+## 3. Zustände
+
+**`state`**
+
+| Wert | Bedeutung |
+|---|---|
+| 0 | Start/Charaktereditor (`characterEditorOpen`) |
+| 1 | Spiel |
+| 2 | Pause oder Debug-Menü; Rückkehr über `resumeState` bzw. `debugResumeState` |
+| 3 | unbenutzt |
+| 4 | Absturzsequenz, endet nach 5,87 s in `Wake` |
+| 5 | Abholsequenz am Ende (`ceremony`, 14,1 s) |
+| 6 | Endbildschirm |
+| 7 | Todesbildschirm |
+| 8 | Sterbeanimation, 2,2 s |
+
+**`stage` (Quest)**
+
+| Wert | Bedeutung |
+|---|---|
+| 0 | Beginn |
+| 1 | beide Seile, noch kein Stachel |
+| 2 | nur Altbestand, wird beim Laden zu 3 |
+| 3 | Greifhaken gebaut |
+| 4-6 | nur Altbestand, wird beim Laden zu 3 |
+| 7 | Schneeanzug aus der Wüstentruhe |
+| 8 | Schneeballhandschuh vom Inuit |
+| 9 | Angel fallen gelassen bzw. aufgehoben |
+| 10 | Fisch gefangen |
+| 11 | Fisch abgegeben, Ende; der Spielstand wird auf 0 gesetzt |
+
+**`biome`:** 0 Dschungel, 1 Herbst, 2 Wüste, 3 Winter, 4 Wasser.
+
+**`kind` (Tier):** 1 Fuchs und Eichhörnchen (`id` unterscheidet), 2 Käfer, 3 Wolf, 4 Krabbe, 5 Fisch, 6 Gorilla. Werte 1-4 entsprechen dem Heimatbiom. Die Biene ist kein `Animal`, sondern liegt in den `bee*`-Feldern.
+
+**`slot`:** Schreibposition im Ringpuffer der 100 Partikel (`motes`), kein Inventarplatz.
+
+**Weitere**
+
+- `ropes`: 1 Seil A, 2 Seil B, 3 beide. Ab 3 ist der Haken nutzbar.
+- `peak`: aktueller Anker, 0 Tor, 1-5 Felsvorsprünge.
+- `action`: 1/2 Seil, 3 Stachel, 7 reden, 9 Fisch abgeben, 10 Haken zum Nachbaranker, 11 Heilstation, 12 Truhe, 13 Haken aus der Wüste, 14 angeln, 15 Angel aufheben.
+- `coat`, `rod`, `laser`, `stinger`: Anzug, Angel, Schneeballhandschuh, Stachel. `laser` ist ein alter Name.
+- `speaker`: 0 Spieler, 1 Inuit, 2 Funk.
+- `dayMode`: 0 automatisch, 1 Tag, 2 Nacht.
+
+## 4. Weltgenerierung und Seed
+
+- `Roll(requested)`: bei 0 ein Zufalls-Seed von 1 bis 999999999, sonst der gewünschte. Zufällige Seeds werden wiederholt, bis die Regionsanordnung von der letzten abweicht (`fernlicht.layout`).
+- `Rand` ist während des Aufbaus ein eigener Zufallsgenerator (`layoutState`, Faktor 48271). `Layout` setzt `layoutState` am Ende auf 0; danach nutzt `Rand` `UnityEngine.Random`.
+- Reihenfolge: `Roll` → `Shuffle` (Regionen, Gorilla, Teich, Bienenstock, Seile, Inuit, Truhe) → `Layout` (Wasserteich, Anker, Tiere) → `ReadLand` (Boden, Props) → `Sites` → `BuildHulls`.
+- **Der Seed bestimmt die Welt nur, solange Reihenfolge und Anzahl aller `Rand`-Aufrufe gleich bleiben.** Schon ein zusätzliches `Prop` verändert alles Nachfolgende.
+- `RebuildWorld` (Debug-Menü) baut neu auf und behält Quest, Ausrüstung, Leben, Wasser und Hitze.
+- Seeds werden nicht gespeichert. Jeder Programmstart erzeugt eine neue Welt.
+
+### Rotation der Außenregionen
+
+- Zentrum: Quadrat bis 65 m um den Ursprung, immer Dschungel. Die Außenregionen liegen auf vier Seiten (`Side`: 1 +Z, 2 +X, 3 -Z, 4 -X).
+- `north`, `east`, `south`, `west` enthalten jeweils ein anderes Biom 1-4. `Zone` liefert das Biom an einer Weltposition.
+- Jedes Biom hat eigene lokale Koordinaten. `RX(k,a,c)`/`RZ(k,a,c)` drehen lokal nach Welt, `Turn(k)` nennt die Vierteldrehungen, `DX`/`DZ` rechnen Welt in Wüstenkoordinaten um.
+- `Edge(a,c)` ist der Abstand zur Küste (negativ = Land), `H(x,z)` die Geländehöhe.
+- `BuildWorldBodies` passt die Bodenmeshes für Dschungel, Wüste und Wasser an `H` an. Herbst und Winter hängen nicht vom Seed ab.
+
+### Invarianten der Grapple-Route
+
+Anker in Wüstenkoordinaten; `b` = `bendSign` (±1), `s` = `shelfOffset` (-6 bis 6):
+
+| Anker | Position | Höhe | Abstand zum vorigen |
+|---|---|---|---|
+| 0 Tor | (65, 0) | Boden | - |
+| 1 | (96, s) | 5 | höchstens 31,6 m |
+| 2 | (116, s+17b) | 11 | 26,2 m |
+| 3 | (139, s-5b) | 17 | 31,8 m |
+| 4 | (162, s+12b) | 23 | 28,6 m |
+| 5 | (185, s-7b) | 29 | 29,8 m |
+
+1. `TetherTarget` erreicht höchstens 37 m, gemessen ab Spieler. Ausgelöst wird bis 4,4 m neben dem Anker. Bei 31,8 m bleiben nur 0,8 m Reserve: **Ankerabstände nicht vergrößern.**
+2. Alle Anker, die Truhe (bei Anker 5) und das Tor müssen dieselbe Drehung (`RX(2,..)`), dasselbe `bendSign` und dasselbe `shelfOffset` benutzen.
+3. Die Schlucht liegt bei `DX` 67-87. `Travel` sperrt sie für Fußgänger, `H` setzt sie auf -8. Tor (65) und Anker 1 (96) müssen auf den beiden Seiten bleiben.
+4. Mit `action` 10 geht es nur zum benachbarten Anker. `action` 13 holt gestürzte Spieler ab `DX` 87 aus bis zu 34 m wieder hoch.
+5. `H` formt um jeden Anker ein Plateau mit 11,5 m Radius. Props halten 8 m Abstand (`Prop`).
+6. Das Tor (`gateX`/`gateZ`) braucht 7 m freien Platz, die Seile je 3 m.
+
+### Feste Tier-Indizes
+
+`Layout` legt Tiere in fester Reihenfolge an, und anderer Code greift per Index zu:
+
+| Index | Tier | Verwendet in |
+|---|---|---|
+| 0-3 | Fuchs, 2 Eichhörnchen, Fuchs | - |
+| 4-6 | Käfer | - |
+| 7-9 | Wölfe | `Guard`, `TestWolf`, `Layout` (9 steht beim Inuit) |
+| 10-12 | Krabben | `ResetWorld` (7-12 beim Dekodieren) |
+| 13 | Gorilla | `ResetWorld`, `RebuildWorld` |
+| 14-20 | Fische | 14 in `ResetWorld`, `RebuildWorld` |
+| 21-28 | Krabben des Hinterhalts | `Ambush` |
+
+`Prop` hält Abstand zu den Tieren 0-13. **Neue Arten nur hinten anhängen**, und auch dann ändert sich wegen `Rand` die Welt zu einem Seed.
+
+## 5. Spieler
+
+| Wert | Standard |
+|---|---|
+| Gehen / Sprint / Schleichen | 2 / 4 / 2,16 m/s |
+| Sprungkraft / Schwerkraft | 7,49 / 21,5 |
+| Beschleunigung | 14 |
+| Im Wasser / beim Zielen | mal 0,71 / mal 0,81 |
+| Kollisionsradius, Höhe | 0,304 m; 1,859 m, geduckt 1,44 m |
+| Greifhaken | 0,856 je s, also rund 1,17 s, Bogen 6,13 m |
+
+- `Travel` lehnt Schritte ab, die höher als 0,176 m steigen, in die Schlucht führen oder näher als 2,36 m an die Küste kommen.
+- Während des Hakenflugs verursacht `Pain` keinen Schaden.
+- Verletzung (`injury`) bremst um bis zu 15,4 %.
+
+**Klima (`Climate`), Lebensverlust je Sekunde:** Dschungel 0,18; Herbst 0,58; Wüste 2,65 plus 0,018 je Hitzepunkt; Winter 6,4, mit Anzug 0,51; Wasser 0. An Heilstationen (`wood`, 3,38 m) heilt der Spieler 13 HP/s, nicht in der Wüste und im Winter nur mit Anzug. Hitze steigt um 5/s und fällt um 11/s. `water` sinkt in der Wüste, hat aber keine Wirkung.
+
+## 6. Kampf
+
+- Ohne Handschuh: Faustschlag über `Impact(0)`, 1 Schaden, 2,88 m Reichweite, 0,47 s Abstand. Wirkt nur gegen Fuchs, Eichhörnchen und Käfer.
+- Mit Handschuh: `ThrowSnowball`/`TickSnowball`, 3 Schaden, 26 m/s, gerade Flugbahn, 49 m Reichweite, höchstens 3 Würfe/s und immer nur ein Ball gleichzeitig. Trifft alle Tiere außer Fischen.
+- `Impact` mit Stufe 1/2 (früherer Laser) wird nicht mehr aufgerufen, damit sind auch `cfg.laserPower` und `cfg.aimRadius` wirkungslos.
+- Nach einem Treffer ist der Spieler 0,91 s unverwundbar (`cfg.grace`), nach `Spawn` 3 s.
+- Treffer am Spieler brauchen höchstens 2,8 m Abstand (`cfg.bite`), weniger als 1,86 m Höhenunterschied und freie Sicht.
+
+### Gegner
+
+| Tier | Anzahl | Schaden Tag | HP | Schaden volle Nacht | Tempo Verfolgung |
+|---|---|---|---|---|---|
+| Biene | 1 | 4 | 1 | 9,6 | flieht |
+| Fuchs | 2 | 9 | 2 | 21,6 | 4,13 |
+| Eichhörnchen | 2 | 9 | 2 | 21,6 | 4,13 |
+| Käfer | 3 | 14 | 3 | 33,6 | 4,71 |
+| Wolf | 3 | 23 | 3,33 | 55,3 | 6,24 |
+| Krabbe | 11 | 39 | 3,5 | 93,7 | 12,4, mit Handschuh 4,8 |
+| Fisch | 7 | 0 | 1 | 0 | greift nicht an |
+| Gorilla | 1 | 33 | 9 | 79,3 | 5,23 |
+
+- **Aufmerksamkeit (`Wildlife`):** 10,4 m plus `kind`, beim Schleichen 3,7 m, einmal wütend 18 m; nur im Heimatbiom. Der Gorilla bleibt bei 23 m um seinen Platz. Krabben sind im Wasserbiom immer wütend.
+- **Angriff:** Ausholzeit (`wind`) 0,45 s, Krabbe 0,32 s, Gorilla 0,77 s; Pause 1,94 s, Gorilla 3,1 s.
+- **Hinterhalt (`Ambush`):** Beim Betreten des Wasserbioms werden bis zu acht Krabben 6,7-9,3 m um den Spieler gesetzt.
+- **Biene (`Swarm`):** sieht 15 m, hört Schritte und flieht. Der Stachel gelingt nur geduckt von hinten (`CanCatch`). Ab `stage` 2 ist sie inaktiv.
+- **Wiederkehr:** 30 s (`cfg.respawnTime`).
+- **Inuit (`Guard`):** schießt auf Wölfe im Umkreis von 22 m, 1,8 Schaden alle 0,48 s.
+- Vögel (`Fauna`) sind reine Dekoration.
+
+## 7. Tag und Nacht
+
+- Zyklus 1200 s (`dayCycleSeconds`). `dayPhase` 0 ist Mittag, 0,5 Mitternacht; `daylight = 0,5 + 0,5*cos(2*pi*dayPhase)`. Feste Modi blenden in 8 s über.
+- Nachtstärke der Tiere: `Sat((0,52 - daylight) / 0,32)`. Sie beginnt knapp unter halbem Tageslicht und ist etwa 30 % des Zyklus voll.
+
+| Wirkung bei voller Nacht | Faktor |
+|---|---|
+| Schaden je Tier (`nightDamage`) | 1,55 |
+| Schaden global (`cfg.nightDamageMultiplier`) | 1,55, **zusätzlich**, zusammen 2,40 |
+| HP je Tier (`nightHp`) | 1,0 |
+| Tempo (`cfg.nightRush`) | 1,24 |
+| Ausholzeit / Angriffspause | 0,82 / 0,74 |
+| Rüstung (`cfg.armor`) | Schaden durch 1,65, nur bei Faust und Inuit, nicht beim Schneeball |
+
+- Audio: Musik wird mit `daylight` multipliziert und ist um Mitternacht stumm. Ambient und Tierlaute sinken bis auf 58 %.
+- Optik: `_Daylight` färbt blau und zeigt Sterne; Tieraugen leuchten (`AnimalEyes`).
+
+## 8. Quest und Fortschritt
+
+Vorgesehener Ablauf: zwei Seile und Bienenstachel (Herbst) → Haken → Wüstenroute → Anzug → Inuit im Winter gibt Handschuh → Gorilla (Dschungel) lässt Angel fallen → Fisch (Wasser) → Rückgabe → Abholung.
+
+**Dieser Ablauf ist derzeit ab dem Gorilla unterbrochen, siehe B-01 in [BUGFIXES.md](BUGFIXES.md).**
+
+`Advance` setzt `stage`, speichert und füllt Leben, Wasser und Hitze auf.
+
+| Fähigkeit | Fortschritt durch | Bedarf je Stufe | Wirkung | Maximum |
+|---|---|---|---|---|
+| Sprint | Sekunden im Sprint | 20 * 3^(Stufe-1) | Tempo mal 1,1 je Stufe | 10 |
+| HP | geheilte HP | 50 * 3^(Stufe-1) | +10 HP je Stufe | 10 |
+
+## 9. Speichern
+
+`PlayerPrefs`, unter Windows in der Registry unter `HKCU\Software\Lumen Transit\Fernlicht`. Firmen- und Produktname sind Teil des Pfads.
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `fernlicht.nacht` | Spielstand als Zahl, siehe unten |
+| `fernlicht.wild`, `fernlicht.x/z/yaw/ledge` | älteres Format; `wild` wird noch gelesen (`oldSave`) |
+| `nacht.x/z/yaw/dropX/dropZ/ledge` | Position, Angel, Anker; wird geschrieben, aber `Restore` wird nirgends aufgerufen |
+| `fernlicht.hpSkill*`, `fernlicht.hpPerLevel`, `fernlicht.sprintSkill*` | Fähigkeiten und ihre Einstellungen |
+| `fernlicht.character*` | Aussehen; `characterGear` ist die Kopfbedeckung |
+| `fernlicht.master/music/effects/nature/bodySounds` | Lautstärken aus dem Optionsmenü |
+| `fernlicht.*Scale` | UI-Größen |
+| `fernlicht.hpYellowThreshold`, `hpRedThreshold`, `skillTabOffsetX/Y`, `statsKey` | HP-Farben, Anzeigeposition, Taste |
+| `fernlicht.layout` | letzte Regionsanordnung |
+| `fernlicht.particleDensity2Applied` | einmalige Umstellung der Partikeldichte |
+| `solstice.*` | laufende Debug-Werte, automatisch gespeichert (91 Namen in `toolNames`); enthält auch `life`, `water`, `heat`, `invul`, `dayPhase` und Lautstärken |
+| `solstice.cfg.animal.<id>.damage/nightDamage/hp/nightHp` | Tierwerte; werden gelesen, aber nie geschrieben (B-02) |
+| `aurora.*` | ein gespeichertes Debug-Preset (`Preset`) |
+| `*.walkSkill*`, `nacht.animals`, `fernlicht.animals` | Altbestand, wird nur gelöscht |
+
+**Aufbau von `fernlicht.nacht`:** `1 + stage*10 + ropes + 4 (Stachel) + 64000 (Anzug) + 256000 (Angel) + 512000 (Handschuh) + 1024000 (Angel liegt)`. `ResetWorld` leitet Fehlendes aus `stage` ab: ab 7 Anzug, ab 8 Handschuh, ab 10 Angel.
+
+- Gespeichert wird alle 7 s am Boden sowie bei Fortschritt, Hakenlandung, Pause und Beenden.
+- `RestartGame` löscht Spielstand, Fähigkeitsstufen und Aussehen. Debug-Werte bleiben.
+- Der Todesbildschirm bietet nur Neustart oder Beenden. Wer dort beendet, behält den letzten Spielstand.
+
+## 10. Audio
+
+- Drei Kanäle für Einzelklänge (`Sound`): `foley` (Figur), `ambientOut` (Natur), `audioOut` (Effekte). Alles ist 2D; Entfernung wird nur teils über die Lautstärke angedeutet.
+- Musik: `score0`-`score4` je Biom, `score5` für das Ende. Alle laufen dauerhaft, `Mix` blendet.
+- Ambient je Biom: `ambience_jungle`, `_autumn`, `_blizzard`, `_rainwater`; die Wüste nutzt `air2`. Im Inspector über `biomeAmbience` austauschbar.
+- `Tools/generate_ambiences.ps1` erzeugt die Ambient-Dateien.
+
+## 11. Wetter und Effekte
+
+- `Weather`: 34 x 34 m um den Spieler. Grundmenge Winter 880, Wasser 460, Herbst 225, sonst 171, mal `cfg.weather` (Standard 2).
+- `_Mood` (`leaf`, `dust`, `snow`, `tide`) blendet Farbe, Nebel, Hitzeflimmern, Polarlicht und Sandschleier im Shader.
+- `Burst`, `SpawnBreath` und `SpawnAirBubbles` teilen sich die 100 `motes`.
+- `Illuminate` wählt die 8 nächsten Lichter. Positive Stärke ist warm, negative türkis.
+
+## 12. Rückengerät und HP-Kugel
+
+- Meshes `harness0` (normal) und `harness1` (Anzug), Material 11; `harness2` gehört zum Inuit.
+- Die Kugel ist kein eigenes Objekt, sondern wird im Shader gezeichnet: Mitte (0; 0,432), Radius 0,100 in Mesh-Koordinaten, nur auf Flächen mit passender Vertexfarbe (`lens` in `Island.shader`: viel Grün und Blau, wenig Rot).
+- Farbe: grün bis `hpYellowThreshold` (0,5), gelb bis `hpRedThreshold` (0,2), darunter rot. Der Füllstand folgt `life/maxLife`.
+- Level-up über `_LevelPulse`: Läufer bei Sprint, CO2-Zeichen bei HP.
+- `orbWorld` (0; 0,432; -0,466) ist der Ansatzpunkt der Statistikprojektion.
+- **Ein neues Rückengerät muss Mesh-Namen, Kugelposition und Vertexfarben beibehalten**, oder Shader und `Put` werden mit geändert.
+
+## 13. UI
+
+Alles ist IMGUI: Kompass (`DrawCompass`), Statistik (`DrawSkillStats`, "V-tistics"), Sprechblasen (`DrawBalloon`), Charaktereditor, Pausemenü mit den Seiten AUDIO und INTERFACE SIZE, Todes- und Endbildschirm. Größen sind je Element von 0,6 bis 1,6 einstellbar, Text von 0,7 bis 1,5. Der Text ist Englisch.
+
+## 14. Debug-Menü
+
+Taste P, zwölf Seiten: Player, Skills, Combat, Guard, Wildlife, Survival, World, Camera, Audio, Gear, Travel, Tests. Jeder Regler (`Adjust`) hat Wertebereich und Reset. `CaptureChanges` speichert Änderungen gegenüber `debugBefore` nach 0,28 s. Unten: Store/Load preset, Checkpoint, Respawn, Resume.
+
+**`toolNames` und `ToolValues` müssen in Reihenfolge und Länge übereinstimmen**; das ist derzeit verletzt (B-02).
+
+## 15. Eingabe
+
+| Aktion | Taste |
+|---|---|
+| Bewegen / Umsehen | WASD / Maus oder Pfeiltasten |
+| Sprint / Ducken / Springen | Umschalt / C / Leertaste |
+| Interagieren | E |
+| Angriff / Zielen | linke Maustaste oder F / rechte Maustaste |
+| Statistik | V (`statsKey`, änderbar unter Debug > Tests) |
+| Pause / Debug | Esc / P |
+
+Touch-Steuerung ist nur auf Mobilgeräten aktiv (`Application.isMobilePlatform`). Gamepad-Eingabe gibt es nicht.
+
+## 16. Build
+
+- `FernBuild.Windows` baut nach `Windows/Fernlicht.exe`, `FernBuild.AndroidApk` nach `Android/Fernlicht.apk`.
+- `Unity-Start.cmd` baut nur, wenn noch kein Build vorhanden ist, und startet ihn dann.
+- Ein Headless-Build des unveränderten Stands mit 6000.3.10f1 war laut Auftrag erfolgreich, mit einer Shader-Warnung in `Island.shader`.
+- `_android_build/` enthält eine identische Kopie von `Fernlicht.cs`. `Unity-Android-Build.log` zeigt einen Abbruch mit Code 1 auf einem anderen Rechner.
+- `Fernlicht.html` ist eine eigene JavaScript-Fassung mit älterem Kampfsystem. Unity-Änderungen kommen dort nicht an.
+
+## 17. Was beim Umbau stabil bleiben muss
+
+1. `Fernlicht.cs` mit `.meta` (GUID `a321e700959e4208985520b8d2fd31e6`) und Klassenname, sonst verliert die Szene ihr Skript.
+2. Reihenfolge und Anzahl der `Rand`-Aufrufe von `Roll` bis zum Ende von `Layout`.
+3. Ankerabstände und Schluchtgrenzen der Grapple-Route.
+4. Tier-Indizes 0-28.
+5. Zahlenformat von `fernlicht.nacht` und alle Schlüsselnamen; dazu `companyName` und `productName`.
+6. Mesh-Namen (höchstens 16 Zeichen), Vertexfarben-Kennungen und die 79 Animationsspalten.
+7. Fester Simulationsschritt von 1/90 s.

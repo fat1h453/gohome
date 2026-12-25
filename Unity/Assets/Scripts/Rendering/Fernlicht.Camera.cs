@@ -1,0 +1,92 @@
+using UnityEngine;
+
+// Kameraführung.
+public sealed partial class Fernlicht
+{
+    /// <summary>Berechnet Kameraposition und Blickwinkel für Spiel, Absturz, Gespräch und Abspann.</summary>
+    void CameraPose()
+    {
+        roll = 0;
+        fov = 56;
+        if (state == StateCrash)
+        {
+            float k = Sat(sceneTime / 3.55f);
+            cx = 12 - 4 * k;
+            cy = 12 - 7 * k;
+            cz = -1 + 2 * k;
+            LookAt(-7, 1.62f + 21 * (1 - k), 9 + 29 * (1 - k));
+            if (!mild && sceneTime > 3.51f)
+                roll = .096f * Sin(clock * 38) * Sat(4.5f - sceneTime);
+            return;
+        }
+        if (state == StateEnding || state == StateFinished)
+        {
+            float t = Curve(Sat((ceremony - 2.8f) / 3.1f));
+            cx = nx + 7 + 9 * t;
+            cy = H(nx, nz) + 4 + 3.46f * t;
+            cz = nz + 8 + 11 * t;
+            LookAt(
+                nx + 2 + 3 * t,
+                H(nx, nz) + 1.4f + 3 * t + Sq(Max(0, ceremony - 10)) * 2.36f,
+                nz - 1 + 8 * t
+            );
+            return;
+        }
+        float len = cfg.distance - zoom * 1.6f;
+        float shoulder = cfg.shoulderOffset + .44f * zoom;
+        float head = camY + 1.43f - crouch * .31f - injury * .125f;
+        float ax = -Sin(yaw) * Cos(pitch) * len + Cos(yaw) * shoulder;
+        float az = -Cos(yaw) * Cos(pitch) * len - Sin(yaw) * shoulder;
+        float ay = Sin(pitch) * len;
+        float ratio = 1;
+        for (int j = 4; j <= 16; j++)
+        {
+            float s = j / 16f;
+            float a = x + ax * s,
+                c = z + az * s;
+            if (H(a, c) + .27f > head + s * ay)
+            {
+                ratio = Max(.23f, s - .079f);
+                break;
+            }
+        }
+        float limit = Segment(x, head, z, ax, ay, az, .161f, true);
+        ratio = Min(ratio, Max(.153f, limit - .017f));
+        cameraReach = Min(ratio, Lerp(cameraReach, ratio, (clock - lastCameraTime) * 7));
+        lastCameraTime = clock;
+        ratio = cameraReach;
+        float tremor = mild ? 0 : shake * cfg.shakeScale;
+        cx = x + ax * ratio;
+        cz = z + az * ratio;
+        cy = Max(-.53f, head + ay * ratio + tremor * .331f * Sin(clock * 81));
+        ang = yaw;
+        pan = pitch - .085f - (mild ? 0 : kick * cfg.kickScale);
+        roll = mild
+            ? 0
+            : tilt * cfg.rollScale
+                + tremor * .051f * Sin(clock * 76)
+                + Sin(gait) * cfg.bob * Min(1, Dist(u, w) / 6);
+        fov =
+            cfg.baseFov
+            - zoom * cfg.scope
+            + (mild ? 0 : Dist(u, w) * .58f + Sin(grapple * 3.141593f) * 13);
+        if (conversation > .001f)
+        {
+            float q = Curve(conversation);
+            float bearing = Atan2(nx - x, nz - z) + .94f;
+            float midX = .5f * (x + nx),
+                midZ = .5f * (z + nz);
+            float viewHeading = yaw + Delta(bearing - yaw) * q;
+            float span = 4.54f + Max(0, D(nx, nz) - 2) * .62f;
+            float offset = Lerp(shoulder, 0, q);
+            float radius = Lerp(len * Cos(pitch) * ratio, span, q);
+            cx = Lerp(x, midX, q) - Sin(viewHeading) * radius + Cos(viewHeading) * offset;
+            cz = Lerp(z, midZ, q) - Cos(viewHeading) * radius - Sin(viewHeading) * offset;
+            cy = Lerp(cy, Max(y, H(nx, nz)) + 2.15f, q);
+            ang = viewHeading;
+            pan = Lerp(pan, .163f, q);
+            roll *= 1 - q;
+            fov = Lerp(fov, 48, q);
+        }
+    }
+}

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "EDITOR=%ProgramFiles%\Unity\Hub\Editor\6000.3.9f1\Editor\Unity.exe"
+set "EDITOR=%ProgramFiles%\Unity\Hub\Editor\6000.3.10f1\Editor\Unity.exe"
 if defined UNITY_EDITOR set "EDITOR=%UNITY_EDITOR%"
 if not exist "%EDITOR%" goto missing
 echo Building Fernlicht for Android. Close the project in Unity first.
@@ -11,7 +11,7 @@ if not exist "Android\Fernlicht.apk" goto failed
 echo APK created at Android\Fernlicht.apk
 exit /b 0
 :missing
-echo Unity 6000.3.9f1 was not found. Set UNITY_EDITOR to Unity.exe.
+echo Unity 6000.3.10f1 was not found. Set UNITY_EDITOR to Unity.exe.
 pause
 exit /b 1
 :failed

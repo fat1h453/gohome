@@ -1,0 +1,501 @@
+using UnityEngine;
+
+// Tiere: Erzeugung, Verhalten und Wiederkehr.
+public sealed partial class Fernlicht
+{
+    /// <summary>Legt ein Tier an und sucht im passenden Biom einen freien Platz.</summary>
+    void Beast(int kind, string id, float a, float c, float hp)
+    {
+        Animal e = new Animal();
+        if (kind >= 1 && kind <= 4)
+        {
+            for (int q = 0; q < 20; q++)
+            {
+                float sx = Rand(-50, 50),
+                    sz = Rand(80, 178);
+                if (kind == 3)
+                    sz = -sz;
+                if (kind == 2 || kind == 4)
+                {
+                    float tmp = sx;
+                    sx = kind == 2 ? sz : -sz;
+                    sz = tmp;
+                }
+                if (kind == 2 && Abs(sz) < 22)
+                    continue;
+                if (kind == 3 && Dist(RX(3, sx, sz) - nx, RZ(3, sx, sz) - nz) < 26)
+                    continue;
+                if (kind == 1 && Dist(RX(1, sx, sz) - hiveX, RZ(1, sx, sz) - hiveZ) < 10)
+                    continue;
+                bool tooNear = false;
+                for (int l = 0; l < creatures.Count; l++)
+                    if (
+                        Dist(creatures[l].ox - RX(kind, sx, sz), creatures[l].oz - RZ(kind, sx, sz))
+                        < 9
+                    )
+                    {
+                        tooNear = true;
+                        break;
+                    }
+                if (tooNear)
+                    continue;
+                if (Side(sx, sz) != kind || Edge(sx, sz) > -6 || (kind == 2 && sx < 91))
+                    continue;
+                if (kind == 4 && Dist(sx - pondA, sz - pondC) < 18)
+                    continue;
+                a = sx;
+                c = sz;
+                break;
+            }
+        }
+        e.kind = kind;
+        e.id = id;
+        int zone = kind == 6 ? 0 : (kind == 5 ? 4 : kind);
+        e.ox = RX(zone, a, c);
+        e.oz = RZ(zone, a, c);
+        e.life = hp;
+        e.phase = Rand(0, 6.283f);
+        creatures.Add(e);
+    }
+
+    /// <summary>Einstellwerte zu einem Tier.</summary>
+    AnimalTuning AnimalConfig(Animal animal)
+    {
+        return animal.kind == KindGorilla
+            ? animalTunings[7]
+            : (
+                animal.kind == KindFish
+                    ? animalTunings[6]
+                    : (
+                        animal.kind == KindCrab
+                            ? animalTunings[5]
+                            : (
+                                animal.kind == KindWolf
+                                    ? animalTunings[4]
+                                    : (
+                                        animal.kind == KindBeetle
+                                            ? animalTunings[3]
+                                            : (
+                                                animal.id == "squirrel"
+                                                    ? animalTunings[2]
+                                                    : animalTunings[1]
+                                            )
+                                    )
+                            )
+                    )
+            );
+    }
+
+    /// <summary>Höchste Lebenspunkte eines Tiers, abhängig von der Nacht.</summary>
+    float AnimalMaxHealth(Animal animal, float nightLevel)
+    {
+        AnimalTuning tuning = AnimalConfig(animal);
+        return tuning.hp * Mathf.Lerp(1f, tuning.nightHp, nightLevel);
+    }
+
+    /// <summary>Wie direkt die Biene zur Spielfigur schaut: 1 genau hin, -1 genau weg.</summary>
+    float BeeView()
+    {
+        return ((x - beeX) * Sin(beeAngle) + (z - beeZ) * Cos(beeAngle))
+            / Max(.001f, D(beeX, beeZ));
+    }
+
+    /// <summary>Verhalten der Biene: schweben, hören, sehen, fliehen und stechen.</summary>
+    void Swarm(float dt)
+    {
+        beeAttackCooldown = Max(0, beeAttackCooldown - dt);
+        if (!beePresent)
+        {
+            beeRespawn -= dt;
+            if (beeRespawn <= 0)
+            {
+                beePresent = true;
+                beeHealth =
+                    animalTunings[0].hp
+                    * Mathf.Lerp(1, animalTunings[0].nightHp, Sat((.52f - daylight) / .32f));
+                beeFall = 0;
+                flee = 0;
+                buzz = 0;
+                beeX = hiveX;
+                beeZ = hiveZ;
+                beeY = H(beeX, beeZ) + 1.2f;
+            }
+            else
+                return;
+        }
+        float maxBeeHealth =
+            animalTunings[0].hp
+            * Mathf.Lerp(1, animalTunings[0].nightHp, Sat((.52f - daylight) / .32f));
+        if (beeHealth > maxBeeHealth)
+            beeHealth = maxBeeHealth;
+        if (stage >= 2)
+            return;
+        flee = Max(0, flee - dt);
+        buzz -= dt;
+        float t = 1 - Sat(Abs(flee - cfg.escapeTime * .5f) / (cfg.escapeTime * .5f));
+        beeX = hiveX + 1.23f * Sin(clock * .48f) + 13 * t;
+        beeZ = hiveZ + 1.04f * Cos(clock * .39f) + 7 * t;
+        beeY = H(beeX, beeZ) + 1.27f + .126f * Sin(clock * 4.74f) + 6 * t;
+        beeAngle = 3.14159f + .63f * Sin(clock * .66f) + .21f * Sin(clock * 1.18f);
+        if (flee > 0)
+        {
+            beeAngle = flee > cfg.escapeTime * .5f ? 1.08f : -2.06f;
+            return;
+        }
+        float dis = D(beeX, beeZ);
+        if (dis > cfg.vision)
+            return;
+        if (buzz < 0)
+        {
+            Sound("bee", .47f * (1 - dis / (cfg.vision + 1)));
+            buzz = .749f;
+        }
+        bool sees = BeeView() > cfg.cone && Exposed();
+        bool hears =
+            dis < cfg.hearing * (!sneak ? (fast ? 10 : 6.7f) : .82f)
+            || ((!grounded || (tap || shoot)) && dis < 9);
+        if (sees || hears)
+        {
+            flee = cfg.escapeTime;
+            Sound("fly", .56f);
+        }
+        if (!stinger && dis < 1.28f && Abs(y + 1.1f - beeY) < 1.9f && beeAttackCooldown <= 0)
+        {
+            AnimalTuning tuning = animalTunings[0];
+            float night = Sat((.52f - daylight) / .32f);
+            Pain(
+                tuning.damage
+                    * cfg.animalDamage
+                    * Mathf.Lerp(1, tuning.nightDamage, night)
+                    * Mathf.Lerp(1, cfg.nightDamageMultiplier, night)
+            );
+            beeAttackCooldown = 2.2f;
+        }
+    }
+
+    /// <summary>Lässt Krabben um die Spielfigur auftauchen, sobald sie das Wasserbiom betritt.</summary>
+    void Ambush()
+    {
+        if (biome != BiomeWater)
+        {
+            siege = false;
+            return;
+        }
+        if (siege)
+            return;
+        siege = true;
+        float offset = Rand(0, 6.28f);
+        for (int i = 21; i < creatures.Count; i++)
+        {
+            Animal e = creatures[i];
+            if (e.health <= 0)
+                continue;
+            float t = offset + (i - 21) * .785398f;
+            for (int j = 0; j < 12; j++)
+            {
+                float r = Rand(6.7f, 9.3f);
+                float a = x + Sin(t) * r,
+                    c = z + Cos(t) * r;
+                if (Edge(a, c) < -3 && Abs(H(a, c) - y) < 1.9f)
+                {
+                    e.x = a;
+                    e.z = c;
+                    e.y = H(a, c);
+                    e.dir = Atan2(x - a, z - c);
+                    e.timer = .3f;
+                    e.wind = 0;
+                    e.voice = Rand(1, 7);
+                    break;
+                }
+                t += .42f;
+            }
+            Burst(e.x, Max(e.y, -1), e.z, "flake", 8, .069f);
+        }
+        Sound("splash", .63f);
+    }
+
+    /// <summary>Verhalten aller übrigen Tiere: Wiederkehr, Aufmerksamkeit, Verfolgung, Angriff und Bewegung.</summary>
+    void Wildlife(float dt)
+    {
+        TickSnowball(dt);
+        Ambush();
+        shoreSound -= dt;
+        inuitShotCooldown = Max(0, inuitShotCooldown - dt);
+        inuitBeamTimer = Max(0, inuitBeamTimer - dt);
+        float nightLevel = Sat((.52f - daylight) / .32f);
+        Guard(dt, nightLevel);
+        for (int i = 0; i < creatures.Count; i++)
+        {
+            Animal e = creatures[i];
+            e.life = AnimalMaxHealth(e, nightLevel);
+            if (e.health > e.life)
+                e.health = e.life;
+            if (e.health <= 0)
+            {
+                if (e.death > 2.66f && e.death - dt <= 2.66f && D(e.x, e.z) < 18)
+                    Sound("fall", e.kind == KindGorilla ? .84f : .31f);
+                if (e.respawn < 0)
+                    continue;
+                e.death = Max(0, e.death - dt);
+                e.respawn -= dt;
+                if (e.respawn <= 0)
+                {
+                    e.health = e.life;
+                    e.death = 0;
+                    e.respawn = 0;
+                    e.x = e.ox;
+                    e.z = e.oz;
+                    e.y = e.kind == KindFish ? -.966f : H(e.x, e.z);
+                    e.angry = false;
+                    e.wind = 0;
+                    e.recovery = 0;
+                    e.timer = 0;
+                    e.flash = 0;
+                    e.voice = Rand(2.78f, 5.81f);
+                }
+                continue;
+            }
+            float dis = D(e.x, e.z);
+            e.breathTimer -= dt;
+            if (biome == BiomeSnow && dis < 36 && e.breathTimer <= 0)
+            {
+                float mouthY =
+                    e.kind == KindGorilla
+                        ? 1.69f
+                        : (
+                            e.kind == KindWolf
+                                ? .88f
+                                : (
+                                    e.kind == KindForest
+                                        ? .76f
+                                        : (
+                                            e.kind == KindBeetle
+                                                ? .82f
+                                                : (e.kind == KindCrab ? .54f : .12f)
+                                        )
+                                )
+                        );
+                float mouthForward =
+                    e.kind == KindGorilla
+                        ? .77f
+                        : (
+                            e.kind == KindWolf
+                                ? .78f
+                                : (
+                                    e.kind == KindForest
+                                        ? .64f
+                                        : (
+                                            e.kind == KindBeetle
+                                                ? .47f
+                                                : (e.kind == KindCrab ? .46f : .18f)
+                                        )
+                                )
+                        );
+                SpawnBreath(
+                    e.x + Sin(e.dir) * mouthForward,
+                    e.y + mouthY,
+                    e.z + Cos(e.dir) * mouthForward,
+                    e.dir,
+                    e.kind == KindGorilla
+                        ? .48f
+                        : (e.kind == KindWolf ? .34f : (e.kind == KindForest ? .26f : .21f))
+                );
+                e.breathTimer = Rand(1.7f, 3.2f);
+            }
+            if (dis > 57)
+                continue;
+            e.timer -= dt;
+            e.voice -= dt;
+            e.flash = Max(0, e.flash - dt);
+            float t = clock + e.phase;
+            if (e.kind == KindFish)
+            {
+                e.x = e.ox + 2.67f * Sin(t * .69f);
+                e.z = e.oz + 2.31f * Cos(t * .69f);
+                e.dir = Atan2(1.8423f * Cos(t * .69f), -1.5939f * Sin(t * .69f));
+                e.stride += dt * cfg.animalCadence * (8 + 2 * Sin(t));
+                e.y = -1.036f + .091f * Sin(t * 2.35f) + .315f * Sq(Max(0, Sin(t * 1.14f)));
+                if (dis < 9 && e.voice <= 0)
+                {
+                    e.voice = Rand(4, 10);
+                    Sound("splash", .161f);
+                    Burst(e.x, -.94f, e.z, "flake", 4, .044f);
+                }
+                continue;
+            }
+            e.angry =
+                dis < cfg.aggro * (e.angry ? 18 : (sneak ? 3.7f : 10.4f + e.kind))
+                && invul < 1.53f
+                && (
+                    Zone(x, z) == e.kind
+                    || (e.kind == KindGorilla && Zone(x, z) == 0 && Dist(x - e.ox, z - e.oz) < 23)
+                );
+            if (e.kind == KindCrab && biome == BiomeWater)
+                e.angry = true;
+            if (e.voice <= 0 && dis < 12)
+            {
+                float callVolume = (e.angry ? .51f : .223f) * (1 - dis / 18);
+                if (e.kind == KindGorilla)
+                    Sound("gorilla", callVolume * 1.36f);
+                else
+                    Sound(e.id, callVolume);
+                e.voice = Rand(2.78f, 5.81f);
+            }
+            float tx = e.angry ? x : e.ox + 3.1f * Sin(t * .44f),
+                tz = e.angry ? z : e.oz + 2.63f * Cos(t * .44f);
+            float speed = e.angry
+                ? (
+                    e.kind == KindGorilla
+                        ? cfg.apeSpeed
+                        : (
+                            e.kind == KindForest
+                                ? 4.13f
+                                : (e.kind == KindWolf ? cfg.wolfSpeed : 4.71f)
+                        )
+                )
+                : (e.kind == KindGorilla ? 1.06f : 1.51f);
+            if (e.kind == KindCrab && e.angry)
+            {
+                float arc = e.phase + clock * .33f;
+                tx = x + Sin(arc) * 1.05f + u * .16f;
+                tz = z + Cos(arc) * 1.05f + w * .16f;
+                speed = laser ? cfg.crabSpeed : cfg.swarmSpeed;
+                if (dis < 3.2f)
+                {
+                    tx = x;
+                    tz = z;
+                }
+            }
+            e.recovery = Max(0, e.recovery - dt);
+            if (e.wind > 0)
+            {
+                e.wind -= dt;
+                speed = 0;
+                if (e.wind <= 0)
+                    e.recovery = .33f;
+                if (
+                    e.wind <= 0
+                    && dis < cfg.bite
+                    && Abs(y - e.y) < 1.86f
+                    && Segment(e.x, e.y + .77f, e.z, x - e.x, y - e.y, z - e.z, .06f, false) > .99f
+                )
+                {
+                    AnimalTuning tuning = AnimalConfig(e);
+                    Pain(
+                        tuning.damage
+                            * cfg.animalDamage
+                            * Mathf.Lerp(1, tuning.nightDamage, nightLevel)
+                            * Mathf.Lerp(1, cfg.nightDamageMultiplier, nightLevel)
+                    );
+                }
+            }
+            else if (e.angry && dis < (e.kind == KindCrab ? 2.16f : 1.86f))
+            {
+                speed = 0;
+                if (e.timer <= 0)
+                {
+                    e.wind =
+                        (e.kind == KindGorilla ? .77f : (e.kind == KindCrab ? .32f : .45f))
+                        * Mathf.Lerp(1, .82f, nightLevel);
+                    e.windSpan = e.wind;
+                    e.timer =
+                        (e.kind == KindGorilla ? 3.1f : 1.94f) * Mathf.Lerp(1, .74f, nightLevel);
+                    if (e.kind != KindCrab || shoreSound <= 0)
+                    {
+                        Sound(e.id == "squirrel" ? "squirrel" : e.id + "Atk", .59f);
+                        shoreSound = .27f;
+                    }
+                }
+            }
+            speed *= (1 + cfg.nightRush * nightLevel) * (e.angry ? cfg.chase : cfg.patrol);
+            if (!e.angry && Sin(t * .937f) > .69f)
+                speed = 0;
+            if (e.flash > 0)
+                speed = -2.9f;
+            e.dir +=
+                Delta(Atan2(tx - e.x, tz - e.z) - e.dir)
+                * dt
+                * cfg.turnRate
+                * (e.kind == KindCrab ? 10.3f : 5.8f);
+            float oldX = e.x,
+                oldZ = e.z;
+            float walkDir = e.kind == KindCrab ? Atan2(tx - e.x, tz - e.z) : e.dir;
+            float a = e.x + Sin(walkDir) * speed * dt,
+                c = e.z + Cos(walkDir) * speed * dt;
+            Resolve(
+                a,
+                e.y,
+                c,
+                e.kind == KindGorilla ? .78f : (e.kind == KindForest ? .311f : .458f),
+                1.19f,
+                false
+            );
+            a = solvedX;
+            c = solvedZ;
+            if (
+                Abs(H(a, c) - e.y) < .26f
+                && Edge(a, c) < -2.4f
+                && (DX(a, c) < 67) == (DX(e.x, e.z) < 67)
+            )
+            {
+                e.x = a;
+                e.z = c;
+            }
+            e.y = H(e.x, e.z);
+            float travel = Dist(e.x - oldX, e.z - oldZ);
+            e.pace = Lerp(e.pace, Sat(travel / (dt * 2.18f)), dt * 13);
+            e.stride +=
+                travel
+                * cfg.animalCadence
+                * (
+                    e.kind == KindGorilla ? 2.49f
+                    : e.kind == KindForest ? 4.21f
+                    : (e.kind == KindWolf ? 2.36f : 3.34f)
+                );
+            float dx = .49f * Sin(e.dir),
+                dz = .49f * Cos(e.dir);
+            e.slope = Lerp(
+                e.slope,
+                Max(-.42f, Min(.42f, H(e.x - dx, e.z - dz) - H(e.x + dx, e.z + dz))),
+                dt * 10
+            );
+        }
+    }
+
+    /// <summary>Belebt ein Tier an seinem Heimatplatz wieder.</summary>
+    void Revive(int q)
+    {
+        Animal e = creatures[q];
+        e.health = e.life;
+        e.death = 0;
+        e.respawn = 0;
+        e.wind = 0;
+        e.flash = 0;
+        e.recovery = 0;
+        e.timer = 0;
+        e.x = e.ox;
+        e.z = e.oz;
+        e.y = e.kind == KindFish ? -1 : H(e.x, e.z);
+        e.angry = false;
+    }
+
+    /// <summary>Belebt alle Tiere wieder.</summary>
+    void ReviveAll()
+    {
+        for (int q = 0; q < creatures.Count; q++)
+            Revive(q);
+    }
+
+    /// <summary>Testsituation: Spielfigur und Wolf beim Iglu.</summary>
+    void TestWolf()
+    {
+        WarpTo(nx - 3, nz + 2, 0);
+        dir = yaw = .48f;
+        Revive(9);
+        Animal e = creatures[9];
+        e.x = nx;
+        e.z = nz + 8;
+        e.y = H(e.x, e.z);
+        inuitShotCooldown = 0;
+    }
+}
