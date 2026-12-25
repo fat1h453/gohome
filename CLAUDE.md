@@ -53,8 +53,8 @@ Eine einzige Komponente, `Fernlicht`, als `partial class` unter `Unity/Assets/Sc
 Das Projekt darf dabei nicht in Unity geöffnet sein. Aus dem Projektordner in PowerShell:
 
 ```
-& "C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Unity.exe" -batchmode -quit -projectPath Unity -executeMethod FernCheck.Run -logFile check.log | Out-Null
-Select-String "FernCheck:|error CS|Exception:" check.log
+& "C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Unity.exe" -batchmode -quit -projectPath Unity -executeMethod FernCheck.Run -logFile Unity\Logs\check.log | Out-Null
+Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 ```
 
 | Methode | Zweck |
