@@ -38,6 +38,7 @@ public static class FernCheck
             CheckQuest();
             CheckSettings();
             CheckAnimals();
+            CheckSmallAnimals();
             ExportIntro();
         }
         finally
@@ -282,6 +283,54 @@ public static class FernCheck
                         $"Seed {seed}: {Get(animal, "id")} hat keine gültige Position"
                     );
                 }
+            UnityEngine.Object.DestroyImmediate(game.gameObject);
+        }
+    }
+
+    /// <summary>Vögel und Fische greifen nachts an, warnen vorher und lassen die Figur tagsüber in Ruhe.</summary>
+    static void CheckSmallAnimals()
+    {
+        foreach (bool night in new[] { false, true })
+        {
+            var game = NewWorld(42);
+            Set(game, "state", 1);
+            Set(game, "daylight", night ? 0f : 1f);
+            Set(game, "life", 1000f);
+            Set(game, "biome", 0);
+            Set(game, "x", 0f);
+            Set(game, "z", 0f);
+            Set(game, "y", (float)Call(game, "H", 0f, 0f));
+            bool warned = false,
+                early = false;
+            for (int step = 0; step < 90 * 30; step++)
+            {
+                float before = (float)Get(game, "life");
+                Set(game, "invul", 0f);
+                Set(game, "clock", step / 90f);
+                Call(game, "TickBirds", 1f / 90);
+                int diver = (int)Get(game, "diver");
+                bool warning =
+                    diver >= 0 && (float)Get(((IList)Get(game, "birds"))[diver], "wind") > 0;
+                warned |= warning;
+                early |= (float)Get(game, "life") < before && !warned;
+            }
+            float lost = 1000 - (float)Get(game, "life");
+            Expect(!early, "Vogel trifft ohne Warnung");
+            Expect(lost > 0 == night, $"Vogelangriff nachts {night}: Schaden {lost}");
+
+            object fish = ((IList)Get(game, "creatures"))[14];
+            Set(game, "life", 1000f);
+            Set(game, "biome", 4);
+            for (int step = 0; step < 90 * 6; step++)
+            {
+                Set(game, "invul", 0f);
+                Set(game, "x", (float)Get(fish, "x") + .5f);
+                Set(game, "z", Get(fish, "z"));
+                Set(game, "y", -1f);
+                Call(game, "FishNibble", fish, .5f, night ? 1f : 0f, 1f / 90);
+            }
+            lost = 1000 - (float)Get(game, "life");
+            Expect(lost > 0 == night, $"Fischbiss nachts {night}: Schaden {lost}");
             UnityEngine.Object.DestroyImmediate(game.gameObject);
         }
     }

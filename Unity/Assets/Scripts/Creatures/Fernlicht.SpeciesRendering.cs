@@ -800,6 +800,8 @@ public sealed partial class Fernlicht
             return;
         float height =
             e.id == "fox" ? 1.3f
+            : e.kind == KindFish ? 1.3f
+            : e.kind == KindBird ? .55f
             : e.kind == KindForest ? 1.85f
             : e.kind == KindBeetle || e.kind == KindCrab ? 1.25f
             : e.kind == KindWolf ? 1.95f

@@ -503,43 +503,7 @@ public sealed partial class Fernlicht
         creatureRendering = false;
         if (rodDropped && !rod)
             Obj("fishingRod", dropX, H(dropX, dropZ) + .91f, dropZ, .32f, 1);
-        if (biome == BiomeJungle || biome == BiomeAutumn)
-            for (int j = 0; j < 7; j++)
-            {
-                float a = .34f * clock + j * 2.4f;
-                float xx = Sin(a) * 22;
-                Root(
-                    RX(biome, xx, biome * 130 + Cos(a) * 26),
-                    8.7f + Sin(a * 3) * 2,
-                    RZ(biome, xx, biome * 130 + Cos(a) * 26),
-                    Atan2(22 * Cos(a), -26 * Sin(a)) + Turn(biome) * 1.57079633f,
-                    .12f * Sin(a * 3),
-                    .31f * Sin(6 * a),
-                    1
-                );
-                string bird = biome == BiomeJungle ? "parrot" : "bird";
-                Part(bird, 0, 0, 0, 0, 0);
-                for (int s = -1; s <= 1; s += 2)
-                    Put(
-                        bird + "Wing",
-                        .083f * s,
-                        .027f,
-                        0,
-                        0,
-                        0,
-                        s
-                            * (
-                                .023f
-                                + .746f
-                                    * LoopPose(32, clock * 12 + j + .32f * Sin(clock * 3 + j))
-                                    * Sat(.8f + Sin(clock * 1.69f + j))
-                            ),
-                        s,
-                        1,
-                        1,
-                        true
-                    );
-            }
+        DrawBirds();
     }
 
     /// <summary>Zeichnet leuchtende Tieraugen bei Nacht.</summary>

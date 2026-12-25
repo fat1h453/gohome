@@ -180,7 +180,7 @@ Anker in Wüstenkoordinaten; `b` = `bendSign` (±1), `s` = `shelfOffset` (-6 bis
 - **Biene (`Swarm`):** sieht 15 m, hört Schritte und flieht. Der Stachel gelingt nur geduckt von hinten (`CanCatch`). Ab `stage` 2 ist sie inaktiv.
 - **Wiederkehr:** 30 s (`cfg.respawnTime`).
 - **Inuit (`Guard`):** schießt auf Wölfe im Umkreis von 22 m, 1,8 Schaden alle 0,48 s.
-- Vögel (`Fauna`) sind reine Dekoration.
+- Vögel (`Creatures/Fernlicht.Birds.cs`) kreisen tagsüber nur. Nachts stößt immer höchstens einer auf die Spielfigur herab. Fische beißen nachts, wenn man neben ihnen im Wasser steht (`FishNibble`).
 
 ## 7. Tag und Nacht
 

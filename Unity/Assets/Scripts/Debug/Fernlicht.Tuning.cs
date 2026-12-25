@@ -57,6 +57,13 @@ public sealed partial class Fernlicht
         public float nightPause = 0.74f; // Pause zwischen Angriffen bei Nacht im Verhältnis zum Tag
         public float stingReach = 1.28f; // Reichweite des Bienenstichs (m)
         public float stingPause = 2.2f; // Pause zwischen zwei Stichen (s)
+        public float smallNight = 0.5f; // ab diesem Grad der Nacht greifen Vögel und Fische an (0 = immer, 1 = tiefste Nacht)
+        public float birdInterval = 14.0f; // Pause zwischen zwei Sturzflügen (s)
+        public float birdWarning = 1.2f; // Dauer der Warnung vor dem Sturzflug (s)
+        public float birdSpeed = 10.5f; // Tempo im Sturzflug (m/s)
+        public float fishReach = 1.5f; // Abstand, auf den Fische zubeißen (m)
+        public float fishWarning = 0.7f; // Dauer der Warnung vor dem Biss (s)
+        public float fishPause = 4.0f; // Pause zwischen zwei Bissen eines Fischs (s)
         public float vision = 15.0f; // Sichtweite der Biene
         public float cone = 0.26f; // Sichtfeld der Biene (1 = nur geradeaus)
         public float hearing = 1.0f; // Gehör der Biene

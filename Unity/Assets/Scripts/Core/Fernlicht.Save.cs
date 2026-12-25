@@ -189,6 +189,7 @@ public sealed partial class Fernlicht
             peak = 0;
         }
         siege = false;
+        ResetBirds();
         if (oldSave)
         {
             if (peak > 0)

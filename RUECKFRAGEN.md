@@ -8,7 +8,7 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-02 | Soll der Tod weiterhin den ganzen Durchlauf kosten? Der Todesbildschirm bietet nur einen Neustart, der Quest und Fähigkeiten löscht. | Bleibt so. |
 | R-03 | Soll beim Fortsetzen dieselbe Welt geladen werden? Heute gibt es bei jedem Start eine neue Welt und den Start an der Absturzstelle; so steht es auch in der README. | Bleibt so. |
 | R-04 | Ist der nächtliche Schaden von insgesamt 2,40 gewollt? Er entsteht aus zwei Faktoren von je 1,55. | Werte bleiben, das Zusammenspiel wird im Debug-Menü sichtbar gemacht. |
-| R-05 | "Alle Tierarten dürfen angreifen": Gilt das auch für Fische und Vögel? Beide sind heute harmlos. | Nein. Im Wasser übernehmen Krabben und die geplanten Haie. |
+| R-05 | "Alle Tierarten dürfen angreifen": Gilt das auch für Fische und Vögel? Beide sind heute harmlos. | Geändert: Ja, wie im KI-Plan. Beide greifen nur nachts an, mit Warnzeichen und wenig Schaden (je 2). Abschalten: Schaden der Art im Debug-Menü auf 0. |
 | R-06 | Soll Durst eine Wirkung bekommen? Der Wert sinkt in der Wüste, hat aber keine Folgen. | Nein, der Wert bleibt ohne Wirkung. |
 | R-07 | In welcher Sprache soll das Spiel erscheinen? Heute ist alles Englisch, teils als Bild. | Englisch. |
 | R-08 | Soll das Debug-Menü (Taste P) in der veröffentlichten Fassung erreichbar sein? | Ja, wie bisher. |

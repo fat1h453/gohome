@@ -81,6 +81,11 @@ public sealed partial class Fernlicht
                 return;
             }
         }
+        if (SnowballHitsBird(delta))
+        {
+            snowballFlying = false;
+            return;
+        }
         for (int i = 0; i < creatures.Count; i++)
         {
             Animal target = creatures[i];

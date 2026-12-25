@@ -111,6 +111,8 @@ Mit der Nacht ändern sich alle Tiere gleichzeitig. Vorgaben in der Klasse `Tuni
 
 Die Arten stehen in `Creatures/Fernlicht.Species.cs`. `daySense` macht eine Art tagsüber friedlich: Huskys greifen dann nur an, wenn man sie trifft, Eidechsen und Affen nur, wenn man sie fast berührt.
 
+Vögel und Fische greifen nur nachts an (`smallNight`). Ein Vogel geht vor der Figur in Stellung und zeigt das Warnzeichen. Sein Ziel steht fest, sobald er losstürzt, ein Schritt zur Seite genügt also. Pausen, Warnzeiten und Reichweiten stehen auf der Debug-Seite Wildlife, Schaden und Leben auf der Seite Animals. Dort lassen sich auch Tempo, Alarmradius, Ausholzeit und Angriffspause jeder Tierart einstellen.
+
 Damit Angriffe fair bleiben, kündigt sich jedes Tier an: Warnklang und Zeichen beim Bemerken, sichtbares Ausholen vor dem Biss und ein warmer Bildrand auf der Seite, aus der die Gefahr kommt (`SenseThreat`, Stärke `threatHint`).
 
 Der Weg führt vom Leichten zum Schweren: Dschungel und Herbst mit schwachen Tieren, die Wüste mit Skorpionen und Schlangen, die man noch mit der Faust besiegt. Feuer-Dinos, Eisbären, Wölfe und Haie lassen sich erst mit dem Schneeball-Handschuh besiegen, bis dahin muss man ausweichen.

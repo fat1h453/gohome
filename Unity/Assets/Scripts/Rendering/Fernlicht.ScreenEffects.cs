@@ -57,20 +57,24 @@ public sealed partial class Fernlicht
     {
         float strongest = 0;
         Vector2 way = threatWay;
-        foreach (Animal e in creatures)
+        void Sense(Animal e)
         {
-            if (e.health <= 0 || !e.angry)
-                continue;
+            if (e == null || e.health <= 0 || !e.angry)
+                return;
             float distance = D(e.x, e.z);
             if (distance > 20)
-                continue;
+                return;
             float danger = (1 - distance / 20) * .62f + (e.wind > 0 && distance < 5 ? .5f : 0);
             if (danger <= strongest)
-                continue;
+                return;
             strongest = danger;
             float bearing = Atan2(e.x - x, e.z - z) - yaw;
             way = new Vector2(Sin(bearing), Cos(bearing) * .75f).normalized;
         }
+        foreach (Animal e in creatures)
+            Sense(e);
+        if (diver >= 0)
+            Sense(birds[diver]);
         threatWay = Vector2.Lerp(threatWay, way, dt * 9);
         // Bei einem Schwarm soll der Rand nicht dauerhaft voll leuchten
         threatLevel = Lerp(threatLevel, Sat(strongest), dt * (strongest > threatLevel ? 7 : 2.4f));

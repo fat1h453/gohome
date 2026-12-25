@@ -204,6 +204,7 @@ public sealed partial class Fernlicht
     void Wildlife(float dt)
     {
         TickSnowball(dt);
+        TickBirds(dt);
         Ambush();
         shoreSound -= dt;
         alertSound -= dt;
@@ -275,6 +276,7 @@ public sealed partial class Fernlicht
                     SoundAt("splash", .3f, e.x, e.y + 1, e.z);
                     Burst(e.x, -.94f, e.z, "flake", 4, .044f);
                 }
+                FishNibble(e, dis, nightLevel, dt);
                 continue;
             }
             if (e.kind == KindShark)
@@ -405,6 +407,30 @@ public sealed partial class Fernlicht
                 Max(-.42f, Min(.42f, H(e.x - dx, e.z - dz) - H(e.x + dx, e.z + dz))),
                 dt * 10
             );
+        }
+    }
+
+    /// <summary>Nachts knabbern Fische an, wer neben ihnen im Wasser steht. Ein Spritzer und das Warnzeichen gehen voraus.</summary>
+    void FishNibble(Animal fish, float distance, float nightLevel, float dt)
+    {
+        bool near = y < -.55f && distance < cfg.fishReach;
+        fish.angry = nightLevel >= cfg.smallNight && near && AnimalConfig(fish).damage > 0;
+        if (fish.wind > 0)
+        {
+            fish.wind -= dt;
+            fish.dir = Atan2(x - fish.x, z - fish.z);
+            if (fish.wind > 0)
+                return;
+            fish.wind = 0;
+            if (y < -.55f && distance < cfg.fishReach + .4f)
+                Bite(fish, nightLevel);
+        }
+        else if (fish.angry && fish.timer <= 0)
+        {
+            fish.wind = fish.windSpan = cfg.fishWarning;
+            fish.timer = cfg.fishPause;
+            SoundAt("splash", .4f, fish.x, fish.y + 1, fish.z);
+            Burst(fish.x, -.94f, fish.z, "flake", 6, .05f);
         }
     }
 
@@ -561,6 +587,7 @@ public sealed partial class Fernlicht
     {
         for (int q = 0; q < creatures.Count; q++)
             Revive(q);
+        ResetBirds();
     }
 
     /// <summary>Testsituation: Spielfigur und Wolf beim Iglu.</summary>

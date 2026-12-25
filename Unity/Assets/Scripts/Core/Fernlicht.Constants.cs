@@ -33,6 +33,7 @@ public sealed partial class Fernlicht
     const int KindScorpion = 12;
     const int KindSnake = 13;
     const int KindDino = 14; // Feuer-Dino
+    const int KindBird = 15; // Papagei und Vogel, siehe Fernlicht.Birds.cs
 
     // Questschritt (stage). 2 sowie 4 bis 6 stammen aus alten Spielständen und werden beim Laden zu 3.
     const int StageStart = 0;
