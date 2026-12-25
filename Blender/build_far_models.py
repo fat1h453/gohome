@@ -2,7 +2,7 @@
 
 blender --background --factory-startup --python-exit-code 3 --python Blender/build_far_models.py
 
-Liest Lumen.bytes und PropModels.bytes, reduziert die Dreiecke und speichert jedes Modell unter dem Namen
+Liest Lumen.bytes und die neueren Modelldateien, reduziert die Dreiecke und speichert jedes Modell unter dem Namen
 mit angehaengtem "~". Rendering/Fernlicht.Batches.cs zeichnet es in der Ferne und im Schattenbild.
 Nach Aenderungen an einem der Modelle neu ausfuehren.
 """
@@ -70,7 +70,9 @@ def simplify(name, points, indices, keep):
 
 
 models = read(os.path.join(RESOURCES, "Lumen.bytes"))
-models.update(read(os.path.join(RESOURCES, "PropModels.bytes")))
+for file in ("PropModels.bytes", "PlantModels.bytes", "StructureModels.bytes"):
+    if os.path.exists(os.path.join(RESOURCES, file)):
+        models.update(read(os.path.join(RESOURCES, file)))
 objects = [simplify(name, *models[name], keep) for name, keep in KEEP.items()]
 lumen.save(os.path.join(RESOURCES, "FarModels.bytes"), objects)
 for name in KEEP:

@@ -399,7 +399,15 @@ public sealed partial class Fernlicht : MonoBehaviour
         LoadMeshes(Resources.Load<TextAsset>("Lumen").bytes);
         // Neuere Modelle liegen in eigenen Dateien und ersetzen gleichnamige aus Lumen.bytes
         foreach (
-            string file in new[] { "CreatureModels", "PropModels", "PlayerModels", "FarModels" }
+            string file in new[]
+            {
+                "CreatureModels",
+                "PropModels",
+                "PlantModels",
+                "StructureModels",
+                "PlayerModels",
+                "FarModels",
+            }
         )
         {
             var models = Resources.Load<TextAsset>(file);
