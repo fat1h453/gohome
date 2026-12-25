@@ -228,6 +228,7 @@ public sealed partial class Fernlicht
                 .039f
             );
         }
+        DrawDecor();
         Fauna();
         Weather();
         if (

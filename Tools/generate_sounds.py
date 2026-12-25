@@ -1,0 +1,966 @@
+"""Erzeugt Klangschleifen und Einzelklaenge fuer Fernlicht. Braucht nur Python 3, keine Zusatzpakete.
+
+    python Tools/generate_sounds.py                 alles nach Unity/Assets/Resources schreiben
+    python Tools/generate_sounds.py twig bear       nur einzelne Klaenge
+    python Tools/generate_sounds.py --measure       alle WAV-Dateien im Zielordner vermessen
+    Option --out ORDNER                             anderer Zielordner
+
+Jeder Klang hat einen festen Zufallsstart aus seinem Namen, das Ergebnis ist also immer gleich.
+Format: 22050 Hz, 16 Bit, mono. Namen: bed<Biom>_day / bed<Biom>_night sind nahtlose Schleifen,
+Biome wie im Spiel: 0 Dschungel, 1 Herbst, 2 Wueste, 3 Schnee, 4 Wasser.
+"""
+import array
+import cmath
+import glob
+import math
+import multiprocessing
+import os
+import random
+import sys
+import wave
+import zlib
+
+SR = 22050
+TAU = 2 * math.pi
+LOOP = 26.0  # Laenge der Schleifen in Sekunden
+BLEND = 3.0  # Ueberblendung am Schleifenpunkt in Sekunden
+
+
+# ---------------------------------------------------------------- Bausteine
+
+
+def noise(n, r):
+    rnd = r.random
+    return [rnd() * 2 - 1 for _ in range(n)]
+
+
+def curve(points, n):
+    """Weiche Kurve durch (Zeit, Wert)-Punkte, ein Wert je Sample."""
+    out = [points[-1][1]] * n
+    for (t0, v0), (t1, v1) in zip(points, points[1:]):
+        a, b = int(t0 * SR), min(n, int(t1 * SR))
+        span = max(1, int(t1 * SR) - a)
+        for i in range(max(0, a), b):
+            k = (i - a) / span
+            out[i] = v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    for i in range(min(n, int(points[0][0] * SR))):
+        out[i] = points[0][1]
+    return out
+
+
+def wander(n, r, spacing, low, high, shape=1.0):
+    """Langsam wandernder Zufallswert zwischen low und high."""
+    points, t = [], 0.0
+    while t < n / SR + spacing * 2:
+        points.append((t, low + (high - low) * r.random() ** shape))
+        t += spacing * r.uniform(0.6, 1.4)
+    return curve(points, n)
+
+
+def svf(x, freq, q=0.7, mode="lp"):
+    """Zustandsfilter. freq ist eine Zahl oder eine Liste mit einem Wert je Sample."""
+    moving = isinstance(freq, list)
+    s1 = s2 = 0.0
+    k = 1.0 / q
+    out = [0.0] * len(x)
+    f = freq[0] if moving else freq
+    kind = {"lp": 0, "bp": 1, "hp": 2}[mode]
+    for start in range(0, len(x), 32 if moving else len(x)):
+        end = start + 32 if moving else len(x)
+        if moving:
+            f = freq[start]
+        g = math.tan(math.pi * min(f, SR * 0.46) / SR)
+        a1 = 1 / (1 + g * (g + k))
+        a2 = g * a1
+        a3 = g * a2
+        for i in range(start, min(end, len(x))):
+            v3 = x[i] - s2
+            v1 = a1 * s1 + a2 * v3
+            v2 = s2 + a2 * s1 + a3 * v3
+            s1 = 2 * v1 - s1
+            s2 = 2 * v2 - s2
+            out[i] = v2 if kind == 0 else (k * v1 if kind == 1 else x[i] - k * v1 - v2)
+    return out
+
+
+def mul(x, y):
+    return [a * b for a, b in zip(x, y)] if isinstance(y, list) else [a * y for a in x]
+
+
+def add(target, x, gain=1.0, at=0.0):
+    start = int(at * SR)
+    for i in range(max(0, -start), min(len(x), len(target) - start)):
+        target[start + i] += x[i] * gain
+    return target
+
+
+def reverb(x, wet, decay=0.78, damp=0.45, tail=0.0):
+    """Kleiner Raum: sechs Kammfilter und drei Allpaesse."""
+    x = x + [0.0] * int(tail * SR)
+    total = [0.0] * len(x)
+    for size in (558, 594, 638, 678, 711, 745):
+        buffer, pos, last = [0.0] * size, 0, 0.0
+        for i, v in enumerate(x):
+            y = buffer[pos]
+            last = y * (1 - damp) + last * damp
+            buffer[pos] = v * 0.16 + last * decay
+            pos = pos + 1 if pos + 1 < size else 0
+            total[i] += y
+    for size in (278, 220, 113):
+        buffer, pos = [0.0] * size, 0
+        for i, v in enumerate(total):
+            y = buffer[pos]
+            buffer[pos] = v + y * 0.5
+            total[i] = y - v
+            pos = pos + 1 if pos + 1 < size else 0
+    return [a * (1 - wet * 0.5) + b * wet for a, b in zip(x, total)]
+
+
+def grains(n, r, rate, low, high, tau=(0.001, 0.004), density=None):
+    """Dichter Teppich aus winzigen gedaempften Schlaegen: Blaetter, Regen, Sand, Knistern."""
+    out = [0.0] * n
+    for _ in range(int(rate * n / SR)):
+        start = r.randrange(n)
+        level = r.random() ** 2 * (density[start] if density else 1)
+        if level < 0.01:
+            continue
+        f = low * (high / low) ** r.random()
+        t = r.uniform(*tau)
+        w, phase, fall = TAU * f / SR, r.random() * TAU, math.exp(-1 / (t * SR))
+        for i in range(start, min(n, start + int(t * SR * 5))):
+            out[i] += math.sin(phase) * level
+            phase += w
+            level *= fall
+    return out
+
+
+def voice(dur, pitch, formants, env, r, breath=0.12, rough=0.0, vibrato=(0, 0), drive=1.0, jitter=0.012):
+    """Tierstimme: Stimmlippen-Impulse mit Atemrauschen durch bewegte Formanten (Start-Hz, End-Hz, Guete, Anteil)."""
+    n = int(dur * SR)
+    f0, level = curve(pitch, n), curve(env, n)
+    source, phase, shake, side, tilt = [0.0] * n, r.random(), 0.0, 1.0, 0.0
+    for i in range(n):
+        if i % 90 == 0:
+            shake = shake * 0.6 + r.uniform(-1, 1) * jitter
+        step = f0[i] / SR * (1 + shake + vibrato[1] * math.sin(TAU * vibrato[0] * i / SR))
+        phase += step
+        if phase >= 1:
+            phase -= 1
+            side = 1 - rough * r.random()  # ungleiche Schwingungen machen die Stimme rau
+        v = 1 - 2 * phase
+        if phase < step:
+            q = phase / step
+            v -= q + q - q * q - 1
+        elif phase > 1 - step:
+            q = (phase - 1) / step
+            v -= q * q + q + q + 1
+        tilt += 0.45 * (v * side - tilt)
+        source[i] = (tilt + (r.random() * 2 - 1) * breath * (1.4 - phase)) * level[i]
+    out = [0.0] * n
+    for f_from, f_to, q, gain in formants:
+        track = [f_from + (f_to - f_from) * i / n for i in range(n)]
+        add(out, svf(source, track, q, "bp"), gain)
+    add(out, source, 0.06)
+    return [math.tanh(v * drive * 1.6) for v in out]
+
+
+def burst(dur, r, f_from, f_to, q, env, mode="bp"):
+    """Rauschstoss mit wandernder Filterfrequenz."""
+    n = int(dur * SR)
+    track = curve([(0, f_from), (dur, f_to)], n)
+    return mul(svf(noise(n, r), track, q, mode), curve(env, n))
+
+
+def knock(freqs, tau, r, click=0.4):
+    """Schlag auf einen Koerper mit mehreren Eigenschwingungen, zum Beispiel Holz oder Stein."""
+    n = int(tau * 7 * SR)
+    out = [0.0] * n
+    for k, f in enumerate(freqs):
+        w, phase, decay = TAU * f / SR, r.random() * 0.4, math.exp(-1 / (tau / (1 + k * 0.5) * SR))
+        level = 1 / (1 + k * 0.7)
+        for i in range(n):
+            out[i] += math.sin(phase) * level
+            phase += w
+            level *= decay
+    hiss = svf(noise(n, r), freqs[-1] * 1.5, 0.8, "bp")
+    fall = math.exp(-1 / (0.004 * SR))
+    level = click * 3
+    for i in range(n):
+        out[i] += hiss[i] * level
+        level *= fall
+    return out
+
+
+def bell(freqs, tau, r, attack=0.004, shimmer=0.003):
+    """Glasig-elektrischer Ton aus leicht verstimmten Teiltoenen."""
+    n = int(tau * 5 * SR)
+    out = [0.0] * n
+    for k, f in enumerate(freqs):
+        for detune in (1 - shimmer, 1 + shimmer):
+            w, phase = TAU * f * detune / SR, r.random() * TAU
+            decay, level = math.exp(-1 / (tau / (1 + k * 0.6) * SR)), 0.5 / (1 + k * 0.9)
+            for i in range(n):
+                out[i] += math.sin(phase + 0.35 * math.sin(phase * 2)) * level * min(1, i / (attack * SR))
+                phase += w
+                level *= decay
+    return out
+
+
+def finish(x, peak=0.8, fade=0.006, limit=1.0):
+    """Entfernt Gleichanteil, begrenzt weich, pegelt aus und blendet die Raender."""
+    x = svf(x, 28, 0.7, "hp")
+    top = max(abs(v) for v in x) or 1
+    if limit > 1:
+        x = svf([math.tanh(v / top * limit) for v in x], 28, 0.7, "hp")
+        top = max(abs(v) for v in x)
+    x = [v * peak / top for v in x]
+    k = int(fade * SR)
+    for i in range(k):
+        x[-1 - i] *= i / k
+    # Kurze Anschlaege nicht wegblenden
+    k = k if fade > 0.006 else int(0.001 * SR)
+    for i in range(k):
+        x[i] *= i / k
+    return x
+
+
+def seamless(x, rms):
+    """Schleife: Das ueberzaehlige Ende wird in den Anfang geblendet, danach auf Lautheit gebracht."""
+    x = svf(x, 28, 0.7, "hp")
+    n, k = int(LOOP * SR), int(BLEND * SR)
+    out = x[:n]
+    for i in range(k):
+        a = i / k * math.pi / 2
+        out[i] = x[i] * math.sin(a) + x[n + i] * math.cos(a)
+    level = math.sqrt(sum(v * v for v in out) / n)
+    # Spitzen weich abfangen, damit einzelne Rufe das Bett nicht ueberragen
+    out = [math.tanh(v * rms / level / 0.75) * 0.75 for v in out]
+    mean = sum(out) / n
+    return [v - mean for v in out]
+
+
+def bed_length():
+    return int((LOOP + BLEND) * SR)
+
+
+# ---------------------------------------------------------------- Rufe fuer die Schleifen
+
+
+def bird(r, base, count, sweep=0.35, length=0.09):
+    """Vogelphrase aus kurzen Pfiffen mit Atem und Obertoenen."""
+    out = [0.0] * int((count * (length * 1.9) + 0.2) * SR)
+    t = 0.0
+    for _ in range(count):
+        d = length * r.uniform(0.7, 1.4)
+        f = base * r.uniform(0.85, 1.2)
+        n = int(d * SR)
+        track = curve([(0, f), (d * r.uniform(0.3, 0.7), f * (1 + sweep * r.uniform(-0.4, 1))), (d, f * r.uniform(0.8, 1.05))], n)
+        air = noise(n, r)
+        phase, note = 0.0, [0.0] * n
+        for i in range(n):
+            phase += TAU * track[i] / SR
+            note[i] = (math.sin(phase + 0.5 * math.sin(phase)) + 0.12 * math.sin(3 * phase) + 0.25 * air[i]) * math.sin(math.pi * i / n) ** 1.3
+        add(out, svf(note, base, 1.2, "bp"), 1, t)
+        t += d * r.uniform(1.15, 1.9)
+    return out
+
+
+def cricket(n, r, f, chirps, pause, pulses=3, rate=32):
+    """Grille: Pulsgruppen aus schmalbandigem Rauschen und Ton."""
+    out, t = [0.0] * n, r.random() * pause
+    while t < n / SR:
+        for p in range(pulses):
+            start, length = int((t + p / rate) * SR), int(0.55 / rate * SR)
+            phase, wobble = r.random() * TAU, r.uniform(0.985, 1.015)
+            for i in range(start, min(n, start + length)):
+                k = (i - start) / length
+                phase += TAU * f * wobble / SR * (1 + 0.02 * k)
+                out[i] += math.sin(math.pi * k) * (math.sin(phase) * 0.6 + math.sin(phase * 1.013 + 1) * 0.3 + r.uniform(-0.25, 0.25))
+        t += pause * r.uniform(0.85, 1.25) + (r.uniform(1, 4) if r.random() < 1 / chirps else 0)
+    return svf(out, f, 1.1, "bp")
+
+
+def bubble(r, f, tau=0.05):
+    """Wassertropfen: aufsteigende, rasch ausklingende Luftblase plus kleiner Spritzer."""
+    n = int(tau * 7 * SR)
+    phase, out = 0.0, [0.0] * n
+    for i in range(n):
+        t = i / SR
+        phase += TAU * f * (1 + 1.7 * t / tau * 0.25) / SR
+        out[i] = math.sin(phase) * math.exp(-t / tau) * min(1, i / 20) + r.uniform(-0.3, 0.3) * math.exp(-t / 0.003)
+    return out
+
+
+def scatter(target, r, every, make, gain, start=0.5):
+    """Verteilt einen Ruf in unregelmaessigen Abstaenden."""
+    t = start
+    end = len(target) / SR
+    while t < end:
+        add(target, make(), gain * r.uniform(0.4, 1), t)
+        t += every * r.uniform(0.5, 1.6)
+    return target
+
+
+# ---------------------------------------------------------------- Schleifen je Biom
+
+
+def bed0_day(r):  # Dschungel: Blaetterdach, Zikaden, Voegel, Tropfen
+    n = bed_length()
+    air = noise(n, r)
+    out = mul(svf(air, 420, 0.6, "bp"), wander(n, r, 3, 0.5, 1.1))
+    add(out, mul(svf(air, 2300, 0.6, "bp"), wander(n, r, 2.2, 0.08, 0.4, 2)))
+    add(out, grains(n, r, 230, 1800, 5200, density=wander(n, r, 1.7, 0.05, 1, 2.4)), 0.35)
+    cicada = svf(svf(noise(n, r), 5200, 5, "bp"), 5200, 3, "bp")
+    swell = wander(n, r, 4, 0.0, 1, 1.6)
+    add(out, [c * s * (0.55 + 0.45 * math.sin(TAU * 38 * i / SR)) for i, (c, s) in enumerate(zip(cicada, swell))], 0.55)
+    far = [0.0] * n
+    scatter(far, r, 1.5, lambda: bird(r, r.choice((1700, 2300, 2900)), r.randint(2, 5)), 0.3)
+    scatter(far, r, 4.5, lambda: bird(r, 1150, r.randint(1, 3), 0.7, 0.2), 0.32)
+    scatter(far, r, 1.1, lambda: bubble(r, r.uniform(700, 1500), 0.03), 0.14)
+    return seamless(add(out, reverb(far, 0.75)), 0.09)
+
+
+def bed0_night(r):  # Dschungel nachts: Grillen, ferne Froesche, tiefe Luft
+    n = bed_length()
+    out = mul(svf(noise(n, r), 210, 0.8, "bp"), wander(n, r, 4, 0.5, 1.3))
+    add(out, grains(n, r, 45, 1200, 3600, density=wander(n, r, 2.5, 0, 1, 4)), 0.3)
+    insects = [0.0] * n
+    for f, pause, gain in ((3650, 0.82, 0.3), (4150, 1.07, 0.2), (3300, 1.35, 0.17)):
+        add(insects, mul(cricket(n, r, f, 14, pause), wander(n, r, 5, 0.15, 1)), gain)
+    croak = lambda: voice(0.3, [(0, 92), (0.3, 78)], [(420, 380, 5, 1), (1050, 950, 6, 0.4)], [(0, 0), (0.05, 1), (0.2, 0.6), (0.3, 0)], r, 0.1, 0.6)
+    scatter(insects, r, 3.4, croak, 0.32)
+    return seamless(add(out, reverb(insects, 0.6)), 0.06)
+
+
+def bed1_day(r):  # Herbst: warmer Wind, rollendes Laub, einzelne Voegel, Bienen
+    n = bed_length()
+    gusts = wander(n, r, 2.8, 0.25, 1.15, 1.3)
+    air = noise(n, r)
+    out = mul(svf(air, [260 + 330 * g for g in gusts], 0.8, "bp"), gusts)
+    add(out, mul(svf(air, 1500, 0.5, "bp"), [g * g * 0.22 for g in gusts]))
+    add(out, grains(n, r, 420, 2200, 6500, (0.001, 0.005), [g ** 3 for g in gusts]), 0.5)
+    far = [0.0] * n
+    scatter(far, r, 3.6, lambda: bird(r, r.choice((2100, 2600, 3300)), r.randint(3, 6), 0.25, 0.07), 0.24)
+    hum = lambda: voice(1.9, [(0, 205), (0.8, 228), (1.9, 190)], [(420, 460, 2, 1), (1300, 1200, 3, 0.4)], [(0, 0), (0.8, 1), (1.9, 0)], r, 0.25, 0.25, (17, 0.02))
+    scatter(far, r, 8, hum, 0.1, 3)
+    return seamless(add(out, reverb(far, 0.55)), 0.085)
+
+
+def bed1_night(r):  # Herbst nachts: hohler Wind, wenig Laub, eine einsame Grille
+    n = bed_length()
+    gusts = wander(n, r, 4, 0.2, 1, 1.5)
+    air = noise(n, r)
+    out = mul(svf(air, [170 + 160 * g for g in gusts], 1.3, "bp"), gusts)
+    add(out, mul(svf(air, [430 + 200 * g for g in gusts], 7, "bp"), [g * g * 0.35 for g in gusts]))
+    add(out, grains(n, r, 80, 1900, 4800, (0.001, 0.004), [g ** 4 for g in gusts]), 0.45)
+    add(out, reverb(cricket(n, r, 3500, 7, 1.6, 2, 24), 0.5), 0.11)
+    return seamless(out, 0.055)
+
+
+def bed2_day(r):  # Wueste: trockener Wind, rieselnder Sand, flirrende Hitze
+    n = bed_length()
+    gusts = wander(n, r, 3.2, 0.2, 1.1, 1.3)
+    air = noise(n, r)
+    out = mul(svf(air, [230 + 420 * g for g in gusts], 1.0, "bp"), gusts)
+    add(out, mul(svf(air, 4600, 0.8, "bp"), [0.04 + g * g * 0.22 for g in gusts]))
+    add(out, grains(n, r, 700, 3800, 8200, (0.0006, 0.002), [0.08 + g ** 3 for g in gusts]), 0.4)
+    heat = svf(svf(noise(n, r), 6700, 7, "bp"), 6700, 4, "bp")
+    slow = wander(n, r, 3.5, 0.1, 1, 1.4)
+    add(out, [h * s * (0.5 + 0.5 * math.sin(TAU * 61 * i / SR)) for i, (h, s) in enumerate(zip(heat, slow))], 0.75)
+    # Schwebende Luft: tiefes, unruhiges Zittern
+    low = svf(noise(n, r), 85, 4, "bp")
+    add(out, [v * (0.6 + 0.4 * math.sin(TAU * 5.3 * i / SR + math.sin(i / SR))) for i, v in enumerate(low)], 0.9)
+    return seamless(out, 0.08)
+
+
+def bed2_night(r):  # Wueste nachts: kalte Weite, singende Duene
+    n = bed_length()
+    gusts = wander(n, r, 5, 0.2, 1, 1.4)
+    air = noise(n, r)
+    out = mul(svf(air, [150 + 130 * g for g in gusts], 1.2, "bp"), gusts)
+    for f, gain in ((138, 0.7), (207, 0.35), (279, 0.2)):
+        track = [f * (1 + 0.05 * g) for g in gusts]
+        add(out, mul(svf(svf(air, track, 14, "bp"), track, 6, "bp"), wander(n, r, 6, 0.1, 1.2, 1.5)), gain * 2.2)
+    add(out, grains(n, r, 60, 3500, 7000, (0.0006, 0.002), [g ** 4 for g in gusts]), 0.35)
+    add(out, reverb(cricket(n, r, 4300, 4, 2.1, 2, 26), 0.6), 0.07)
+    return seamless(out, 0.055)
+
+
+def bed3_day(r):  # Schnee: anhaltender Sturm mit Pfeifen und Schneegriesel
+    n = bed_length()
+    gusts = wander(n, r, 2.1, 0.35, 1.2, 1.1)
+    air = noise(n, r)
+    out = mul(svf(air, [190 + 260 * g for g in gusts], 0.7, "bp"), gusts)
+    add(out, mul(svf(air, [900 + 900 * g for g in gusts], 0.6, "bp"), [g * g * 0.4 for g in gusts]))
+    for low, high, gain in ((520, 900, 1.2), (980, 1500, 0.65)):
+        track = wander(n, r, 1.6, low, high)
+        add(out, mul(svf(svf(air, track, 16, "bp"), track, 8, "bp"), wander(n, r, 1.9, 0, 1, 1.7)), gain)
+    add(out, mul(svf(air, 5200, 0.7, "bp"), [0.05 + 0.2 * g * g for g in gusts]))
+    add(out, grains(n, r, 300, 4000, 8500, (0.0005, 0.0015), [g * g for g in gusts]), 0.25)
+    return seamless(out, 0.1)
+
+
+def bed3_night(r):  # Schnee nachts: tiefer, hohler, mit langen Pausen im Pfeifen
+    n = bed_length()
+    gusts = wander(n, r, 3.6, 0.25, 1.1, 1.3)
+    air = noise(n, r)
+    out = mul(svf(air, [130 + 170 * g for g in gusts], 0.9, "bp"), gusts)
+    track = wander(n, r, 3, 380, 640)
+    add(out, mul(svf(svf(air, track, 20, "bp"), track, 10, "bp"), wander(n, r, 3.2, 0, 1, 2.4)), 1.8)
+    add(out, mul(svf(air, 3600, 0.6, "bp"), [0.03 + 0.08 * g * g for g in gusts]))
+    return seamless(out, 0.07)
+
+
+def rain(n, r, rate, body, bright):
+    air = noise(n, r)
+    level = wander(n, r, 3.5, 0.7, 1.1)
+    out = mul(svf(svf(air, 1100, 0.7, "hp"), 6500, 0.6, "lp"), [v * bright for v in level])
+    add(out, mul(svf(air, 520, 0.6, "bp"), level), body)
+    add(out, grains(n, r, rate, 1300, 6000, (0.0008, 0.004)), 0.4)
+    return out
+
+
+def bed4_day(r):  # Wasser: Dauerregen, Teich, ferner Wasserfall
+    n = bed_length()
+    out = rain(n, r, 900, 0.3, 0.2)
+    fall = noise(n, r)
+    add(out, mul(svf(fall, 260, 0.6, "bp"), wander(n, r, 5, 0.7, 1)), 0.6)
+    add(out, mul(svf(fall, 900, 0.7, "bp"), wander(n, r, 1.5, 0.3, 0.8)), 0.12)
+    drops = [0.0] * n
+    scatter(drops, r, 0.16, lambda: bubble(r, r.uniform(480, 1700), r.uniform(0.012, 0.035)), 0.3)
+    scatter(drops, r, 1.4, lambda: bubble(r, r.uniform(260, 420), 0.06), 0.35)
+    return seamless(add(out, reverb(drops, 0.45)), 0.08)
+
+
+def bed4_night(r):  # Wasser nachts: leiserer Regen, einzelne Tropfen, dunkles Rauschen
+    n = bed_length()
+    out = rain(n, r, 330, 0.25, 0.07)
+    add(out, mul(svf(noise(n, r), 170, 0.8, "bp"), wander(n, r, 4, 0.5, 1.2)), 0.7)
+    drops = [0.0] * n
+    scatter(drops, r, 0.55, lambda: bubble(r, r.uniform(420, 1200), r.uniform(0.02, 0.05)), 0.36)
+    scatter(drops, r, 3.2, lambda: bubble(r, r.uniform(150, 240), 0.11), 0.45)
+    return seamless(add(out, reverb(drops, 0.7, 0.84)), 0.055)
+
+
+# ---------------------------------------------------------------- Umgebung: Einzelklaenge
+
+
+def twig(r):
+    out = [0.0] * int(0.7 * SR)
+    t = 0.02
+    for k in range(r.randint(3, 4)):
+        add(out, knock([r.uniform(700, 1000), 1700, 2900], 0.008, r, 1.4), 1 - k * 0.22, t)
+        t += r.uniform(0.02, 0.09)
+    add(out, mul(grains(int(0.4 * SR), r, 260, 1500, 5000), curve([(0, 1), (0.4, 0)], int(0.4 * SR))), 0.5, 0.05)
+    return finish(reverb(out, 0.35, tail=0.3), 0.7)
+
+
+def creak(r, dur, f0, f1, body):
+    """Knarren: ruckweises Haften und Gleiten regt den Holzkoerper an."""
+    n = int(dur * SR)
+    speed, out, t = curve([(0, f0), (dur * 0.6, f1), (dur, f0 * 0.8)], n), [0.0] * n, 0.0
+    env = curve([(0, 0), (dur * 0.25, 1), (dur * 0.7, 0.7), (dur, 0)], n)
+    while int(t * SR) < n:
+        i = int(t * SR)
+        for j in range(i, min(n, i + 40)):
+            out[j] += (1 - (j - i) / 40) * env[i] * r.uniform(0.6, 1)
+        t += 1 / (speed[i] * r.uniform(0.85, 1.2))
+    total = [0.0] * n
+    for f, q, g in body:
+        add(total, svf(out, f, q, "bp"), g)
+    return total
+
+
+def vine(r):
+    out = creak(r, 1.3, 26, 48, ((310, 9, 1), (760, 10, 0.7), (1500, 8, 0.3)))
+    add(out, burst(1.1, r, 1800, 3200, 0.7, [(0, 0), (0.4, 1), (1.1, 0)]), 0.22, 0.1)
+    return finish(reverb(out, 0.4, tail=0.4), 0.55)
+
+
+def woodcreak(r):
+    return finish(reverb(creak(r, 1.9, 17, 39, ((210, 10, 1), (520, 12, 0.8), (1130, 9, 0.35))), 0.45, tail=0.6), 0.6)
+
+
+def woodpecker(r):
+    out = [0.0] * int(1.3 * SR)
+    for k in range(13):
+        add(out, knock([880, 1480, 2300], 0.011, r, 0.9), math.sin(math.pi * (k + 1) / 15), 0.02 + k * 0.058 + r.uniform(0, 0.004))
+    return finish(reverb(out, 0.6, 0.8, tail=0.6), 0.5)
+
+
+def leafgust(r):
+    n = int(2.6 * SR)
+    env = curve([(0, 0), (0.9, 1), (1.5, 0.6), (2.6, 0)], n)
+    out = grains(n, r, 1500, 1900, 6800, (0.001, 0.004), env)
+    add(out, mul(svf(noise(n, r), [500 + 900 * e for e in env], 0.7, "bp"), env), 0.5)
+    return finish(out, 0.5, 0.03)
+
+
+def gust(r):
+    n = int(3.4 * SR)
+    env = curve([(0, 0), (1.3, 1), (2.0, 0.65), (3.4, 0)], n)
+    air = noise(n, r)
+    out = mul(svf(air, [180 + 620 * e for e in env], 1.1, "bp"), env)
+    whistle = [420 + 420 * e for e in env]
+    add(out, mul(svf(air, whistle, 12, "bp"), [e * e for e in env]), 0.6)
+    return finish(add(out, mul(svf(air, 3200, 0.6, "bp"), [e ** 3 for e in env]), 0.14), 0.6, 0.04)
+
+
+def birdcall(r):
+    out = bird(r, 2350, 4, 0.3, 0.1)
+    return finish(reverb(add(out + [0.0] * (SR // 2), bird(r, 2900, 3, 0.2, 0.07), 0.6, 0.55), 0.6, 0.84, tail=0.5), 0.45)
+
+
+def owl(r):
+    out = [0.0] * int(2.3 * SR)
+    for at, dur, f in ((0.0, 0.22, 372), (0.42, 0.16, 360), (0.72, 0.75, 388)):
+        hoot = voice(dur, [(0, f * 0.93), (dur * 0.3, f), (dur, f * 0.9)], [(f, f * 0.95, 6, 1), (f * 2, f * 2, 7, 0.12)], [(0, 0), (dur * 0.25, 1), (dur * 0.7, 0.8), (dur, 0)], r, 0.35, 0.05, (6, 0.006))
+        add(out, hoot, 1, at)
+    return finish(reverb(out, 0.7, 0.85, tail=0.6), 0.5)
+
+
+def nightcall(r):  # unbekanntes Nachttier im Dschungel, klagend
+    call = voice(1.5, [(0, 300), (0.35, 540), (0.8, 470), (1.5, 230)], [(700, 480, 5, 1), (1500, 1100, 6, 0.5), (2700, 2300, 7, 0.15)], [(0, 0), (0.2, 0.9), (0.9, 0.7), (1.5, 0)], r, 0.3, 0.35, (7, 0.03))
+    return finish(reverb(call, 0.8, 0.87, tail=1.2), 0.5)
+
+
+def growlFar(r):
+    growl = voice(2.0, [(0, 58), (0.7, 74), (2.0, 49)], [(260, 210, 3, 1), (620, 480, 4, 0.5)], [(0, 0), (0.6, 1), (1.3, 0.7), (2.0, 0)], r, 0.4, 0.75)
+    return finish(reverb(svf(growl, 900, 0.7), 0.7, 0.86, tail=0.9), 0.55)
+
+
+def icewhistle(r):
+    n = int(3.2 * SR)
+    env = curve([(0, 0), (1.1, 1), (1.9, 0.5), (2.4, 0.8), (3.2, 0)], n)
+    track = curve([(0, 640), (1.2, 1080), (1.9, 860), (2.5, 980), (3.2, 590)], n)
+    air = noise(n, r)
+    out = mul(svf(svf(air, track, 22, "bp"), track, 14, "bp"), env)
+    add(out, mul(svf(air, 420, 0.8, "bp"), env), 0.1)
+    return finish(reverb(out, 0.5, 0.84, tail=0.5), 0.45, 0.04)
+
+
+def icecrack(r):
+    out = [0.0] * int(1.7 * SR)
+    add(out, knock([190, 430, 910, 2100], 0.05, r, 1.5), 1, 0.01)
+    t = 0.05
+    for k in range(9):
+        add(out, knock([r.uniform(900, 2600), 3600], 0.01, r, 1.2), 0.5 * 0.82 ** k, t)
+        t += r.uniform(0.03, 0.13)
+    sweep = burst(0.9, r, 4200, 700, 6, [(0, 0), (0.02, 1), (0.9, 0)])
+    return finish(reverb(add(out, sweep, 0.35), 0.6, 0.85, tail=0.6), 0.65, limit=1.8)
+
+
+def howl(r, f, dur, gain=1.0):
+    return mul(voice(dur, [(0, f * 0.62), (dur * 0.22, f), (dur * 0.65, f * 0.97), (dur, f * 0.7)], [(f * 1.1, f, 4, 1), (980, 820, 6, 0.4), (2100, 1900, 7, 0.08)], [(0, 0), (dur * 0.2, 0.9), (dur * 0.7, 0.8), (dur, 0)], r, 0.12, 0.08, (5, 0.012)), gain)
+
+
+def wolfFar(r):
+    out = [0.0] * int(4.4 * SR)
+    add(out, howl(r, 415, 2.7), 1, 0)
+    add(out, howl(r, 498, 2.2), 0.55, 1.5)
+    return finish(reverb(svf(out, 1500, 0.7), 0.85, 0.88, tail=0.9), 0.5)
+
+
+def drips(r):
+    out = [0.0] * int(1.5 * SR)
+    for t in (0.02, 0.2, 0.31, 0.74, 0.98):
+        add(out, bubble(r, r.uniform(520, 1300), r.uniform(0.03, 0.06)), r.uniform(0.4, 1), t)
+    return finish(reverb(out, 0.6, 0.85, tail=0.5), 0.5)
+
+
+def deepBubble(r):
+    out = [0.0] * int(1.6 * SR)
+    t = 0.0
+    while t < 1.3:
+        add(out, bubble(r, r.uniform(95, 260), r.uniform(0.06, 0.12)), r.uniform(0.3, 1), t)
+        t += r.uniform(0.07, 0.24)
+    return finish(reverb(svf(out, 900, 0.7), 0.5, 0.84, tail=0.6), 0.6)
+
+
+def sandhiss(r):
+    n = int(2.4 * SR)
+    env = curve([(0, 0), (0.8, 1), (1.4, 0.5), (2.4, 0)], n)
+    out = grains(n, r, 2600, 3600, 8500, (0.0005, 0.0018), env)
+    return finish(add(out, mul(svf(noise(n, r), 5200, 0.8, "bp"), env), 0.3), 0.42, 0.03)
+
+
+def heatping(r):  # Stein dehnt sich in der Hitze
+    out = [0.0] * int(0.9 * SR)
+    add(out, knock([1240, 2150, 3870], 0.03, r, 0.7), 1, 0.01)
+    add(out, knock([980, 1760, 3100], 0.02, r, 0.7), 0.5, 0.16 + r.uniform(0, 0.1))
+    return finish(reverb(out, 0.55, 0.82, tail=0.5), 0.45)
+
+
+def buzzard(r):
+    cry = voice(1.15, [(0, 1250), (0.16, 1780), (0.6, 1500), (1.15, 1050)], [(1900, 1500, 4, 1), (3300, 2800, 5, 0.6)], [(0, 0), (0.08, 1), (0.6, 0.6), (1.15, 0)], r, 0.4, 0.3, (11, 0.012))
+    return finish(reverb(cry, 0.75, 0.86, tail=0.9), 0.45)
+
+
+def dunesong(r):  # summende Duene
+    n = int(4.0 * SR)
+    air, env = noise(n, r), curve([(0, 0), (1.5, 1), (2.6, 0.7), (4, 0)], n)
+    out = [0.0] * n
+    for f, gain in ((92, 1), (138, 0.6), (187, 0.4), (276, 0.2)):
+        track = wander(n, r, 1.2, f * 0.97, f * 1.03)
+        add(out, mul(svf(svf(air, track, 26, "bp"), track, 10, "bp"), env), gain * 3)
+    return finish(reverb(out, 0.4, 0.85, tail=0.4), 0.5, 0.05)
+
+
+def coyote(r):
+    out = [0.0] * int(2.6 * SR)
+    for k in range(3):
+        add(out, voice(0.13, [(0, 520), (0.13, 760)], [(900, 1100, 4, 1), (2100, 2300, 5, 0.4)], [(0, 0), (0.03, 1), (0.13, 0)], r, 0.2, 0.3), 0.7, k * 0.21)
+    add(out, howl(r, 720, 1.7), 1, 0.7)
+    return finish(reverb(svf(out, 2200, 0.7), 0.8, 0.87, tail=0.7), 0.45)
+
+
+# ---------------------------------------------------------------- Tiere
+
+
+def lizard(r):
+    out = [0.0] * int(1.0 * SR)
+    for at in (0.0, 0.34, 0.68):
+        for k, f in enumerate((1500, 1050)):
+            call = voice(0.09, [(0, f), (0.09, f * 0.72)], [(f * 1.3, f, 4, 1), (3100, 2700, 5, 0.6)], [(0, 0), (0.01, 1), (0.09, 0)], r, 0.5, 0.5)
+            add(out, call, 1 - k * 0.2, at + k * 0.11)
+    return finish(reverb(out, 0.15, tail=0.2), 0.6)
+
+
+def lizardAtk(r):
+    out = burst(0.75, r, 3000, 5200, 0.8, [(0, 0), (0.07, 1), (0.4, 0.6), (0.75, 0)])
+    add(out, voice(0.35, [(0, 640), (0.12, 900), (0.35, 480)], [(1500, 1200, 4, 1), (3200, 2900, 5, 0.6)], [(0, 0), (0.03, 1), (0.35, 0)], r, 0.7, 0.8), 0.7)
+    return finish(out, 0.75, limit=1.6)
+
+
+def monkey(r):
+    out, t = [0.0] * int(1.5 * SR), 0.0
+    for k in range(7):
+        d, f = r.uniform(0.09, 0.15), 330 + 60 * k
+        add(out, voice(d, [(0, f), (d * 0.5, f * 1.5), (d, f * 0.95)], [(780, 1100, 4, 1), (1500, 1900, 5, 0.6), (2900, 3000, 6, 0.2)], [(0, 0), (d * 0.3, 1), (d, 0)], r, 0.25, 0.25), 0.5 + 0.07 * k, t)
+        t += d + r.uniform(0.04, 0.09)
+    return finish(reverb(out, 0.3, tail=0.3), 0.65)
+
+
+def monkeyAtk(r):
+    out = voice(0.85, [(0, 700), (0.1, 1350), (0.5, 1150), (0.85, 620)], [(1300, 1200, 3, 1), (2500, 2300, 4, 0.8), (3900, 3600, 5, 0.3)], [(0, 0), (0.04, 1), (0.55, 0.8), (0.85, 0)], r, 0.5, 0.7, (23, 0.05), 1.6)
+    return finish(reverb(out, 0.2, tail=0.2), 0.75, limit=1.5)
+
+
+def bark(r, f, size, dur=0.19, rough=0.45):
+    env = [(0, 0), (0.012, 1), (dur * 0.5, 0.7), (dur, 0)]
+    return voice(dur, [(0, f * 0.8), (dur * 0.2, f * 1.35), (dur, f * 0.75)], [(620 * size, 460 * size, 3, 1), (1350 * size, 1100 * size, 4, 0.7), (2600 * size, 2300 * size, 5, 0.3)], env, r, 0.45, rough, drive=1.7)
+
+
+def growl(r, f, size, dur):
+    return voice(dur, [(0, f * 0.85), (dur * 0.6, f), (dur, f * 1.15)], [(480 * size, 560 * size, 3, 1), (1150 * size, 1250 * size, 4, 0.5), (2300 * size, 2400 * size, 5, 0.2)], [(0, 0), (dur * 0.2, 0.7), (dur * 0.85, 1), (dur, 0)], r, 0.55, 0.85)
+
+
+def husky(r):  # singendes "Wuhuu"
+    out = [0.0] * int(1.9 * SR)
+    add(out, voice(0.5, [(0, 300), (0.25, 460), (0.5, 380)], [(520, 760, 4, 1), (1050, 1300, 5, 0.5), (2400, 2500, 6, 0.15)], [(0, 0), (0.1, 0.8), (0.5, 0)], r, 0.15, 0.15), 0.8)
+    add(out, voice(1.2, [(0, 420), (0.3, 590), (0.6, 500), (0.8, 570), (1.2, 330)], [(560, 700, 4, 1), (1150, 950, 5, 0.5), (2500, 2300, 6, 0.12)], [(0, 0), (0.2, 1), (0.8, 0.7), (1.2, 0)], r, 0.15, 0.15, (6, 0.02)), 1, 0.52)
+    return finish(reverb(out, 0.3, tail=0.4), 0.65)
+
+
+def huskyAtk(r):
+    out = [0.0] * int(1.15 * SR)
+    add(out, growl(r, 105, 1.05, 0.65), 0.7)
+    add(out, bark(r, 330, 1.1), 1.2, 0.6)
+    add(out, bark(r, 360, 1.1), 1, 0.85)
+    return finish(reverb(out, 0.15, tail=0.15), 0.8, limit=1.6)
+
+
+def rescueDog(r):  # zwei tiefe, freundliche Beller
+    out = [0.0] * int(0.9 * SR)
+    add(out, bark(r, 205, 0.8, 0.22, 0.25), 1)
+    add(out, bark(r, 220, 0.8, 0.24, 0.25), 0.9, 0.42)
+    return finish(reverb(out, 0.25, tail=0.3), 0.65)
+
+
+def rescueDogAtk(r):
+    out = [0.0] * int(1.2 * SR)
+    add(out, growl(r, 78, 0.8, 0.7), 0.8)
+    add(out, bark(r, 190, 0.8, 0.25, 0.7), 1.3, 0.66)
+    return finish(reverb(out, 0.15, tail=0.2), 0.8, limit=1.6)
+
+
+def bear(r):
+    out = voice(1.7, [(0, 62), (0.5, 88), (1.1, 80), (1.7, 52)], [(330, 260, 2.5, 1), (760, 600, 3, 0.7), (1900, 1600, 4, 0.2)], [(0, 0), (0.35, 0.8), (1.1, 1), (1.7, 0)], r, 0.25, 0.7, drive=1.4)
+    out = svf(out, 2200, 0.7)
+    return finish(reverb(out, 0.3, tail=0.5), 0.7, limit=1.4)
+
+
+def bearAtk(r):
+    out = voice(1.45, [(0, 78), (0.35, 142), (0.9, 118), (1.45, 66)], [(480, 380, 2.5, 1), (1050, 820, 3, 0.9), (2400, 2100, 4, 0.4)], [(0, 0), (0.12, 0.9), (0.8, 1), (1.45, 0)], r, 0.25, 0.75, (19, 0.05), 2)
+    add(out, burst(1.3, r, 700, 400, 0.8, [(0, 0), (0.2, 1), (1.3, 0)]), 0.18)
+    out = svf(out, 2600, 0.7)
+    return finish(reverb(out, 0.25, tail=0.4), 0.85, limit=1.8)
+
+
+def shark(r):  # etwas Grosses schiebt Wasser
+    n = int(1.6 * SR)
+    env = curve([(0, 0), (0.5, 1), (1.6, 0)], n)
+    out = mul(svf(noise(n, r), [130 + 260 * e for e in env], 1.4, "bp"), env)
+    for _ in range(9):
+        add(out, bubble(r, r.uniform(130, 420), r.uniform(0.04, 0.09)), r.uniform(0.05, 0.2), r.uniform(0.1, 1.2))
+    return finish(reverb(out, 0.35, tail=0.3), 0.7)
+
+
+def sharkAtk(r):
+    out = burst(1.3, r, 420, 2600, 0.7, [(0, 0), (0.35, 0.5), (0.5, 1), (1.3, 0)])
+    add(out, mul(grains(int(0.9 * SR), r, 1300, 700, 4500, (0.002, 0.008)), curve([(0, 1), (0.9, 0)], int(0.9 * SR))), 0.45, 0.45)
+    add(out, knock([95, 170, 520], 0.06, r, 1), 0.9, 0.48)
+    return finish(reverb(out, 0.2, tail=0.2), 0.85, limit=1.7)
+
+
+def clicks(r, count, spacing, freqs, tau=0.006):
+    out, t = [0.0] * int((count * spacing * 1.6 + 0.15) * SR), 0.01
+    for _ in range(count):
+        add(out, knock([f * r.uniform(0.9, 1.12) for f in freqs], tau, r, 1.1), r.uniform(0.45, 1), t)
+        t += spacing * r.uniform(0.6, 1.5)
+    return out
+
+
+def scorpion(r):
+    out = clicks(r, 14, 0.05, (1500, 2900, 4700), 0.009)
+    return finish(reverb(out, 0.2, tail=0.15), 0.65, limit=2.5)
+
+
+def scorpionAtk(r):
+    out = [0.0] * int(0.95 * SR)
+    add(out, clicks(r, 9, 0.03, (1500, 2900, 4700)), 0.7)
+    add(out, burst(0.28, r, 900, 4200, 1.4, [(0, 0), (0.2, 1), (0.28, 0)]), 0.9, 0.38)
+    add(out, knock([720, 1650, 3300], 0.025, r, 1.6), 1.2, 0.64)
+    return finish(reverb(out, 0.12, tail=0.1), 0.8, limit=2.6)
+
+
+def snake(r):  # Rassel mit an- und abschwellendem Tempo
+    dur = 1.7
+    n = int(dur * SR)
+    env = curve([(0, 0), (0.25, 0.8), (1.2, 1), (dur, 0)], n)
+    rate = curve([(0, 17), (0.6, 27), (dur, 21)], n)
+    air, phase, out = svf(noise(n, r), 5600, 1.1, "bp"), 0.0, [0.0] * n
+    for i in range(n):
+        phase = (phase + rate[i] / SR) % 1
+        out[i] = air[i] * env[i] * math.exp(-phase * 5.5)
+    add(out, mul(svf(noise(n, r), 3800, 0.9, "bp"), env), 0.12)
+    return finish(out, 0.6, 0.01)
+
+
+def snakeAtk(r):
+    out = burst(0.95, r, 6200, 3400, 0.8, [(0, 0), (0.05, 1), (0.35, 0.45), (0.95, 0)])
+    add(out, burst(0.16, r, 700, 2600, 1.2, [(0, 0), (0.1, 1), (0.16, 0)]), 0.8, 0.3)
+    return finish(out, 0.75, limit=1.5)
+
+
+def crackle(n, r, env):
+    return grains(n, r, 190, 900, 5200, (0.001, 0.006), env)
+
+
+def fireDino(r):
+    dur = 1.9
+    n = int(dur * SR)
+    out = voice(dur, [(0, 52), (0.6, 70), (dur, 44)], [(300, 240, 2.5, 1), (820, 640, 3.5, 0.6), (2200, 1900, 5, 0.15)], [(0, 0), (0.4, 0.9), (1.2, 0.8), (dur, 0)], r, 0.45, 0.9, (14, 0.04), 1.5)
+    add(out, crackle(n, r, curve([(0, 0.1), (0.8, 1), (dur, 0.1)], n)), 0.4)
+    return finish(reverb(out, 0.3, tail=0.4), 0.72, limit=1.4)
+
+
+def fireDinoAtk(r):
+    out = [0.0] * int(2.0 * SR)
+    add(out, voice(1.2, [(0, 90), (0.3, 190), (0.75, 150), (1.2, 74)], [(520, 420, 2.5, 1), (1200, 950, 3, 0.9), (2700, 2300, 4, 0.4)], [(0, 0), (0.08, 0.9), (0.8, 1), (1.2, 0)], r, 0.28, 0.8, (21, 0.06), 2.1))
+    out = svf(out, 3000, 0.7)
+    n = int(1.3 * SR)
+    env = curve([(0, 0), (0.12, 1), (0.6, 0.7), (1.3, 0)], n)
+    fire = mul(svf(noise(n, r), [350 + 900 * e for e in env], 0.6, "bp"), env)
+    add(fire, crackle(n, r, env), 0.5)
+    add(out, fire, 1.1, 0.65)
+    return finish(reverb(out, 0.2, tail=0.3), 0.88, limit=1.8)
+
+
+def parrot(r):
+    out = [0.0] * int(1.25 * SR)
+    for at, d, f in ((0, 0.24, 980), (0.33, 0.17, 1150), (0.58, 0.42, 900)):
+        add(out, voice(d, [(0, f * 0.8), (d * 0.25, f * 1.3), (d, f * 0.85)], [(1750, 1500, 3, 1), (2900, 2600, 4, 0.9), (4300, 4000, 5, 0.4)], [(0, 0), (0.02, 1), (d * 0.6, 0.8), (d, 0)], r, 0.55, 0.65, (31, 0.05), 1.4), 1, at)
+    return finish(reverb(out, 0.4, 0.8, tail=0.5), 0.6)
+
+
+# ---------------------------------------------------------------- Donner und Signale
+
+
+def thunder(r, dur, crack, dark):
+    n = int(dur * SR)
+    # Rollen: mehrere Schlaege aus verschiedenen Entfernungen ueberlagern sich
+    env = [0.0] * n
+    t, level = 0.03, 1.0
+    while t < dur * 0.75:
+        start, tau = int(t * SR), r.uniform(0.18, 0.6)
+        for i in range(start, min(n, start + int(tau * 5 * SR))):
+            k = (i - start) / SR
+            env[i] += level * min(1, k / 0.02) * math.exp(-k / tau)
+        t += r.uniform(0.14, 0.5)
+        level *= r.uniform(0.7, 0.98)
+    air = noise(n, r)
+    out = mul(svf(air, [dark + 170 * min(1, e) for e in env], 0.7, "lp"), env)
+    add(out, mul(svf(air, 420, 0.6, "bp"), [e * e for e in env]), 0.22)
+    if crack:
+        add(out, burst(0.5, r, 3200, 600, 0.5, [(0, 0), (0.012, 1), (0.12, 0.35), (0.5, 0)]), 0.6 * crack)
+    fade = curve([(0, 1), (dur * 0.7, 1), (dur, 0)], n)
+    return finish(reverb(mul(out, fade), 0.35, 0.86, tail=0.3), 0.85, 0.01, 1.8)
+
+
+def thunder0(r):
+    return thunder(r, 4.6, 1.0, 130)
+
+
+def thunder1(r):
+    return thunder(r, 5.4, 0.35, 105)
+
+
+def thunder2(r):
+    return thunder(r, 6.0, 0, 80)
+
+
+def gaugeHit(r):  # HP-Kugel: dumpfes Glas mit abfallendem Brummen
+    out = [0.0] * int(0.55 * SR)
+    add(out, knock([330, 610, 1420], 0.045, r, 0.8), 0.9)
+    add(out, voice(0.4, [(0, 190), (0.4, 92)], [(380, 240, 3, 1), (900, 700, 4, 0.4)], [(0, 0), (0.02, 1), (0.4, 0)], r, 0.2, 0.3), 0.6)
+    return finish(reverb(out, 0.2, tail=0.1), 0.65)
+
+
+def arpeggio(r, notes, spacing, tau, partials=(1, 2.01, 3.02, 5.1)):
+    out = [0.0] * int((len(notes) * spacing + tau * 4) * SR)
+    for k, f in enumerate(notes):
+        add(out, bell([f * p for p in partials], tau, r), 0.7 + 0.3 * k / len(notes), k * spacing)
+    return out
+
+
+def gaugeHeal(r):
+    out = arpeggio(r, (523.3, 659.3, 784), 0.085, 0.16)
+    add(out, burst(0.5, r, 900, 3800, 2, [(0, 0), (0.25, 1), (0.5, 0)]), 0.12)
+    return finish(reverb(out, 0.45, tail=0.3), 0.5)
+
+
+def gaugeLevel(r):
+    out = arpeggio(r, (392, 523.3, 659.3, 784, 1046.5), 0.095, 0.26)
+    add(out, burst(0.8, r, 500, 5200, 2.5, [(0, 0), (0.45, 1), (0.8, 0)]), 0.14)
+    return finish(reverb(out, 0.5, 0.82, tail=0.5), 0.6)
+
+
+def alert(r):  # zwei kurze, steigende Rufe wie ein altes Warngeraet
+    out = [0.0] * int(0.42 * SR)
+    for at, f in ((0, 620), (0.13, 930)):
+        add(out, voice(0.13, [(0, f), (0.13, f * 1.06)], [(f * 1.5, f * 1.5, 2, 1), (2600, 2600, 4, 0.6)], [(0, 0), (0.01, 1), (0.08, 0.8), (0.13, 0)], r, 0.06, 0.1), 1, at)
+    return finish(reverb(out, 0.2, tail=0.12), 0.6)
+
+
+def uiMove(r):
+    return finish(knock([1350, 2250], 0.007, r, 0.35), 0.3, 0.002)
+
+
+def uiOk(r):
+    out = arpeggio(r, (659.3, 987.8), 0.055, 0.06, (1, 2.01))
+    return finish(add(out, knock([900, 1900], 0.008, r, 0.5), 0.5), 0.38, 0.002)
+
+
+def uiBack(r):
+    out = arpeggio(r, (740, 493.9), 0.055, 0.06, (1, 2.01))
+    return finish(add(out, knock([700, 1500], 0.008, r, 0.5), 0.5), 0.35, 0.002)
+
+
+def pad(r, notes, dur, bright):
+    n = int(dur * SR)
+    out = [0.0] * n
+    env = curve([(0, 0), (dur * 0.4, 1), (dur, 0)], n)
+    for k, f in enumerate(notes):
+        tone = voice(dur, [(0, f), (dur, f * 0.997)], [(f * 1.5, f * 1.5, 1, 1), (bright, bright * 0.7, 2, 0.35)], [(0, 1), (dur, 1)], r, 0.08, 0.05, (4 + k * 0.7, 0.004), jitter=0.003)
+        add(out, mul(tone, env), 0.5)
+    return svf(out, [250 + bright * e for e in env], 0.7)
+
+
+def nightfall(r):
+    out = pad(r, (110, 130.8, 164.8, 220.9), 3.6, 700)
+    add(out, mul(svf(noise(len(out), r), 240, 1.2, "bp"), curve([(0, 0), (1.8, 1), (3.6, 0)], len(out))), 0.6)
+    return finish(reverb(out, 0.55, 0.88, tail=0.8), 0.5, 0.05)
+
+
+def daybreak(r):
+    out = pad(r, (174.6, 220, 261.6, 349.9), 3.2, 1500)
+    add(out, arpeggio(r, (698.5, 880, 1046.5), 0.24, 0.4), 0.22, 0.9)
+    scatter(out, r, 0.7, lambda: bird(r, 2500, 3), 0.06, 1.2)
+    return finish(reverb(out, 0.55, 0.86, tail=0.8), 0.45, 0.05)
+
+
+SOUNDS = [
+    bed0_day, bed0_night, bed1_day, bed1_night, bed2_day, bed2_night, bed3_day, bed3_night, bed4_day, bed4_night,
+    twig, vine, woodcreak, woodpecker, leafgust, gust, birdcall, owl, nightcall, growlFar, icewhistle, icecrack, wolfFar,
+    drips, deepBubble, sandhiss, heatping, buzzard, dunesong, coyote,
+    lizard, lizardAtk, monkey, monkeyAtk, husky, huskyAtk, rescueDog, rescueDogAtk, bear, bearAtk, shark, sharkAtk,
+    scorpion, scorpionAtk, snake, snakeAtk, fireDino, fireDinoAtk, parrot,
+    thunder0, thunder1, thunder2, gaugeHit, gaugeHeal, gaugeLevel, alert, uiMove, uiOk, uiBack, nightfall, daybreak,
+]
+
+
+# ---------------------------------------------------------------- Dateien und Messung
+
+
+def write(job):
+    name, folder = job
+    x = globals()[name](random.Random(zlib.crc32(name.encode())))
+    data = array.array("h", (max(-32767, min(32767, round(v * 32767))) for v in x))
+    with wave.open(os.path.join(folder, name + ".wav"), "wb") as w:
+        w.setparams((1, 2, SR, len(data), "NONE", ""))
+        w.writeframes(data.tobytes())
+    return name
+
+
+def fft(x):
+    n = len(x)
+    if n == 1:
+        return x
+    even, odd = fft(x[::2]), fft(x[1::2])
+    half = [cmath.exp(-2j * math.pi * k / n) * odd[k] for k in range(n // 2)]
+    return [e + o for e, o in zip(even, half)] + [e - o for e, o in zip(even, half)]
+
+
+def measure(path):
+    """Spitze, Lautheit, Gleichanteil, Sprung am Schleifenpunkt im Verhaeltnis zum ueblichen Schritt, Klangschwerpunkt."""
+    with wave.open(path) as w:
+        channels, rate = w.getnchannels(), w.getframerate()
+        data = array.array("h", w.readframes(w.getnframes()))[::channels]
+    x = [v / 32768 for v in data]
+    n = len(x)
+    peak, rms, mean = max(map(abs, x)), math.sqrt(sum(v * v for v in x) / n), sum(x) / n
+    typical = sum(abs(x[i + 1] - x[i]) for i in range(0, n - 1, 7)) / max(1, len(range(0, n - 1, 7)))
+    size, total, weighted = 1024, 0.0, 0.0
+    for k in range(12):
+        start = (n - size) * k // 12
+        if start < 0:
+            break
+        frame = [x[start + i] * (0.5 - 0.5 * math.cos(TAU * i / size)) for i in range(size)]
+        for i, v in enumerate(fft(frame)[: size // 2]):
+            total += abs(v) ** 2
+            weighted += abs(v) ** 2 * i * rate / size
+    clipped = sum(1 for v in data if abs(v) >= 32767)
+    return (os.path.basename(path)[:-4], n / rate, peak, rms, mean, abs(x[0] - x[-1]) / (typical or 1), weighted / (total or 1), clipped)
+
+
+def main(args):
+    here = os.path.dirname(os.path.abspath(__file__))
+    folder = os.path.join(here, "..", "Unity", "Assets", "Resources")
+    if "--out" in args:
+        k = args.index("--out")
+        folder = args[k + 1]
+        del args[k : k + 2]
+    with multiprocessing.Pool(min(8, os.cpu_count() or 1)) as pool:
+        if "--measure" in args:
+            print("%-20s %6s %6s %6s %8s %7s %6s %5s" % ("Klang", "s", "Spitze", "RMS", "DC", "Sprung", "Hz", "Clip"))
+            for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
+                print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
+            return
+        names = args or [f.__name__ for f in SOUNDS]
+        for name in pool.imap_unordered(write, [(n, folder) for n in names]):
+            print("geschrieben:", name)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -140,21 +140,7 @@ public sealed partial class Fernlicht
             pant = 1.4f + life * .018f;
             Sound("breath", .53f);
         }
-        animalCall -= dt;
-        if (biome == BiomeJungle && animalCall <= 0)
-        {
-            Sound(Rand(0, 1) < .49f ? "monkeys" : "frogs", Rand(.22f, .39f));
-            animalCall = Rand(5, 10);
-        }
-        soundTime -= dt;
-        if (soundTime <= 0)
-        {
-            if (biome == BiomeJungle || biome == BiomeAutumn)
-                Sound("chirp", .242f);
-            if (biome == BiomeWater)
-                Sound("splash", .32f);
-            soundTime = Rand(4.1f, 9.73f);
-        }
+        AmbientCalls(dt);
     }
 
     /// <summary>Stellt die Tageszeit ein: 0 automatisch, 1 Tag, 2 Nacht.</summary>

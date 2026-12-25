@@ -43,72 +43,104 @@ public sealed partial class Fernlicht
         PlayerPrefs.Save();
     }
 
-    /// <summary>Spielt einen Klang auf dem passenden Ausgang ab: Figur, Umgebung oder Effekte.</summary>
+    // Klänge der Spielfigur und Stimmen, Regler "bodySounds"
+    static readonly HashSet<string> bodyClips = new HashSet<string>
+    {
+        "cold",
+        "shiver",
+        "burn",
+        "panting",
+        "well",
+        "heal",
+        "pain0",
+        "pain1",
+        "talk0",
+        "talk1",
+        "talk2",
+        "old0",
+        "old1",
+        "old2",
+        "radioTalk",
+        "breath",
+        "ouch",
+        "jump",
+    };
+
+    // Tiere und Umgebung, Regler "nature". Tierarten aus der speciesTable zählen immer dazu.
+    static readonly HashSet<string> natureClips = new HashSet<string>
+    {
+        "monkeys",
+        "frogs",
+        "chirp",
+        "splash",
+        "fire",
+        "bee",
+        "fly",
+        "parrot",
+        "birdcall",
+        "twig",
+        "vine",
+        "woodcreak",
+        "woodpecker",
+        "leafgust",
+        "gust",
+        "owl",
+        "nightcall",
+        "growlFar",
+        "icewhistle",
+        "icecrack",
+        "wolfFar",
+        "drips",
+        "deepBubble",
+        "sandhiss",
+        "heatping",
+        "buzzard",
+        "dunesong",
+        "coyote",
+        "thunder0",
+        "thunder1",
+        "thunder2",
+        "nightfall",
+        "daybreak",
+    };
+
+    /// <summary>Erkennt Tier- und Umgebungsklänge. "Atk" am Ende steht für den Angriffslaut einer Tierart.</summary>
+    static bool IsNature(string id) =>
+        natureClips.Contains(id)
+        || speciesTable.ContainsKey(
+            id.EndsWith("Atk", System.StringComparison.Ordinal)
+                ? id.Substring(0, id.Length - 3)
+                : id
+        );
+
+    /// <summary>
+    /// Spielt einen Klang ohne Richtung auf dem passenden Ausgang ab: Figur, Umgebung oder Effekte.
+    /// Für alles mit einem Ort in der Welt gibt es SoundAt.
+    /// </summary>
     void Sound(string id, float volume)
     {
         if (!clips.TryGetValue(id, out var clip))
             return;
-        if (
-            id == "cold"
-            || id == "shiver"
-            || id == "burn"
-            || id == "panting"
-            || id == "well"
-            || id == "heal"
-            || id == "pain0"
-            || id == "pain1"
-            || id == "talk0"
-            || id == "talk1"
-            || id == "talk2"
-            || id == "old0"
-            || id == "old1"
-            || id == "old2"
-            || id == "radioTalk"
-            || id == "breath"
-            || id == "ouch"
-            || id == "jump"
-        )
+        DuckFor(id, clip);
+        if (bodyClips.Contains(id))
             foley.PlayOneShot(clip, volume * .52f);
-        else if (
-            id == "monkeys"
-            || id == "frogs"
-            || id == "fox"
-            || id == "gorilla"
-            || id == "gorillaAtk"
-            || id == "foxAtk"
-            || id == "wolfAtk"
-            || id == "crabAtk"
-            || id == "beetleAtk"
-            || id == "chirp"
-            || id == "splash"
-            || id == "fire"
-            || id == "squirrel"
-            || id == "wolf"
-            || id == "crab"
-            || id == "beetle"
-            || id == "bee"
-            || id == "fly"
-        )
+        else if (IsNature(id))
             ambientOut.PlayOneShot(clip, volume * .63f);
         else
             audioOut.PlayOneShot(clip, volume * .63f);
     }
 
-    /// <summary>Blendet Musik und Umgebungsklang zum aktuellen Biom über.</summary>
+    /// <summary>
+    /// Mischt Musik und Umgebung, einmal pro Bild. k ist das Biom, 5 der Abspann.
+    /// volume ist die Zielstärke der Musik und geht nachts gegen 0 (siehe Tick).
+    /// </summary>
     void Mix(int k, float dt, float volume)
     {
-        float nightLevel = Mathf.Lerp(.58f, 1f, daylight);
-        for (int i = 0; i < 5; i++)
-            breeze[i].volume = Mathf.Lerp(
-                breeze[i].volume,
-                k == i
-                    ? nature
-                        * nightLevel
-                        * (state == StatePaused ? .09f : (i == 2 || i == 3 ? .47f : .32f))
-                    : 0,
-                dt * 1.1f
-            );
+        MixSoundscape(k, dt);
         for (int i = 0; i < channels.Length; i++)
-            channels[i].volume = Mathf.Lerp(channels[i].volume, k == i ? volume : 0, dt * 1.72f);
+        {
+            musicLevel[i] = Mathf.Lerp(musicLevel[i], k == i ? volume : 0, dt * 1.72f);
+            channels[i].volume = musicLevel[i] * Mathf.Lerp(.62f, 1, duck);
+        }
     }
 }

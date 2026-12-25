@@ -6,6 +6,7 @@ Shader "Fernlicht/Atmosphere" {
   _Dusk ("Dusk",Range(0,1)) = 0
   _LevelPulse ("Level pulse",Vector) = (0,0,1,0)
   _HealthIndicator ("Health indicator",Float) = 0
+  _Gauge ("Gauge: hurt, heal, low life, liquid tilt",Vector) = (0,0,0,0)
   _Health ("Health",Range(0,1)) = 1
   _HealthYellow ("Health yellow threshold",Range(0,1)) = .5
   _HealthRed ("Health red threshold",Range(0,1)) = .2
@@ -62,6 +63,7 @@ float rainRings(float2 p){
  return v;
 }
 float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=saturate(dot(pa,ba)/max(dot(ba,ba),1e-5));return length(pa-ba*h);}
+   float4 _Gauge;
    struct InputVertex { float4 vertex : POSITION; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
    struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; };
    ToPixel vert(InputVertex v){
@@ -222,14 +224,39 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
     float lens=smoothstep(.50,.75,col.g)*smoothstep(.47,.70,col.b)*(1.0-smoothstep(.48,.62,col.r));
     float2 uv=(i.lensPos.xy-float2(0.0,.432))/.100;
     float radial=length(uv);
-    float lum=dot(c,float3(.299,.587,.114));
-    c=lerp(c,float3(1.0,.755,.046)*(.21+lum*1.08),.86);
     float hp=saturate(_Health);
-    float rim=smoothstep(.74,.82,radial)*(1.0-smoothstep(.92,.99,radial));
-    float fill=1.0-smoothstep(hp*2.0-1.04,hp*2.0-.96,uv.y);
+    float rim=smoothstep(.80,.86,radial);
     float3 hpColor=hp<=_HealthRed?lerp(float3(.82,.035,.018),float3(1.0,.12,.025),saturate(hp/max(.01,_HealthRed))):(hp<_HealthYellow?lerp(float3(1.0,.12,.025),float3(1.0,.76,.045),saturate((hp-_HealthRed)/max(.01,_HealthYellow-_HealthRed))):lerp(float3(1.0,.76,.045),float3(.12,.88,.24),saturate((hp-_HealthYellow)/max(.01,1.0-_HealthYellow))));
-    float3 glass=float3(.14,.071,.003)+hpColor*(.13+.51*fill+.24*(1.0-radial));
-    glass+=float3(.37,.28,.04)*exp(-9.0*length(uv-float2(-.28,.37)));
+    // Gehaeuse: eigene Farben, nachts leicht selbstleuchtend, dazu Schein der Kugel
+    c=c*1.1+col*(.06+.05*(1.0-_Daylight));
+    float spill=exp(-2.6*max(0.0,radial-1.0))*step(i.lensPos.z,-.25);
+    c+=hpColor*spill*(.07+.04*(1.0-_Daylight)+.15*_Gauge.y)+float3(1.0,.17,.05)*spill*.38*_Gauge.x;
+    // Fluessigkeit: Spiegel schwappt, darunter Tiefe und aufsteigende Blasen
+    float level=(hp*2.0-1.0)*.84+uv.x*_Gauge.w+.016*sin(uv.x*11.0+_Phase*2.7)+.012*sin(uv.x*6.0-_Phase*1.9);
+    if(hp>=.995)level=2.0;
+    float below=level-uv.y;
+    float fill=smoothstep(-.03,.03,below);
+    float3 glass=float3(.035,.05,.06)+hpColor*.07;
+    float3 liquid=hpColor*(.66+.30*exp(-2.2*max(0.0,below))+.20*(1.0-radial));
+    float2 cell=float2(uv.x*4.5,uv.y*3.2-_Phase*(.32+.9*_Gauge.y));
+    float2 id=floor(cell);
+    float2 off=frac(cell)-.5-.22*float2(sin(id.x*7.3+id.y*3.1),cos(id.x*4.7+id.y*5.9));
+    float bubble=1.0-smoothstep(.07,.13,abs(length(off)-.10));
+    liquid+=(hpColor*.25+.12)*bubble*step(.5,frac(sin(id.x*12.9+id.y*78.2)*43.7))*(.35+.65*_Gauge.y);
+    glass=lerp(glass,liquid,fill);
+    glass+=(hpColor*.45+.22)*exp(-26.0*abs(below));
+    // Skala am Rand, lange Striche bei 0, 50 und 100 Prozent
+    float inner=sqrt(max(0.0,.80*.80-uv.y*uv.y));
+    float mark=uv.y/.21;
+    float longMark=step(abs(frac(round(mark)*.5)),.01);
+    float tick=(1.0-smoothstep(.10,.17,abs(mark-round(mark))))*step(abs(uv.y),.70)*smoothstep(inner-lerp(.12,.22,longMark),inner-lerp(.10,.20,longMark),abs(uv.x))*step(abs(uv.x),inner);
+    glass=lerp(glass,float3(1.0,.93,.74)*.92,tick*.85);
+    // Glasreflex, ruhiger Puls bei wenig Leben, Lichtstoss bei Treffer und Heilung
+    glass+=float3(.34,.33,.27)*exp(-26.0*dot(uv-float2(-.34,.42),uv-float2(-.34,.42)));
+    glass*=1.0+_Gauge.z*(.22*sin(_Phase*2.4)-.06);
+    glass+=float3(1.05,.20,.07)*_Gauge.x*(.30+.55*radial*radial);
+    glass+=hpColor*.22*_Gauge.y;
+    glass=lerp(glass,float3(.16,.10,.05)+hpColor*.22,rim);
     float pulse=frac(_LevelPulse.y*1.22);
     float envelope=smoothstep(0.0,.14,_LevelPulse.y)*smoothstep(0.0,.28,_LevelPulse.x);
     float fade=smoothstep(0.0,.16,pulse)*(1.0-smoothstep(.69,1.0,pulse))*envelope;
@@ -245,9 +272,12 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
         sd=min(segmentDistance(p,float2(-.43,.19),float2(-.24,.19)),segmentDistance(p,float2(-.43,.19),float2(-.43,-.19)));
         sd=min(sd,segmentDistance(p,float2(-.43,-.19),float2(-.24,-.19)));
         sd=min(sd,abs(length(p)-.155)-.045);
-        sd=min(sd,segmentDistance(p,float2(.20,.19),float2(.43,.19)));
-        sd=min(sd,segmentDistance(p,float2(.43,.19),float2(.20,-.19)));
-        sd=min(sd,segmentDistance(p,float2(.20,-.19),float2(.43,-.19)));
+        // tiefgestellte 2: Bogen, Schraege, Fuss
+        float2 two=p-float2(.33,-.07);
+        float bow=two.y>0.0||two.x>.06?abs(length(two)-.095):min(length(two-float2(-.095,0.0)),length(two-float2(.067,-.067)));
+        sd=min(sd,bow);
+        sd=min(sd,segmentDistance(two,float2(.067,-.067),float2(-.10,-.22)));
+        sd=min(sd,segmentDistance(two,float2(-.10,-.22),float2(.11,-.22)));
         sd-=.035;
     }else{
         float2 arrowP=(uv-float2(0.0,lerp(-.34,.38,smoothstep(.0,1.0,pulse))))/(1.0+(_LevelPulse.z-1.0)*.44);
@@ -262,7 +292,7 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
     glass=lerp(glass,float3(.025,.055,.075),fade*(.54+.46*stroke));
     glass+=fade*iconColor*(.23*exp(-9.0*abs(sd))+.15*exp(-10.0*abs(sd)));
     glass=lerp(glass,iconColor,glyph*fade);
-    glass+=rim*float3(.64,.47,.035)*(.44+.53*envelope);
+    glass+=rim*float3(.64,.47,.035)*.8*envelope;
     c=lerp(c,glass,lens);
  }
 

@@ -7,6 +7,15 @@ public sealed partial class Fernlicht
     void Person(float a, float h, float c, float face, int suit, bool npc)
     {
         renderingPlayer = !npc;
+        if (!npc)
+            UpdateBody();
+        // Haltung der Spielfigur, siehe UpdatePose. Die Nebenfigur bleibt davon unberührt.
+        float hot = npc ? 0 : poseHeat,
+            cold = npc ? 0 : poseCold,
+            ease = npc ? 0 : poseEase,
+            wet = npc ? 0 : poseWet,
+            alert = npc ? 0 : poseAlert,
+            wipe = npc ? 0 : poseWipe;
         float hurt = npc || characterEditorOpen ? 0 : injury;
         float run = npc ? 0 : Min(1, walkRate / 1.82f);
         float dying =
@@ -18,11 +27,11 @@ public sealed partial class Fernlicht
             Max(speechTimer, feedbackTimer) > 0 && speaker == (npc ? 1 : 0)
                 ? Sat(Max(speechTimer, feedbackTimer) * 4)
                 : 0;
-        float tremble =
-            npc || biome != BiomeSnow
-                ? 0
-                : (coat ? .003f : .014f) * Sin(clock * 39) * Sat(.56f + Sin(clock * 3));
-        float wave = tremble + LoopPose(36, clock * (2.68f + hurt * 2.7f)) * (.012f + .015f * hurt);
+        float tremble = .014f * cold * Sin(clock * 39) * Sat(.56f + Sin(clock * 3));
+        float wave =
+            tremble
+            + LoopPose(36, npc ? clock * 2.68f : poseBreath)
+                * (.012f + .015f * hurt + .016f * hot + .004f * cold);
         float airborne = npc
             ? 0
             : airBlend * (grapple > 0 ? 1 : .24f + .76f * ClipPose(43, Sat(.5f - v * .0667f)));
@@ -37,6 +46,10 @@ public sealed partial class Fernlicht
         float punchStep = Sat(-cross * 4.3f);
         float firePhase = Sat(1 - kick * attackSpeed / .116f);
         float strike = npc ? 0 : (laser ? -ClipPose(71, firePhase) * 3.2f : punchStep);
+        // Wurf mit dem Handschuh: 0 = Ball verlässt die Hand, 1 = Arm ist wieder in Bereitschaft
+        float throwTime =
+            npc || !laser ? 1 : Sat(1 - attack * Mathf.Max(.1f, cfg.snowballFireRate));
+        float idle = 1 - Min(1, run * 1.4f);
         float armWeight = Curve(Sat(punchTime * 8)) * Curve(Sat((1 - punchTime) * 3));
         float grab = npc ? 0 : ClipPose(42, Sin(hand * 5.81776f));
         bool gun = npc;
@@ -52,12 +65,18 @@ public sealed partial class Fernlicht
             + hurt * .414f
             + grab * .27f
             + (npc ? 0 : ouch * .683f)
+            + (.1f + .035f * Sin(poseBreath)) * hot
+            + .085f * cold
+            + .045f * wet
+            - .035f * ease
+            + .07f * alert * (1 - low)
             + dying * 1.31f;
         float rock =
             tremble
             + speaking * .023f * Sin(clock * 4)
             + swing * (.046f + hurt * .068f)
             + runRoll
+            + ease * idle * .028f * Sin(clock * .8f)
             + hurt * .112f
             + dying * .2f;
         Root(a, hip, c, face + cross, 0, 0, 1);
@@ -133,97 +152,44 @@ public sealed partial class Fernlicht
             true
         );
         Put("harness" + suit, 0, 0, 0, 0, 0, 0, genderWidth, 1, 1, true);
+        if (!npc)
+            DrawGear(suit, swing);
         float nod =
             speaking
                 * (.11f * ClipPose(48, .5f + .5f * Sin(clock * 3.1f)) + .024f * Cos(clock * 4.73f))
             + Sin(clock * 2.36f) * .035f
             + (npc ? (dialog > 0 ? .19f * Sin(clock * 5) : 0) : pitch * .32f - .074f)
-            - strike * .055f;
+            - strike * .055f
+            + .07f * cold
+            + .09f * wet
+            + .06f * hot
+            - .05f * ease;
         if (speechTimer > 0 && speaker == (npc ? 1 : 0))
             nod += .053f * Sin(clock * 14);
-        Put(
-            npc ? "head2" : "face" + characterGender,
-            0,
-            .756f,
-            .041f,
-            Sin(clock * 1.3f) * .076f - swing * .084f,
-            nod - lean * .53f + hurt * .31f + GaitPose(11, runPhase) * stride,
-            -rock * .56f + GaitPose(12, runPhase) * stride,
-            1,
-            1,
-            1,
-            true
-        );
+        float look =
+            Sin(clock * 1.3f) * .076f
+            - swing * .084f
+            + ease * idle * .3f * Sin(clock * .43f)
+            + cold * .05f * Sin(clock * 27) * Sat(Sin(clock * 3));
+        float headTilt = nod - lean * .53f + hurt * .31f + GaitPose(11, runPhase) * stride;
+        float headRoll = -rock * .56f + GaitPose(12, runPhase) * stride;
+        void Head(string id) => Put(id, 0, .756f, .041f, look, headTilt, headRoll, 1, 1, 1, true);
+        Head(npc ? "head2" : "face" + characterGender);
         if (!npc && suit == 1)
-            Put(
-                "polarHood",
-                0,
-                .756f,
-                .041f,
-                Sin(clock * 1.3f) * .076f - swing * .084f,
-                nod - lean * .53f + hurt * .31f + GaitPose(11, runPhase) * stride,
-                -rock * .56f + GaitPose(12, runPhase) * stride,
-                1,
-                1,
-                1,
-                true
-            );
-        if (!npc && suit == 1 && characterHairStyle != 3)
-            Put(
-                "locksCold" + characterGender,
-                0,
-                .756f,
-                .041f,
-                Sin(clock * 1.3f) * .076f - swing * .084f,
-                nod - lean * .53f + hurt * .31f + GaitPose(11, runPhase) * stride,
-                -rock * .56f + GaitPose(12, runPhase) * stride,
-                1,
-                1,
-                1,
-                true
-            );
-        if (!npc && suit == 0 && characterHairStyle != 3)
-            Put(
-                "locks" + characterHairStyle + (characterHeadwear % 2),
-                0,
-                .756f,
-                .041f,
-                Sin(clock * 1.3f) * .076f - swing * .084f,
-                nod - lean * .53f + hurt * .31f + GaitPose(11, runPhase) * stride,
-                -rock * .56f + GaitPose(12, runPhase) * stride,
-                1,
-                1,
-                1,
-                true
-            );
-        if (!npc && suit == 0 && characterHeadwear % 2 == 1)
-            Put(
-                "trailCap",
-                0,
-                .756f,
-                .041f,
-                Sin(clock * 1.3f) * .076f - swing * .084f,
-                nod - lean * .53f + hurt * .31f + GaitPose(11, runPhase) * stride,
-                -rock * .56f + GaitPose(12, runPhase) * stride,
-                1,
-                1,
-                1,
-                true
-            );
-        if (!npc && suit == 0 && characterHeadwear >= 2)
-            Put(
-                "phones",
-                0,
-                .756f,
-                .041f,
-                Sin(clock * 1.3f) * .076f - swing * .084f,
-                nod - lean * .53f + hurt * .31f + GaitPose(11, runPhase) * stride,
-                -rock * .56f + GaitPose(12, runPhase) * stride,
-                1,
-                1,
-                1,
-                true
-            );
+        {
+            Head("polarHood");
+            if (characterHairStyle != 3)
+                Head("locksCold" + characterGender);
+        }
+        else if (!npc)
+        {
+            if (characterHairStyle != 3)
+                Head("locks" + characterHairStyle + (characterHeadwear % 2));
+            if (characterHeadwear % 2 == 1)
+                Head("trailCap");
+            if (characterHeadwear >= 2)
+                Head("phones");
+        }
         if (!npc && suit == 1 && !characterEditorOpen)
         {
             if (life < 83)
@@ -239,6 +205,27 @@ public sealed partial class Fernlicht
                 .172f + GaitPose(s == 1 ? 8 : 7, runPhase) * stride + airborne * .21f + wave * .85f;
             float elbow = -.293f + GaitPose(s == 1 ? 10 : 9, runPhase) * stride;
             float side = s * (.127f + airborne * .821f);
+            if (!npc)
+            {
+                float still = idle * (1 - airborne) * (1 - dying);
+                // Schleichen: Arme angewinkelt vor dem Körper
+                arm -= low * .3f * (1 - dying);
+                elbow -= low * .55f * (1 - dying);
+                // Kälte: Arme an den Körper gezogen, im Laufen nur angedeutet
+                float hug = cold * (.3f + .7f * still);
+                arm = Lerp(arm, -.62f + .05f * s, hug);
+                elbow = Lerp(elbow, -1.5f - .12f * s, hug);
+                side = Lerp(side, -s * .34f, hug);
+                // Regen: Ellbogen leicht abgespreizt. Hitze: Arme hängen schwer. Herbst: lockeres Schlenkern
+                side += s * (.11f * wet + .05f * hot) * still;
+                elbow += .13f * hot * still;
+                arm += ease * still * .07f * Sin(clock * .9f + s);
+                // Kampfbereit: Fäuste vor der Brust
+                float guard = alert * still * (1 - cold * .5f);
+                arm = Lerp(arm, s == 1 ? -.6f : -.78f, guard);
+                elbow = Lerp(elbow, -1.62f, guard);
+                side = Lerp(side, -s * .1f, guard);
+            }
             if (npc && s == 1)
             {
                 arm -= speaking * (.63f + .24f * Sin(clock * 3));
@@ -258,8 +245,12 @@ public sealed partial class Fernlicht
                 }
                 else if (snowGlove)
                 {
-                    arm = -.73f + pitch * .25f - lean;
-                    elbow = -.53f;
+                    // Der Ball fliegt sofort, der Arm schwingt von oben durch und kehrt zurück
+                    float whip = Curve(Sat(throwTime * 3)),
+                        back = Curve(Sat((throwTime - .4f) * 1.7f));
+                    arm = Lerp(Lerp(-2.3f, -.35f, whip), -.73f + pitch * .25f, back) - lean;
+                    elbow = Lerp(Lerp(-.75f, -.15f, whip), -.53f, back);
+                    side = s * .127f;
                 }
                 else if (grapple > 0)
                 {
@@ -302,13 +293,20 @@ public sealed partial class Fernlicht
                 elbow = Lerp(elbow, s == 1 ? -.53f : -.74f, ClipPose(47, guardBlend));
                 side = Lerp(side, s == 1 ? .04f : .46f, ClipPose(47, guardBlend));
             }
+            // Schweiß abwischen, mit dem Handschuh in Gebrauch links
+            if (wipe > .01f && s == (snowGlove ? -1 : 1))
+            {
+                arm = Lerp(arm, -2.15f - lean * .4f, wipe);
+                elbow = Lerp(elbow, -.95f, wipe);
+                side = Lerp(side, -s * (.36f + .12f * Sin(clock * 5)), wipe);
+            }
             if (dying > 0)
             {
                 arm += (s == 1 ? -1 : 1) * dying * .72f;
                 elbow -= dying * .88f;
             }
             float ax = .277f * s,
-                ay = .43f;
+                ay = .43f + .03f * Max(cold, wet) + (npc ? 0 : .5f * hot * wave);
             Part(
                 (npc ? "upper" + suit : "newupper" + characterGender + suit),
                 ax,
@@ -430,7 +428,7 @@ public sealed partial class Fernlicht
         else if (!npc && ropes != 0)
             Put("rope", -.237f, .091f, -.21f, 0, 1.47f, .22f, .33f, .33f, .33f, true);
         if (!npc && rod)
-            Put("fishingRod", .31f, .32f, -.31f, 0, .24f, 1.04f, 1, 1, 1, true);
+            Put("fishingRod", .25f, .42f, -.33f, 0, .13f, -.12f, 1, 1, 1, true);
         if (!npc && stage < StageGrapple && stinger)
             Part("sting", .246f, .027f, -.161f, .27f, .119f);
         if (!npc && stage == StageFish && catchTime <= 0)

@@ -14,54 +14,6 @@ public sealed partial class Fernlicht
     List<BoxCollider> pickups = new List<BoxCollider>();
     List<CapsuleCollider> actors = new List<CapsuleCollider>();
 
-    /// <summary>Liefert den Lautstärkeregler, der zu einem Klang gehört. Wird derzeit nirgends aufgerufen.</summary>
-    float Volume(string id)
-    {
-        if (
-            id == "cold"
-            || id == "shiver"
-            || id == "burn"
-            || id == "panting"
-            || id == "well"
-            || id == "heal"
-            || id == "pain0"
-            || id == "pain1"
-            || id == "talk0"
-            || id == "talk1"
-            || id == "talk2"
-            || id == "old0"
-            || id == "old1"
-            || id == "old2"
-            || id == "radioTalk"
-            || id == "breath"
-            || id == "ouch"
-            || id == "jump"
-        )
-            return bodySounds;
-        if (
-            id == "monkeys"
-            || id == "frogs"
-            || id == "fox"
-            || id == "gorilla"
-            || id == "gorillaAtk"
-            || id == "foxAtk"
-            || id == "wolfAtk"
-            || id == "crabAtk"
-            || id == "beetleAtk"
-            || id == "chirp"
-            || id == "splash"
-            || id == "fire"
-            || id == "squirrel"
-            || id == "wolf"
-            || id == "crab"
-            || id == "beetle"
-            || id == "bee"
-            || id == "fly"
-        )
-            return nature * Mathf.Lerp(.58f, 1f, daylight);
-        return effects;
-    }
-
     /// <summary>Legt einen gedrehten Quader als festes Hindernis an.</summary>
     void Box(
         string id,

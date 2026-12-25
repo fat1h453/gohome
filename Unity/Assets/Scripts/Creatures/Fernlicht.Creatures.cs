@@ -128,7 +128,7 @@ public sealed partial class Fernlicht
             return;
         if (buzz < 0)
         {
-            Sound("bee", .47f * (1 - dis / (cfg.vision + 1)));
+            SoundAt("bee", .47f, beeX, beeY, beeZ);
             buzz = .749f;
         }
         bool sees = BeeView() > cfg.cone && Exposed();
@@ -138,7 +138,7 @@ public sealed partial class Fernlicht
         if (sees || hears)
         {
             flee = cfg.escapeTime;
-            Sound("fly", .56f);
+            SoundAt("fly", .56f, beeX, beeY, beeZ);
         }
         if (!stinger && dis < 1.28f && Abs(y + 1.1f - beeY) < 1.9f && beeAttackCooldown <= 0)
         {
@@ -215,7 +215,7 @@ public sealed partial class Fernlicht
             if (e.health <= 0)
             {
                 if (e.death > 2.66f && e.death - dt <= 2.66f && D(e.x, e.z) < 18)
-                    Sound("fall", e.kind == KindGorilla ? .84f : .31f);
+                    SoundAt("fall", e.kind == KindGorilla ? .84f : .31f, e.x, e.y + 1, e.z);
                 if (e.respawn < 0)
                     continue;
                 e.death = Max(0, e.death - dt);
@@ -267,7 +267,7 @@ public sealed partial class Fernlicht
                 if (dis < 9 && e.voice <= 0)
                 {
                     e.voice = Rand(4, 10);
-                    Sound("splash", .161f);
+                    SoundAt("splash", .3f, e.x, e.y + 1, e.z);
                     Burst(e.x, -.94f, e.z, "flake", 4, .044f);
                 }
                 continue;
@@ -292,7 +292,7 @@ public sealed partial class Fernlicht
             {
                 e.alert = .8f;
                 if (alertSound <= 0)
-                    Sound("alert", .4f);
+                    SoundAt("alert", .5f, e.x, e.y + 1, e.z);
                 alertSound = 2.5f;
             }
             e.alert = Max(0, e.alert - dt);
@@ -300,11 +300,11 @@ public sealed partial class Fernlicht
                 e.angry = true;
             if (e.voice <= 0 && dis < 12)
             {
-                float callVolume = (e.angry ? .51f : .223f) * (1 - dis / 18);
+                float callVolume = (e.angry ? .51f : .223f);
                 if (e.kind == KindGorilla)
-                    Sound("gorilla", callVolume * 1.36f);
+                    SoundAt("gorilla", callVolume * 1.36f, e.x, e.y + 1, e.z);
                 else
-                    Sound(e.id, callVolume);
+                    SoundAt(e.id, callVolume, e.x, e.y + 1, e.z);
                 e.voice = Rand(2.78f, 5.81f);
             }
             float tx = e.angry ? x : e.ox + 3.1f * Sin(t * .44f),
@@ -351,7 +351,13 @@ public sealed partial class Fernlicht
                     e.timer = species.cooldown * Mathf.Lerp(1, .74f, nightLevel);
                     if (e.kind != KindCrab || shoreSound <= 0)
                     {
-                        Sound(clips.ContainsKey(e.id + "Atk") ? e.id + "Atk" : e.id, .59f);
+                        SoundAt(
+                            clips.ContainsKey(e.id + "Atk") ? e.id + "Atk" : e.id,
+                            .59f,
+                            e.x,
+                            e.y + 1,
+                            e.z
+                        );
                         shoreSound = .27f;
                     }
                 }
@@ -408,7 +414,7 @@ public sealed partial class Fernlicht
         if (e.angry && !wasAngry)
         {
             e.alert = .8f;
-            Sound("shark", .5f);
+            SoundAt("shark", .5f, e.x, e.y + 1, e.z);
         }
         e.alert = Max(0, e.alert - dt);
         e.recovery = Max(0, e.recovery - dt);
@@ -426,7 +432,7 @@ public sealed partial class Fernlicht
             {
                 e.recovery = .45f;
                 Burst(e.x + Sin(e.dir), -.8f, e.z + Cos(e.dir), "flake", 16, .11f);
-                Sound("splash", .6f);
+                SoundAt("splash", .6f, e.x, e.y + 1, e.z);
                 if (dis < cfg.bite + species.reach)
                     Bite(e, nightLevel);
             }
@@ -435,7 +441,7 @@ public sealed partial class Fernlicht
         {
             e.wind = e.windSpan = species.windup * Mathf.Lerp(1, .82f, nightLevel);
             e.timer = species.cooldown * Mathf.Lerp(1, .74f, nightLevel);
-            Sound("sharkAtk", .6f);
+            SoundAt("sharkAtk", .6f, e.x, e.y + 1, e.z);
         }
         if (e.flash > 0)
             speed = -2.4f;
