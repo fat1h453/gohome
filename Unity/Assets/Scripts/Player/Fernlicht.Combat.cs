@@ -85,14 +85,14 @@ public sealed partial class Fernlicht
             Animal target = creatures[i];
             if (target.health <= 0 || target.kind == KindFish)
                 continue;
-            float targetY = target.y + (target.kind == KindGorilla ? 1.28f : .65f);
+            float targetY = target.y + SpeciesOf(target).centre;
             Vector3 center = new Vector3(target.x, targetY, target.z);
             float t = Mathf.Clamp01(
                 Vector3.Dot(center - snowballPosition, delta)
                     / Mathf.Max(.0001f, delta.sqrMagnitude)
             );
             Vector3 closest = snowballPosition + delta * t;
-            float radius = target.kind == KindGorilla ? 1.05f : .64f;
+            float radius = SpeciesOf(target).hitRadius;
             if ((closest - center).sqrMagnitude > radius * radius)
                 continue;
             target.health -= cfg.snowballPower;
@@ -195,7 +195,7 @@ public sealed partial class Fernlicht
             if (dis > cfg.beamRange + 4)
                 continue;
             float a = e.x - cx,
-                b = e.y + (e.kind == KindFish ? 0 : (e.kind == KindGorilla ? 1.28f : .65f)) - cy,
+                b = e.y + SpeciesOf(e).centre - cy,
                 c = e.z - cz;
             float d = a * dx + b * dy + c * dz;
             float error = Dist(Dist(a - d * dx, c - d * dz), b - d * dy);
@@ -215,10 +215,7 @@ public sealed partial class Fernlicht
                     y + 1.24f,
                     z,
                     e.x - x,
-                    e.y
-                        + (e.kind == KindFish ? 0 : (e.kind == KindGorilla ? 1.28f : .67f))
-                        - y
-                        - 1.24f,
+                    e.y + SpeciesOf(e).centre - y - 1.24f,
                     e.z - z,
                     .017f,
                     false
@@ -240,12 +237,11 @@ public sealed partial class Fernlicht
             return;
         Animal enemy = creatures[found];
         fxBeam = enemy.x;
-        fyBeam =
-            enemy.y + (enemy.kind == KindFish ? 0 : (enemy.kind == KindGorilla ? 1.28f : .62f));
+        fyBeam = enemy.y + SpeciesOf(enemy).centre;
         fzBeam = enemy.z;
         if ((enemy.kind == KindGorilla || enemy.kind == KindCrab) && (!laser || tier != 2))
             return;
-        if (enemy.kind >= KindWolf && tier < (enemy.kind == KindWolf ? 1 : 2))
+        if (tier == 0 && !SpeciesOf(enemy).punchable)
         {
             return;
         }

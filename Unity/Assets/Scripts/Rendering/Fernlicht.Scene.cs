@@ -448,6 +448,8 @@ public sealed partial class Fernlicht
         bool child
     )
     {
+        if (!meshes.TryGetValue(id, out Mesh model))
+            return;
         bool headMesh =
             id.StartsWith("face")
             || id.StartsWith("locks")
@@ -507,10 +509,10 @@ public sealed partial class Fernlicht
             && id != "line"
         )
         {
-            depthPass.DrawMesh(meshes[id], matrix, caster, 0, 0);
+            depthPass.DrawMesh(model, matrix, caster, 0, 0);
         }
         Graphics.DrawMesh(
-            meshes[id],
+            model,
             matrix,
             mat,
             0,

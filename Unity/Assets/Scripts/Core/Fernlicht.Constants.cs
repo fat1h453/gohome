@@ -18,13 +18,21 @@ public sealed partial class Fernlicht
     const int BiomeSnow = 3;
     const int BiomeWater = 4;
 
-    // Tierarten (Animal.kind); 1 bis 4 entsprechen dem Heimatbiom
+    // Tierarten (Animal.kind). Eigenschaften stehen in Fernlicht.Species.cs
     const int KindForest = 1; // Fuchs und Eichhörnchen
     const int KindBeetle = 2;
     const int KindWolf = 3;
     const int KindCrab = 4;
     const int KindFish = 5;
     const int KindGorilla = 6;
+    const int KindLizard = 7;
+    const int KindMonkey = 8;
+    const int KindDog = 9; // Husky und Lawinenhund
+    const int KindBear = 10;
+    const int KindShark = 11;
+    const int KindScorpion = 12;
+    const int KindSnake = 13;
+    const int KindDino = 14; // Feuer-Dino
 
     // Questschritt (stage). 2 sowie 4 bis 6 stammen aus alten Spielständen und werden beim Laden zu 3.
     const int StageStart = 0;

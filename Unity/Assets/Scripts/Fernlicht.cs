@@ -394,6 +394,13 @@ public sealed partial class Fernlicht : MonoBehaviour
         characterHairTone = PlayerPrefs.GetInt("fernlicht.characterHairTone", 0);
         SetCharacterAppearance();
         LoadMeshes(Resources.Load<TextAsset>("Lumen").bytes);
+        // Neuere Modelle liegen in eigenen Dateien und ersetzen gleichnamige aus Lumen.bytes
+        foreach (string file in new[] { "CreatureModels", "PropModels", "PlayerModels" })
+        {
+            var models = Resources.Load<TextAsset>(file);
+            if (models != null)
+                LoadMeshes(models.bytes);
+        }
         Application.targetFrameRate = 144;
         Roll(0);
         Layout();

@@ -61,29 +61,10 @@ public sealed partial class Fernlicht
     /// <summary>Einstellwerte zu einem Tier.</summary>
     AnimalTuning AnimalConfig(Animal animal)
     {
-        return animal.kind == KindGorilla
-            ? animalTunings[7]
-            : (
-                animal.kind == KindFish
-                    ? animalTunings[6]
-                    : (
-                        animal.kind == KindCrab
-                            ? animalTunings[5]
-                            : (
-                                animal.kind == KindWolf
-                                    ? animalTunings[4]
-                                    : (
-                                        animal.kind == KindBeetle
-                                            ? animalTunings[3]
-                                            : (
-                                                animal.id == "squirrel"
-                                                    ? animalTunings[2]
-                                                    : animalTunings[1]
-                                            )
-                                    )
-                            )
-                    )
-            );
+        foreach (AnimalTuning tuning in animalTunings)
+            if (tuning.id == animal.id)
+                return tuning;
+        return animalTunings[1];
     }
 
     /// <summary>Höchste Lebenspunkte eines Tiers, abhängig von der Nacht.</summary>
@@ -185,7 +166,7 @@ public sealed partial class Fernlicht
             return;
         siege = true;
         float offset = Rand(0, 6.28f);
-        for (int i = 21; i < creatures.Count; i++)
+        for (int i = 21; i < 29; i++)
         {
             Animal e = creatures[i];
             if (e.health <= 0)
@@ -245,7 +226,7 @@ public sealed partial class Fernlicht
                     e.respawn = 0;
                     e.x = e.ox;
                     e.z = e.oz;
-                    e.y = e.kind == KindFish ? -.966f : H(e.x, e.z);
+                    e.y = HomeHeight(e);
                     e.angry = false;
                     e.wind = 0;
                     e.recovery = 0;
@@ -255,50 +236,17 @@ public sealed partial class Fernlicht
                 }
                 continue;
             }
+            Species species = SpeciesOf(e);
             float dis = D(e.x, e.z);
             e.breathTimer -= dt;
             if (biome == BiomeSnow && dis < 36 && e.breathTimer <= 0)
             {
-                float mouthY =
-                    e.kind == KindGorilla
-                        ? 1.69f
-                        : (
-                            e.kind == KindWolf
-                                ? .88f
-                                : (
-                                    e.kind == KindForest
-                                        ? .76f
-                                        : (
-                                            e.kind == KindBeetle
-                                                ? .82f
-                                                : (e.kind == KindCrab ? .54f : .12f)
-                                        )
-                                )
-                        );
-                float mouthForward =
-                    e.kind == KindGorilla
-                        ? .77f
-                        : (
-                            e.kind == KindWolf
-                                ? .78f
-                                : (
-                                    e.kind == KindForest
-                                        ? .64f
-                                        : (
-                                            e.kind == KindBeetle
-                                                ? .47f
-                                                : (e.kind == KindCrab ? .46f : .18f)
-                                        )
-                                )
-                        );
                 SpawnBreath(
-                    e.x + Sin(e.dir) * mouthForward,
-                    e.y + mouthY,
-                    e.z + Cos(e.dir) * mouthForward,
+                    e.x + Sin(e.dir) * species.mouthForward,
+                    e.y + species.mouthY,
+                    e.z + Cos(e.dir) * species.mouthForward,
                     e.dir,
-                    e.kind == KindGorilla
-                        ? .48f
-                        : (e.kind == KindWolf ? .34f : (e.kind == KindForest ? .26f : .21f))
+                    species.breath
                 );
                 e.breathTimer = Rand(1.7f, 3.2f);
             }
@@ -323,13 +271,25 @@ public sealed partial class Fernlicht
                 }
                 continue;
             }
+            if (e.kind == KindShark)
+            {
+                SharkSwim(e, species, dis, nightLevel, dt);
+                continue;
+            }
+            float sense =
+                species.daySense < 0
+                    ? species.sense
+                    : Mathf.Lerp(species.daySense, species.sense, nightLevel);
+            sense *= Mathf.Lerp(1, cfg.nightSense, nightLevel);
+            bool wasAngry = e.angry;
             e.angry =
-                dis < cfg.aggro * (e.angry ? 18 : (sneak ? 3.7f : 10.4f + e.kind))
+                dis < cfg.aggro * (e.angry ? 18 : (sneak ? Min(sense, 3.7f) : sense))
                 && invul < 1.53f
-                && (
-                    Zone(x, z) == e.kind
-                    || (e.kind == KindGorilla && Zone(x, z) == 0 && Dist(x - e.ox, z - e.oz) < 23)
-                );
+                && Zone(x, z) == species.biome
+                && (species.leash == 0 || Dist(x - e.ox, z - e.oz) < species.leash);
+            if (e.angry && !wasAngry)
+                e.alert = .8f;
+            e.alert = Max(0, e.alert - dt);
             if (e.kind == KindCrab && biome == BiomeWater)
                 e.angry = true;
             if (e.voice <= 0 && dis < 12)
@@ -343,17 +303,7 @@ public sealed partial class Fernlicht
             }
             float tx = e.angry ? x : e.ox + 3.1f * Sin(t * .44f),
                 tz = e.angry ? z : e.oz + 2.63f * Cos(t * .44f);
-            float speed = e.angry
-                ? (
-                    e.kind == KindGorilla
-                        ? cfg.apeSpeed
-                        : (
-                            e.kind == KindForest
-                                ? 4.13f
-                                : (e.kind == KindWolf ? cfg.wolfSpeed : 4.71f)
-                        )
-                )
-                : (e.kind == KindGorilla ? 1.06f : 1.51f);
+            float speed = e.angry ? ChaseSpeed(e, species) : species.stroll;
             if (e.kind == KindCrab && e.angry)
             {
                 float arc = e.phase + clock * .33f;
@@ -372,37 +322,30 @@ public sealed partial class Fernlicht
                 e.wind -= dt;
                 speed = 0;
                 if (e.wind <= 0)
+                {
                     e.recovery = .33f;
+                    if (e.kind == KindDino)
+                        BreatheFire(e);
+                }
                 if (
                     e.wind <= 0
-                    && dis < cfg.bite
+                    && dis < cfg.bite + species.reach
                     && Abs(y - e.y) < 1.86f
                     && Segment(e.x, e.y + .77f, e.z, x - e.x, y - e.y, z - e.z, .06f, false) > .99f
                 )
-                {
-                    AnimalTuning tuning = AnimalConfig(e);
-                    Pain(
-                        tuning.damage
-                            * cfg.animalDamage
-                            * Mathf.Lerp(1, tuning.nightDamage, nightLevel)
-                            * Mathf.Lerp(1, cfg.nightDamageMultiplier, nightLevel)
-                    );
-                }
+                    Bite(e, nightLevel);
             }
-            else if (e.angry && dis < (e.kind == KindCrab ? 2.16f : 1.86f))
+            else if (e.angry && dis < species.strike)
             {
                 speed = 0;
                 if (e.timer <= 0)
                 {
-                    e.wind =
-                        (e.kind == KindGorilla ? .77f : (e.kind == KindCrab ? .32f : .45f))
-                        * Mathf.Lerp(1, .82f, nightLevel);
+                    e.wind = species.windup * Mathf.Lerp(1, .82f, nightLevel);
                     e.windSpan = e.wind;
-                    e.timer =
-                        (e.kind == KindGorilla ? 3.1f : 1.94f) * Mathf.Lerp(1, .74f, nightLevel);
+                    e.timer = species.cooldown * Mathf.Lerp(1, .74f, nightLevel);
                     if (e.kind != KindCrab || shoreSound <= 0)
                     {
-                        Sound(e.id == "squirrel" ? "squirrel" : e.id + "Atk", .59f);
+                        Sound(clips.ContainsKey(e.id + "Atk") ? e.id + "Atk" : e.id, .59f);
                         shoreSound = .27f;
                     }
                 }
@@ -412,24 +355,13 @@ public sealed partial class Fernlicht
                 speed = 0;
             if (e.flash > 0)
                 speed = -2.9f;
-            e.dir +=
-                Delta(Atan2(tx - e.x, tz - e.z) - e.dir)
-                * dt
-                * cfg.turnRate
-                * (e.kind == KindCrab ? 10.3f : 5.8f);
+            e.dir += Delta(Atan2(tx - e.x, tz - e.z) - e.dir) * dt * cfg.turnRate * species.turn;
             float oldX = e.x,
                 oldZ = e.z;
             float walkDir = e.kind == KindCrab ? Atan2(tx - e.x, tz - e.z) : e.dir;
             float a = e.x + Sin(walkDir) * speed * dt,
                 c = e.z + Cos(walkDir) * speed * dt;
-            Resolve(
-                a,
-                e.y,
-                c,
-                e.kind == KindGorilla ? .78f : (e.kind == KindForest ? .311f : .458f),
-                1.19f,
-                false
-            );
+            Resolve(a, e.y, c, species.radius, 1.19f, false);
             a = solvedX;
             c = solvedZ;
             if (
@@ -444,14 +376,7 @@ public sealed partial class Fernlicht
             e.y = H(e.x, e.z);
             float travel = Dist(e.x - oldX, e.z - oldZ);
             e.pace = Lerp(e.pace, Sat(travel / (dt * 2.18f)), dt * 13);
-            e.stride +=
-                travel
-                * cfg.animalCadence
-                * (
-                    e.kind == KindGorilla ? 2.49f
-                    : e.kind == KindForest ? 4.21f
-                    : (e.kind == KindWolf ? 2.36f : 3.34f)
-                );
+            e.stride += travel * cfg.animalCadence * species.step;
             float dx = .49f * Sin(e.dir),
                 dz = .49f * Cos(e.dir);
             e.slope = Lerp(
@@ -460,6 +385,96 @@ public sealed partial class Fernlicht
                 dt * 10
             );
         }
+    }
+
+    /// <summary>Der Hai kreist im Teich und schnappt nach der Spielfigur, sobald sie im Wasser oder am Ufer steht.</summary>
+    void SharkSwim(Animal e, Species species, float dis, float nightLevel, float dt)
+    {
+        const float pondRadius = 10.5f; // so weit schwimmt der Hai
+        float playerFromPond = Dist(x - e.ox, z - e.oz);
+        bool wasAngry = e.angry;
+        e.angry =
+            invul < 1.53f
+            && dis < cfg.aggro * species.sense * Mathf.Lerp(1, cfg.nightSense, nightLevel)
+            && playerFromPond < pondRadius + 2.6f
+            && y < .5f;
+        if (e.angry && !wasAngry)
+        {
+            e.alert = .8f;
+            Sound("shark", .5f);
+        }
+        e.alert = Max(0, e.alert - dt);
+        e.recovery = Max(0, e.recovery - dt);
+        float angle = clock * .24f + e.phase;
+        float tx = e.angry ? x : e.ox + Sin(angle) * 8.6f,
+            tz = e.angry ? z : e.oz + Cos(angle) * 8.6f;
+        float speed = e.angry
+            ? species.speed * cfg.chase * (1 + cfg.nightRush * nightLevel)
+            : species.stroll * cfg.patrol;
+        if (e.wind > 0)
+        {
+            e.wind -= dt;
+            speed = 0;
+            if (e.wind <= 0)
+            {
+                e.recovery = .45f;
+                Burst(e.x + Sin(e.dir), -.8f, e.z + Cos(e.dir), "flake", 16, .11f);
+                Sound("splash", .6f);
+                if (dis < cfg.bite + species.reach)
+                    Bite(e, nightLevel);
+            }
+        }
+        else if (e.angry && dis < species.strike && e.timer <= 0)
+        {
+            e.wind = e.windSpan = species.windup * Mathf.Lerp(1, .82f, nightLevel);
+            e.timer = species.cooldown * Mathf.Lerp(1, .74f, nightLevel);
+            Sound("sharkAtk", .6f);
+        }
+        if (e.flash > 0)
+            speed = -2.4f;
+        e.dir += Delta(Atan2(tx - e.x, tz - e.z) - e.dir) * dt * cfg.turnRate * species.turn;
+        float a = e.x + Sin(e.dir) * speed * dt,
+            c = e.z + Cos(e.dir) * speed * dt;
+        float out_ = Dist(a - e.ox, c - e.oz);
+        if (out_ > pondRadius)
+        {
+            a = e.ox + (a - e.ox) * pondRadius / out_;
+            c = e.oz + (c - e.oz) * pondRadius / out_;
+        }
+        float travel = Dist(a - e.x, c - e.z);
+        e.x = a;
+        e.z = c;
+        // Nur die Rückenflosse ragt aus dem Wasser, beim Zuschnappen kommt der Hai hoch
+        float lift = e.wind > 0 ? .35f : (e.recovery > 0 ? .75f : 0);
+        e.y = Lerp(e.y, -1.32f + lift + .05f * Sin(clock * 1.7f + e.phase), dt * 7);
+        e.pace = Lerp(e.pace, Sat(travel / (dt * 2.18f)), dt * 8);
+        e.stride += travel * cfg.animalCadence * species.step;
+    }
+
+    /// <summary>Fügt der Spielfigur den Schaden eines Tiers zu, nachts entsprechend mehr.</summary>
+    void Bite(Animal e, float nightLevel)
+    {
+        AnimalTuning tuning = AnimalConfig(e);
+        Pain(
+            tuning.damage
+                * cfg.animalDamage
+                * Mathf.Lerp(1, tuning.nightDamage, nightLevel)
+                * Mathf.Lerp(1, cfg.nightDamageMultiplier, nightLevel)
+        );
+    }
+
+    /// <summary>Flammenstoß des Feuer-Dinos in Blickrichtung.</summary>
+    void BreatheFire(Animal e)
+    {
+        for (int i = 1; i <= 4; i++)
+            Burst(
+                e.x + Sin(e.dir) * (1.1f + i * .8f),
+                e.y + 1.35f - i * .12f,
+                e.z + Cos(e.dir) * (1.1f + i * .8f),
+                i % 2 == 0 ? "ember" : "flame",
+                5,
+                .1f + i * .05f
+            );
     }
 
     /// <summary>Belebt ein Tier an seinem Heimatplatz wieder.</summary>
@@ -475,7 +490,7 @@ public sealed partial class Fernlicht
         e.timer = 0;
         e.x = e.ox;
         e.z = e.oz;
-        e.y = e.kind == KindFish ? -1 : H(e.x, e.z);
+        e.y = HomeHeight(e);
         e.angry = false;
     }
 
@@ -497,5 +512,13 @@ public sealed partial class Fernlicht
         e.z = nz + 8;
         e.y = H(e.x, e.z);
         inuitShotCooldown = 0;
+    }
+
+    /// <summary>Höhe eines Tiers an seinem Heimatplatz. Fische und Haie schwimmen.</summary>
+    float HomeHeight(Animal e)
+    {
+        if (e.kind == KindFish)
+            return -.966f;
+        return e.kind == KindShark ? -1.32f : H(e.x, e.z);
     }
 }

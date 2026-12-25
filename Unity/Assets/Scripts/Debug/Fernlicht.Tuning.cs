@@ -40,6 +40,7 @@ public sealed partial class Fernlicht
         public float animalCadence = 1.0f; // Schrittfrequenz der Tiere
         public float respawnTime = 30.0f; // Sekunden bis zur Wiederkehr der Tiere
         public float aggro = 1.0f; // Faktor für die Aufmerksamkeit der Tiere
+        public float nightSense = 1.25f; // Faktor für die Aufmerksamkeit der Tiere bei Nacht
         public float turnRate = 1.0f; // Drehtempo der Tiere
         public float nightRush = 0.24f; // Tempozuschlag der Tiere bei Nacht
         public float patrol = 1.0f; // Tempofaktor beim Umherstreifen

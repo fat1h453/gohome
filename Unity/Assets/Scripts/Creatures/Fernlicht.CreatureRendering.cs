@@ -99,6 +99,28 @@ public sealed partial class Fernlicht
             AnimalEyes(.84f, .82f, .11f, nightLevel);
     }
 
+    /// <summary>
+    /// Zeichnet die Arten aus PlaceNewSpecies.
+    /// pace Lauftempo 0-1, e.stride Schrittphase, idle Zeit für Ruhebewegung, reach Ausholen 1-0,
+    /// thrust Zuschlagen 0-1, recoil Treffer 0-1, fallen Sterben 0-1, sink Versinken in Metern.
+    /// </summary>
+    void DrawNewSpecies(
+        Animal e,
+        float pace,
+        float idle,
+        float reach,
+        float thrust,
+        float recoil,
+        float fallen,
+        float sink,
+        float nightLevel
+    )
+    {
+        // Platzhalter, bis die eigenen Modelle da sind
+        Root(e.x, e.y + .7f - sink, e.z, e.dir, e.slope, fallen * 1.5f, 1);
+        Part("wolf", 0, 0, 0, 0, 0);
+    }
+
     /// <summary>Zeichnet alle Tiere und die Biene.</summary>
     void Fauna()
     {
@@ -230,6 +252,11 @@ public sealed partial class Fernlicht
             if (e.kind == KindGorilla)
             {
                 Silverback(e, pace, t, reach, thrust, recoil, fallen, sink, nightLevel);
+                continue;
+            }
+            if (e.kind >= KindLizard)
+            {
+                DrawNewSpecies(e, pace, idle, reach, thrust, recoil, fallen, sink, nightLevel);
                 continue;
             }
             if (e.kind != KindFish)

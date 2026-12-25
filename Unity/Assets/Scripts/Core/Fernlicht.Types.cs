@@ -45,6 +45,7 @@ public sealed partial class Fernlicht
         public float breathTimer; // Zeit bis zur nächsten Atemwolke
         public int kind; // Tierart, siehe Kind-Konstanten
         public bool angry; // greift an
+        public float alert; // Restzeit des Warnzeichens, wenn das Tier die Spielfigur bemerkt
     }
 
     class AnimalTuning

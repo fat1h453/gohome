@@ -252,7 +252,7 @@ public sealed partial class Fernlicht
                 if (e.health <= 0 || Abs(e.y - b) > 1.21f)
                     continue;
                 float ds = Max(.001f, Dist(a - e.x, c - e.z)),
-                    width = e.kind == KindForest ? .56f : (e.kind == KindGorilla ? 1.16f : .754f);
+                    width = SpeciesOf(e).width;
                 if (ds < width)
                 {
                     a = e.x + (a - e.x) * width / ds;
@@ -412,7 +412,7 @@ public sealed partial class Fernlicht
             actors[i + 3].enabled = e.health > 0;
             actors[i + 3].transform.position = new Vector3(
                 e.x,
-                e.y + (e.kind == KindFish ? 0 : actors[i + 3].height * .5f),
+                e.y + (e.kind == KindFish || e.kind == KindShark ? 0 : actors[i + 3].height * .5f),
                 e.z
             );
         }

@@ -106,7 +106,7 @@ public sealed partial class Fernlicht
             {
                 e.x = e.ox;
                 e.z = e.oz;
-                e.y = H(e.x, e.z);
+                e.y = HomeHeight(e);
             }
         }
     }
@@ -139,7 +139,7 @@ public sealed partial class Fernlicht
             e.death = 0;
             e.x = e.ox;
             e.z = e.oz;
-            e.y = e.kind == KindFish ? -.966f : H(e.x, e.z);
+            e.y = HomeHeight(e);
             e.voice = 0;
             e.flash = 0;
             e.dir = 0;

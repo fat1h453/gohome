@@ -11,7 +11,7 @@ public sealed partial class Fernlicht
     List<Thing> fixtures = new List<Thing>(); // alle Lichtquellen
     List<Thing> localLights = new List<Thing>(); // die acht aktuell wirksamen Lichtquellen
     List<Thing> fires = new List<Thing>(); // Heilstationen (gefilterte Luft)
-    List<Animal> creatures = new List<Animal>(); // alle Tiere; 0-3 Herbst, 4-6 Käfer, 7-9 Wölfe, 10-12 Krabben, 13 Gorilla, 14-20 Fische, 21-28 weitere Krabben
+    List<Animal> creatures = new List<Animal>(); // alle Tiere; 0-3 Herbst, 4-6 Käfer, 7-9 Wölfe, 10-12 Krabben, 13 Gorilla, 14-20 Fische, 21-28 weitere Krabben, ab 29 die Arten aus PlaceNewSpecies
 
     // Schaden und Lebenspunkte je Tierart
     AnimalTuning[] animalTunings =
@@ -24,6 +24,15 @@ public sealed partial class Fernlicht
         new AnimalTuning("crab", "Crab", 39f, 3.5f),
         new AnimalTuning("fish", "Fish", 0f, 1f),
         new AnimalTuning("gorilla", "Gorilla", 33f, 9f),
+        new AnimalTuning("lizard", "Lizard", 6f, 2f),
+        new AnimalTuning("monkey", "Monkey", 8f, 2f),
+        new AnimalTuning("husky", "Husky", 14f, 3f),
+        new AnimalTuning("rescueDog", "Avalanche dog", 14f, 4f),
+        new AnimalTuning("bear", "Polar bear", 34f, 9f),
+        new AnimalTuning("shark", "Shark", 30f, 6f),
+        new AnimalTuning("scorpion", "Scorpion", 15f, 3f),
+        new AnimalTuning("snake", "Snake", 12f, 2f),
+        new AnimalTuning("fireDino", "Fire dino", 30f, 9f),
     };
     List<Particle> motes = new List<Particle>(); // Partikelvorrat, wird reihum wiederverwendet
     int state = StateEditor; // Spielzustand, siehe State-Konstanten
@@ -233,4 +242,8 @@ public sealed partial class Fernlicht
     float airBlend = 0; // Anteil der Sprunganimation
     float landDip = 0; // Einfedern bei der Landung
     float landingStage = 1; // Ablauf der Landung von 0 bis 1
+
+    // Barrierearmut, gespeichert unter fernlicht.screenEffects, fernlicht.flashes
+    float screenEffects = 1; // Stärke der Bildschirmeffekte je Biom, 0 = aus
+    bool flashes = true; // Blitze im Wasserbiom und andere schnelle Helligkeitswechsel
 }

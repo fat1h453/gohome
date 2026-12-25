@@ -61,6 +61,7 @@ public static class FernCheck
                 CheckWorld(seed);
             CheckQuest();
             CheckSettings();
+            CheckAnimals();
             ExportIntro();
         }
         finally
@@ -168,6 +169,54 @@ public static class FernCheck
         UnityEngine.Object.DestroyImmediate(game.gameObject);
     }
 
+    /// <summary>Jede Tierart muss vorkommen, im eigenen Biom stehen und eine Zeit lang fehlerfrei laufen.</summary>
+    static void CheckAnimals()
+    {
+        foreach (int seed in KnownWorlds.Keys)
+        {
+            var game = NewWorld(seed);
+            Set(game, "state", 1);
+            var found = new Dictionary<string, int>();
+            var animals = (IList)Get(game, "creatures");
+            var table = (IDictionary)Get(game, "speciesTable");
+            foreach (object animal in animals)
+            {
+                string id = (string)Get(animal, "id");
+                found[id] = found.TryGetValue(id, out int n) ? n + 1 : 1;
+                int home = (int)Call(
+                    game,
+                    "Zone",
+                    (float)Get(animal, "ox"),
+                    (float)Get(animal, "oz")
+                );
+                Expect(
+                    home == (int)Get(table[id], "biome"),
+                    $"Seed {seed}: {id} steht im falschen Biom"
+                );
+            }
+            foreach (string id in table.Keys)
+                Expect(found.ContainsKey(id), $"Seed {seed}: {id} fehlt");
+            foreach (float daylight in new[] { 1f, 0f })
+                for (int i = 0; i < animals.Count; i += 3)
+                {
+                    object animal = animals[i];
+                    Set(game, "daylight", daylight);
+                    Set(game, "x", (float)Get(animal, "x") + 1.6f);
+                    Set(game, "z", (float)Get(animal, "z"));
+                    Set(game, "y", (float)Get(animal, "y"));
+                    Set(game, "life", 1000f);
+                    Set(game, "invul", 0f);
+                    for (int step = 0; step < 60; step++)
+                        Call(game, "Wildlife", 1f / 90);
+                    Expect(
+                        !float.IsNaN((float)Get(animal, "x")),
+                        $"Seed {seed}: {Get(animal, "id")} hat keine gültige Position"
+                    );
+                }
+            UnityEngine.Object.DestroyImmediate(game.gameObject);
+        }
+    }
+
     /// <summary>Schreibt den Introhintergrund als Bild, wenn FERN_INTRO_PNG einen Pfad enthält.</summary>
     static void ExportIntro()
     {
@@ -227,10 +276,12 @@ public static class FernCheck
         foreach (object thing in (IList)Get(game, list))
         foreach (string field in new[] { "x", "y", "z", "s", "a" })
             Add((float)Get(thing, field));
-        foreach (object animal in (IList)Get(game, "creatures"))
+        // Nur die 29 ursprünglichen Tiere zählen, spätere Arten dürfen hinzukommen
+        var animals = (IList)Get(game, "creatures");
+        for (int i = 0; i < 29; i++)
         {
-            Add((float)Get(animal, "ox"));
-            Add((float)Get(animal, "oz"));
+            Add((float)Get(animals[i], "ox"));
+            Add((float)Get(animals[i], "oz"));
         }
         foreach (
             string site in new[]
@@ -269,7 +320,7 @@ public static class FernCheck
         target.GetType().GetMethod(method, Any).Invoke(target, args);
 
     // Das Spiel speichert während der Prüfung. Der Spielstand des Editors wird danach wiederhergestellt.
-    static Action BackupSave()
+    internal static Action BackupSave()
     {
         var undo = new List<Action>();
         foreach (string key in SaveKeys)
