@@ -24,30 +24,6 @@ public static class FernCheck
         { 987654321, "944c89e6a9ed5d02/14678" },
     };
 
-    static readonly string[] SaveKeys =
-    {
-        "fernlicht.nacht",
-        "fernlicht.layout",
-        "nacht.x",
-        "nacht.z",
-        "nacht.yaw",
-        "nacht.dropX",
-        "nacht.dropZ",
-        "nacht.ledge",
-        "fernlicht.hpSkillLevel",
-        "fernlicht.hpSkillProgress",
-        "fernlicht.hpSkillBaseSeconds",
-        "fernlicht.hpSkillRequirementMultiplier",
-        "fernlicht.hpPerLevel",
-        "fernlicht.hpSkillMaxLevel",
-        "fernlicht.sprintSkillLevel",
-        "fernlicht.sprintSkillProgress",
-        "fernlicht.sprintSkillBaseSeconds",
-        "fernlicht.sprintSkillRequirementMultiplier",
-        "fernlicht.sprintSkillSpeedMultiplier",
-        "fernlicht.sprintSkillMaxLevel",
-    };
-
     static readonly List<string> errors = new List<string>();
 
     [MenuItem("Fernlicht/Check world and quest")]
@@ -140,6 +116,98 @@ public static class FernCheck
         UnityEngine.Object.DestroyImmediate(game.gameObject);
     }
 
+    /// <summary>
+    /// Debug-Menü: Vorgaben, Bereiche, temporäre Änderung, Speichern, Verwerfen und eigenes Preset für jeden Wert.
+    /// </summary>
+    static void CheckTools(Fernlicht game)
+    {
+        foreach (string key in StoredKeys())
+            PlayerPrefs.DeleteKey(key);
+        PlayerPrefs.SetInt("fernlicht.particleDensity2Applied", 1);
+        foreach (string source in new[] { "audioOut", "ambientOut", "foley" })
+            Set(game, source, game.gameObject.AddComponent<AudioSource>());
+        var tools = (Array)Call(game, "Tools");
+        var presets = new HashSet<string>();
+        float Value(object tool) => ((Func<float>)Get(tool, "get"))();
+        foreach (object tool in tools)
+        {
+            string key = (string)Get(tool, "key");
+            float low = (float)Get(tool, "low"),
+                high = (float)Get(tool, "high"),
+                standard = (float)Get(tool, "standard");
+            Expect(Value(tool) == standard, $"{key}: startet mit {Value(tool)} statt {standard}");
+            foreach (string field in new[] { "standard", "cozy", "hard" })
+                Expect(
+                    low <= (float)Get(tool, field) && (float)Get(tool, field) <= high,
+                    $"{key}: {field} liegt außerhalb des Bereichs"
+                );
+            Expect(presets.Add((string)Get(tool, "presetKey")), key + ": Preset-Name doppelt");
+        }
+        Call(game, "LoadTuning");
+        Expect((int)Call(game, "ChangedTools") == 0, "Debug-Menü: nach dem Laden schon geändert");
+
+        // Jeder Wert einmal geändert. Abhängige Werte passen sich an, deshalb zählt der Stand danach.
+        void ChangeAll(float part)
+        {
+            foreach (object tool in tools)
+                Call(
+                    game,
+                    "ChangeTool",
+                    tool,
+                    Mathf.Lerp((float)Get(tool, "low"), (float)Get(tool, "high"), part)
+                );
+        }
+        var original = (float[])Call(game, "ToolValues");
+        ChangeAll(.6f);
+        var changed = (float[])Call(game, "ToolValues");
+        Expect(
+            (int)Call(game, "ChangedTools") > 100,
+            "Debug-Menü: Änderungen werden nicht erkannt"
+        );
+        Expect(!PlayerPrefs.HasKey("solstice.cfg.gravity"), "Debug-Menü: speichert ungefragt");
+        Call(game, "LoadTuning");
+        Same(game, changed, "Laden verwirft temporäre Werte", true);
+        Call(game, "Preset", true);
+        Call(game, "DiscardTools");
+        Same(game, original, "Verwerfen stellt den alten Wert nicht her", false);
+        Call(game, "Preset", false);
+        Same(game, changed, "eigenes Preset stellt den Wert nicht her", false);
+        Call(game, "KeepTools");
+        Expect(
+            (int)Call(game, "ChangedTools") == 0,
+            "Debug-Menü: nach dem Speichern noch geändert"
+        );
+        Set(game, "tools", null);
+        Call(game, "LoadTuning");
+        Same(game, changed, "wird nicht gespeichert", false);
+        Call(game, "BuiltInPreset", 2);
+        Call(game, "BuiltInPreset", 1);
+        foreach (object tool in (Array)Call(game, "Tools"))
+            if (
+                !(bool)Get(tool, "live")
+                && !(bool)Get(tool, "shared")
+                && (string)Get(tool, "page") != "Camera"
+            )
+                Expect(
+                    Value(tool) == (float)Get(tool, "standard"),
+                    Get(tool, "key") + ": Preset Standard setzt die Vorgabe nicht"
+                );
+    }
+
+    /// <summary>Vergleicht alle Einstellwerte. skipLive lässt laufende und sofort gespeicherte Werte aus.</summary>
+    static void Same(Fernlicht game, float[] wanted, string problem, bool skipLive)
+    {
+        var tools = (Array)Call(game, "Tools");
+        for (int i = 0; i < tools.Length; i++)
+        {
+            object tool = tools.GetValue(i);
+            if (skipLive && (bool)Get(tool, "live") || (bool)Get(tool, "shared"))
+                continue;
+            float now = ((Func<float>)Get(tool, "get"))();
+            Expect(now == wanted[i], $"{Get(tool, "key")}: {problem} ({now} statt {wanted[i]})");
+        }
+    }
+
     static void CheckSettings()
     {
         var game = new GameObject("FernCheck").AddComponent<Fernlicht>();
@@ -153,6 +221,7 @@ public static class FernCheck
             new HashSet<string>(names).Count == names.Length,
             "Debug-Menü: doppelte Speichernamen"
         );
+        CheckTools(game);
         // Todesbildschirm: Nach Ablauf der Todessequenz muss der Zustand weiterschalten
         Set(game, "state", 8);
         Set(game, "deathTimer", 2.19f);
@@ -324,27 +393,60 @@ public static class FernCheck
     static object Call(object target, string method, params object[] args) =>
         target.GetType().GetMethod(method, Any).Invoke(target, args);
 
-    // Das Spiel speichert während der Prüfung. Der Spielstand des Editors wird danach wiederhergestellt.
+    /// <summary>Alle Speichernamen des Spiels, die der Editor gerade kennt. Unity-eigene Werte fehlen.</summary>
+    internal static List<string> StoredKeys()
+    {
+        PlayerPrefs.Save();
+        var keys = new List<string>();
+#if UNITY_EDITOR_WIN
+        using (
+            var folder = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                $@"Software\Unity\UnityEditor\{PlayerSettings.companyName}\{PlayerSettings.productName}"
+            )
+        )
+            if (folder != null)
+                foreach (string name in folder.GetValueNames())
+                {
+                    // Unity hängt "_h" und eine Prüfsumme an
+                    int end = name.LastIndexOf("_h", StringComparison.Ordinal);
+                    string key = end > 0 ? name.Substring(0, end) : name;
+                    if (!key.StartsWith("unity", StringComparison.OrdinalIgnoreCase))
+                        keys.Add(key);
+                }
+#else
+        throw new NotSupportedException("Die Prüfungen sichern den Spielstand nur unter Windows");
+#endif
+        return keys;
+    }
+
+    /// <summary>
+    /// Merkt sich alle gespeicherten Werte. Das Spiel speichert während der Prüfung, die zurückgegebene Aktion
+    /// stellt danach den alten Stand her und löscht neu entstandene Werte.
+    /// </summary>
     internal static Action BackupSave()
     {
         var undo = new List<Action>();
-        foreach (string key in SaveKeys)
+        var before = new HashSet<string>(StoredKeys());
+        foreach (string key in before)
         {
             string k = key;
-            if (!PlayerPrefs.HasKey(k))
-                undo.Add(() => PlayerPrefs.DeleteKey(k));
+            int i = PlayerPrefs.GetInt(k, int.MinValue);
+            float f = PlayerPrefs.GetFloat(k, float.NaN);
+            if (!float.IsNaN(f))
+                undo.Add(() => PlayerPrefs.SetFloat(k, f));
+            else if (i != int.MinValue)
+                undo.Add(() => PlayerPrefs.SetInt(k, i));
             else
             {
-                int i = PlayerPrefs.GetInt(k, int.MinValue);
-                float f = PlayerPrefs.GetFloat(k, float.NaN);
-                if (float.IsNaN(f))
-                    undo.Add(() => PlayerPrefs.SetInt(k, i));
-                else
-                    undo.Add(() => PlayerPrefs.SetFloat(k, f));
+                string text = PlayerPrefs.GetString(k);
+                undo.Add(() => PlayerPrefs.SetString(k, text));
             }
         }
         return () =>
         {
+            foreach (string key in StoredKeys())
+                if (!before.Contains(key))
+                    PlayerPrefs.DeleteKey(key);
             undo.ForEach(u => u());
             PlayerPrefs.Save();
         };

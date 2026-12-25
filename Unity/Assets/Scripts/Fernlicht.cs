@@ -441,6 +441,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             Destroy(introBackdrop);
         if (padPrompt)
             Destroy(padPrompt);
+        ReleaseHud();
         if (shadowMap)
         {
             shadowMap.Release();
@@ -470,10 +471,9 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
     }
 
-    /// <summary>Löscht den Spielstand und startet neu. Debug-Einstellungen bleiben erhalten.</summary>
+    /// <summary>Löscht den Spielstand und startet neu. Gespeicherte Debug-Einstellungen bleiben erhalten.</summary>
     void RestartGame()
     {
-        FlushTools();
         SaveMix();
         PlayerPrefs.DeleteKey("solstice.walkSkillLevel");
         // Debugger tuning persists across runs. Reset the saved character run, skills, and appearance.
@@ -509,8 +509,6 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Pausiert, wenn das Fenster den Fokus verliert.</summary>
     void OnApplicationFocus(bool focus)
     {
-        if (!focus)
-            FlushTools();
         if (!focus && state == StatePlaying)
             Toggle();
     }
@@ -518,7 +516,6 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Speichert beim Beenden.</summary>
     void OnApplicationQuit()
     {
-        FlushTools();
         if (state == StatePlaying)
             Save();
         SaveMix();
@@ -527,8 +524,6 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Von Unity in jedem Bild aufgerufen: Eingabe lesen, simulieren, zeichnen.</summary>
     void Update()
     {
-        if (unsavedTools && Time.unscaledTime >= flushAt)
-            FlushTools();
         if (pendingWorld >= 0)
         {
             int seed = pendingWorld;
@@ -558,23 +553,14 @@ public sealed partial class Fernlicht : MonoBehaviour
         {
             if (Down(KeyCode.P) || Down(KeyCode.Escape) || Down(PadB) || Down(PadView))
             {
-                CaptureChanges();
-                FlushTools();
-                debugOpen = false;
-                state = debugResumeState;
-                Lock(state == StatePlaying);
+                if (!CloseSubMenu())
+                    CloseTools();
             }
         }
         else if (
             (Down(KeyCode.P) || Down(PadView)) && (state == StatePlaying || state == StatePaused)
         )
-        {
-            debugBefore = ToolValues();
-            debugResumeState = state;
-            debugOpen = true;
-            state = StatePaused;
-            Lock(false);
-        }
+            OpenTools();
         else if ((Down(statsKey) || Down(PadY)) && state == StatePlaying)
         {
             skillStatsOpen = !skillStatsOpen;
@@ -585,7 +571,10 @@ public sealed partial class Fernlicht : MonoBehaviour
             && state != StateFinished
             && state != StateDead
         )
-            Toggle();
+        {
+            if (!CloseSubMenu())
+                Toggle();
+        }
         else if (state == StatePlaying)
         {
             if (click)
@@ -598,6 +587,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 (Application.isMobilePlatform ? 0 : -Input.GetAxisRaw("Mouse Y") * .0285f)
                 + (Held(KeyCode.DownArrow) - Held(KeyCode.UpArrow)) * dt * 1.6f
                 + mobileLookDelta.y;
+            ShapeLook(ref dx, ref dy);
             Vector2 padTurn = PadLookDelta(dt);
             dx += padTurn.x;
             dy += padTurn.y;

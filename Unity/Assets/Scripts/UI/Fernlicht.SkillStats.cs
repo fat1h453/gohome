@@ -80,224 +80,136 @@ public sealed partial class Fernlicht
         var prev = GUI.matrix;
         var delta = end - start;
         GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, start);
-        GUI.color = tint;
-        GUI.DrawTexture(
-            new Rect(start.x, start.y - size * .5f, delta.magnitude, size),
-            Texture2D.whiteTexture
-        );
+        Fill(new Rect(start.x, start.y - size * .5f, delta.magnitude, size), tint);
         GUI.matrix = prev;
     }
 
-    /// <summary>Zeichnet das Hologramm mit HP- und Sprint-Stufe, das aus dem Rucksackgerät projiziert wird.</summary>
+    /// <summary>Zeichnet das Hologramm samt Lichtstrahl aus dem Rucksackgerät.</summary>
     void DrawSkillStats()
     {
-        if (Event.current.type != EventType.Repaint)
+        Vector3 view = viewCamera.WorldToViewportPoint(orbWorld);
+        if (view.z <= 0 || projector < .001f)
             return;
-        Vector3 screen = viewCamera.WorldToScreenPoint(orbWorld);
-        if (screen.z <= 0)
-            return;
-        Vector2 anchor = new Vector2(screen.x, Screen.height - screen.y);
-        float t = Time.unscaledTime;
-        var old = GUI.color;
-        var oldMatrix = GUI.matrix;
-        GUI.color = old;
-        if (projector < .001f)
-            return;
+        Vector2 anchor = new Vector2(view.x * ScreenW, (1 - view.y) * ScreenH);
         float open = Curve(projector),
-            scale =
-                Min(1.38f, Min(Screen.width / 510f, Screen.height / 460f))
-                * (.45f + .55f * open)
-                * tabScale;
-        float width = 260,
-            height = 196,
-            side = anchor.x < Screen.width * .53f ? 1 : -1;
-        scale = Min(scale, Min(Screen.width / width, Screen.height / height));
-        float left = Mathf.Clamp(
-            anchor.x + (side == 1 ? 76 : -336) * scale + skillTabOffsetX,
-            6,
-            Screen.width - width * scale - 6
+            u = Unit;
+        bool right = anchor.x < ScreenW * .53f;
+        Rect area = HudRect(
+            hudStats,
+            new Rect(
+                anchor.x + (right ? 100 : -460) * u,
+                anchor.y + (Sin(Time.unscaledTime * 1.9f) * 3 - 230) * u,
+                360 * u,
+                250 * u
+            )
         );
-        float top = Mathf.Clamp(
-            anchor.y - 181 * scale + Sin(t * 1.9f) * 3 + skillTabOffsetY,
-            6,
-            Screen.height - height * scale - 6
+        // Das Hologramm wächst aus dem Gerät heraus
+        Vector2 corner = new Vector2(
+            area.center.x > anchor.x ? area.x : area.xMax,
+            area.y + area.height * .72f
         );
-        Vector2 at = new Vector2(
-            side == 1 ? left : left + width * scale,
-            top + height * scale * .72f
+        Vector2 at = Vector2.Lerp(anchor, corner, open);
+        float grow = .45f + .55f * open;
+        area = new Rect(
+            at.x + (area.x - corner.x) * grow,
+            at.y + (area.y - corner.y) * grow,
+            area.width * grow,
+            area.height * grow
         );
-        at = Vector2.Lerp(anchor, at, open);
+        float unit = area.width / 360;
         for (int i = -18; i <= 18; i++)
-        {
-            float opacity = i % 9 == 0 ? .37f : .055f;
             RayUI(
                 anchor,
-                at + Vector2.up * i * 1.68f * scale,
-                2.1f * scale,
-                new Color(1, .81f, .14f, opacity * open)
+                at + Vector2.up * i * 2.2f * unit,
+                2.8f * unit,
+                new Color(1, .81f, .14f, (i % 9 == 0 ? .37f : .055f) * open)
             );
-        }
-        GUI.matrix =
-            oldMatrix
-            * Matrix4x4.TRS(
-                at - new Vector2(side == 1 ? 0 : width, height * .72f) * scale,
-                Quaternion.identity,
-                Vector3.one * scale
+        DrawStatsPanel(area, open);
+    }
+
+    /// <summary>Inhalt des Hologramms: Tempo, Lebenspunkte und Fortschritt beider Fertigkeiten.</summary>
+    void DrawStatsPanel(Rect area, float open)
+    {
+        Fit(area, 360);
+        uiAlpha *= open;
+        float t = Time.unscaledTime;
+        Color text = new Color(1, .97f, .8f),
+            gold = new Color(1, .84f, .32f);
+        Fill(area, new Color(.11f, .075f, .01f, .84f));
+        for (int i = 0; i < 250; i += 4)
+            Fill(
+                At(0, i, 360, 1),
+                new Color(1, .8f, .1f, .05f + .1f * Sq(Max(0, Sin(i * .035f - t * 3))))
             );
-        GUI.color = new Color(.128f, .087f, .011f, .79f * open);
-        GUI.DrawTexture(new Rect(0, 0, width, height), Texture2D.whiteTexture);
-        for (int i = 0; i < height; i += 4)
-        {
-            GUI.color = new Color(
-                1,
-                .8f,
-                .106f,
-                open * (.06f + .14f * Sq(Max(0, Sin(i * .045f - t * 3))))
-            );
-            GUI.DrawTexture(new Rect(0, i, width, 1), Texture2D.whiteTexture);
-        }
-        GUI.color = new Color(1, .91f, .27f, open);
         for (int i = 0; i < 4; i++)
         {
-            float l = i % 2 == 0 ? 0 : width - 2,
-                h = i < 2 ? 0 : height - 2;
-            GUI.DrawTexture(
-                new Rect(i % 2 == 0 ? 0 : width - 26, h, 26, 2),
-                Texture2D.whiteTexture
-            );
-            GUI.DrawTexture(new Rect(l, i < 2 ? 0 : height - 14, 2, 14), Texture2D.whiteTexture);
+            bool left = i % 2 == 0,
+                top = i < 2;
+            Fill(At(left ? 0 : 326, top ? 0 : 247.5f, 34, 2.5f), gold);
+            Fill(At(left ? 0 : 357.5f, top ? 0 : 232, 2.5f, 18), gold);
         }
-        GUI.color = new Color(1, .85f, .18f, .28f * open);
-        GUI.DrawTexture(
-            new Rect(0, Mathf.Repeat(t * 46, height), width, 2),
-            Texture2D.whiteTexture
-        );
-        if (hudFont == null)
-            hudFont = Font.CreateDynamicFontFromOSFont(new string[] { "Bahnschrift", "Arial" }, 13);
-        var title = new GUIStyle(GUI.skin.label)
-        {
-            font = hudFont,
-            fontSize = Mathf.RoundToInt(15 * textScale),
-            fontStyle = FontStyle.Bold,
-        };
-        title.normal.textColor = new Color(1, .98f, .72f, 1);
-        var text = new GUIStyle(GUI.skin.label)
-        {
-            font = hudFont,
-            fontSize = Mathf.RoundToInt(13 * textScale),
-        };
-        text.normal.textColor = new Color(1, .97f, .78f, 1);
-        var rightText = new GUIStyle(text)
-        {
-            fontSize = Mathf.RoundToInt(11 * textScale),
-            alignment = TextAnchor.MiddleRight,
-        };
-        rightText.normal.textColor = new Color(1, .96f, .72f, 1);
-        var multiplierText = new GUIStyle(text)
-        {
-            fontSize = Mathf.RoundToInt(12 * textScale),
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter,
-        };
-        multiplierText.normal.textColor = new Color(1, 1, .82f, 1);
-        float sprintBoost = Mathf.Pow(sprintSkillSpeedMultiplier, sprintSkillLevel - 1);
-        GUI.color = new Color(1, 1, 1, Mathf.Lerp(.88f, 1f, open));
-        GUI.Label(new Rect(12, 7, 125, 24), "V-tistics", title);
-        var version = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 9,
-            fontStyle = FontStyle.Italic,
-            alignment = TextAnchor.UpperRight,
-        };
-        version.normal.textColor = new Color(1, .89f, .52f, 1);
-        GUI.Label(new Rect(142, 10, 106, 17), "BaunzTrack 1.0", version);
-        DrawStatsDivider(30, open);
-        DrawStatsPersonIcon(17, 34, false);
-        GUI.Label(new Rect(47, 35, 91, 22), $"{walkSpeed * sprintBoost:0.0} m/s", text);
-        DrawStatsPersonIcon(17, 60, true);
-        GUI.Label(new Rect(47, 61, 91, 22), $"{sprintSpeed * sprintBoost:0.0} m/s", text);
-        GUI.Label(new Rect(137, 43, 48, 29), $"×{sprintBoost:0.00}", multiplierText);
-        GUI.Label(
-            new Rect(188, 43, 60, 29),
+        Fill(At(0, Mathf.Repeat(t * 46, 248), 360, 2), new Color(1, .85f, .18f, .25f));
+
+        float boost = Mathf.Pow(sprintSkillSpeedMultiplier, sprintSkillLevel - 1);
+        Write(At(14, 6, 190, 30), "V-tistics", 23, text, bold: true);
+        Write(At(204, 8, 142, 26), "BaunzTrack 1.0", 17, gold, TextAnchor.MiddleRight);
+        StatsLine(39);
+        StatsIcon(statsIconStanding, 14, 44);
+        Write(At(52, 43, 120, 27), $"{walkSpeed * boost:0.0} m/s", 20, text);
+        StatsIcon(statsIconRunning, 14, 73);
+        Write(At(52, 72, 120, 27), $"{sprintSpeed * boost:0.0} m/s", 20, text);
+        Write(At(172, 56, 76, 30), $"×{boost:0.00}", 20, gold, TextAnchor.MiddleCenter, true);
+        Write(
+            At(246, 56, 100, 30),
             $"LV {sprintSkillLevel}/{sprintSkillMaxLevel}",
-            rightText
+            20,
+            text,
+            TextAnchor.MiddleRight
         );
-        DrawStatsDivider(84, open);
-        DrawStatsCo2Icon(13, 91);
-        GUI.Label(new Rect(47, 89, 106, 22), $"{life:0}/{maxLife:0}", text);
-        GUI.Label(new Rect(186, 89, 62, 22), $"LV {hpSkillLevel}/{hpSkillMaxLevel}", rightText);
-        DrawStatsDivider(115, open);
-        float req = SprintSkillRequirement(),
-            percent = sprintSkillLevel >= sprintSkillMaxLevel ? 1 : Sat(sprintSkillProgress / req);
-        for (int i = 0; i < 24; i++)
-        {
-            GUI.color =
-                i < percent * 24
-                    ? new Color(1, .8f, .3f, open)
-                    : new Color(1, .8f, .11f, .22f * open);
-            GUI.DrawTexture(new Rect(14 + 9.7f * i, 124, 8, 7), Texture2D.whiteTexture);
-        }
-        GUI.color = new Color(1, 1, 1, Mathf.Lerp(.88f, 1f, open));
-        GUI.Label(
-            new Rect(12, 136, 236, 20),
-            percent >= 1
-                ? "SPRINT MAX LEVEL"
-                : $"SPRINT NEXT    {req - sprintSkillProgress:0} s sprinting",
+        StatsLine(103);
+        Write(At(10, 107, 38, 28), "CO₂", 18, new Color(.45f, .9f, 1), bold: true);
+        Write(At(52, 107, 150, 28), $"{life:0}/{maxLife:0} HP", 20, text);
+        Write(
+            At(246, 107, 100, 28),
+            $"LV {hpSkillLevel}/{hpSkillMaxLevel}",
+            20,
+            text,
+            TextAnchor.MiddleRight
+        );
+        StatsLine(139);
+        float need = SprintSkillRequirement();
+        bool full = sprintSkillLevel >= sprintSkillMaxLevel;
+        StatsBar(149, full ? 1 : Sat(sprintSkillProgress / need), gold);
+        Write(
+            At(14, 161, 332, 26),
+            full ? "Sprint at highest level" : $"Next: sprint {need - sprintSkillProgress:0} s",
+            19,
             text
         );
-        float hpReq = HpSkillRequirement(),
-            hpPercent = hpSkillLevel >= hpSkillMaxLevel ? 1 : Sat(hpSkillProgress / hpReq);
-        for (int i = 0; i < 24; i++)
-        {
-            GUI.color =
-                i < hpPercent * 24
-                    ? new Color(.38f, 1, .43f, open)
-                    : new Color(.38f, 1, .43f, .22f * open);
-            GUI.DrawTexture(new Rect(14 + 9.7f * i, 160, 8, 7), Texture2D.whiteTexture);
-        }
-        GUI.color = new Color(1, 1, 1, Mathf.Lerp(.88f, 1f, open));
-        GUI.Label(
-            new Rect(12, 172, 236, 20),
-            hpPercent >= 1 ? "HP MAX LEVEL" : $"HP NEXT    {hpReq - hpSkillProgress:0} HP healed",
+        need = HpSkillRequirement();
+        full = hpSkillLevel >= hpSkillMaxLevel;
+        StatsBar(199, full ? 1 : Sat(hpSkillProgress / need), new Color(.42f, 1, .5f));
+        Write(
+            At(14, 211, 332, 26),
+            full ? "Health at highest level" : $"Next: heal {need - hpSkillProgress:0} HP",
+            19,
             text
         );
-        GUI.color = old;
-        GUI.matrix = oldMatrix;
     }
 
     /// <summary>Trennlinie im Hologramm.</summary>
-    void DrawStatsDivider(float y, float alpha)
+    void StatsLine(float top) => Fill(At(14, top, 332, 1.2f), new Color(1, .76f, .19f, .45f));
+
+    /// <summary>Fortschrittsbalken aus 24 Feldern.</summary>
+    void StatsBar(float top, float part, Color color)
     {
-        GUI.color = new Color(1, .76f, .19f, .42f * alpha);
-        GUI.DrawTexture(new Rect(14, y, 232, 1), Texture2D.whiteTexture);
+        for (int i = 0; i < 24; i++)
+        {
+            color.a = i < part * 24 ? 1 : .2f;
+            Fill(At(14 + 13.9f * i, top, 11.5f, 9), color);
+        }
     }
 
     /// <summary>Figurensymbol im Hologramm.</summary>
-    void DrawStatsPersonIcon(float x, float y, bool running)
-    {
-        Color old = GUI.color;
-        GUI.color = new Color(1f, .83f, .32f, .92f);
-        Texture2D icon = running ? statsIconRunning : statsIconStanding;
-        if (icon != null)
-            GUI.DrawTexture(new Rect(x, y, 23, 23), icon);
-        else
-            GUI.DrawTexture(new Rect(x + 5, y, 13, 18), Texture2D.whiteTexture);
-        GUI.color = old;
-    }
-
-    /// <summary>Luftsymbol im Hologramm.</summary>
-    void DrawStatsCo2Icon(float x, float y)
-    {
-        Color old = GUI.color;
-        GUI.color = new Color(.35f, .88f, 1f, .98f);
-        var style = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 10,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter,
-        };
-        style.normal.textColor = GUI.color;
-        GUI.Label(new Rect(x, y, 30, 18), "CO₂", style);
-        GUI.color = old;
-    }
+    void StatsIcon(Texture2D icon, float left, float top) => Picture(At(left, top, 26, 26), icon);
 }

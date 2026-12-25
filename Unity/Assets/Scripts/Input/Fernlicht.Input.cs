@@ -9,34 +9,44 @@ public sealed partial class Fernlicht
     /// <summary>1, solange eine Taste gehalten wird, sonst 0.</summary>
     static float Held(KeyCode key) => Input.GetKey(key) ? 1 : 0;
 
+    /// <summary>Lage des Touch-Steuerkreuzes ohne eigene Anpassung.</summary>
+    static Rect MobilePadStandard()
+    {
+        Rect safe = Safe;
+        float d = Mathf.Clamp(Mathf.Min(safe.width, safe.height) * .28f, 112f, 188f);
+        return new Rect(safe.x + 18, safe.yMax - d - 18, d, d);
+    }
+
     /// <summary>Fläche des Touch-Steuerkreuzes.</summary>
     Rect MobilePadRect()
     {
-        float d = Mathf.Clamp(Mathf.Min(Screen.width, Screen.height) * .28f, 112f, 188f);
-        return new Rect(18, Screen.height - d - 18, d, d);
+        HudElements();
+        return HudRect(hudTouch, MobilePadStandard());
     }
 
-    /// <summary>Fläche einer Touch-Taste.</summary>
+    /// <summary>Fläche einer Touch-Taste. Die Tasten rechts folgen der Verschiebung des Steuerkreuzes gespiegelt.</summary>
     Rect MobileButtonRect(int index)
     {
-        float side = Mathf.Clamp(Mathf.Min(Screen.width, Screen.height) * .115f, 64f, 96f),
+        Rect safe = Safe;
+        float side = Mathf.Clamp(Mathf.Min(safe.width, safe.height) * .115f, 64f, 96f),
             gap = 8f;
-        if (index < 6)
-        {
-            int col = index % 3,
-                row = index / 3;
-            return new Rect(
-                Screen.width - 18 - side - (2 - col) * (side + gap),
-                Screen.height - 18 - side - (row * (side + gap)),
-                side,
-                side
-            );
-        }
+        // Pause, Debug und Statistik bleiben unverändert, damit das Menü immer erreichbar ist
         if (index == 6)
-            return new Rect(Screen.width - side - 16, 16, side, side * .62f);
+            return new Rect(safe.xMax - side - 16, safe.y + 16, side, side * .62f);
         if (index == 7)
-            return new Rect(Screen.width - side * 2 - 24, 16, side, side * .62f);
-        return new Rect(16, 16, side, side * .62f);
+            return new Rect(safe.xMax - side * 2 - 24, safe.y + 16, side, side * .62f);
+        if (index == 8)
+            return new Rect(safe.x + 16, safe.y + 16, side, side * .62f);
+        Rect pad = MobilePadRect();
+        side *= Min(hudTouch.Size, 1.4f);
+        int col = index % 3,
+            row = index / 3;
+        return new Rect(
+            safe.xMax - (pad.x - safe.x) - side - (2 - col) * (side + gap),
+            pad.yMax - side - row * (side + gap),
+            side,
+            side
+        );
     }
 
     /// <summary>Prüft, ob eine Berührung in einer Fläche liegt.</summary>
@@ -47,21 +57,9 @@ public sealed partial class Fernlicht
     void ToggleMobileDebug()
     {
         if (debugOpen)
-        {
-            CaptureChanges();
-            FlushTools();
-            debugOpen = false;
-            state = debugResumeState;
-            Lock(state == StatePlaying);
-        }
+            CloseTools();
         else if (state == StatePlaying || state == StatePaused)
-        {
-            debugBefore = ToolValues();
-            debugResumeState = state;
-            debugOpen = true;
-            state = StatePaused;
-            Lock(false);
-        }
+            OpenTools();
     }
 
     /// <summary>Wertet Touch-Eingaben aus.</summary>
@@ -167,20 +165,9 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet eine Touch-Taste.</summary>
     void DrawMobileControl(Rect rect, string text, bool active = false)
     {
-        Color old = GUI.color;
-        GUI.color = active ? new Color(.25f, .82f, .75f, .86f) : new Color(.035f, .12f, .16f, .66f);
-        GUI.Box(rect, GUIContent.none);
-        GUI.color = Color.white;
-        if (mobileButtonStyle == null)
-            mobileButtonStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontStyle = FontStyle.Bold,
-            };
-        mobileButtonStyle.fontSize = Mathf.RoundToInt(Mathf.Clamp(rect.width * .2f, 13, 22));
-        mobileButtonStyle.normal.textColor = new Color(.94f, 1f, .98f, .97f);
-        GUI.Label(rect, text, mobileButtonStyle);
-        GUI.color = old;
+        Fit(rect, 90);
+        DrawPlate(rect, active ? platePrimary : plateButton, .8f);
+        Write(rect, text, 20, active ? Petrol : Cream, TextAnchor.MiddleCenter, true);
     }
 
     /// <summary>Zeichnet die Touch-Steuerung.</summary>
@@ -192,25 +179,24 @@ public sealed partial class Fernlicht
             || state != StatePlaying && state != StatePaused
         )
             return;
-        Color old = GUI.color;
-        if (state == StatePlaying)
+        HudElements();
+        if (state == StatePlaying && HudShown(hudTouch))
         {
             Rect pad = MobilePadRect();
-            GUI.color = new Color(.03f, .12f, .16f, .34f);
-            GUI.Box(pad, GUIContent.none);
-            GUI.color = new Color(.45f, .9f, .86f, .45f);
+            Fit(pad, 188);
+            DrawPlate(pad, plateWell, .5f);
             float radius = pad.width * .42f;
-            Vector2 center = pad.center + mobileMove * radius;
-            GUI.DrawTexture(
+            Vector2 centre = pad.center + mobileMove * radius;
+            DrawPlate(
                 new Rect(
-                    center.x - radius * .34f,
-                    center.y - radius * .34f,
+                    centre.x - radius * .34f,
+                    centre.y - radius * .34f,
                     radius * .68f,
                     radius * .68f
                 ),
-                Texture2D.whiteTexture
+                plateKnob,
+                .8f
             );
-            GUI.color = old;
             string[] labels = { "SNOW", "JUMP", "AIM", "USE", "SNEAK", "RUN" };
             bool[] active =
             {
@@ -223,14 +209,9 @@ public sealed partial class Fernlicht
             };
             for (int i = 0; i < 6; i++)
                 DrawMobileControl(MobileButtonRect(i), labels[i], active[i]);
-            GUI.color = new Color(1f, 1f, 1f, .56f);
-            GUI.Label(
-                new Rect(Screen.width * .38f, Screen.height * .54f, Screen.width * .4f, 30),
-                "DRAG TO LOOK"
-            );
-            GUI.color = old;
             DrawMobileControl(MobileButtonRect(8), "STATS", skillStatsOpen);
         }
+        uiAlpha = 1;
         DrawMobileControl(MobileButtonRect(6), state == StatePaused ? "RESUME" : "PAUSE");
         if (debugOpen)
             DrawMobileControl(MobileButtonRect(7), "DEBUG");

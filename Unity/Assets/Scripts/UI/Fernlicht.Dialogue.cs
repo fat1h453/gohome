@@ -193,119 +193,82 @@ public sealed partial class Fernlicht
 
     Texture2D padPrompt; // runder Hintergrund für den Controller-Hinweis
 
-    /// <summary>Hinweis auf die X-Taste des Controllers.</summary>
-    void DrawPadPrompt(Rect spot)
+    /// <summary>Hinweis auf die Taste zum Benutzen: E auf der Tastatur, X auf dem Controller.</summary>
+    void DrawPrompt(Rect spot)
     {
+        Fit(spot, 52);
+        if (!usingPad)
+        {
+            DrawPlate(spot, platePanel, .94f);
+            Write(spot, "E", 28, Cream, TextAnchor.MiddleCenter, true);
+            return;
+        }
         if (!padPrompt)
         {
             padPrompt = new Texture2D(64, 64, TextureFormat.RGBA32, false);
             padPrompt.SetPixels(new Color[64 * 64]);
-            DrawIconDisc(padPrompt, 32, 32, 30, new Color(1f, .91f, .7f));
-            DrawIconDisc(padPrompt, 32, 32, 26, new Color(.06f, .2f, .3f));
+            DrawIconDisc(padPrompt, 32, 32, 30, Brass);
+            DrawIconDisc(padPrompt, 32, 32, 26, Petrol);
             padPrompt.Apply();
         }
-        GUI.DrawTexture(spot, padPrompt);
-        var style = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = Mathf.RoundToInt(spot.height * .52f),
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter,
-        };
-        style.normal.textColor = new Color(.55f, .86f, 1f);
-        GUI.Label(spot, "X", style);
+        Picture(spot, padPrompt);
+        Write(spot, "X", 28, new Color(.55f, .86f, 1f), TextAnchor.MiddleCenter, true);
     }
 
-    /// <summary>Zeichnet Kompass, Sprechblasen und Tastenhinweis.</summary>
+    /// <summary>Hinweis mit Text in einer Sprechblase.</summary>
+    void DrawFeedbackBubble(Rect area, string text, float shown)
+    {
+        Fit(area, 460);
+        uiAlpha *= shown;
+        Picture(area, feedbackBalloon);
+        Write(At(26, 12, 408, 86), text, 23, Petrol, TextAnchor.MiddleCenter, false, true);
+    }
+
+    /// <summary>Größe einer vorbereiteten Sprechblase in Pixeln bei Größe 1.</summary>
+    Vector2 SpeechSize(int id)
+    {
+        Texture2D card = balloons[id];
+        if (!card)
+            return new Vector2(400, 120) * Unit;
+        float scale = Min(ScreenW * .88f / card.width, Mathf.Clamp(ScreenH / 2520f, .283f, .71f));
+        return new Vector2(card.width, card.height) * scale;
+    }
+
+    /// <summary>Zeichnet Tastenhinweis, Hinweise und Sprechblasen.</summary>
     void DrawBalloon()
     {
-        DrawCompass();
-        if (showKey && state == StatePlaying && Event.current.type == EventType.Repaint)
+        Vector2 speech = new Vector2(bxScreen * ScreenW, byScreen * ScreenH);
+        float u = Unit;
+        if (showKey && state == StatePlaying && HudShown(hudPrompt))
+            DrawPrompt(
+                HudRect(
+                    hudPrompt,
+                    new Rect(ex * ScreenW - 26 * u, ey * ScreenH - 26 * u, 52 * u, 52 * u)
+                )
+            );
+        if (showFeedbackText && state == StatePlaying && feedbackTimer > 0)
         {
-            float d = Mathf.Clamp(Screen.height * .046f, 32, 72) * dialogueScale;
-            var spot = new Rect(ex * Screen.width - d * .5f, ey * Screen.height - d * .5f, d, d);
-            if (usingPad)
-                DrawPadPrompt(spot);
-            else
-                GUI.DrawTexture(spot, balloons[13]);
-        }
-        if (
-            showFeedbackText
-            && state == StatePlaying
-            && feedbackTimer > 0
-            && Event.current.type == EventType.Repaint
-        )
-        {
-            float feedbackWidth = Min(
-                    Mathf.Clamp(Screen.width * .58f, 290, 520) * feedbackScale,
-                    Screen.width * .88f
-                ),
-                feedbackHeight = feedbackWidth * 144 / 512f;
-            float feedbackLeft = Mathf.Clamp(
-                    bxScreen * Screen.width - feedbackWidth * .5f,
-                    0,
-                    Screen.width - feedbackWidth
-                ),
-                feedbackTop = Mathf.Clamp(
-                    byScreen * Screen.height - feedbackHeight,
-                    5,
-                    Screen.height - feedbackHeight
+            if (HudShown(hudFeedback))
+                DrawFeedbackBubble(
+                    HudRect(
+                        hudFeedback,
+                        new Rect(speech.x - 230 * u, speech.y - 130 * u, 460 * u, 130 * u)
+                    ),
+                    feedbackText,
+                    Sat(feedbackTimer)
                 );
-            GUI.DrawTexture(
-                new Rect(feedbackLeft, feedbackTop, feedbackWidth, feedbackHeight),
-                feedbackBalloon,
-                ScaleMode.StretchToFill,
-                true
-            );
-            var bubbleStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = Mathf.RoundToInt(22 * textScale),
-                alignment = TextAnchor.MiddleCenter,
-                wordWrap = true,
-            };
-            bubbleStyle.normal.textColor = new Color(
-                .045f,
-                .079f,
-                .12f,
-                Mathf.Clamp01(feedbackTimer)
-            );
-            GUI.Label(
-                new Rect(
-                    feedbackLeft + 28,
-                    feedbackTop + 10,
-                    feedbackWidth - 56,
-                    feedbackHeight - 38
-                ),
-                feedbackText,
-                bubbleStyle
-            );
             return;
         }
-        if (bOpacity <= 0 || bubbleId < 0 || Event.current.type != EventType.Repaint)
+        if (bOpacity <= 0 || bubbleId < 0 || !HudShown(hudSpeech))
             return;
-        var card = balloons[bubbleId];
-        if (card == null)
-            return;
-        float unit = Min(
-            Min(Screen.width * .88f / card.width, Mathf.Clamp(Screen.height / 2520f, .283f, .71f))
-                * bSize
-                * dialogueScale,
-            Screen.width * .88f / card.width
+        Vector2 size = SpeechSize(bubbleId) * bSize;
+        Picture(
+            HudRect(
+                hudSpeech,
+                new Rect(speech.x - size.x * .5f, speech.y - size.y * .97f, size.x, size.y)
+            ),
+            balloons[bubbleId],
+            bOpacity
         );
-        float width = card.width * unit,
-            height = card.height * unit;
-        float left = Mathf.Clamp(
-            bxScreen * Screen.width - width * .5f,
-            6,
-            Screen.width - width - 6
-        );
-        float top = Mathf.Clamp(
-            byScreen * Screen.height - height + 13 * unit,
-            4,
-            Screen.height - height - 5
-        );
-        var previous = GUI.color;
-        GUI.color = new Color(1, 1, 1, bOpacity);
-        GUI.DrawTexture(new Rect(left, top, width, height), card, ScaleMode.StretchToFill, true);
-        GUI.color = previous;
     }
 }

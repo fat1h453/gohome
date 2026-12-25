@@ -15,6 +15,10 @@ public sealed partial class Fernlicht
     int menuAdjust; // Regler ändern: -1, 0 oder 1
     int menuTab; // Seite wechseln: -1, 0 oder 1
     bool insideScroll; // gerade wird ein scrollbarer Bereich gezeichnet
+    Vector2 scrollOutside; // Ursprung der Fläche außerhalb des scrollbaren Bereichs
+    int scrollStart; // erstes Element des scrollbaren Bereichs
+    int scrollEnd; // erstes Element dahinter
+    Vector2 scrollSpan; // obere und untere Kante des Bereichs in Bildschirmpunkten
     Rect scrollFocus; // ausgewähltes Element innerhalb des scrollbaren Bereichs
 
     /// <summary>Wertet Richtung und Tasten für Menüs aus, mit Wiederholung bei gehaltener Richtung.</summary>
@@ -51,6 +55,20 @@ public sealed partial class Fernlicht
 
     bool focusIsSlider; // links und rechts ändern den Wert statt der Auswahl
 
+    /// <summary>
+    /// Mitte eines Elements. Herausgescrollte Zeilen gelten von außen als Teil des Bereichsrands,
+    /// sonst lägen sie über den Schaltflächen daneben.
+    /// </summary>
+    Vector2 VisiblePlace(int index)
+    {
+        Vector2 place = menuItems[index].center;
+        bool inside = index >= scrollStart && index < scrollEnd;
+        bool from = menuFocus >= scrollStart && menuFocus < scrollEnd;
+        if (inside && !from)
+            place.y = Mathf.Clamp(place.y, scrollSpan.x, scrollSpan.y);
+        return place;
+    }
+
     /// <summary>Wählt das nächste Element in der gewünschten Richtung.</summary>
     void MoveFocus(Vector2 step)
     {
@@ -61,7 +79,7 @@ public sealed partial class Fernlicht
         int found = menuFocus;
         for (int i = 0; i < menuItems.Count; i++)
         {
-            Vector2 way = menuItems[i].center - from;
+            Vector2 way = VisiblePlace(i) - from;
             float along = way.x * step.x - way.y * step.y;
             float across = Abs(way.x * step.y) + Abs(way.y * step.x);
             if (i == menuFocus || along < 4)
@@ -73,6 +91,8 @@ public sealed partial class Fernlicht
                 found = i;
             }
         }
+        if (menuFocus != found)
+            Sound("uiMove", .4f);
         menuFocus = found;
     }
 
@@ -90,6 +110,7 @@ public sealed partial class Fernlicht
         menuBuild.Clear();
         focusIsSlider = false;
         scrollFocus = new Rect();
+        scrollStart = scrollEnd = 0;
     }
 
     /// <summary>Beendet ein Menü und übernimmt seine Elemente für die Auswahl.</summary>
@@ -121,75 +142,180 @@ public sealed partial class Fernlicht
         return true;
     }
 
-    /// <summary>Rahmen um das ausgewählte Element.</summary>
-    static void DrawFocus(Rect area)
+    /// <summary>Pulsierender Rahmen um das ausgewählte Element.</summary>
+    void DrawFocus(Rect area)
     {
-        Color old = GUI.color;
-        GUI.color = new Color(1f, .78f, .3f, .95f);
-        float left = area.x - 4,
-            top = area.y - 4,
-            width = area.width + 8,
-            height = area.height + 8;
-        GUI.DrawTexture(new Rect(left, top, width, 2.5f), Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(left, top + height - 2.5f, width, 2.5f), Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(left, top, 2.5f, height), Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(left + width - 2.5f, top, 2.5f, height), Texture2D.whiteTexture);
-        GUI.color = old;
+        float gap = 3 * Unit,
+            line = Mathf.Max(2, 3 * Unit),
+            tick = Min(14 * Unit, area.height * .5f);
+        Color color = Color.Lerp(Brass, Cream, .5f + .5f * Mathf.Sin(Time.unscaledTime * 5));
+        float left = area.x - gap - line,
+            top = area.y - gap - line,
+            right = area.xMax + gap,
+            bottom = area.yMax + gap;
+        Fill(new Rect(left, top, right - left + line, line), color);
+        Fill(new Rect(left, bottom, right - left + line, line), color);
+        Fill(new Rect(left, top, line, bottom - top + line), color);
+        Fill(new Rect(right, top, line, bottom - top + line), color);
+        Fill(new Rect(left - line, top, line * 2, tick), Mint);
+        Fill(new Rect(right, bottom - tick + line, line * 2, tick), Mint);
     }
 
-    bool MenuButton(Rect area, string text) => MenuButton(area, text, GUI.skin.button);
+    bool Hovered(Rect area) => !usingPad && area.Contains(Event.current.mousePosition);
 
-    /// <summary>Schaltfläche.</summary>
-    bool MenuButton(Rect area, string text, GUIStyle style)
+    /// <summary>Schaltfläche. primary hebt die wichtigste oder die ausgewählte hervor.</summary>
+    bool MenuButton(Rect area, string text, bool primary = false, float size = 19)
     {
         bool focus = Focused(area);
-        bool hit = GUI.Button(area, text, style);
-        if (!focus)
-            return hit;
-        DrawFocus(area);
-        if (!menuSubmit)
-            return hit;
-        menuSubmit = false;
-        return true;
+        bool hit = PlateButton(area, text, primary, size);
+        if (focus)
+        {
+            DrawFocus(area);
+            if (menuSubmit)
+            {
+                menuSubmit = false;
+                hit = true;
+            }
+        }
+        if (hit)
+            Sound("uiOk", .5f);
+        return hit;
     }
 
+    /// <summary>Schaltfläche, die der Controller überspringt, zum Beispiel "Reset" neben einem Regler.</summary>
+    bool PlateButton(Rect area, string text, bool primary = false, float size = 19)
+    {
+        DrawPlate(area, primary ? platePrimary : (Hovered(area) ? plateHover : plateButton));
+        float pad = 8 * uiScale;
+        Write(
+            new Rect(area.x + pad, area.y, area.width - pad * 2, area.height),
+            text,
+            size,
+            primary ? Petrol : Cream,
+            TextAnchor.MiddleCenter,
+            primary
+        );
+        return GUI.Button(area, GUIContent.none, GUIStyle.none);
+    }
+
+    readonly GUIStyle sliderKnob = new GUIStyle(); // unsichtbarer Griff, gezeichnet wird plateKnob
+
     /// <summary>Schieberegler. Mit factory setzt die X-Taste auf die Vorgabe zurück.</summary>
-    float MenuSlider(Rect area, float value, float low, float high, float? factory = null)
+    float MenuSlider(
+        Rect area,
+        float value,
+        float low,
+        float high,
+        float? factory = null,
+        bool integer = false
+    )
     {
         bool focus = Focused(area, true);
-        value = GUI.HorizontalSlider(area, value, low, high);
+        float part = Mathf.InverseLerp(low, high, value),
+            knob = area.height * .56f;
+        var track = new Rect(
+            area.x,
+            area.center.y - area.height * .17f,
+            area.width,
+            area.height * .34f
+        );
+        DrawPlate(track, plateWell);
+        float inset = track.height * .28f;
+        Fill(
+            new Rect(
+                track.x + inset,
+                track.y + inset,
+                Mathf.Max(0, (track.width - knob) * part + knob * .5f - inset),
+                track.height - inset * 2
+            ),
+            Hovered(area) || focus ? Mint : new Color(.3f, .72f, .65f)
+        );
+        DrawPlate(
+            new Rect(area.x + (area.width - knob) * part, area.y, knob, area.height),
+            plateKnob
+        );
+        sliderKnob.fixedWidth = knob;
+        float before = value;
+        value = GUI.HorizontalSlider(area, value, low, high, GUIStyle.none, sliderKnob);
+        if (integer && value != before)
+            value = Mathf.Round(value);
         if (!focus)
             return value;
         DrawFocus(area);
         if (menuReset && factory.HasValue)
             return factory.Value;
-        return menuAdjust == 0
-            ? value
-            : Mathf.Clamp(value + menuAdjust * (high - low) * .025f, low, high);
+        if (menuAdjust == 0)
+            return value;
+        float step = integer ? Max(1, Mathf.Round((high - low) * .025f)) : (high - low) * .025f;
+        return Mathf.Clamp(value + menuAdjust * step, low, high);
     }
 
     /// <summary>Schalter für Ja und Nein.</summary>
-    bool MenuToggle(Rect area, bool value, string text)
+    bool MenuToggle(Rect area, bool value)
     {
         bool focus = Focused(area);
-        value = GUI.Toggle(area, value, text);
-        if (!focus)
-            return value;
-        DrawFocus(area);
-        if (!menuSubmit)
-            return value;
-        menuSubmit = false;
-        return !value;
+        float width = Min(area.height * 1.9f, area.width * .6f);
+        var track = new Rect(area.x, area.y, width, area.height);
+        DrawPlate(track, value ? platePrimary : plateWell);
+        float inset = area.height * .16f,
+            knob = area.height - inset * 2;
+        DrawPlate(
+            new Rect(
+                value ? track.xMax - knob - inset : track.x + inset,
+                area.y + inset,
+                knob,
+                knob
+            ),
+            value ? plateWell : plateKnob
+        );
+        float text = track.xMax + 12 * uiScale;
+        Write(
+            new Rect(text, area.y, area.xMax - text, area.height),
+            value ? "On" : "Off",
+            19,
+            value ? Mint : Dim
+        );
+        bool hit = GUI.Button(area, GUIContent.none, GUIStyle.none);
+        if (focus)
+        {
+            DrawFocus(area);
+            if (menuSubmit)
+            {
+                menuSubmit = false;
+                hit = true;
+            }
+        }
+        if (hit)
+            Sound("uiOk", .5f);
+        return hit ? !value : value;
     }
 
     /// <summary>Reiter zum Wechseln der Seite, mit dem Controller über die Schultertasten.</summary>
     int MenuTabs(Rect area, int selected, string[] names, int columns)
     {
-        selected = GUI.SelectionGrid(area, selected, names, columns);
-        if (Event.current.type != EventType.Repaint || menuTab == 0)
-            return selected;
-        selected = (selected + menuTab + names.Length) % names.Length;
-        menuTab = 0;
+        int rows = (names.Length + columns - 1) / columns,
+            before = selected;
+        float gap = 6 * uiScale,
+            width = (area.width + gap) / columns,
+            height = (area.height + gap) / rows;
+        for (int i = 0; i < names.Length; i++)
+        {
+            var tab = new Rect(
+                area.x + i % columns * width,
+                area.y + i / columns * height,
+                width - gap,
+                height - gap
+            );
+            if (PlateButton(tab, names[i], i == before, 18))
+                selected = i;
+        }
+        if (Event.current.type == EventType.Repaint && menuTab != 0)
+        {
+            selected = (selected + menuTab + names.Length) % names.Length;
+            menuTab = 0;
+        }
+        if (selected != before)
+            Sound("uiMove", .5f);
         return selected;
     }
 
@@ -202,13 +328,28 @@ public sealed partial class Fernlicht
                 scrollFocus.yMax + 24 - view.height,
                 Mathf.Max(0, scrollFocus.yMin - 24)
             );
+        if (Event.current.type == EventType.Repaint)
+        {
+            scrollStart = menuBuild.Count;
+            scrollSpan = new Vector2(
+                GUIUtility.GUIToScreenPoint(view.min).y,
+                GUIUtility.GUIToScreenPoint(view.max).y
+            );
+        }
         insideScroll = true;
-        return GUI.BeginScrollView(view, scroll, content);
+        scroll = GUI.BeginScrollView(view, scroll, content);
+        // Innerhalb des Bereichs beginnen die Koordinaten wieder bei null
+        scrollOutside = uiAt;
+        uiAt = Vector2.zero;
+        return scroll;
     }
 
     void EndMenuScroll()
     {
         GUI.EndScrollView();
+        uiAt = scrollOutside;
         insideScroll = false;
+        if (Event.current.type == EventType.Repaint)
+            scrollEnd = menuBuild.Count;
     }
 }

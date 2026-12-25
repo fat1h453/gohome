@@ -32,14 +32,14 @@ public sealed partial class Fernlicht
             introBackdrop = MakeIntroBackdrop(640, 360);
         float shown = Curve(Sat(introTime / .5f)),
             leave = Curve(Sat((IntroLength - introTime) / IntroFade));
-        var screen = new Rect(0, 0, Screen.width, Screen.height);
+        var screen = new Rect(0, 0, ScreenW, ScreenH);
         Color old = GUI.color;
         GUI.color = new Color(0, 0, 0, leave);
         GUI.DrawTexture(screen, Texture2D.whiteTexture);
         GUI.color = new Color(1, 1, 1, shown * leave);
         GUI.DrawTexture(screen, introBackdrop, ScaleMode.ScaleAndCrop);
 
-        float unit = Min(Screen.width / 1280f, Screen.height / 720f);
+        float unit = Min(ScreenW / 1280f, ScreenH / 720f);
         var title = new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.RoundToInt(46 * unit),
@@ -47,8 +47,8 @@ public sealed partial class Fernlicht
             alignment = TextAnchor.MiddleCenter,
         };
         float text = Curve(Sat((introTime - .35f) / .6f)) * leave;
-        float top = Screen.height * .5f + 84 * unit;
-        var line = new Rect(0, top, Screen.width, 70 * unit);
+        float top = ScreenH * .5f + 84 * unit;
+        var line = new Rect(0, top, ScreenW, 70 * unit);
         title.normal.textColor = new Color(.02f, .06f, .09f, 1);
         GUI.color = new Color(1, 1, 1, text * .8f);
         GUI.Label(new Rect(3 * unit, top + 3 * unit, line.width, line.height), IntroText, title);
@@ -58,7 +58,7 @@ public sealed partial class Fernlicht
         float width = 430 * unit * Curve(Sat((introTime - .6f) / .8f));
         GUI.color = new Color(.42f, .96f, .83f, text * .9f);
         GUI.DrawTexture(
-            new Rect((Screen.width - width) * .5f, top + 76 * unit, width, 3 * unit),
+            new Rect((ScreenW - width) * .5f, top + 76 * unit, width, 3 * unit),
             Texture2D.whiteTexture
         );
         GUI.color = old;

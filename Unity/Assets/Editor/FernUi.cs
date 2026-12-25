@@ -1,0 +1,435 @@
+using System;
+using System.IO;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Nimmt alle Oberflächen auf, ohne ein Fenster zu öffnen. Braucht eine Grafikkarte, also kein -nographics.
+/// Aufruf: Unity.exe -batchmode -quit -projectPath Unity -executeMethod FernUi.Run -logFile ui.log
+/// Umgebungsvariablen: FERN_OUT = Zielordner, FERN_SIZES = Größen wie 1280x800,1920x1080 (wahlweise),
+/// FERN_UI = nur Aufnahmen, deren Name diesen Text enthält (wahlweise).
+/// OnGUI läuft im Batchmode nicht von selbst. Deshalb wird es hier mit einem eigenen Zeichenereignis aufgerufen.
+/// </summary>
+public static class FernUi
+{
+    const BindingFlags Any =
+        BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+
+    static Fernlicht game;
+    static Vector2Int size;
+    static string target;
+    static object guiState; // Unitys Zustand der Bedienelemente, gilt über alle Ereignisse
+
+    public static void Run()
+    {
+        target = Environment.GetEnvironmentVariable("FERN_OUT");
+        Directory.CreateDirectory(target);
+        string sizes = Environment.GetEnvironmentVariable("FERN_SIZES");
+        if (string.IsNullOrEmpty(sizes))
+            sizes = "1280x800,1920x1080";
+        Action restore = FernCheck.BackupSave();
+        try
+        {
+            foreach (string key in FernCheck.StoredKeys())
+                PlayerPrefs.DeleteKey(key);
+            game = new GameObject("FernUi").AddComponent<Fernlicht>();
+            Call("Awake");
+            CheckInput();
+            Call("BuiltInPreset", 1);
+            Call("KeepTools");
+            foreach (string entry in sizes.Split(','))
+            {
+                string[] parts = entry.Split('x');
+                size = new Vector2Int(int.Parse(parts[0]), int.Parse(parts[1]));
+                Set("uiTestSize", size);
+                ShootAll();
+            }
+        }
+        finally
+        {
+            Set("uiTestSize", Vector2Int.zero);
+            restore();
+        }
+    }
+
+    /// <summary>Bedient Optionen, Anzeigen-Editor und Debug-Menü mit Maus und Controller bei 1280x800.</summary>
+    static void CheckInput()
+    {
+        size = new Vector2Int(1280, 800);
+        Set("uiTestSize", size);
+        var screen = new RenderTexture(size.x, size.y, 24);
+        RenderTexture.active = screen;
+        Set("introTime", 99f);
+        Set("characterEditorOpen", false);
+        Set("state", 2);
+        Set("escapePage", 0);
+
+        Drag(533, 147, 533, 147);
+        Expect((int)Get("escapePage") == 1, "Klick auf Reiter Display");
+        Drag(683, 210, 800, 210);
+        Expect((float)Get("textScale") > 1.15f, "Regler Textgröße mit der Maus");
+        Expect(PlayerPrefs.GetFloat("fernlicht.textScale") > 1.15f, "Textgröße gespeichert");
+        Drag(550, 306, 550, 306);
+        Expect(!(bool)Get("flashes"), "Schalter Blitze");
+        Drag(927, 610, 927, 610);
+        Expect((bool)Get("flashes") && (float)Get("textScale") == 1, "Reset display");
+
+        Set("escapePage", 2);
+        Drag(926, 562, 926, 562);
+        Expect((bool)Get("hudEditing"), "Arrange on screen");
+        Drag(500, 30, 372, 110);
+        object compass = Get("hudCompass");
+        float moved = (float)compass.GetType().GetField("x").GetValue(compass),
+            down = (float)compass.GetType().GetField("y").GetValue(compass);
+        Expect(Mathf.Abs(moved + .1f) < .002f, "Kompass ziehen, x = " + moved);
+        Expect(Mathf.Abs(down - .1f) < .002f, "Kompass ziehen, y = " + down);
+        Expect(PlayerPrefs.GetFloat("fernlicht.hud.compass.x") == moved, "Lage gespeichert");
+        Drag(694, 610, 694, 610);
+        Expect((float)compass.GetType().GetField("x").GetValue(compass) == 0, "Reset all");
+        Expect((bool)Call("CloseSubMenu") && !(bool)Get("hudEditing"), "Zurück aus dem Editor");
+
+        Set("state", 1);
+        Call("OpenTools");
+        Set("toolPage", 1);
+        Drag(400, 72, 480, 92);
+        var place = (Vector2)Get("debugPlace");
+        Expect(place.x > .7f && place.y > .7f, "Debug-Fenster ziehen: " + place);
+        Set("debugPlace", new Vector2(.5f, .5f));
+        Drag(1, 1, 1, 1);
+        Drag(516, 372, 600, 372); // Walk speed
+        float walk = (float)Get("walkSpeed");
+        Expect(walk > 3, "Regler Walk speed: " + walk);
+        Expect((int)Call("ChangedTools") > 0, "temporär geändert");
+        Expect(!PlayerPrefs.HasKey("solstice.walkSpeed"), "nicht ungefragt gespeichert");
+        Drag(1022, 611, 1022, 611);
+        Expect(PlayerPrefs.GetFloat("solstice.walkSpeed") == walk, "Save speichert");
+        Drag(1030, 373, 1030, 373);
+        Expect((float)Get("walkSpeed") == 2, "Reset an der Zeile");
+        Drag(867, 611, 867, 611);
+        Expect((float)Get("walkSpeed") == walk, "Discard stellt her");
+        Drag(1022, 657, 1022, 657);
+        Expect(!(bool)Get("debugOpen") && (int)Get("state") == 1, "Resume schließt das Menü");
+
+        // Controller: Fokus steht auf dem ersten Element der Seite
+        Set("usingPad", true);
+        Set("state", 2);
+        Set("escapePage", 0);
+        DrawGui();
+        Set("menuAdjust", -1);
+        DrawGui();
+        Expect((float)Get("master") < 1, "Controller ändert Regler");
+        Set("menuReset", true);
+        DrawGui();
+        Expect((float)Get("master") == 1, "Controller setzt zurück");
+        Set("menuTab", 1);
+        DrawGui();
+        Expect((int)Get("escapePage") == 1, "Schultertaste wechselt die Seite");
+        CheckReach();
+        Set("usingPad", false);
+        Set("state", 1);
+        RenderTexture.active = null;
+        UnityEngine.Object.DestroyImmediate(screen);
+    }
+
+    /// <summary>Jedes Element jeder Menüseite muss mit dem Steuerkreuz erreichbar sein.</summary>
+    static void CheckReach()
+    {
+        var pages = (string[])Get("ToolPages");
+        for (int page = -5; page < pages.Length; page++)
+        {
+            string name = page < 0 ? "Optionen " + (page + 5) : "Debug " + pages[page];
+            Set("debugOpen", page >= 0);
+            Set("hudEditing", page == -1);
+            Set("escapePage", Mathf.Clamp(page + 5, 0, 3));
+            Set("toolPage", Mathf.Max(0, page));
+            DrawGui();
+            DrawGui();
+            int count = ((System.Collections.ICollection)Get("menuItems")).Count;
+            var seen = new System.Collections.Generic.HashSet<int> { 0 };
+            var open = new System.Collections.Generic.Queue<int>(seen);
+            while (open.Count > 0)
+            {
+                int from = open.Dequeue();
+                foreach (
+                    Vector2 step in new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right }
+                )
+                {
+                    Set("menuFocus", from);
+                    DrawGui(); // meldet das Element an
+                    DrawGui(); // scrollt es ins Bild
+                    // Links und rechts ändern bei Reglern den Wert
+                    if (step.y == 0 && (bool)Get("focusIsSlider"))
+                        continue;
+                    Call("MoveFocus", step);
+                    int to = (int)Get("menuFocus");
+                    if (seen.Add(to))
+                        open.Enqueue(to);
+                }
+            }
+            Expect(seen.Count == count, $"{name}: {seen.Count} von {count} Elementen erreichbar");
+        }
+        Set("debugOpen", false);
+        Set("hudEditing", false);
+        Set("menuFocus", 0);
+    }
+
+    /// <summary>Drückt die linke Maustaste, zieht in Schritten und lässt los. Gleiche Punkte ergeben einen Klick.</summary>
+    static void Drag(float x0, float y0, float x1, float y1)
+    {
+        Vector2 from = new Vector2(x0, y0),
+            to = new Vector2(x1, y1);
+        DrawGui();
+        DrawGui(EventType.MouseDown, from);
+        if (from != to)
+            for (int i = 1; i <= 4; i++)
+                DrawGui(EventType.MouseDrag, Vector2.Lerp(from, to, i / 4f), (to - from) / 4);
+        DrawGui(EventType.MouseUp, to);
+        DrawGui();
+    }
+
+    static void Expect(bool ok, string what)
+    {
+        if (ok)
+            Debug.Log("FernUi: ok, " + what);
+        else
+            Debug.LogError("FernShot: Bedienung fehlerhaft, " + what);
+    }
+
+    static void ShootAll()
+    {
+        Set("introTime", 1.8f);
+        Shot("intro");
+        Set("introTime", 99f);
+
+        Set("characterEditorOpen", true);
+        Set("state", 0);
+        Shot("character");
+        Set("usingPad", true);
+        Shot("character_pad");
+        Set("usingPad", false);
+        Set("characterEditorOpen", false);
+
+        Play();
+        Set("projector", 1f);
+        Set("skillStatsOpen", true);
+        Set("showKey", true);
+        Set("ex", .42f);
+        Set("ey", .62f);
+        Set("skillLevelUpToast", 2f);
+        Set("orbLevelUpType", 2f);
+        Shot("hud_day");
+        Set("projector", 0f);
+        Set("skillLevelUpToast", 0f);
+        Set("usingPad", true);
+        Set("dayMode", 2);
+        Set("daylight", 0f);
+        Set("feedbackText", "The gorilla dropped something!");
+        Set("showFeedbackText", true);
+        Set("feedbackTimer", 2f);
+        Set("bxScreen", .5f);
+        Set("byScreen", .4f);
+        Shot("hud_night_pad");
+        Set("showFeedbackText", false);
+        Set("feedbackTimer", 0f);
+        Call("Speak", 1);
+        Set("speechTimer", 1.5f);
+        Set("usingPad", false);
+        Set("showKey", false);
+        Set("dayMode", 0);
+        Set("daylight", 1f);
+        Shot("hud_speech");
+        Set("speechTimer", 0f);
+
+        Set("state", 2);
+        for (int page = 0; page < 4; page++)
+        {
+            Set("escapePage", page);
+            Set("usingPad", page == 1);
+            Set("menuFocus", 0);
+            Shot("options_" + page);
+        }
+        Set("usingPad", false);
+        Set("hudEditing", true);
+        Shot("hud_editor");
+        Set("hudEditing", false);
+
+        Set("debugOpen", true);
+        string[] pages = (string[])Get("ToolPages");
+        for (int page = 0; page < pages.Length; page++)
+        {
+            Set("toolPage", page);
+            Set("usingPad", page == 2);
+            Shot($"debug_{page:00}_{pages[page].Replace(" / ", "_")}");
+        }
+        Set("usingPad", false);
+        Set("toolPage", 1);
+        Set("walkSpeed", 3f);
+        Set("debugPlace", new Vector2(1, 0));
+        Set("debugAlpha", .5f);
+        Shot("debug_changed");
+        Set("walkSpeed", 2f);
+        Set("debugPlace", new Vector2(.5f, .5f));
+        Set("debugAlpha", 1f);
+        Set("debugOpen", false);
+
+        Set("textScale", 1.5f);
+        Set("escapePage", 1);
+        Shot("options_large_text");
+        Set("textScale", 1f);
+        // Ersatzschrift, falls unter Proton keine der bekannten Schriften da ist
+        object font = Get("hudFont");
+        Set("hudFont", Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+        Set("uiSkinCorner", 0);
+        Shot("options_fallback_font");
+        Set("hudFont", font);
+        Set("uiSkinCorner", 0);
+        Set("state", 7);
+        Shot("death");
+        Set("state", 6);
+        Shot("finish");
+    }
+
+    /// <summary>Stellt eine Spielszene her.</summary>
+    static void Play()
+    {
+        Set("state", 1);
+        Set("dayMode", 1);
+        Set("daylight", 1f);
+        Set("dayPhase", .1f);
+        Call("Spawn");
+        Set("fade", 0f);
+        for (int i = 0; i < 60; i++)
+            Call("Sim", 1f / 90);
+    }
+
+    static void Shot(string name)
+    {
+        string only = Environment.GetEnvironmentVariable("FERN_UI");
+        if (!string.IsNullOrEmpty(only) && !name.Contains(only))
+            return;
+        var screen = new RenderTexture(size.x, size.y, 24);
+        var camera = (Camera)Get("viewCamera");
+        try
+        {
+            // Der erste Durchgang füllt Größen, die erst nach einem Bild feststehen
+            RenderTexture.active = screen;
+            DrawGui();
+            camera.targetTexture = screen;
+            camera.aspect = size.x / (float)size.y;
+            Call("DrawScene", camera.aspect);
+            Graphics.ExecuteCommandBuffer((UnityEngine.Rendering.CommandBuffer)Get("depthPass"));
+            camera.Render();
+            RenderTexture.active = screen;
+            DrawGui();
+            var image = new Texture2D(size.x, size.y, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, size.x, size.y), 0, 0);
+            File.WriteAllBytes(
+                Path.Combine(target, $"{size.x}x{size.y}_{name}.png"),
+                image.EncodeToPNG()
+            );
+            UnityEngine.Object.DestroyImmediate(image);
+            Debug.Log("FernShot: " + size.x + " " + name);
+        }
+        catch (Exception problem)
+        {
+            Debug.LogError("FernShot: " + name + " " + (problem.InnerException ?? problem));
+        }
+        RenderTexture.active = null;
+        camera.targetTexture = null;
+        UnityEngine.Object.DestroyImmediate(screen);
+    }
+
+    /// <summary>Ruft OnGUI so auf, wie Unity es tut: vor jedem Ereignis zuerst eines für das Layout.</summary>
+    static void DrawGui(
+        EventType type = EventType.Repaint,
+        Vector2? mouse = null,
+        Vector2 delta = default
+    )
+    {
+        SendEvent(EventType.Layout, mouse, delta);
+        SendEvent(type, mouse, delta);
+    }
+
+    static void SendEvent(EventType type, Vector2? mouse, Vector2 delta)
+    {
+        Type utility = typeof(GUIUtility),
+            clip = typeof(GUI).Assembly.GetType("UnityEngine.GUIClip"),
+            stateType = typeof(GUI).Assembly.GetType("UnityEngine.ObjectGUIState");
+        guiState ??= Activator.CreateInstance(stateType, true);
+        var area = new Rect(0, 0, size.x, size.y);
+        Event before = Event.current;
+        GL.PushMatrix();
+        GL.LoadPixelMatrix(0, size.x, size.y, 0);
+        Event.current = new Event();
+        utility.GetMethod("BeginContainer", Any).Invoke(null, new[] { guiState });
+        typeof(Event)
+            .GetMethod("CopyFrom", Any)
+            .Invoke(
+                Event.current,
+                new object[]
+                {
+                    new Event
+                    {
+                        type = type,
+                        mousePosition = mouse ?? new Vector2(-100, -100),
+                        delta = delta,
+                    },
+                }
+            );
+        try
+        {
+            GUI.skin = null;
+            GUI.color = GUI.contentColor = GUI.backgroundColor = Color.white;
+            GUI.matrix = Matrix4x4.identity;
+            // Im Batchmode steht der Zeiger für Unity immer bei null. Für Mausereignisse wird deshalb die
+            // Fläche unter ihm verschoben, gezeichnet wird dabei nichts.
+            Matrix4x4 shift = Matrix4x4.identity;
+            if (type != EventType.Repaint && mouse.HasValue)
+            {
+                shift = Matrix4x4.Translate(-mouse.Value);
+                area = new Rect(-9999, -9999, 29999, 29999);
+            }
+            clip.GetMethod(
+                    "Internal_PushParentClip",
+                    Any,
+                    null,
+                    new[] { typeof(Matrix4x4), typeof(Rect) },
+                    null
+                )
+                .Invoke(null, new object[] { shift, area });
+            try
+            {
+                if (type == EventType.MouseDown)
+                    Debug.Log("FernUi: Maus " + Event.current.mousePosition);
+                Call("OnGUI");
+            }
+            finally
+            {
+                clip.GetMethod("Internal_PopParentClip", Any).Invoke(null, null);
+            }
+        }
+        finally
+        {
+            utility.GetMethod("Internal_EndContainer", Any).Invoke(null, null);
+            Event.current = before;
+            GL.PopMatrix();
+        }
+    }
+
+    static FieldInfo Field(string name) =>
+        typeof(Fernlicht).GetField(name, Any)
+        ?? throw new Exception("Feld " + name + " gibt es nicht");
+
+    static object Get(string field) => Field(field).GetValue(game);
+
+    static void Set(string field, object value) => Field(field).SetValue(game, value);
+
+    static object Call(string method, params object[] args)
+    {
+        foreach (MethodInfo m in typeof(Fernlicht).GetMethods(Any))
+            if (m.Name == method && m.GetParameters().Length == args.Length)
+                return m.Invoke(game, args);
+        throw new Exception("Methode " + method + " gibt es nicht");
+    }
+}

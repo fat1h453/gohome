@@ -85,13 +85,12 @@ public sealed partial class Fernlicht
     float resultScale = 1f; // Größe der Endbildschirme
     float textScale = 1f; // Schriftgröße
     int escapePage = 0; // geöffnete Seite im Optionsmenü
-    Vector2 escapeScroll = Vector2.zero; // Scrollposition im Optionsmenü
     float walkSpeed = 2f; // Gehgeschwindigkeit
     float sprintSpeed = 4f; // Sprintgeschwindigkeit
     float attackSpeed = 1f; // Faktor für das Angriffstempo
     bool skillStatsOpen = false; // Hologramm ist eingeschaltet
     KeyCode statsKey = KeyCode.V; // Taste für das Hologramm
-    bool waitingForStatsKey = false; // Debug-Menü wartet auf eine neue Taste
+    bool waitingForStatsKey = false; // ein Menü wartet auf eine neue Taste
     int characterGender = 0; // Körperform
     int characterHairStyle = 0; // Frisur
     int characterHeadwear = 0; // Kopfbedeckung
@@ -108,8 +107,6 @@ public sealed partial class Fernlicht
     int hpSkillMaxLevel = 10; // höchste HP-Stufe
     float hpYellowThreshold = .5f; // unter diesem Anteil wird die HP-Kugel gelb
     float hpRedThreshold = .2f; // unter diesem Anteil wird die HP-Kugel rot
-    float skillTabOffsetX = 0; // waagerechte Verschiebung des Hologramms
-    float skillTabOffsetY = 0; // senkrechte Verschiebung des Hologramms
     Font hudFont; // Schrift der Anzeigen
     int sprintSkillLevel = 1; // Sprint-Stufe
     int sprintSkillMaxLevel = 10; // höchste Sprint-Stufe
@@ -211,7 +208,6 @@ public sealed partial class Fernlicht
     bool mobileSneak = false;
     bool mobileJump = false;
     bool mobileUse = false;
-    GUIStyle mobileButtonStyle; // Schriftstil der Touch-Tasten
     int resumeState = StatePlaying; // Zustand vor der Pause
     float safeX = 0; // letzter sicherer Punkt
     float safeZ = 0; // letzter sicherer Punkt

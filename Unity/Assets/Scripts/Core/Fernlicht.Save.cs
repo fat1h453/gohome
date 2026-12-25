@@ -19,22 +19,8 @@ public sealed partial class Fernlicht
         stored = 1 + stage * 10 + ropes + (stinger ? 4 : 0);
         PlayerPrefs.SetInt("fernlicht.hpSkillLevel", hpSkillLevel);
         PlayerPrefs.SetFloat("fernlicht.hpSkillProgress", hpSkillProgress);
-        PlayerPrefs.SetFloat("fernlicht.hpSkillBaseSeconds", hpSkillBaseSeconds);
-        PlayerPrefs.SetFloat(
-            "fernlicht.hpSkillRequirementMultiplier",
-            hpSkillRequirementMultiplier
-        );
-        PlayerPrefs.SetFloat("fernlicht.hpPerLevel", hpPerLevel);
-        PlayerPrefs.SetInt("fernlicht.hpSkillMaxLevel", hpSkillMaxLevel);
         PlayerPrefs.SetInt("fernlicht.sprintSkillLevel", sprintSkillLevel);
         PlayerPrefs.SetFloat("fernlicht.sprintSkillProgress", sprintSkillProgress);
-        PlayerPrefs.SetFloat("fernlicht.sprintSkillBaseSeconds", sprintSkillBaseSeconds);
-        PlayerPrefs.SetFloat(
-            "fernlicht.sprintSkillRequirementMultiplier",
-            sprintSkillRequirementMultiplier
-        );
-        PlayerPrefs.SetFloat("fernlicht.sprintSkillSpeedMultiplier", sprintSkillSpeedMultiplier);
-        PlayerPrefs.SetInt("fernlicht.sprintSkillMaxLevel", sprintSkillMaxLevel);
         stored +=
             (coat ? 64000 : 0)
             + (rod ? 256000 : 0)

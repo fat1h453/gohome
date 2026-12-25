@@ -74,7 +74,7 @@ public sealed partial class Fernlicht
     /// <summary>Kameradrehung aus dem rechten Stick. Kleine Ausschläge wirken feiner, Zielen langsamer.</summary>
     Vector2 PadLookDelta(float dt)
     {
-        Vector2 look = padLook * (padLook.magnitude * dt * (padAim ? .55f : 1));
-        return new Vector2(look.x * 3.1f, -look.y * 2f);
+        Vector2 look = padLook * (padLook.magnitude * dt * (padAim ? .55f : 1) * padSensitivity);
+        return new Vector2(look.x * 3.1f, look.y * (invertY ? 2f : -2f));
     }
 }
