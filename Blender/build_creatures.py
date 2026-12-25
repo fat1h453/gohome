@@ -1,0 +1,946 @@
+"""Baut alle neueren Tiermodelle und schreibt sie nach Unity/Assets/Resources/CreatureModels.bytes.
+
+blender --background --factory-startup --python-exit-code 3 --python Blender/build_creatures.py
+Optional hinter "--": anderer Zielpfad.
+
+Alle Angaben in Spielkoordinaten: x = rechts, y = oben, z = vorne, 1 Einheit = 1 Meter. Der Ursprung jedes Modells
+ist sein Drehpunkt; zusammengesetzt und bewegt werden die Teile in Fernlicht.SpeciesRendering.cs und
+Fernlicht.CreatureRendering.cs. Jede Flaeche bekommt eigene Punkte und eine leicht abweichende Farbe, damit der
+handgeschnitzte Low-Poly-Look entsteht.
+"""
+import math
+import os
+import random
+import sys
+
+import bpy
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(HERE)
+import lumen
+
+# Gemeinsame Farben der Technik-Details. GLOW und HOT bringt der Shader zum Leuchten.
+COPPER = (0.86, 0.45, 0.22)
+BRASS = (0.95, 0.70, 0.28)
+STEEL = (0.50, 0.58, 0.68)
+DARK = (0.12, 0.13, 0.19)
+WHITE = (0.97, 0.98, 1.0)
+GLOW = (0.16, 1.0, 0.96)
+HOT = (1.0, 0.95, 0.20)
+EMBER = (1.0, 0.48, 0.10)
+
+PI = math.pi
+models = []
+
+
+def mix(a, b, t):
+    return tuple(p + (q - p) * t for p, q in zip(a, b))
+
+
+class Model:
+    """Sammelt Flaechen und wird am Ende zu einem Blender-Objekt."""
+
+    def __init__(self, name, jitter=0.045):
+        self.name, self.jitter = name, jitter
+        self.faces = []
+        self.rng = random.Random(name)
+        models.append(self)
+
+    def face(self, points, color):
+        shade = 1 + self.rng.uniform(-self.jitter, self.jitter)
+        if color in (GLOW, HOT):
+            shade = 1
+        self.faces.append(([Vector(p) for p in points], tuple(min(1, c * shade) for c in color)))
+
+    def loft(self, rings, seg=9, belly=None, level=-0.35, caps=True, pattern=None):
+        """Schlauch durch Ringe (Mitte, Radius x, Radius y, Farbe). belly faerbt die Unterseite."""
+        centres = [Vector(r[0]) for r in rings]
+        loops = []
+        for i, (c, rx, ry, _) in enumerate(rings):
+            t = (centres[min(i + 1, len(rings) - 1)] - centres[max(i - 1, 0)]).normalized()
+            ref = Vector((0, 1, 0)) if abs(t.y) < 0.93 else Vector((0, 0, -1 if t.y > 0 else 1))
+            right = ref.cross(t).normalized()
+            up = t.cross(right)
+            loops.append(
+                [
+                    centres[i]
+                    + right * rx * math.cos(2 * PI * k / seg + PI / 2)
+                    + up * ry * math.sin(2 * PI * k / seg + PI / 2)
+                    for k in range(seg)
+                ]
+            )
+        for i in range(len(rings) - 1):
+            for k in range(seg):
+                height = math.sin(2 * PI * (k + 0.5) / seg + PI / 2)
+                color = belly if belly and height < level else rings[i][3]
+                if pattern:
+                    color = pattern(i, k, height, color) or color
+                n = (k + 1) % seg
+                self.face([loops[i][k], loops[i][n], loops[i + 1][n], loops[i + 1][k]], color)
+        if caps:
+            for loop, ring in ((loops[0], rings[0]), (loops[-1], rings[-1])):
+                for k in range(seg):
+                    self.face([loop[k], loop[(k + 1) % seg], centres[0 if loop is loops[0] else -1]], ring[3])
+        return self
+
+    def tube(self, points, radius, color, seg=5):
+        radii = radius if isinstance(radius, (list, tuple)) else [radius] * len(points)
+        return self.loft([(p, r, r, color) for p, r in zip(points, radii)], seg)
+
+    def ball(self, c, r, color, seg=9, rows=6, turn=None):
+        """Ellipsoid. color darf eine Funktion der Richtung (x, y, z) sein."""
+        r = r if isinstance(r, (list, tuple)) else (r, r, r)
+        turn = turn or Matrix.Identity(3)
+
+        def at(i, k):
+            a, b = PI * i / rows - PI / 2, 2 * PI * (k + 0.5 * (i % 2)) / seg
+            return Vector((math.cos(a) * math.cos(b), math.sin(a), math.cos(a) * math.sin(b)))
+
+        def add(*dirs):
+            mid = sum(dirs, Vector()) / len(dirs)
+            tone = color(mid.normalized()) if callable(color) else color
+            self.face([Vector(c) + turn @ Vector((d.x * r[0], d.y * r[1], d.z * r[2])) for d in dirs], tone)
+
+        for i in range(rows):
+            for k in range(seg):
+                a, b, d, e = at(i, k), at(i, k + 1), at(i + 1, k), at(i + 1, k + 1)
+                if i == 0:
+                    add(a, d, e)
+                elif i == rows - 1:
+                    add(a, b, d)
+                elif i % 2 == 0:
+                    add(a, b, d)
+                    add(b, e, d)
+                else:
+                    add(a, b, e)
+                    add(a, e, d)
+        return self
+
+    def spike(self, base, tip, r, color, tip_color=None, seg=5, flat=1.0):
+        """Spitzer Kegel. flat staucht den Querschnitt zu einem Blatt."""
+        base, tip = Vector(base), Vector(tip)
+        t = (tip - base).normalized()
+        ref = Vector((1, 0, 0)) if abs(t.x) < 0.9 else Vector((0, 1, 0))
+        u = t.cross(ref).normalized()
+        w = t.cross(u)
+        loop = [base + u * r * math.cos(2 * PI * k / seg) + w * r * flat * math.sin(2 * PI * k / seg) for k in range(seg)]
+        mid = [base.lerp(tip, 0.55) + (p - base) * 0.62 for p in loop]
+        for k in range(seg):
+            n = (k + 1) % seg
+            self.face([loop[k], loop[n], mid[n], mid[k]], color)
+            self.face([mid[k], mid[n], tip], tip_color or color)
+            self.face([loop[k], loop[n], base], color)
+        return self
+
+    def box(self, c, size, color, turn=(0, 0, 0), taper=1.0):
+        """Quader; taper verjuengt die Oberseite. turn in Bogenmass um x, y, z."""
+        m = Matrix.Rotation(turn[1], 3, "Y") @ Matrix.Rotation(turn[0], 3, "X") @ Matrix.Rotation(turn[2], 3, "Z")
+        p = []
+        for y in (-1, 1):
+            s = taper if y > 0 else 1
+            for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                p.append(Vector(c) + m @ Vector((x * size[0] / 2 * s, y * size[1] / 2, z * size[2] / 2 * s)))
+        for f in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            self.face([p[i] for i in f], color)
+        return self
+
+    def torus(self, c, normal, big, small, color, seg=12, ring=5, oval=1.0):
+        n = Vector(normal).normalized()
+        ref = Vector((0, 1, 0)) if abs(n.y) < 0.9 else Vector((0, 0, 1))
+        u = ref.cross(n).normalized()
+        w = n.cross(u)
+
+        def at(i, k):
+            a, b = 2 * PI * i / seg, 2 * PI * k / ring
+            out = u * math.cos(a) + w * math.sin(a) * oval
+            return Vector(c) + out * (big + small * math.cos(b)) + n * small * math.sin(b)
+
+        for i in range(seg):
+            for k in range(ring):
+                self.face([at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)], color)
+        return self
+
+    def port(self, c, normal, r, glow=GLOW, frame=BRASS):
+        """Bullauge: Metallring mit leuchtender Kuppel."""
+        n = Vector(normal).normalized()
+        self.torus(c, n, r, r * 0.27, frame, 10, 4)
+        ref = Vector((0, 1, 0)) if abs(n.y) < 0.9 else Vector((0, 0, 1))
+        u = ref.cross(n).normalized()
+        w = n.cross(u)
+        top = Vector(c) + n * r * 0.42
+        for k in range(8):
+            a, b = 2 * PI * k / 8, 2 * PI * (k + 1) / 8
+            self.face(
+                [Vector(c) + (u * math.cos(a) + w * math.sin(a)) * r, Vector(c) + (u * math.cos(b) + w * math.sin(b)) * r, top],
+                glow,
+            )
+        return self
+
+    def sheet(self, outline, color, thick=0.02, axis=0, edge=None):
+        """Flosse oder Platte: Umriss als Faecher um seine Mitte, entlang einer Achse verdickt."""
+        pts = [Vector(p) for p in outline]
+        mid = sum(pts, Vector()) / len(pts)
+        off = Vector((0, 0, 0))
+        off[axis] = thick
+        for k in range(len(pts)):
+            a, b = pts[k], pts[(k + 1) % len(pts)]
+            for s in (-1, 1):
+                self.face([a, b, mid + off * s], edge if edge and k % 2 else color)
+        return self
+
+    def eye(self, c, r, iris=GLOW, look=(0.35, 0.05, 1)):
+        """Dunkles Auge mit farbiger Iris und Lichtpunkt; x-Vorzeichen folgt der Kopfseite."""
+        s = 1 if c[0] >= 0 else -1
+        d = Vector((look[0] * s, look[1], look[2])).normalized()
+        self.ball(c, r, WHITE, 7, 5)
+        self.ball(Vector(c) + d * r * 0.42, r * 0.74, iris, 7, 5)
+        self.ball(Vector(c) + d * r * 0.86, r * 0.42, DARK, 6, 4)
+        self.ball(Vector(c) + d * r * 1.1 + Vector((-0.2 * r, 0.32 * r, 0)), r * 0.17, WHITE, 5, 4)
+        return self
+
+    def build(self):
+        verts, faces, colors = [], [], []
+        for points, color in self.faces:
+            start = len(verts)
+            verts += [(p.x, p.z, p.y) for p in points]
+            colors += [(*color, 1.0)] * len(points)
+            faces.append(tuple(range(start, start + len(points))))
+        mesh = bpy.data.meshes.new(self.name)
+        mesh.from_pydata(verts, [], faces)
+        layer = mesh.color_attributes.new("Pigment", "FLOAT_COLOR", "POINT")
+        for item, color in zip(layer.data, colors):
+            item.color = color
+        obj = bpy.data.objects.new(self.name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        return obj
+
+
+SIDES = (-1, 1)
+
+
+# ---------------------------------------------------------------- Hunde
+def dog(name, fur, light, gear, rescue):
+    body = Model(name + "Body")
+    body.loft(
+        [
+            ((0, 0.05, -0.56), 0.07, 0.08, fur),
+            ((0, 0.05, -0.47), 0.18, 0.19, fur),
+            ((0, 0.03, -0.24), 0.20, 0.215, fur),
+            ((0, 0.01, 0.02), 0.19, 0.20, fur),
+            ((0, 0.02, 0.24), 0.235, 0.26, fur),
+            ((0, 0.09, 0.42), 0.20, 0.235, fur),
+            ((0, 0.20, 0.53), 0.145, 0.16, fur),
+        ],
+        10,
+        belly=light,
+        level=-0.15,
+    )
+    # Halskrause aus Fellspitzen
+    for row, (z, y, r) in enumerate(((0.44, 0.13, 0.20), (0.52, 0.19, 0.16))):
+        for k in range(11):
+            a = 2 * PI * (k + 0.5 * row) / 11
+            d = Vector((math.cos(a), math.sin(a), 0))
+            tone = light if d.y < 0.35 else fur
+            start = Vector((0, y, z)) + d * r * 0.8
+            body.spike(start, start + d * 0.09 + Vector((0, -0.03, -0.17)), 0.062, tone, mix(tone, WHITE, 0.3), 4, 0.5)
+    if rescue:
+        # Rote Weste mit weissem Kreuz, Rettungslampe und Faesschen
+        for z0, z1 in ((-0.17, 0.0), (0.0, 0.17)):
+            body.loft([((0, 0.025, z0), 0.225, 0.238, gear), ((0, 0.025, z1), 0.245, 0.262, gear)], 10, belly=mix(gear, DARK, 0.35), level=-0.75, caps=False)
+        for z in (-0.17, 0.17):
+            body.torus((0, 0.025, z), (0, 0, 1), 0.235 + z * 0.06, 0.016, BRASS, 12, 4, 1.06)
+        for s in SIDES:
+            body.box((s * 0.246, 0.05, 0.0), (0.02, 0.17, 0.055), WHITE)
+            body.box((s * 0.246, 0.05, 0.0), (0.02, 0.055, 0.17), WHITE)
+        body.box((0, 0.29, -0.02), (0.13, 0.05, 0.13), STEEL, taper=0.8)
+        body.ball((0, 0.335, -0.02), (0.045, 0.05, 0.045), HOT, 7, 5)
+        body.loft([((-0.12, -0.13, 0.50), 0.07, 0.07, COPPER), ((-0.06, -0.13, 0.50), 0.092, 0.092, COPPER), ((0.06, -0.13, 0.50), 0.092, 0.092, COPPER), ((0.12, -0.13, 0.50), 0.07, 0.07, COPPER)], 9)
+        for x in (-0.062, 0.062):
+            body.torus((x, -0.13, 0.50), (1, 0, 0), 0.092, 0.013, BRASS, 10, 4)
+        body.port((0, -0.13, 0.592), (0, 0, 1), 0.032)
+        for s in SIDES:
+            body.tube([(s * 0.10, -0.06, 0.52), (s * 0.17, 0.08, 0.53), (s * 0.15, 0.24, 0.48)], 0.016, DARK)
+    else:
+        # Zuggeschirr mit leuchtendem Rueckenmodul
+        for z, tilt in ((0.14, 0.25), (-0.12, -0.1)):
+            body.torus((0, 0.02, z), (0, tilt, 1), 0.222, 0.018, gear, 12, 4, 1.06)
+        body.box((0, 0.245, 0.01), (0.09, 0.05, 0.34), gear, taper=0.75)
+        body.port((0, 0.272, 0.07), (0, 1, 0), 0.036)
+        body.port((0, 0.272, -0.06), (0, 1, 0), 0.025)
+        for s in SIDES:
+            body.tube([(s * 0.05, 0.24, 0.12), (s * 0.17, 0.15, 0.10), (s * 0.215, 0.04, -0.12), (s * 0.16, 0.12, -0.32)], 0.011, GLOW)
+
+    head = Model(name + "Head")
+
+    def skull(d):
+        if d.z > 0.25 and (abs(d.x) > 0.2 or d.y < 0.15):
+            return light
+        return light if d.y < -0.35 else fur
+
+    head.ball((0, 0.10, 0.10), (0.185, 0.17, 0.18), skull, 10, 7)
+    head.loft(
+        [((0, 0.055, 0.21), 0.115, 0.10, light), ((0, 0.035, 0.33), 0.08, 0.07, light), ((0, 0.03, 0.42), 0.062, 0.052, light)], 8
+    )
+    head.ball((0, 0.068, 0.435), (0.036, 0.028, 0.026), DARK, 7, 5)
+    head.loft([((0, 0.115, 0.215), 0.032, 0.022, fur), ((0, 0.095, 0.33), 0.026, 0.015, fur), ((0, 0.077, 0.42), 0.02, 0.012, fur)], 6)
+    for s in SIDES:
+        head.eye((s * 0.085, 0.135, 0.245), 0.036, (0.35, 0.78, 1.0) if not rescue else (0.86, 0.55, 0.2))
+        head.ball((s * 0.075, 0.20, 0.225), (0.032, 0.016, 0.018), light if not rescue else BRASS, 6, 4)
+        if rescue:  # Schlappohren
+            head.loft([((s * 0.15, 0.22, 0.08), 0.05, 0.03, mix(fur, DARK, 0.35)), ((s * 0.22, 0.13, 0.09), 0.03, 0.065, mix(fur, DARK, 0.35)), ((s * 0.225, 0.0, 0.10), 0.022, 0.04, mix(fur, DARK, 0.45))], 6)
+        else:
+            head.spike((s * 0.105, 0.20, 0.07), (s * 0.145, 0.40, 0.05), 0.075, fur, mix(fur, DARK, 0.3), 5, 0.55)
+            head.spike((s * 0.107, 0.215, 0.092), (s * 0.138, 0.35, 0.074), 0.042, (0.95, 0.66, 0.66), None, 4, 0.4)
+    head.torus((0, 0.02, -0.02), (0, 0.45, 1), 0.15, 0.022, gear, 12, 4)
+    head.port((0, -0.13, 0.055), (0, -0.4, 1), 0.03)
+    head.tube([(0.15, 0.10, -0.01), (0.185, 0.24, -0.05), (0.19, 0.33, -0.07)], [0.012, 0.007, 0.005], STEEL, 4)
+    head.ball((0.19, 0.345, -0.073), 0.02, HOT if rescue else GLOW, 6, 4)
+
+    jaw = Model(name + "Jaw")
+    jaw.loft([((0, 0, 0), 0.075, 0.028, light), ((0, -0.005, 0.11), 0.058, 0.024, light), ((0, 0, 0.19), 0.038, 0.016, light)], 7)
+    jaw.loft([((0, 0.022, 0.03), 0.035, 0.01, (0.98, 0.45, 0.5)), ((0, 0.026, 0.13), 0.034, 0.009, (0.98, 0.45, 0.5)), ((0, 0.018, 0.18), 0.02, 0.007, (0.98, 0.5, 0.55))], 6)
+
+    tail = Model(name + "Tail")
+    curl = [(0, 0, 0), (0, 0.13, -0.10), (0, 0.28, -0.12), (0, 0.38, -0.03), (0, 0.38, 0.09), (0, 0.31, 0.14)]
+    if rescue:
+        curl = [(0, 0, 0), (0, 0.02, -0.14), (0, 0.06, -0.28), (0, 0.14, -0.40), (0, 0.24, -0.47)]
+    size = [0.05, 0.085, 0.105, 0.10, 0.075, 0.025] if not rescue else [0.05, 0.075, 0.085, 0.07, 0.02]
+    tail.loft([(p, r, r, light if i >= len(curl) - 3 else fur) for i, (p, r) in enumerate(zip(curl, size))], 7)
+
+    leg = Model(name + "Leg")
+    leg.loft([((0, 0.09, 0), 0.06, 0.085, fur), ((0, 0.0, 0.0), 0.085, 0.12, fur), ((0, -0.15, 0.0), 0.062, 0.08, fur), ((0, -0.29, 0), 0.045, 0.05, light)], 7)
+    paw = Model(name + "Paw")
+    paw.loft([((0, 0.03, 0), 0.044, 0.05, light), ((0, -0.13, 0), 0.036, 0.04, light), ((0, -0.24, 0.0), 0.042, 0.046, light)], 7)
+    paw.ball((0, -0.275, 0.035), (0.062, 0.042, 0.088), light, 8, 5)
+    for x in (-0.03, 0.0, 0.03):
+        paw.ball((x, -0.285, 0.112), (0.017, 0.018, 0.02), DARK, 5, 4)
+    paw.torus((0, -0.12, 0), (0, 1, 0), 0.041, 0.012, gear, 9, 4)
+
+
+dog("husky", (0.36, 0.45, 0.62), (0.96, 0.97, 1.0), (1.0, 0.45, 0.16), False)
+dog("rescue", (0.80, 0.44, 0.22), (1.0, 0.95, 0.88), (0.95, 0.17, 0.16), True)
+
+
+# ---------------------------------------------------------------- Eisbaer
+def bear():
+    fur, shade = (1.0, 0.98, 0.93), (0.76, 0.86, 0.98)
+    body = Model("bearBody")
+    body.loft(
+        [
+            ((0, -0.02, -0.95), 0.16, 0.18, fur),
+            ((0, 0.02, -0.80), 0.40, 0.40, fur),
+            ((0, 0.05, -0.45), 0.50, 0.50, fur),
+            ((0, 0.00, -0.05), 0.47, 0.47, fur),
+            ((0, 0.06, 0.35), 0.48, 0.52, fur),
+            ((0, 0.12, 0.65), 0.38, 0.42, fur),
+            ((0, 0.16, 0.90), 0.26, 0.28, fur),
+        ],
+        12,
+        belly=shade,
+        level=-0.3,
+    )
+    for z, r in ((0.70, 0.33), (0.52, 0.42)):
+        for k in range(12):
+            a = PI + PI * (k + 0.5) / 12
+            d = Vector((math.cos(a), math.sin(a), 0))
+            start = Vector((0, 0.12, z)) + d * r * 0.85
+            body.spike(start, start + d * 0.09 + Vector((0, -0.05, -0.20)), 0.09, shade if k % 2 else fur, None, 4, 0.5)
+    # Schulterpanzer aus Kupfer mit Nieten, Leuchtadern und Heizkessel auf dem Ruecken
+    for s in SIDES:
+        for i, (y, z, w) in enumerate(((0.36, 0.42, 0.34), (0.22, 0.46, 0.30))):
+            body.ball((s * (0.36 + 0.07 * i), y, z), (0.16, 0.15, w * 0.72), mix(COPPER, BRASS, i * 0.4), 9, 6)
+        for k in range(4):
+            body.ball((s * 0.535, 0.24, 0.30 + k * 0.10), 0.021, BRASS, 5, 4)
+        body.tube([(s * 0.42, 0.36, 0.18), (s * 0.49, 0.16, -0.05), (s * 0.485, 0.24, -0.35), (s * 0.44, 0.10, -0.66)], 0.018, GLOW)
+        body.tube([(s * 0.485, 0.24, -0.35), (s * 0.505, 0.02, -0.48)], 0.015, GLOW)
+    body.box((0, 0.53, -0.28), (0.34, 0.14, 0.42), STEEL, taper=0.78)
+    body.port((0, 0.612, -0.20), (0, 1, 0), 0.078)
+    for x in (-0.09, 0.09):
+        body.tube([(x, 0.56, -0.42), (x, 0.74, -0.46)], [0.035, 0.045], COPPER, 7)
+        body.torus((x, 0.745, -0.462), (0, 1, 0), 0.043, 0.012, BRASS, 8, 4)
+    body.ball((0, 0.10, -0.98), (0.08, 0.08, 0.09), fur, 7, 5)
+
+    head = Model("bearHead")
+    head.loft([((0, 0.0, -0.12), 0.24, 0.24, fur), ((0, 0.05, 0.10), 0.25, 0.235, fur), ((0, 0.05, 0.27), 0.20, 0.18, fur), ((0, 0.01, 0.40), 0.125, 0.115, fur), ((0, -0.005, 0.55), 0.095, 0.082, fur)], 10, belly=shade, level=-0.5)
+    head.ball((0, 0.045, 0.57), (0.06, 0.045, 0.04), DARK, 7, 5)
+    for s in SIDES:
+        head.ball((s * 0.19, 0.25, 0.02), (0.085, 0.09, 0.045), fur, 8, 5)
+        head.ball((s * 0.192, 0.25, 0.045), (0.048, 0.052, 0.03), (0.42, 0.50, 0.66), 7, 4)
+        head.eye((s * 0.115, 0.15, 0.30), 0.036, (0.25, 0.65, 0.95))
+        head.box((s * 0.115, 0.205, 0.30), (0.10, 0.026, 0.05), shade, (0.2, 0, s * -0.35))
+        for z in (0.44, 0.50):
+            head.spike((s * 0.06, -0.06, z), (s * 0.058, -0.125, z + 0.005), 0.016, WHITE, None, 4)
+    head.torus((0, 0.0, -0.10), (0, 0.15, 1), 0.245, 0.03, COPPER, 14, 5)
+    head.port((0, -0.235, -0.055), (0, -1, 0.7), 0.05)
+    head.box((0.21, 0.10, 0.10), (0.05, 0.13, 0.12), STEEL)
+    head.port((0.24, 0.10, 0.10), (1, 0, 0), 0.036, HOT)
+
+    jaw = Model("bearJaw")
+    jaw.loft([((0, 0, 0), 0.13, 0.05, shade), ((0, -0.01, 0.17), 0.095, 0.045, fur), ((0, 0.0, 0.29), 0.06, 0.03, fur)], 8)
+    jaw.loft([((0, 0.042, 0.04), 0.06, 0.014, (0.95, 0.42, 0.48)), ((0, 0.045, 0.24), 0.045, 0.012, (0.95, 0.42, 0.48))], 6)
+    for s in SIDES:
+        for z in (0.20, 0.26):
+            jaw.spike((s * 0.05, 0.02, z), (s * 0.052, 0.085, z + 0.004), 0.014, WHITE, None, 4)
+
+    leg = Model("bearLeg")
+    leg.loft([((0, 0.20, 0), 0.13, 0.19, fur), ((0, 0.03, 0), 0.185, 0.24, fur), ((0, -0.20, 0), 0.155, 0.18, fur), ((0, -0.43, 0), 0.125, 0.135, shade)], 9)
+    paw = Model("bearPaw")
+    paw.loft([((0, 0.05, 0), 0.125, 0.135, fur), ((0, -0.18, 0), 0.115, 0.12, fur), ((0, -0.33, 0.01), 0.135, 0.145, shade)], 9)
+    paw.ball((0, -0.36, 0.07), (0.165, 0.085, 0.21), fur, 9, 6)
+    paw.torus((0, -0.14, 0), (0, 1, 0), 0.12, 0.024, COPPER, 10, 4)
+    for x in (-0.10, -0.035, 0.035, 0.10):
+        paw.spike((x, -0.37, 0.24), (x * 1.1, -0.42, 0.34), 0.026, DARK, STEEL, 4)
+
+
+bear()
+
+
+# ---------------------------------------------------------------- Kragenechse
+def lizard():
+    skin, stripe, belly = (0.20, 0.82, 0.38), (0.04, 0.50, 0.44), (0.98, 0.88, 0.45)
+    body = Model("lizardBody")
+    body.loft(
+        [
+            ((0, 0.0, -0.36), 0.075, 0.065, skin),
+            ((0, 0.01, -0.25), 0.115, 0.085, stripe),
+            ((0, 0.02, -0.14), 0.135, 0.10, skin),
+            ((0, 0.02, -0.03), 0.145, 0.105, stripe),
+            ((0, 0.02, 0.08), 0.14, 0.10, skin),
+            ((0, 0.02, 0.19), 0.12, 0.09, stripe),
+            ((0, 0.03, 0.29), 0.08, 0.07, skin),
+            ((0, 0.045, 0.36), 0.065, 0.06, skin),
+        ],
+        9,
+        belly=belly,
+        level=-0.3,
+    )
+    for k in range(6):
+        z = -0.27 + k * 0.10
+        body.spike((0, 0.085, z), (0, 0.19 - abs(k - 2.5) * 0.012, z - 0.06), 0.042, COPPER, BRASS, 4, 0.35)
+    for s in SIDES:
+        for k in range(5):
+            body.ball((s * (0.128 - abs(k - 2) * 0.006), 0.045, -0.22 + k * 0.10), 0.017, GLOW, 5, 4)
+
+    head = Model("lizardHead")
+    head.loft([((0, 0.0, -0.05), 0.07, 0.065, skin), ((0, 0.025, 0.06), 0.105, 0.075, skin), ((0, 0.015, 0.17), 0.085, 0.052, skin), ((0, 0.0, 0.27), 0.045, 0.03, stripe)], 9, belly=belly, level=-0.45)
+    for s in SIDES:
+        head.torus((s * 0.085, 0.075, 0.075), (s, 0.55, 0.35), 0.042, 0.014, BRASS, 9, 4)
+        head.eye((s * 0.088, 0.078, 0.078), 0.04, (1.0, 0.72, 0.15), (0.9, 0.25, 0.5))
+        head.ball((s * 0.022, 0.03, 0.255), 0.01, DARK, 5, 4)
+    head.spike((0, 0.085, 0.0), (0, 0.19, -0.07), 0.04, COPPER, HOT, 4, 0.4)
+
+    jaw = Model("lizardJaw")
+    jaw.loft([((0, 0, 0), 0.085, 0.024, belly), ((0, 0, 0.12), 0.066, 0.02, belly), ((0, 0.005, 0.22), 0.034, 0.012, belly)], 7)
+    jaw.loft([((0, 0.02, 0.02), 0.03, 0.007, (1, 0.3, 0.45)), ((0, 0.024, 0.20), 0.016, 0.005, (1, 0.3, 0.45))], 5)
+
+    frill = Model("lizardFrill")
+    ribs, reach = 13, 0.34
+    edge = []
+    for k in range(ribs):
+        a = -0.62 + (PI + 1.24) * k / (ribs - 1)
+        r = reach * (1.0 if k % 2 == 0 else 0.86)
+        edge.append(Vector((math.cos(a) * r, math.sin(a) * r, -0.07)))
+    for k in range(ribs - 1):
+        inner_a, inner_b = edge[k] * 0.22, edge[k + 1] * 0.22
+        inner_a.z = inner_b.z = 0.02
+        mid_a, mid_b = inner_a.lerp(edge[k], 0.6), inner_b.lerp(edge[k + 1], 0.6)
+        frill.face([inner_a, inner_b, mid_b, mid_a], (1.0, 0.62, 0.12) if k % 2 else (1.0, 0.50, 0.10))
+        frill.face([mid_a, mid_b, edge[k + 1], edge[k]], (0.96, 0.20, 0.32) if k % 2 else (0.85, 0.12, 0.42))
+    for k in range(0, ribs, 2):
+        frill.tube([edge[k] * 0.22 + Vector((0, 0, 0.035)), edge[k] + Vector((0, 0, 0.008))], [0.013, 0.006], GLOW, 4)
+        frill.ball(edge[k], 0.017, GLOW, 5, 4)
+
+    tail = Model("lizardTail")
+    tail.loft([((0, 0, 0.02), 0.075, 0.065, skin), ((0, 0, -0.09), 0.068, 0.058, stripe), ((0, 0, -0.18), 0.062, 0.052, skin), ((0, 0, -0.27), 0.056, 0.047, skin)], 8, belly=belly, level=-0.5)
+    tail.spike((0, 0.04, -0.09), (0, 0.105, -0.14), 0.03, COPPER, BRASS, 4, 0.4)
+    tail.spike((0, 0.035, -0.20), (0, 0.09, -0.25), 0.026, COPPER, BRASS, 4, 0.4)
+
+    leg = Model("lizardLeg")  # zeigt nach rechts (+x), Fuss am Boden bei y = -0.22
+    leg.loft([((-0.02, 0, 0), 0.05, 0.05, skin), ((0.10, 0.045, 0), 0.042, 0.045, stripe), ((0.17, 0.02, 0.01), 0.034, 0.036, skin), ((0.19, -0.10, 0.03), 0.026, 0.028, skin), ((0.20, -0.205, 0.04), 0.024, 0.024, skin)], 7)
+    for a in (-0.5, 0.05, 0.6):
+        leg.spike((0.20, -0.205, 0.04), (0.20 + 0.10 * math.sin(a + 0.4), -0.215, 0.04 + 0.10 * math.cos(a + 0.4)), 0.02, stripe, DARK, 4, 0.7)
+
+
+lizard()
+
+
+# ---------------------------------------------------------------- Affe
+def monkey():
+    fur, dark, skin = (0.62, 0.34, 0.17), (0.40, 0.21, 0.14), (1.0, 0.77, 0.56)
+    body = Model("monkeyBody")
+    body.loft([((0, -0.20, -0.02), 0.09, 0.09, dark), ((0, -0.12, 0.0), 0.155, 0.14, fur), ((0, 0.02, 0.01), 0.15, 0.13, fur), ((0, 0.16, 0.0), 0.165, 0.13, fur), ((0, 0.25, 0.0), 0.10, 0.09, fur)], 9)
+    body.ball((0, 0.0, 0.075), (0.105, 0.155, 0.08), skin, 8, 6)
+    # Kleiner Raketenrucksack
+    body.box((0, 0.06, -0.145), (0.13, 0.17, 0.06), STEEL, taper=0.85)
+    for s in SIDES:
+        body.loft([((s * 0.075, -0.07, -0.18), 0.036, 0.036, DARK), ((s * 0.075, -0.03, -0.18), 0.045, 0.045, COPPER), ((s * 0.075, 0.12, -0.18), 0.045, 0.045, COPPER), ((s * 0.075, 0.18, -0.18), 0.018, 0.018, BRASS)], 8)
+        body.tube([(s * 0.10, 0.20, -0.09), (s * 0.12, 0.16, 0.10), (s * 0.13, -0.02, 0.10), (s * 0.12, -0.06, -0.09)], 0.014, DARK, 4)
+    body.port((0, 0.07, -0.178), (0, 0, -1), 0.032)
+
+    head = Model("monkeyHead")
+    head.ball((0, 0.13, 0.0), (0.175, 0.165, 0.16), fur, 10, 7)
+    head.ball((0, 0.115, 0.065), (0.135, 0.115, 0.115), skin, 9, 6)
+    head.ball((0, 0.05, 0.135), (0.09, 0.062, 0.075), mix(skin, WHITE, 0.25), 8, 6)
+    for s in SIDES:
+        head.ball((s * 0.022, 0.082, 0.205), 0.009, DARK, 5, 4)
+        head.ball((s * 0.185, 0.13, -0.005), (0.035, 0.075, 0.065), fur, 8, 5)
+        head.ball((s * 0.20, 0.13, 0.012), (0.022, 0.05, 0.045), skin, 7, 4)
+        # Messing-Fliegerbrille
+        head.torus((s * 0.068, 0.155, 0.155), (s * 0.25, 0.1, 1), 0.052, 0.017, BRASS, 10, 5)
+        head.eye((s * 0.068, 0.155, 0.138), 0.042, (0.95, 0.55, 0.12), (0.1, 0, 1))
+    head.torus((0, 0.155, 0.0), (0, 1, 0.08), 0.172, 0.017, DARK, 14, 4)
+    for x, z, h in ((-0.045, 0.02, 0.10), (0.0, 0.03, 0.15), (0.045, 0.02, 0.10)):
+        head.spike((x, 0.27, z), (x * 1.6, 0.27 + h, z - 0.07), 0.042, dark, (0.95, 0.55, 0.18), 4, 0.6)
+
+    jaw = Model("monkeyJaw")
+    jaw.ball((0, -0.004, 0.055), (0.07, 0.03, 0.062), skin, 7, 5)
+    jaw.ball((0, 0.012, 0.055), (0.052, 0.022, 0.048), (0.75, 0.18, 0.24), 7, 4)
+    for s in SIDES:
+        jaw.spike((s * 0.035, 0.02, 0.095), (s * 0.036, 0.055, 0.10), 0.01, WHITE, None, 4)
+
+    arm = Model("monkeyArm")
+    arm.loft([((0, 0.05, 0), 0.05, 0.05, fur), ((0, -0.04, 0), 0.058, 0.058, fur), ((0, -0.26, 0), 0.036, 0.036, fur)], 7)
+    hand = Model("monkeyHand")
+    hand.loft([((0, 0.03, 0), 0.036, 0.036, fur), ((0, -0.13, 0), 0.044, 0.044, dark), ((0, -0.23, 0), 0.03, 0.03, dark)], 7)
+    hand.torus((0, -0.19, 0), (0, 1, 0), 0.036, 0.013, BRASS, 9, 4)
+    hand.ball((0, -0.27, 0.01), (0.042, 0.045, 0.036), skin, 7, 5)
+    for x in (-0.026, 0.0, 0.026):
+        hand.tube([(x, -0.29, 0.015), (x * 1.3, -0.335, 0.03), (x * 1.3, -0.35, 0.06)], [0.014, 0.012, 0.008], skin, 4)
+    hand.tube([(0.035, -0.26, 0.02), (0.06, -0.285, 0.04)], [0.013, 0.008], skin, 4)
+
+    leg = Model("monkeyLeg")
+    leg.loft([((0, 0.05, 0), 0.06, 0.07, fur), ((0, -0.04, 0), 0.072, 0.085, fur), ((0, -0.21, 0), 0.042, 0.045, fur)], 7)
+    foot = Model("monkeyFoot")
+    foot.loft([((0, 0.02, 0), 0.042, 0.045, fur), ((0, -0.12, 0), 0.032, 0.034, dark), ((0, -0.19, 0), 0.032, 0.034, skin)], 7)
+    foot.ball((0, -0.205, 0.05), (0.042, 0.024, 0.085), skin, 7, 5)
+
+    tail = Model("monkeyTail")
+    pts = [(0, 0, 0), (0, 0.02, -0.14), (0, 0.10, -0.27), (0, 0.24, -0.33), (0, 0.38, -0.30), (0, 0.46, -0.20), (0, 0.44, -0.10), (0, 0.36, -0.09), (0, 0.33, -0.15)]
+    tail.loft([(p, r, r, fur if i % 3 else dark) for i, (p, r) in enumerate(zip(pts, (0.034, 0.034, 0.033, 0.032, 0.03, 0.027, 0.024, 0.02, 0.01)))], 6)
+    tail.torus((0, 0.31, -0.32), (0, 1, 0.1), 0.031, 0.011, BRASS, 8, 4)
+
+
+monkey()
+
+
+# ---------------------------------------------------------------- Hai
+def shark():
+    back, belly, seam = (0.20, 0.42, 0.62), (0.90, 0.96, 1.0), (0.12, 0.28, 0.46)
+    body = Model("sharkBody")
+    body.loft(
+        [
+            ((0, 0.0, -0.42), 0.27, 0.30, back),
+            ((0, 0.0, -0.10), 0.34, 0.36, back),
+            ((0, 0.0, 0.25), 0.36, 0.38, back),
+            ((0, 0.01, 0.60), 0.33, 0.34, back),
+            ((0, 0.09, 0.72), 0.31, 0.24, back),
+            ((0, 0.11, 0.90), 0.26, 0.18, back),
+            ((0, 0.12, 1.12), 0.18, 0.12, back),
+            ((0, 0.115, 1.28), 0.06, 0.045, back),
+        ],
+        11,
+        belly=belly,
+        level=-0.25,
+        pattern=lambda i, k, h, c: (0.70, 0.14, 0.24) if i >= 4 and h < -0.55 else None,
+    )
+    # Rueckenflosse: ragt etwa 55 cm aus dem Wasser
+    fin = [(0, 0.28, 0.42), (0, 0.55, 0.26), (0, 0.80, 0.06), (0, 0.93, -0.16), (0, 0.86, -0.16), (0, 0.62, -0.10), (0, 0.45, -0.16), (0, 0.28, -0.26)]
+    body.sheet(fin, back, 0.055, 0, seam)
+    body.tube([(0, 0.30, 0.44), (0, 0.56, 0.28), (0, 0.81, 0.075), (0, 0.94, -0.15)], [0.03, 0.026, 0.022, 0.014], COPPER, 5)
+    body.tube([(0, 0.40, 0.18), (0, 0.60, 0.06), (0, 0.76, -0.06)], 0.062, GLOW, 4)
+    body.torus((0, 0.0, 0.42), (0, 0, 1), 0.362, 0.022, COPPER, 14, 4, 1.04)
+    body.torus((0, 0.0, -0.18), (0, 0, 1), 0.335, 0.02, COPPER, 14, 4, 1.05)
+    for s in SIDES:
+        body.eye((s * 0.255, 0.11, 0.86), 0.05, HOT, (1.4, 0.1, 0.6))
+        body.box((s * 0.24, 0.175, 0.88), (0.05, 0.03, 0.15), seam, (0.1, s * -0.35, s * 0.4))
+        for k in range(3):
+            body.box((s * 0.355, 0.0, 0.32 - k * 0.09), (0.03, 0.20, 0.025), GLOW, (0, 0, 0))
+        body.port((s * 0.345, 0.10, -0.02), (s, 0.25, 0), 0.055)
+        for k in range(6):
+            body.spike((s * (0.24 - k * 0.030), -0.005 + k * 0.010, 0.80 + k * 0.060), (s * (0.23 - k * 0.030), -0.10 + k * 0.008, 0.81 + k * 0.060), 0.030, WHITE, None, 4)
+
+    jaw = Model("sharkJaw")
+    jaw.loft([((0, -0.10, -0.10), 0.29, 0.13, belly), ((0, -0.08, 0.08), 0.26, 0.10, belly), ((0, -0.05, 0.26), 0.20, 0.07, belly), ((0, -0.02, 0.40), 0.10, 0.035, belly)], 9)
+    jaw.loft([((0, 0.018, 0.0), 0.21, 0.02, (0.90, 0.30, 0.40)), ((0, 0.02, 0.30), 0.13, 0.018, (0.90, 0.30, 0.40))], 8)
+    for s in SIDES:
+        for k in range(4):
+            jaw.spike((s * (0.235 - k * 0.038), 0.005, 0.07 + k * 0.085), (s * (0.225 - k * 0.038), 0.095, 0.075 + k * 0.085), 0.028, WHITE, None, 4)
+
+    tail = Model("sharkTail")
+    tail.loft([((0, 0, 0.06), 0.27, 0.30, back), ((0, 0, -0.20), 0.20, 0.22, back), ((0, 0.01, -0.48), 0.115, 0.13, back), ((0, 0.03, -0.70), 0.055, 0.075, back)], 10, belly=belly, level=-0.35)
+    tail.spike((0, 0.20, -0.22), (0, 0.36, -0.42), 0.075, seam, back, 4, 0.3)
+    tail.torus((0, 0.01, -0.46), (0, 0, 1), 0.125, 0.018, COPPER, 10, 4, 1.1)
+    fluke = Model("sharkFluke")
+    fluke.sheet([(0, 0.05, 0.05), (0, 0.30, -0.18), (0, 0.55, -0.42), (0, 0.36, -0.34), (0, 0.04, -0.20), (0, -0.22, -0.30), (0, -0.34, -0.34), (0, -0.16, -0.12), (0, -0.04, 0.05)], back, 0.045, 0, seam)
+    fluke.tube([(0, 0.07, 0.05), (0, 0.31, -0.165), (0, 0.55, -0.415)], [0.025, 0.02, 0.012], COPPER, 5)
+    fin2 = Model("sharkFin")  # Brustflosse nach rechts
+    fin2.sheet([(0, 0, 0.14), (0.26, -0.05, 0.02), (0.52, -0.12, -0.20), (0.30, -0.06, -0.16), (0, 0, -0.14)], back, 0.03, 1, seam)
+
+
+shark()
+
+
+# ---------------------------------------------------------------- Skorpion
+def scorpion():
+    shell, plate, edge = (0.46, 0.13, 0.30), (0.62, 0.20, 0.34), (0.98, 0.56, 0.24)
+    body = Model("scorpBody")
+    body.loft([((0, -0.01, -0.40), 0.10, 0.06, shell), ((0, 0.0, -0.28), 0.20, 0.09, shell), ((0, 0.0, 0.0), 0.255, 0.11, shell), ((0, 0.0, 0.24), 0.22, 0.10, shell), ((0, 0.0, 0.40), 0.13, 0.07, shell)], 10, belly=mix(shell, DARK, 0.5), level=-0.3)
+    for k in range(5):  # ueberlappende Rueckenplatten
+        z, w = 0.26 - k * 0.145, (0.20, 0.235, 0.24, 0.205, 0.14)[k]
+        body.loft([((0, 0.035, z + 0.06), w * 0.92, 0.085, plate), ((0, 0.045, z - 0.03), w, 0.098, plate), ((0, 0.045, z - 0.085), w * 1.03, 0.10, edge)], 10, caps=False)
+    for k in range(4):
+        body.box((0, 0.133, 0.20 - k * 0.145), (0.075 - k * 0.008, 0.026, 0.05), GLOW, taper=0.7)
+    for s in SIDES:
+        body.eye((s * 0.055, 0.105, 0.36), 0.032, HOT, (0.2, 0.25, 1))
+        body.ball((s * 0.115, 0.07, 0.36), 0.017, HOT, 5, 4)
+        body.spike((s * 0.045, -0.01, 0.40), (s * 0.02, -0.05, 0.50), 0.034, edge, DARK, 4)
+
+    leg = Model("scorpLeg")  # nach rechts, Fuss bei y = -0.30
+    leg.loft([((0, 0, 0), 0.034, 0.034, shell), ((0.14, 0.11, 0), 0.036, 0.036, plate), ((0.27, 0.13, 0), 0.028, 0.028, plate), ((0.36, -0.06, 0), 0.02, 0.02, edge), ((0.42, -0.30, 0), 0.006, 0.006, DARK)], 6)
+    leg.ball((0.27, 0.135, 0), 0.036, COPPER, 6, 4)
+
+    arm = Model("scorpArm")  # Schulter -> Ellbogen nach vorne (+z)
+    arm.loft([((0, 0, 0), 0.045, 0.045, shell), ((0, 0.03, 0.13), 0.052, 0.052, plate), ((0, 0.0, 0.27), 0.04, 0.04, plate)], 7)
+    arm.ball((0, 0, 0.28), 0.05, COPPER, 7, 5)
+    claw = Model("scorpClaw")
+    claw.loft([((0, 0, 0), 0.04, 0.045, plate), ((0.0, 0.01, 0.09), 0.095, 0.08, plate), ((0.0, 0.01, 0.20), 0.10, 0.075, plate), ((0.05, 0.01, 0.28), 0.045, 0.045, edge), ((0.045, 0.01, 0.38), 0.03, 0.03, edge), ((0.005, 0.01, 0.46), 0.006, 0.006, DARK)], 7)
+    claw.port((0.0, 0.082, 0.14), (0, 1, 0), 0.034)
+    finger = Model("scorpFinger")
+    finger.loft([((0, 0, 0), 0.036, 0.04, edge), ((-0.025, 0, 0.09), 0.032, 0.032, edge), ((-0.015, 0, 0.18), 0.022, 0.024, edge), ((0.03, 0, 0.25), 0.005, 0.005, DARK)], 6)
+
+    tail = Model("scorpTail")  # ein Glied, entlang +y
+    tail.loft([((0, -0.01, 0), 0.055, 0.055, shell), ((0, 0.04, 0), 0.078, 0.078, plate), ((0, 0.13, 0), 0.07, 0.07, plate), ((0, 0.175, 0), 0.05, 0.05, edge)], 7)
+    tail.box((0, 0.08, -0.07), (0.035, 0.07, 0.025), GLOW)
+    sting = Model("scorpSting")
+    sting.ball((0, 0.07, 0), (0.085, 0.10, 0.085), HOT, 8, 6)
+    sting.torus((0, 0.045, 0), (0, 1, 0), 0.08, 0.018, COPPER, 9, 4)
+    sting.torus((0, 0.105, 0), (0, 1, 0), 0.077, 0.016, COPPER, 9, 4)
+    sting.loft([((0, 0.14, 0), 0.05, 0.05, shell), ((0, 0.20, 0.03), 0.034, 0.034, shell), ((0, 0.25, 0.10), 0.02, 0.02, edge), ((0, 0.25, 0.19), 0.003, 0.003, WHITE)], 6)
+
+
+scorpion()
+
+
+# ---------------------------------------------------------------- Schlange
+def snake():
+    sand, band, belly = (0.98, 0.66, 0.24), (0.10, 0.42, 0.48), (1.0, 0.92, 0.70)
+    for name, main, dots in (("snakeSegA", sand, True), ("snakeSegB", band, False)):
+        seg = Model(name)
+        seg.loft([((0, 0, 0.11), 0.092, 0.080, main), ((0, 0, 0.0), 0.106, 0.092, main), ((0, 0, -0.11), 0.092, 0.080, main)], 9, belly=belly, level=-0.45)
+        if dots:
+            for s in SIDES:
+                seg.ball((s * 0.075, 0.062, 0), (0.026, 0.022, 0.045), band, 6, 4)
+        else:
+            seg.box((0, 0.088, 0), (0.05, 0.022, 0.10), GLOW, taper=0.7)
+            seg.torus((0, 0, 0.075), (0, 0, 1), 0.098, 0.011, COPPER, 10, 4, 0.9)
+            seg.torus((0, 0, -0.075), (0, 0, 1), 0.098, 0.011, COPPER, 10, 4, 0.9)
+
+    head = Model("snakeHead")
+    head.loft([((0, 0, -0.06), 0.085, 0.075, sand), ((0, 0.015, 0.05), 0.125, 0.08, sand), ((0, 0.015, 0.16), 0.11, 0.065, sand), ((0, 0.005, 0.26), 0.06, 0.035, sand)], 9, belly=belly, level=-0.5)
+    head.sheet([(0, 0.105, -0.04), (0.055, 0.10, 0.05), (0, 0.085, 0.20), (-0.055, 0.10, 0.05)], band, 0.02, 1)
+    for s in SIDES:
+        head.eye((s * 0.092, 0.05, 0.125), 0.034, HOT, (0.8, 0.2, 0.7))
+        head.box((s * 0.085, 0.088, 0.125), (0.055, 0.02, 0.09), band, (0.1, 0, s * -0.4))
+        head.spike((s * 0.04, -0.02, 0.20), (s * 0.038, -0.105, 0.20), 0.014, WHITE, None, 4)
+        head.ball((s * 0.02, 0.022, 0.262), 0.008, DARK, 4, 3)
+    jaw = Model("snakeJaw")
+    jaw.loft([((0, 0, 0), 0.095, 0.022, belly), ((0, 0, 0.13), 0.075, 0.02, belly), ((0, 0.004, 0.22), 0.04, 0.012, belly)], 7)
+    jaw.loft([((0, 0.02, 0.01), 0.055, 0.008, (0.9, 0.25, 0.35)), ((0, 0.02, 0.17), 0.035, 0.006, (0.9, 0.25, 0.35))], 6)
+    tongue = Model("snakeTongue")
+    tongue.tube([(0, 0, 0), (0, 0.005, 0.12)], 0.009, (1, 0.2, 0.35), 4)
+    for s in SIDES:
+        tongue.tube([(0, 0.005, 0.12), (s * 0.03, 0.02, 0.19)], [0.008, 0.003], (1, 0.2, 0.35), 4)
+    hood = Model("snakeHood")
+    for s in SIDES:
+        outline = [(0, 0.10, 0.0), (s * 0.13, 0.12, -0.01), (s * 0.23, 0.0, -0.02), (s * 0.21, -0.16, -0.02), (s * 0.09, -0.30, 0.0), (0, -0.30, 0.0)]
+        hood.sheet(outline, sand, 0.028, 2, mix(sand, EMBER, 0.45))
+        hood.port((s * 0.125, -0.05, 0.035), (0, 0, 1), 0.045)
+        hood.port((s * 0.125, -0.05, -0.045), (0, 0, -1), 0.045)
+    rattle = Model("snakeRattle")
+    for k in range(5):
+        rattle.ball((0, 0.02 * k, -0.05 * k), (0.052 - k * 0.006, 0.045 - k * 0.005, 0.034), HOT if k % 2 else COPPER, 7, 5)
+
+
+snake()
+
+
+# ---------------------------------------------------------------- Feuer-Dino
+def dino():
+    hide, dark, belly = (0.88, 0.25, 0.14), (0.40, 0.11, 0.15), (1.0, 0.74, 0.34)
+    body = Model("dinoBody")
+    body.loft(
+        [
+            ((0, 0.02, -0.55), 0.19, 0.21, hide),
+            ((0, 0.02, -0.30), 0.29, 0.32, hide),
+            ((0, 0.0, 0.0), 0.31, 0.35, hide),
+            ((0, 0.04, 0.28), 0.26, 0.30, hide),
+            ((0, 0.16, 0.46), 0.19, 0.22, hide),
+            ((0, 0.34, 0.56), 0.145, 0.16, hide),
+            ((0, 0.50, 0.62), 0.125, 0.135, hide),
+        ],
+        11,
+        belly=belly,
+        level=-0.4,
+        pattern=lambda i, k, h, c: dark if h > 0.75 else None,
+    )
+    crest = ((-0.46, 0.21, 0.22), (-0.28, 0.32, 0.32), (-0.07, 0.35, 0.38), (0.14, 0.33, 0.33), (0.32, 0.38, 0.27), (0.42, 0.52, 0.21))
+    for z, y, h in crest:  # gluehender Rueckenkamm
+        body.sheet([(0, y - 0.05, z + 0.12), (0, y + h * 0.55, z + 0.07), (0, y + h, z - 0.08), (0, y + h * 0.4, z - 0.12), (0, y - 0.05, z - 0.11)], EMBER, 0.045, 0, (1.0, 0.66, 0.14))
+        body.tube([(0, y, z), (0, y + h * 0.72, z - 0.04)], [0.052, 0.02], HOT, 4)
+    for s in SIDES:  # Lavarisse, Kupferplatten und Brennkammer-Bullauge
+        body.tube([(s * 0.255, 0.20, 0.24), (s * 0.315, 0.06, 0.08), (s * 0.30, 0.10, -0.12), (s * 0.27, 0.0, -0.36)], 0.017, HOT, 4)
+        body.tube([(s * 0.315, 0.06, 0.08), (s * 0.29, -0.12, 0.02)], 0.014, HOT, 4)
+        body.ball((s * 0.235, 0.16, 0.30), (0.09, 0.15, 0.15), COPPER, 8, 6)
+        body.port((s * 0.325, 0.16, 0.30), (s, 0.1, 0.2), 0.05, HOT)
+    body.torus((0, 0.40, 0.585), (0, 0.9, 0.45), 0.14, 0.024, BRASS, 12, 5)
+
+    head = Model("dinoHead")
+    head.loft([((0, 0.02, -0.12), 0.13, 0.13, hide), ((0, 0.07, 0.04), 0.185, 0.17, hide), ((0, 0.07, 0.20), 0.165, 0.135, hide), ((0, 0.05, 0.38), 0.12, 0.095, hide), ((0, 0.035, 0.53), 0.085, 0.06, dark)], 10, belly=(0.62, 0.14, 0.12), level=-0.55)
+    for s in SIDES:
+        head.eye((s * 0.15, 0.135, 0.13), 0.045, HOT, (1.0, 0.15, 0.75))
+        head.box((s * 0.145, 0.195, 0.13), (0.09, 0.04, 0.17), dark, (0.22, 0, s * -0.35))
+        head.spike((s * 0.12, 0.20, 0.0), (s * 0.21, 0.40, -0.20), 0.055, COPPER, HOT, 5)
+        head.ball((s * 0.05, 0.085, 0.50), 0.02, HOT, 5, 4)
+        for k in range(5):
+            head.spike((s * (0.125 - k * 0.013), -0.02, 0.18 + k * 0.075), (s * (0.122 - k * 0.013), -0.085, 0.185 + k * 0.075), 0.02, WHITE, None, 4)
+    head.spike((0, 0.15, 0.36), (0, 0.31, 0.33), 0.05, COPPER, HOT, 5, 0.6)
+
+    jaw = Model("dinoJaw")
+    jaw.loft([((0, 0, 0), 0.14, 0.06, belly), ((0, -0.01, 0.20), 0.115, 0.05, belly), ((0, 0.0, 0.42), 0.075, 0.032, hide)], 9)
+    jaw.loft([((0, 0.045, 0.0), 0.09, 0.02, HOT), ((0, 0.042, 0.20), 0.07, 0.016, EMBER), ((0, 0.03, 0.36), 0.045, 0.012, EMBER)], 7)
+    for s in SIDES:
+        for k in range(4):
+            jaw.spike((s * (0.105 - k * 0.012), 0.02, 0.12 + k * 0.085), (s * (0.104 - k * 0.012), 0.085, 0.125 + k * 0.085), 0.018, WHITE, None, 4)
+
+    tail = Model("dinoTail")  # Glied nach hinten, Laenge 0.42
+    tail.loft([((0, 0, 0.05), 0.185, 0.205, hide), ((0, 0, -0.20), 0.155, 0.17, hide), ((0, 0, -0.42), 0.125, 0.135, hide)], 9, belly=belly, level=-0.45, pattern=lambda i, k, h, c: dark if h > 0.75 else None)
+    for z, y, h in ((-0.06, 0.18, 0.22), (-0.27, 0.15, 0.19)):
+        tail.sheet([(0, y - 0.03, z + 0.09), (0, y + h * 0.55, z + 0.04), (0, y + h, z - 0.08), (0, y - 0.03, z - 0.09)], EMBER, 0.036, 0, (1.0, 0.66, 0.14))
+        tail.tube([(0, y - 0.02, z), (0, y + h * 0.7, z - 0.04)], [0.042, 0.016], HOT, 4)
+    tip = Model("dinoTailTip")
+    tip.loft([((0, 0, 0.03), 0.125, 0.135, hide), ((0, 0, -0.18), 0.085, 0.09, dark), ((0, 0, -0.36), 0.045, 0.05, dark)], 8)
+    for a in (0.0, 1.05, 2.1, 3.15, 4.2, 5.25):
+        tip.spike((0.03 * math.cos(a), 0.03 * math.sin(a), -0.32), (0.13 * math.cos(a), 0.13 * math.sin(a), -0.55), 0.045, EMBER, HOT, 4)
+    tip.spike((0, 0, -0.33), (0, 0, -0.72), 0.06, EMBER, HOT, 5)
+
+    thigh = Model("dinoThigh")
+    thigh.loft([((0, 0.14, 0), 0.09, 0.16, hide), ((0, 0.0, 0.0), 0.15, 0.23, hide), ((0, -0.22, 0.0), 0.12, 0.155, hide), ((0, -0.48, 0), 0.075, 0.085, dark)], 9)
+    thigh.torus((0, -0.36, 0), (0, 1, 0), 0.105, 0.02, COPPER, 10, 4)
+    shin = Model("dinoShin")
+    shin.loft([((0, 0.05, 0), 0.078, 0.09, hide), ((0, -0.12, 0), 0.07, 0.08, hide), ((0, -0.42, 0), 0.05, 0.055, dark)], 8)
+    shin.ball((0, 0.0, 0.055), (0.06, 0.08, 0.05), COPPER, 7, 5)
+    foot = Model("dinoFoot")  # Knoechel, Boden bei y = -0.16
+    foot.loft([((0, 0.03, 0), 0.055, 0.06, dark), ((0, -0.08, 0.05), 0.065, 0.06, dark), ((0, -0.12, 0.13), 0.10, 0.04, dark)], 8)
+    for x, a in ((-0.075, -0.3), (0, 0), (0.075, 0.3)):
+        foot.loft([((x, -0.12, 0.11), 0.04, 0.036, dark), ((x + a * 0.12, -0.125, 0.22), 0.032, 0.03, dark)], 6)
+        foot.spike((x + a * 0.12, -0.12, 0.22), (x + a * 0.2, -0.155, 0.33), 0.03, BRASS, WHITE, 4)
+    arm = Model("dinoArm")
+    arm.loft([((0, 0.03, 0), 0.05, 0.055, hide), ((0, -0.12, 0.02), 0.045, 0.045, hide), ((0, -0.19, 0.10), 0.034, 0.034, dark), ((0, -0.19, 0.19), 0.036, 0.036, dark)], 7)
+    for x in (-0.024, 0.024):
+        arm.spike((x, -0.19, 0.20), (x * 1.4, -0.25, 0.27), 0.017, BRASS, WHITE, 4)
+
+
+dino()
+
+
+# ---------------------------------------------------------------- Papagei
+def parrot():
+    red, blue, gold = (0.98, 0.18, 0.16), (0.10, 0.45, 0.98), (1.0, 0.80, 0.14)
+    body = Model("parrot")
+    body.loft([((0, 0.0, -0.26), 0.035, 0.03, red), ((0, 0.01, -0.13), 0.085, 0.08, red), ((0, 0.03, 0.04), 0.115, 0.115, red), ((0, 0.07, 0.17), 0.085, 0.09, red)], 9, belly=gold, level=-0.45)
+    body.ball((0, 0.13, 0.23), (0.10, 0.10, 0.105), lambda d: WHITE if abs(d.x) > 0.55 and d.z > -0.1 and d.y < 0.4 else red, 9, 7)
+    body.loft([((0, 0.145, 0.31), 0.045, 0.05, DARK), ((0, 0.13, 0.385), 0.032, 0.036, DARK), ((0, 0.075, 0.415), 0.008, 0.01, DARK)], 7)
+    for s in SIDES:
+        body.eye((s * 0.085, 0.155, 0.265), 0.026, HOT, (1.2, 0.1, 0.5))
+        body.spike((s * 0.02, 0.0, -0.22), (s * 0.075, -0.02, -0.62), 0.042, blue, gold, 4, 0.4)
+    body.spike((0, 0.015, -0.22), (0, 0.0, -0.78), 0.05, red, gold, 4, 0.4)
+    body.torus((0, 0.08, 0.155), (0, -0.35, 1), 0.098, 0.014, BRASS, 11, 4)
+    body.port((0, -0.03, 0.17), (0, -0.7, 1), 0.024)
+    for x, h in ((-0.025, 0.09), (0.0, 0.13), (0.025, 0.09)):
+        body.spike((x, 0.21, 0.21), (x * 1.5, 0.21 + h, 0.12), 0.024, blue, GLOW, 4, 0.5)
+    wing = Model("parrotWing")  # nach rechts
+    wing.sheet([(0, 0, 0.12), (0.22, 0.02, 0.15), (0.40, 0.01, 0.06), (0.36, 0, -0.10), (0.0, 0, -0.15)], red, 0.022, 1, mix(red, gold, 0.25))
+    wing.sheet([(0.02, -0.004, -0.02), (0.36, 0, 0.0), (0.40, 0, -0.14), (0.02, 0, -0.24)], gold, 0.012, 1)
+    for k in range(6):
+        x = 0.07 + k * 0.058
+        wing.spike((x, 0, -0.06 + k * 0.016), (x + 0.08 + k * 0.052, -0.01, -0.34 + k * 0.055), 0.013, blue, mix(blue, GLOW, 0.5), 4, 4)
+    wing.tube([(0.02, 0.018, 0.10), (0.21, 0.034, 0.13), (0.39, 0.02, 0.055)], 0.011, BRASS, 4)
+
+
+parrot()
+
+
+# ---------------------------------------------------------------- Warnzeichen
+def signs():
+    for name, tone in (("alertSign", HOT), ("strikeSign", (1.0, 0.24, 0.10))):
+        sign = Model(name, 0)
+        sign.loft([((0, 0.02, 0), 0.030, 0.030, tone), ((0, 0.20, 0), 0.062, 0.05, tone), ((0, 0.25, 0), 0.03, 0.025, tone)], 6)
+        sign.ball((0, -0.06, 0), 0.043, tone, 7, 5)
+    # Klammern um das rote Zeichen; eigenes Modell, weil das Spiel beide mit verschiedenen Materialien zeichnet
+    arrows = Model("strikeArrows", 0)
+    for s in SIDES:
+        arrows.tube([(s * 0.12, -0.08, 0), (s * 0.17, 0.09, 0), (s * 0.12, 0.26, 0)], [0.012, 0.024, 0.012], HOT, 4)
+
+
+signs()
+
+# ---------------------------------------------------------------- Neufassungen vorhandener Modelle
+# Gleiche Namen, Drehpunkte und Abmessungen wie in Lumen.bytes; das Spiel nimmt automatisch diese Fassung.
+def fox():
+    fur, deep, cream, sock = (1.0, 0.42, 0.10), (0.86, 0.27, 0.08), (1.0, 0.93, 0.80), (0.25, 0.14, 0.17)
+    body = Model("fox")
+    body.loft(
+        [
+            ((0, 0.03, -0.55), 0.06, 0.07, deep),
+            ((0, 0.03, -0.45), 0.16, 0.17, fur),
+            ((0, 0.01, -0.24), 0.175, 0.185, fur),
+            ((0, 0.0, 0.02), 0.16, 0.165, fur),
+            ((0, 0.02, 0.24), 0.195, 0.21, fur),
+            ((0, 0.12, 0.40), 0.165, 0.19, fur),
+            ((0, 0.26, 0.48), 0.115, 0.12, fur),
+        ],
+        10,
+        belly=cream,
+        level=-0.4,
+        pattern=lambda i, k, h, c: deep if h > 0.8 else None,
+    )
+    # Brustlatz und Halskrause
+    for row, (y, z, r) in enumerate(((0.02, 0.36, 0.17), (0.13, 0.45, 0.14))):
+        for k in range(9):
+            a = 2 * PI * (k + 0.5 * row) / 9
+            d = Vector((math.cos(a), math.sin(a), 0))
+            tone = cream if d.y < 0.1 else fur
+            start = Vector((0, y, z)) + d * r * 0.8
+            body.spike(start, start + d * 0.07 + Vector((0, -0.05, -0.13)), 0.058, tone, mix(tone, WHITE, 0.25), 4, 0.5)
+    # Kupferguertel mit Bullauge und Leuchtadern an den Flanken
+    body.torus((0, 0.0, 0.03), (0, 0, 1), 0.165, 0.017, COPPER, 12, 4, 1.02)
+    body.port((0, 0.17, 0.03), (0, 1, 0), 0.036)
+    for s in SIDES:
+        body.tube([(s * 0.165, 0.04, 0.01), (s * 0.18, 0.09, -0.14), (s * 0.182, 0.03, -0.25), (s * 0.165, 0.08, -0.38)], 0.010, GLOW, 4)
+        body.tube([(s * 0.182, 0.03, -0.25), (s * 0.172, -0.05, -0.33)], 0.008, GLOW, 4)
+
+    head = Model("foxHead")
+
+    def skull(d):
+        return cream if d.y < -0.25 or (abs(d.x) > 0.45 and d.z > 0.1 and d.y < 0.12) else fur
+
+    head.ball((0, 0.05, 0.05), (0.205, 0.175, 0.18), skull, 10, 7)
+    head.loft([((0, 0.02, 0.17), 0.12, 0.095, fur), ((0, -0.01, 0.28), 0.066, 0.056, fur), ((0, -0.025, 0.385), 0.030, 0.028, fur)], 8, belly=cream, level=0.1)
+    head.ball((0, -0.012, 0.395), (0.034, 0.028, 0.026), DARK, 7, 5)
+    for s in SIDES:
+        # Spitze Backen geben die typische Fuchsmaske
+        for k in range(3):
+            head.spike((s * 0.13, 0.02 - k * 0.045, 0.08), (s * (0.256 - k * 0.03), -0.02 - k * 0.055, 0.0), 0.05, cream, WHITE, 4, 0.5)
+        head.eye((s * 0.092, 0.085, 0.183), 0.033, (1.0, 0.72, 0.12), (0.5, 0.0, 1))
+        head.box((s * 0.092, 0.120, 0.190), (0.070, 0.016, 0.04), sock, (0.3, s * 0.45, s * 0.30))
+        head.spike((s * 0.115, 0.13, 0.03), (s * 0.170, 0.36, 0.0), 0.115, fur, sock, 5, 0.45)
+        head.spike((s * 0.118, 0.155, 0.075), (s * 0.158, 0.30, 0.042), 0.065, cream, None, 4, 0.35)
+    head.torus((0, -0.03, -0.03), (0, 0.5, 1), 0.155, 0.018, COPPER, 12, 4)
+    head.port((0, -0.165, 0.075), (0, -0.5, 1), 0.026)
+
+    tail = Model("foxTail")
+    tail.loft(
+        [
+            ((0, 0, 0.08), 0.045, 0.045, fur),
+            ((0, 0.0, -0.10), 0.075, 0.075, fur),
+            ((0, -0.02, -0.28), 0.125, 0.125, fur),
+            ((0, -0.03, -0.46), 0.15, 0.145, cream),
+            ((0, -0.02, -0.62), 0.105, 0.10, cream),
+            ((0, 0.0, -0.80), 0.012, 0.012, cream),
+        ],
+        8,
+    )
+    # Zottiger Uebergang zur weissen Spitze und Fellspitzen am Ansatz
+    for k in range(9):
+        a = 2 * PI * k / 9
+        d = Vector((math.cos(a), math.sin(a), 0))
+        tail.spike(d * 0.115 + Vector((0, -0.02, -0.30)), d * 0.15 + Vector((0, -0.03, -0.53)), 0.058, fur, None, 4, 0.45)
+        tail.spike(d * 0.075 + Vector((0, 0, -0.12)), d * 0.15 + Vector((0, -0.02, -0.33)), 0.050, fur, mix(fur, deep, 0.7), 4, 0.45)
+    tail.torus((0, 0.0, -0.10), (0, 0, 1), 0.075, 0.014, COPPER, 10, 4)
+
+    leg = Model("foxLeg")
+    leg.loft([((0, 0.065, 0), 0.045, 0.06, fur), ((0, -0.03, 0), 0.075, 0.10, fur), ((0, -0.17, 0), 0.050, 0.062, fur), ((0, -0.24, -0.005), 0.036, 0.040, sock), ((0, -0.44, 0), 0.033, 0.036, sock)], 7)
+    leg.ball((0, -0.452, 0.03), (0.052, 0.034, 0.08), sock, 8, 5)
+    leg.torus((0, -0.235, 0), (0, 1, 0), 0.040, 0.010, COPPER, 9, 4)
+
+
+def fish():
+    teal, deep, cream, coral = (0.06, 0.72, 0.80), (0.05, 0.34, 0.62), (1.0, 0.94, 0.74), (1.0, 0.45, 0.20)
+    body = Model("fish")
+    body.loft(
+        [
+            ((0, 0.02, -0.46), 0.035, 0.06, coral),
+            ((0, 0.02, -0.36), 0.065, 0.095, teal),
+            ((0, 0.01, -0.18), 0.145, 0.185, teal),
+            ((0, 0.0, 0.04), 0.19, 0.235, teal),
+            ((0, 0.0, 0.24), 0.17, 0.205, teal),
+            ((0, 0.0, 0.40), 0.105, 0.125, teal),
+            ((0, -0.01, 0.485), 0.05, 0.05, coral),
+        ],
+        10,
+        belly=cream,
+        level=-0.4,
+        pattern=lambda i, k, h, c: deep if h > 0.75 else coral if i == 2 and h > -0.4 else None,
+    )
+    # Kiemendeckel, Lippen, Augen
+    for s in SIDES:
+        body.sheet([(s * 0.185, 0.13, 0.20), (s * 0.198, 0.02, 0.12), (s * 0.18, -0.11, 0.19), (s * 0.165, 0.0, 0.29)], coral, 0.03, 0, BRASS)
+        body.eye((s * 0.100, 0.07, 0.345), 0.052, HOT, (1.2, 0.05, 0.6))
+        body.torus((s * 0.112, 0.07, 0.351), (s * 1.2, 0.05, 0.6), 0.052, 0.013, BRASS, 10, 4)
+        # Brustflossen
+        body.sheet([(s * 0.17, -0.07, 0.12), (s * 0.27, -0.13, 0.02), (s * 0.283, -0.20, -0.12), (s * 0.18, -0.12, 0.0)], coral, 0.014, 1, BRASS)
+    body.torus((0, -0.012, 0.49), (0, 0, 1), 0.040, 0.016, mix(coral, WHITE, 0.2), 9, 4)
+    # Segelartige Rueckenflosse mit Messingstrahlen
+    crest = [(0, 0.20, 0.16), (0, 0.33, 0.06), (0, 0.355, -0.06), (0, 0.29, -0.16), (0, 0.24, -0.27), (0, 0.13, -0.24)]
+    body.sheet(crest, coral, 0.014, 0, mix(coral, HOT, 0.45))
+    for tip in crest[1:5]:
+        body.tube([(0, 0.17, tip[2] * 0.7 + 0.02), tip], [0.012, 0.006], BRASS, 4)
+    body.sheet([(0, -0.16, -0.06), (0, -0.24, -0.20), (0, -0.13, -0.26)], coral, 0.012, 0, BRASS)
+
+    fin = Model("fin")
+    lobe = [(0, 0.0, 0.034), (0, 0.10, -0.08), (0, 0.252, -0.30), (0, 0.10, -0.23), (0, 0.0, -0.17), (0, -0.10, -0.23), (0, -0.252, -0.328), (0, -0.10, -0.08)]
+    fin.sheet(lobe, coral, 0.022, 0, mix(coral, HOT, 0.45))
+    for s in SIDES:
+        fin.tube([(0, 0, 0.0), (0, s * 0.10, -0.12), (0, s * 0.235, -0.295)], [0.014, 0.011, 0.005], BRASS, 4)
+
+    # Technik des Fischs: Seitenlinie mit Leuchtpunkten
+    side = Model("circuit5")
+    for s in SIDES:
+        line = [(s * 0.193, 0.035, 0.06), (s * 0.183, 0.075, -0.07), (s * 0.150, 0.045, -0.19), (s * 0.098, 0.06, -0.30)]
+        side.tube(line, 0.009, GLOW, 4)
+        for (px, py, pz), r in zip(line, (0.030, 0.027, 0.023, 0.018)):
+            side.port((px, py, pz), (s, 0.1, 0), r)
+
+
+def bird():
+    back, breast, cream, slate = (0.38, 0.42, 0.56), (1.0, 0.46, 0.14), (1.0, 0.93, 0.80), (0.22, 0.25, 0.38)
+    body = Model("bird")
+    body.loft([((0, 0.0, -0.26), 0.035, 0.028, back), ((0, 0.0, -0.13), 0.08, 0.075, back), ((0, 0.0, 0.04), 0.115, 0.125, back), ((0, 0.05, 0.18), 0.092, 0.10, back)], 9, belly=breast, level=-0.2)
+    body.ball((0, 0.095, 0.25), (0.095, 0.092, 0.10), lambda d: breast if d.y < 0.05 and d.z > -0.2 else back, 9, 7)
+    body.spike((0, 0.085, 0.325), (0, 0.065, 0.439), 0.030, BRASS, HOT, 5)
+    for s in SIDES:
+        body.eye((s * 0.070, 0.115, 0.305), 0.022, (1.0, 0.72, 0.12), (1.1, 0.1, 0.6))
+        body.torus((s * 0.071, 0.115, 0.306), (s * 1.1, 0.1, 0.6), 0.025, 0.007, COPPER, 9, 4)
+        body.spike((s * 0.018, 0.0, -0.22), (s * 0.075, 0.0, -0.47), 0.045, slate, cream, 4, 0.35)
+    body.spike((0, 0.01, -0.22), (0, 0.005, -0.489), 0.045, back, slate, 4, 0.35)
+    body.torus((0, 0.045, 0.165), (0, -0.35, 1), 0.097, 0.012, COPPER, 11, 4)
+    body.port((0, -0.045, 0.165), (0, -0.6, 1), 0.022)
+    body.spike((0, 0.175, 0.24), (0, 0.208, 0.14), 0.022, slate, breast, 4, 0.5)
+
+    wing = Model("birdWing")  # nach rechts
+    wing.sheet([(0, 0, 0.12), (0.22, 0.02, 0.15), (0.42, 0.01, 0.08), (0.40, 0, -0.08), (0.0, 0, -0.16)], back, 0.022, 1, mix(back, slate, 0.5))
+    wing.sheet([(0.02, -0.004, -0.03), (0.38, 0, 0.0), (0.42, 0, -0.13), (0.02, 0, -0.25)], breast, 0.012, 1)
+    for k in range(7):
+        x = 0.06 + k * 0.065
+        wing.spike((x, 0, -0.07 + k * 0.018), (x + 0.03 + k * 0.026, -0.01, -0.36 + k * 0.048), 0.013, slate, cream if k > 3 else back, 4, 4)
+    wing.tube([(0.02, 0.018, 0.10), (0.21, 0.034, 0.13), (0.41, 0.02, 0.07)], 0.010, COPPER, 4)
+
+
+fox()
+fish()
+bird()
+
+args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+target = args[0] if args else os.path.join(HERE, "..", "Unity", "Assets", "Resources", "CreatureModels.bytes")
+lumen.save(target, [m.build() for m in models])

@@ -85,7 +85,9 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
  float3 d=pos-_WorldSpaceCameraPos;
  float3 dir=normalize(d);
  float3 c=i.col; float canisterFog=0.0;
- if(_NightCreature>.5)c*=lerp(float3(1.0,1.0,1.0),float3(.24,.28,.4),_NightLevel);
+ // Leuchtfarben (Gelb und Tuerkis) bleiben nachts hell
+ float shine=max(smoothstep(.72,.99,col.g)*smoothstep(.72,.99,col.r)*(1.0-col.b),smoothstep(.77,1.0,col.g)*smoothstep(.73,.97,col.b)*(1.0-col.r));
+ if(_NightCreature>.5)c*=lerp(float3(1.0,1.0,1.0),float3(.24,.28,.4),_NightLevel*(1.0-saturate(shine*1.6)));
  float3 mist=float3(.259,.395,.551)+_Mood.x*float3(.311,-.059,-.142)+_Mood.y*float3(.435,.019,-.132)+_Mood.z*float3(.036,.024,.142)+_Mood.w*float3(-.117,.089,.023);
  float3 zenith=float3(.035,.058,.191)+_Mood.x*float3(.104,-.01,.047)+_Mood.y*float3(.155,.019,.067)+_Mood.z*float3(.024,.037,.089)+_Mood.w*float3(-.022,.031,.038);
  mist+=float3(.11,.12,.134)+_Mood.y*float3(.13,.129,.036)+_Mood.z*float3(.154,.187,.135);
@@ -184,7 +186,6 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
    c+=colorLight*(nearLight*(.103+faceLight*(.18+col*.38))+halo*abs(lum)*flicker);
    c+=float3(.16,.18,.152)*nearLight*nearLight*faceLight;
   }
-  float shine=max(smoothstep(.72,.99,col.g)*smoothstep(.72,.99,col.r)*(1.0-col.b),smoothstep(.77,1.0,col.g)*smoothstep(.73,.97,col.b)*(1.0-col.r));
   c+=col*.25*shine;
   float3 footDistance=(pos-_Contact.xyz)*float3(1.7,3.8,1.7);
   c*=1.0-.49*exp(-dot(footDistance,footDistance));

@@ -99,28 +99,6 @@ public sealed partial class Fernlicht
             AnimalEyes(.84f, .82f, .11f, nightLevel);
     }
 
-    /// <summary>
-    /// Zeichnet die Arten aus PlaceNewSpecies.
-    /// pace Lauftempo 0-1, e.stride Schrittphase, idle Zeit für Ruhebewegung, reach Ausholen 1-0,
-    /// thrust Zuschlagen 0-1, recoil Treffer 0-1, fallen Sterben 0-1, sink Versinken in Metern.
-    /// </summary>
-    void DrawNewSpecies(
-        Animal e,
-        float pace,
-        float idle,
-        float reach,
-        float thrust,
-        float recoil,
-        float fallen,
-        float sink,
-        float nightLevel
-    )
-    {
-        // Platzhalter, bis die eigenen Modelle da sind
-        Root(e.x, e.y + .7f - sink, e.z, e.dir, e.slope, fallen * 1.5f, 1);
-        Part("wolf", 0, 0, 0, 0, 0);
-    }
-
     /// <summary>Zeichnet alle Tiere und die Biene.</summary>
     void Fauna()
     {
@@ -203,6 +181,7 @@ public sealed partial class Fernlicht
             Animal e = creatures[i];
             if ((e.health <= 0 && e.death <= 0) || Ahead(e.x, e.z) < -3 || D(e.x, e.z) > 66)
                 continue;
+            WarningSign(e);
             float dead = e.health > 0 ? 0 : 3.24f - e.death;
             float fallen = ClipPose(38, dead / (e.kind == KindGorilla ? .97f : .72f));
             float sink = Curve(Sat((dead - 2.34f) / .9f)) * (e.kind == KindGorilla ? 2.3f : 1.57f);
@@ -256,7 +235,7 @@ public sealed partial class Fernlicht
             }
             if (e.kind >= KindLizard)
             {
-                DrawNewSpecies(e, pace, idle, reach, thrust, recoil, fallen, sink, nightLevel);
+                DrawNewSpecies(e, pace, idle, reach, recoil, fallen, sink, nightLevel);
                 continue;
             }
             if (e.kind != KindFish)
@@ -538,10 +517,11 @@ public sealed partial class Fernlicht
                     .31f * Sin(6 * a),
                     1
                 );
-                Part("bird", 0, 0, 0, 0, 0);
+                string bird = biome == BiomeJungle ? "parrot" : "bird";
+                Part(bird, 0, 0, 0, 0, 0);
                 for (int s = -1; s <= 1; s += 2)
                     Put(
-                        "birdWing",
+                        bird + "Wing",
                         .083f * s,
                         .027f,
                         0,
