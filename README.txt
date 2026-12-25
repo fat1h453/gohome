@@ -24,7 +24,7 @@ During play press P and open World. New random seed rebuilds the terrain immedia
 
 Debug and motion
 
-Changes to tuning controls save automatically on this device. Explicit presets are separate. P > Player > Sprint blend controls the transition speed in metres per second. P > Tests > Preview arrow triggers a pulse on the health sphere when you resume. V displays the amber projection. The liquid level inside the sphere represents health.
+Changes to tuning controls take effect at once but stay temporary. Press Save to keep them or Discard to undo them. Volumes save immediately. Cozy, Standard and Hard are built-in presets, Store my own and Load my own keep a personal one. Drag the title bar to move the window, the Opacity slider makes it see-through. V displays the amber projection. The liquid level inside the sphere represents health.
 
 Blender
 
@@ -35,6 +35,21 @@ Versions
 
 Unity 6000.3.10f1 with Windows Build Support. Blender 5.3.1. On Steam Deck, run the Windows build through Proton.
 The code structure is described in ENTWICKLER.md (German).
+
+Options
+
+Esc or the Menu button pauses the game. Audio, Display, HUD and Controls each have their own page and a reset button.
+HUD opens an editor in which every element can be moved, resized, faded or hidden.
+Display has text size, screen effects, lightning flashes and reduced camera motion.
+
+Biomes and wildlife
+
+Jungle: lizards, monkeys, parrots, gorilla. Autumn: foxes, squirrels, bees, birds. Snow: wolves, huskies, a rescue dog, polar bears. Water: crabs, fish, sharks. Desert: beetles, scorpions, snakes, fire dinos.
+A yellow exclamation mark means an animal has noticed you, a red one means it is about to strike. The screen edge glows on the side the danger comes from. Animals are stronger and more alert at night.
+
+Testing without sound
+
+Windows\Fernlicht.exe -mute starts the game silently.
 
 Controller (Xbox layout, also Steam Deck)
 

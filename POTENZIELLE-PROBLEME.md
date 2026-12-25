@@ -8,9 +8,9 @@ Risiken und Vermutungen, die noch nicht bestätigt sind. Belegte Fehler stehen i
 |---|---|---|---|
 | P-01 | Controller-Bedienung ist eingebaut (`Input/Fernlicht.Gamepad.cs`), aber noch mit keinem echten Controller gespielt. | Achsen sind für das Xbox-Layout gesetzt; Steam Input kann sie anders liefern. | Mit Controller durchspielen |
 | P-02 | Menüs haben eine Fokussteuerung (`UI/Fernlicht.MenuFocus.cs`), sind aber noch nicht mit echtem Controller bedient. | Nur Elemente über `MenuButton`, `MenuSlider` und `MenuToggle` sind erreichbar. | Jedes Menü ohne Maus öffnen und schließen |
-| P-03 | Der Tastenhinweis passt nicht zum Controller. | `Satz13` ist ein Bild der Taste "E". | Sichtprüfung |
-| P-04 | Text ist bei 1280x800 zu klein. | Kompassbeschriftung rechnerisch 10 px (`DrawCompass`), Versionszeile der Statistik ca. 12 px. | Screenshot auf dem Gerät |
-| P-05 | Schrift sieht anders aus oder Zeichen fehlen. | `hudFont` nutzt die Systemschriften Bahnschrift und Arial, die unter Proton fehlen können. | Unter Proton starten; besser eine Schrift mitliefern |
+| P-03 | Tastenhinweis wechselt mit dem Eingabegerät, am echten Controller ungeprüft. | `UI/Fernlicht.Hud.cs` | Sichtprüfung |
+| P-04 | Text ist auf dem Steam Deck zu klein. | Auf Bildern in 1280x800 gut lesbar, Textgröße einstellbar. Bei 1024x768 nur etwa 15 px hoch. | Auf dem Gerät ansehen |
+| P-05 | Schrift sieht anders aus. | Fehlt die Systemschrift, nutzt `UI/Fernlicht.Style.cs` die eingebaute Unity-Schrift. Das ist nur im Bild geprüft. | Unter Proton starten; besser eine Schrift mitliefern |
 | P-06 | Seed-Eingabe ohne Tastatur nicht möglich. | `GUI.TextField` in Debug > World. | Bildschirmtastatur testen |
 | P-07 | Spielstände werden nicht zwischen PC und Deck übertragen. | `PlayerPrefs` liegt in der Registry, unter Proton im jeweiligen Prefix. | Speicherort vor Veröffentlichung klären |
 | P-08 | Häufiges Speichern verursacht Ruckler. | `Save` ruft alle 7 s `PlayerPrefs.Save` auf. | Frametimes messen |
@@ -19,13 +19,13 @@ Risiken und Vermutungen, die noch nicht bestätigt sind. Belegte Fehler stehen i
 
 Gemessen im Editor bei 1280x800 auf einem PC mit Ryzen 7 7800X3D und RX 7900 GRE, Rechenzeit je Bild:
 
-| Biom | vorher | Sammelzeichnen | dazu Fernmodelle und neue Dekoration |
+| Biom | vorher | Sammelzeichnen | Endstand mit allen neuen Inhalten |
 |---|---|---|---|
-| Dschungel | 10,4 ms | 4,7 ms | 4,2 ms |
-| Herbst | 10,8 ms | 5,0 ms | 4,3 ms |
-| Wüste | 4,1 ms | 2,4 ms | 2,3 ms |
-| Schnee | 6,4 ms | 3,6 ms | 3,3 ms |
-| Wasser | 7,6 ms | 3,7 ms | 3,4 ms |
+| Dschungel | 10,4 ms | 4,7 ms | 4,3 ms |
+| Herbst | 10,8 ms | 5,0 ms | 4,2 ms |
+| Wüste | 4,1 ms | 2,4 ms | 2,6 ms |
+| Schnee | 6,4 ms | 3,6 ms | 3,4 ms |
+| Wasser | 7,6 ms | 3,7 ms | 3,6 ms |
 
 Auf dem Steam Deck ist nichts gemessen. Die Werte lassen sich nicht umrechnen.
 
@@ -35,7 +35,7 @@ Auf dem Steam Deck ist nichts gemessen. Die Werte lassen sich nicht umrechnen.
 | P-10 | Teurer Pixel-Shader. | `Island.shader` rechnet je Pixel 9 Schattenabfragen und 8 Lichter mit Lichthof, ohne Backface-Culling. |
 | P-11 | CPU-Last je Frame. | `DrawScene` prüft jedes Mal alle Props, also bis zu rund 15.000. |
 | P-12 | Collider ohne Nutzen. | Keine Physikabfrage im Code, trotzdem werden `MeshCollider` gebaut und Kapseln je Frame bewegt. |
-| P-13 | Speichermüll durch UI. | `DrawCompass`, `DrawSkillStats` und andere erzeugen bei jedem Aufruf neue `GUIStyle`-Objekte. |
+| P-13 | Erledigt: Stile werden einmal angelegt (`UI/Fernlicht.Style.cs`). | |
 | P-14 | Zeitlupe unter 10 fps. | `Tick` verarbeitet höchstens 0,1 s je Frame. |
 | P-15 | Shader-Warnung "gradient instruction used in a loop". | `occlusion` nutzt `tex2D` in einer Schleife nach einem vorzeitigen `return`. Vermutlich harmlos; `tex2Dlod` würde sie beseitigen. |
 
@@ -50,7 +50,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 
 ## Balance
 
-- **P-20** Nachts wirken zwei Faktoren von 1,55 zusammen (2,40). Eine Krabbe macht dann rund 94 Schaden bei 100 HP Grundleben, und beim Betreten des Wasserbioms erscheinen bis zu acht. Ob beide Faktoren gewollt sind, ist unklar.
+- **P-20** Nachts wirken zwei Faktoren von 1,55 zusammen (2,40). Eine Krabbe macht dann rund 94 Schaden bei 100 HP Grundleben. Beim Betreten des Wasserbioms erscheinen bis zu acht, höchstens drei greifen gleichzeitig an. Ob beide Faktoren gewollt sind, ist unklar.
 - **P-21** Ausholzeit und Angriffspause sinken nachts ebenfalls. Weitere Verschärfung kann unfair werden.
 - **P-22** Lebende Tiere bekommen bei Einbruch der Nacht keine zusätzlichen HP: `Wildlife` hebt nur das Maximum (`life`), nicht `health`. Relevant, sobald `nightHp` über 1 liegt.
 - **P-23** Maximale Fähigkeiten sind kaum erreichbar: rechnerisch rund 55 Stunden Sprint und 10,5 Stunden Heilung für Stufe 10.
@@ -58,7 +58,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 
 ## Speichern und Einstellungen
 
-- **P-25** `solstice.*` enthält auch Momentwerte. Eine einmal per Regler gesetzte Unverwundbarkeit ("Immunity seconds") gilt bei jedem Start erneut.
+- **P-25** Erledigt: Werte aus dem Debug-Menü gelten nur vorübergehend, bis man "Save" drückt.
 - **P-26** Nach dem Ende behält "Quit Game" die Fähigkeitsstufen, "Restart Game" löscht sie.
 - **P-27** Änderungen an `companyName` oder `productName` machen vorhandene Spielstände unauffindbar.
 - **P-28** Die Statistik-Taste lässt sich auf bereits belegte Tasten legen.
@@ -77,5 +77,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-35** Die 61 neuen Klänge sind berechnet und nur gemessen, nicht angehört. Glaubwürdigkeit der Tierstimmen und das Verhältnis von Musik, Umgebung und Rufen müssen mit Kopfhörern beurteilt werden.
 - **P-36** Harte Dekoration (Solarwracks, Kühlrohre, Masten, vereiste Felsen, Holzstapel, junge Ahorne) ist ein Hindernis. Sie hält Abstand zu Wegen und Questorten, die Kollision ist aber noch nicht im Spiel abgelaufen.
 - **P-37** Bäume, Farne, Blüten und einige Bauten stammen weiter aus `Lumen.bytes`. "Vollständig neu gestaltet" aus dem KI-Plan ist dafür nicht erfüllt, weil sie zum neuen Stil passten.
+- **P-40** Die Presets Cozy und Hard sowie die Werte der neuen Tiere sind geschätzt, nicht gespielt.
+- **P-41** Die fertigen Sprechblasen (`Satz0` bis `Satz13`) sind Bilder. Sie folgen der Textgröße nicht, nur ihrem eigenen Größenregler.
 - **P-38** Haltungen, Antenne, Flüssigkeit in der HP-Kugel und Steppenläufer sind nur auf Standbildern geprüft, nicht in Bewegung.
 - **P-39** Zwei Lizenzfragen bleiben beim Herausgeber: die Umsatzgrenze von Unity Personal (siehe ENTWICKLER.md) und die Nutzungsrechte an Schriften, falls eine mitgeliefert wird (V-06).

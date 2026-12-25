@@ -312,14 +312,17 @@ public sealed partial class Fernlicht
             float speed = e.angry ? ChaseSpeed(e, species) : species.stroll;
             if (e.kind == KindCrab && e.angry)
             {
-                float arc = e.phase + clock * .33f;
-                tx = x + Sin(arc) * 1.05f + u * .16f;
-                tz = z + Cos(arc) * 1.05f + w * .16f;
                 speed = laser ? cfg.crabSpeed : cfg.swarmSpeed;
-                if (dis < 3.2f)
+                tx = x;
+                tz = z;
+                if (CrabsCloser(e, dis) >= cfg.crabPack)
                 {
-                    tx = x;
-                    tz = z;
+                    // Die übrigen Krabben umkreisen die Figur, bis eine Angreiferin ausfällt
+                    float arc = Atan2(e.x - x, e.z - z) + (i % 2 == 0 ? .35f : -.35f);
+                    tx = x + Sin(arc) * CrabRing;
+                    tz = z + Cos(arc) * CrabRing;
+                    if (Abs(dis - CrabRing) < 1)
+                        speed *= .4f;
                 }
             }
             e.recovery = Max(0, e.recovery - dt);
@@ -464,6 +467,23 @@ public sealed partial class Fernlicht
         e.stride += travel * cfg.animalCadence * species.step;
     }
 
+    const float CrabRing = 4.6f; // Abstand wartender Krabben (m)
+
+    /// <summary>Zahl der lebenden Krabben, die näher an der Spielfigur sind als diese.</summary>
+    int CrabsCloser(Animal crab, float distance)
+    {
+        int count = 0;
+        foreach (Animal other in creatures)
+            if (
+                other != crab
+                && other.kind == KindCrab
+                && other.health > 0
+                && D(other.x, other.z) < distance
+            )
+                count++;
+        return count;
+    }
+
     /// <summary>Schiebt Tiere auseinander, damit ein Schwarm nicht ineinander steht. Ergebnis in m/s.</summary>
     Vector2 KeepApart(int index, Species species)
     {
@@ -476,7 +496,7 @@ public sealed partial class Fernlicht
                 continue;
             float dx = e.x - other.x,
                 dz = e.z - other.z;
-            float room = (species.width + SpeciesOf(other).width) * .8f;
+            float room = (species.Room + SpeciesOf(other).Room) * .8f;
             float square = dx * dx + dz * dz;
             if (square >= room * room)
                 continue;

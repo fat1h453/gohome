@@ -5,7 +5,7 @@
 ## Technik
 
 - **V-01** Teilweise umgesetzt: `FernSoak.Run` spielt viele Seeds mit zufälligen Eingaben durch. Offen (optional) ist die Prüfung, ob jeder Questort zu Fuß erreichbar ist.
-- **V-02 (optional)** Debug-Werte aus einer einzigen Tabelle mit Name, Schlüssel, Bereich, Einheit und Standard erzeugen. Heute steht jeder Wert an bis zu sechs Stellen; B-02 und B-08 sind Folgen davon.
+- **V-02** Umgesetzt: Alle Debug-Werte stehen in einer Liste (`Tools()` in `Debug/Fernlicht.Tools.cs`).
 - **V-03** Umgesetzt: Sammelzeichnen für Weltobjekte, Wetter auf der Grafikkarte, Schneeflocken werfen keinen Schatten mehr.
 - **V-04 (optional)** Collider aus `BuildWorldBodies` entfernen oder nur im Editor erzeugen, da die Spiellogik sie nicht nutzt.
 - **V-05 (optional)** Spielstand als Datei statt in der Registry. Das erleichtert Steam Cloud und Sicherungen.
@@ -14,7 +14,7 @@
 
 ## Spiel und Bedienung
 
-- **V-08 (optional)** Schalter "Reduzierte Bewegung". Das Feld `mild` schaltet Kamerawackeln, Neigung und Rückstoß bereits ab, ist aber nirgends einstellbar.
+- **V-08** Umgesetzt: Options > Display > "Reduce camera motion".
 - **V-09 (optional)** Kurzer Text zum aktuellen Questziel, etwa in der Statistikprojektion.
 - **V-10 (optional)** Aktuellen Seed im Pausemenü anzeigen und kopierbar machen.
 - **V-11 (optional)** Flachere Fähigkeitskurve, zum Beispiel Faktor 1,6 statt 3.

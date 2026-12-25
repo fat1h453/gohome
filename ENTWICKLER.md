@@ -42,13 +42,18 @@ Das Spiel besteht aus einer einzigen Unity-Komponente, `Fernlicht`. Sie ist als 
 - **Reihenfolge der Tiere:** Code greift über feste Nummern auf `creatures` zu, zum Beispiel 7 bis 9 für Wölfe und 13 für den Gorilla. Neue Tiere nur am Ende von `Layout` ergänzen und `Ambush` beachten, das ab Nummer 21 Krabben erwartet.
 - **Greifhaken-Route:** Das Tor und die fünf Plattformen drehen sich gemeinsam mit der Wüste. Sie müssen in Reihenfolge erreichbar bleiben, die Reichweite beträgt 37 Meter.
 - **Konstanten:** Die Werte in `Core/Fernlicht.Constants.cs` stehen teilweise in Spielständen und dürfen sich nicht ändern.
-- **Einstellwerte:** `ToolValues` und `toolNames` müssen dieselbe Reihenfolge haben.
+- **Einstellwerte:** Speichernamen (`key`, `presetKey`) in `Tools()` nicht ändern, sonst gehen gespeicherte Werte verloren.
 
 ## Neuen Einstellwert ergänzen
 
 1. Feld mit Vorgabe in der Klasse `Tuning` anlegen (`Debug/Fernlicht.Tuning.cs`).
-2. In `toolNames`, `ToolValues`, `LoadTuning` und `Preset` ergänzen.
-3. Regler in `DrawDebugMenu` hinzufügen.
+2. Eine Zeile in `Tools()` ergänzen (`Debug/Fernlicht.Tools.cs`), zum Beispiel:
+
+```
+Cfg(PageWeather, nameof(Tuning.lightning), "Lightning", "x", 0, 3),
+```
+
+Regler, Speichern, Verwerfen, Zurücksetzen und Presets entstehen daraus von selbst. Zwei weitere Zahlen am Ende sind die Werte für Cozy und Hard. `FernCheck` prüft jeden Eintrag.
 
 ## Speicherdaten
 
@@ -56,12 +61,12 @@ Alles liegt in den Unity-PlayerPrefs:
 
 - `fernlicht.*`: Spielstand, Fertigkeiten, Aussehen, Lautstärken und Anzeigegrößen
 - `nacht.*`: letzte sichere Position
-- `solstice.*`: automatisch gespeicherte Einstellwerte aus dem Debug-Menü
+- `solstice.*`: Einstellwerte aus dem Debug-Menü, gespeichert mit "Save"
 - `aurora.*`: ausdrücklich gespeichertes Preset
 
 ## Modelle und Bewegungen
 
-- `Lumen.bytes` enthält alle Modelle. Den Aufbau beschreibt `LoadMeshes`.
+- `Lumen.bytes` enthält die ursprünglichen Modelle, neuere liegen in eigenen Dateien (siehe "Neue Modelle"). Den Aufbau beschreibt `LoadMeshes`.
 - `RunCycle.csv` enthält 120 Bilder mit je 79 Bewegungskanälen und wird mit `Blender/bake_motion.py` aus `Fernlicht.blend` erzeugt.
 
 ## Headless bauen
@@ -81,6 +86,10 @@ Das Projekt darf dabei nicht im Unity-Editor geöffnet sein. Das Ergebnis liegt 
 `Assets/Editor/FernCheck.cs` prüft, ob bekannte Seeds dieselbe Welt ergeben, ob die Greifhaken-Route erreichbar ist und ob sich die Quest abschließen lässt. Vor jedem Commit ausführen. Neue Schaltflächen und Regler in Menüs mit `MenuButton`, `MenuSlider` und `MenuToggle` anlegen, sonst sind sie mit dem Controller nicht erreichbar.
 
 `Assets/Editor/FernSoak.cs` (Methode `FernSoak.Run`) spielt 50 Sekunden lang viele Welten mit zufälligen Eingaben durch und meldet Ausnahmen und unmögliche Zustände, zum Beispiel Tiere im Boden. Nach Änderungen an Welt, Tieren oder Bewegung ausführen.
+
+`Assets/Editor/FernUi.cs` (Methode `FernUi.Run`) nimmt alle Menüs und Anzeigen in mehreren Auflösungen auf und bedient sie mit simulierter Maus und simuliertem Controller. Die Umgebungsvariablen stehen am Anfang der Datei.
+
+Diese Prüfungen nacheinander ausführen, nie gleichzeitig, auch nicht in zwei Projektkopien: Sie teilen sich die PlayerPrefs des Unity-Editors und würden sich gegenseitig Testwerte hinterlassen.
 
 Testläufe sind stumm: Mit `-batchmode` spielt das Spiel nie Ton ab, bei einem Lauf mit Fenster hilft `Fernlicht.exe -mute` (`Silent` in `Audio/Fernlicht.Audio.cs`).
 

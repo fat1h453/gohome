@@ -48,6 +48,7 @@ public sealed partial class Fernlicht
         public float wolfSpeed = 6.24f; // Tempo der Wölfe
         public float swarmSpeed = 12.4f; // Tempo der Krabben ohne Handschuh
         public float crabSpeed = 4.8f; // Tempo der Krabben, wenn man den Handschuh hat
+        public float crabPack = 3; // so viele Krabben greifen gleichzeitig an
         public float vision = 15.0f; // Sichtweite der Biene
         public float cone = 0.26f; // Sichtfeld der Biene (1 = nur geradeaus)
         public float hearing = 1.0f; // Gehör der Biene

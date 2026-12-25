@@ -33,7 +33,9 @@ public static class FernSoak
         Application.logMessageReceived += OnLog;
         try
         {
-            PlayerPrefs.DeleteKey("fernlicht.nacht");
+            // Immer mit den Vorgaben spielen, unabhängig von gespeicherten Einstellungen
+            foreach (string key in FernCheck.StoredKeys())
+                PlayerPrefs.DeleteKey(key);
             game = new GameObject("FernSoak").AddComponent<Fernlicht>();
             Call("Awake");
             Set("characterEditorOpen", false);
@@ -158,7 +160,9 @@ public static class FernSoak
             float ox = (float)Of(animal, "ox"),
                 oz = (float)Of(animal, "oz"),
                 away = Mathf.Sqrt((ax - ox) * (ax - ox) + (az - oz) * (az - oz));
-            if (i >= 29 && away > (float)Of(table[id], "leash") + 25)
+            // leash 0: Die Art darf die Figur durch das ganze Biom verfolgen
+            float leash = (float)Of(table[id], "leash");
+            if (i >= 29 && leash > 0 && away > leash + 25)
                 Report(id + " ist weit von zu Hause weg");
         }
     }

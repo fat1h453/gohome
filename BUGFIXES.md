@@ -9,17 +9,17 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 | B-01 | Gorilla lässt keine Angel fallen, Spiel nicht abschließbar | kritisch | behoben, automatisch geprüft |
 | B-02 | Tierwerte im Debug-Menü lösen Ausnahme aus | hoch | behoben, automatisch geprüft |
 | B-03 | Todesbildschirm ohne Mauszeiger nach Pause beim Sterben | hoch | behoben, im Spiel noch zu testen |
-| B-04 | Startskripte suchen Unity 6000.3.9f1 | hoch | behoben; der Build-Befehl läuft headless, die .cmd-Dateien selbst sind noch nicht gestartet |
+| B-04 | Startskripte suchen Unity 6000.3.9f1 | hoch | behoben; `Unity-Start.cmd` baut und startet das Spiel (geprüft am 25.12.2026), `Unity-Android-Build.cmd` ist nicht gestartet |
 | B-05 | Frühes Gespräch mit dem Inuit bringt die Quest durcheinander | mittel | behoben, automatisch geprüft |
 | B-06 | Lautstärke aus dem Optionsmenü wird beim Start überschrieben | mittel | behoben, im Spiel noch zu testen |
 | B-07 | Schneeball fliegt durch Gelände und blockiert weitere Würfe | mittel | Gelände behoben und automatisch geprüft; weiterhin nur ein Ball gleichzeitig |
-| B-08 | Presets speichern nicht alle Werte | niedrig | teilweise behoben: Schneeball-, Schadens- und Tierwerte; Seite Skills fehlt noch |
-| B-09 | Regler und Knöpfe ohne Wirkung | niedrig | teilweise behoben: "Character setup" wirkt jetzt |
+| B-08 | Presets speichern nicht alle Werte | niedrig | behoben, automatisch geprüft: Alle Werte stehen in einer Liste |
+| B-09 | Regler und Knöpfe ohne Wirkung | niedrig | behoben: "Character setup" wirkt, wirkungslose Regler und Palettenknöpfe sind entfernt |
 | B-10 | Heilungs-Rückmeldung rechnet fest mit 100 HP | niedrig | behoben, im Spiel noch zu testen |
 | B-11 | Lautstärkeänderung geht bei "Restart Game" verloren | niedrig | behoben, im Spiel noch zu testen |
 | B-12 | Kleine Werte für "Healed HP per level" bleiben nicht erhalten | niedrig | behoben, im Spiel noch zu testen |
 | B-13 | README nennt falsche Taste für die Statistik | niedrig | behoben |
-| B-14 | Krabben stecken im Wasserbiom ineinander | mittel | behoben, auf Bildern geprüft |
+| B-14 | Krabben stecken im Wasserbiom ineinander | mittel | behoben, auf Bildern geprüft, Schwierigkeit noch nicht gespielt |
 | B-15 | Umgebungsschleifen springen hörbar am Schleifenpunkt | niedrig | behoben durch neue Schleifen, gemessen, nicht angehört |
 
 ## B-01 Gorilla lässt keine Angel fallen
@@ -116,7 +116,7 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Reproduktion:** Das Wasserbiom betreten und stehen bleiben, bis mehrere Krabben angreifen.
 - **Auswirkung:** Bis zu acht Krabben stapeln sich am selben Punkt, einzelne Angriffe sind nicht zu erkennen.
 - **Ursache:** Die Tiere laufen alle auf denselben Punkt zu, ein Mindestabstand fehlte.
-- **Lösung:** `KeepApart` in `Creatures/Fernlicht.Creatures.cs` schiebt nahe Tiere auseinander.
+- **Lösung:** Nur drei Krabben greifen gleichzeitig an, die übrigen umkreisen die Figur mit 4,6 m Abstand und rücken nach (`CrabsCloser`, Wert "Crabs attacking at once" im Debug-Menü). `KeepApart` schiebt nahe Tiere auseinander; das allein reichte im fertigen Player nicht.
 
 ## B-15 Hörbarer Sprung in den Umgebungsschleifen
 

@@ -21,6 +21,8 @@ public sealed partial class Fernlicht
         public float step = 3.34f; // Schrittphase je Meter
         public float radius = .458f; // Radius gegen Hindernisse
         public float width = .754f; // Abstand, auf den die Spielfigur weggeschoben wird
+        public float room = 0; // Platzbedarf unter Tieren (m), 0 = wie width
+        public float Room => room > 0 ? room : width;
         public float centre = .65f; // Höhe der Körpermitte
         public float hitRadius = .64f; // Trefferradius für Schneebälle
         public float mouthY = .8f; // Maulhöhe für Atemwolken
@@ -57,6 +59,7 @@ public sealed partial class Fernlicht
         {
             kind = KindCrab,
             biome = BiomeWater,
+            room = 1.15f,
             sense = 14.4f,
             strike = 2.16f,
             windup = .32f,

@@ -383,6 +383,7 @@ public sealed partial class Fernlicht
             Cfg(PageWildlife, nameof(Tuning.wolfSpeed), "Wolf speed", "m/s", 1, 15),
             Cfg(PageWildlife, nameof(Tuning.swarmSpeed), "Crab rush", "m/s", 1, 20),
             Cfg(PageWildlife, nameof(Tuning.crabSpeed), "Crab speed with glove", "m/s", 1, 15),
+            Cfg(PageWildlife, nameof(Tuning.crabPack), "Crabs attacking at once", "", 1, 8, 2, 5),
             Cfg(PageWildlife, nameof(Tuning.vision), "Bee sight range", "m", 2, 30),
             Cfg(PageWildlife, nameof(Tuning.cone), "Bee view threshold", "", -.95f, .99f),
             Cfg(PageWildlife, nameof(Tuning.hearing), "Bee hearing", "x", 0, 2),
