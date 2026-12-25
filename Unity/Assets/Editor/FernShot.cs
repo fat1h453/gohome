@@ -96,8 +96,14 @@ public static class FernShot
             Call("Awake");
             Set("characterEditorOpen", false);
         }
-        Call("Roll", (int)Num("seed", 42));
-        Call("Layout");
+        int seed = (int)Num("seed", 42);
+        if ((int)Get("worldSeed") != seed)
+        {
+            UnityEngine.Object.DestroyImmediate((GameObject)Get("worldRoot"));
+            Set("worldRoot", null);
+            Call("RebuildWorld", seed);
+        }
+        Call("ReviveAll");
         Set("state", 1);
         float day = Num("day", 1);
         Set("dayMode", day > .5f ? 1 : 2);
