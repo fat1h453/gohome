@@ -1,74 +1,62 @@
-# KI-Plan für das Unity-Spiel Go Home
+# KI-PLAN – Welt, Fortbewegung und Fortschritt
 
-Lies die Kontextdatei `CLAUDE.md`.
+Lies vor der Umsetzung die Kontextdatei CLAUDE.md. Die weiteren Teilpläne stehen in KI-PLAN2.md bis KI-PLAN5.md.
 
-## 1. Wasserbiom
+Alle neuen Werte und Funktionen sollen im Debug-Menü konfigurierbar sein.
 
-Verstärke den Regen, sodass er deutlich stärker strömt. Das Gewitter soll kräftiger wirken und die Umgebung durch Blitze stärker aufhellen. Erhöhe die Lautstärke der Regen- und Donnergeräusche deutlich.
+## Wasserbiom
 
-## 2. Respawn-Item als Buchstabe R
+Verstärke den strömenden Regen und das Gewitter. Blitze sollen die Umgebung stärker aufhellen. Regen- und Donnergeräusche sollen deutlich lauter sein.
 
-Gestalte den Respawn-Stern in Form eines „R“, damit die zugehörige Taste erkennbar ist. Seine bisherige Funktionsweise bleibt erhalten. Das Item hat nur ein Auge. Dafür dient die obere Öffnung des Buchstabens R.
+## Absturzstelle
 
-## 3. Leere Texte
+Gestalte das abgestürzte Flugzeug stärker wie ein Raumschiff. Es soll stellenweise brennen und rauchen.
 
-Wenn eine Textkonfiguration leer ist, soll kein Popup erscheinen.
+## Grapple und Weltfortschritt
 
-## 4. Gesichtsausdrücke
+- Seile liegen nicht mehr auf der Karte. Affen lassen sie fallen. Die Drop-Wahrscheinlichkeit ist im Debug-Menü einstellbar.
+- Es wird nur ein Seil gedroppt, da für den Grapple nur noch ein Seil und ein Bienenstachel benötigt werden. Sobald der Spieler den Grapple besitzt, werden weder Seil noch Bienenstachel gedroppt.
+- Entferne die Atmungskanister aus der Wüste. Behebe den Fehler, durch den sich die Winteranzugskiste dort nicht öffnen lässt.
+- Vom Wüstenboden aus darf der Spieler nicht direkt auf den höchsten Berg grapplen. Der Aufstieg soll schrittweise von Hügel zu Hügel erfolgen. Die Grapple-Reichweite soll im Debug-Menü einstellbar sein.
 
-Modelliere neue Gesichtsausdrücke, die sich je nach HP-Schwelle ändern.
+### Grapple-Animation
 
-## 5. Kleidung und Ausrüstung
+Der Haken magnetisiert sich schnell am Ankerpunkt. Anschließend wird die Figur zum Anker gezogen und hält sich am Seil fest. Das verbundene Seil soll dabei wellenförmig wie eine La-Ola-Welle schwingen.
 
-Modelliere neue Kleidung im retro-futuristischen Stil. Die Startkleidung soll weiterhin kaputt und zerrissen sein.
+## Snowball Glove
 
-- Am Gürtel befinden sich kaputte LEDs.
-- Die Antenne des Rucksacks ist geknickt und beschädigt.
-- Am linken Unterarm befindet sich ein Bedienfeld mit einem gesprungenen und zerkratzten Display. Es ist nicht funktionsfähig.
-- Der vordere Schnallpunkt auf der Brust bleibt eckig. Er zeigt wie der Rucksack den CO2-Zustand an, ist jedoch kleiner und ebenfalls eckig.
+Ersetze die Optik durch einen weiß-blauen rechten Handschuh. Die Figur hält ihn mit der Handfläche nach oben. Der weiß-bläuliche Schneeball schwebt und rotiert direkt darüber. Zwischen Handfläche und Schneeball befindet sich kein weiteres Objekt.
 
-Die Winterkleidung soll weiß und blau gestaltet sein und ebenfalls einen stärker retro-futuristischen Stil erhalten.
+Beim Abschuss erhält der Schneeball zusätzliche Schneeeffekte. Ergänze einen Abschussklang und einen Klang für das Zerplatzen beim Treffer.
 
-## 6. Leuchtdistanzen
+## Sprungstiefel und Angel
 
-Mache die Distanz, ab der ein Objekt zu leuchten beginnt, für jedes Objekt einzeln im Debug-Menü einstellbar.
+Der Gorilla trägt Sprungstiefel mit einer Gasfeder unter der Sohle. Damit springt er zum Spieler. Wird er besiegt, lässt er die Stiefel fallen und bohrt sich wie die anderen Tiere in den Boden.
 
-## 7. Angriffsanimationen der Tiere
+Die Stiefel sind weiß, ihr Dämpfungseffekt ist lila. Am Gorilla sind sie sehr groß und breit. Sie passen sich an die Füße der Spielfigur an.
 
-Das Ende der Angriffsanimationen wirkt zu abrupt. Beim finalen Schlag werden Frames übersprungen. Verfeinere die Animationen, sodass der letzte Schlag vollständig und flüssig wirkt.
+Die Angel wird nicht mehr vom Gorilla gedroppt. Sie liegt auf einer Erhöhung im Herbstbiom, die nur mit den Sprungstiefeln erreichbar ist. Der Spieler muss mit ihnen nacheinander auf drei jeweils höhere Baumstämme springen, um die Angel zu erreichen.
 
-## 8. Priorität und Ablauf des Respawns
+### Dämpfungssprung
 
-Wenn der Spieler ein Respawn-Item bei sich trägt, soll er zuerst direkt am Ort seines Todes respawnen. Ein bereits platziertes Respawn-Item wird erst verwendet, wenn der Spieler kein Item bei sich trägt.
+Der normale Sprung bleibt unverändert. Mit den Sprungstiefeln kann eine erneute Sprungeingabe das Abstoßen vom Boden auslösen. Dazu gehören ein Dämpfungseffekt, ein Klang und eine neue Animation, bei der sich die Figur um die eigene Achse dreht.
 
-Beim Respawn vor Ort hilft das Item dem Spieler beim Aufstehen und beatmet ihn mit CO2, ähnlich wie die Atmungskanister.
+Während des Dämpfungssprungs kann die Figur zunächst nicht angreifen. Wie die maximale CO2-Menge und die Sprintgeschwindigkeit soll sich der Dämpfungssprung bis Level 10 verbessern lassen. Dafür ist eine konfigurierbare Anzahl an Dämpfungssprüngen erforderlich.
 
-Beim Transport durch ein platziertes Respawn-Item wird der Spieler ebenfalls mit CO2 beatmet. Die Umarmung und die Verabschiedung bleiben erhalten.
+Jedes Level erhöht die Sprunghöhe um einen einstellbaren Multiplikator. Ab einem einstellbaren Level sind Angriffe während des Dämpfungssprungs möglich. Ab einem weiteren einstellbaren Level ist ein zusätzlicher Dämpfungssprung in der Luft möglich.
 
-## 9. Charaktereditor
+Alle Werte, einschließlich Levelgrenzen, benötigter Sprunganzahl und Höhenmultiplikator, sollen im Debug-Menü konfigurierbar sein.
 
-Der Charaktereditor soll zu Beginn jedes Mal einen anderen Charakter zufällig zusammenstellen.
+## Abschluss beim Inuit und Rückkehr in den Dschungel
 
-## 10. Schwebendes Speicherterminal
+Sobald der Inuit den Fisch erhält, entfällt die bisherige Rettungsaktion. Stattdessen lädt er die Figur in sein Iglu ein, das nun erstmals betreten werden kann. Beide sitzen sich auf sechsbeinigen Stühlen gegenüber und führen einen Dialog. Die Dialoge bleiben im Debug-Menü konfigurierbar.
 
-Füge am Flugzeugwrack ein halb kaputtes Terminal hinzu, an dem die Spielsession gespeichert werden kann. An anderen Orten soll das Speichern nicht möglich sein. Der Spieler kann beliebig oft speichern.
+Bei der Rückkehr in den Dschungel liegt der Gorilla halb unter einem runden Riesenfelsen. Er versucht vergeblich, sich zu befreien. Die Affen stehen um ihn herum und versuchen, den Felsen zu entfernen. Ab diesem Zeitpunkt greifen die Dschungeltiere den Spieler nicht mehr an.
 
-### Darstellung
+Mit der Angelrute kann der Spieler den Felsen so hoch in die Luft schleudern, dass er nicht mehr sichtbar ist. Anschließend kommen alle Dschungeltiere zum Spieler und bedanken sich durch deutlich erkennbare Körpersprache und wohlwollende Geräusche.
 
-- Das Terminal schwebt in der Luft, schwankt leicht und neigt sich etwas.
-- Es besitzt einen Rahmen. Das holografische Display wird leicht vor dem Rahmen projiziert.
-- Aus dem beschädigten Terminal springen Funken. Es funktioniert noch so weit, dass der letzte Speicherzeitpunkt ablesbar ist.
-- Der holografische Text zeigt stets den Zeitpunkt der letzten Speicherung an. Die Projektion ist sattgrün, das Datum weiß.
-- Verwende eine futuristische digitale Schriftart.
+Danach kann der Spieler mit E beim Gorilla das Folgen aktivieren oder deaktivieren. Der Gorilla folgt in jedes Biom und kämpft für den Spieler, wenn dieser angegriffen wird. Wird das Folgen deaktiviert, kehrt er zu seinem Bananenbaum zurück.
 
-### Datum und Uhrzeit
+Bei jeder Rückkehr in den Dschungel begrüßen die Tiere den Spieler freudig mit passenden Animationen und Geräuschen. Die Nachtvarianten der Dschungeltiere schlafen dann tief und ohne rote Augen. Die Riesenschnecke bleibt eine Ausnahme und ist weiterhin nur nachts vorhanden und feindlich.
 
-Das Datumsformat und die Zeitzone sollen sich nach den Einstellungen des Betriebssystems des Spielers richten. Zeige das vollständige Datum und die Uhrzeit einschließlich Nanosekunden an.
-
-### Speicherknopf
-
-Der neongrüne Speicherknopf schwebt am Terminal und schwankt leicht. Er sieht wie ein „E“ aus und zeigt damit an, dass der Spieler ihn mit der Taste `E` betätigen und speichern kann.
-
-## Debug-Menü
-
-Alle neuen Punkte und ihre Werte sollen jederzeit im Debug-Menü konfigurierbar sein.
+Der Snowball Glove verursacht beim Jeti keinen Schaden. Der Jeti lacht darüber. Um ihn zu besiegen, benötigt der Spieler den Gorilla.
