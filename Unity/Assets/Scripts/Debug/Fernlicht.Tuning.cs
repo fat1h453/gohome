@@ -5,6 +5,23 @@ public sealed partial class Fernlicht
 {
     class Tuning
     {
+        // Sichtweiten in Metern ab der Kamera, Debug-Seite Distance
+        public float lodDetail = 70; // ab hier genügt das vereinfachte Fernmodell
+        public float lodShadow = 25; // ab hier wirft das Fernmodell den Schatten
+        public float seeShadow = 50; // Schatten, mehr als 50 m fasst das Schattenbild nicht
+        public float seeProps = 110; // Bäume, Felsen, Pflanzen
+        public float seeGrass = 85;
+        public float seeLand = 220; // Geländestücke
+        public float seeSky = 400; // Wolken und Berge
+        public float seeDecor = 1.6f; // Faktor auf die Sichtweite jedes Dekorationsstücks
+        public float decorLimit = 48; // höchstens so viele Dekorationsstücke im Bild
+        public float seeEffects = 45; // Gischt am Kühlrohr
+        public float seeAnimals = 95;
+        public float seeEyes = 45; // Leuchtaugen bei Nacht
+        public float seePeople = 120; // Inuit, Biene, Respawnkanister
+        public float seeLamps = 35; // Lichtschein von Lampen, ab der Figur
+        public float fog = 1; // Dichte des Nebels, er begrenzt die Sicht zusätzlich
+
         public float sprintGate = 3.8f; // Tempo, ab dem die Sprintanimation einsetzt (m/s)
         public float sneakSpeed = 2.16f; // Tempo beim Schleichen
         public float jumpForce = 7.49f; // Absprungtempo

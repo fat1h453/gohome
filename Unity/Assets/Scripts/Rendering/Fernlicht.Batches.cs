@@ -5,8 +5,6 @@ using UnityEngine;
 public sealed partial class Fernlicht
 {
     const int BatchSize = 500; // Objekte je Zeichenaufruf
-    const float FarModelRange = 30; // ab hier genügt das vereinfachte Fernmodell (m)
-    const float ShadowRange = 50; // Umkreis des Schattenbilds samt Baumhöhe (m)
 
     class Batch
     {
@@ -36,15 +34,15 @@ public sealed partial class Fernlicht
             );
         if (distance < 16 || InView(thing.x, thing.z, 11 * Max(1, thing.s)))
         {
-            Batch batch = distance > FarModelRange && near.far != null ? near.far : near;
+            Batch batch = distance > cfg.lodDetail && near.far != null ? near.far : near;
             batch.visibleAt[batch.visible++] = thing.matrix;
             if (batch.visible == BatchSize)
                 FlushVisible(batch);
         }
-        if (near.shadow && distance < ShadowRange)
+        if (near.shadow && distance < cfg.seeShadow)
         {
             // Im groben Schattenbild fällt die Vereinfachung schon früher nicht mehr auf
-            Batch batch = distance > 14 && near.far != null ? near.far : near;
+            Batch batch = distance > cfg.lodShadow && near.far != null ? near.far : near;
             batch.shadingAt[batch.shading++] = thing.matrix;
             if (batch.shading == BatchSize)
                 FlushShading(batch);

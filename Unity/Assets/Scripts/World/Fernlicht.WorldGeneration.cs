@@ -464,7 +464,7 @@ public sealed partial class Fernlicht
             float distance = fire
                 ? Sq(lamp.x - cx) + Sq(lamp.z - cz) + Sq(lamp.y - cy)
                 : Sq(lamp.x - x) + Sq(lamp.z - z) + Sq(lamp.y - y);
-            float cutoff = lamp.id == "wood" ? fireViewDistance : 25f;
+            float cutoff = lamp.id == "wood" ? fireViewDistance : cfg.seeLamps;
             if (distance >= cutoff * cutoff)
                 continue;
             if (distance >= localLights[7].r)

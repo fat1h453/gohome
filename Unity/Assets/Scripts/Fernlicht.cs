@@ -274,6 +274,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         accum += Min(dt, .1f) * (state == StatePlaying ? cfg.timeScale : 1);
         while (accum >= 1f / 90)
         {
+            RememberStep();
             Sim(1f / 90);
             accum -= 1f / 90;
         }
@@ -544,9 +545,14 @@ public sealed partial class Fernlicht : MonoBehaviour
         SaveMix();
     }
 
+#if UNITY_EDITOR
+    static System.Action demoInput; // Vorführung im Editor, siehe Editor/FernShow.cs
+#endif
+
     /// <summary>Von Unity in jedem Bild aufgerufen: Eingabe lesen, simulieren, zeichnen.</summary>
     void Update()
     {
+        HideBetween();
         if (pendingWorld >= 0)
         {
             int seed = pendingWorld;
@@ -568,7 +574,12 @@ public sealed partial class Fernlicht : MonoBehaviour
                 orbLevelUpType = 0;
         }
         if (viewCamera)
-            viewCamera.farClipPlane = Mathf.Max(420, fireViewDistance + 60);
+            viewCamera.farClipPlane = Mathf.Max(
+                420,
+                fireViewDistance + 60,
+                cfg.seeSky + 60,
+                cfg.seeLand + 60
+            );
         HandleMobileInput();
         ReadGamepad(dt);
         bool click = !Application.isMobilePlatform && Input.GetMouseButtonDown(0);
@@ -640,10 +651,14 @@ public sealed partial class Fernlicht : MonoBehaviour
                 !Application.isMobilePlatform && Input.GetMouseButton(1) || padAim || mobileAim
             );
             mobileFireTap = false;
+#if UNITY_EDITOR
+            demoInput?.Invoke();
+#endif
         }
         projector = Mathf.MoveTowards(projector, skillStatsOpen ? 1 : 0, dt * cfg.projection * 5);
         Tick(dt);
         SyncBodies();
+        ShowBetween(accum * 90);
         DrawScene(viewCamera.aspect);
         Graphics.ExecuteCommandBuffer(depthPass);
     }

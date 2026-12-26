@@ -10,7 +10,7 @@ public sealed partial class Fernlicht
     {
         public string id; // Modellname
         public int count; // Anzahl im Biom
-        public float range = 48; // Sichtweite in Metern
+        public float range = 48; // Sichtweite in Metern, mal cfg.seeDecor
         public float scale = 1; // mittlere Größe
         public float room = 2.2f; // freier Platz zu Bäumen und Hindernissen
         public bool shore; // großes Stück: nur nahe am Inselrand, abseits der Wege
@@ -28,7 +28,6 @@ public sealed partial class Fernlicht
         public float size; // Größe
     }
 
-    const int DecorLimit = 24; // höchstens so viele Stücke je Bild, die nächsten zuerst
     const int TumbleweedCount = 6; // rollende Steppenläufer rund um die Spielfigur
 
     static readonly DecorKind[][] decorKinds =
@@ -307,7 +306,7 @@ public sealed partial class Fernlicht
         foreach (DecorItem item in decor)
         {
             float distance = Dist(item.x - cx, item.z - cz);
-            if (distance > item.kind.range || Ahead(item.x, item.z) < -3)
+            if (distance > item.kind.range * cfg.seeDecor || Ahead(item.x, item.z) < -3)
                 continue;
             int place = decorNear.Count;
             while (
@@ -315,11 +314,11 @@ public sealed partial class Fernlicht
                 && Dist(decorNear[place - 1].x - cx, decorNear[place - 1].z - cz) > distance
             )
                 place--;
-            if (place >= DecorLimit)
+            if (place >= (int)cfg.decorLimit)
                 continue;
             decorNear.Insert(place, item);
-            if (decorNear.Count > DecorLimit)
-                decorNear.RemoveAt(DecorLimit);
+            if (decorNear.Count > (int)cfg.decorLimit)
+                decorNear.RemoveAt(decorNear.Count - 1);
         }
         foreach (DecorItem item in decorNear)
             DrawDecorItem(item);
@@ -405,7 +404,7 @@ public sealed partial class Fernlicht
                 size = s * .78f,
             }
         );
-        if (Dist(item.x - cx, item.z - cz) > 28)
+        if (Dist(item.x - cx, item.z - cz) > cfg.seeEffects)
             return;
         for (int i = 0; i < 6; i++)
         {

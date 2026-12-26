@@ -22,6 +22,8 @@ Shader "Fernlicht/Atmosphere" {
   _SnowGlove ("Snow glove",Float) = 0
   _Chrome ("Chrome",Range(0,1)) = 0
   _Fill ("Fill light",Range(0,1)) = 0
+  _FogScale ("Fog density",Float) = 1
+  _EyeRange ("Glowing eye range",Float) = 45
  }
  SubShader {
   Tags {"RenderType"="Opaque" "Queue"="Geometry"}
@@ -35,7 +37,7 @@ Shader "Fernlicht/Atmosphere" {
    #pragma multi_compile_instancing
    #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
-   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
+   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
 float occlusion(float3 p){
  float2 uv=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
@@ -95,7 +97,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     return o;
    }
    float4 frag(ToPixel i):SV_Target{
-   if(_Beacon>.5){float h=saturate(_Health);float fade=_AnimalEye>.5?1.0-smoothstep(12.0,30.0,length(i.world-_WorldSpaceCameraPos)):1.0;return float4(lerp(float3(.65,.12,.08),float3(.18,.66,.28),h)*(.75+.12*h)*fade,1.0);}
+   if(_Beacon>.5){float h=saturate(_Health);float fade=_AnimalEye>.5?1.0-smoothstep(_EyeRange*.4,_EyeRange,length(i.world-_WorldSpaceCameraPos)):1.0;return float4(lerp(float3(.65,.12,.08),float3(.18,.66,.28),h)*(.75+.12*h)*fade,1.0);}
     float3 pos=i.world; float3 col=i.col;
  float3 d=pos-_WorldSpaceCameraPos;
  float3 dir=normalize(d);
@@ -213,7 +215,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   c*=1.0-.49*exp(-dot(footDistance,footDistance));
   float lowMist=exp(-.292*max(pos.y,0.0))*(.81+.19*sin(pos.z*.33+pos.x*.24+_Phase*.126));
   float path=max(0.0,dep-5.0);
-  float fog=1.0-exp(-path*(.012+.00091*path+.024*lowMist+.00127*_Mood.z*path)*(1.0+1.5*_Canister));
+  float fog=1.0-exp(-path*(.012+.00091*path+.024*lowMist+.00127*_Mood.z*path)*(1.0+1.5*_Canister)*_FogScale);
   canisterFog=fog*_Canister;
   float dune=sin(pos.x*3.1+pos.z*6.2+sin(pos.x*.86+pos.z*.56)*2.1);
   c+=_Mood.y*float3(.143,.086,.027)*smoothstep(.06,.68,col.r-col.b)*(.86+.31*dune);

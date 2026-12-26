@@ -15,6 +15,7 @@ using UnityEngine;
 ///   view     Spielansicht. biome=0-4 day=0-1 yaw= pitch= dist= fov= secs= sowie jedes Zahlen- oder Ja/Nein-Feld
 ///            des Spiels als set.feld=wert, zum Beispiel set.coat=1 set.life=20 set.walkRate=1.8 set.gait=1
 ///            pre.feld=wert setzt das Feld schon vor der Simulation, zum Beispiel pre.birdPause=0
+///            cfg.wert=zahl ändert einen Einstellwert aus der Klasse Tuning, zum Beispiel cfg.seeProps=91
 ///   animal   wie view, dazu id=fox turn= pace= stride= wind= death= gap= (Abstand zur Figur)
 ///            Wespe: hover= Flughöhe, rocket= Sekunden seit dem Abschuss der Raketen
 ///            at=hive dx= dz= stellt die Figur neben einen Ort (Feldpaar hiveX/hiveZ; igloo steht für nx/nz)
@@ -137,6 +138,9 @@ public static class FernShot
         object tuning = Get("cfg");
         Field(tuning, "distance").SetValue(tuning, Num("dist", 4.43f));
         Field(tuning, "baseFov").SetValue(tuning, Num("fov", 56));
+        foreach (var pair in o)
+            if (pair.Key.StartsWith("cfg."))
+                Field(tuning, pair.Key.Substring(4)).SetValue(tuning, Num(pair.Key, 0));
         SetFields("pre.");
         for (float t = 0; t < Num("secs", 1.5f); t += 1f / 90)
             Call("Sim", 1f / 90);

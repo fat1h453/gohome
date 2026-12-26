@@ -88,7 +88,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < lands.Count; i++)
         {
             Thing p = lands[i];
-            if (Ahead(p.x, p.z) > -32 && Dist(p.x - cx, p.z - cz) < 153)
+            if (Ahead(p.x, p.z) > -32 && Dist(p.x - cx, p.z - cz) < cfg.seeLand)
                 Obj(p.id, 0, 0, 0, p.a, 1);
         }
         for (int i = 0; i < props.Count; i++)
@@ -98,11 +98,11 @@ public sealed partial class Fernlicht
                 dz = t.z - cz;
             float range =
                 t.id[0] == 'g'
-                    ? 57
+                    ? cfg.seeGrass
                     : (
                         t.id == "cloud" || t.id == "peak"
-                            ? 325
-                            : (t.id == "wood" ? fireViewDistance : 91)
+                            ? cfg.seeSky
+                            : (t.id == "wood" ? fireViewDistance : cfg.seeProps)
                     );
             if (dx * dx + dz * dz > range * range)
                 continue;
@@ -212,7 +212,7 @@ public sealed partial class Fernlicht
         }
         if (stage < StageSuit)
             Obj("chest", boxX, H(boxX, boxZ) - .06f, boxZ, .81f, 1);
-        if (D(nx, nz) < 85 || state == StateEnding || state == StateFinished)
+        if (D(nx, nz) < cfg.seePeople || state == StateEnding || state == StateFinished)
             Person(nx, H(nx, nz), nz, guardYaw, 2, true);
         float flashBeacon = Sq(Sq(Max(0, Cos(clock * 4.25f))));
         Obj("light", mastX, mastY + 12.45f, mastZ, 0, .47f + flashBeacon * .61f);
@@ -262,7 +262,7 @@ public sealed partial class Fernlicht
                 );
                 renderingSnowballProjectile = false;
             }
-            if (inuitBeamTimer > 0 && D(nx, nz) < 85)
+            if (inuitBeamTimer > 0 && D(nx, nz) < cfg.seePeople)
                 Beam(
                     guardMuzzle.x,
                     guardMuzzle.y,
@@ -424,6 +424,8 @@ public sealed partial class Fernlicht
             mat.SetVector(Centre, center);
             mat.SetFloat("_Phase", clock);
             mat.SetVector("station", new Vector4(mastX, mastY + 12.45f, mastZ, 1));
+            mat.SetFloat("_FogScale", cfg.fog);
+            mat.SetFloat("_EyeRange", cfg.seeEyes);
             mat.SetVector("_Mood", new Vector4(leaf, dust, snow, tide));
         }
         float hpRatio = Mathf.Clamp01(life / Mathf.Max(1f, maxLife));
@@ -529,7 +531,10 @@ public sealed partial class Fernlicht
             guardMuzzle = matrix.MultiplyPoint3x4(new Vector3(0, .031f, .397f));
         if (renderingPlayer && (id == "exo" || id == "harness0" || id == "harness1"))
             orbWorld = matrix.MultiplyPoint3x4(new Vector3(0, .432f, -.466f));
-        if (CastsShadow(id) && Dist(matrix.m03 - cx, matrix.m23 - cz) < 60 || id.StartsWith("land"))
+        if (
+            CastsShadow(id) && Dist(matrix.m03 - cx, matrix.m23 - cz) < cfg.seeShadow + 10
+            || id.StartsWith("land")
+        )
         {
             depthPass.DrawMesh(model, matrix, caster, 0, 0);
         }

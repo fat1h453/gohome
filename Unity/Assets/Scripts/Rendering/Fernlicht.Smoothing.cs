@@ -1,0 +1,183 @@
+using UnityEngine;
+
+// Glättung zwischen zwei Simulationsschritten.
+//
+// Das Spiel rechnet fest 90-mal je Sekunde, der Bildschirm zeigt aber 60, 144 oder 165 Bilder. Ohne Glättung bewegt
+// sich die Figur in manchen Bildern gar nicht und in anderen doppelt, das sieht aus wie Ruckeln. Deshalb zeigt jedes
+// Bild einen Zwischenstand der letzten beiden Schritte. Update stellt danach den echten Stand wieder her.
+public sealed partial class Fernlicht
+{
+    /// <summary>Alle Werte der Spielfigur, die man im Bild als Bewegung sieht.</summary>
+    struct Moment
+    {
+        public float x,
+            y,
+            z,
+            dir,
+            u,
+            w,
+            walkRate,
+            clock,
+            gait,
+            camY,
+            zoom,
+            crouch,
+            grapple,
+            rescueTime;
+        public Vector3 pet,
+            star,
+            snowball;
+    }
+
+    const float SmoothLimit = 1.2f; // weitere Sprünge in einem Schritt sind Ortswechsel, keine Bewegung (m)
+
+    Moment stepBefore; // Stand vor dem letzten Simulationsschritt
+    Moment stepNow; // echter Stand, solange ein Zwischenstand gezeigt wird
+    Moment stepShown; // gezeigter Zwischenstand
+    bool showingBetween = false;
+
+    Moment ReadMoment() =>
+        new Moment
+        {
+            x = x,
+            y = y,
+            z = z,
+            dir = dir,
+            u = u,
+            w = w,
+            walkRate = walkRate,
+            clock = clock,
+            gait = gait,
+            camY = camY,
+            zoom = zoom,
+            crouch = crouch,
+            grapple = grapple,
+            rescueTime = rescueTime,
+            pet = petAt,
+            star = starAt,
+            snowball = snowballPosition,
+        };
+
+    /// <summary>Merkt sich den Stand vor einem Simulationsschritt.</summary>
+    void RememberStep()
+    {
+        stepBefore = ReadMoment();
+        foreach (Animal e in creatures)
+        {
+            e.before = new Vector3(e.x, e.y, e.z);
+            e.beforeDir = e.dir;
+        }
+        foreach (Rocket r in rockets)
+            r.before = r.at;
+    }
+
+    /// <summary>Stellt den Zwischenstand für dieses Bild ein. part: 0 = vorletzter, 1 = letzter Schritt.</summary>
+    void ShowBetween(float part)
+    {
+        stepNow = ReadMoment();
+        Moment a = stepBefore,
+            b = stepNow;
+        bool usable =
+            b.clock > a.clock
+            && b.clock - a.clock < .05f
+            && new Vector3(b.x - a.x, b.y - a.y, b.z - a.z).sqrMagnitude
+                < SmoothLimit * SmoothLimit;
+        if (!usable)
+            return;
+        showingBetween = true;
+        x = Lerp(a.x, b.x, part);
+        y = Lerp(a.y, b.y, part);
+        z = Lerp(a.z, b.z, part);
+        dir = a.dir + Delta(b.dir - a.dir) * part;
+        u = Lerp(a.u, b.u, part);
+        w = Lerp(a.w, b.w, part);
+        walkRate = Lerp(a.walkRate, b.walkRate, part);
+        clock = Lerp(a.clock, b.clock, part);
+        gait = Lerp(a.gait, b.gait, part);
+        camY = Lerp(a.camY, b.camY, part);
+        zoom = Lerp(a.zoom, b.zoom, part);
+        crouch = Lerp(a.crouch, b.crouch, part);
+        grapple = a.grapple > 0 && b.grapple > 0 ? Lerp(a.grapple, b.grapple, part) : b.grapple;
+        rescueTime = Lerp(a.rescueTime, b.rescueTime, part);
+        petAt = Between(a.pet, b.pet, part);
+        starAt = Between(a.star, b.star, part);
+        snowballPosition = Between(a.snowball, b.snowball, part);
+        stepShown = ReadMoment();
+        foreach (Animal e in creatures)
+        {
+            e.now = new Vector3(e.x, e.y, e.z);
+            e.nowDir = e.dir;
+            Vector3 at = Between(e.before, e.now, part);
+            e.x = at.x;
+            e.y = at.y;
+            e.z = at.z;
+            e.dir = e.beforeDir + Delta(e.dir - e.beforeDir) * part;
+            e.shown = at;
+            e.shownDir = e.dir;
+        }
+        foreach (Rocket r in rockets)
+        {
+            r.now = r.at;
+            if (r.before != Vector3.zero)
+                r.at = Between(r.before, r.now, part);
+        }
+    }
+
+    /// <summary>
+    /// Stellt nach dem Bild den echten Stand wieder her. Was inzwischen jemand geändert hat, etwa das Debug-Menü,
+    /// bleibt geändert.
+    /// </summary>
+    void HideBetween()
+    {
+        if (!showingBetween)
+            return;
+        showingBetween = false;
+        Moment s = stepShown,
+            n = stepNow;
+        if (x == s.x && z == s.z)
+        {
+            x = n.x;
+            z = n.z;
+        }
+        Back(ref y, s.y, n.y);
+        Back(ref dir, s.dir, n.dir);
+        Back(ref u, s.u, n.u);
+        Back(ref w, s.w, n.w);
+        Back(ref walkRate, s.walkRate, n.walkRate);
+        Back(ref clock, s.clock, n.clock);
+        Back(ref gait, s.gait, n.gait);
+        Back(ref camY, s.camY, n.camY);
+        Back(ref zoom, s.zoom, n.zoom);
+        Back(ref crouch, s.crouch, n.crouch);
+        Back(ref grapple, s.grapple, n.grapple);
+        Back(ref rescueTime, s.rescueTime, n.rescueTime);
+        Back(ref petAt, s.pet, n.pet);
+        Back(ref starAt, s.star, n.star);
+        Back(ref snowballPosition, s.snowball, n.snowball);
+        foreach (Animal e in creatures)
+        {
+            Back(ref e.x, e.shown.x, e.now.x);
+            Back(ref e.y, e.shown.y, e.now.y);
+            Back(ref e.z, e.shown.z, e.now.z);
+            Back(ref e.dir, e.shownDir, e.nowDir);
+        }
+        foreach (Rocket r in rockets)
+            if (r.before != Vector3.zero)
+                r.at = r.now;
+    }
+
+    static Vector3 Between(Vector3 a, Vector3 b, float part) =>
+        (b - a).sqrMagnitude < SmoothLimit * SmoothLimit ? Vector3.Lerp(a, b, part) : b;
+
+    static void Back(ref float value, float shown, float real)
+    {
+        if (value == shown)
+            value = real;
+    }
+
+    static void Back(ref Vector3 value, Vector3 shown, Vector3 real)
+    {
+        if (value == shown)
+            value = real;
+    }
+}

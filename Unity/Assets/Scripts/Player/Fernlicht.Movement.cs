@@ -217,7 +217,9 @@ public sealed partial class Fernlicht
         }
         if (sp > .35f)
         {
-            dir += Delta(Atan2(u, w) - dir) * dt * 16;
+            // Mit Eingabe gilt die gewünschte Richtung, die Geschwindigkeit folgt ihr erst mit Verzögerung
+            bool steering = Dist(moveX, moveZ) > .1f;
+            dir += Delta(Atan2(steering ? moveX : u, steering ? moveZ : w) - dir) * Sat(dt * 24);
             gait += (u * Sin(dir) + w * Cos(dir) < -.1f ? -1 : 1) * dt * GaitRate(sp);
             foot -= dt;
             if (grounded && foot <= 0)

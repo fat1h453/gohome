@@ -10,14 +10,23 @@ using UnityEngine;
 /// Misst die Geh- und Laufbewegung der Spielfigur: Anlaufen, Anhalten, Hin- und Herlaufen, Kurven.
 /// Aufruf: Unity.exe -batchmode -quit -projectPath Unity -executeMethod FernMotion.Run -logFile motion.log
 /// Umgebungsvariable FERN_OUT (freiwillig): Zielordner für Bildstreifen von der Seite, ein Bild alle 1/15 Sekunde.
-/// Ausgabe je Ablauf: kürzester Schritt, höchstes Fußtempo und höchste Fußbeschleunigung, größter Winkel zwischen
-/// Fuß und Becken, höchstes Drehtempo des Knies.
+/// Gemessen wird wie im echten Spiel: Die Bildrate ist unabhängig von den 90 Simulationsschritten je Sekunde.
+/// FERN_FPS (freiwillig): Bildraten, Vorgabe "144,60". FERN_PLANS (freiwillig): nur diese Abläufe, mit Komma.
+/// Beim Rennen steht die Zahl im Namen für die Sprint-Stufe. Zu jedem Streifen gibt es die Ansicht von hinten und eine
+/// Tabelle (.csv) mit allen Gelenken je Bild.
+/// Ausgabe je Ablauf:
+///   Fußtempo   höchstes Tempo eines Fußes gegenüber dem Körper
+///   zurück     größter Abstand eines Fußes vom Körper, ab etwa 0,75 m sieht es nach Spagat oder Kleben aus
+///   Rutschen   mittleres Tempo der stehenden Füße, 0 = fester Stand
+///   Ruckeln    mittlere Abweichung des Körperwegs je Bild vom gleichmäßigen Weg
+///   Knie       höchstes Drehtempo des Knies
+///   Lücke      größter Abstand zwischen gezeichnetem Fuß und seinem berechneten Platz
+///   Ruck       größte Änderung eines Beinwinkels zwischen zwei Bildern, auf 1/90 s gerechnet, in Grad
 /// </summary>
 public static class FernMotion
 {
     const BindingFlags Any =
         BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
-    const float Step = 1f / 90;
     const int Wide = 150,
         High = 210; // Größe eines Bildes im Streifen
 
@@ -51,7 +60,21 @@ public static class FernMotion
         ["backforth"] = new[] { L(.3f, 0), L(.9f, 1), L(.9f, -1), L(.75f, 1), L(.75f, -1) },
         ["quickturns"] = new[] { L(.4f, 1), L(.35f, -1), L(.35f, 1), L(.35f, -1), L(.8f, 1) },
         ["sprint"] = new[] { L(.3f, 0), L(2.4f, 1, 0, true), L(.8f, 0) },
+        ["sprint2"] = new[] { L(.3f, 0), L(2.4f, 1, 0, true), L(.8f, 0) },
+        ["sprint5"] = new[] { L(.3f, 0), L(2.4f, 1, 0, true), L(.8f, 0) },
+        ["sprint10"] = new[] { L(.3f, 0), L(2.4f, 1, 0, true), L(.8f, 0) },
+        ["walkrun"] = new[] { L(1, 1), L(1, 1, 0, true), L(1, 1), L(.6f, 1, 0, true) },
         ["sprintturns"] = new[] { L(1, 1, 0, true), L(1, -1, 0, true), L(1, 1, 0, true) },
+        ["sprintwasd2"] = new[]
+        {
+            L(.8f, 0, 1, true),
+            L(.5f, 1, 0, true),
+            L(.5f, 0, -1, true),
+            L(.5f, -1, 0, true),
+            L(.4f, 1, 0, true),
+            L(.4f, 1, 1, true),
+            L(.4f, -1, 1, true),
+        },
         ["corners"] = new[] { L(.8f, 1), L(.8f, 0, 1), L(.8f, -1), L(.8f, 0, -1) },
         ["aimstrafe"] = new[] { L(.8f, 1, 0, false, true), L(.8f, -1, 0, false, true) },
     };
@@ -71,8 +94,12 @@ public static class FernMotion
             Set("characterEditorOpen", false);
             UnityEngine.Object.DestroyImmediate((GameObject)Get("worldRoot"));
             Call("RebuildWorld", 42);
+            string only = Environment.GetEnvironmentVariable("FERN_PLANS");
+            string rates = Environment.GetEnvironmentVariable("FERN_FPS");
+            foreach (string rate in (string.IsNullOrEmpty(rates) ? "144,60" : rates).Split(','))
             foreach (var plan in Plans)
-                Play(plan.Key, plan.Value, target);
+                if (string.IsNullOrEmpty(only) || Array.IndexOf(only.Split(','), plan.Key) >= 0)
+                    Play(plan.Key, plan.Value, target, 1f / int.Parse(rate));
         }
         finally
         {
@@ -80,7 +107,7 @@ public static class FernMotion
         }
     }
 
-    static void Play(string name, Leg[] legs, string target)
+    static void Play(string name, Leg[] legs, string target, float frame)
     {
         Set("state", 1);
         Set("dayMode", 1);
@@ -90,25 +117,41 @@ public static class FernMotion
         Set("safeYaw", 0f);
         Call("Spawn");
         Set("fade", 0f);
+        string digits = name.Substring(name.TrimEnd("0123456789".ToCharArray()).Length);
+        Set("sprintSkillLevel", digits == "" ? 1 : int.Parse(digits));
         Set("bodyClock", -1f); // Zeitsprung, die Haltung beginnt neu
+        Set("accum", 0f);
         var feet = (Array)Get("feet");
         var old = new Vector3[2];
-        var oldSpeed = new Vector3[2];
+        var stood = new Vector3[2];
         var knee = new float[2];
-        var began = new float[2];
+        var standing = new bool[2];
+        Vector3 oldBody = default,
+            oldWay = default;
         float time = 0,
             fastest = 0,
-            hardest = 0,
-            shortest = 9,
-            twist = 0,
+            behind = 0,
+            slip = 0,
+            judder = 0,
             bend = 0,
+            gap = 0,
+            jerk = 0,
             nextShot = 0;
+        var angles = new Vector3[2];
+        var spins = new Vector3[2];
+        var table = new System.Text.StringBuilder(
+            "t;x;dir;bodyface;phase;duty;hip;speed;blend;run;"
+                + "Lswing;Lx;Ly;Lz;Lthigh;Lshin;Lpitch;Lmiss;Rswing;Rx;Ry;Rz;Rthigh;Rshin;Rpitch;Rmiss\n"
+        );
         int frames = 0,
-            steps = 0;
+            stands = 0,
+            smooth = 0;
         var strip = new List<Color[]>();
+        var behindStrip = new List<Color[]>();
         foreach (Leg leg in legs)
-            for (float t = 0; t < leg.time; t += Step)
+            for (float t = 0; t < leg.time; t += frame)
             {
+                Call("HideBetween");
                 Call(
                     "InputFrame",
                     leg.a,
@@ -125,78 +168,143 @@ public static class FernMotion
                 );
                 Set("life", 100f);
                 Set("invul", 9f);
-                Call("Sim", Step);
+                Call("Tick", frame);
+                Call("ShowBetween", (float)Get("accum") * 90);
                 float x = (float)Get("x"),
                     y = (float)Get("y"),
                     z = (float)Get("z");
-                Call("UpdateBody", x, y, z, (float)Get("dir"));
-                Call("SolveLegs", y);
-                float heading = (float)Get("bodyFace") + (float)Of(Get("hipTurn"), "at");
+                bool shoot = !string.IsNullOrEmpty(target) && time >= nextShot;
+                if (shoot)
+                {
+                    nextShot += name.StartsWith("sprint") ? 1f / 24 : 1f / 15;
+                    strip.Add(Side(x, y, z, 0));
+                    behindStrip.Add(Side(x, y, z, 1.5707963f));
+                }
+                else
+                {
+                    Call("UpdateBody", x, y, z, (float)Get("dir"));
+                    Call("SolveLegs", y);
+                }
+                float hip = ((Vector3)Of(feet.GetValue(0), "hip")).y + .051f - y;
+                table.AppendFormat(
+                    CultureInfo.InvariantCulture,
+                    "{0:0.0000};{1:0.0000};{2:0.000};{3:0.000};{4:0.000};{5:0.000};{6:0.0000};{7:0.000};{8:0.000};{9:0.000}",
+                    time,
+                    x,
+                    Get("dir"),
+                    Get("bodyFace"),
+                    Get("stepPhase"),
+                    Get("stepDuty"),
+                    hip,
+                    Get("walkRate"),
+                    Get("sprintBlend"),
+                    Get("runness")
+                );
+                var body = new Vector3(x, 0, z);
+                Vector3 way = body - oldBody;
+                // Nur gleichmäßige Fahrt zählt, Anlaufen und Wenden ändern den Weg je Bild von sich aus
+                if (frames > 10 && t > .5f && oldWay.magnitude > .2f * frame)
+                {
+                    judder += Mathf.Abs(way.magnitude - oldWay.magnitude) / oldWay.magnitude;
+                    smooth++;
+                }
                 for (int i = 0; i < 2; i++)
                 {
                     object foot = feet.GetValue(i);
                     var at = (Vector3)Of(foot, "at");
-                    Vector3 speed = (at - old[i]) / Step;
+                    at.y = 0;
+                    Vector3 local = at - body;
                     float shin = (float)Of(foot, "shin") - (float)Of(foot, "thigh");
-                    bool swinging = (bool)Of(foot, "swinging");
+                    bool stands1 = !(bool)Of(foot, "swinging");
                     if (frames > 10)
                     {
-                        fastest = Mathf.Max(fastest, new Vector2(speed.x, speed.z).magnitude);
-                        hardest = Mathf.Max(hardest, (speed - oldSpeed[i]).magnitude / Step);
-                        twist = Mathf.Max(
-                            twist,
-                            Mathf.Abs(
-                                Mathf.DeltaAngle(
-                                    (float)Of(foot, "yaw") * Mathf.Rad2Deg,
-                                    heading * Mathf.Rad2Deg
-                                )
-                            )
-                        );
-                        bend = Mathf.Max(bend, Mathf.Abs(shin - knee[i]) / Step);
+                        fastest = Mathf.Max(fastest, (local - old[i]).magnitude / frame);
+                        behind = Mathf.Max(behind, local.magnitude);
+                        bend = Mathf.Max(bend, Mathf.Abs(shin - knee[i]) / frame);
+                        if (stands1 && standing[i])
+                        {
+                            slip += (at - stood[i]).magnitude / frame;
+                            stands++;
+                        }
                     }
-                    if (swinging && began[i] <= 0)
-                        began[i] = time;
-                    else if (!swinging && began[i] > 0)
+                    var miss = (Vector3)Of(foot, "miss");
+                    var angle = new Vector3(
+                        (float)Of(foot, "thigh"),
+                        (float)Of(foot, "shin"),
+                        (float)Of(foot, "pitch")
+                    );
+                    Vector3 spin = (angle - angles[i]) / frame;
+                    if (frames > 10)
                     {
-                        shortest = Mathf.Min(shortest, time - began[i]);
-                        steps++;
-                        began[i] = 0;
+                        gap = Mathf.Max(gap, miss.magnitude);
+                        Vector3 change = (spin - spins[i]) / 90 * Mathf.Rad2Deg;
+                        jerk = Mathf.Max(jerk, Mathf.Max(Mathf.Abs(change.x), Mathf.Abs(change.y)));
                     }
-                    old[i] = at;
-                    oldSpeed[i] = speed;
+                    angles[i] = angle;
+                    spins[i] = spin;
+                    float height = ((Vector3)Of(foot, "at")).y - (float)Call("H", at.x, at.z);
+                    table.AppendFormat(
+                        CultureInfo.InvariantCulture,
+                        ";{0};{1:0.0000};{2:0.0000};{3:0.0000};{4:0.000};{5:0.000};{6:0.000};{7:0.0000}",
+                        stands1 ? 0 : 1,
+                        local.x,
+                        height,
+                        local.z,
+                        angle.x,
+                        angle.y,
+                        angle.z,
+                        miss.magnitude
+                    );
+                    old[i] = local;
+                    stood[i] = at;
+                    standing[i] = stands1;
                     knee[i] = shin;
                 }
+                table.Append('\n');
+                oldBody = body;
+                oldWay = way;
                 frames++;
-                time += Step;
-                if (!string.IsNullOrEmpty(target) && time >= nextShot)
-                {
-                    nextShot += 1f / 15;
-                    strip.Add(Side(x, y, z));
-                }
+                time += frame;
             }
+        Call("HideBetween");
         Debug.Log(
             string.Format(
                 CultureInfo.InvariantCulture,
-                "FernMotion: {0,-12} Schritte {1,2}  kürzester {2:0.000} s  Fußtempo {3,5:0.0} m/s  Beschleunigung {4,5:0} m/s²  Fuß gegen Becken {5,4:0}°  Knie {6,4:0.0} rad/s",
+                "FernMotion: {0,3:0} fps {1,-12} Fußtempo {2,5:0.0} m/s  zurück {3:0.00} m  Rutschen {4:0.00} m/s  Ruckeln {5,5:0.0} %  Knie {6,4:0.0} rad/s  Lücke {7:0.00} m  Ruck {8,4:0.0}°",
+                1 / frame,
                 name,
-                steps,
-                shortest,
                 fastest,
-                hardest,
-                twist,
-                bend
+                behind,
+                slip / Mathf.Max(1, stands),
+                100 * judder / Mathf.Max(1, smooth),
+                bend,
+                gap,
+                jerk
             )
         );
-        if (strip.Count > 0)
-            WriteStrip(Path.Combine(target, "motion_" + name + ".png"), strip);
+        if (strip.Count == 0)
+            return;
+        string file = Path.Combine(target, $"motion_{name}_{Mathf.RoundToInt(1 / frame)}");
+        WriteStrip(file + ".png", strip);
+        WriteStrip(file + "_behind.png", behindStrip);
+        File.WriteAllText(file + ".csv", table.ToString());
     }
 
-    /// <summary>Bild der Figur von der Seite. Die Kamera fährt mit, der Boden verschiebt sich darunter.</summary>
-    static Color[] Side(float x, float y, float z)
+    /// <summary>Bild der Figur. Die Kamera fährt mit. turn: 0 = von der Seite, sonst Blickrichtung der Kamera.</summary>
+    static Color[] Side(float x, float y, float z, float turn)
     {
         // Nur Himmel, Boden und Figur, damit keine Pflanze die Beine verdeckt
         Call("Illuminate");
-        Call("View", x, y + .85f, z - 4.2f, 0f, 0f, 0f, 30f);
+        Call(
+            "View",
+            x - 4.2f * Mathf.Sin(turn),
+            y + .85f,
+            z - 4.2f * Mathf.Cos(turn),
+            turn,
+            0f,
+            0f,
+            30f
+        );
         Call("Obj", "sky", x, y, z, 0f, 1f);
         foreach (object land in (IList)Get("lands"))
             Call("Obj", Of(land, "id"), 0f, 0f, 0f, Of(land, "a"), 1f);

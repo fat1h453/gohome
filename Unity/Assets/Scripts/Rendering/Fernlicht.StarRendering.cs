@@ -119,7 +119,7 @@ public sealed partial class Fernlicht
         float hug
     )
     {
-        if (size < .01f || Dist(at.x - cx, at.z - cz) > 150)
+        if (size < .01f || Dist(at.x - cx, at.z - cz) > cfg.seePeople)
             return;
         Root(at.x, at.y, at.z, heading, tilt, roll, size);
         Put("starBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);

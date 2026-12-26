@@ -16,6 +16,7 @@ public sealed partial class Fernlicht
         PageWeather,
         PageDay,
         PageCamera,
+        PageDistance,
         PageAudio,
         PageSkills,
         PageQuest,
@@ -42,7 +43,7 @@ public sealed partial class Fernlicht
         DrawWindow(window, "DEBUG", debugAlpha);
         Write(At(150, 14, 640, 36), ToolStatus(), 18, Dim);
 
-        int selected = MenuTabs(At(24, 62, 912, 80), toolPage, ToolPages, 8);
+        int selected = MenuTabs(At(24, 62, 912, 80), toolPage, ToolPages, 9);
         if (selected != toolPage)
         {
             toolPage = selected;

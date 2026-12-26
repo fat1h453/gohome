@@ -14,6 +14,8 @@ public sealed partial class Fernlicht
         public Vector3 at; // Position
         public Vector3 way; // Flugrichtung, Länge 1
         public float flown; // zurückgelegter Weg (m)
+        public Vector3 before; // Glättung, siehe Fernlicht.Smoothing.cs
+        public Vector3 now;
     }
 
     const float RocketGap = .22f; // Pause zwischen zwei Raketen eines Angriffs (s)

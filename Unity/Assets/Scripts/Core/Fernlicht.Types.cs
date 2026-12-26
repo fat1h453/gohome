@@ -50,6 +50,14 @@ public sealed partial class Fernlicht
         public float climb; // Wespe: zusätzliche Flughöhe über Hindernissen
         public float circling; // Wespe: Drehsinn beim Umkreisen, 1 oder -1
         public float stuck; // Wespe: Zeit, seit der sie an einem Hindernis festhängt
+
+        // Glättung zwischen zwei Simulationsschritten, siehe Fernlicht.Smoothing.cs
+        public Vector3 before;
+        public Vector3 now;
+        public Vector3 shown;
+        public float beforeDir;
+        public float nowDir;
+        public float shownDir;
     }
 
     class AnimalTuning

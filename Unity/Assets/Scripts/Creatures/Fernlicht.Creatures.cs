@@ -265,7 +265,7 @@ public sealed partial class Fernlicht
                 );
                 e.breathTimer = Rand(1.7f, 3.2f);
             }
-            if (dis > 57)
+            if (dis > Max(57, cfg.seeAnimals)) // wer zu sehen ist, soll sich auch bewegen
                 continue;
             e.timer -= dt;
             e.voice -= dt;

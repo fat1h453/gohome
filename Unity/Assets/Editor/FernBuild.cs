@@ -33,7 +33,7 @@ public static class FernBuild
     [MenuItem("Fernlicht/Build for Windows")]
     public static void Windows()
     {
-        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Windows"));
+        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Game-Build"));
         Directory.CreateDirectory(dir);
         var settings = new BuildPlayerOptions
         {

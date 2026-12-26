@@ -36,7 +36,7 @@ public sealed partial class Fernlicht
             );
             DrawBee(beeFall * .61f * LoopPose(31, clock * 39), .5f * drop, nightLevel);
         }
-        if (stage < 2 && beePresent && D(hiveX, hiveZ) < 75)
+        if (stage < 2 && beePresent && D(hiveX, hiveZ) < cfg.seePeople)
         {
             Root(
                 beeX,
@@ -52,7 +52,11 @@ public sealed partial class Fernlicht
         for (int i = 0; i < creatures.Count; i++)
         {
             Animal e = creatures[i];
-            if ((e.health <= 0 && e.death <= 0) || Ahead(e.x, e.z) < -3 || D(e.x, e.z) > 66)
+            if (
+                (e.health <= 0 && e.death <= 0)
+                || Ahead(e.x, e.z) < -3
+                || D(e.x, e.z) > cfg.seeAnimals
+            )
                 continue;
             WarningSign(e);
             float dead = e.health > 0 ? 0 : 3.24f - e.death;
