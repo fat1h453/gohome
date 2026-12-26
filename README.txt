@@ -85,3 +85,4 @@ After you bring the fish, the Inuit invites you into the igloo and the story con
 Android
 
 Copy Android-Game-Build/Fernlicht.apk to the phone and open it there. Android asks for permission to install apps from this source. It needs a 64-bit ARM phone with Android 7.1 or newer. Use the on-screen buttons: USE does what E does on the keyboard, SNEAK and RUN stay on until you tap them again.
+Phones and tablets start with simple graphics and a lower resolution, and lower it further if the game runs slowly. Pause > Graphics changes both, along with the FPS limit. If it still stutters, choose the lowest resolution and a limit of 30 FPS.

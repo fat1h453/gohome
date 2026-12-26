@@ -1,0 +1,207 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Einfache Grafik für Tablets und Handys, in den Optionen unter Graphics ("Simple graphics").
+//
+// Auf Mobilgeräten ist sie von Haus aus an, auf dem PC aus. Sie ändert keine Werte im Debug-Menü, sondern begrenzt
+// sie nur beim Zeichnen (siehe Reach). Die Shader Island und BiomeLens rechnen dann mit dem Schlüsselwort FERN_LITE:
+// weniger Schattenabfragen, vier statt acht Lichter und kein clip(), das auf Tablet-Chips verdeckte Bildpunkte teuer
+// macht. Zusätzlich läuft das Spiel auf Mobilgeräten in kleinerer Auflösung und schaltet bei Bedarf weiter herunter.
+public sealed partial class Fernlicht
+{
+    // Grenzen der einfachen Grafik in Metern. Der Nebel verdeckt ohnehin fast alles jenseits von 60 bis 90 m
+    const float LiteDetail = 26, // ab hier das Fernmodell
+        LiteShadowModel = 9,
+        LiteShadow = 26,
+        LiteProps = 80,
+        LiteGrass = 40,
+        LiteLand = 150,
+        LiteSky = 300,
+        LiteDecor = 1, // Faktor auf die Sichtweite der Dekoration
+        LiteDecorCount = 20,
+        LiteWeather = .6f; // Anteil der Wetterteilchen
+
+    const int PhoneHeight = 720, // Bildhöhe auf Mobilgeräten, solange nichts anderes gewählt ist
+        PhoneLowest = 540; // so weit schaltet das Spiel von selbst herunter
+    const float PhoneSlow = 26, // darunter gilt das Spiel als zu langsam (Bilder je Sekunde)
+        PhoneWatch = 5; // so lange wird gemessen (s)
+
+    static readonly int[] PhoneHeights = { 540, 640, 720, 800, 900, 1080, 1200, 1440 };
+
+    bool liteGraphics; // einfache Grafik
+    bool screenAuto = true; // Mobilgerät: Auflösung selbst verringern, bis der Spieler eine wählt
+    bool shadowTurn = true; // in diesem Bild wird das Schattenbild neu gezeichnet
+    Vector4 shadowCentre; // Mittelpunkt des zuletzt gezeichneten Schattenbilds
+    float watchTime; // Messung der Bildrate
+    int watchFrames;
+
+    /// <summary>Sichtweite oder Anzahl aus dem Debug-Menü, bei einfacher Grafik höchstens limit.</summary>
+    float Reach(float value, float limit) => liteGraphics ? Min(value, limit) : value;
+
+    /// <summary>Lädt die Wahl des Spielers. Läuft in LoadScreen.</summary>
+    void LoadQuality()
+    {
+        liteGraphics =
+            PlayerPrefs.GetInt("fernlicht.screen.lite", Application.isMobilePlatform ? 1 : 0) == 1;
+        screenAuto = PlayerPrefs.GetInt("fernlicht.screen.auto", 1) == 1;
+        ApplyQuality();
+    }
+
+    void KeepQuality()
+    {
+        PlayerPrefs.SetInt("fernlicht.screen.lite", liteGraphics ? 1 : 0);
+        PlayerPrefs.SetInt("fernlicht.screen.auto", screenAuto ? 1 : 0);
+        PlayerPrefs.Save();
+        ApplyQuality();
+    }
+
+    void SwitchQuality()
+    {
+        liteGraphics = !liteGraphics;
+        KeepQuality();
+    }
+
+    /// <summary>Stellt Shader und Schattenbild um.</summary>
+    void ApplyQuality()
+    {
+        if (liteGraphics)
+            Shader.EnableKeyword("FERN_LITE");
+        else
+            Shader.DisableKeyword("FERN_LITE");
+        shadowTurn = false; // das nächste Bild zeichnet das Schattenbild auf jeden Fall
+        int size = liteGraphics ? 1024 : 2048;
+        if (!shadowMap || shadowMap.width == size)
+            return;
+        shadowMap.Release();
+        shadowMap.width = shadowMap.height = size;
+        shadowMap.Create();
+    }
+
+    /// <summary>
+    /// Beginnt das Schattenbild. Bei einfacher Grafik entsteht es nur in jedem zweiten Bild neu. Es ist an die Welt
+    /// gebunden und viel größer als der sichtbare Schatten, deshalb fällt das beim Laufen nicht auf.
+    /// </summary>
+    void BeginShadows(Vector4 centre)
+    {
+        // Nach einem Sprung an einen anderen Ort passt das alte Schattenbild nicht mehr
+        bool moved = Max(Abs(centre.x - shadowCentre.x), Abs(centre.y - shadowCentre.y)) > 2;
+        shadowTurn = !liteGraphics || !shadowTurn || moved;
+        depthPass.Clear();
+        if (!shadowTurn)
+            return;
+        shadowCentre = centre;
+        depthPass.SetRenderTarget(shadowMap);
+        depthPass.ClearRenderTarget(true, true, Color.black);
+        caster.SetVector(Centre, centre);
+        caster.SetFloat("_Phase", clock);
+    }
+
+    /// <summary>Auflösungen für Mobilgeräte: der Bildschirm und kleinere Größen im selben Seitenverhältnis, quer.</summary>
+    static List<Vector2Int> PhoneModes(Vector2Int native)
+    {
+        int wide = Mathf.Max(native.x, native.y),
+            high = Mathf.Min(native.x, native.y);
+        var list = new List<Vector2Int>();
+        foreach (int height in PhoneHeights)
+            if (height < high)
+                list.Add(new Vector2Int(Mathf.RoundToInt(height * .5f * wide / high) * 2, height));
+        if (high > 0)
+            list.Add(new Vector2Int(wide, high));
+        return list;
+    }
+
+    /// <summary>Vorgabe für Mobilgeräte: die größte Auflösung bis PhoneHeight, sonst die kleinste.</summary>
+    static Vector2Int PhoneMode(List<Vector2Int> modes)
+    {
+        Vector2Int best = modes.Count > 0 ? modes[0] : Vector2Int.zero;
+        foreach (Vector2Int mode in modes)
+            if (mode.y <= PhoneHeight)
+                best = mode;
+        return best;
+    }
+
+    /// <summary>Nächstkleinere Auflösung, wenn das Spiel zu langsam läuft. Sonst bleibt es bei now.</summary>
+    static Vector2Int SlowerMode(List<Vector2Int> modes, Vector2Int now, float rate, int limit)
+    {
+        float wanted = limit > 0 ? Mathf.Min(PhoneSlow, limit * .85f) : PhoneSlow;
+        int at = modes.IndexOf(now);
+        return rate < wanted && at > 0 && modes[at - 1].y >= PhoneLowest ? modes[at - 1] : now;
+    }
+
+    /// <summary>Misst auf Mobilgeräten die Bildrate im laufenden Spiel und verringert bei Bedarf die Auflösung.</summary>
+    void WatchSpeed(float dt)
+    {
+        if (!Application.isMobilePlatform || !screenAuto)
+            return;
+        // Einzelne lange Bilder, etwa beim Laden, sagen nichts über das Tempo
+        if (state != StatePlaying || dt > .5f)
+        {
+            watchTime = watchFrames = 0;
+            return;
+        }
+        watchTime += dt;
+        watchFrames++;
+        if (watchTime < PhoneWatch)
+            return;
+        Vector2Int next = SlowerMode(screenModes, screenMode, watchFrames / watchTime, frameLimit);
+        watchTime = watchFrames = 0;
+        if (next == screenMode)
+            return;
+        screenMode = screenDraft = next;
+        KeepScreen(true);
+    }
+
+    /// <summary>
+    /// Bildpunkte des Bildschirms je Bildpunkt des Spiels. Berührungen kommen in der Auflösung des Spiels an, die
+    /// Kamera soll sich aber bei jeder Auflösung gleich schnell drehen.
+    /// </summary>
+    static float TouchScale() =>
+        Mathf.Min(Display.main.systemWidth, Display.main.systemHeight)
+        / Mathf.Max(1f, Mathf.Min(Screen.width, Screen.height));
+
+    /// <summary>Was Put über ein Modell wissen muss. Einmal je Name bestimmt, weil Textvergleiche je Bild teuer sind.</summary>
+    class Trait
+    {
+        public bool kit; // Questmodell mit eigenem Material
+        public bool head; // Kopf und Jacke der Figur
+        public bool hair;
+        public bool orb; // Anzeige am Rücken und Teile am Kopf, Material 9
+        public bool gauge; // Anzeige am Körper, Material 11
+        public bool star; // Respawnkanister
+        public bool shadow;
+        public bool land;
+        public int plain; // Material außerhalb von Figur und Tieren
+    }
+
+    readonly Dictionary<string, Trait> traits = new Dictionary<string, Trait>();
+
+    Trait TraitOf(string id)
+    {
+        if (traits.TryGetValue(id, out Trait trait))
+            return trait;
+        bool Starts(string text) => id.StartsWith(text, System.StringComparison.Ordinal);
+        return traits[id] = new Trait
+        {
+            kit = Starts("kit"),
+            head =
+                Starts("face")
+                || Starts("locks")
+                || Starts("new")
+                || Starts("jacket")
+                || id == "phones"
+                || id == "polarHood"
+                || id == "trailCap",
+            hair = id == "hairShort" || id == "hairLong" || id == "hairCurly",
+            orb = id == "exo" || id == "opticVisor" || id == "earHeadset",
+            gauge = id == "harness0" || id == "harness1" || id == "chestCO2",
+            star = Starts("star"),
+            shadow = CastsShadow(id),
+            land = Starts("land"),
+            plain =
+                id == "sky" ? 1
+                : id == "sea" ? 2
+                : IsPlant(id) ? 3
+                : 0,
+        };
+    }
+}

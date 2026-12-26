@@ -428,6 +428,8 @@ public sealed partial class Fernlicht : MonoBehaviour
                 LoadMeshes(models.bytes);
         }
         Application.targetFrameRate = 144;
+        Physics.simulationMode = SimulationMode.Script; // Kollision rechnet World/Fernlicht.Collision.cs selbst
+        useGUILayout = false; // die Menüs setzen alles selbst, so entfällt ein Durchgang je Bild
         LoadScreen();
         Roll(0);
         Layout();
@@ -601,6 +603,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 cfg.seeSky + 60,
                 cfg.seeLand + 60
             );
+        WatchSpeed(dt);
         HandleMobileInput();
         ReadGamepad(dt);
         if (state != StatePlaying)

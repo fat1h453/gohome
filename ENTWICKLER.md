@@ -19,7 +19,7 @@ Das Spiel besteht aus einer einzigen Unity-Komponente, `Fernlicht`. Sie ist als 
 | `World` | Weltgenerierung, Weltdaten, Kollision, Klima und Wetter, Gewitter (`Storm`), Häufigkeit der Atmungskanister (`Stations`), Speicherterminal (`Terminal`) |
 | `Player` | Bewegung, Interaktion, Gesundheit, Kampf, Aussehen, Gesichtsausdruck (`Expression`), Kleidung (`Outfit`), Animation, Respawnkanister (`RespawnStar`, `Revival`) |
 | `Creatures` | Tiere, Inuit und ihre Darstellung; Ablauf der Schläge (`Blows`), Wespen und Raketen (`Wasps`), Chromteile und Feuer der Bären (`BearGear`), Ansatzpunkte (`Mounts`) |
-| `Rendering` | Bildaufbau, Kamera, Figuren, Partikel, Leuchtdistanzen (`Glow`), Darstellung des Terminals (`TerminalRendering`) |
+| `Rendering` | Bildaufbau, Kamera, Figuren, Partikel, Leuchtdistanzen (`Glow`), einfache Grafik für Tablets (`Quality`), Darstellung des Terminals (`TerminalRendering`) |
 | `Audio` | Klänge und Mischung, Schritte je Untergrund (`Footsteps`) |
 | `UI` | Alle Texte (`Texts`), Introscreen, Optionen, Kompass, Sprechblasen, Hologramm, Schrift des Terminals (`HoloFont`), Figureneditor, Menünavigation |
 | `Input` | Tastatur, Controller und Touch |
@@ -229,4 +229,8 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 
 - `Unity-Android-Build.cmd` oder `FernBuild.AndroidApk` (mit `-buildTarget Android`) baut `Android-Game-Build/Fernlicht.apk` für ARM64 im Querformat. Dafür braucht Unity das Modul Android Build Support.
 - Bedienung über Touch-Tasten (`Input/Fernlicht.Input.cs`). USE steht für E: reden, greifen, aufheben. Sprinten und Schleichen rasten auf dem Handy von Haus aus ein.
+- **Einfache Grafik** (`Rendering/Fernlicht.Quality.cs`, in den Optionen "Simple graphics"): auf Mobilgeräten von Haus aus an, auf dem PC aus. Sie begrenzt Sichtweiten beim Zeichnen (`Reach`), ohne die Werte im Debug-Menü zu ändern, und schaltet in `Island.shader` und `BiomeLens.shader` das Schlüsselwort `FERN_LITE` ein. Kein `clip()` und kein `discard` in den `FERN_LITE`-Zweig von `Island.shader` schreiben: Schon ein unbenutztes bremst Tablet-Chips.
+- **Auflösung:** Mobilgeräte starten mit 720 Zeilen. Läuft das Spiel 5 s lang unter 26 Bildern je Sekunde, schaltet es selbst bis 540 herunter. Wählt der Spieler eine Auflösung, bleibt es dabei.
+- **Hindernisse:** `World/Fernlicht.SolidGrid.cs` sucht nur in der Nähe. Ein Hindernis nach dem Weltaufbau nur mit `MoveSolid` verschieben oder `gridStale` setzen. `FernCheck` vergleicht mit der ganzen Liste.
+- `FernPhone.Run` vergleicht volle und einfache Grafik auf dem PC. `FERN_SIMPLE=1` macht mit `FernShot` Bilder in einfacher Grafik.
 - `_android_build/` ist ein alter Stand und wird dafür nicht gebraucht.

@@ -358,6 +358,8 @@ public sealed partial class Fernlicht
         ("options.limit", TextOptions, "Frame rate limit", "FPS limit"),
         ("options.fps", TextOptions, "Frame rate", "{0} FPS"),
         ("options.unlimited", TextOptions, "No frame rate limit", "Unlimited"),
+        ("options.lite", TextOptions, "Simple graphics", "Simple graphics"),
+        ("options.liteNote", TextOptions, "Note: simple graphics", "Simple graphics and a lower resolution run faster and keep the device cooler."),
         ("options.sync", TextOptions, "Vertical sync", "Vertical sync"),
         (
             "options.syncOn",

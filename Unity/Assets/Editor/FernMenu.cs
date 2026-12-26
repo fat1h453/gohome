@@ -182,9 +182,71 @@ public static class FernMenu
             before == QualitySettings.vSyncCount && rateBefore == Application.targetFrameRate,
             "Batchmode: Bildrate wurde verändert"
         );
-        foreach (string key in new[] { "width", "height", "full", "sync", "limit" })
+        CheckPhone();
+        foreach (string key in new[] { "width", "height", "full", "sync", "limit", "lite", "auto" })
             PlayerPrefs.DeleteKey("fernlicht.screen." + key);
         Call("LoadScreen");
+    }
+
+    /// <summary>Auflösungen für Tablets und Handys, Herunterschalten und einfache Grafik.</summary>
+    static void CheckPhone()
+    {
+        foreach (
+            var native in new[]
+            {
+                new Vector2Int(2560, 1600),
+                new Vector2Int(1600, 2560), // hochkant gemeldet
+                new Vector2Int(2400, 1080),
+                new Vector2Int(1280, 800),
+                new Vector2Int(960, 540),
+            }
+        )
+        {
+            var modes = (List<Vector2Int>)Call("PhoneModes", native);
+            var first = (Vector2Int)Call("PhoneMode", modes);
+            float shape = Mathf.Max(native.x, native.y) / (float)Mathf.Min(native.x, native.y);
+            string what = $"Tablet {native.x}x{native.y}: ";
+            Expect(
+                modes[modes.Count - 1].y == Mathf.Min(native.x, native.y),
+                what + "volle Auflösung fehlt"
+            );
+            Expect(first.y == Mathf.Min(720, Mathf.Min(native.x, native.y)), what + "Vorgabe ist " + first);
+            foreach (Vector2Int mode in modes)
+                Expect(
+                    mode.x > mode.y && Mathf.Abs(mode.x / (float)mode.y - shape) < .01f,
+                    what + "verzerrt bei " + mode
+                );
+            Vector2Int now = first;
+            for (int i = 0; i < 9; i++)
+                now = (Vector2Int)Call("SlowerMode", modes, now, 12f, 60);
+            Expect(now.y == 540, what + "schaltet bis " + now.y + " statt 540 herunter");
+            Expect(
+                (Vector2Int)Call("SlowerMode", modes, first, 40f, 60) == first
+                    && (Vector2Int)Call("SlowerMode", modes, first, 29f, 30) == first,
+                what + "schaltet ohne Grund herunter"
+            );
+        }
+        // Die Testwelt hat noch kein Schattenbild, im Spiel legt Start es an
+        var before = (RenderTexture)Get("shadowMap");
+        var shadow = new RenderTexture(2048, 2048, 24);
+        Set("shadowMap", shadow);
+        Set("liteGraphics", false);
+        Call("SwitchQuality");
+        Expect(
+            shadow.width == 1024 && Shader.IsKeywordEnabled("FERN_LITE"),
+            "einfache Grafik schaltet Schattenbild oder Shader nicht um"
+        );
+        Set("liteGraphics", false);
+        Call("LoadQuality");
+        Expect((bool)Get("liteGraphics"), "einfache Grafik wird nicht gespeichert");
+        Call("SwitchQuality");
+        Expect(
+            shadow.width == 2048 && !Shader.IsKeywordEnabled("FERN_LITE"),
+            "volle Grafik kommt nicht zurück"
+        );
+        Set("shadowMap", before);
+        shadow.Release();
+        UnityEngine.Object.DestroyImmediate(shadow);
     }
 
     static void CheckGlow()

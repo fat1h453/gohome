@@ -110,4 +110,5 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-66** Alle Äste an den Dschungelbäumen werden einzeln gezeichnet. Auf dem Steam Deck ist das nicht gemessen.
 - **P-67** Auflösung und FPS-Limit sind im fertigen Spiel nicht an mehreren Bildschirmen geprüft, auf dem Steam Deck gar nicht.
 - **P-68** Die Menügeräusche und die Klänge des Vtistics-Menüs sind nur gemessen, nicht nach Gehör geprüft.
-- **P-69** Die APK ist noch auf keinem Handy gestartet worden. Bildrate, Speicher und Größe der Touch-Tasten sind ungeprüft.
+- **P-69** Die APK lief auf einem Tablet zu langsam (B-25). Die schnellere Fassung ist dort noch nicht gemessen, auch Speicher, Erwärmung und Größe der Touch-Tasten sind ungeprüft.
+- **P-70** Einfache Grafik: Der Schatten reicht nur 26 m weit und wird in jedem zweiten Bild erneuert. Bei wenigen Bildern je Sekunde können Schatten bewegter Tiere leicht nachlaufen.

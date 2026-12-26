@@ -24,7 +24,13 @@ public sealed partial class Fernlicht
     /// <summary>Merkt ein festes Weltobjekt zum Zeichnen vor. distance ist der Abstand zur Kamera.</summary>
     void AddToBatch(Thing thing, float distance)
     {
-        Batch near = BatchOf(thing.id);
+        // Stationen und Verstecktes wechseln ihren Modellnamen, dann gilt der gemerkte Stapel nicht mehr
+        if (!ReferenceEquals(thing.batchId, thing.id))
+        {
+            thing.batch = BatchOf(thing.id);
+            thing.batchId = thing.id;
+        }
+        Batch near = thing.batch;
         if (!near.mesh)
             return;
         if (thing.matrix.m33 == 0)
@@ -35,15 +41,15 @@ public sealed partial class Fernlicht
             );
         if (distance < 16 || InView(thing.x, thing.z, 11 * Max(1, thing.s)))
         {
-            Batch batch = distance > cfg.lodDetail && near.far != null ? near.far : near;
+            Batch batch = distance > Reach(cfg.lodDetail, LiteDetail) && near.far != null ? near.far : near;
             batch.visibleAt[batch.visible++] = thing.matrix;
             if (batch.visible == BatchSize)
                 FlushVisible(batch);
         }
-        if (near.shadow && distance < cfg.seeShadow)
+        if (shadowTurn && near.shadow && distance < Reach(cfg.seeShadow, LiteShadow))
         {
             // Im groben Schattenbild fällt die Vereinfachung schon früher nicht mehr auf
-            Batch batch = distance > cfg.lodShadow && near.far != null ? near.far : near;
+            Batch batch = distance > Reach(cfg.lodShadow, LiteShadowModel) && near.far != null ? near.far : near;
             batch.shadingAt[batch.shading++] = thing.matrix;
             if (batch.shading == BatchSize)
                 FlushShading(batch);

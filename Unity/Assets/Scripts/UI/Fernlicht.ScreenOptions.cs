@@ -5,8 +5,8 @@ using UnityEngine;
 // Auflösung, Vollbild, vertikale Synchronisierung und FPS-Limit.
 //
 // Die Auflösungen kommen vom System. Ohne gespeicherte Wahl gilt die des Bildschirms, auf dem Steam Deck höchstens
-// 1280x800 mit 60 FPS. Unity beachtet ein FPS-Limit nur ohne Synchronisierung, siehe FramePlan. Im Batchmode, im
-// Editor und auf Mobilgeräten wird nichts am Bildschirm geändert.
+// 1280x800 mit 60 FPS, auf Tablets und Handys 720 Zeilen (siehe Rendering/Fernlicht.Quality.cs). Unity beachtet ein
+// FPS-Limit nur ohne Synchronisierung, siehe FramePlan. Im Batchmode und im Editor bleibt der Bildschirm, wie er ist.
 public sealed partial class Fernlicht
 {
     // Wählbare Limits, 0 = ohne
@@ -20,7 +20,7 @@ public sealed partial class Fernlicht
     int frameLimit; // höchste Bildrate, 0 = ohne
 
     static bool ScreenFixed =>
-        Application.isBatchMode || Application.isEditor || Application.isMobilePlatform;
+        Application.isBatchMode || Application.isEditor;
 
     /// <summary>Steam setzt diese Variable auf dem Steam Deck, auch für Spiele unter Proton.</summary>
     static bool OnSteamDeck() => Environment.GetEnvironmentVariable("SteamDeck") == "1";
@@ -28,9 +28,11 @@ public sealed partial class Fernlicht
     /// <summary>Lädt die Einstellungen und wendet sie an. Ohne eigene Wahl bleibt das Fenster, wie Unity es öffnet.</summary>
     void LoadScreen()
     {
-        bool deck = OnSteamDeck();
+        LoadQuality();
+        bool deck = OnSteamDeck(),
+            phone = Application.isMobilePlatform;
         var native = new Vector2Int(Display.main.systemWidth, Display.main.systemHeight);
-        screenModes = UsableModes(Screen.resolutions, native);
+        screenModes = phone ? PhoneModes(native) : UsableModes(Screen.resolutions, native);
         screenMode = new Vector2Int(
             PlayerPrefs.GetInt("fernlicht.screen.width", 0),
             PlayerPrefs.GetInt("fernlicht.screen.height", 0)
@@ -38,13 +40,13 @@ public sealed partial class Fernlicht
         // Eine Auflösung von einem anderen Bildschirm kennt dieser vielleicht nicht
         bool chosen = screenModes.Contains(screenMode);
         if (!chosen)
-            screenMode = StandardMode(screenModes, native, deck);
+            screenMode = phone ? PhoneMode(screenModes) : StandardMode(screenModes, native, deck);
         screenDraft = screenMode;
         screenFull = PlayerPrefs.GetInt("fernlicht.screen.full", 1) == 1;
         screenSync = PlayerPrefs.GetInt("fernlicht.screen.sync", 1) == 1;
-        frameLimit = PlayerPrefs.GetInt("fernlicht.screen.limit", deck ? 60 : 0);
+        frameLimit = PlayerPrefs.GetInt("fernlicht.screen.limit", deck || phone ? 60 : 0);
         ApplyFrames();
-        if (chosen || deck || PlayerPrefs.HasKey("fernlicht.screen.full"))
+        if (chosen || deck || phone || PlayerPrefs.HasKey("fernlicht.screen.full"))
             ApplyResolution();
     }
 
@@ -98,6 +100,14 @@ public sealed partial class Fernlicht
     {
         if (Application.isBatchMode)
             return;
+        if (Application.isMobilePlatform)
+        {
+            // Mobilgeräte synchronisieren immer. Ohne eigenes Ziel bremst Unity dort auf 30 Bilder
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate =
+                frameLimit > 0 ? frameLimit : Mathf.Max(60, Mathf.RoundToInt(RefreshRate()));
+            return;
+        }
         FramePlan(frameLimit, screenSync, RefreshRate(), out int every, out int target);
         QualitySettings.vSyncCount = every;
         Application.targetFrameRate = target;
@@ -130,11 +140,16 @@ public sealed partial class Fernlicht
 
     void ResetScreen()
     {
-        bool deck = OnSteamDeck();
+        bool deck = OnSteamDeck(),
+            phone = Application.isMobilePlatform;
         var native = new Vector2Int(Display.main.systemWidth, Display.main.systemHeight);
-        screenMode = screenDraft = StandardMode(screenModes, native, deck);
-        screenFull = screenSync = true;
-        frameLimit = deck ? 60 : 0;
+        screenMode = screenDraft = phone
+            ? PhoneMode(screenModes)
+            : StandardMode(screenModes, native, deck);
+        screenFull = screenSync = screenAuto = true;
+        frameLimit = deck || phone ? 60 : 0;
+        liteGraphics = phone;
+        KeepQuality();
         KeepScreen(true);
     }
 
@@ -150,6 +165,8 @@ public sealed partial class Fernlicht
     void TakeResolution()
     {
         screenMode = screenDraft;
+        screenAuto = false; // ab jetzt gilt die Wahl des Spielers
+        KeepQuality();
         KeepScreen(true);
     }
 
@@ -182,7 +199,8 @@ public sealed partial class Fernlicht
     void DrawGraphicsOptions()
     {
         // Alt+Enter schaltet am Menü vorbei um
-        if (!ScreenFixed)
+        bool phone = Application.isMobilePlatform;
+        if (!ScreenFixed && !phone)
             screenFull = Screen.fullScreenMode != FullScreenMode.Windowed;
         float row = optionTop;
         int way = OptionStep(Txt("options.resolution"), ResolutionName(screenDraft));
@@ -191,16 +209,19 @@ public sealed partial class Fernlicht
         bool open = screenDraft != screenMode;
         if (MenuButton(At(690, row + 3, 182, 36), Txt("options.apply"), open) && open)
             TakeResolution();
-        if (OptionToggle(Txt("options.fullscreen"), screenFull) != screenFull)
+        if (OptionToggle(Txt("options.lite"), liteGraphics) != liteGraphics)
+            SwitchQuality();
+        if (!phone && OptionToggle(Txt("options.fullscreen"), screenFull) != screenFull)
             SwitchFullscreen();
         way = OptionStep(Txt("options.limit"), LimitName());
         if (way != 0)
             StepLimit(way);
-        if (OptionToggle(Txt("options.sync"), screenSync) != screenSync)
+        if (!phone && OptionToggle(Txt("options.sync"), screenSync) != screenSync)
             SwitchSync();
         FramePlan(frameLimit, screenSync, RefreshRate(), out int every, out _);
         string note =
-            !screenSync ? "options.syncOff"
+            phone ? "options.liteNote"
+            : !screenSync ? "options.syncOff"
             : every == 0 ? "options.syncYields"
             : "options.syncOn";
         Write(
@@ -246,6 +267,7 @@ public sealed partial class Fernlicht
             ("Resolution " + ResolutionName(screenDraft), false, () => StepResolution(1)),
             ("Apply resolution", screenDraft != screenMode, TakeResolution),
             ("Fullscreen", screenFull, SwitchFullscreen),
+            ("Simple graphics", liteGraphics, SwitchQuality),
             ("Limit " + LimitName(), frameLimit > 0, () => StepLimit(1)),
             ("Vertical sync", screenSync, SwitchSync),
             ("Play move", false, () => Sound("uiMove", .5f)),

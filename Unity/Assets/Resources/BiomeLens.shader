@@ -8,6 +8,7 @@ Shader "Fernlicht/BiomeLens" {
    #pragma vertex vert_img
    #pragma fragment frag
    #pragma target 3.0
+   #pragma multi_compile __ FERN_LITE // einfache Grafik für Tablets, siehe Fernlicht.Quality.cs
    #include "UnityCG.cginc"
    sampler2D _MainTex; float4 _MainTex_TexelSize;
    float4 _Biome;   // Anteile von Herbst, Wüste, Schnee, Wasser
@@ -42,12 +43,19 @@ Shader "Fernlicht/BiomeLens" {
     uv.x+=shimmer*(.0011*sin(uv.y*92.0-_Phase*5.2)+.0008*sin(uv.y*41.0+_Phase*3.3+uv.x*6.0));
     uv.y+=shimmer*.0009*sin(uv.x*37.0+_Phase*2.6);
     float3 wet=0;
-    if(_Biome.w*s>.01){wet=(drops(i.uv,9.0,.10)+drops(i.uv+.37,17.0,.05))*_Biome.w*s*(.25+.75*edge);uv+=wet.xy;}
+#ifdef FERN_LITE
+    #define SECOND_DROPS 0.0
+#else
+    #define SECOND_DROPS drops(i.uv+.37,17.0,.05)
+#endif
+    if(_Biome.w*s>.01){wet=(drops(i.uv,9.0,.10)+SECOND_DROPS)*_Biome.w*s*(.25+.75*edge);uv+=wet.xy;}
     float3 c=tex2D(_MainTex,uv).rgb;
     // Weicher Schein heller Flächen
+#ifndef FERN_LITE
     float3 glow=0;
     for(int k=0;k<6;k++){float a=k*1.0472+.4;glow+=max(0,tex2D(_MainTex,uv+float2(cos(a)/_Aspect,sin(a))*(.006+.006*(k%2))).rgb-.62);}
     c+=glow*(.10-.06*_Biome.y)*s;
+#endif
     // Farbstimmung je Biom
     float grey=dot(c,float3(.3,.59,.11));
     float3 tone=c;
@@ -66,7 +74,11 @@ Shader "Fernlicht/BiomeLens" {
     c+=s*_Biome.z*veil*(.02+.05*_Light.w)*float3(.8,.92,1.0)*(.3+.7*edge);
     float cold=saturate(_Biome.z*(.30+.70*_Body.y))*s;
     if(cold>.01){
+#ifdef FERN_LITE
+     float ice=smoothstep(.0,.30,cells(i.uv*float2(_Aspect,1.0)*11.0));
+#else
      float ice=smoothstep(.0,.30,cells(i.uv*float2(_Aspect,1.0)*9.0))*.55+.45*smoothstep(0.0,.2,cells(i.uv*float2(_Aspect,1.0)*23.0));
+#endif
      float reach=smoothstep(1.02-.42*cold,1.22-.18*cold,length(q)*1.42+.10*(1.0-ice));
      c=lerp(c,float3(.80,.92,1.0)*(.35+.65*_Light.x)*(.86+.2*(1.0-ice)),reach*.72*cold);
     }

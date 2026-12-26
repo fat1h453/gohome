@@ -10,7 +10,8 @@ using UnityEngine;
 /// <summary>
 /// Macht Bilder aus dem Spiel, ohne ein Fenster zu öffnen. Braucht eine Grafikkarte, also kein -nographics.
 /// Aufruf: Unity.exe -batchmode -quit -projectPath Unity -executeMethod FernShot.Run -logFile shot.log
-/// Umgebungsvariablen: FERN_SHOTS = Textdatei mit einer Aufnahme je Zeile, FERN_OUT = Zielordner.
+/// Umgebungsvariablen: FERN_SHOTS = Textdatei mit einer Aufnahme je Zeile, FERN_OUT = Zielordner,
+/// FERN_SIMPLE=1 = einfache Grafik wie auf dem Tablet.
 /// Zeile: name art schlüssel=wert ...
 ///   view     Spielansicht. biome=0-4 day=0-1 yaw= pitch= dist= fov= secs= sowie jedes Zahlen- oder Ja/Nein-Feld
 ///            des Spiels als set.feld=wert, zum Beispiel set.coat=1 set.life=20 set.walkRate=1.8 set.gait=1
@@ -100,6 +101,8 @@ public static class FernShot
             game = new GameObject("FernShot").AddComponent<Fernlicht>();
             Call("Awake");
             Set("characterEditorOpen", false);
+            Set("liteGraphics", Environment.GetEnvironmentVariable("FERN_SIMPLE") == "1");
+            Call("ApplyQuality");
         }
         int seed = (int)Num("seed", 42);
         if ((int)Get("worldSeed") != seed)

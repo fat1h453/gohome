@@ -383,7 +383,7 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - **Pausemenü:** Die Figur nimmt das Rückengerät samt HP-Kugel ab, die Kamera fährt in dessen Display, dann erscheinen die Optionen in 2D. In der Luft, am Seil, beim Angeln und in Zwischensequenzen erscheinen sie sofort (`UI/Fernlicht.PauseDevice.cs`).
 - **Farben:** Pausemenü und Debug-Menü sind gelb, Rahmen und Reglergriffe cyan (`UI/Fernlicht.MenuTheme.cs`). Das Debug-Menü lässt sich weiter ausblenden als bisher.
 - **Steuerung:** Sprint Toggle und Crouch Toggle (`Input/Fernlicht.Toggles.cs`).
-- **Grafik:** Auflösung, Vollbild, Synchronisierung und FPS-Limit (`UI/Fernlicht.ScreenOptions.cs`).
+- **Grafik:** Auflösung, einfache Grafik, Vollbild, Synchronisierung und FPS-Limit (`UI/Fernlicht.ScreenOptions.cs`, `Rendering/Fernlicht.Quality.cs`). Auf Mobilgeräten ohne Vollbild und Synchronisierung.
 - **Danger Glow:** aus, bis es das Rucksack-Upgrade gibt. Zum Testen `dangerGlow`.
 - **Nacht:** Helligkeit über `nightLight`.
 - **Vtistics:** eigene Digitalschrift, Flackern wie eine Projektion, eigene Klänge beim Öffnen und Schließen (`UI/Fernlicht.DigitalFont.cs`, `UI/Fernlicht.Projection.cs`).

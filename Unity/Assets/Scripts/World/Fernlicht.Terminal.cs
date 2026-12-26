@@ -87,8 +87,7 @@ public sealed partial class Fernlicht
         terminal.s = cfg.termSize;
 
         Thing o = terminalHull;
-        o.x = terminal.x;
-        o.z = terminal.z;
+        MoveSolid(o, terminal.x, terminal.z);
         o.y = terminal.y + cfg.termHeight - TerminalLow * cfg.termSize;
         o.top = terminal.y + cfg.termHeight + TerminalHigh * cfg.termSize;
         o.a = terminal.a;
@@ -97,6 +96,7 @@ public sealed partial class Fernlicht
         o.rx = TerminalHalf * cfg.termSize;
         o.rz = .24f * cfg.termSize;
         o.r = Dist(o.rx, o.rz);
+        gridStale = true;
         if (!terminalBody)
             return;
         terminalBody.transform.SetPositionAndRotation(

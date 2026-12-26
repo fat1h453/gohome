@@ -364,6 +364,7 @@ public sealed partial class Fernlicht
                 * share
                 * cfg.weather
                 * .5f
+                * (liteGraphics ? LiteWeather : 1)
                 * (1 + layer.gust * gustLevel)
                 * Mathf.Lerp(layer.night, 1, daylight)
                 * (1 - indoors);

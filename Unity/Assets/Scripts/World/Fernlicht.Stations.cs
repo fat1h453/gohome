@@ -111,6 +111,7 @@ public sealed partial class Fernlicht
         stationsShown = wanted;
         props.RemoveRange(seedProps, props.Count - seedProps);
         solids.RemoveRange(seedSolids, solids.Count - seedSolids);
+        gridStale = true;
         fires.Clear();
         fires.AddRange(stations);
         if (wanted > stations.Count && !extrasFound)

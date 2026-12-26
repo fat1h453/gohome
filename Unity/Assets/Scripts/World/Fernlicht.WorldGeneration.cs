@@ -627,6 +627,7 @@ public sealed partial class Fernlicht
         creatures.Clear();
         motes.Clear();
         solids.Clear();
+        gridStale = true;
         actors.Clear();
         pickups.Clear();
         oldSave = false;

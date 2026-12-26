@@ -225,8 +225,7 @@ public sealed partial class Fernlicht
             doorCanister.z = canisterHome.z;
         }
         float size = doorCanister.s;
-        hull.x = doorCanister.x;
-        hull.z = doorCanister.z;
+        MoveSolid(hull, doorCanister.x, doorCanister.z);
         hull.y = doorCanister.y - .36f * size;
         hull.top = hull.y + 1.8f * size;
         if (lamp != null)
@@ -276,8 +275,7 @@ public sealed partial class Fernlicht
         if (hostHull == null)
             return;
         Vector3 at = HostAt();
-        hostHull.x = at.x;
-        hostHull.z = at.z;
+        MoveSolid(hostHull, at.x, at.z);
         hostHull.y = at.y;
         hostHull.top = at.y + 2;
     }

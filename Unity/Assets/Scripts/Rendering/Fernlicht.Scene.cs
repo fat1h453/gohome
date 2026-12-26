@@ -92,9 +92,12 @@ public sealed partial class Fernlicht
         for (int i = 0; i < lands.Count; i++)
         {
             Thing p = lands[i];
-            if (Ahead(p.x, p.z) > -32 && Dist(p.x - cx, p.z - cz) < cfg.seeLand)
+            if (Ahead(p.x, p.z) > -32 && Dist(p.x - cx, p.z - cz) < Reach(cfg.seeLand, LiteLand))
                 Obj(p.id, 0, 0, 0, p.a, 1);
         }
+        float grassSight = Reach(cfg.seeGrass, LiteGrass),
+            skySight = Reach(cfg.seeSky, LiteSky),
+            propSight = Reach(cfg.seeProps, LiteProps);
         for (int i = 0; i < props.Count; i++)
         {
             Thing t = props[i];
@@ -102,11 +105,11 @@ public sealed partial class Fernlicht
                 dz = t.z - cz;
             float range =
                 t.id[0] == 'g'
-                    ? cfg.seeGrass
+                    ? grassSight
                     : (
                         t.id == "cloud" || t.id == "peak"
-                            ? cfg.seeSky
-                            : (t.id == "wood" ? fireViewDistance : cfg.seeProps)
+                            ? skySight
+                            : (t.id == "wood" ? fireViewDistance : propSight)
                     );
             if (dx * dx + dz * dz > range * range)
                 continue;
@@ -290,15 +293,15 @@ public sealed partial class Fernlicht
         );
         viewCamera.fieldOfView = zoom;
         Vector4 center = new Vector4(Mathf.Round(a * 16) / 16f, Mathf.Round(c * 16) / 16f, 0, 0);
-        depthPass.Clear();
-        depthPass.SetRenderTarget(shadowMap);
-        depthPass.ClearRenderTarget(true, true, Color.black);
-        caster.SetVector(Centre, center);
-        caster.SetFloat("_Phase", clock);
+        BeginShadows(center);
         for (int j = 0; j < pools.Length; j++)
         {
             Thing lamp = localLights[j];
-            pools[j] = new Vector4(lamp.x, lamp.y, lamp.z, lamp.s);
+            // Das Flackern rechnet sonst der Shader für jeden Bildpunkt
+            float flicker = liteGraphics
+                ? .968f + .065f * Sin(clock * 4.6f + lamp.x) + .041f * Sin(clock * 8.15f + lamp.z)
+                : 1;
+            pools[j] = new Vector4(lamp.x, lamp.y, lamp.z, lamp.s * flicker);
         }
         Shader.SetGlobalFloat("_NightLight", cfg.nightLight);
         foreach (Material mat in materials)
@@ -307,7 +310,7 @@ public sealed partial class Fernlicht
             mat.SetFloat("_Daylight", daylight);
             mat.SetFloat("_Dusk", Dusk());
             mat.SetVector("_Contact", new Vector4(x, state == StatePlaying ? y : -100, z, 0));
-            mat.SetVector(Centre, center);
+            mat.SetVector(Centre, shadowCentre);
             mat.SetFloat("_Phase", clock);
             mat.SetVector("station", new Vector4(mastX, mastY + 12.45f, mastZ, 1));
             mat.SetFloat("_FogScale", cfg.fog);
@@ -366,32 +369,22 @@ public sealed partial class Fernlicht
     {
         if (!meshes.TryGetValue(id, out Mesh model))
             return;
-        bool headMesh =
-            id.StartsWith("face")
-            || id.StartsWith("locks")
-            || id.StartsWith("new")
-            || id.StartsWith("jacket")
-            || id == "phones"
-            || id == "polarHood"
-            || id == "trailCap";
-        bool hairMesh = id == "hairShort" || id == "hairLong" || id == "hairCurly";
+        Trait trait = TraitOf(id);
         Material mat;
-        if (id.StartsWith("kit", System.StringComparison.Ordinal))
+        if (trait.kit)
             mat = QuestMaterial(id);
         else if (renderingPlayer)
             mat =
-                (id == "exo" || id == "opticVisor" || id == "earHeadset")
-                    ? materials[9]
-                    : (
-                        id == "harness0" || id == "harness1" || id == "chestCO2"
-                            ? materials[11]
-                            : (headMesh ? materials[12] : (hairMesh ? materials[13] : materials[8]))
-                    );
+                trait.orb ? materials[9]
+                : trait.gauge ? materials[11]
+                : trait.head ? materials[12]
+                : trait.hair ? materials[13]
+                : materials[8];
         else if (renderingCanister)
             mat = materials[10];
         else if (renderingChrome)
             mat = materials[15];
-        else if (id.StartsWith("star", System.StringComparison.Ordinal))
+        else if (trait.star)
             mat = materials[16];
         else
             mat = materials[
@@ -399,10 +392,7 @@ public sealed partial class Fernlicht
                     ? 4
                     : (
                         creatureRendering ? creatureMaterial
-                        : id == "sky" ? 1
-                        : id == "sea" ? 2
-                        : IsPlant(id) ? 3
-                        : 0
+                        : trait.plain
                     )
             ];
         var matrix = Matrix4x4.TRS(
@@ -423,8 +413,12 @@ public sealed partial class Fernlicht
                 new Vector3(0, .432f, -.466f)
             );
         if (
-            CastsShadow(id) && Dist(matrix.m03 - cx, matrix.m23 - cz) < cfg.seeShadow + 10
-            || id.StartsWith("land")
+            shadowTurn
+            && (
+                trait.land
+                || trait.shadow
+                    && Dist(matrix.m03 - cx, matrix.m23 - cz) < Reach(cfg.seeShadow, LiteShadow) + 10
+            )
         )
         {
             depthPass.DrawMesh(model, matrix, caster, 0, 0);

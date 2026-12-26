@@ -303,10 +303,12 @@ public sealed partial class Fernlicht
     void DrawDecor()
     {
         decorNear.Clear();
+        float sight = Reach(cfg.seeDecor, LiteDecor);
+        int limit = (int)Reach(cfg.decorLimit, LiteDecorCount);
         foreach (DecorItem item in decor)
         {
             float distance = Dist(item.x - cx, item.z - cz);
-            if (distance > item.kind.range * cfg.seeDecor || Ahead(item.x, item.z) < -3)
+            if (distance > item.kind.range * sight || Ahead(item.x, item.z) < -3)
                 continue;
             int place = decorNear.Count;
             while (
@@ -314,10 +316,10 @@ public sealed partial class Fernlicht
                 && Dist(decorNear[place - 1].x - cx, decorNear[place - 1].z - cz) > distance
             )
                 place--;
-            if (place >= (int)cfg.decorLimit)
+            if (place >= limit)
                 continue;
             decorNear.Insert(place, item);
-            if (decorNear.Count > (int)cfg.decorLimit)
+            if (decorNear.Count > limit)
                 decorNear.RemoveAt(decorNear.Count - 1);
         }
         foreach (DecorItem item in decorNear)

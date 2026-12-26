@@ -18,6 +18,8 @@ public sealed partial class Fernlicht
         public float ca; // Kosinus der Drehung
         public float sa; // Sinus der Drehung
         public Matrix4x4 matrix; // Lage fester Objekte, wird beim ersten Zeichnen berechnet
+        public Batch batch; // gemerkter Stapel, siehe AddToBatch
+        public string batchId; // Modellname, für den er gilt
     }
 
     class Animal

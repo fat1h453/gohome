@@ -193,3 +193,10 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Auswirkung:** Die Feuer der Absturzstelle leuchten nachts grünlich.
 - **Ursache:** Die Flammenfarbe lag im Bereich, den der Shader als Leuchtfarbe Gelb und Türkis behandelt.
 - **Lösung:** Eigene Farben in Orange und Rot (`Blender/build_structures.py`).
+
+## B-25 Android-Version ruckelt und ist kaum spielbar
+
+- **Reproduktion:** APK auf einem Tablet starten und durch Dschungel, Herbst oder Wasserbiom laufen.
+- **Ursache:** Das Spiel zeichnete in voller Auflösung des Tablets mit der Grafik für den PC, und die Auflösung ließ sich dort nicht ändern. Dazu verglich sich jedes Tier 90-mal je Sekunde mit allen Hindernissen der Welt.
+- **Lösung:** Einfache Grafik und 720 Zeilen auf Mobilgeräten, bei Bedarf automatisch weniger (`Rendering/Fernlicht.Quality.cs`), Suchraster für Hindernisse (`World/Fernlicht.SolidGrid.cs`), weniger Textvergleiche beim Zeichnen.
+- **Gemessen auf dem PC (`FernPhone`):** je Bildpunkt 39 bis 60 % weniger Zeit, dazu bei einem Tablet mit 2560x1600 nur noch ein Fünftel der Bildpunkte. Ein Simulationsschritt dauert 0,4 statt rund 0,9 ms, das hilft auch dem PC. Auf einem Tablet selbst ist nichts gemessen.

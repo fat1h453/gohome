@@ -149,11 +149,14 @@ public sealed partial class Fernlicht
     {
         solvedFloor = -100;
         solvedRoof = 999;
+        float startA = a,
+            startC = c;
+        bool near = SolidsNear(a, c, radius, out int[] list, out int from, out int to);
         for (int pass = 0; pass < 2; pass++)
         {
-            for (int j = 0; j < solids.Count; j++)
+            for (int j = from; j < to; j++)
             {
-                Thing o = solids[j];
+                Thing o = solids[list[j]];
                 if (
                     Abs(a - o.x) > o.r + radius
                     || Abs(c - o.z) > o.r + radius
@@ -200,6 +203,20 @@ public sealed partial class Fernlicht
                 }
                 a += dx * o.ca + dz * o.sa;
                 c += dz * o.ca - dx * o.sa;
+                if (near && Max(Abs(a - startA), Abs(c - startC)) + radius > SolidMargin)
+                {
+                    // Weit weggeschoben, dort kennt die Zelle nicht mehr jedes Hindernis: noch einmal mit allen
+                    near = false;
+                    list = allSolids;
+                    from = 0;
+                    to = solids.Count;
+                    a = startA;
+                    c = startC;
+                    solvedFloor = -100;
+                    solvedRoof = 999;
+                    pass = -1;
+                    break;
+                }
             }
         }
         if (human)
@@ -240,9 +257,17 @@ public sealed partial class Fernlicht
     )
     {
         float fraction = 1;
-        for (int j = 0; j < solids.Count; j++)
+        SolidsNear(
+            a,
+            c,
+            Max(Abs(dx), Abs(dz)) + radius,
+            out int[] list,
+            out int from,
+            out int to
+        );
+        for (int j = from; j < to; j++)
         {
-            Thing o = solids[j];
+            Thing o = solids[list[j]];
             if (
                 Abs(o.x - a) > Abs(dx) + o.r + radius
                 || Abs(o.z - c) > Abs(dz) + o.r + radius
@@ -376,6 +401,8 @@ public sealed partial class Fernlicht
     void SyncBodies()
     {
         UpdateStations();
+        if (Application.isMobilePlatform)
+            return; // das Spiel fragt die Körper nirgends ab, sie zu verschieben kostet nur Zeit
         foreach (var box in pickups)
             box.enabled = Exists(box.name);
         actors[0].height = sneak ? 1.44f : 1.859f;

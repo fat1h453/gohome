@@ -21,6 +21,7 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 - Umgesetzt: `KI-PLAN3.md` aus dem Commit `0f7ac7a` (R-Symbol im Kompass, Blinklicht, Propellerklang, Aufheben mit E, Atemgerät, Laden des letzten Spielstands nach dem Tod).
 - Umgesetzt: `KI-PLAN4.md` aus dem Commit `0f7ac7a` (Drohhaltung, kletternde Affen, sitzende Papageien, schwebende Beute, Flucht und Bohrer statt Tod, vier Nachttiere, schlafender Inuit).
 - Umgesetzt: `KI-PLAN5.md` aus dem Commit `0f7ac7a` (Pausemenü auf dem Rückengerät, gelbe Menüs, Sprint und Crouch Toggle, Auflösung und FPS-Limit, Nachthelligkeit, digitales Vtistics-Menü, Menügeräusche). `Game-Build/` ist auf diesem Stand.
+- Auf Wunsch des Nutzers: Android läuft flüssiger (einfache Grafik, 720 Zeilen, Suchraster für Hindernisse). Auf einem Tablet ist das noch nicht gemessen, siehe `ENTWICKLER.md`, Abschnitt Android.
 - Fortschritt schreibt nur noch `SaveSession` am Terminal beim Flugzeugwrack, keine andere Stelle.
 - Auf Wunsch des Nutzers: Beine drehen sich beim Laufen direkt mit (vom Nutzer bestätigt, nicht wieder träge machen).
 - Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut, ebenso Gesichter, Kleidung und Ausrüstung der Spielfigur. Kopfform, Nase, Ohren und Haare sind unverändert.
@@ -86,6 +87,7 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 | `FernMotion.Run` | Misst die Fußbewegung der Figur. Nach Änderungen an der Laufanimation. |
 | `FernShow.Run` | Führt die Laufbewegung im sichtbaren Editor vor, mit `-mute` und ohne `-batchmode -quit`. |
 | `FernPerf.Run` | Zeit je Bild mit alten und neuen Sichtweiten. |
+| `FernPhone.Run` | Volle gegen einfache Grafik (Android) und Dauer der Simulation, unter einer Minute. |
 | `FernStar.Run` | Bilder vom Respawnkanister, Zielordner `FERN_OUT`. |
 | `FernBuild.Windows` | Baut `Game-Build/Fernlicht.exe`, zusätzlich `-buildTarget Win64` angeben. |
 

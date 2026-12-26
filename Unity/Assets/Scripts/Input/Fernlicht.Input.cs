@@ -99,7 +99,7 @@ public sealed partial class Fernlicht
                 else
                 {
                     Vector2 delta = touch.position - mobileLookLast;
-                    mobileLookDelta += new Vector2(delta.x, -delta.y) * .012f;
+                    mobileLookDelta += new Vector2(delta.x, -delta.y) * (.012f * TouchScale());
                     mobileLookLast = touch.position;
                 }
                 continue;

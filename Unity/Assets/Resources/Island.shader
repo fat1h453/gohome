@@ -38,23 +38,44 @@ Shader "Fernlicht/Atmosphere" {
    #pragma fragment frag
    #pragma target 3.0
    #pragma multi_compile_instancing
+   #pragma multi_compile __ FERN_LITE // einfache Grafik fuer Tablets, siehe Fernlicht.Quality.cs
    #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
    float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow, _DrillCut; float4 station;
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
    float _NightLight, _Flash, _Downpour, _GlowRange, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
+#ifdef FERN_LITE
+ #define RAIN_LAYERS 1
+ #define LIGHTS 4
+#else
+ #define RAIN_LAYERS 3
+ #define LIGHTS 8
+#endif
 float occlusion(float3 p){
  float2 uv=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
  float edge=max(abs(uv.x-.5),abs(uv.y-.5));
  if(edge>.498)return 0.0;
  float v=0.0;
+#ifdef FERN_LITE
+ // Vier Nachbarn, nach der Lage dazwischen gemischt: weicher Rand trotz halb so feinem Schattenbild
+ float2 spot=uv*1024.0-.5, part=frac(spot), corner=(floor(spot)+.5)/1024.0;
+ float4 tall;
+ tall.x=dot(tex2D(_Sun,corner).rg,float2(80.0,.31372549));
+ tall.y=dot(tex2D(_Sun,corner+float2(1.0/1024.0,0.0)).rg,float2(80.0,.31372549));
+ tall.z=dot(tex2D(_Sun,corner+float2(0.0,1.0/1024.0)).rg,float2(80.0,.31372549));
+ tall.w=dot(tex2D(_Sun,corner+1.0/1024.0).rg,float2(80.0,.31372549));
+ float4 dark=smoothstep(.078,.223,tall-16.0-p.y);
+ v=lerp(lerp(dark.x,dark.y,part.x),lerp(dark.z,dark.w,part.x),part.y);
+ return v*(1.0-smoothstep(.395,.49,edge));
+#else
  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
   float2 texel=tex2D(_Sun,uv+float2((float)i,(float)j)*.00056).rg;
   float diff=dot(texel,float2(80.0,.31372549))-16.0-p.y;
   v+=smoothstep(.078,.223,diff);
  }
  return v*.111111*(1.0-smoothstep(.395,.49,edge));
+#endif
 }
 float field(float2 p){
  return frac(52.982*frac(dot(p,float2(.694212,.17133))));
@@ -62,7 +83,7 @@ float field(float2 p){
 // Ringe von Regentropfen: kleine Kreise, die in jeder Zelle nacheinander aufgehen
 float rainRings(float2 p){
  float v=0.0;
- for(int k=0;k<3;k++){
+ for(int k=0;k<RAIN_LAYERS;k++){
   float2 q=p*(1.7+k*.9)+k*13.7, cell=floor(q);
   float2 h=frac(sin(float2(dot(cell,float2(127.1,311.7)),dot(cell,float2(269.5,183.3))))*43758.5);
   float t=frac(_Phase*(1.0+.6*h.x)+h.y);
@@ -98,6 +119,11 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  float mirage=_Mood.y*smoothstep(7.0,38.0,length(o.world-_WorldSpaceCameraPos))*exp(-.094*max(0.0,o.world.y-_WorldSpaceCameraPos.y));
  o.world.x+=mirage*(.043*sin(6.7*o.world.y+_Phase*3.2+o.world.z*.85)+.021*sin(o.world.z*3.2-_Phase*4.3));
  o.world.y+=mirage*.047*sin(o.world.x*1.71+_Phase*3.31+sin(o.world.z*.61));
+#ifdef FERN_LITE
+    // Grabende Tiere: Was unter der Schnitthoehe liegt, wird flach gedrueckt statt mit clip() ausgeblendet. Schon ein
+    // unbenutztes clip() verhindert auf Tablet-Chips, dass verdeckte Bildpunkte frueh wegfallen
+    if(_DrillCut.y>.5)o.world.y=max(o.world.y,_DrillCut.x);
+#endif
     o.vertex=mul(UNITY_MATRIX_VP,float4(o.world,1));
     o.col=v.color.rgb; if(abs(v.color.a*255-41)<.4)o.col*=_SkinTint.rgb; if(abs(v.color.a*255-82)<.4)o.col*=_HairTint.rgb; if(abs(v.color.a*255-120)<.4)o.col*=_PackTint.rgb;o.lensPos=v.vertex.xyz;
     // LEDs am Guertel: Alpha 100 bis 107 ist ihre Nummer, _Leds die Helligkeit. Dunkle Leuchten wirken wie totes Glas
@@ -109,7 +135,11 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     float3 pos=i.world; float3 col=i.col;
     // Grabende Tiere: Unter der Schnitthoehe steht der Bohrer, darueber glueht ein schmaler Rand
     float drillEdge=0.0;
-    if(_DrillCut.y>.5){clip(pos.y-_DrillCut.x);drillEdge=1.0-smoothstep(.0,.07,pos.y-_DrillCut.x);col=lerp(col,float3(.27,1.0,.92),drillEdge);i.col=col;}
+    if(_DrillCut.y>.5){
+#ifndef FERN_LITE
+     clip(pos.y-_DrillCut.x);
+#endif
+     drillEdge=1.0-smoothstep(.0,.07,pos.y-_DrillCut.x);col=lerp(col,float3(.27,1.0,.92),drillEdge);i.col=col;}
  float3 d=pos-_WorldSpaceCameraPos;
  float3 dir=normalize(d);
  float3 c=i.col; float canisterFog=0.0;
@@ -169,8 +199,10 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   float room=_Indoors*(1.0-smoothstep(4.0,5.4,distance(pos.xz,_Room.xz)));
   shade=max(shade,.9*room);
   float ht=clamp(pos.y*.091,0.0,1.0);
+#ifndef FERN_LITE
   float speck=field(floor((pos.xz+pos.y*.42)*31.0))-.5;
   float pigment=sin(pos.x*3.49+sin(pos.z*.731)*5.0)*sin(pos.z*4.01+pos.x*.27);
+#endif
   float sun=1.0-shade;
   float sheen=pow(max(0.0,dot(reflect(dir,norm),lightDir)),19.0);
   if(_Kind==2){
@@ -185,7 +217,9 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
    float3 tintSun=float3(1.04,1.0,.907)+float3(.171,.134,.084)*facing;
    c*=lerp(tintSun,tintShade,shade);
    c+=float3(.036,.054,.083)*shade;
+#ifndef FERN_LITE
    c+=.026*pigment*c+.013*speck;
+#endif
    float rim=pow(1.0-clamp(-dot(dir,norm),0.0,1.0),3.0);
    c+=sun*float3(1.0,.843,.531)*(.085*rim+sheen*.073);
    if(_Kind==3)c+=float3(.079,.071,.016)*sun*max(0.0,daylight)*(.3+.7*rim);
@@ -214,12 +248,16 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   }
   float igloo=length(pos.xz-(station.xz+float2(6.0,5.0)));
   c+=float3(.496,.21,.067)*exp(-igloo*igloo*.087)*_IglooGlow;
-  for(int l=0;l<8;l++){
+  for(int l=0;l<LIGHTS;l++){
    float3 delta=gleams[l].xyz-pos;
    float rad=dot(delta,delta);
    float lum=gleams[l].w;
    float hot=step(0.0,lum);
+#ifdef FERN_LITE
+   float flicker=1.0; // steckt schon in der Lichtstaerke, siehe View
+#else
    float flicker=.968+.065*sin(_Phase*4.6+gleams[l].x)+.041*sin(_Phase*8.15+gleams[l].z);
+#endif
    float3 colorLight=lerp(float3(.055,.758,.972),float3(1.0,.452,.102),hot);
    float faceLight=.42+.58*max(0.0,dot(norm,delta)*rsqrt(rad+.005));
    float nearLight=abs(lum)*flicker/(1.0+rad*.515);

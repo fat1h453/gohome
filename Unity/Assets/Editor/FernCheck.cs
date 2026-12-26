@@ -94,7 +94,47 @@ public static class FernCheck
             float gap = Mathf.Sqrt(dx * dx + dz * dz);
             Expect(gap <= 37, $"Seed {seed}: Station {i} bis {i + 1} ist {gap:0.0} m weit");
         }
+        CheckSolidGrid(game, seed);
         UnityEngine.Object.DestroyImmediate(game.gameObject);
+    }
+
+    /// <summary>Kollision mit Suchraster (World/Fernlicht.SolidGrid.cs) und mit der ganzen Liste muss exakt gleich sein.</summary>
+    static void CheckSolidGrid(Fernlicht game, int seed)
+    {
+        var solids = (IList)Get(game, "solids");
+        var random = new System.Random(seed);
+        float Pick(float low, float high) => low + (float)random.NextDouble() * (high - low);
+        int wrong = 0,
+            touched = 0;
+        for (int i = 0; i < 1500; i++)
+        {
+            // Dicht an einem Hindernis, manchmal mittendrin, dazu Strecken bis über den Rand des Rasters
+            object solid = solids[random.Next(solids.Count)];
+            float room = (float)Get(solid, "r") + 1.5f,
+                a = (float)Get(solid, "x") + Pick(-room, room),
+                c = (float)Get(solid, "z") + Pick(-room, room),
+                b = (float)Get(solid, "y") + Pick(-.5f, 2.5f),
+                radius = Pick(.2f, 1.6f),
+                dx = Pick(-6, 6),
+                dz = Pick(-6, 6);
+            var results = new string[2];
+            for (int way = 0; way < 2; way++)
+            {
+                Set(game, "gridOff", way == 1);
+                Call(game, "Resolve", a, b, c, radius, 1.19f, false);
+                results[way] = "";
+                foreach (string field in new[] { "solvedX", "solvedZ", "solvedFloor", "solvedRoof" })
+                    results[way] += ((float)Get(game, field)).ToString("R") + " ";
+                if (way == 0 && (float)Get(game, "solvedX") != a)
+                    touched++;
+                results[way] += ((float)Call(game, "Segment", a, b, c, dx, 0f, dz, .1f, false)).ToString("R");
+            }
+            if (results[0] != results[1])
+                wrong++;
+        }
+        Set(game, "gridOff", false);
+        Expect(wrong == 0, $"Seed {seed}: Suchraster weicht bei {wrong} von 1500 Proben ab");
+        Expect(touched > 200, $"Seed {seed}: nur {touched} Proben berühren ein Hindernis");
     }
 
     /// <summary>Spielt die Quest mit den echten Spielmethoden durch, vom Handschuh bis zum Gorilla als Begleiter.</summary>
