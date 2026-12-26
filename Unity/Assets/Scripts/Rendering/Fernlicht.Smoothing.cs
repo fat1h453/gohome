@@ -63,12 +63,75 @@ public sealed partial class Fernlicht
     {
         stepBefore = ReadMoment();
         foreach (Animal e in creatures)
-        {
-            e.before = new Vector3(e.x, e.y, e.z);
-            e.beforeDir = e.dir;
-        }
+            RememberAnimal(e);
+        foreach (Animal bird in birds)
+            if (bird != null)
+                RememberAnimal(bird);
+        RememberBee();
         foreach (Rocket r in rockets)
             r.before = r.at;
+    }
+
+    /// <summary>Haltung eines Tiers, soweit man sie im Bild als Bewegung sieht.</summary>
+    struct Stance
+    {
+        public float pace,
+            stride,
+            slope,
+            death;
+        public BlowPose look;
+    }
+
+    static Stance ReadStance(Animal e) =>
+        new Stance
+        {
+            pace = e.pace,
+            stride = e.stride,
+            slope = e.slope,
+            death = e.death,
+            look = e.look,
+        };
+
+    static void RememberAnimal(Animal e)
+    {
+        e.before = new Vector3(e.x, e.y, e.z);
+        e.beforeDir = e.dir;
+        e.beforeStance = ReadStance(e);
+    }
+
+    void BlendAnimal(Animal e, float part)
+    {
+        e.now = new Vector3(e.x, e.y, e.z);
+        e.nowDir = e.dir;
+        Vector3 at = Between(e.before, e.now, part);
+        e.x = at.x;
+        e.y = at.y;
+        e.z = at.z;
+        e.dir = e.beforeDir + Delta(e.dir - e.beforeDir) * part;
+        e.shown = at;
+        e.shownDir = e.dir;
+        e.nowStance = ReadStance(e);
+        Stance a = e.beforeStance;
+        e.pace = Lerp(a.pace, e.pace, part);
+        e.stride = Lerp(a.stride, e.stride, part);
+        e.slope = Lerp(a.slope, e.slope, part);
+        if (a.death >= e.death) // sonst ist es in diesem Schritt gestorben
+            e.death = Lerp(a.death, e.death, part);
+        e.look = BlowPose.Mix(a.look, e.look, part);
+        e.shownStance = ReadStance(e);
+    }
+
+    static void RestoreAnimal(Animal e)
+    {
+        Back(ref e.x, e.shown.x, e.now.x);
+        Back(ref e.y, e.shown.y, e.now.y);
+        Back(ref e.z, e.shown.z, e.now.z);
+        Back(ref e.dir, e.shownDir, e.nowDir);
+        Back(ref e.pace, e.shownStance.pace, e.nowStance.pace);
+        Back(ref e.stride, e.shownStance.stride, e.nowStance.stride);
+        Back(ref e.slope, e.shownStance.slope, e.nowStance.slope);
+        Back(ref e.death, e.shownStance.death, e.nowStance.death);
+        e.look = e.nowStance.look;
     }
 
     /// <summary>Stellt den Zwischenstand für dieses Bild ein. part: 0 = vorletzter, 1 = letzter Schritt.</summary>
@@ -104,17 +167,11 @@ public sealed partial class Fernlicht
         snowballPosition = Between(a.snowball, b.snowball, part);
         stepShown = ReadMoment();
         foreach (Animal e in creatures)
-        {
-            e.now = new Vector3(e.x, e.y, e.z);
-            e.nowDir = e.dir;
-            Vector3 at = Between(e.before, e.now, part);
-            e.x = at.x;
-            e.y = at.y;
-            e.z = at.z;
-            e.dir = e.beforeDir + Delta(e.dir - e.beforeDir) * part;
-            e.shown = at;
-            e.shownDir = e.dir;
-        }
+            BlendAnimal(e, part);
+        foreach (Animal bird in birds)
+            if (bird != null)
+                BlendAnimal(bird, part);
+        BlendBee(part);
         foreach (Rocket r in rockets)
         {
             r.now = r.at;
@@ -155,12 +212,11 @@ public sealed partial class Fernlicht
         Back(ref starAt, s.star, n.star);
         Back(ref snowballPosition, s.snowball, n.snowball);
         foreach (Animal e in creatures)
-        {
-            Back(ref e.x, e.shown.x, e.now.x);
-            Back(ref e.y, e.shown.y, e.now.y);
-            Back(ref e.z, e.shown.z, e.now.z);
-            Back(ref e.dir, e.shownDir, e.nowDir);
-        }
+            RestoreAnimal(e);
+        foreach (Animal bird in birds)
+            if (bird != null)
+                RestoreAnimal(bird);
+        RestoreBee();
         foreach (Rocket r in rockets)
             if (r.before != Vector3.zero)
                 r.at = r.now;

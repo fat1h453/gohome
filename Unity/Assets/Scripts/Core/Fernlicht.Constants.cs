@@ -60,4 +60,5 @@ public sealed partial class Fernlicht
     const int ActionGrappleReturn = 13; // Rückweg aus dem Wüstental auf eine Plattform
     const int ActionFish = 14;
     const int ActionTakeRod = 15;
+    const int ActionSave = 16; // Speicherknopf am Terminal, siehe World/Fernlicht.Terminal.cs
 }

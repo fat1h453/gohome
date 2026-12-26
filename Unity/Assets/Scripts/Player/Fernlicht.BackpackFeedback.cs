@@ -115,7 +115,7 @@ public sealed partial class Fernlicht
         gearHurt = Max(0, gearHurt - dt / .7f);
         gearLevel = Max(0, gearLevel - dt / 1.5f);
         gearSpark -= dt;
-        bool playing = state == StatePlaying && !characterEditorOpen;
+        bool playing = (state == StatePlaying || Breathing) && !characterEditorOpen;
         float gained = life - bodyLife;
         bool healing = false;
         if (!jumped && playing)
@@ -185,7 +185,7 @@ public sealed partial class Fernlicht
     void DrawGear(int suit, float swing)
     {
         float width = suit == 1 ? 1.07f : 1;
-        Part("newGearMast", .092f * width, .622f, -.36f, -.1f - mastSwing, -.05f + swing * .06f);
+        Part("newGearMast", .092f * width, .622f, -.36f, -.1f - mastSwing * cfg.antennaWobble, -.05f + swing * .06f);
         Put("newGearValve", -.106f * width, .335f, -.446f, 0, 0, valveTurn, .72f, .72f, .72f, true);
         // Der Auspuffdeckel öffnet sich bei Treffern und klappert beim schweren Atmen leicht
         float open = Max(Curve(gearHurt) * 1.1f, gearLevel * .8f);

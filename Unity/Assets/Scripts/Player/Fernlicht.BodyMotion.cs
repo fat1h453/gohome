@@ -468,7 +468,12 @@ public sealed partial class Fernlicht
         if (Fallen)
             PoseFall();
         else if (state == StateRescue)
+        {
+            if (Rising)
+                PoseRise();
+            PoseBreathing();
             PoseGoodbye();
+        }
     }
 
     /// <summary>Grundbewegung im Stehen, Gehen, Rennen und Schleichen.</summary>
@@ -760,22 +765,24 @@ public sealed partial class Fernlicht
         }
     }
 
-    /// <summary>Abschied vom Seestern: Die Figur drückt ihn an sich und winkt zurück.</summary>
+    /// <summary>Abschied vom Helfer: Nach einem Transport drückt ihn die Figur an sich, dann winkt sie zurück.</summary>
     void PoseGoodbye()
     {
-        float t = rescueTime - RescueArrival;
+        float t = rescueTime - BreathTo;
         if (t < 0)
             return;
-        float hug = Curve(Sat(t * 2 - .5f)) * (1 - Curve(Sat((t - RescueHug + .2f) * 3))),
-            wave = Curve(Sat((t - RescueHug - .3f) * 3)),
-            size = cfg.starPlacedSize;
+        float hug = rescueCarry
+                ? Curve(Sat(t * 2 - .5f)) * (1 - Curve(Sat((t - RescueHug + .2f) * 3)))
+                : 0,
+            wave = Curve(Sat((t - (rescueCarry ? RescueHug + .3f : .35f)) * 3)),
+            size = HelperSize;
         torsoLean.Aim(.12f, hug);
         headNod.Aim(.25f, hug);
         for (int s = -1; s <= 1; s += 2)
             ReachLocal(s, new Vector3(.16f * s, .28f, .3f + .12f * size), hug);
-        // Winkende Hand über der Schulter
-        var hand = new Vector3(.42f + .12f * Sin(clock * 9), .95f, .12f);
-        ReachLocal(1, hand, wave);
+        // Winkende Hand über der Schulter, die linke, weil die Kamera von links zuschaut
+        var hand = new Vector3(-.42f - .12f * Sin(clock * 9), .95f, .12f);
+        ReachLocal(-1, hand, wave);
         headTurn.Aim(0, Max(hug, wave));
     }
 

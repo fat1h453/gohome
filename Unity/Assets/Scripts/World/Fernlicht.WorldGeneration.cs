@@ -449,9 +449,14 @@ public sealed partial class Fernlicht
                 * (id == "lamp" ? 1.62f : (id == "ruin" ? 2.52f : (id == "wood" ? .76f : 1.03f)));
     }
 
-    /// <summary>Wählt die acht wichtigsten Lichtquellen für den Shader aus.</summary>
+    /// <summary>
+    /// Wählt die acht wichtigsten Lichtquellen für den Shader aus. Ab welchem Abstand jede Art leuchtet, steht in
+    /// Rendering/Fernlicht.Glow.cs.
+    /// </summary>
     void Illuminate()
     {
+        ShareStorm();
+        ShareGlow();
         for (int j = 0; j < 8; j++)
         {
             localLights[j].r = 1e9f;
@@ -464,35 +469,21 @@ public sealed partial class Fernlicht
             float distance = fire
                 ? Sq(lamp.x - cx) + Sq(lamp.z - cz) + Sq(lamp.y - cy)
                 : Sq(lamp.x - x) + Sq(lamp.z - z) + Sq(lamp.y - y);
-            float cutoff = lamp.id == "wood" ? fireViewDistance : cfg.seeLamps;
-            if (distance >= cutoff * cutoff)
-                continue;
-            if (distance >= localLights[7].r)
-                continue;
-            int k = 7;
-            Thing target = localLights[k];
-            while (k > 0 && distance < localLights[k - 1].r)
-            {
-                localLights[k] = localLights[k - 1];
-                k--;
-            }
-            localLights[k] = target;
-            target.r = distance;
-            target.x = lamp.x;
-            target.y = lamp.y;
-            target.z = lamp.z;
-            target.s = lamp.s * Sat((cutoff * cutoff - distance) / (cutoff * cutoff * .434f));
+            OfferLight(
+                lamp.x,
+                lamp.y,
+                lamp.z,
+                lamp.s * LightFade(LightRange(lamp.id), lamp.x, lamp.y, lamp.z),
+                distance
+            );
         }
-        if (D(apeX, apeZ) < 26)
+        // Die Früchte am Gorillaplatz gehen jeder anderen Lichtquelle vor
+        float ape = Sat((cfg.glowApe - D(apeX, apeZ)) * .21f);
+        for (int j = 0; j < 3; j++)
         {
-            for (int j = 0; j < 3; j++)
-            {
-                Thing glow = localLights[7 - j];
-                glow.x = apeX + (j - 1) * 3.76f;
-                glow.z = apeZ + (j == 1 ? 3.2f : 1.29f);
-                glow.y = H(glow.x, glow.z) + (j == 1 ? 4.6f : 3.1f);
-                glow.s = 1.19f * Sat((26 - D(apeX, apeZ)) * .21f);
-            }
+            float a = apeX + (j - 1) * 3.76f,
+                c = apeZ + (j == 1 ? 3.2f : 1.29f);
+            OfferLight(a, H(a, c) + (j == 1 ? 4.6f : 3.1f), c, 1.19f * ape, -1);
         }
     }
 
@@ -556,6 +547,7 @@ public sealed partial class Fernlicht
         BuildHulls();
         PlaceDecor();
         PlaceNewSpecies();
+        PlaceTerminal();
         ResetStations();
         ClearHazards();
         ResetWorld(0);
@@ -672,7 +664,6 @@ public sealed partial class Fernlicht
         conversation = 0;
         wasAtFire = false;
         Nearby();
-        Save();
         BuildWorldBodies();
         seedNote = "New terrain ready. Gear and progress kept.";
     }

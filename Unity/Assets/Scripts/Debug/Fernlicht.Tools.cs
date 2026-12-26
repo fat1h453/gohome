@@ -31,10 +31,14 @@ public sealed partial class Fernlicht
 
         /// <summary>Der Wert weicht vom gespeicherten ab und gilt nur bis zum Beenden.</summary>
         public bool Changed => !shared && (!live || touched) && get() != saved;
+
+        /// <summary>Stufe der Spielfigur: gehört zum Spielstand und wird nur am Terminal gespeichert.</summary>
+        public bool Progress => page == PageSkills && live;
     }
 
     const string PageWorld = "World",
         PagePlayer = "Player",
+        PageCharacter = "Character",
         PageSkills = "Skills",
         PageCombat = "Combat",
         PageGuard = "Inuit",
@@ -45,11 +49,13 @@ public sealed partial class Fernlicht
         PageDay = "Day / night",
         PageCamera = "Camera",
         PageDistance = "Distance",
+        PageGlow = "Glow",
         PageAudio = "Audio",
         PageQuest = "Quest",
         PageActions = "Actions",
         PageRespawn = "Respawn Item",
-        PageTexts = "Texts";
+        PageTexts = "Texts",
+        PageTerminal = "Terminal";
 
     Tool[] tools;
 
@@ -153,6 +159,16 @@ public sealed partial class Fernlicht
             Cfg(PagePlayer, nameof(Tuning.grappleSpeed), "Grapple travel", "x", .25f, 3),
             Cfg(PagePlayer, nameof(Tuning.grappleRange), "Grapple range", "m", 10, 80),
             Cfg(PagePlayer, nameof(Tuning.cadence), "Gait frequency", "x", .5f, 2),
+            Cfg(PageCharacter, nameof(Tuning.faceHurt), "Face: hurt below", "x HP", 0, 1),
+            Cfg(PageCharacter, nameof(Tuning.faceWounded), "Face: wounded below", "x HP", 0, 1),
+            Cfg(PageCharacter, nameof(Tuning.faceCritical), "Face: critical below", "x HP", 0, 1),
+            Cfg(PageCharacter, nameof(Tuning.facePreview), "Face: hold (0 = by HP)", "", 0, 4, whole: true),
+            Cfg(PageCharacter, nameof(Tuning.ledGlow), "Belt LEDs: brightness", "x", 0, 2),
+            Cfg(PageCharacter, nameof(Tuning.ledFlicker), "Belt LEDs: flicker speed", "x", 0, 4),
+            Cfg(PageCharacter, nameof(Tuning.ledWorking), "Belt LEDs: still working", "", 0, 5, whole: true),
+            Cfg(PageCharacter, nameof(Tuning.chestGauge), "Chest CO₂ gauge size", "x", 0, 1.6f),
+            Cfg(PageCharacter, nameof(Tuning.antennaWobble), "Bent antenna wobble", "x", 0, 3),
+            Cfg(PageCharacter, nameof(Tuning.randomLook), "Random character at start", "", 0, 1, whole: true),
             Skill(
                 "hpSkillLevel",
                 "Health level",
@@ -393,6 +409,10 @@ public sealed partial class Fernlicht
             Cfg(PageWildlife, nameof(Tuning.sneakSense), "Alert radius while sneaking", "m", 0, 15),
             Cfg(PageWildlife, nameof(Tuning.nightWindup), "Attack windup at night", "x", .2f, 2),
             Cfg(PageWildlife, nameof(Tuning.nightPause), "Attack pause at night", "x", .2f, 2),
+            Cfg(PageWildlife, nameof(Tuning.blowStrike), "Strike motion time", "s", .06f, .5f),
+            Cfg(PageWildlife, nameof(Tuning.blowHold), "Strike follow-through", "s", 0, 1),
+            Cfg(PageWildlife, nameof(Tuning.blowReturn), "Return after strike", "s", .1f, 2),
+            Cfg(PageWildlife, nameof(Tuning.blowPower), "Strike motion strength", "x", 0, 2),
             Cfg(PageWildlife, nameof(Tuning.stingReach), "Bee sting reach", "m", .3f, 4),
             Cfg(PageWildlife, nameof(Tuning.stingPause), "Bee sting pause", "s", .3f, 10),
             Cfg(
@@ -415,6 +435,7 @@ public sealed partial class Fernlicht
             ),
             Cfg(PageWildlife, nameof(Tuning.birdWarning), "Bird warning time", "s", .2f, 4),
             Cfg(PageWildlife, nameof(Tuning.birdSpeed), "Bird dive speed", "m/s", 3, 25),
+            Cfg(PageWildlife, nameof(Tuning.birdReturn), "Bird return time", "s", .5f, 6),
             Cfg(PageWildlife, nameof(Tuning.fishReach), "Fish bite reach", "m", .3f, 5),
             Cfg(PageWildlife, nameof(Tuning.fishWarning), "Fish warning time", "s", .1f, 3),
             Cfg(PageWildlife, nameof(Tuning.fishPause), "Fish bite pause", "s", .5f, 30),
@@ -451,7 +472,22 @@ public sealed partial class Fernlicht
             Cfg(PageWeather, nameof(Tuning.sandWind), "Desert wind", "m/s", 0, 30),
             Cfg(PageWeather, nameof(Tuning.rainWind), "Water wind", "m/s", 0, 30),
             Cfg(PageWeather, nameof(Tuning.leafWind), "Leaf wind", "m/s", 0, 20),
-            Cfg(PageWeather, nameof(Tuning.lightning), "Lightning", "x", 0, 3),
+            Cfg(PageWeather, nameof(Tuning.rainAmount), "Rain amount", "x", 0, 1.7f),
+            Cfg(PageWeather, nameof(Tuning.rainStrength), "Rain strength", "x", .2f, 2.5f),
+            Cfg(PageWeather, nameof(Tuning.rainVolume), "Rain volume", "x", 0, 1.5f),
+            Cfg(PageWeather, nameof(Tuning.lightning), "Lightning frequency", "x", 0, 3),
+            Cfg(PageWeather, nameof(Tuning.lightningLight), "Lightning brightness", "x", 0, 2),
+            Cfg(
+                PageWeather,
+                nameof(Tuning.lightningFlicker),
+                "Flashes per lightning",
+                "",
+                1,
+                MostPulses,
+                whole: true
+            ),
+            Cfg(PageWeather, nameof(Tuning.lightningBolts), "Share of visible bolts", "", 0, 1),
+            Cfg(PageWeather, nameof(Tuning.thunderVolume), "Thunder volume", "x", 0, 1.2f),
             Own(
                 PageDay,
                 "dayPhase",
@@ -496,12 +532,50 @@ public sealed partial class Fernlicht
             Cfg(PageDistance, nameof(Tuning.decorLimit), "Decoration pieces at once", "", 4, 200),
             Cfg(PageDistance, nameof(Tuning.seeEffects), "Small effects up to", "m", 5, 150),
             Cfg(PageDistance, nameof(Tuning.seeAnimals), "Animals up to", "m", 10, 300),
-            Cfg(PageDistance, nameof(Tuning.seeEyes), "Glowing eyes up to", "m", 5, 150),
             Cfg(PageDistance, nameof(Tuning.seePeople), "Characters up to", "m", 20, 500),
-            Cfg(PageDistance, nameof(Tuning.seeLamps), "Lamp light up to", "m", 5, 150),
             Cfg(PageDistance, nameof(Tuning.seeShadow), "Shadows up to", "m", 5, 50),
             Cfg(PageDistance, nameof(Tuning.lodShadow), "Detailed shadows up to", "m", 0, 50),
             Cfg(PageDistance, nameof(Tuning.fog), "Fog density", "x", 0, 3),
+            // Abstand zur Figur, ab dem etwas zu leuchten beginnt
+            Cfg(PageGlow, nameof(Tuning.glowStation), "Breathing canisters", "m", 5, 2000),
+            Cfg(PageGlow, nameof(Tuning.seeLamps), "Lamps: light around them", "m", 5, 150),
+            Cfg(PageGlow, nameof(Tuning.glowLampGlass), "Lamps: glass", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowBloom), "Glowing blossoms: light", "m", 5, 150),
+            Cfg(PageGlow, nameof(Tuning.glowBloomPetals), "Glowing blossoms: petals", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowRuin), "Ruins: light around them", "m", 5, 150),
+            Cfg(PageGlow, nameof(Tuning.glowRuinStone), "Ruins: signs", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowApe), "Fruit at the gorilla's place", "m", 5, 150),
+            Cfg(PageGlow, nameof(Tuning.glowIgloo), "Igloo", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowMast), "Radio mast beacon", "m", 5, 2000),
+            Cfg(PageGlow, nameof(Tuning.glowHive), "Beehive and sparks", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowWreck), "Plane wreck", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowDock), "Grapple stations and line", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowChest), "Chest", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowCrate), "Crates", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowItems), "Ropes and fishing rod", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowInuit), "Inuit gear", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowShuttle), "Rescue shuttle", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowStar), "Respawn item", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowSignal), "Signal masts", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowSolar), "Broken solar panels", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowPipe), "Cooling pipes", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowGlowFern), "Glowing ferns", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowMushrooms), "Mushrooms", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowFerns), "Ferns", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowGrass), "Flowers and grass", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowPlantain), "Banana plants", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowVines), "Vines and branches", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowLilies), "Water lilies", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowTrees), "Trees", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowCactus), "Cacti", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowCrystals), "Ice crystals", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowSpires), "Rock spires", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowFireflies), "Fireflies", "m", 2, 60),
+            Cfg(PageGlow, nameof(Tuning.glowSunDust), "Sun dust in autumn", "m", 2, 60),
+            Cfg(PageGlow, nameof(Tuning.glowSparks), "Desert sparks", "m", 2, 60),
+            Cfg(PageGlow, nameof(Tuning.seeEyes), "Animals: eyes", "m", 5, 150),
+            Cfg(PageGlow, nameof(Tuning.glowAnimals), "Animals: markings", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowFlames), "Animals: flames and jets", "m", 5, 500),
             Cfg(PageCamera, nameof(Tuning.sensitivity), "Look sensitivity", "x", .1f, 4),
             Cfg(PageCamera, nameof(Tuning.baseFov), "Field of view", "°", 40, 95),
             Cfg(PageCamera, nameof(Tuning.scope), "Narrower while aiming", "°", 0, 26),
@@ -542,6 +616,55 @@ public sealed partial class Fernlicht
             Cfg(PageRespawn, nameof(Tuning.starBack), "Carried: behind", "m", 0, 2),
             Cfg(PageRespawn, nameof(Tuning.starHeight), "Carried: height", "m", .3f, 3),
             Cfg(PageRespawn, nameof(Tuning.starFlight), "Rescue flight speed", "m/s", 10, 120),
+            Cfg(PageRespawn, nameof(Tuning.starFaceCamera), "Carried: faces the camera", "", 0, 1),
+            Cfg(PageRespawn, nameof(Tuning.starHelpSize), "On the spot: size", "m", .3f, 2),
+            Cfg(PageRespawn, nameof(Tuning.starHelpCome), "On the spot: arrival", "s", 1, 6),
+            Cfg(PageRespawn, nameof(Tuning.starHelpRise), "On the spot: helping up", "s", 1, 8),
+            Cfg(PageRespawn, nameof(Tuning.starHelpWave), "On the spot: goodbye", "s", .5f, 6),
+            Cfg(PageRespawn, nameof(Tuning.starFall), "On the spot: highest fall", "m", 0, 15),
+            Cfg(PageRespawn, nameof(Tuning.starBreathTime), "CO₂ breathing time", "s", 1, 15),
+            Cfg(PageRespawn, nameof(Tuning.starBreathBubbles), "CO₂ amount", "/s", 0, 60),
+            Cfg(PageRespawn, nameof(Tuning.starBreathGap), "CO₂ breathing distance", "m", .5f, 2),
+            Cfg(PageRespawn, nameof(Tuning.starLife), "Health after breathing", "%", 5, 100, 80, 45),
+            Cfg(PageRespawn, nameof(Tuning.starShield), "Protection afterwards", "s", 1, 20, 9, 4),
+            Cfg(PageRespawn, nameof(Tuning.starScare), "Keeps animals away", "m", 0, 25),
+            Cfg(PageTerminal, nameof(Tuning.termSide), "Place: beside the nose", "m", -12, 12),
+            Cfg(PageTerminal, nameof(Tuning.termAhead), "Place: ahead of the wreck", "m", -14, 16),
+            Cfg(PageTerminal, nameof(Tuning.termHeight), "Hover height", "m", 1, 4),
+            Cfg(PageTerminal, nameof(Tuning.termSize), "Size", "x", .4f, 2.5f),
+            Cfg(PageTerminal, nameof(Tuning.termLean), "Leans back", "°", -20, 30),
+            Cfg(PageTerminal, nameof(Tuning.termRoll), "Leans sideways", "°", -20, 20),
+            Cfg(PageTerminal, nameof(Tuning.termSway), "Floating", "m", 0, .4f),
+            Cfg(PageTerminal, nameof(Tuning.termWobble), "Tilting", "°", 0, 15),
+            Cfg(PageTerminal, nameof(Tuning.termSpeed), "Floating speed", "x", 0, 4),
+            Cfg(PageTerminal, nameof(Tuning.termProject), "Projection: gap to frame", "m", 0, 1),
+            Cfg(PageTerminal, nameof(Tuning.termBright), "Projection: brightness", "x", 0, 2.5f),
+            Cfg(PageTerminal, nameof(Tuning.termText), "Projection: text size", "x", .4f, 1.4f),
+            Cfg(PageTerminal, nameof(Tuning.termFlicker), "Projection: glitches", "x", 0, 3),
+            Cfg(PageTerminal, nameof(Tuning.termGlow), "Glows up to", "m", 0, 200),
+            Cfg(PageTerminal, nameof(Tuning.termSee), "Visible up to", "m", 5, 400),
+            Cfg(PageTerminal, nameof(Tuning.termSparks), "Sparks: bursts", "/min", 0, 200),
+            Cfg(PageTerminal, nameof(Tuning.termSparkCount), "Sparks: per burst", "", 1, 28),
+            Cfg(PageTerminal, nameof(Tuning.termSparkSize), "Sparks: size", "x", .2f, 4),
+            Cfg(PageTerminal, nameof(Tuning.termSparkSee), "Sparks: visible up to", "m", 0, 150),
+            Cfg(PageTerminal, nameof(Tuning.termVolume), "Volume", "x", 0, 2),
+            Cfg(PageTerminal, nameof(Tuning.termKeySize), "Button: size", "m", .1f, 1.2f),
+            Cfg(PageTerminal, nameof(Tuning.termKeySide), "Button: to the right", "m", -2.5f, 2.5f),
+            Cfg(PageTerminal, nameof(Tuning.termKeyHeight), "Button: height", "m", -1.8f, 1.6f),
+            Cfg(PageTerminal, nameof(Tuning.termKeyFront), "Button: gap to frame", "m", .1f, 2),
+            Cfg(PageTerminal, nameof(Tuning.termKeySway), "Button: floating", "m", 0, .25f),
+            Cfg(PageTerminal, nameof(Tuning.termKeyBright), "Button: brightness", "x", 0, 2.5f),
+            Cfg(PageTerminal, nameof(Tuning.termReach), "Button: reach", "m", 1, 6),
+            // Der Schalter steht am Ende, zwischen Reglern überspringt ihn das Steuerkreuz
+            Cfg(
+                PageTerminal,
+                nameof(Tuning.termLongDate),
+                "Projection: date in words",
+                "",
+                0,
+                1,
+                whole: true
+            ),
             Volume("master", "Master", () => master, v => master = v),
             Volume("music", "Music", () => music, v => music = v),
             Volume("nature", "Ambience", () => nature, v => nature = v),
@@ -593,7 +716,11 @@ public sealed partial class Fernlicht
                     v => a.nightHp = v
                 )
             );
+            list.Add(
+                Beast(a, "glow", "Glow distance", "x", 0, 3, 1, () => a.glow, v => a.glow = v)
+            );
             AddBehaviour(list, a);
+            AddBlow(list, a);
             AddSpecials(list, a);
         }
         return tools = list.ToArray();
@@ -644,6 +771,21 @@ public sealed partial class Fernlicht
         Add(nameof(Species.windup), "Attack windup", "s", .1f, 3);
         Add(nameof(Species.cooldown), "Attack pause", "s", .2f, 10);
         Add(nameof(Species.turn), "Turning", "x", .5f, 20);
+    }
+
+    /// <summary>Angriffsbewegung einer Tierart im Verhältnis zu den Reglern für alle Tiere auf der Seite Wildlife.</summary>
+    static void AddBlow(List<Tool> list, AnimalTuning animal)
+    {
+        if (
+            !speciesTable.TryGetValue(animal.id, out Species now)
+            || !standardSpecies.TryGetValue(animal.id, out Species standard)
+        )
+            return;
+        void Add(string label, float standardValue, Func<float> get, Action<float> set, string id) =>
+            list.Add(Beast(animal, id, label, "x", id == "force" ? 0 : .3f, 4, standardValue, get, set));
+        Add("Strike motion time", standard.swing, () => now.swing, v => now.swing = v, "swing");
+        Add("Follow-through", standard.linger, () => now.linger, v => now.linger = v, "linger");
+        Add("Strike strength", standard.force, () => now.force, v => now.force = v, "force");
     }
 
     /// <summary>Werte, die es nur bei einer Tierart gibt: Raketen, Flammen und Chromteile.</summary>
@@ -819,6 +961,8 @@ public sealed partial class Fernlicht
     /// <summary>Gespeicherter Wert, ersatzweise die Vorgabe. Laufende Werte behalten ihren Stand.</summary>
     static float ReadTool(Tool tool)
     {
+        if (tool.Progress)
+            return tool.get();
         float standard = tool.live && !tool.whole || tool.shared ? tool.get() : tool.standard;
         // Fertigkeitsstufen liegen als ganze Zahl im Speicher
         if (tool.page == PageSkills && tool.whole)
@@ -889,7 +1033,8 @@ public sealed partial class Fernlicht
         foreach (Tool tool in Tools())
             if (tool.Changed)
             {
-                WriteTool(tool);
+                if (!tool.Progress)
+                    WriteTool(tool);
                 tool.saved = tool.get();
                 tool.touched = false;
             }

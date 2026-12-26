@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Ab welchem Abstand zur Spielfigur leuchtende Dinge zu leuchten beginnen, für jede Art einzeln einstellbar auf der
+// Debug-Seite Glow. Der Übergang ist weich: ab drei Vierteln des Abstands nimmt das Leuchten bis zum Rand ab.
+//
+// So bekommt ein neues Objekt seinen eigenen Regler:
+//   1. Feld in Tuning (glowXyz = GlowFar) und Zeile in Tools() auf der Seite PageGlow
+//   2. leuchtende Farben am Modell: Zeile in GlowKinds() mit den Modellnamen, Put und AddToBatch erledigen den Rest
+//   3. Licht auf die Umgebung: OfferLight(..., stärke * Glow(cfg.glowXyz, x, z), Abstandsquadrat) in Illuminate
+//   4. alles andere, zum Beispiel Größe oder Deckkraft eines Rings: mit Glow(cfg.glowXyz, x, z) malnehmen
+public sealed partial class Fernlicht
+{
+    const float GlowFar = 160; // Vorgabe: weiter weg verschluckt der Nebel jedes Leuchten
+
+    /// <summary>Modelle, die gemeinsam zu leuchten beginnen.</summary>
+    class GlowKind
+    {
+        public string[] models;
+        public Func<float> range; // Abstand in Metern
+        public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+    }
+
+    GlowKind[] glowKinds;
+    Dictionary<string, GlowKind> glowByModel;
+    MaterialPropertyBlock animalBlock; // Leuchtmuster des Tiers, das gerade gezeichnet wird
+    MaterialPropertyBlock eyeBlock; // seine Augen
+    bool animalLimited; // sonst leuchtet das Muster überall, wo man das Tier sieht, und spart sich den Block
+    float animalGlow = 1; // Faktor seiner Art, siehe SetAnimalGlow
+
+    GlowKind[] GlowKinds() =>
+        glowKinds ??= new[]
+        {
+            Kind(() => cfg.glowStation, "jug"),
+            Kind(() => cfg.glowLampGlass, "lamp"),
+            Kind(() => cfg.glowBloomPetals, "bloom"),
+            Kind(() => cfg.glowRuinStone, "ruin"),
+            Kind(() => cfg.glowIgloo, "igloo"),
+            Kind(() => cfg.glowMast, "relay"),
+            Kind(() => cfg.glowHive, "honeycomb"),
+            Kind(() => cfg.glowWreck, "plane"),
+            Kind(() => cfg.glowDock, "dock", "line"),
+            Kind(() => cfg.glowChest, "chest"),
+            Kind(() => cfg.glowCrate, "crate"),
+            Kind(() => cfg.glowItems, "rope", "fishingRod", "grapnel", "sting"),
+            Kind(() => cfg.glowInuit, "harness2", "body2", "gun2", "comms2"),
+            Kind(() => cfg.glowShuttle, "shuttle"),
+            Kind(() => cfg.glowStar, "starBody", "starArmL", "starArmR", "starProp"),
+            Kind(() => cfg.glowSignal, "signalMast"),
+            Kind(() => cfg.termGlow, "termFrame"), // Regler auf der Seite Terminal, gilt auch für die Projektion
+            Kind(() => cfg.glowSolar, "solarWreck"),
+            Kind(() => cfg.glowPipe, "pipeFall"),
+            Kind(() => cfg.glowGlowFern, "fernGlow"),
+            Kind(() => cfg.glowMushrooms, "mushrooms"),
+            Kind(() => cfg.glowFerns, "fern0", "fern1", "fern2"),
+            Kind(() => cfg.glowGrass, "grass0", "grass1", "grass2", "grass3", "grass4"),
+            Kind(() => cfg.glowPlantain, "plantain"),
+            Kind(() => cfg.glowVines, "fernVine", "branchPile"),
+            Kind(() => cfg.glowLilies, "lily"),
+            Kind(() => cfg.glowTrees, "canopy0", "canopy1", "canopy2", "palm", "pine"),
+            Kind(() => cfg.glowCactus, "cactus"),
+            Kind(() => cfg.glowCrystals, "ice", "icicles"),
+            Kind(() => cfg.glowSpires, "spire"),
+        };
+
+    static GlowKind Kind(Func<float> range, params string[] models) =>
+        new GlowKind { range = range, models = models };
+
+    /// <summary>
+    /// Anteil des Leuchtens an einem Ort: 1 in der Nähe der Figur, 0 ab dem Abstand range, dazwischen weich.
+    /// </summary>
+    float Glow(float range, float a, float c) =>
+        range <= 0 ? 0 : 1 - Curve(Sat((D(a, c) / range - .75f) * 4));
+
+    /// <summary>Wie Glow, für das Licht auf die Umgebung. Der Verlauf entspricht dem Abfall einer Lampe.</summary>
+    float LightFade(float range, float a, float b, float c)
+    {
+        float full = range * range,
+            distance = Sq(a - x) + Sq(b - y) + Sq(c - z);
+        return Sat((full - distance) / Max(.01f, full * .434f));
+    }
+
+    /// <summary>Reichweite der festen Lichtquellen aus Place.</summary>
+    float LightRange(string id) =>
+        id == "wood" ? Min(fireViewDistance, cfg.glowStation)
+        : id == "bloom" ? cfg.glowBloom
+        : id == "ruin" ? cfg.glowRuin
+        : cfg.seeLamps;
+
+    /// <summary>
+    /// Bietet dem Shader eine Lichtquelle an. Er fasst nur acht, es bleiben die mit dem kleinsten rank (üblich ist
+    /// das Abstandsquadrat, negativ heißt Vorrang). strength größer 0 leuchtet warm, kleiner 0 türkis.
+    /// Nur innerhalb von Illuminate aufrufen.
+    /// </summary>
+    void OfferLight(float a, float b, float c, float strength, float rank)
+    {
+        if (Abs(strength) < .001f || rank >= localLights[7].r)
+            return;
+        int k = 7;
+        Thing light = localLights[k];
+        for (; k > 0 && rank < localLights[k - 1].r; k--)
+            localLights[k] = localLights[k - 1];
+        localLights[k] = light;
+        light.r = rank;
+        light.x = a;
+        light.y = b;
+        light.z = c;
+        light.s = strength;
+    }
+
+    /// <summary>Gibt die Abstände an die Shader weiter, einmal je Bild vor dem Zeichnen.</summary>
+    void ShareGlow()
+    {
+        Shader.SetGlobalVector("_GlowFrom", new Vector3(x, y, z));
+        // Der Lichtschein vor dem Iglu liegt neben dem Funkmast, beide rechnet Island.shader ohne Lichtquelle
+        Shader.SetGlobalFloat("_IglooGlow", Glow(cfg.glowIgloo, mastX + 6, mastZ + 5));
+        Shader.SetGlobalFloat("_MastGlow", Glow(cfg.glowMast, mastX, mastZ));
+        if (glowByModel == null)
+        {
+            glowByModel = new Dictionary<string, GlowKind>();
+            foreach (GlowKind kind in GlowKinds())
+            foreach (string model in kind.models)
+                glowByModel[model] = glowByModel[model + "~"] = kind; // "~" ist das Fernmodell
+        }
+        foreach (GlowKind kind in GlowKinds())
+            kind.block.SetFloat("_GlowRange", Max(.01f, kind.range()));
+        SetAnimalGlow(null);
+    }
+
+    /// <summary>Leuchtabstand eines Modells für den Zeichenaufruf, null = leuchtet immer.</summary>
+    MaterialPropertyBlock GlowBlock(string id)
+    {
+        if (renderingPlayer || glowByModel == null)
+            return null;
+        if (creatureRendering || renderingChrome)
+            return animalLimited ? animalBlock : null;
+        return glowByModel.TryGetValue(id, out GlowKind kind) ? kind.block : null;
+    }
+
+    /// <summary>Stellt Augen und Leuchtmuster auf die Tierart ein, die als Nächstes gezeichnet wird.</summary>
+    void SetAnimalGlow(string id)
+    {
+        animalGlow = 1;
+        foreach (AnimalTuning tuning in animalTunings)
+            if (tuning.id == id)
+                animalGlow = tuning.glow;
+        animalBlock ??= new MaterialPropertyBlock();
+        eyeBlock ??= new MaterialPropertyBlock();
+        float range = cfg.glowAnimals * animalGlow;
+        animalLimited = range * .75f < cfg.seeAnimals + 15;
+        animalBlock.SetFloat("_GlowRange", Max(.01f, range));
+        eyeBlock.SetFloat("_EyeRange", Max(.01f, cfg.seeEyes * animalGlow));
+    }
+
+    /// <summary>Anteil des Leuchtens für Flammen und Düsen am Tier, das gerade gezeichnet wird.</summary>
+    float FlameGlow() => Glow(cfg.glowFlames * animalGlow, parent.m03, parent.m23);
+
+    /// <summary>Leuchtabstand der schwebenden Lichter einer Wetterschicht, 0 = ohne Grenze.</summary>
+    float LayerGlowRange(WeatherLayer layer) =>
+        layer.glow <= 0 ? 0
+        : Max(
+            .01f,
+            layer.biome == BiomeJungle ? cfg.glowFireflies
+                : layer.biome == BiomeAutumn ? cfg.glowSunDust
+                : cfg.glowSparks
+        );
+
+    /// <summary>Früher galt ein Regler für Lampen, Leuchtblüten und Ruinen gemeinsam. Ein eigener Wert gilt für alle drei weiter.</summary>
+    static void AdoptLampRange()
+    {
+        const string old = "solstice.cfg.seeLamps";
+        if (!PlayerPrefs.HasKey(old))
+            return;
+        foreach (string id in new[] { "glowBloom", "glowRuin" })
+            if (!PlayerPrefs.HasKey("solstice.cfg." + id))
+                PlayerPrefs.SetFloat("solstice.cfg." + id, PlayerPrefs.GetFloat(old));
+    }
+}

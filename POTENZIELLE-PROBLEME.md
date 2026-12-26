@@ -13,7 +13,7 @@ Risiken und Vermutungen, die noch nicht bestätigt sind. Belegte Fehler stehen i
 | P-05 | Schrift sieht anders aus. | Fehlt die Systemschrift, nutzt `UI/Fernlicht.Style.cs` die eingebaute Unity-Schrift. Das ist nur im Bild geprüft. | Unter Proton starten; besser eine Schrift mitliefern |
 | P-06 | Seed-Eingabe ohne Tastatur nicht möglich. | `GUI.TextField` in Debug > World. | Bildschirmtastatur testen |
 | P-07 | Spielstände werden nicht zwischen PC und Deck übertragen. | `PlayerPrefs` liegt in der Registry, unter Proton im jeweiligen Prefix. | Speicherort vor Veröffentlichung klären |
-| P-08 | Häufiges Speichern verursacht Ruckler. | `Save` ruft alle 7 s `PlayerPrefs.Save` auf. | Frametimes messen |
+| P-08 | Erledigt: Das Speichern alle 7 s ist entfallen, gespeichert wird nur am Terminal. | `SaveSession` in `Core/Fernlicht.Save.cs` | |
 
 ## Leistung
 
@@ -26,6 +26,8 @@ Gemessen im Editor bei 1280x800 auf einem PC mit Ryzen 7 7800X3D und RX 7900 GRE
 | Wüste | 4,1 ms | 2,4 ms | 2,6 ms |
 | Schnee | 6,4 ms | 3,6 ms | 3,4 ms |
 | Wasser | 7,6 ms | 3,7 ms | 3,6 ms |
+
+Mit Regen, Schnee und Gewitter misst `FernPerf` nach dem Plan vom Commit `74418bf` 5,8 / 5,2 / 3,4 / 4,4 / 5,6 ms (gleiche Reihenfolge). Das Verfahren ist ein anderes, die Zahlen sind mit der Tabelle nicht vergleichbar. Der alte Stand lag im selben Verfahren höchstens 0,5 ms darunter, einzelne Läufe schwanken um 0,3 ms.
 
 Auf dem Steam Deck ist nichts gemessen. Die Werte lassen sich nicht umrechnen.
 
@@ -54,18 +56,18 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-21** Ausholzeit und Angriffspause sinken nachts ebenfalls. Weitere Verschärfung kann unfair werden.
 - **P-22** Lebende Tiere bekommen bei Einbruch der Nacht keine zusätzlichen HP: `Wildlife` hebt nur das Maximum (`life`), nicht `health`. Relevant, sobald `nightHp` über 1 liegt.
 - **P-23** Maximale Fähigkeiten sind kaum erreichbar: rechnerisch rund 55 Stunden Sprint und 10,5 Stunden Heilung für Stufe 10.
-- **P-24** `injury` und die Risse im Anzug nutzen feste HP-Werte (95, 83, 57, 31) statt eines Anteils von `maxLife`.
+- **P-24** Teilweise erledigt: Risse und Gesicht richten sich nach dem Anteil an `maxLife`. `injury` (Hinken, Haltung) nutzt weiter feste HP-Werte (ab 95 abwärts).
 
 ## Speichern und Einstellungen
 
 - **P-25** Erledigt: Werte aus dem Debug-Menü gelten nur vorübergehend, bis man "Save" drückt.
-- **P-26** Nach dem Ende behält "Quit Game" die Fähigkeitsstufen, "Restart Game" löscht sie.
+- **P-26** Erledigt: "Quit Game" und "Restart Game" verändern den Spielstand nicht mehr, auch nicht nach dem Ende.
 - **P-27** Änderungen an `companyName` oder `productName` machen vorhandene Spielstände unauffindbar.
 - **P-28** Die Statistik-Taste lässt sich auf bereits belegte Tasten legen.
 
 ## Werkzeuge und Repository
 
-- **P-29** `Unity-Start.cmd` startet einen vorhandenen Build auch nach Codeänderungen. Vor Tests neu bauen.
+- **P-29** `Unity-Start.cmd` startet einen vorhandenen Build auch nach Codeänderungen. Vor Tests neu bauen. Aktuell ist `Game-Build/` älter als der Code: Terminal, neue Kleidung und R-Kanister fehlen dort noch.
 - **P-30** Erledigt: `Unity-Build.log` steht in `.gitignore`. Der Build in `/Game-Build/` liegt auf Wunsch im Repository.
 - **P-31** `build_run_cycle.py` und `build_scuba_canister.py` sind für Blender 4.3 geschrieben und könnten mit 5.3.1 scheitern. `bake_motion.py` wurde im Arbeitsverzeichnis bereits auf 5.x angepasst; ob das Ergebnis der bisherigen `RunCycle.csv` entspricht, ist hier nicht geprüft.
 - **P-32** `bake_motion.py`, `build_run_cycle.py` und `build_scuba_canister.py` schreiben auch in `Fernlicht.html`. Diese Datei soll unverändert bleiben, also vor dem Ausführen anpassen.
@@ -76,7 +78,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 
 - **P-35** Die 61 neuen Klänge sind berechnet und nur gemessen, nicht angehört. Glaubwürdigkeit der Tierstimmen und das Verhältnis von Musik, Umgebung und Rufen müssen mit Kopfhörern beurteilt werden.
 - **P-36** Harte Dekoration (Solarwracks, Kühlrohre, Masten, vereiste Felsen, Holzstapel, junge Ahorne) ist ein Hindernis. Sie hält Abstand zu Wegen und Questorten, die Kollision ist aber noch nicht im Spiel abgelaufen.
-- **P-37** (erledigt) Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut. Aus `Lumen.bytes` kommen noch Gelände, Himmel, Meer, einfache Effektformen sowie Körper, Gesicht, Haare und Kleidung der Spielfigur.
+- **P-37** (erledigt) Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut. Aus `Lumen.bytes` kommen noch Gelände, Himmel, Meer, einfache Effektformen sowie Haare und Kopfbedeckungen der Spielfigur.
 - **P-42** Pflanzen und Tiere sind nur auf Standbildern geprüft: Schwingen im Wind, der Wechsel zum Fernmodell (Vorgabe 70 m) und die Übergänge zwischen Gangarten müssen im Spiel angesehen werden.
 - **P-44** Figur: Bei Kehrtwenden gleiten die Füße kurz über den Boden (gewollt). Auf hohen Sprint-Stufen (bis 9,4 m/s) erreicht ein Fuß seinen Platz beim Abstoß um einige Zentimeter nicht.
 - **P-43** Bei hohem Tempo rutschen die Füße mancher Tiere leicht, weil die Schrittrate fest an den Weg gekoppelt ist (`Species.step`).
@@ -92,3 +94,8 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-50** Die größeren Sichtweiten kosten auf dem Entwicklungsrechner 0,3 bis 1 ms je Bild (`FernPerf`). Auf dem Steam Deck ist das nicht gemessen. Läuft es dort zu langsam, auf der Debug-Seite Distance zuerst "Trees, rocks, plants up to" und "Detailed models up to" senken.
 - **P-51** Der Nebel verdeckt in den meisten Biomen fast alles jenseits von 60 bis 90 m. Größere Sichtweiten fallen erst auf, wenn "Fog density" sinkt.
 - **P-52** Das Schattenbild umfasst fest rund 50 m um die Kamera, deshalb endet der Regler "Shadows up to" dort.
+- **P-53** Regen, Donner und die Klänge des Terminals sind neu und nur gemessen, nicht angehört. Regen ist rund 10 bis 12 dB, Donner rund 6 dB lauter als vorher. Stehen "Rain volume" und "Thunder volume" zusammen über 1, kann es übersteuern.
+- **P-54** Fortschritt geht verloren, wenn man ohne Speichern am Terminal beendet oder das Spiel abstürzt. So verlangt es der Plan; im Spiel warnt beim Beenden nichts davor.
+- **P-55** Terminal unter Proton: Datumsformat und Zeitzone kommen über Windows-Aufrufe, die Wine mit den Werten von SteamOS beantworten soll. Ungeprüft. Kennt die Segmentschrift die Zeichen einer Region nicht (zum Beispiel Arabisch), erscheint ein vereinfachtes Datum oder ISO 8601.
+- **P-56** Gesichter, Schläge der Tiere, Rettung am Todesort und das schwebende Terminal sind nur gemessen und auf Bildern geprüft, nicht in Echtzeit angesehen.
+- **P-57** Kleine Schönheitsfehler: Beim Losfliegen mit dem Respawnkanister bleiben die ersten CO2-Blasen kurz zurück. Krabbe und Käfer klappen beim Tod die Beine schnell weg (war schon so). Der Kompass zeigt den Kanister noch als Stern.

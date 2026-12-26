@@ -51,6 +51,11 @@ public sealed partial class Fernlicht
         public float circling; // Wespe: Drehsinn beim Umkreisen, 1 oder -1
         public float stuck; // Wespe: Zeit, seit der sie an einem Hindernis festhängt
 
+        // Sichtbarer Angriff, siehe Fernlicht.Blows.cs
+        public float blow = BlowOver; // Zeit gegenüber dem Biss (s), negativ = davor
+        public float aim; // Fisch: Anteil der Drehung zur Spielfigur
+        public BlowPose look;
+
         // Glättung zwischen zwei Simulationsschritten, siehe Fernlicht.Smoothing.cs
         public Vector3 before;
         public Vector3 now;
@@ -58,6 +63,9 @@ public sealed partial class Fernlicht
         public float beforeDir;
         public float nowDir;
         public float shownDir;
+        public Stance beforeStance;
+        public Stance nowStance;
+        public Stance shownStance;
     }
 
     class AnimalTuning
@@ -68,6 +76,7 @@ public sealed partial class Fernlicht
         public float hp; // Lebenspunkte
         public float nightDamage = 1.55f; // Schadensfaktor bei Nacht
         public float nightHp = 1f; // Lebensfaktor bei Nacht
+        public float glow = 1; // Faktor auf den Abstand, ab dem Augen und Leuchtmuster leuchten
         public float defaultDamage; // Vorgabe für den Reset
         public float defaultHp; // Vorgabe für den Reset
 

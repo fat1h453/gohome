@@ -60,7 +60,8 @@ public sealed partial class Fernlicht
             water = Min(100, water + cfg.hydration * dt);
         }
         if (
-            biome != BiomeWater
+            guardTime <= 0 // frisch gerettet, siehe Player/Fernlicht.Revival.cs
+            && biome != BiomeWater
             && (nearestFire < 0 || biome == BiomeDesert || biome == BiomeSnow && !coat)
         )
         {

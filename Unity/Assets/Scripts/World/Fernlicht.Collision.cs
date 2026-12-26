@@ -318,6 +318,8 @@ public sealed partial class Fernlicht
             BoxCollider box = SolidBody(p);
             if (p.id == "pulse" || p.id.StartsWith("spool"))
                 pickups.Add(box);
+            if (p == terminalHull)
+                terminalBody = box;
         }
         BuildStationBodies();
         for (int i = 0; i < creatures.Count + 3; i++)

@@ -5,7 +5,7 @@ using UnityEngine;
 // des Sturzflugs fest, wer einen Schritt zur Seite macht, weicht aus. Werte: Debug-Menü, Seiten Wildlife und Animals.
 public sealed partial class Fernlicht
 {
-    const float BirdReturn = 1.8f; // Dauer des Rückflugs auf die Kreisbahn (s)
+    const float BirdGlide = .35f; // so lange trägt der Schwung nach dem Sturzflug nach (s)
     const float BirdFall = 1.2f; // Dauer des Absturzes nach einem Treffer (s)
 
     readonly Animal[] birds = new Animal[7];
@@ -13,6 +13,7 @@ public sealed partial class Fernlicht
     float birdPause = 0; // Zeit bis zum nächsten Angriff
     bool diveHit = false; // dieser Sturzflug hat schon getroffen
     Vector3 diveWay; // Richtung des Sturzflugs
+    Vector3 diveSpeed; // Geschwindigkeit des Vogels (m/s)
     Vector3 diveLeft; // Punkt, an dem der Rückflug beginnt
 
     bool BirdBiome => biome == BiomeJungle || biome == BiomeAutumn;
@@ -33,6 +34,9 @@ public sealed partial class Fernlicht
         birdPause = cfg.birdInterval;
     }
 
+    /// <summary>Neigung eines Vogels auf seiner Kreisbahn.</summary>
+    float BirdSlope(int i) => .12f * Sin((.34f * clock + i * 2.4f) * 3);
+
     /// <summary>Setzt einen Vogel auf seine Kreisbahn um die Biommitte.</summary>
     void BirdOrbit(int i, Animal bird)
     {
@@ -43,7 +47,25 @@ public sealed partial class Fernlicht
         bird.y = 8.7f + Sin(a * 3) * 2;
         bird.z = RZ(biome, across, along);
         bird.dir = Atan2(22 * Cos(a), -26 * Sin(a)) + Turn(biome) * 1.57079633f;
-        bird.slope = .12f * Sin(a * 3);
+        bird.slope = BirdSlope(i);
+    }
+
+    /// <summary>Blendet Flügelschlag und Lage weich zwischen Kreisen, Warnen, Sturzflug und Rückflug über.</summary>
+    void TickBirdLook(Animal bird, bool attacking, float dt)
+    {
+        ref BlowPose look = ref bird.look;
+        float quick = dt * 7;
+        look.held = Mathf.MoveTowards(look.held, attacking && bird.wind > 0 ? 1 : 0, quick);
+        look.strike = Mathf.MoveTowards(
+            look.strike,
+            attacking && bird.wind <= 0 && bird.timer > 0 ? 1 : 0,
+            quick
+        );
+        look.retreat = Mathf.MoveTowards(
+            look.retreat,
+            attacking && bird.recovery > cfg.birdReturn * .5f ? 1 : 0,
+            dt * 4
+        );
     }
 
     /// <summary>Flug, Angriff, Absturz und Wiederkehr der Vögel.</summary>
@@ -63,6 +85,7 @@ public sealed partial class Fernlicht
             Animal bird = birds[i];
             float most = AnimalMaxHealth(bird, nightLevel);
             bird.alert = Max(0, bird.alert - dt);
+            TickBirdLook(bird, i == diver, dt);
             if (bird.health <= 0)
             {
                 bird.death = Max(0, bird.death - dt);
@@ -88,6 +111,8 @@ public sealed partial class Fernlicht
     /// <summary>Wählt nachts nach einer Pause den nächsten Vogel für einen Angriff.</summary>
     void StartDive(float nightLevel, float dt)
     {
+        if (state != StatePlaying)
+            return;
         birdPause -= dt;
         if (birdPause > 0 || nightLevel < cfg.smallNight || invul > 0 || grapple > 0)
             return;
@@ -121,52 +146,81 @@ public sealed partial class Fernlicht
             // Vor der Figur in Stellung gehen, damit das Warnzeichen im Bild ist
             var post = new Vector3(x + Sin(yaw) * 4.6f, y + 2.75f, z + Cos(yaw) * 4.6f);
             post.y = Max(post.y, H(post.x, post.z) + 1.9f);
-            at = Vector3.Lerp(at, post, 1 - Mathf.Exp(-dt * 7 / Mathf.Max(.2f, bird.windSpan)));
+            // Weich aus der Kreisbahn lösen, statt in einem Bild quer über den Platz zu springen
+            float span = Mathf.Max(.2f, bird.windSpan),
+                fastest = Max(3.2f * cfg.birdSpeed, 34 / span) * Curve(Sat((1 - bird.wind / span) * 4));
+            at += Vector3.ClampMagnitude(
+                (post - at) * (1 - Mathf.Exp(-dt * 7 / span)),
+                fastest * dt
+            );
             bird.dir += Delta(Atan2(x - at.x, z - at.z) - bird.dir) * Min(1, dt * 9);
             bird.slope = Lerp(bird.slope, -.3f, dt * 6);
             if (bird.wind <= 0)
             {
                 bird.wind = 0;
                 diveWay = (chest - at).normalized;
+                diveSpeed = diveWay * cfg.birdSpeed;
                 bird.timer = (chest - at).magnitude / cfg.birdSpeed + .35f;
-                bird.dir = Atan2(diveWay.x, diveWay.z);
-                bird.slope = Mathf.Asin(-diveWay.y);
             }
         }
         else if (bird.timer > 0)
         {
             bird.timer -= dt;
-            Vector3 next = at + diveWay * cfg.birdSpeed * dt;
-            // Nach dem Vorbeiflug zieht der Vogel über dem Boden wieder hoch
+            // An der Figur vorbei zieht der Vogel in weitem Bogen wieder hoch
+            if (Vector3.Dot(at - chest, diveWay) > .75f)
+                diveSpeed.y = Lerp(diveSpeed.y, cfg.birdSpeed * .3f, dt * 7);
+            Vector3 next = at + diveSpeed * dt;
             next.y = Max(next.y, H(next.x, next.z) + .75f);
             at = next;
+            TurnBird(bird, diveSpeed, 16, dt);
             if (!diveHit && (at - chest).sqrMagnitude < .72f * .72f)
             {
                 diveHit = true;
                 Bite(bird, nightLevel);
             }
             if (bird.timer <= 0)
-            {
-                bird.timer = 0;
-                bird.recovery = BirdReturn;
-                bird.angry = false;
-                diveLeft = at;
-            }
+                LeaveDive(bird);
         }
         else
         {
             bird.recovery -= dt;
-            float back = Curve(Sat(1 - bird.recovery / BirdReturn));
-            float heading = bird.dir;
+            float since = cfg.birdReturn - bird.recovery,
+                back = Curve(Sat(since / cfg.birdReturn));
+            float heading = bird.dir,
+                slope = bird.slope;
             BirdOrbit(diver, bird);
             bird.dir = heading + Delta(bird.dir - heading) * back;
-            at = Vector3.Lerp(diveLeft, new Vector3(bird.x, bird.y, bird.z), back);
+            bird.slope = Lerp(slope, bird.slope, dt * 3 + back * back);
+            // Der Schwung trägt den Vogel weiter, während ihn die Kreisbahn langsam aufnimmt
+            Vector3 glide =
+                diveLeft + diveSpeed * (BirdGlide * (1 - Mathf.Exp(-since / BirdGlide)));
+            glide.y = Max(glide.y, H(glide.x, glide.z) + .75f);
+            at = Vector3.Lerp(glide, new Vector3(bird.x, bird.y, bird.z), back);
             if (bird.recovery <= 0)
                 EndDive();
         }
         bird.x = at.x;
         bird.y = at.y;
         bird.z = at.z;
+    }
+
+    /// <summary>Dreht einen Vogel weich in seine Flugrichtung.</summary>
+    void TurnBird(Animal bird, Vector3 way, float rate, float dt)
+    {
+        float part = 1 - Mathf.Exp(-rate * dt);
+        bird.dir += Delta(Atan2(way.x, way.z) - bird.dir) * part;
+        bird.slope += (Atan2(-way.y, Dist(way.x, way.z)) - bird.slope) * part;
+    }
+
+    /// <summary>Beginnt den Rückflug auf die Kreisbahn, auch mitten in der Warnung oder nach einem Treffer.</summary>
+    void LeaveDive(Animal bird)
+    {
+        if (bird.timer <= 0 && bird.wind > 0)
+            diveSpeed = Vector3.zero; // stand noch in der Luft
+        bird.wind = bird.timer = 0;
+        bird.recovery = cfg.birdReturn;
+        bird.angry = false;
+        diveLeft = new Vector3(bird.x, bird.y, bird.z);
     }
 
     /// <summary>Beendet den Angriff und beginnt die Pause bis zum nächsten.</summary>
@@ -207,8 +261,10 @@ public sealed partial class Fernlicht
                 bird.respawn = Max(cfg.respawnTime, BirdFall);
                 MaybeDropStar(bird.x, bird.y, bird.z);
             }
-            if (i == diver)
+            if (i == diver && bird.health <= 0)
                 EndDive();
+            else if (i == diver && bird.recovery <= 0)
+                LeaveDive(bird);
             return true;
         }
         return false;
@@ -230,16 +286,16 @@ public sealed partial class Fernlicht
                 continue;
             if (!down && i != diver)
                 BirdOrbit(i, bird);
-            bool diving = i == diver && bird.wind <= 0 && bird.timer > 0;
-            bool warning = i == diver && bird.wind > 0;
+            BlowPose look = bird.look;
+            float falling = down ? BirdFall - bird.death : 0;
             float orbit = .34f * clock + i * 2.4f;
             Root(
                 bird.x,
                 bird.y,
                 bird.z,
                 bird.dir,
-                bird.slope + (down ? clock * 7 : 0),
-                diving ? .5f * Sin(clock * 9) : .31f * Sin(6 * orbit),
+                bird.slope + 7 * falling,
+                Lerp(.31f * Sin(6 * orbit), .5f * Sin(clock * 9), look.strike),
                 1
             );
             Part(model, 0, 0, 0, 0, 0);
@@ -249,12 +305,10 @@ public sealed partial class Fernlicht
                 + .746f
                     * LoopPose(32, clock * 12 + i + .32f * Sin(clock * 3 + i))
                     * Sat(.8f + Sin(clock * 1.69f + i));
-            if (warning)
-                flap = .85f * Sin(clock * 24);
-            else if (diving)
-                flap = .95f;
-            else if (down)
-                flap = -.7f + .2f * Sin(clock * 30);
+            flap = Lerp(flap, .8f * Sin(clock * 16), look.retreat);
+            flap = Lerp(flap, .85f * Sin(clock * 24), look.held);
+            flap = Lerp(flap, .95f, look.strike);
+            flap = Lerp(flap, -.7f + .2f * Sin(clock * 30), falling * 8);
             for (int side = -1; side <= 1; side += 2)
                 Put(model + "Wing", .083f * side, .027f, 0, 0, 0, side * flap, side, 1, 1, true);
             if (i != diver)

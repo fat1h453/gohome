@@ -148,6 +148,7 @@ public sealed partial class Fernlicht
                 }
             }
         }
+        OfferTerminal();
     }
 
     /// <summary>Baut den Greifhaken aus Seilen und Stachel zusammen.</summary>
@@ -172,10 +173,15 @@ public sealed partial class Fernlicht
             Tether();
             return;
         }
+        if (action == ActionSave)
+        {
+            UseTerminal();
+            return;
+        }
         if (action == ActionStation)
         {
-            Feedback(Txt("feedback.air"), 2.2f, true, true);
-            speaker = 0;
+            if (Feedback(Txt("feedback.air"), 2.2f, true, true))
+                speaker = 0;
         }
         if (action == ActionRopeA || action == ActionRopeB)
         {
@@ -187,8 +193,6 @@ public sealed partial class Fernlicht
                 Assemble();
             else if (ropes == 3)
                 Advance(StageRopes);
-            else
-                Save();
         }
         else if (action == ActionCatchBee && CanCatch())
         {
@@ -200,8 +204,6 @@ public sealed partial class Fernlicht
             stinger = true;
             if (ropes == 3)
                 Assemble();
-            else
-                Save();
         }
         else if (action == ActionChest)
         {
@@ -247,8 +249,6 @@ public sealed partial class Fernlicht
             Speak(6);
             Sound("radio", .58f);
             Burst(nx, H(nx, nz) + 1, nz, "light", 27, .144f);
-            Store(0);
-            stored = 0;
         }
         if (dialog != 0)
             ceremony = 0;

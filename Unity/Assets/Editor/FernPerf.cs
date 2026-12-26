@@ -85,6 +85,22 @@ public static class FernPerf
                     if (round > 0)
                         spent[side] += time / 5;
                 }
+                // Dieselbe Runde mit vollem Wetter, Böe und Gewitter des Bioms
+                string[] shares = { "", "leaf", "dust", "snow", "tide" };
+                if (biome > 0)
+                    Set(shares[biome], 1f);
+                Set("gustLevel", 1f);
+                double stormy = 0;
+                for (int round = 0; round < 6; round++)
+                {
+                    double time = Measure(screen);
+                    if (round > 0)
+                        stormy += time / 5;
+                }
+                if (biome > 0)
+                    Set(shares[biome], 0f);
+                Set("gustLevel", 0f);
+                Debug.Log($"FernPerf: Biom {biome}  mit Wetter {stormy:0.00} ms je Bild");
                 Debug.Log(
                     $"FernPerf: Biom {biome}  frühere Werte {spent[0]:0.00} ms  Vorgaben {spent[1]:0.00} ms je Bild"
                 );

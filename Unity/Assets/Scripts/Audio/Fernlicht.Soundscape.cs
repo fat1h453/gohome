@@ -92,8 +92,8 @@ public sealed partial class Fernlicht
     };
 
     // Lautstärke der Grundschleifen je Biom: Dschungel, Herbst, Wüste, Schnee, Wasser
-    static readonly float[] dayBedGain = { .3f, .3f, .33f, .44f, .38f };
-    static readonly float[] nightBedGain = { .36f, .36f, .38f, .46f, .4f };
+    static readonly float[] dayBedGain = { .3f, .3f, .33f, .44f, .62f };
+    static readonly float[] nightBedGain = { .36f, .36f, .38f, .46f, .64f };
 
     const int VoiceCount = 14; // gleichzeitig hörbare Klänge mit Ort
     const float VoiceRange = 48; // ab dieser Entfernung ist nichts mehr zu hören (m)
@@ -235,14 +235,15 @@ public sealed partial class Fernlicht
         float night = NightTone();
         for (int i = 0; i < breeze.Length; i++)
         {
-            float level = k == i ? nature * (state == StatePaused ? .28f : 1) : 0;
+            float level =
+                k == i ? nature * BedVolume(i) * (state == StatePaused ? .28f : 1) : 0;
             // Gleichbleibende Lautheit während der Überblendung
             float day = level * dayBedGain[i] * Cos(night * 1.5707963f),
                 dark = level * nightBedGain[i] * Sin(night * 1.5707963f);
             bedLevel[i] = Mathf.Lerp(bedLevel[i], day, dt * 1.1f);
             bedLevel[i + 5] = Mathf.Lerp(bedLevel[i + 5], dark, dt * 1.1f);
-            breeze[i].volume = bedLevel[i] * duck;
-            nightBeds[i].volume = bedLevel[i + 5] * duck;
+            breeze[i].volume = bedLevel[i] * duck * ThunderDuck(i);
+            nightBeds[i].volume = bedLevel[i + 5] * duck * ThunderDuck(i);
         }
         for (int i = 0; i < voices.Length; i++)
             if (voices[i].isPlaying)

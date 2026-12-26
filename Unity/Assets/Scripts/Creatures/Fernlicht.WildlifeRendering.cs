@@ -14,7 +14,12 @@ public sealed partial class Fernlicht
     void Bone(string id, Vector3 from, Vector3 to, Vector3 pole, float side, bool sideways)
     {
         Vector3 along = (to - from).normalized;
-        Vector3 face = pole - along * Vector3.Dot(pole, along);
+        // Ohne pole dreht sich das Teil wie ein Scharnier um die Querachse mit. Das bleibt stetig, wenn der Arm von
+        // unten nach vorne und über den Kopf wandert, eine feste Richtung würde ihn dabei um sich selbst drehen.
+        Vector3 face =
+            pole == Vector3.zero
+                ? Vector3.Cross(along, Vector3.right)
+                : pole - along * Vector3.Dot(pole, along);
         Quaternion turn;
         if (sideways)
         {
@@ -65,9 +70,10 @@ public sealed partial class Fernlicht
     /// <summary>Gorilla im Knöchelgang. Vor dem Schlag steht er auf, trommelt auf die Brust und hebt beide Fäuste.</summary>
     void DrawGorilla(Animal e, Pose p, float sink)
     {
-        float rear = Curve(Sat(p.windup * 3.6f));
-        float drum = Sat(p.windup * 7 - 1.2f) * Sat((.66f - p.windup) * 9);
-        float raise = Curve(Sat((p.windup - .6f) * 4.2f));
+        float rear = Curve(Sat(p.windup * 3.6f)) * p.held;
+        float drum = Sat(p.windup * 7 - 1.2f) * Sat((.66f - p.windup) * 9) * p.held;
+        float raise = Curve(Sat((p.windup - .6f) * 4.2f)) * p.held;
+        float swing = 4 * raise * (1 - p.held); // die Fäuste fahren im Bogen vor dem Körper herab
         float sniff =
             Sq(Max(0, Sin(p.time * .7f))) * Sat(1 - p.pace * 3) * (1 - p.angry) * (1 - p.fallen);
         Stand(e, p, .46f * p.strike - .14f * rear, .5f, sink, 1);
@@ -117,6 +123,7 @@ public sealed partial class Fernlicht
             hand = Vector3.Lerp(hand, chest, rear);
             hand = Vector3.Lerp(hand, high, raise);
             hand = Vector3.Lerp(hand, new Vector3(.3f * s, .16f, 1.25f), p.strike);
+            hand.z += .75f * swing;
             hand = Vector3.Lerp(
                 hand,
                 trunk.MultiplyPoint3x4(new Vector3(.6f * s, -.5f, .75f)),
@@ -130,7 +137,7 @@ public sealed partial class Fernlicht
                 .656f,
                 .8f,
                 trunk.MultiplyVector(new Vector3(.9f * s, .1f - .9f * rear, -.6f)),
-                Vector3.forward,
+                Vector3.zero,
                 s,
                 false
             );
@@ -142,7 +149,7 @@ public sealed partial class Fernlicht
             0,
             .66f,
             .48f,
-            (p.angry > 0 ? .05f : .34f) * Sin(p.time * .8f) * p.still,
+            Lerp(.34f, .05f, p.angry) * Sin(p.time * .8f) * p.still,
             .3f * sniff
                 + .5f * rear
                 - .5f * raise
@@ -158,6 +165,7 @@ public sealed partial class Fernlicht
             .24f,
             .03f
                 + .5f * rear
+                + .55f * p.bite
                 + .2f * p.strike
                 + .3f * p.recoil
                 + .22f * p.fallen
@@ -176,10 +184,10 @@ public sealed partial class Fernlicht
     {
         float hunt = p.angry * (1 - Curve(Sat((e.alert - .35f) / .45f))) * p.pace;
         float howl = Curve(Sat(Sin(p.time * .43f) * 5 - 3.6f)) * p.night * p.still * (1 - p.angry);
-        float crouch = p.charge * (1 - p.strike);
+        float crouch = p.charge;
         Stand(e, p, .64f * p.strike - .2f * crouch, .25f, sink, 1);
         Matrix4x4 ground = parent;
-        float leap = .26f * p.strike;
+        float leap = .26f * p.leap;
         Matrix4x4 trunk = Tilted(
             .881f
                 + .04f * Sin(p.step * 2) * p.pace * (1 - hunt)
@@ -190,7 +198,8 @@ public sealed partial class Fernlicht
             0,
             .17f * Sin(p.step + 2.4f) * hunt
                 + .16f * crouch
-                - .36f * p.strike
+                - .38f * p.leap
+                + .1f * p.strike
                 - .12f * howl
                 - .18f * p.recoil,
             .04f * Sin(p.step) * p.pace,
@@ -253,7 +262,8 @@ public sealed partial class Fernlicht
                 - .14f * Sin(p.step + 2.4f) * hunt
                 + .24f * hunt
                 + .3f * crouch
-                + .22f * p.strike
+                - .2f * p.leap
+                + .26f * p.strike
                 + .05f * Sin(p.step * 2 + 1) * p.pace
                 + .35f * p.fallen,
             .12f * Sin(p.time * .6f) * p.still * (1 - howl),
@@ -265,9 +275,9 @@ public sealed partial class Fernlicht
             .005f,
             .2f,
             .03f
-                + .12f * p.angry
+                + .12f * p.angry * (1 - Sat(p.strike - p.bite))
                 + (.42f + .05f * Sin(clock * 27)) * p.charge
-                + .5f * p.strike
+                + .6f * p.bite
                 + .5f * howl
                 + .35f * p.recoil
                 + .25f * p.fallen,
@@ -280,7 +290,7 @@ public sealed partial class Fernlicht
     /// <summary>Eichhörnchen. Hüpft mit wippendem Schwanz, putzt sich und reißt vor dem Biss die Arme hoch.</summary>
     void DrawSquirrel(Animal e, Pose p, float sink)
     {
-        float up = p.charge * (1 - p.strike);
+        float up = p.charge;
         float nibble =
             Curve(Sat(Sin(p.time * .61f) * 4 - 1.6f)) * Sat(1 - p.pace * 4) * (1 - p.angry);
         float air = Max(0, Sin(p.step)) * p.pace; // Flugphase des Hüpfers
@@ -298,7 +308,7 @@ public sealed partial class Fernlicht
             + .27f * air
             - .05f * Max(0, -Sin(p.step)) * p.pace
             + .05f * up
-            + .16f * p.strike
+            + .22f * p.leap
             + .009f * Sin(p.time * 3.4f) * p.still;
         Matrix4x4 trunk = Tilted(height, 0, tilt, 0, new Vector3(0, -.3f, 0));
         for (int s = -1; s <= 1; s += 2)
@@ -312,7 +322,8 @@ public sealed partial class Fernlicht
                 .12f * s,
                 .75f * air
                     - .35f * Max(0, -Sin(p.step + .8f)) * p.pace
-                    + .5f * p.strike
+                    + .5f * p.leap
+                    + .2f * p.strike
                     - .7f * p.fallen,
                 0,
                 s,
@@ -394,7 +405,7 @@ public sealed partial class Fernlicht
             .02f
                 + .1f * Abs(Sin(p.time * 13)) * nibble
                 + .55f * p.charge
-                + .5f * p.strike
+                + .6f * p.bite
                 + .3f * p.recoil,
             0
         );
@@ -477,7 +488,7 @@ public sealed partial class Fernlicht
     /// </summary>
     void DrawBeetle(Animal e, Pose p, float sink)
     {
-        float open = p.charge * (1 - .7f * p.strike);
+        float open = Max(p.charge, .3f * Sat(p.strike));
         Matrix4x4 trunk = Crawl(
             e,
             p,
@@ -577,14 +588,14 @@ public sealed partial class Fernlicht
     /// </summary>
     void DrawCrab(Animal e, Pose p, float sink)
     {
-        float up = p.charge * (1 - p.strike);
+        float up = p.charge;
         float way = Sin(e.phase * 7.3f) > 0 ? 1 : -1; // jede Krabbe hat ihre Laufseite
         float side =
             way
             * 1.2f
             * Curve(Sat(p.pace * 1.4f))
             * (1 - p.charge)
-            * (1 - p.strike)
+            * (1 - Sat(p.strike))
             * (1 - p.fallen);
         Matrix4x4 trunk = Crawl(
             e,
@@ -667,7 +678,7 @@ public sealed partial class Fernlicht
                 + .1f * Max(0, Sin(p.time * 3.1f + s))
                 + .25f * p.angry
                 + (.45f + .1f * Sin(clock * 33 + s)) * up;
-            Part("crabFinger", 0, -.06f, .27f, gape * (1 - p.strike), 0);
+            Part("crabFinger", 0, -.06f, .27f, gape * (1 - Sat(p.strike - p.bite)), 0);
             parent = body;
         }
         Joint(

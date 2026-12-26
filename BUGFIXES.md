@@ -26,6 +26,9 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 | B-18 | Wespe hängt hinter Hindernissen fest und greift nie an | mittel | behoben, automatisch geprüft; vor der Auslieferung gefunden |
 | B-19 | Figur und Tiere ruckeln, wenn die Bildrate nicht 90 beträgt | mittel | behoben, mit `FernMotion` bei 144 und 60 Bildern gemessen |
 | B-20 | Herbstschritte klingen nicht nach Laubblättern | niedrig | Klänge neu erzeugt und gemessen, noch nicht nach Gehör geprüft |
+| B-21 | Tiere überspringen den letzten Schlag ihres Angriffs | mittel | behoben, automatisch geprüft und mit `FernBlows` gemessen |
+| B-22 | Leerer Text zeigt ein leeres Popup | niedrig | behoben, automatisch geprüft |
+| B-23 | Regen bleibt beim Tod in der Luft stehen | niedrig | behoben |
 
 ## B-01 Gorilla lässt keine Angel fallen
 
@@ -164,3 +167,24 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Auswirkung:** Die Schritte klingen eher nach Kies oder Rauschen.
 - **Ursache:** Tausende überlappende Körner je Sekunde ergaben gleichmäßiges Rauschen, über 6 kHz fehlte fast alles. Beim Gehen mischten sich zwei dumpfe ältere Klänge ein, beim Rennen lag der drei Sekunden lange Windstoß `leafswirl` fast ständig darüber.
 - **Lösung:** Alle 18 Laubschritte neu erzeugt, jeder aus einzelnen Blättern, die knicken, reiben und nachfallen (`Tools/generate_sounds.py`). Beim Rennen rieseln einzelne Blätter nach (`Audio/Fernlicht.Footsteps.cs`).
+
+## B-21 Tiere überspringen den letzten Schlag
+
+- **Reproduktion:** Den Gorilla angreifen lassen und auf den Moment des Treffers achten.
+- **Auswirkung:** Der Arm springt in einem Bild von "ausgeholt" auf "geschlagen", beim Gorilla um 188 cm. Danach endet die Bewegung abrupt.
+- **Ursache:** Die Haltung hing direkt am Rest der Ausholzeit, die beim Treffer in einem Simulationsschritt auf null fällt. Der Schlag erreichte seine Spitze erst rund 90 ms nach dem Schaden.
+- **Lösung:** Eigene Schlaguhr je Tier mit Ausholen, Schlag, Durchschwingen und Rückkehr (`Creatures/Fernlicht.Blows.cs`). Größter Sprung bei 360 Bildern je Sekunde jetzt 15 cm (Gorilla), bei den meisten Tieren unter 7 cm. Schaden und Angriffstempo sind unverändert.
+
+## B-22 Leerer Text zeigt ein leeres Popup
+
+- **Reproduktion:** Debug > Texts, einen Text leeren und die Stelle im Spiel auslösen.
+- **Auswirkung:** Eine leere Sprechblase oder Einblendung erscheint.
+- **Ursache:** Kein Aufruf prüfte, ob überhaupt Text da ist.
+- **Lösung:** `Blank()` in `UI/Fernlicht.Dialogue.cs`, abgefragt vor jeder Einblendung. Auch Leerzeichen gelten als leer, Sprechlaute entfallen dann ebenfalls.
+
+## B-23 Regen steht beim Tod still
+
+- **Reproduktion:** Im Wasserbiom sterben.
+- **Auswirkung:** Die Tropfen bleiben in der Luft stehen.
+- **Ursache:** Das Wetter lief nur im normalen Spiel weiter.
+- **Lösung:** Wetter und Gewitter laufen auch beim Sterben, im Todesbildschirm und während der Rettung.

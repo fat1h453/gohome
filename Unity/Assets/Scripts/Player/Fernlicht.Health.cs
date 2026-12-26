@@ -27,10 +27,18 @@ public sealed partial class Fernlicht
         }
     }
 
-    /// <summary>Startet die Todessequenz oder, mit platziertem Seestern, die Rettung.</summary>
+    /// <summary>
+    /// Startet die Todessequenz oder die Rettung: Ein getragener Respawnkanister hilft zuerst, direkt am Todesort. Ein
+    /// platzierter wird erst verwendet, wenn die Figur keinen bei sich trägt.
+    /// </summary>
     void BeginDeath()
     {
         burnLeft = 0;
+        if (starOwned)
+        {
+            BeginRevival();
+            return;
+        }
         if (starPlaced)
         {
             BeginRescue();
@@ -57,7 +65,6 @@ public sealed partial class Fernlicht
         if (healed <= 0 || hpSkillLevel >= hpSkillMaxLevel)
             return;
         hpSkillProgress += healed;
-        bool leveled = false;
         while (hpSkillLevel < hpSkillMaxLevel && hpSkillProgress >= HpSkillRequirement())
         {
             hpSkillProgress -= HpSkillRequirement();
@@ -68,11 +75,8 @@ public sealed partial class Fernlicht
             skillLevelUpToast = cfg.notice;
             orbLevelUpType = 2;
             Sound("reward", .72f);
-            leveled = true;
         }
         if (hpSkillLevel >= hpSkillMaxLevel)
             hpSkillProgress = 0;
-        if (leveled)
-            Save();
     }
 }

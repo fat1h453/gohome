@@ -9,6 +9,7 @@ public sealed partial class Fernlicht
     {
         float nightLevel = Sat((.58f - daylight) / .3f);
         creatureRendering = true;
+        SetAnimalGlow("bee");
         if (catchTime > 0)
         {
             float progress = 1 - catchTime / .82f;
@@ -29,7 +30,7 @@ public sealed partial class Fernlicht
                 Lerp(beeY, H(beeX, beeZ) + .27f, Sat(drop * drop * 3))
                     - Curve(Sat((drop - .7f) * 3.4f)),
                 beeZ,
-                beeAngle + drop,
+                beeBody.turn + drop,
                 .66f * drop,
                 2.4f * drop,
                 1
@@ -38,16 +39,26 @@ public sealed partial class Fernlicht
         }
         if (stage < 2 && beePresent && D(hiveX, hiveZ) < cfg.seePeople)
         {
+            float tense = beeBody.tense,
+                sting = beeBody.sting * cfg.blowPower,
+                forward = .42f * sting - .14f * tense;
             Root(
-                beeX,
-                beeY,
-                beeZ,
-                beeAngle + .057f * Cos(clock * 2.5f),
-                .096f * Sin(clock * 4.74f) + .29f * Sat(flee),
-                .12f * Sin(clock * 3) + .19f * Cos(clock * .66f),
+                beeX + Sin(beeBody.turn) * forward,
+                beeY - .1f * sting,
+                beeZ + Cos(beeBody.turn) * forward,
+                beeBody.turn + .057f * Cos(clock * 2.5f) + .06f * Sin(clock * 34) * tense,
+                .096f * Sin(clock * 4.74f) * (1 - tense)
+                    + .29f * beeBody.away
+                    - .4f * tense
+                    - .35f * sting,
+                (.12f * Sin(clock * 3) + .19f * Cos(clock * .66f)) * (1 - tense),
                 1
             );
-            DrawBee(.91f * LoopPose(31, clock * 47), .16f * Sat(flee), nightLevel);
+            DrawBee(
+                .91f * LoopPose(31, clock * 47),
+                .16f * beeBody.away + .55f * tense + .5f * sting,
+                nightLevel
+            );
         }
         for (int i = 0; i < creatures.Count; i++)
         {
@@ -59,51 +70,43 @@ public sealed partial class Fernlicht
             )
                 continue;
             WarningSign(e);
+            SetAnimalGlow(e.id);
             float dead = e.health > 0 ? 0 : 3.24f - e.death;
             float fallen = ClipPose(38, dead / (e.kind == KindGorilla ? .97f : .72f));
             float sink = Curve(Sat((dead - 2.34f) / .9f)) * (e.kind == KindGorilla ? 2.3f : 1.57f);
-            float idle = clock - dead + e.phase;
-            float pace = e.pace * (1 - fallen);
-            float reach = e.wind > 0 ? Sat(e.wind / Max(.01f, e.windSpan)) : 0,
-                recoil = Sat(e.flash * 4.57f) * Sat(1 - dead * 4);
+            Pose p = PoseOf(e, dead, fallen, nightLevel);
             if (e.id == "fox")
-                DrawFox(e, pace, idle, reach, recoil, fallen, sink, nightLevel);
+                DrawFox(e, p, sink);
             else if (e.kind == KindFish)
-                DrawFish(e, idle, fallen, sink, nightLevel);
+                DrawFish(e, p, sink);
             else
-                DrawNewSpecies(e, pace, idle, reach, recoil, fallen, sink, nightLevel);
+                DrawNewSpecies(e, p, sink);
         }
         creatureRendering = false;
         if (rodDropped && !rod)
             Obj("fishingRod", dropX, H(dropX, dropZ) + .91f, dropZ, .32f, 1);
+        SetAnimalGlow("bird");
         DrawBirds();
+        SetAnimalGlow("wasp");
         DrawRockets();
     }
 
     /// <summary>Fuchs. Trabt über Kreuz, wedelt mit dem buschigen Schwanz und springt zum Biss nach vorne.</summary>
-    void DrawFox(
-        Animal e,
-        float pace,
-        float idle,
-        float reach,
-        float recoil,
-        float fallen,
-        float sink,
-        float nightLevel
-    )
+    void DrawFox(Animal e, Pose p, float sink)
     {
-        float t = e.stride;
-        float still = 1 - pace;
-        float step = LoopPose(26, t) * pace * (1 - reach);
-        float cycleTime =
-            e.wind > 0 ? (1 - reach) * .555556f : 1 - .444444f * Sat(e.recovery / .33f);
-        float motion = ClipPose(73, cycleTime) * (1 - fallen);
-        float thrust = Max(0, motion),
-            lunge = .48f * motion;
+        float t = p.step,
+            pace = p.pace,
+            idle = p.time,
+            fallen = p.fallen,
+            recoil = p.recoil;
+        float step = LoopPose(26, t) * pace * (1 - p.charge);
+        float thrust = p.strike * (1 - fallen),
+            lunge = .48f * thrust - .13f * p.charge;
         float bow =
             e.slope
-            + thrust * .39f
-            - .24f * ClipPose(49, reach)
+            + thrust * .3f
+            - .3f * p.leap
+            - .24f * p.charge
             - recoil * .31f
             + .016f * Sin(idle * 3)
             - .26f * Cos(t) * pace
@@ -112,6 +115,7 @@ public sealed partial class Fernlicht
             e.y
             + .516f
             + .266f * LoopPose(28, t) * pace
+            + .17f * p.leap
             + .082f * recoil
             + .012f * Sin(idle * 3.1f);
         Root(
@@ -129,23 +133,27 @@ public sealed partial class Fernlicht
             0,
             .301f,
             .469f,
-            .24f * Sin(idle * 1.7f) * still,
-            .083f * Cos(t * 2) * pace + .35f * thrust + .25f * fallen,
+            .24f * Sin(idle * 1.7f) * p.still * (1 - .8f * p.angry),
+            .083f * Cos(t * 2) * pace
+                + .2f * p.charge
+                + .35f * thrust
+                - .3f * p.leap
+                + .25f * fallen,
             .076f * Sin(idle),
             1,
             1,
             1,
             true
         );
-        if (nightLevel > .03f)
-            AnimalEyes(.49f, .76f, .102f, nightLevel);
+        if (p.night > .03f)
+            AnimalEyes(.49f, .76f, .102f, p.night);
         Put(
             "foxTail",
             0,
             0,
             -.46f,
             .46f * LoopPose(35, idle * 3.17f) + step * .29f,
-            -.3f + .23f * Sin(t - .7f) * pace,
+            -.3f + .23f * Sin(t - .7f) * pace - .3f * p.charge + .3f * thrust,
             .09f,
             1,
             1,
@@ -161,28 +169,49 @@ public sealed partial class Fernlicht
                 .13f * side,
                 -.034f + .115f * LoopPose(27, beat) * pace,
                 .339f * leg,
-                -.65f * LoopPose(26, beat) * pace + .55f * leg * fallen,
+                -.65f * LoopPose(26, beat) * pace
+                    + .55f * leg * fallen
+                    - leg * (.75f * p.leap + .22f * p.charge),
                 0
             );
         }
     }
 
-    /// <summary>Schwimmender Fisch.</summary>
-    void DrawFish(Animal e, float idle, float fallen, float sink, float nightLevel)
+    /// <summary>Schwimmender Fisch. Vor dem Biss weicht er zitternd zurück und schnellt dann vor.</summary>
+    void DrawFish(Animal e, Pose p, float sink)
     {
-        float t = e.stride;
+        float t = e.stride,
+            fallen = p.fallen,
+            nightLevel = p.night;
+        float forward = .42f * p.strike - .16f * p.charge,
+            eager = p.charge + p.strike;
         Root(
-            e.x,
-            Lerp(e.y, e.y + .271f, fallen) + .104f * Sin(fallen * 6.28f) - sink,
-            e.z,
-            e.dir + .13f * Sin(t - .68f),
-            -.178f * Sin(idle * 2.28f) + .43f * Sin(fallen * 4.1f),
+            e.x + Sin(e.dir) * forward,
+            Lerp(e.y, e.y + .271f, fallen) + .104f * Sin(fallen * 6.28f) + .12f * p.leap - sink,
+            e.z + Cos(e.dir) * forward,
+            e.dir + .13f * Sin(t - .68f) + .1f * Sin(clock * 31) * p.charge,
+            -.178f * Sin(p.time * 2.28f) * (1 - Sat(eager))
+                + .2f * p.charge
+                - .3f * p.leap
+                + .43f * Sin(fallen * 4.1f),
             .156f * Sin(t) + fallen * 1.48f,
             1
         );
         Part("fish", 0, 0, 0, 0, 0);
         Part("circuit5", 0, 0, 0, 0, 0);
-        Put("fin", 0, 0, -.394f, .59f * LoopPose(30, t), .112f * Cos(t), 0, 1, 1, 1, true);
+        Put(
+            "fin",
+            0,
+            0,
+            -.394f,
+            .59f * LoopPose(30, t) + .35f * Sin(clock * 38) * Sat(eager),
+            .112f * Cos(t),
+            0,
+            1,
+            1,
+            1,
+            true
+        );
         if (nightLevel > .03f)
             AnimalEyes(.11f, .4f, .09f, nightLevel);
     }
@@ -207,7 +236,7 @@ public sealed partial class Fernlicht
                 0,
                 viewCamera,
                 0,
-                null,
+                eyeBlock,
                 UnityEngine.Rendering.ShadowCastingMode.Off,
                 false,
                 null,

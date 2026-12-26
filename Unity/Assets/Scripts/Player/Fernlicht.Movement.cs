@@ -118,7 +118,6 @@ public sealed partial class Fernlicht
                 safeX = x;
                 safeZ = z;
                 safeYaw = yaw;
-                Save();
                 shake = .117f;
                 latch = .35f;
                 Sound("take", .42f);
@@ -210,7 +209,6 @@ public sealed partial class Fernlicht
                 skillLevelUpToast = cfg.notice;
                 orbLevelUpType = 1;
                 Sound("reward", .72f);
-                Save();
             }
             if (sprintSkillLevel >= sprintSkillMaxLevel)
                 sprintSkillProgress = 0;

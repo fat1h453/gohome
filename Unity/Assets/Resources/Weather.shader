@@ -16,7 +16,8 @@ Shader "Fernlicht/Weather" {
    float3 _Drift;    // bisher zurückgelegter Weg durch Wind und Fall
    float3 _Velocity; // aktuelle Bewegung, bestimmt die Richtung der Streifen
    float4 _ColorA, _ColorB;
-   float _Count, _Shape, _Size, _Stretch, _Sway, _Phase, _Daylight, _Glow, _Opacity;
+   float _Count, _Shape, _Size, _Stretch, _Sway, _Phase, _Daylight, _Glow, _Opacity, _Fine, _Flash, _GlowRange;
+   float3 _GlowFrom; // Spielfigur, siehe Fernlicht.Glow.cs
    struct appdata { float4 vertex:POSITION; float4 uv:TEXCOORD0; float2 seed:TEXCOORD1; };
    struct v2f { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; float4 col:COLOR; };
    v2f vert(appdata v){
@@ -35,7 +36,9 @@ Shader "Fernlicht/Weather" {
     if(_Shape>.5&&_Shape<1.5){            // Streifen: Regen, Schneeschleier, Sand
      up=normalize(_Velocity+float3(.0001,.0001,.0001));
      right=normalize(cross(up,toEye)+float3(.0001,0,0));
-     right*=size; up*=size*_Stretch;
+     // Regen: ferne Tropfen werden nie schmaler als ein Bildpunkt, sondern blasser. Sonst flimmern sie.
+     float wide=lerp(size,max(size,dist*.0008),_Fine); fade*=size/wide;
+     right*=wide; up*=size*_Stretch;
     }else if(_Shape>1.5&&_Shape<2.5){     // Blatt: taumelt frei
      float a=turn+_Phase*(1.4+2.1*v.seed.x), b=turn*2.3+_Phase*(.8+1.6*v.seed.y);
      right=float3(cos(a),sin(b)*.6,sin(a)); up=normalize(cross(right,float3(sin(b),cos(b),.3)));
@@ -43,12 +46,17 @@ Shader "Fernlicht/Weather" {
     }else{                                // Flocke, Funke, Dunst: zur Kamera gedreht
      right=UNITY_MATRIX_V[0].xyz*size; up=UNITY_MATRIX_V[1].xyz*size;
     }
+    // Leuchtende Teilchen beginnen erst ab dem eingestellten Abstand zur Figur zu leuchten
+    if(_GlowRange>0.0)fade*=1.0-smoothstep(_GlowRange*.75,_GlowRange,distance(p.xz,_GlowFrom.xz));
     if(v.uv.z>=_Count||fade<.004){right=0;up=0;}
     p+=right*v.uv.x+up*v.uv.y;
     o.vertex=mul(UNITY_MATRIX_VP,float4(p,1));
     float3 c=lerp(_ColorA.rgb,_ColorB.rgb,frac(v.seed.y*7.31));
     c*=lerp(lerp(float3(.26,.34,.56),float3(1,1,1),_Daylight),float3(1,1,1),_Glow);
     float blink=lerp(1.0,.35+.65*pow(.5+.5*sin(_Phase*(1.1+v.seed.x*1.6)+turn),2.0),_Glow);
+    // Ein Blitz lässt Tropfen und Gischt aufleuchten
+    float lit=saturate(_Flash)*(1.0-_Glow);
+    c+=lit*float3(.62,.70,.86); fade*=1.0+.9*lit;
     o.col=float4(c,fade*blink*_Opacity*lerp(_ColorA.a,_ColorB.a,v.seed.x));
     return o;
    }

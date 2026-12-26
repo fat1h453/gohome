@@ -8,6 +8,7 @@ public sealed partial class Fernlicht
 
     class Batch
     {
+        public string id; // Modellname, beim Fernmodell mit "~"
         public Mesh mesh;
         public Material material;
         public bool shadow; // wirft Schatten
@@ -57,6 +58,7 @@ public sealed partial class Fernlicht
         meshes.TryGetValue(id, out Mesh mesh);
         batch = new Batch
         {
+            id = id,
             mesh = mesh,
             material = materials[IsPlant(id.TrimEnd('~')) ? 3 : 0],
             shadow = CastsShadow(id),
@@ -95,7 +97,7 @@ public sealed partial class Fernlicht
             batch.material,
             batch.visibleAt,
             batch.visible,
-            null,
+            GlowBlock(batch.id),
             UnityEngine.Rendering.ShadowCastingMode.Off,
             false,
             0,

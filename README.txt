@@ -1,8 +1,8 @@
 FERNLICHT / EXPLORER
 Extract to a fresh folder. Open Fernlicht.html for offline play or Unity-Start.cmd for Windows.
-First launch without a checkpoint and Restart Game open the editor. Existing saves resume automatically.
+First launch without a save and Restart Game open the editor, each time with a new random character. Existing saves resume automatically.
 Use the arrows for rotation. Portrait toggles close-up. Winter previews the suit without granting it.
-Appearance is saved locally per platform. The playable models live in Lumen.bytes and the HTML payload.
+Appearance is saved locally per platform. The original models live in Lumen.bytes and the HTML payload, newer ones in the other .bytes files in Unity/Assets/Resources.
 The Blender scene remains the original animation source.
 
 FERNLICHT   /   SOLSTICE
@@ -17,6 +17,12 @@ On Windows, double-click Game-Build/Fernlicht.exe to play. The finished build is
 If the Game-Build folder is missing, Unity-Start.cmd builds the desktop game on first launch using Unity 6000.3.10f1 and Windows Build Support. Close the project in Unity first. For a custom installation set UNITY_EDITOR to the full path of Unity.exe. Subsequent launches use Game-Build/Fernlicht.exe.
 
 To edit, open Unity in Unity Hub and load Assets/Scenes/Lumen.unity. Geometry and collision bodies are loaded at runtime. The Blender source is in Blender/Fernlicht.blend.
+
+Saving (Windows version)
+
+Your progress is saved only at the floating terminal beside the crashed plane. Walk up to the green E and press E (X on a controller), as often as you like. The display shows the date and time of the last save in the format and time zone of your system.
+There is no autosave. Quitting or restarting without saving loses everything since the last save: quest, equipment, skills and respawn item. Restart Game keeps the last save until you save again, and the next launch resumes it.
+Volumes, keys, HUD layout and texts are settings and are kept without the terminal.
 
 World generation
 
@@ -51,13 +57,15 @@ A yellow exclamation mark means an animal has noticed you, a red one means it is
 
 Respawn item
 
-Defeated enemies sometimes drop a yellow starfish with two propellers. It follows you like a pet. Press R (R3 on a controller) to place it, the compass shows where it is. If you die while it is placed, it carries you back there, says goodbye and flies away for good. You can only carry one, and placing a new one replaces the old one. The key can be changed under Options > Controls, all values are on the debug page Respawn Item.
-A placed starfish returns to your backpack when you start the game again, because every launch creates a new world.
+Defeated enemies sometimes drop a yellow letter R with one eye and two propellers. It follows you like a pet. Press R (R3 on a controller) to place it, the compass shows where it is.
+If you die while carrying one, it helps you up on the spot and lets you breathe CO2. If you carry none but have placed one, that one carries you back to its place. Either way it says goodbye and flies away for good. You can only carry one, and placing a new one replaces the old one. The key can be changed under Options > Controls, all values are on the debug page Respawn Item.
+Save at the terminal to keep it. A placed item then returns to your backpack at the next launch, because every launch creates a new world.
 
 Editing texts
 
 Debug (P) > Distance sets how far models, trees, grass, animals, shadows and fog reach.
-Debug (P) > Texts lists every dialogue and display text of the game. Changes show at once, Save keeps them.
+Debug (P) > Texts lists every dialogue and display text of the game. Changes show at once, Save keeps them. An empty text hides its popup.
+Debug (P) > Glow sets for each kind of object how near you must be before it glows. Weather, Character, Respawn Item and Terminal hold the values for rain and thunder, faces and clothes, the respawn item and the save terminal.
 
 Testing without sound
 

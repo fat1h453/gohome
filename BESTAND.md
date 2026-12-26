@@ -31,7 +31,7 @@ Built-in Render Pipeline, Gamma-Farbraum, Mono, alte Input-API (`activeInputHand
 
 `Tick`: fester Simulationsschritt von 1/90 s, höchstens 0,1 s je Frame; `cfg.timeScale` wirkt nur in `state` 1. Danach `Mix`.
 
-`Sim` in `state` 1: `Travel` → `Swarm` (Biene) → `Nearby` (Interaktion) → Autosave → `Interact` → `Climate` → `Wildlife` → Angriff.
+`Sim` in `state` 1: `Travel` → `Swarm` (Biene) → `Nearby` (Interaktion) → `Interact` → `Climate` → `Wildlife` → Angriff.
 
 `OnGUI` → `DrawOverlayGUI`: Debug-Menü, sonst Editor, End-/Todesbildschirm, Pausemenü oder HUD.
 
@@ -67,7 +67,7 @@ Gerendert wird je Objekt mit `Graphics.DrawMesh` in `Put`. Die Spiellogik nutzt 
 | 8 | Schneeballhandschuh vom Inuit |
 | 9 | Angel fallen gelassen bzw. aufgehoben |
 | 10 | Fisch gefangen |
-| 11 | Fisch abgegeben, Ende; der Spielstand wird auf 0 gesetzt |
+| 11 | Fisch abgegeben, Ende; der letzte Spielstand vom Terminal bleibt erhalten |
 
 **`biome`:** 0 Dschungel, 1 Herbst, 2 Wüste, 3 Winter, 4 Wasser.
 
@@ -79,9 +79,9 @@ Gerendert wird je Objekt mit `Graphics.DrawMesh` in `Put`. Die Spiellogik nutzt 
 
 - `ropes`: 1 Seil A, 2 Seil B, 3 beide. Ab 3 ist der Haken nutzbar.
 - `peak`: aktueller Anker, 0 Tor, 1-5 Felsvorsprünge.
-- `action`: 1/2 Seil, 3 Stachel, 7 reden, 9 Fisch abgeben, 10 Haken zum Nachbaranker, 11 Heilstation, 12 Truhe, 13 Haken aus der Wüste, 14 angeln, 15 Angel aufheben.
+- `action`: 1/2 Seil, 3 Stachel, 7 reden, 9 Fisch abgeben, 10 Haken zum Nachbaranker, 11 Heilstation, 12 Truhe, 13 Haken aus der Wüste, 14 angeln, 15 Angel aufheben, 16 am Terminal speichern.
 - `coat`, `rod`, `laser`, `stinger`: Anzug, Angel, Schneeballhandschuh, Stachel. `laser` ist ein alter Name.
-- `speaker`: 0 Spieler, 1 Inuit, 2 Funk, 3 Seestern (Respawnkanister).
+- `speaker`: 0 Spieler, 1 Inuit, 2 Funk, 3 Respawnkanister.
 - `dayMode`: 0 automatisch, 1 Tag, 2 Nacht.
 
 ## 4. Weltgenerierung und Seed
@@ -206,7 +206,7 @@ Vorgesehener Ablauf: zwei Seile und Bienenstachel (Herbst) → Haken → Wüsten
 
 Die frühere Unterbrechung ab dem Gorilla ist behoben, siehe B-01 in [BUGFIXES.md](BUGFIXES.md).
 
-`Advance` setzt `stage`, speichert und füllt Leben, Wasser und Hitze auf.
+`Advance` setzt `stage` und füllt Leben, Wasser und Hitze auf.
 
 | Fähigkeit | Fortschritt durch | Bedarf je Stufe | Wirkung | Maximum |
 |---|---|---|---|---|
@@ -227,6 +227,7 @@ Die frühere Unterbrechung ab dem Gorilla ist behoben, siehe B-01 in [BUGFIXES.m
 | `fernlicht.master/music/effects/nature/bodySounds` | Lautstärken aus dem Optionsmenü |
 | `fernlicht.*Scale` | UI-Größen |
 | `fernlicht.hpYellowThreshold`, `hpRedThreshold`, `skillTabOffsetX/Y`, `statsKey` | HP-Farben, Anzeigeposition, Taste |
+| `fernlicht.savedAt`, `fernlicht.savedLook` | Zeitpunkt der letzten Speicherung (UTC) und Aussehen in diesem Spielstand |
 | `fernlicht.respawnStar`, `fernlicht.respawnKey` | Respawnkanister und seine Taste |
 | `fernlicht.text.<Schlüssel>` | im Debug-Menü geänderte Texte |
 | `fernlicht.layout` | letzte Regionsanordnung |
@@ -238,8 +239,8 @@ Die frühere Unterbrechung ab dem Gorilla ist behoben, siehe B-01 in [BUGFIXES.m
 
 **Aufbau von `fernlicht.nacht`:** `1 + stage*10 + ropes + 4 (Stachel) + 64000 (Anzug) + 256000 (Angel) + 512000 (Handschuh) + 1024000 (Angel liegt)`. `ResetWorld` leitet Fehlendes aus `stage` ab: ab 7 Anzug, ab 8 Handschuh, ab 10 Angel.
 
-- Gespeichert wird alle 7 s am Boden sowie bei Fortschritt, Hakenlandung, Pause und Beenden.
-- `RestartGame` löscht Spielstand, Fähigkeitsstufen und Aussehen. Debug-Werte bleiben.
+- Fortschritt wird nur am Terminal beim Flugzeugwrack gespeichert (`SaveSession`), nie automatisch.
+- `RestartGame` beginnt ein neues Spiel, der Spielstand bleibt bis zum nächsten Speichern liegen. Debug-Werte bleiben.
 - Der Todesbildschirm bietet nur Neustart oder Beenden. Wer dort beendet, behält den letzten Spielstand.
 
 ## 10. Audio
@@ -271,7 +272,7 @@ Alles ist IMGUI: Kompass (`DrawCompass`), Statistik (`DrawSkillStats`, "V-tistic
 
 ## 14. Debug-Menü
 
-Taste P, 17 Seiten: World, Player, Combat, Wildlife, Animals, Inuit, Climate, Weather, Day / night, Camera, Distance, Audio, Skills, Quest, Actions, Respawn Item, Texts. Alle Regler stehen in der Liste `Tools()` und haben Wertebereich und Reset. Änderungen wirken sofort, bleiben aber nur mit "Save" erhalten. Unten: Presets Cozy, Standard, Hard und ein eigenes.
+Taste P, 20 Seiten: World, Player, Character, Combat, Wildlife, Animals, Inuit, Climate, Weather, Day / night, Camera, Distance, Glow, Audio, Skills, Quest, Actions, Respawn Item, Texts, Terminal. Alle Regler stehen in der Liste `Tools()` und haben Wertebereich und Reset. Änderungen wirken sofort, bleiben aber nur mit "Save" erhalten. Unten: Presets Cozy, Standard, Hard und ein eigenes.
 
 ## 15. Eingabe
 
@@ -326,12 +327,22 @@ Die Abschnitte davor beschreiben den Stand vor dem Umbau. Seitdem dazugekommen:
 
 Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fische (je 2 Schaden, 1 HP). `kind` 7 bis 16 steht in `Core/Fernlicht.Constants.cs`.
 
-**Respawnkanister:** knallgelber Seestern, fällt mit 12 % Wahrscheinlichkeit von besiegten Gegnern, höchstens einer im Besitz. Platzieren mit R, Markierung im Kompass. Stirbt die Figur, trägt er sie zum Platz zurück und fliegt für immer davon. Code: `Player/Fernlicht.RespawnStar.cs`.
+**Respawnkanister:** knallgelbes R mit einem Auge in der oberen Öffnung, fällt mit 12 % Wahrscheinlichkeit von besiegten Gegnern, höchstens einer im Besitz. Platzieren mit R, Markierung im Kompass. Stirbt die Figur, hilft zuerst der getragene am Todesort beim Aufstehen; nur ohne ihn trägt der platzierte sie zu seinem Platz. Beide beatmen sie mit CO2 auf 60 % Leben, danach gelten 6 s Schutz, und fliegen für immer davon. Code: `Player/Fernlicht.RespawnStar.cs`, `Player/Fernlicht.Revival.cs`.
+
+**Speicherterminal:** schwebt halb kaputt am Flugzeugwrack, der einzige Ort zum Speichern (E). Die Projektion zeigt den Zeitpunkt der letzten Speicherung im Format und in der Zeitzone des Systems, mit neun Nachkommastellen. Code: `World/Fernlicht.Terminal.cs`, `Rendering/Fernlicht.TerminalRendering.cs`, `Core/Fernlicht.SaveTime.cs`, `UI/Fernlicht.HoloFont.cs`.
+
+**Figur:** vier Gesichtsausdrücke je Geschlecht (Wechsel unter 75, 45 und 20 % der HP), zerrissene Startkleidung mit kaputten Gürtel-LEDs, geknickter Antenne und totem Bedienfeld am linken Unterarm, eckige CO2-Anzeige auf der Brust, Winteranzug in Weiß und Blau. Der Editor beginnt jedes Mal mit einer zufälligen Figur. Code: `Player/Fernlicht.Expression.cs`, `Player/Fernlicht.Outfit.cs`, `RandomizeLook`.
+
+**Wasserbiom:** strömender Regen in zwei Schichten mit Aufschlägen am Boden, Gewitter alle 5 bis 13 s mit sichtbaren Blitzen, die die Umgebung aufhellen. Code: `World/Fernlicht.Storm.cs`.
+
+**Tierangriffe:** Schlag mit Durchschwingen und Rückkehr statt abruptem Ende, Schaden und Tempo wie vorher. Code: `Creatures/Fernlicht.Blows.cs`.
+
+**Leuchtdistanzen:** je Objektart ein Regler, 39 auf der Debug-Seite Glow, dazu je Tierart auf der Seite Animals. Code: `Rendering/Fernlicht.Glow.cs`.
 
 **Atmungskanister:** Häufigkeit 0 bis 3x auf der Debug-Seite Climate, bei 1x stehen je nach Seed 10 oder 11 in der Welt. Zusätzliche stehen nie in der Wüste. Code: `World/Fernlicht.Stations.cs`.
 
 **Klänge:** eigene Schritte und Landungen auf Laub im Herbst, dazu Rascheln und Blätterfall. Jeder Schritt besteht aus vielen einzeln knickenden und reibenden Blättern, nicht aus Rauschen (`Audio/Fernlicht.Footsteps.cs`). Die Umgebungsschleifen heißen jetzt `bed*_day` und `bed*_night`.
 
-**Texte:** 182 Dialog- und Anzeigetexte in 13 Gruppen, alle auf der Debug-Seite Texts änderbar (`UI/Fernlicht.Texts.cs`).
+**Texte:** 190 Dialog- und Anzeigetexte in 14 Gruppen, alle auf der Debug-Seite Texts änderbar, ein leerer Text blendet sein Popup aus (`UI/Fernlicht.Texts.cs`).
 
 **Sichtweiten:** 16 Regler auf der Debug-Seite Distance: Modelle, Bäume, Gras, Gelände, Wolken, Dekoration, Effekte, Tiere, Leuchtaugen, Figuren, Lampen, Schatten, Nebel und Sichtbarkeit der Stationen. Messung: `FernPerf`.

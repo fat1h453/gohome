@@ -62,6 +62,7 @@ public sealed partial class Fernlicht
             if (MenuButton(area, tones == null ? Txt(names[i]) : null, value == i))
             {
                 value = i;
+                RememberLook();
                 SetCharacterAppearance();
             }
             if (tones != null)

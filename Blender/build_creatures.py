@@ -1588,90 +1588,99 @@ def bear_chrome():
         flame.loft([((s * 0.05, 0.02, z), 0.06, 0.06, HOT), ((s * 0.15, 0.16, z), 0.09, 0.08, EMBER), ((s * 0.20, h * 0.62, z), 0.055, 0.05, red), ((s * 0.17, h, z), 0.004, 0.004, red)], 6)
 
 
-# ---------------------------------------------------------------- Seestern: Helfer des Respawnkanisters
-def starfish():
+# ---------------------------------------------------------------- Respawnkanister: ein Helfer in Form des Buchstabens R
+def letter_r():
+    """Aufgeblasenes R mit einem Auge in der Punze. Es schaut nach +z; wer davor steht, hat -x rechts von sich.
+
+    Der Umriss ist deshalb in Bildkoordinaten (rechts, oben) aus Sicht des Betrachters angegeben, flip rechnet sie um.
+    Hoehe 1, Mitte im Ursprung. Ansatz der Arme: StarShoulder in Fernlicht.StarRendering.cs.
+    """
     yellow, warm, purple = (1.0, 0.81, 0.03), (1.0, 0.62, 0.02), (0.56, 0.16, 0.86)
-    lobes = (((0, 1), 0.44, 0.17, 0.06), ((-0.5, -0.866), 0.515, 0.17, 0.062), ((0.5, -0.866), 0.515, 0.17, 0.062))
-
-    def outside(px, py):
-        """Abstand zum Umriss: Mitte und drei spitz zulaufende Zacken, weich verbunden."""
-        ways = [math.hypot(px, py) - 0.225]
-        for (ax, ay), length, r0, r1 in lobes:
-            t = max(0, min(1, (px * ax + py * ay) / length))
-            ways.append(math.hypot(px - ax * length * t, py - ay * length * t) - (r0 + (r1 - r0) * t))
-        return -math.log(sum(math.exp(-w * 34) for w in ways)) / 34
-
-    def radius(a):
-        r = 0.18
-        for _ in range(40):
-            r -= outside(r * math.cos(a), r * math.sin(a)) * 0.7
-        return r
-
-    count = 44
-    angles = [2 * PI * k / count + PI / 2 for k in range(count)]
-    rim = [radius(a) for a in angles]
-    top = max(r * math.sin(a) for r, a in zip(rim, angles))
-    low = min(r * math.sin(a) for r, a in zip(rim, angles))
-    size = 1 / (top - low)
-    lift = -(top + low) / 2 * size
-    depth = 0.165
-
-    def surface(px, py, side):
-        """Punkt der Oberflaeche ueber (px, py)."""
-        qx, qy = px / size, (py - lift) / size
-        r = radius(math.atan2(qy, qx))
-        s = min(1, math.hypot(qx, qy) / r)
-        return Vector((px, py, side * depth * math.sqrt(1 - s * s)))
-
+    lilac = mix(purple, DARK, 0.35)
+    flip = lambda right, up, z=0.0: Vector((-right, up, z))
     body = Model("starBody", 0.03)
-    steps = (0.0, 0.34, 0.60, 0.80, 0.93, 1.0)
-    for side in SIDES:
-        rows = []
-        for s in steps:
-            rows.append([Vector((r * s * math.cos(a) * size, r * s * math.sin(a) * size + lift, side * depth * math.sqrt(1 - s * s))) for r, a in zip(rim, angles)])
-        for i in range(len(steps) - 1):
-            tone = mix(yellow, warm, (0, 0, 0.15, 0.5, 0.9)[i])
-            for k in range(count):
-                n = (k + 1) % count
-                ring = [rows[i][k], rows[i + 1][k], rows[i + 1][n]]
-                body.face(ring if i == 0 else ring + [rows[i][n]], tone)
+
+    def stroke(model, points, seg=14, tone=yellow):
+        """Strich eines Buchstabens: (rechts, oben, halbe Breite, halbe Tiefe) je Punkt, abgeflacht wie ein Ballon."""
+        loops, centres = [], []
+        for i, (px, py, half, deep) in enumerate(points):
+            q, p = points[min(i + 1, len(points) - 1)], points[max(i - 1, 0)]
+            way = Vector((q[0] - p[0], q[1] - p[1])).normalized()
+            loop = []
+            for k in range(seg):
+                a = 2 * PI * (k + 0.5) / seg
+                co, si = math.cos(a), math.sin(a)
+                co, si = math.copysign(abs(co) ** 0.72, co), math.copysign(abs(si) ** 0.72, si)
+                loop.append((flip(px - way.y * half * co, py + way.x * half * co, deep * si), abs(co)))
+            loops.append(loop)
+            centres.append(flip(px, py))
+        for i in range(len(loops) - 1):
+            for k in range(seg):
+                n = (k + 1) % seg
+                edge = (loops[i][k][1] + loops[i][n][1]) / 2
+                model.face([loops[i][k][0], loops[i][n][0], loops[i + 1][n][0], loops[i + 1][k][0]], mix(tone, warm, max(0, edge - 0.55) * 1.7))
+        for loop, mid in ((loops[0], centres[0]), (loops[-1], centres[-1])):
+            for k in range(seg):
+                model.face([loop[k][0], loop[(k + 1) % seg][0], mid], warm)
+
+    # Stamm, Bogen und Bein. Die Enden sind rund, der Bogen laesst die Punze fuer das Auge frei.
+    stroke(body, [(-0.225, y, w, d) for y, w, d in ((-0.5, 0.055, 0.05), (-0.485, 0.088, 0.09), (-0.44, 0.112, 0.125), (-0.25, 0.112, 0.14), (0.0, 0.112, 0.145), (0.25, 0.112, 0.14), (0.43, 0.112, 0.125), (0.480, 0.092, 0.09), (0.5, 0.055, 0.05))])
+    cx, cy, rx, ry = 0.030, 0.205, 0.235, 0.215  # Mitte und Halbachsen der Bogenlinie
+    bow = [(-0.20, cy + ry, 0.080, 0.120), (-0.08, cy + ry, 0.080, 0.128)]
+    for k in range(13):
+        a = PI / 2 - PI * k / 12
+        bow.append((cx + rx * math.copysign(abs(math.cos(a)) ** 0.85, math.cos(a)), cy + ry * math.sin(a), 0.080 + 0.010 * math.cos(a), 0.130))
+    bow += [(-0.08, cy - ry, 0.080, 0.128), (-0.20, cy - ry, 0.080, 0.120)]
+    stroke(body, bow, 12)
+    stroke(body, [(-0.015, 0.03, 0.085, 0.10), (0.03, -0.04, 0.108, 0.135), (0.12, -0.19, 0.108, 0.142), (0.215, -0.35, 0.108, 0.135), (0.262, -0.43, 0.104, 0.120), (0.288, -0.475, 0.082, 0.085), (0.300, -0.495, 0.045, 0.045)])
+
+    # Genau ein Auge: Der Augapfel fuellt die Punze, ein dunkler Rand setzt sie ab. Hinten schliesst ihn eine Kappe.
+    ex, ey = 0.018, cy
+    centre = flip(ex, ey, 0.020)
+    body.ball(centre, (0.158, 0.118, 0.146), lambda d: WHITE if d.y > -0.25 else lilac, 14, 9, Matrix.Rotation(PI / 2, 3, "X"))
+    body.box(flip(-0.045, ey, 0), (0.21, 0.29, 0.11), lilac)  # schliesst die Ecken neben dem runden Auge
+    body.torus(flip(ex, ey, 0.092), (0, 0, 1), 0.140, 0.022, lilac, 20, 6, 0.93)
+    body.torus(flip(ex, ey, -0.092), (0, 0, 1), 0.140, 0.022, lilac, 20, 6, 0.93)
+    body.ball(flip(ex, ey - 0.004, 0.120), (0.094, 0.094, 0.048), (0.16, 0.52, 0.98), 14, 6)
+    body.ball(flip(ex, ey - 0.004, 0.152), (0.052, 0.056, 0.030), DARK, 12, 5)
+    body.ball(flip(ex + 0.030, ey + 0.036, 0.172), (0.022, 0.022, 0.014), WHITE, 8, 4)
+    body.ball(flip(ex - 0.030, ey - 0.034, 0.172), (0.011, 0.011, 0.010), WHITE, 6, 4)
+
+    # Laecheln und Wangen auf der Taille unter dem Auge
+    smile = [(-0.092, -0.010), (-0.060, -0.040), (-0.008, -0.054), (0.044, -0.040), (0.076, -0.010)]
+    body.tube([flip(a, b, 0.140 + 0.010 * (1 - abs(a + 0.008) / 0.09)) for a, b in smile], [0.008, 0.013, 0.015, 0.013, 0.008], (0.30, 0.06, 0.28), 6)
+    for px in (-0.165, 0.140):
+        body.ball(flip(px, 0.000, 0.138), (0.030, 0.021, 0.012), (1.0, 0.42, 0.40), 8, 4)
 
     def dot(model, place, normal, r):
-        turn = Vector((0, 0, 1)).rotation_difference(normal.normalized()).to_matrix()
-        model.ball(place, (r, r, 0.014), purple, 8, 4, turn)
+        turn = Vector((0, 0, 1)).rotation_difference(Vector(normal).normalized()).to_matrix()
+        model.ball(place, (r, r, 0.012), purple, 8, 4, turn)
 
-    def body_dot(px, py, side, r):
-        e = 0.01
-        here = surface(px, py, side)
-        a, b = surface(px + e, py, side) - surface(px - e, py, side), surface(px, py + e, side) - surface(px, py - e, side)
-        dot(body, here, a.cross(b) * side, r)
+    # Lila Punkte: vorne, hinten und auf den Kanten
+    for px, py, r, z in ((-0.235, 0.40, 0.032, 0.128), (-0.275, 0.29, 0.019, 0.128), (-0.215, 0.205, 0.024, 0.140), (-0.270, 0.10, 0.028, 0.136), (-0.195, -0.135, 0.022, 0.140), (-0.260, -0.21, 0.031, 0.138), (-0.185, -0.31, 0.020, 0.138), (-0.245, -0.41, 0.030, 0.128), (0.02, 0.435, 0.020, 0.130), (0.175, 0.375, 0.028, 0.128), (0.272, 0.235, 0.022, 0.130), (0.225, 0.075, 0.024, 0.128), (0.090, -0.150, 0.024, 0.141), (0.190, -0.262, 0.033, 0.139), (0.175, -0.375, 0.019, 0.128), (0.262, -0.415, 0.026, 0.120)):
+        dot(body, flip(px, py, z), (0, 0, 1), r)
+        dot(body, flip(px, py, -z), (0, 0, -1), r)
+    for py, r in ((0.33, 0.030), (0.10, 0.024), (-0.17, 0.034), (-0.36, 0.024)):
+        dot(body, flip(-0.337, py, 0.01), (1, 0, 0), r)
+    dot(body, flip(0.352, 0.21, 0), (-1, 0.03, 0), 0.032)
+    dot(body, flip(0.305, 0.365, 0.02), (-0.72, 0.7, 0), 0.024)
 
-    for px, py, r in ((0.005, 0.30, 0.030), (-0.05, 0.215, 0.018), (0.055, 0.22, 0.014), (-0.14, -0.20, 0.040), (0.125, -0.17, 0.030), (-0.215, -0.335, 0.030), (0.205, -0.30, 0.040), (0.255, -0.405, 0.020), (-0.10, -0.115, 0.018), (0.0, -0.165, 0.024)):
-        body_dot(px, py, 1, r)
-    for px, py, r in ((0, 0.29, 0.032), (0.05, 0.19, 0.020), (-0.10, 0.08, 0.045), (0.11, 0.03, 0.034), (0.0, -0.07, 0.028), (-0.13, -0.19, 0.036), (0.15, -0.21, 0.044), (-0.22, -0.35, 0.030), (0.235, -0.37, 0.026)):
-        body_dot(px, py, -1, r)
-    # Gesicht: grosse Augen, Laecheln, rosa Wangen
-    for s in SIDES:
-        body.eye((s * 0.078, 0.085, 0.135), 0.056, (0.30, 0.62, 1.0), (0.05, 0.02, 1))
-        body.ball((s * 0.142, 0.005, 0.120), (0.030, 0.020, 0.012), (1.0, 0.46, 0.42), 7, 4)
-    smile = [(-0.072, 0.000), (-0.045, -0.032), (0, -0.046), (0.045, -0.032), (0.072, 0.000)]
-    body.tube([(a, b, 0.158 - 0.35 * abs(a) ** 1.4) for a, b in smile], [0.008, 0.012, 0.013, 0.012, 0.008], (0.30, 0.08, 0.30), 5)
     # Mast fuer die beiden Propeller
-    body.torus((0, 0.468, 0), (0, 1, 0), 0.050, 0.016, BRASS, 10, 4)
-    body.tube([(0, 0.46, 0), (0, 0.50, 0), (0, 0.735, 0)], [0.030, 0.015, 0.013], STEEL, 7)
+    body.torus((0, 0.502, 0), (0, 1, 0), 0.050, 0.016, BRASS, 10, 4)
+    body.tube([(0, 0.49, 0), (0, 0.52, 0), (0, 0.735, 0)], [0.030, 0.015, 0.013], STEEL, 7)
     body.ball((0, 0.745, 0), 0.026, COPPER, 7, 5)
 
+    # Kurze, schlanke Arme in warmem Gelb, damit der Buchstabe erkennbar bleibt. Haende mit lila Baendchen.
     for s, name in ((-1, "starArmL"), (1, "starArmR")):
         arm = Model(name, 0.03)
-        d = Vector((s * 0.95, 0.31, 0)).normalized()
-        line = ((-0.07, 0.10, 0.085, yellow), (0.02, 0.105, 0.098, yellow), (0.12, 0.085, 0.090, yellow), (0.22, 0.066, 0.074, yellow), (0.30, 0.050, 0.058, warm), (0.345, 0.032, 0.036, warm), (0.362, 0.010, 0.012, warm))
-        arm.loft([(d * t, rx, ry, tone) for t, rx, ry, tone in line], 10)
+        d = Vector((s * 0.93, -0.37, 0)).normalized()
+        line = ((-0.05, 0.050, 0.055, yellow), (0.02, 0.056, 0.060, yellow), (0.10, 0.050, 0.054, yellow), (0.185, 0.043, 0.046, purple), (0.215, 0.043, 0.046, warm), (0.255, 0.058, 0.055, warm), (0.300, 0.052, 0.050, warm), (0.328, 0.026, 0.026, warm))
+        arm.loft([(d * t, rx_, ry_, tone) for t, rx_, ry_, tone in line], 10)
         up = Vector((-d.y * s, d.x * s, 0))
+        arm.ball(d * 0.245 + up * 0.052, (0.026, 0.026, 0.024), warm, 7, 5)  # Daumen
         for side in SIDES:
-            for t, off, r in ((0.075, 0.020, 0.030), (0.165, -0.018, 0.024), (0.245, 0.012, 0.020)):
-                deep = 0.096 - 0.17 * max(0, t - 0.03)
-                dot(arm, d * t + up * off + Vector((0, 0, side * deep)), Vector((0.12 * s, off * 4, side)), r)
-        dot(arm, d * 0.17 + up * 0.081, up, 0.024)
+            dot(arm, d * 0.075 + up * 0.012 + Vector((0, 0, side * 0.055)), (0, 0, side), 0.020)
+            dot(arm, d * 0.140 - up * 0.014 + Vector((0, 0, side * 0.049)), (0, 0, side), 0.015)
 
     prop = Model("starProp", 0.03)
     prop.ball((0, 0, 0), (0.034, 0.026, 0.034), BRASS, 8, 5)
@@ -1803,7 +1812,7 @@ def wasp():
 
 brown_bear()
 bear_chrome()
-starfish()
+letter_r()
 wasp()
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []

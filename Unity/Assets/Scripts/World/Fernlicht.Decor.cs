@@ -341,7 +341,7 @@ public sealed partial class Fernlicht
         {
             // Langsames Blinken, jeder Mast im eigenen Takt
             float glow = Sq(Max(0, Sin(clock * 1.3f + item.turn * 3)));
-            Obj("light", item.x, item.y + 4.27f * s, item.z, 0, (.05f + .13f * glow) * s);
+            Obj("light", item.x, item.y + 4.27f * s, item.z, 0, (.05f + .13f * glow) * s * Glow(cfg.glowSignal, item.x, item.z));
         }
         if (id == "pipeFall")
             DrawWaterfall(item);

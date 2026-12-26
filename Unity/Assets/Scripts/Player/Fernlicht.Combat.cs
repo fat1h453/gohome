@@ -296,7 +296,5 @@ public sealed partial class Fernlicht
             Advance(stage);
         else if (enemy.kind == KindCrab && Count(4) == 0)
             Sound("reward", .72f);
-        else
-            Save();
     }
 }

@@ -29,6 +29,11 @@ public sealed partial class Fernlicht
         public float mouthForward = .6f; // Abstand des Mauls von der Mitte
         public float breath = .26f; // Größe der Atemwolke
         public bool punchable; // lässt sich mit der Faust besiegen
+
+        // Sichtbarer Angriff, reine Darstellung, siehe Fernlicht.Blows.cs
+        public float swing = 1; // Dauer von Schlag und Zurückführen im Verhältnis zu den Reglern für alle Tiere
+        public float linger = 1; // ebenso die Dauer des Nachhaltens
+        public float force = 1; // Weite der Bewegung
     }
 
     // Einstellbar im Debug-Menü (Animals); standardSpecies behält die Vorgaben

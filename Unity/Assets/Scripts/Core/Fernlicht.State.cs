@@ -48,7 +48,7 @@ public sealed partial class Fernlicht
     int fishIndex = -1; // zuletzt gefangener Fisch
     int action = ActionNone; // angebotene Aktion, siehe Action-Konstanten
     int nearestFire = 0; // Heilstation in Reichweite oder -1
-    int stored = 0; // Speichercode, siehe Save und ResetWorld
+    int stored = 0; // Speichercode des letzten Spielstands, siehe SaveSession und ResetWorld
     int dialog = 0; // laufendes Gespräch mit dem Inuit, 0 = keins
     float x = 0; // Position der Spielfigur
     float y = 0;
@@ -214,7 +214,6 @@ public sealed partial class Fernlicht
     float safeX = 0; // letzter sicherer Punkt
     float safeZ = 0; // letzter sicherer Punkt
     float safeYaw = 0; // Blickrichtung am letzten sicheren Punkt
-    float autoSave = 0; // Zeit bis zum nächsten automatischen Speichern
     float injury = 0; // sichtbare Verletzung 0 bis 1
     float crouch = 0; // Hocke 0 bis 1
     float hand = 0; // Restzeit der Greifbewegung

@@ -209,7 +209,7 @@ public sealed partial class Fernlicht
         TickBirds(dt);
         TickRockets(dt);
         TickBurn(dt);
-        if (state != StatePlaying)
+        if (state != StatePlaying && state != StateRescue)
             return;
         Ambush();
         shoreSound -= dt;
@@ -248,6 +248,7 @@ public sealed partial class Fernlicht
                     e.timer = 0;
                     e.flash = 0;
                     e.voice = Rand(2.78f, 5.81f);
+                    ClearBlow(e);
                 }
                 continue;
             }
@@ -273,11 +274,7 @@ public sealed partial class Fernlicht
             float t = clock + e.phase;
             if (e.kind == KindFish)
             {
-                e.x = e.ox + 2.67f * Sin(t * .69f);
-                e.z = e.oz + 2.31f * Cos(t * .69f);
-                e.dir = Atan2(1.8423f * Cos(t * .69f), -1.5939f * Sin(t * .69f));
-                e.stride += dt * cfg.animalCadence * (8 + 2 * Sin(t));
-                e.y = -1.036f + .091f * Sin(t * 2.35f) + .315f * Sq(Max(0, Sin(t * 1.14f)));
+                SwimFish(e, dt);
                 if (dis < 9 && e.voice <= 0)
                 {
                     e.voice = Rand(4, 10);
@@ -328,6 +325,7 @@ public sealed partial class Fernlicht
                         speed *= .4f;
                 }
             }
+            bool shooed = Shoo(e, dis, ref tx, ref tz, ref speed);
             e.recovery = Max(0, e.recovery - dt);
             if (e.wind > 0)
             {
@@ -371,7 +369,7 @@ public sealed partial class Fernlicht
                 }
             }
             speed *= (1 + cfg.nightRush * nightLevel) * (e.angry ? cfg.chase : cfg.patrol);
-            if (!e.angry && Sin(t * .937f) > .69f)
+            if (!e.angry && !shooed && Sin(t * .937f) > .69f)
                 speed = 0;
             if (e.flash > 0)
                 speed = -2.9f;
@@ -406,6 +404,8 @@ public sealed partial class Fernlicht
                 dt * 10
             );
         }
+        foreach (Animal e in creatures)
+            TickBlow(e, dt);
     }
 
     /// <summary>
@@ -435,6 +435,20 @@ public sealed partial class Fernlicht
         return true;
     }
 
+    /// <summary>Ein Fisch schwimmt seine Bahn. Zum Biss dreht er sich zur Spielfigur und danach wieder zurück.</summary>
+    void SwimFish(Animal e, float dt)
+    {
+        float t = clock + e.phase;
+        e.x = e.ox + 2.67f * Sin(t * .69f);
+        e.z = e.oz + 2.31f * Cos(t * .69f);
+        e.stride += dt * cfg.animalCadence * (8 + 2 * Sin(t));
+        e.y = -1.036f + .091f * Sin(t * 2.35f) + .315f * Sq(Max(0, Sin(t * 1.14f)));
+        bool biting = e.wind > 0 || e.look.strike > .3f;
+        e.aim = Mathf.MoveTowards(e.aim, biting ? 1 : 0, dt * 5);
+        float way = Atan2(1.8423f * Cos(t * .69f), -1.5939f * Sin(t * .69f));
+        e.dir = way + Delta(Atan2(x - e.x, z - e.z) - way) * Curve(e.aim);
+    }
+
     /// <summary>Nachts knabbern Fische an, wer neben ihnen im Wasser steht. Ein Spritzer und das Warnzeichen gehen voraus.</summary>
     void FishNibble(Animal fish, float distance, float nightLevel, float dt)
     {
@@ -443,7 +457,6 @@ public sealed partial class Fernlicht
         if (fish.wind > 0)
         {
             fish.wind -= dt;
-            fish.dir = Atan2(x - fish.x, z - fish.z);
             if (fish.wind > 0)
                 return;
             fish.wind = 0;
@@ -516,11 +529,16 @@ public sealed partial class Fernlicht
         float travel = Dist(a - e.x, c - e.z);
         e.x = a;
         e.z = c;
-        // Nur die Rückenflosse ragt aus dem Wasser, beim Zuschnappen kommt der Hai hoch
-        float lift = e.wind > 0 ? .35f : (e.recovery > 0 ? .75f : 0);
-        e.y = Lerp(e.y, -1.32f + lift + .05f * Sin(clock * 1.7f + e.phase), dt * 7);
+        FloatShark(e, dt);
         e.pace = Lerp(e.pace, Sat(travel / (dt * 2.18f)), dt * 8);
         e.stride += travel * cfg.animalCadence * species.step;
+    }
+
+    /// <summary>Nur die Rückenflosse ragt aus dem Wasser, beim Zuschnappen kommt der Hai hoch.</summary>
+    void FloatShark(Animal e, float dt)
+    {
+        float lift = Max(.35f * e.look.held, .75f * e.look.strike);
+        e.y = Lerp(e.y, -1.32f + lift + .05f * Sin(clock * 1.7f + e.phase), dt * 12);
     }
 
     /// <summary>Zahl der lebenden Krabben, die näher an der Spielfigur sind als diese.</summary>
@@ -618,6 +636,7 @@ public sealed partial class Fernlicht
         e.z = e.oz;
         e.y = HomeHeight(e);
         e.angry = false;
+        ClearBlow(e);
     }
 
     /// <summary>Belebt alle Tiere wieder.</summary>

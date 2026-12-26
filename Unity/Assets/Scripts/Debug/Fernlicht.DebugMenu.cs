@@ -8,6 +8,7 @@ public sealed partial class Fernlicht
     {
         PageWorld,
         PagePlayer,
+        PageCharacter,
         PageCombat,
         PageWildlife,
         PageAnimals,
@@ -17,12 +18,14 @@ public sealed partial class Fernlicht
         PageDay,
         PageCamera,
         PageDistance,
+        PageGlow,
         PageAudio,
         PageSkills,
         PageQuest,
         PageActions,
         PageRespawn,
         PageTexts,
+        PageTerminal,
     };
     static readonly string[] BiomeNames = { "Jungle", "Autumn", "Desert", "Winter", "Water" };
 
@@ -43,7 +46,7 @@ public sealed partial class Fernlicht
         DrawWindow(window, "DEBUG", debugAlpha);
         Write(At(150, 14, 640, 36), ToolStatus(), 18, Dim);
 
-        int selected = MenuTabs(At(24, 62, 912, 80), toolPage, ToolPages, 9);
+        int selected = MenuTabs(At(24, 62, 912, 80), toolPage, ToolPages, 10);
         if (selected != toolPage)
         {
             toolPage = selected;
@@ -148,11 +151,17 @@ public sealed partial class Fernlicht
                         SetDayMode(i);
                 EndGrid(modes.Length);
                 break;
+            case PageGlow:
+                ToolNote(
+                    "Distance from the character at which each thing starts to glow. Per animal: page Animals. Save terminal: page Terminal."
+                );
+                break;
             case PageAudio:
                 ToolNote("Same volumes as in the options. Changes are saved at once.");
                 break;
             case PageSkills:
                 ToolNote("Size and position of the hologram: Options > HUD > V-tistics.");
+                ToolNote("The two levels are progress: they are only stored at the save terminal.");
                 break;
             case PageQuest:
                 DrawQuestTools();
@@ -165,6 +174,9 @@ public sealed partial class Fernlicht
                 break;
             case PageTexts:
                 DrawTextTools();
+                break;
+            case PageTerminal:
+                DrawTerminalTools();
                 break;
         }
     }
@@ -240,6 +252,7 @@ public sealed partial class Fernlicht
             ("Give item", starOwned, GiveStar),
             ("Remove all", false, RemoveStars),
             ("Drop here", starDropped, DropStarHere),
+            ("Test on the spot", false, TestRevival),
             ("Test rescue", false, TestRescue)
         );
     }
@@ -249,13 +262,11 @@ public sealed partial class Fernlicht
         starDropped = false;
         starOwned = true;
         petAt = PetPlace();
-        SaveStar();
     }
 
     void RemoveStars()
     {
         starOwned = starDropped = starPlaced = false;
-        SaveStar();
     }
 
     /// <summary>Lässt einen Seestern vor der Figur fallen, als wäre dort ein Feind besiegt worden.</summary>
@@ -267,6 +278,16 @@ public sealed partial class Fernlicht
         cfg.starChance = 101;
         MaybeDropStar(x + Sin(yaw) * 5, y + .5f, z + Cos(yaw) * 5);
         cfg.starChance = before;
+    }
+
+    /// <summary>Schließt das Menü und lässt die Figur mit einem getragenen Kanister sterben.</summary>
+    void TestRevival()
+    {
+        CloseTools();
+        if (state != StatePlaying)
+            return;
+        GiveStar();
+        BeginDeath();
     }
 
     /// <summary>Schließt das Menü und lässt die Figur sterben. Ohne platzierten Seestern steht vorher einer hier.</summary>
@@ -432,7 +453,6 @@ public sealed partial class Fernlicht
         safeX = x;
         safeZ = z;
         safeYaw = yaw;
-        Save();
     }
 
     void ClearCooldowns()
@@ -490,6 +510,5 @@ public sealed partial class Fernlicht
             ropes = remove ? 0 : 3;
             stinger = !remove;
         }
-        Save();
     }
 }

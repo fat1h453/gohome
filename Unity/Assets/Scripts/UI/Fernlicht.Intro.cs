@@ -46,7 +46,10 @@ public sealed partial class Fernlicht
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
         };
-        float text = Curve(Sat((introTime - .35f) / .6f)) * leave;
+        // Ohne Schriftzug entfällt auch die Linie darunter
+        float text = Blank(Txt("intro.title"))
+            ? 0
+            : Curve(Sat((introTime - .35f) / .6f)) * leave;
         float top = ScreenH * .5f + 84 * unit;
         var line = new Rect(0, top, ScreenW, 70 * unit);
         title.normal.textColor = new Color(.02f, .06f, .09f, 1);

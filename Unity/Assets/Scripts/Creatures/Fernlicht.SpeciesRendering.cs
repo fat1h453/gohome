@@ -13,9 +13,13 @@ public sealed partial class Fernlicht
         public float still; // Gegenstück zu pace
         public float time; // Zeit für Ruhebewegungen
         public float step; // Schrittphase
-        public float windup; // Ausholen ohne Glättung: 0 bis 1 über die ganze Dauer
+        // Ablauf des Angriffs aus Fernlicht.Blows.cs. Alle Werte laufen stetig, auch bei einem Abbruch.
+        public float windup; // Fortschritt des Ausholens: 0 bis 1 über die ganze Dauer
+        public float held; // Spannung: 1 beim Ausholen, 0 ab dem Treffer. Alles aus windup damit malnehmen.
         public float charge; // Ausholen: 0 bis 1, das Warnsignal vor dem Angriff
-        public float strike; // Zuschlagen: steigt schnell auf 1 und fällt wieder
+        public float strike; // Zuschlagen: beim Treffer rund .8, danach 1, hält kurz und geht zurück
+        public float leap; // Sprung: 0 bis 1 bis 0, vom Beginn des Schlags bis kurz nach dem Treffer
+        public float bite; // Maul: 1 beim Treffer, schnappt gleich danach zu
         public float recoil; // Treffer: 1 bis 0
         public float fallen; // Umfallen beim Sterben: 0 bis 1
         public float angry; // 1 = greift an
@@ -23,36 +27,39 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Zeichnet alle Arten außer Fuchs und Fisch, die in Fauna stehen.
-    /// pace Lauftempo 0-1, e.stride Schrittphase, idle Zeit für Ruhebewegung, reach Ausholen 1-0,
-    /// recoil Treffer 0-1, fallen Sterben 0-1, sink Versinken in Metern.
+    /// Haltung eines Tiers. dead ist die Zeit seit seinem Tod, fallen sein Umfallen von 0 bis 1.
     /// </summary>
-    void DrawNewSpecies(
-        Animal e,
-        float pace,
-        float idle,
-        float reach,
-        float recoil,
-        float fallen,
-        float sink,
-        float nightLevel
-    )
+    Pose PoseOf(Animal e, float dead, float fallen, float nightLevel)
     {
-        float since = 1 - Sat(e.recovery / .33f);
-        var p = new Pose
+        BlowPose look = e.look;
+        float power = cfg.blowPower;
+        if (speciesTable.TryGetValue(e.id, out Species species))
+            power *= species.force;
+        // Beim Zurückweichen setzt es ein paar kleine Schritte rückwärts, statt zu rutschen
+        float walking = e.pace * (1 - fallen),
+            pace = Max(walking, .5f * look.retreat * (1 - fallen));
+        return new Pose
         {
             pace = pace,
             still = 1 - pace,
-            time = idle,
-            step = e.stride,
-            windup = e.wind > 0 ? 1 - reach : 0,
-            charge = e.wind > 0 ? Curve(Sat((1 - reach) * 1.9f)) : 0,
-            strike = e.recovery > 0 ? Sin(3.14159f * Mathf.Pow(since, .55f)) : 0,
-            recoil = recoil,
+            time = clock - dead + e.phase,
+            step = e.stride + 1.7f * look.strike * (1 - walking),
+            windup = look.windup,
+            held = look.held,
+            charge = Curve(Sat(look.windup * 1.9f)) * look.held,
+            strike = look.strike * power,
+            leap = look.leap * power,
+            bite = look.bite,
+            recoil = look.recoil * Sat(1 - dead * 4),
             fallen = fallen,
-            angry = e.angry ? 1 : 0,
+            angry = look.angry,
             night = nightLevel,
         };
+    }
+
+    /// <summary>Zeichnet alle Arten außer Fuchs und Fisch. sink: Versinken nach dem Tod in Metern.</summary>
+    void DrawNewSpecies(Animal e, Pose p, float sink)
+    {
         switch (e.kind)
         {
             case KindForest:
@@ -214,7 +221,7 @@ public sealed partial class Fernlicht
         Stand(e, p, .62f * p.strike - .16f * p.charge, .17f, sink, size);
         Matrix4x4 ground = parent;
         float bounce = .035f * Sin(p.step * 2 + .6f) * p.pace;
-        float leap = .2f * p.strike;
+        float leap = .2f * p.leap;
         Matrix4x4 trunk = Tilted(
             .585f
                 + bounce
@@ -224,7 +231,8 @@ public sealed partial class Fernlicht
                 + .008f * Sin(p.time * 3.2f) * p.still,
             0,
             .2f * p.charge
-                - .34f * p.strike
+                - .36f * p.leap
+                + .1f * p.strike
                 - .46f * sit
                 + .05f * Sin(p.step * 2) * p.pace
                 - .2f * p.recoil,
@@ -270,16 +278,17 @@ public sealed partial class Fernlicht
             look,
             .46f * sit
                 + .3f * p.charge
-                - .1f * p.strike
+                - .25f * p.leap
+                + .18f * p.strike
                 + .06f * Sin(p.step * 2 + 1) * p.pace
                 + .5f * p.fallen,
             .22f * Sin(p.time * .61f) * p.still * (1 - p.angry)
         );
         float pant =
             (1 - p.angry) * (.17f + .06f * Sin(p.time * 11))
-            + .16f * p.angry
+            + .16f * p.angry * (1 - .8f * Sat(p.strike - p.bite))
             + .3f * p.charge
-            + .5f * p.strike;
+            + .5f * p.bite;
         Part(id + "Jaw", 0, -.015f, .2f, pant, 0);
         Eyes(p, .14f, .285f, .088f);
         parent = body;
@@ -294,7 +303,7 @@ public sealed partial class Fernlicht
         bool brown = e.id == "brownBear";
         Stand(e, p, .75f * p.strike, .42f, sink, 1.05f);
         Matrix4x4 ground = parent;
-        float rear = p.charge * (1 - p.strike);
+        float rear = p.charge;
         float bounce = .045f * Sin(p.step * 2) * p.pace;
         Matrix4x4 trunk = Tilted(
             1.0f + bounce + .06f * rear + .012f * Sin(p.time * 1.9f) * p.still,
@@ -313,11 +322,13 @@ public sealed partial class Fernlicht
             Vector3 foot = Step(hip.x, end > 0 ? .46f : -.5f, phase, .38f, .2f, p.pace);
             if (end > 0)
             {
-                // Pranken: oben beim Ausholen, versetzt beim Zuschlagen
-                float raised = rear;
-                foot.y = Lerp(foot.y, hip.y + .28f + .1f * s + .05f * Sin(p.time * 9 + s), raised);
-                foot.z = Lerp(foot.z, hip.z + .62f, raised) + .42f * p.strike;
-                foot.y += .3f * p.strike * (s > 0 ? 1 : .25f);
+                // Pranken: oben beim Ausholen, beim Treffer auf Brusthöhe der Figur, danach schlagen sie auf
+                foot.z += .42f * p.strike;
+                foot.y = Lerp(foot.y, hip.y + .28f + .1f * s + .05f * Sin(p.time * 9 + s), rear);
+                foot.z = Lerp(foot.z, hip.z + .62f, rear);
+                float claw = p.bite * (s > 0 ? 1 : .6f);
+                foot.y = Lerp(foot.y, 1.02f, claw);
+                foot.z = Lerp(foot.z, hip.z + .72f, claw);
             }
             foot.y += .4f * p.fallen;
             Limb(
@@ -358,7 +369,7 @@ public sealed partial class Fernlicht
             0,
             -.07f,
             .24f,
-            .05f + .6f * p.charge + .35f * p.strike + .02f * Sin(p.time * 2),
+            .05f + .6f * p.charge + .55f * p.bite + .15f * p.strike + .02f * Sin(p.time * 2),
             0
         );
         Eyes(p, .15f, .335f, .115f);
@@ -371,9 +382,9 @@ public sealed partial class Fernlicht
         Stand(e, p, .5f * p.strike - .1f * p.charge, .1f, sink, 2f);
         Matrix4x4 ground = parent;
         float wave = Sin(p.step) * p.pace;
-        float up = p.charge * (1 - p.strike);
+        float up = p.charge;
         Matrix4x4 trunk = Tilted(
-            .215f + .012f * Sin(p.time * 2.3f) + .04f * up,
+            .215f + .012f * Sin(p.time * 2.3f) + .04f * up + .09f * p.leap,
             0,
             -.62f * up - .1f * p.angry * p.still + .12f * p.strike,
             0,
@@ -392,7 +403,7 @@ public sealed partial class Fernlicht
                 0,
                 .22f * end,
                 s * (.62f * Cos(phase) * p.pace - .25f * end),
-                end > 0 ? .5f * up : .55f * up,
+                (end > 0 ? .5f : .55f) * up - .45f * end * p.leap,
                 s * (.5f * Max(0, -Sin(phase)) * p.pace + (end > 0 ? .35f * up : 0)),
                 s,
                 1,
@@ -422,7 +433,7 @@ public sealed partial class Fernlicht
         float open = .3f + .28f * p.angry + .55f * p.charge;
         open *= 1 + .05f * Sin(clock * 31) * p.charge;
         Put("lizardFrill", 0, 0, -.02f, 0, 0, 0, open, open, .6f + .4f * open, true);
-        Part("lizardJaw", 0, -.03f, .045f, .04f + .6f * p.charge + .4f * p.strike, 0);
+        Part("lizardJaw", 0, -.03f, .045f, .04f + .6f * p.charge + .65f * p.bite, 0);
         Eyes(p, .08f, .1f, .115f);
         parent = body;
     }
@@ -432,8 +443,8 @@ public sealed partial class Fernlicht
     {
         Stand(e, p, .4f * p.strike, .13f, sink, 1.15f);
         Matrix4x4 ground = parent;
-        float hop = Abs(Sin(p.step)) * .09f * p.pace;
-        float up = p.charge * (1 - p.strike);
+        float hop = Abs(Sin(p.step)) * .09f * p.pace + .12f * p.leap;
+        float up = p.charge;
         float tilt = .16f + .5f * p.pace - .3f * up + .5f * p.strike;
         Matrix4x4 trunk = Tilted(
             .575f + hop + .05f * up - .03f * p.pace + .01f * Sin(p.time * 2.6f),
@@ -463,13 +474,15 @@ public sealed partial class Fernlicht
                 new Vector3(0, shoulder.y + .5f + .04f * Sin(clock * 26 + s * 1.5f), .08f),
                 up
             );
+            // Im Bogen vor dem Körper hoch. Auf geradem Weg streifte die Hand die Schulter und der Arm klappte um.
+            hand.z += .34f * Sin(3.14159f * up);
             hand = Vector3.Lerp(hand, new Vector3(0, shoulder.y - .12f, .62f), p.strike);
             if (s > 0)
                 hand = Vector3.Lerp(
                     hand,
                     new Vector3(0, shoulder.y + .26f + .03f * Sin(clock * 19), .02f),
                     scratch
-                );
+                ) + Vector3.forward * (.3f * Sin(3.14159f * scratch));
             Limb("monkeyArm", "monkeyHand", shoulder, hand, .26f, .31f, -1, s);
         }
         parent = ground * trunk;
@@ -493,7 +506,7 @@ public sealed partial class Fernlicht
             -tilt * .85f + .1f * Sin(p.time * 1.9f) * p.still + .15f * p.charge,
             .17f * Sin(p.time * .77f) * p.still + .2f * scratch
         );
-        Part("monkeyJaw", 0, .035f, .09f, .04f + .55f * p.charge + .4f * p.strike, 0);
+        Part("monkeyJaw", 0, .035f, .09f, .04f + .55f * p.charge + .5f * p.bite, 0);
         Eyes(p, .155f, .19f, .068f);
         parent = body;
     }
@@ -505,10 +518,10 @@ public sealed partial class Fernlicht
         float forward = 1.05f * p.strike - .3f * p.charge - .3f * p.recoil;
         Root(
             e.x + Sin(e.dir) * forward,
-            e.y + .1f * p.strike - sink * .8f + .25f * p.fallen,
+            e.y + .1f * p.strike + .16f * p.leap - sink * .8f + .25f * p.fallen,
             e.z + Cos(e.dir) * forward,
             e.dir + .07f * sway,
-            -.34f * p.charge - .16f * p.strike,
+            -.34f * p.charge - .34f * p.leap + .12f * p.strike,
             .06f * sway + 3f * p.fallen,
             1
         );
@@ -519,7 +532,7 @@ public sealed partial class Fernlicht
             0,
             -.075f,
             .74f,
-            .02f + (.62f + .08f * Sin(clock * 22)) * p.charge + .75f * p.strike,
+            .02f + (.62f + .08f * Sin(clock * 22)) * p.charge + .85f * p.bite,
             0
         );
         for (int s = -1; s <= 1; s += 2)
@@ -565,7 +578,7 @@ public sealed partial class Fernlicht
     void DrawScorpion(Animal e, Pose p, float sink)
     {
         Stand(e, p, .42f * p.strike - .14f * p.charge, .12f, sink, 1.45f);
-        float up = p.charge * (1 - p.strike);
+        float up = p.charge;
         Joint(
             "scorpBody",
             0,
@@ -718,7 +731,7 @@ public sealed partial class Fernlicht
             .1f - .35f * p.charge + .15f * p.strike,
             .1f * Sin(p.time * 1.6f)
         );
-        Part("snakeJaw", 0, -.03f, .03f, .03f + .75f * p.charge + .5f * p.strike, 0);
+        Part("snakeJaw", 0, -.03f, .03f, .03f + .75f * p.charge + .85f * p.bite, 0);
         float flick = Max(0, Sin(p.time * 5.3f)) * Sat(Sin(p.time * 1.2f) * 3);
         if (flick > .05f && p.fallen < .1f)
             Put("snakeTongue", 0, -.015f, .2f, 0, .1f * Sin(clock * 37), 0, 1, 1, flick, true);
@@ -731,7 +744,7 @@ public sealed partial class Fernlicht
     {
         Stand(e, p, .34f * p.strike - .12f * p.charge, .28f, sink, 1.05f);
         Matrix4x4 ground = parent;
-        float up = p.charge * (1 - p.strike);
+        float up = p.charge;
         float bounce = .05f * Sin(p.step * 2 + .5f) * p.pace;
         float tilt =
             -.3f * up + .2f * p.strike + .08f * p.pace + .02f * Sin(p.time * 1.6f) * p.still;
@@ -799,13 +812,14 @@ public sealed partial class Fernlicht
         Part("dinoJaw", 0, -.03f, .08f, mouth, 0);
         Eyes(p, .14f, .165f, .155f);
         creatureRendering = false;
-        float glow = .04f + .1f * up * (1 + .2f * Sin(clock * 29));
+        float seen = FlameGlow(),
+            glow = (.04f + .1f * up * (1 + .2f * Sin(clock * 29))) * seen;
         Put("ember", 0, .01f, .24f, clock * 3, 0, 0, glow, glow, glow, true);
         if (p.strike > .05f)
             for (int i = 0; i < 9; i++)
             {
                 float far = Loop(clock * 5.5f + i * .111f * 9, 9) / 9f;
-                float flare = p.strike * (.1f + .34f * far) * (1.1f - .45f * far);
+                float flare = p.strike * (.1f + .34f * far) * (1.1f - .45f * far) * seen;
                 Put(
                     i % 3 == 0 ? "ember" : "flame",
                     .22f * far * Sin(i * 2.4f + clock * 9),

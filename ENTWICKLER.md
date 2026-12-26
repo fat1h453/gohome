@@ -15,13 +15,13 @@ Das Spiel besteht aus einer einzigen Unity-Komponente, `Fernlicht`. Sie ist als 
 | Ordner | Inhalt |
 |---|---|
 | `Fernlicht.cs` | Start (`Awake`), Hauptschleife (`Update`, `Tick`, `Sim`), Pause und Neustart |
-| `Core` | Spielzustand, Konstanten, Datentypen, Mathematik, Speichern |
-| `World` | Weltgenerierung, Weltdaten, Kollision, Klima und Wetter, Häufigkeit der Atmungskanister (`Stations`) |
-| `Player` | Bewegung, Interaktion, Gesundheit, Kampf, Aussehen, Animation, Respawnkanister (`RespawnStar`) |
-| `Creatures` | Tiere, Inuit und ihre Darstellung; Wespen und Raketen (`Wasps`), Chromteile und Feuer der Bären (`BearGear`), Ansatzpunkte (`Mounts`) |
-| `Rendering` | Bildaufbau, Kamera, Figuren, Partikel |
+| `Core` | Spielzustand, Konstanten, Datentypen, Mathematik, Speichern, Zeitpunkt der Speicherung (`SaveTime`) |
+| `World` | Weltgenerierung, Weltdaten, Kollision, Klima und Wetter, Gewitter (`Storm`), Häufigkeit der Atmungskanister (`Stations`), Speicherterminal (`Terminal`) |
+| `Player` | Bewegung, Interaktion, Gesundheit, Kampf, Aussehen, Gesichtsausdruck (`Expression`), Kleidung (`Outfit`), Animation, Respawnkanister (`RespawnStar`, `Revival`) |
+| `Creatures` | Tiere, Inuit und ihre Darstellung; Ablauf der Schläge (`Blows`), Wespen und Raketen (`Wasps`), Chromteile und Feuer der Bären (`BearGear`), Ansatzpunkte (`Mounts`) |
+| `Rendering` | Bildaufbau, Kamera, Figuren, Partikel, Leuchtdistanzen (`Glow`), Darstellung des Terminals (`TerminalRendering`) |
 | `Audio` | Klänge und Mischung, Schritte je Untergrund (`Footsteps`) |
-| `UI` | Alle Texte (`Texts`), Introscreen, Optionen, Kompass, Sprechblasen, Hologramm, Figureneditor, Menünavigation |
+| `UI` | Alle Texte (`Texts`), Introscreen, Optionen, Kompass, Sprechblasen, Hologramm, Schrift des Terminals (`HoloFont`), Figureneditor, Menünavigation |
 | `Input` | Tastatur, Controller und Touch |
 | `Debug` | Debug-Menü, Einstellwerte, Textseite (`TextTools`) |
 
@@ -50,27 +50,41 @@ Das Spiel besteht aus einer einzigen Unity-Komponente, `Fernlicht`. Sie ist als 
 2. Eine Zeile in `Tools()` ergänzen (`Debug/Fernlicht.Tools.cs`), zum Beispiel:
 
 ```
-Cfg(PageWeather, nameof(Tuning.lightning), "Lightning", "x", 0, 3),
+Cfg(PageWeather, nameof(Tuning.lightning), "Lightning frequency", "x", 0, 3),
 ```
 
 Regler, Speichern, Verwerfen, Zurücksetzen und Presets entstehen daraus von selbst. Zwei weitere Zahlen am Ende sind die Werte für Cozy und Hard. `FernCheck` prüft jeden Eintrag.
 
 ## Texte
 
-Jeder Text, den man im Spiel sieht, steht mit Schlüssel, Gruppe und Vorgabe in `UI/Fernlicht.Texts.cs`. Der Code holt ihn mit `Txt("schlüssel")`, Platzhalter `{0}` und `{1}` füllt `Txt(schlüssel, werte)`. Neue Texte dort eintragen, sie erscheinen dann von selbst im Debug-Menü auf der Seite Texts. Nicht änderbar sind die Beschriftungen des Debug-Menüs, Tastennamen und Einheiten.
+Jeder Text, den man im Spiel sieht, steht mit Schlüssel, Gruppe und Vorgabe in `UI/Fernlicht.Texts.cs`. Der Code holt ihn mit `Txt("schlüssel")`, Platzhalter `{0}` und `{1}` füllt `Txt(schlüssel, werte)`. Neue Texte dort eintragen, sie erscheinen dann von selbst im Debug-Menü auf der Seite Texts. Ein leerer Text schaltet seine Einblendung ab: Neue Einblendungen vorher mit `Blank()` prüfen. Nicht änderbar sind die Beschriftungen des Debug-Menüs, Tastennamen und Einheiten.
 
 ## Respawnkanister
 
-`Player/Fernlicht.RespawnStar.cs` enthält Ablauf und Regeln, `Rendering/Fernlicht.StarRendering.cs` die Darstellung. Er ist entweder fallen gelassen, getragen oder platziert. Stirbt die Figur, während einer platziert ist, ruft `BeginDeath` statt der Sterbeanimation `BeginRescue` auf (`StateRescue`): anfliegen, anheben, tragen, umarmen, winken, davonfliegen. Beim nächsten Start liegt ein platzierter Kanister wieder im Rucksack, weil jeder Start eine neue Welt erzeugt.
+Er hat die Form eines R mit einem Auge in der oberen Öffnung; im Code und in den Modellnamen heißt er weiter `star`. `Player/Fernlicht.RespawnStar.cs` enthält Regeln und Transport, `Player/Fernlicht.Revival.cs` die Hilfe am Todesort und die CO2-Beatmung, `Rendering/Fernlicht.StarRendering.cs` die Darstellung. Er ist entweder fallen gelassen, getragen oder platziert. Reihenfolge in `BeginDeath`:
+
+1. **Getragen** (`BeginRevival`): Er hilft am Todesort beim Aufstehen, beatmet die Figur, winkt und fliegt davon. Ein platzierter bleibt dabei stehen. Kann man dort nicht stehen (Schlucht, Seil, tiefes Wasser), trägt er sie zum nächsten sicheren Punkt.
+2. **Platziert** (`BeginRescue`): Er trägt sie zu seinem Platz, beatmet sie unterwegs, umarmt sie, winkt und fliegt davon.
+3. **Keiner:** Sterbeanimation und Todesbildschirm.
+
+Die Fälle 1 und 2 laufen in `StateRescue`. Am Terminal gespeichert, liegt ein platzierter Kanister beim nächsten Start wieder im Rucksack, weil jeder Start eine neue Welt erzeugt.
+
+## Leuchtdistanzen
+
+Jede leuchtende Objektart hat einen Regler auf der Debug-Seite Glow, Tierarten auf der Seite Animals, das Terminal auf seiner eigenen. Gemessen wird ab der Spielfigur, beim Terminal ab der Kamera. Ein neues leuchtendes Objekt braucht ein Feld in `Tuning`, eine Zeile in `Tools()` und eine in `GlowKinds()`; die Anleitung steht am Anfang von `Rendering/Fernlicht.Glow.cs`. `FernCheck` meldet leuchtende Modelle ohne Regler.
 
 ## Speicherdaten
 
-Alles liegt in den Unity-PlayerPrefs:
+Alles liegt in den Unity-PlayerPrefs. **Fortschritt schreibt nur `SaveSession()`** (`Core/Fernlicht.Save.cs`), ausgelöst am Terminal beim Wrack (`ActionSave`). Quest, Fertigkeiten oder Ausrüstung nirgends sonst speichern, `FernTerminal` prüft das. Lautstärken, Tasten, Anzeige, Texte, Debug-Werte und das zuletzt gewählte Aussehen gelten als Einstellungen und werden wie bisher gespeichert.
+
+"Restart Game" löscht den Spielstand nicht: Bis zum nächsten Speichern liegt der alte bereit und wird beim nächsten Programmstart geladen (`startFresh`).
 
 - `fernlicht.*`: Spielstand, Fertigkeiten, Aussehen, Lautstärken und Anzeigegrößen
-- `fernlicht.respawnStar`, `fernlicht.respawnKey`: Respawnkanister und seine Taste
+- `fernlicht.savedAt`: Zeitpunkt der letzten Speicherung in UTC, neun Nachkommastellen. Die Uhr zählt in Schritten von 100 ns, die letzten zwei sind deshalb immer 0.
+- `fernlicht.savedLook`: Aussehen der Figur in diesem Spielstand
+- `fernlicht.respawnStar`: Respawnkanister, Teil des Spielstands; `fernlicht.respawnKey`: seine Taste
 - `fernlicht.text.*`: im Debug-Menü geänderte Texte
-- `nacht.*`: letzte sichere Position
+- `nacht.*`: letzte sichere Position beim Speichern (wird derzeit nicht gelesen, man startet am Wrack)
 - `solstice.*`: Einstellwerte aus dem Debug-Menü, gespeichert mit "Save"
 - `aurora.*`: ausdrücklich gespeichertes Preset
 
@@ -79,7 +93,9 @@ Alles liegt in den Unity-PlayerPrefs:
 - `Lumen.bytes` enthält die ursprünglichen Modelle, neuere liegen in eigenen Dateien (siehe "Neue Modelle"). Den Aufbau beschreibt `LoadMeshes`.
 - `RunCycle.csv` enthält 120 Bilder mit je 79 Bewegungskanälen und wird mit `Blender/bake_motion.py` aus `Fernlicht.blend` erzeugt. Die Figur nutzt daraus noch Einzelbewegungen, die Gangarten nicht mehr.
 - Die Bewegung der Figur ist reine Darstellung und ändert keine Spielwerte. `Player/Fernlicht.BodyMotion.cs` berechnet die Haltung mit gedämpften Gelenken, `Fernlicht.Footwork.cs` setzt die Füße auf den Boden. Die Schritte hängen an der Blickrichtung, die Beine drehen sich also sofort mit der Figur, `Fernlicht.Gestures.cs` enthält Aufheben, Angeln, Anlegen, Schlag und Treffer.
-- Die Stiefel sind eigene Modelle. `Blender/split_boots.py` trennt sie vom Schienbein, `build_player_gear.py` ruft es am Ende auf.
+- Gesicht: vier Modelle je Geschlecht (`Player/Fernlicht.Expression.cs`), Wechsel unter 75, 45 und 20 % der HP, zurück erst 2 % darüber. Die Risse im Winteranzug folgen denselben Stufen (`Player/Fernlicht.Outfit.cs`).
+- `Blender/split_boots.py` nicht mehr einzeln ausführen: Es würde die neuen Unterschenkel und Stiefel durch die alten ersetzen. `player_cloth.py` nutzt daraus nur noch die Lesefunktionen.
+- Tierangriffe: `Creatures/Fernlicht.Blows.cs` führt je Tier eine Schlaguhr mit Ausholen, Schlag, Durchschwingen und Rückkehr. Haltungen hängen an dieser Uhr, nie direkt an der Ausholzeit, sonst springen sie beim Treffer. Der Zeitpunkt des Schadens ist davon unabhängig.
 
 ## Headless bauen
 
@@ -101,13 +117,22 @@ Das Projekt darf dabei nicht im Unity-Editor geöffnet sein. Das Ergebnis liegt 
 
 `Assets/Editor/FernUi.cs` (Methode `FernUi.Run`) nimmt alle Menüs und Anzeigen in mehreren Auflösungen auf und bedient sie mit simulierter Maus und simuliertem Controller. Die Umgebungsvariablen stehen am Anfang der Datei.
 
-`Assets/Editor/FernMotion.cs` (Methode `FernMotion.Run`) misst Füße, Knie, Rutschen und Ruckeln beim Gehen, Rennen und Umkehren, wie im Spiel mit 144 und 60 Bildern je Sekunde. Mit `FERN_OUT` entstehen Bildfolgen von der Seite und von hinten sowie eine Tabelle aller Gelenke. Auch hohe Sprint-Stufen prüfen (`sprint5`, `sprint10`), dort ist die Figur mehr als doppelt so schnell. Nach Änderungen an der Figur ausführen.
+`Assets/Editor/FernMotion.cs` (Methode `FernMotion.Run`) misst Füße, Knie, Rutschen und Ruckeln beim Gehen, Rennen und Umkehren, wie im Spiel mit 144 und 60 Bildern je Sekunde. Zum Vergleichen von Messwerten ohne `FERN_OUT` starten, sonst zählt das Knie doppelt. Mit `FERN_OUT` entstehen Bildfolgen von der Seite und von hinten sowie eine Tabelle aller Gelenke. Auch hohe Sprint-Stufen prüfen (`sprint5`, `sprint10`), dort ist die Figur mehr als doppelt so schnell. Nach Änderungen an der Figur ausführen.
 
 `Assets/Editor/FernShow.cs` führt die Laufbewegung im sichtbaren Editor vor: Menü "Fernlicht > Laufbewegung vorführen" oder `Unity.exe -projectPath Unity -mute -executeMethod FernShow.Run`. WASD übernimmt die Steuerung, F1 setzt die Vorführung fort.
 
-`Assets/Editor/FernPerf.cs` (Methode `FernPerf.Run`) misst die Zeit je Bild in allen Biomen mit den früheren und den jetzigen Sichtweiten. Nach Änderungen an Sichtweiten oder Modellen ausführen.
+`Assets/Editor/FernPerf.cs` (Methode `FernPerf.Run`) misst die Zeit je Bild in allen Biomen mit den früheren und den jetzigen Sichtweiten, dazu mit Wetter. Nach Änderungen an Sichtweiten, Modellen oder Wetter ausführen.
 
 `Assets/Editor/FernStar.cs` prüft den Respawnkanister (läuft in `FernCheck` mit). `FernStar.Run` nimmt Bilder vom Tragen, Platzieren und von der Rettung auf (Zielordner `FERN_OUT`).
+
+Diese Prüfungen laufen ebenfalls in `FernCheck` mit, `Run` erzeugt dazu Bilder in `FERN_OUT`:
+
+| Datei | Prüft | `Run` |
+|---|---|---|
+| `FernFigure.cs` | HP-Schwellen der Gesichter, Kleidung, LEDs, Zufallsfigur | Gesichter, Kleidung, Risse |
+| `FernTerminal.cs` | Speichern nur am Terminal, Laden, Platz in jeder Welt, Datum und Zeitzone (allein: `FernTerminal.CheckAlone`) | Terminal bei Tag, Nacht und beim Speichern |
+| `FernBlows.cs` | Schläge aller Tiere ohne Sprünge | Messung bei 60, 144 und 360 Bildern je Sekunde (`blows.csv`) und Bildfolgen |
+| `FernWelt.cs` | Regen, Gewitter, leere Texte, Leuchtdistanzen | keine |
 
 Diese Prüfungen nacheinander ausführen, nie gleichzeitig, auch nicht in zwei Projektkopien: Sie teilen sich die PlayerPrefs des Unity-Editors und würden sich gegenseitig Testwerte hinterlassen.
 
@@ -140,6 +165,7 @@ Der Weg führt vom Leichten zum Schweren: Dschungel und Herbst mit schwachen Tie
 ## Wetter und Bildschirmeffekte
 
 - `World/Fernlicht.Weather.cs`: Liste `weatherLayers`. Eine Schicht ist ein Zeichenaufruf, die Teilchen bewegt `Resources/Weather.shader` auf der Grafikkarte.
+- `World/Fernlicht.Storm.cs` und `Resources/Lightning.shader`: Gewitter im Wasserbiom mit Blitz, Donner und Licht auf der Umgebung (`_Flash`, `_FlashDir` in `Island.shader`). Höchstens drei Lichtstöße je Sekunde, auch bei Änderungen einhalten.
 - `Rendering/Fernlicht.ScreenEffects.cs` und `Resources/BiomeLens.shader`: Hitzeflimmern, Frost, Tropfen, Lichtbahnen, Blitz. `screenEffects` (0 bis 1) schwächt alles ab, `flashes` dämpft Blitze.
 - `Rendering/Fernlicht.Batches.cs`: Feste Weltobjekte werden gesammelt gezeichnet. Das Bild braucht dadurch nur noch etwa halb so viel Rechenzeit.
 
@@ -156,8 +182,8 @@ Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in
 | `build_creatures.py` | `CreatureModels.bytes` | alle Tiere, Chromteile der Bären, Rakete, Respawnkanister |
 | `build_props.py` | `PropModels.bytes` | Felsen, Kakteen, Lampen, Dekoration |
 | `build_plants.py` | `PlantModels.bytes` | Bäume, Farne, Gräser, Blüten, Wolken, Berge, samt Fernmodellen |
-| `build_structures.py` | `StructureModels.bytes` | Iglu, Ruine, Dock, Wabe, Funkmast, Flugzeug, Shuttle, Werkzeuge, Inuit |
-| `build_player_gear.py` | `PlayerModels.bytes` | Rückengerät und Ausrüstung |
+| `build_structures.py` | `StructureModels.bytes` | Iglu, Ruine, Dock, Wabe, Funkmast, Flugzeug, Shuttle, Werkzeuge, Inuit, Speicherterminal (`term*`) |
+| `build_player_gear.py` | `PlayerModels.bytes` | Rückengerät und Ausrüstung; bindet `player_clothes.py` und `player_cloth.py` (Kleidung), `player_faces.py` (Gesichter) und `player_shapes.py` (Grundformen) ein |
 
 Kollision, Weltdaten und Kamera sind auf Drehpunkt, Stammradius und Durchgänge der ursprünglichen Modelle abgestimmt. Neue Fassungen müssen diese Maße einhalten.
 
@@ -169,7 +195,7 @@ Alle Sichtweiten stehen in der Klasse `Tuning` und auf der Debug-Seite Distance,
 
 Das Spiel rechnet 90 Schritte je Sekunde und zeigt Zwischenstände (`Rendering/Fernlicht.Smoothing.cs`). Bekommt etwas Bewegliches eine eigene Position, gehört sie dort dazu, sonst ruckelt es.
 
-Chrom rechnet `Island.shader` selbst (`_Chrome`, `materials[15]`), der Seestern hat eigenes Aufhelllicht (`_Fill`, `materials[16]`).
+Chrom rechnet `Island.shader` selbst (`_Chrome`, `materials[15]`), der Respawnkanister hat eigenes Aufhelllicht (`_Fill`, `materials[16]`).
 
 ## Startbildschirm und Unity-Lizenz
 

@@ -59,6 +59,61 @@ public sealed partial class Fernlicht
         PlayerPrefs.Save();
     }
 
+    const string LastLookKey = "fernlicht.lastLook"; // zuletzt gezeigte Figur, bleibt beim Neustart erhalten
+    const int LookTraits = 5; // Merkmale der Figur (Geschlecht, Haut, Frisur, Haarfarbe, Kopfbedeckung)
+    static readonly System.Random lookDice = new System.Random(System.Guid.NewGuid().GetHashCode());
+
+    /// <summary>
+    /// Stellt zu Beginn des Figureneditors eine zufällige Figur zusammen. Sie unterscheidet sich von der letzten in
+    /// mindestens drei Merkmalen. Eigener Zufall, damit die Seeds der Welt unberührt bleiben.
+    /// </summary>
+    void RandomizeLook()
+    {
+        if (cfg.randomLook < .5f)
+            return;
+        int[] counts =
+        {
+            modelNames.Length,
+            SkinToneColors.Length,
+            hairNames.Length,
+            HairToneColors.Length,
+            headwearNames.Length,
+        };
+        int last = PlayerPrefs.GetInt(LastLookKey, -1);
+        var picked = new int[LookTraits];
+        for (int tries = 0; tries < 100; tries++)
+        {
+            int rest = last,
+                different = 0;
+            for (int i = 0; i < LookTraits; i++)
+            {
+                picked[i] = lookDice.Next(counts[i]);
+                different += last < 0 || rest % 10 != picked[i] ? 1 : 0;
+                rest /= 10;
+            }
+            if (different >= 3)
+                break;
+        }
+        characterGender = picked[0];
+        characterSkinTone = picked[1];
+        characterHairStyle = picked[2];
+        characterHairTone = picked[3];
+        characterHeadwear = picked[4];
+        RememberLook();
+        SetCharacterAppearance();
+    }
+
+    /// <summary>Merkt sich die gezeigte Figur, ein Merkmal je Dezimalstelle.</summary>
+    void RememberLook() =>
+        PlayerPrefs.SetInt(
+            LastLookKey,
+            characterGender
+                + 10 * characterSkinTone
+                + 100 * characterHairStyle
+                + 1000 * characterHairTone
+                + 10000 * characterHeadwear
+        );
+
     /// <summary>Überträgt Haut- und Haarfarbe auf die Materialien und speichert das Aussehen.</summary>
     void SetCharacterAppearance()
     {

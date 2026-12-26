@@ -212,7 +212,7 @@ public sealed partial class Fernlicht
             }
             var chest = new Vector3(x, y + (sneak ? .8f : 1.05f), z);
             Vector3 wish = chest - r.at;
-            if (Vector3.Dot(wish, r.way) > 0)
+            if (Vector3.Dot(wish, r.way) > 0 && state != StateRescue)
                 r.way = Vector3
                     .RotateTowards(r.way, wish.normalized, cfg.waspRocketSteer * dt, 0)
                     .normalized;
@@ -230,17 +230,13 @@ public sealed partial class Fernlicht
                 continue;
             rockets.RemoveAt(i);
             Explode(r, touch);
-            if (state != StatePlaying)
-            {
-                rockets.Clear();
-                return;
-            }
         }
     }
 
     void LaunchRocket(Rocket r)
     {
         r.at = WaspMuzzle(r.owner, r.side);
+        r.owner.blow = 0; // jeder Abschuss gibt einen eigenen Rückstoß
         r.way = (new Vector3(x, y + (sneak ? .8f : 1.05f), z) - r.at).normalized;
         SoundAt("waspRocket", .6f, r.at.x, r.at.y, r.at.z);
         Burst(r.at.x, r.at.y, r.at.z, "ember", 3, .05f);
@@ -363,7 +359,7 @@ public sealed partial class Fernlicht
             return;
         // Glut in den Rohren: das Warnsignal vor dem Abschuss
         creatureRendering = false;
-        float glow = (.02f + .05f * p.charge) * (1 + .25f * Sin(clock * 31));
+        float glow = (.02f + .05f * p.charge) * (1 + .25f * Sin(clock * 31)) * FlameGlow();
         for (int s = -1; s <= 1; s += 2)
             Put(
                 "ember",
@@ -399,8 +395,9 @@ public sealed partial class Fernlicht
             return;
         creatureRendering = false;
         float flicker = 1 + .22f * Sin(clock * 43 + side * 1.9f) + .1f * Sin(clock * 97);
-        float length = cfg.waspJetSize * flicker * (.36f + .24f * p.pace + .12f * p.charge),
-            width = cfg.waspJetSize * (.32f + .08f * flicker);
+        float jet = cfg.waspJetSize * FlameGlow(),
+            length = jet * flicker * (.36f + .24f * p.pace + .12f * p.charge),
+            width = jet * (.32f + .08f * flicker);
         Put(
             "jetFlame",
             WaspNozzleAt.x,
@@ -420,8 +417,14 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet fliegende Raketen mit Flamme und kurzer Rauchspur.</summary>
     void DrawRockets()
     {
-        // Im Pausenbild bleiben sie stehen
-        if (state != StatePlaying && (state != StatePaused || resumeState != StatePlaying))
+        // Im Pausenbild bleiben sie stehen, beim Tod der Figur fliegen sie zu Ende
+        int shown = state == StatePaused ? resumeState : state;
+        if (
+            shown != StatePlaying
+            && shown != StateDying
+            && shown != StateDead
+            && shown != StateRescue
+        )
             return;
         float size = cfg.waspRocketSize;
         foreach (Rocket r in rockets)
@@ -432,8 +435,9 @@ public sealed partial class Fernlicht
                 tilt = -Mathf.Asin(Mathf.Clamp(r.way.y, -1, 1));
             Root(r.at.x, r.at.y, r.at.z, heading, tilt, clock * 9, size);
             Put("waspRocket", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-            float flicker = 1 + .25f * Sin(clock * 61 + r.side);
-            Put("jetFlame", 0, 0, RocketTail, 0, 0, 0, .22f, .22f, .22f * flicker, true);
+            float flicker = 1 + .25f * Sin(clock * 61 + r.side),
+                jet = .22f * FlameGlow();
+            Put("jetFlame", 0, 0, RocketTail, 0, 0, 0, jet, jet, jet * flicker, true);
             int puffs = Mathf.Min(6, Whole(r.flown / .24f));
             for (int i = 1; i <= puffs; i++)
             {

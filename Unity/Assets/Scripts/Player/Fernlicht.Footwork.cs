@@ -419,12 +419,8 @@ public sealed partial class Fernlicht
             front = foot.side * (-.025f - .1f * poseAlert) - .02f;
         if (bodyLow > .3f)
             front -= foot.side * .09f * bodyLow;
-        if (Fallen)
-        {
-            // Auf den Knien liegen die Füße hinter der Figur
-            float kneel = Curve(Sat((deathTimer - .3f) * 2));
-            front = Lerp(front, -.27f - .03f * foot.side, kneel);
-        }
+        // Auf den Knien liegen die Füße hinter der Figur
+        front = Lerp(front, -.27f - .03f * foot.side, Kneel(foot)) + RiseStep(foot);
         float a = bodyX + staggerX + side * Cos(bodyFace) + front * Sin(bodyFace),
             c = bodyZ + staggerZ - side * Sin(bodyFace) + front * Cos(bodyFace);
         return new Vector3(a, FootGround(a, c, h), c);
@@ -433,7 +429,7 @@ public sealed partial class Fernlicht
     /// <summary>Im Stand: Füße einzeln nachsetzen, sobald sie zu weit vom Ruheplatz weg sind.</summary>
     void RestFeet(float h, float dt)
     {
-        bool kneeling = Fallen && deathTimer > .3f;
+        bool kneeling = Fallen && deathTimer > .3f || Rising && RiseShare < .85f;
         // Gleich nach dem Anhalten darf ein Fuß etwas versetzt stehen, erst später rückt er bequem nach
         float room = Lerp(.14f, .075f, Sat(restTime * 2.5f - .6f)) - .04f * poseAlert;
         float worst = 0;
@@ -460,7 +456,7 @@ public sealed partial class Fernlicht
 
         foreach (Foot foot in feet)
         {
-            float toes = kneeling ? 1.35f * Curve(Sat((deathTimer - .4f) * 2.5f)) : 0;
+            float toes = !kneeling ? 0 : 1.35f * (Rising ? Kneel(foot) : Curve(Sat((deathTimer - .4f) * 2.5f)));
             if (!foot.swinging)
             {
                 PivotFoot(foot, bodyFace, ref toes, dt);
@@ -676,16 +672,16 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Zeichnet ein Bein aus Oberschenkel, Schienbein und Stiefel.</summary>
-    void DrawLeg(Foot foot, string kind)
+    void DrawLeg(Foot foot, int look)
     {
         float heading = bodyFace + hipTurn.at;
         Root(foot.hip.x, foot.hip.y, foot.hip.z, heading, 0, 0, 1);
-        Part("newthigh" + kind, 0, 0, 0, foot.thigh, foot.spread);
+        Part(ThighModels[look], 0, 0, 0, foot.thigh, foot.spread);
         Vector3 knee = Bone(ThighLength, foot.thigh, foot.spread);
-        Part("newshin" + kind, knee.x, knee.y, knee.z, foot.shin, foot.spread);
+        Part(ShinModels[look], knee.x, knee.y, knee.z, foot.shin, foot.spread);
         Vector3 ankle = knee + Bone(ShinLength, foot.shin, foot.spread);
         Put(
-            "newfoot" + kind,
+            FootModels[look],
             ankle.x,
             ankle.y,
             ankle.z,

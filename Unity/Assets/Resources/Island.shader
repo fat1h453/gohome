@@ -37,7 +37,9 @@ Shader "Fernlicht/Atmosphere" {
    #pragma multi_compile_instancing
    #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
-   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
+   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
+   // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
+   float _Flash, _Downpour, _GlowRange, _IglooGlow, _MastGlow; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
 float occlusion(float3 p){
  float2 uv=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
@@ -57,14 +59,15 @@ float field(float2 p){
 // Ringe von Regentropfen: kleine Kreise, die in jeder Zelle nacheinander aufgehen
 float rainRings(float2 p){
  float v=0.0;
- for(int k=0;k<2;k++){
+ for(int k=0;k<3;k++){
   float2 q=p*(1.7+k*.9)+k*13.7, cell=floor(q);
   float2 h=frac(sin(float2(dot(cell,float2(127.1,311.7)),dot(cell,float2(269.5,183.3))))*43758.5);
-  float t=frac(_Phase*(.7+.5*h.x)+h.y);
+  float t=frac(_Phase*(1.0+.6*h.x)+h.y);
   float d=length(frac(q)-.5-(h-.5)*.4);
   v+=(1.0-t)*smoothstep(.045,.0,abs(d-t*.34));
+  v+=1.7*smoothstep(.15,.0,t)*smoothstep(.075,.0,d); // Aufschlag des Tropfens
  }
- return v;
+ return v*min(.45+.75*_Downpour,2.4);
 }
 float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=saturate(dot(pa,ba)/max(dot(ba,ba),1e-5));return length(pa-ba*h);}
    float4 _Gauge;
@@ -82,7 +85,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  return c*(.86+.14*sun)+.22*edge*edge*edge;
 }
    struct InputVertex { float4 vertex : POSITION; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-   struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; };
+   struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; float led : TEXCOORD3; };
    ToPixel vert(InputVertex v){
     ToPixel o;
     UNITY_SETUP_INSTANCE_ID(v);
@@ -94,16 +97,22 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  o.world.y+=mirage*.047*sin(o.world.x*1.71+_Phase*3.31+sin(o.world.z*.61));
     o.vertex=mul(UNITY_MATRIX_VP,float4(o.world,1));
     o.col=v.color.rgb; if(abs(v.color.a*255-41)<.4)o.col*=_SkinTint.rgb; if(abs(v.color.a*255-82)<.4)o.col*=_HairTint.rgb;o.lensPos=v.vertex.xyz;
+    // LEDs am Guertel: Alpha 100 bis 107 ist ihre Nummer, _Leds die Helligkeit. Dunkle Leuchten wirken wie totes Glas
+    float led=round(v.color.a*255)-100; o.led=-1; if(led>=0&&led<8){o.led=_Leds[(int)led]; o.col*=.42;}
     return o;
    }
    float4 frag(ToPixel i):SV_Target{
-   if(_Beacon>.5){float h=saturate(_Health);float fade=_AnimalEye>.5?1.0-smoothstep(_EyeRange*.4,_EyeRange,length(i.world-_WorldSpaceCameraPos)):1.0;return float4(lerp(float3(.65,.12,.08),float3(.18,.66,.28),h)*(.75+.12*h)*fade,1.0);}
+   if(_Beacon>.5){float h=saturate(_Health);float fade=_AnimalEye>.5?1.0-smoothstep(_EyeRange*.4,_EyeRange,distance(i.world.xz,_GlowFrom.xz)):1.0;return float4(lerp(float3(.65,.12,.08),float3(.18,.66,.28),h)*(.75+.12*h)*fade,1.0);}
     float3 pos=i.world; float3 col=i.col;
  float3 d=pos-_WorldSpaceCameraPos;
  float3 dir=normalize(d);
  float3 c=i.col; float canisterFog=0.0;
  // Leuchtfarben (Gelb und Tuerkis) bleiben nachts hell
  float shine=max(smoothstep(.72,.99,col.g)*smoothstep(.72,.99,col.r)*(1.0-col.b),smoothstep(.77,1.0,col.g)*smoothstep(.73,.97,col.b)*(1.0-col.r));
+ // Eigenes Leuchten beginnt erst in der Naehe der Figur. Ohne Vorgabe (0) leuchtet das Objekt immer
+ float glowNear=_GlowRange>0.0?1.0-smoothstep(_GlowRange*.75,_GlowRange,distance(pos.xz,_GlowFrom.xz)):1.0;
+ shine*=glowNear;
+ float3 flashLight=0;
  if(_NightCreature>.5)c*=lerp(float3(1.0,1.0,1.0),float3(.24,.28,.4),_NightLevel*(1.0-saturate(shine*1.6)));
  float3 mist=float3(.259,.395,.551)+_Mood.x*float3(.311,-.059,-.142)+_Mood.y*float3(.435,.019,-.132)+_Mood.z*float3(.036,.024,.142)+_Mood.w*float3(-.117,.089,.023);
  float3 zenith=float3(.035,.058,.191)+_Mood.x*float3(.104,-.01,.047)+_Mood.y*float3(.155,.019,.067)+_Mood.z*float3(.024,.037,.089)+_Mood.w*float3(-.022,.031,.038);
@@ -134,6 +143,9 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
    c=lerp(c,float3(1.0,.86,.667),.6+.26*sin(orbit*156.0));
   }
   if(_Mood.z>.01)c+=_Mood.z*float3(.1,.45,.37)*smoothstep(.03,.46,t)*pow(.5+.5*sin(7.0*dir.x+4.0*dir.z+sin(dir.y*7.0+_Phase*.13)),4.0);
+  // Blitz am Himmel: heller Dunst am Horizont, am hellsten ueber dem Einschlag, Wolkenbaenke als Schatten davor
+  float bank=.5+.5*sin(dir.x*9.0+dir.z*7.0+2.3*sin(dir.y*13.0+dir.x*5.0));
+  flashLight=float3(.46,.56,.80)*(.34+.28*(1.0-t)+.62*pow(saturate(dot(dir,_FlashDir)),6.0))*(.72+.28*bank);
  }else{
   if(_Kind==2){
    float a=sin(pos.x*1.63+pos.z*.68+_Phase)+sin(pos.z*4.28+_Phase*.84)+sin(pos.x*.81-pos.z*1.2-_Phase);
@@ -191,7 +203,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
    c=lerp(c,chromeColor(dir,norm,lightDir,mist,zenith,sun)*(.55+.5*col),metal);
   }
   float igloo=length(pos.xz-(station.xz+float2(6.0,5.0)));
-  c+=float3(.496,.21,.067)*exp(-igloo*igloo*.087);
+  c+=float3(.496,.21,.067)*exp(-igloo*igloo*.087)*_IglooGlow;
   for(int l=0;l<8;l++){
    float3 delta=gleams[l].xyz-pos;
    float rad=dot(delta,delta);
@@ -210,7 +222,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
    c+=float3(.16,.18,.152)*nearLight*nearLight*faceLight;
   }
   c+=col*.25*shine;
-  c+=col*_Fill; // eigenes Aufhelllicht, der Seestern bleibt auch im Schatten knallgelb
+  c+=col*_Fill*glowNear; // eigenes Aufhelllicht, der Seestern bleibt auch im Schatten knallgelb
   float3 footDistance=(pos-_Contact.xyz)*float3(1.7,3.8,1.7);
   c*=1.0-.49*exp(-dot(footDistance,footDistance));
   float lowMist=exp(-.292*max(pos.y,0.0))*(.81+.19*sin(pos.z*.33+pos.x*.24+_Phase*.126));
@@ -221,6 +233,11 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   c+=_Mood.y*float3(.143,.086,.027)*smoothstep(.06,.68,col.r-col.b)*(.86+.31*dune);
   float3 vapor=mist+lowMist*float3(.038,.054,.072);
   c=lerp(c,vapor,clamp(fog,0.0,.997));
+  // Blitz auf der Landschaft: hartes, kaltes Licht vom Einschlag her, im Dunst dahinter leuchtet die Luft
+  if(_Flash>.001){
+   float struck=.30+1.0*max(0.0,dot(norm,_FlashDir));
+   flashLight=lerp((col*.95+.07)*struck*float3(.80,.92,1.14),float3(.30,.37,.55),clamp(fog,0.0,.94));
+  }
   float beam=sin((pos.x+.55*pos.y)*.87+pos.z*.24+_Phase*.061);
   c+=float3(.056,.067,.1)*smoothstep(.48,1.0,beam)*pow(max(0.0,daylight),3.0)*smoothstep(4.0,24.0,dep);
  }
@@ -229,7 +246,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  float3 rayOffset=relayDelta-dir*relayAlong;
  float rounding=dot(rayOffset,rayOffset);
  float signalPower=.19+.81*pow(max(0.0,cos(_Phase*4.25)),6.0);
- c+=float3(1.0,.26,.058)*signalPower*(1.67/(1.0+rounding*4.0)+.18/(1.0+rounding*.33))*exp(-.009*length(relayDelta));
+ c+=_MastGlow*float3(1.0,.26,.058)*signalPower*(1.67/(1.0+rounding*4.0)+.18/(1.0+rounding*.33))*exp(-.009*length(relayDelta));
  float sunArc=max(0.0,dot(dir,normalize(float3(1.0,.165,.068))));
  float veil=.5+.5*sin(dir.y*51.0+dir.x*9.0+_Phase*3.1+sin(dir.z*11.0-_Phase*2.7));
  c+=_Mood.z*float3(.064,.075,.09)*veil;
@@ -240,21 +257,29 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  float nightBlend=1.0-_Daylight;
  float luminance=dot(c,float3(.2126,.7152,.0722));
  float3 nightColor=c*float3(.24,.34,.57)+float3(.006,.011,.035);
- c=lerp(c,nightColor,nightBlend*(1.0-.82*smoothstep(.55,1.3,luminance)));
+ c=lerp(c,nightColor,nightBlend*(1.0-.82*glowNear*smoothstep(.55,1.3,luminance)));
+ c+=flashLight*_Flash; // nach der Nacht, damit ein Blitz die dunkelste Stunde taghell macht
  c*=1.048*lerp(_CharacterTint.rgb,float3(1.0,1.0,1.0),saturate(canisterFog));
  float3 excess=max(c-.75,float3(0.0,0.0,0.0));
  c=min(c,float3(.75,.75,.75))+excess/(1.0+excess*3.59);
 
+ if(i.led>.001){
+    float3 lit=min(col*2.75,1.0)+.10;
+    c=lerp(c,lit,saturate(i.led*1.2))+col*max(0.0,i.led-.8);
+ }
+
  if(_HealthIndicator>.5){
+    // Vorne auf der Brust sitzt dieselbe Anzeige noch einmal, klein und eckig (Modell chestCO2, Kante 2*.040)
+    float chest=step(-.1,i.lensPos.z);
     float lens=smoothstep(.50,.75,col.g)*smoothstep(.47,.70,col.b)*(1.0-smoothstep(.48,.62,col.r));
-    float2 uv=(i.lensPos.xy-float2(0.0,.432))/.100;
-    float radial=length(uv);
+    float2 uv=lerp((i.lensPos.xy-float2(0.0,.432))/.100,float2(-i.lensPos.x,i.lensPos.y)/.040,chest);
+    float radial=lerp(length(uv),max(abs(uv.x),abs(uv.y)),chest);
     float hp=saturate(_Health);
-    float rim=smoothstep(.80,.86,radial);
+    float rim=smoothstep(lerp(.80,.92,chest),lerp(.86,.97,chest),radial);
     float3 hpColor=hp<=_HealthRed?lerp(float3(.82,.035,.018),float3(1.0,.12,.025),saturate(hp/max(.01,_HealthRed))):(hp<_HealthYellow?lerp(float3(1.0,.12,.025),float3(1.0,.76,.045),saturate((hp-_HealthRed)/max(.01,_HealthYellow-_HealthRed))):lerp(float3(1.0,.76,.045),float3(.12,.88,.24),saturate((hp-_HealthYellow)/max(.01,1.0-_HealthYellow))));
     // Gehaeuse: eigene Farben, nachts leicht selbstleuchtend, dazu Schein der Kugel
     c=c*1.1+col*(.06+.05*(1.0-_Daylight));
-    float spill=exp(-2.6*max(0.0,radial-1.0))*step(i.lensPos.z,-.25);
+    float spill=exp(-2.6*max(0.0,radial-1.0))*max(chest,step(i.lensPos.z,-.25));
     c+=hpColor*spill*(.07+.04*(1.0-_Daylight)+.15*_Gauge.y)+float3(1.0,.17,.05)*spill*.38*_Gauge.x;
     // Fluessigkeit: Spiegel schwappt, darunter Tiefe und aufsteigende Blasen
     float level=(hp*2.0-1.0)*.84+uv.x*_Gauge.w+.016*sin(uv.x*11.0+_Phase*2.7)+.012*sin(uv.x*6.0-_Phase*1.9);
@@ -271,7 +296,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     glass=lerp(glass,liquid,fill);
     glass+=(hpColor*.45+.22)*exp(-26.0*abs(below));
     // Skala am Rand, lange Striche bei 0, 50 und 100 Prozent
-    float inner=sqrt(max(0.0,.80*.80-uv.y*uv.y));
+    float inner=lerp(sqrt(max(0.0,.80*.80-uv.y*uv.y)),.90,chest);
     float mark=uv.y/.21;
     float longMark=step(abs(frac(round(mark)*.5)),.01);
     float tick=(1.0-smoothstep(.10,.17,abs(mark-round(mark))))*step(abs(uv.y),.70)*smoothstep(inner-lerp(.12,.22,longMark),inner-lerp(.10,.20,longMark),abs(uv.x))*step(abs(uv.x),inner);

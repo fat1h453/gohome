@@ -47,9 +47,27 @@ public sealed partial class Fernlicht
         new SpokenLine(0, 2.81f, "say.shade"),
     };
 
-    /// <summary>Kurzer Kommentar mit Stimme, auf Wunsch als Sprechblase mit Text.</summary>
-    void Feedback(string message, float duration, bool vocal, bool dialogue = false)
+    /// <summary>
+    /// Ein leerer Text (auch nur Leerzeichen) heißt: Diese Meldung ist abgeschaltet. Dann erscheint keine Blase, kein
+    /// Kasten und keine Stimme. Vor jedem neuen Popup abfragen, sofern es nicht über Feedback oder Speak läuft.
+    /// </summary>
+    static bool Blank(string text) => string.IsNullOrWhiteSpace(text);
+
+    /// <summary>Beendet eine Sprechblase, deren Text gerade im Debug-Menü geleert wurde.</summary>
+    void DropEmptySpeech()
     {
+        if (speechTimer > 0 && bubbleId >= 0 && Blank(Txt(spokenLines[bubbleId].key)))
+            speechTimer = 0;
+    }
+
+    /// <summary>
+    /// Kurzer Kommentar mit Stimme, auf Wunsch als Sprechblase mit Text. Liefert false, wenn der Text leer ist und
+    /// deshalb nichts erscheint.
+    /// </summary>
+    bool Feedback(string message, float duration, bool vocal, bool dialogue = false)
+    {
+        if (Blank(message))
+            return false;
         feedbackTimer = duration;
         showFeedbackText = dialogue;
         if (dialogue)
@@ -67,12 +85,15 @@ public sealed partial class Fernlicht
             feedbackText = message;
         }
         chatter = vocal ? .13f : .41f;
+        return true;
     }
 
     /// <summary>Zeigt einen Satz aus spokenLines als Sprechblase.</summary>
     void Speak(int number)
     {
         SpokenLine line = spokenLines[number];
+        if (Blank(Txt(line.key)))
+            return;
         bubbleId = number;
         chatter = 0;
         feedbackTimer = 0;
@@ -255,6 +276,8 @@ public sealed partial class Fernlicht
     /// </summary>
     void DrawSpeech(Rect area, float width, string text, int voice, float shown)
     {
+        if (Blank(text))
+            return;
         Fit(area, width);
         BuildSpeechPlates();
         uiAlpha *= shown;
@@ -303,6 +326,8 @@ public sealed partial class Fernlicht
     /// <summary>Hinweis auf die Taste zum Benutzen: E auf der Tastatur, X auf dem Controller.</summary>
     void DrawPrompt(Rect spot)
     {
+        if (Blank(Txt(usingPad ? "prompt.pad" : "prompt.key")))
+            return;
         Fit(spot, 52);
         if (!usingPad)
         {
@@ -356,7 +381,11 @@ public sealed partial class Fernlicht
                     new Rect(ex * ScreenW - 26 * u, ey * ScreenH - 26 * u, 52 * u, 52 * u)
                 )
             );
-        if (showFeedbackText && state == StatePlaying && feedbackTimer > 0)
+        if (
+            showFeedbackText
+            && (state == StatePlaying || state == StateRescue)
+            && feedbackTimer > 0
+        )
         {
             if (HudShown(hudFeedback))
             {

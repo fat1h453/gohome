@@ -25,7 +25,7 @@ public sealed partial class Fernlicht
     {
         if (!lensMaterial)
             return;
-        bool inGame = state == StatePlaying || Fallen;
+        bool inGame = state == StatePlaying || Fallen || state == StateRescue && !rescueCarry;
         lensMaterial.SetFloat("_Strength", characterEditorOpen ? 0 : screenEffects);
         lensMaterial.SetFloat("_Phase", clock);
         lensMaterial.SetFloat("_Aspect", aspect);
@@ -41,7 +41,7 @@ public sealed partial class Fernlicht
         );
         lensMaterial.SetVector(
             "_Light",
-            new Vector4(daylight, Dusk(), lightningGlow * (flashes ? 1 : .22f), gustLevel)
+            new Vector4(daylight, Dusk(), Flash() * cfg.lightningLight * screenEffects, gustLevel)
         );
         lensMaterial.SetVector(
             "_Threat",

@@ -21,4 +21,6 @@
 - **V-12** Teilweise umgesetzt: Die Tasten für V-tistics und Respawnkanister stehen unter Options > Controls. Offen (optional) sind die übrigen Tasten und die Controllerbelegung.
 - **V-13** Umgesetzt: Sprechblasen sind Text. Alle Texte stehen in `UI/Fernlicht.Texts.cs` und sind im Debug-Menü änderbar.
 - **V-14** Umgesetzt: Tierlaute kommen räumlich aus der Richtung des Tiers.
-- **V-15** Teilweise umgesetzt: Ein platzierter Respawnkanister rettet die Figur ohne Verlust. Offen (optional): Ohne Kanister nach dem Tod an der Absturzstelle mit Verlust eines Teils des Fortschritts weiterspielen, statt alles zu löschen.
+- **V-15** Teilweise umgesetzt: Ein getragener oder platzierter Respawnkanister rettet die Figur ohne Verlust. Offen (optional): Ohne Kanister nach dem Tod an der Absturzstelle mit Verlust eines Teils des Fortschritts weiterspielen, statt alles zu löschen.
+- **V-16 (optional)** Knopf "Load last save" auf dem Todesbildschirm und im Pausemenü. Heute lädt nur ein Neustart des Programms den letzten Spielstand vom Terminal (R-14).
+- **V-17 (optional)** Hinweis vor "Quit Game" und "Restart Game", wenn seit dem letzten Speichern Fortschritt dazugekommen ist.

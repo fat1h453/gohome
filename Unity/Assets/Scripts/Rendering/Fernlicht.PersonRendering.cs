@@ -22,9 +22,11 @@ public sealed partial class Fernlicht
     {
         UpdateBody(a, h, c, face);
         float hip = h + SolveLegs(h);
-        string kind = "" + characterGender + suit;
+        UpdateFace();
+        UpdateLeds();
+        int look = characterGender * 2 + suit;
         foreach (Foot foot in feet)
-            DrawLeg(foot, kind);
+            DrawLeg(foot, Look(look, foot.side));
 
         // Atmung und Zittern liegen über den Federn, damit sie nicht gedämpft werden
         float tremble = .014f * poseCold * Sin(clock * 39) * Sat(.56f + Sin(clock * 3));
@@ -41,22 +43,16 @@ public sealed partial class Fernlicht
             1
         );
         torsoMatrix = parent;
-        Part("jacket" + kind, 0, 0, 0, 0, 0);
-        Part("harness" + suit, 0, 0, 0, 0, 0);
+        Part(JacketModels[look], 0, 0, 0, 0, 0);
+        Part(StrapModels[look], 0, 0, 0, 0, 0);
+        Part(HarnessModels[suit], 0, 0, 0, 0, 0);
+        DrawChestGauge(suit);
         DrawGear(suit, Sin(stepPhase) * striding);
         DrawHead(suit);
-        // Risse im Schneeanzug zeigen den Zustand
-        if (suit == 1 && !characterEditorOpen)
-        {
-            if (life < 83)
-                Part("tear10", 0, 0, 0, 0, 0);
-            if (life < 57)
-                Part("tear11", 0, 0, 0, 0, 0);
-            if (life < 31)
-                Part("tear12", 0, 0, 0, 0, 0);
-        }
-        Vector3 leftHand = DrawArm(-1, kind, suit, breath),
-            rightHand = DrawArm(1, kind, suit, breath);
+        if (suit == 1)
+            DrawRips();
+        Vector3 leftHand = DrawArm(-1, look, breath),
+            rightHand = DrawArm(1, look, breath);
         DrawGlove(rightHand);
         DrawHeldItem(rightHand, leftHand);
         DrawCarried();
@@ -69,7 +65,7 @@ public sealed partial class Fernlicht
         float nod = headNod.at;
         void Head(string id) =>
             Put(id, 0, .756f, .041f, headTurn.at, nod, headTilt.at, 1, 1, 1, true);
-        Head("face" + characterGender);
+        Head(FaceModel());
         if (suit == 1)
         {
             Head("polarHood");
@@ -86,18 +82,18 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Zeichnet einen Arm und liefert die Mitte der Hand im Koordinatensystem des Oberkörpers.</summary>
-    Vector3 DrawArm(int side, string kind, int suit, float breath)
+    Vector3 DrawArm(int side, int look, float breath)
     {
         Arm arm = arms[(side + 1) / 2];
         float swing = arm.swing.at,
             spread = arm.spread.at * side,
             // Kälte und Nässe ziehen die Schultern hoch, Erschöpfung hebt sie beim Atmen
             shoulder = ShoulderY + .03f * Max(poseCold, poseWet) + .5f * poseHeat * breath;
-        Part("newupper" + kind, ShoulderX * side, shoulder, 0, swing, spread);
-        if (suit == 1 && !characterEditorOpen && side == 1 && life < 72)
-            Part("sleeve", ShoulderX * side, shoulder, 0, swing, spread);
+        Part(UpperModels[Look(look, side)], ShoulderX * side, shoulder, 0, swing, spread);
+        if (look % 2 == 1 && side == 1 && faceStage >= FaceWounded)
+            Part(SleeveModels[characterGender], ShoulderX * side, shoulder, 0, swing, spread);
         Vector3 joint = new Vector3(ShoulderX * side, shoulder, 0) + Bone(UpperArm, swing, spread);
-        Part("newfore" + kind, joint.x, joint.y, joint.z, swing + arm.elbow.at, spread);
+        Part(ForeModels[Look(look, side)], joint.x, joint.y, joint.z, swing + arm.elbow.at, spread);
         return joint + Bone(ForeArm, swing + arm.elbow.at, spread);
     }
 

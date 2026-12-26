@@ -88,7 +88,7 @@ public sealed partial class Fernlicht
     void DrawSkillStats()
     {
         Vector3 view = viewCamera.WorldToViewportPoint(orbWorld);
-        if (view.z <= 0 || projector < .001f)
+        if (view.z <= 0 || projector < .001f || AllBlank(TextStats))
             return;
         Vector2 anchor = new Vector2(view.x * ScreenW, (1 - view.y) * ScreenH);
         float open = Curve(projector),
@@ -125,6 +125,15 @@ public sealed partial class Fernlicht
                 new Color(1, .81f, .14f, (i % 9 == 0 ? .37f : .055f) * open)
             );
         DrawStatsPanel(area, open);
+    }
+
+    /// <summary>Sind alle Texte einer Gruppe leer? Dann bleibt auch ihre Anzeige weg.</summary>
+    bool AllBlank(string group)
+    {
+        foreach (TextEntry entry in Texts())
+            if (entry.group == group && !Blank(entry.Text))
+                return false;
+        return true;
     }
 
     /// <summary>Inhalt des Hologramms: Tempo, Lebenspunkte und Fortschritt beider Fertigkeiten.</summary>

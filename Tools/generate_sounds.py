@@ -421,26 +421,33 @@ def rain(n, r, rate, body, bright):
     return out
 
 
-def bed4_day(r):  # Wasser: Dauerregen, Teich, ferner Wasserfall
-    n = bed_length()
-    out = rain(n, r, 900, 0.3, 0.2)
-    fall = noise(n, r)
-    add(out, mul(svf(fall, 260, 0.6, "bp"), wander(n, r, 5, 0.7, 1)), 0.6)
-    add(out, mul(svf(fall, 900, 0.7, "bp"), wander(n, r, 1.5, 0.3, 0.8)), 0.12)
-    drops = [0.0] * n
-    scatter(drops, r, 0.16, lambda: bubble(r, r.uniform(480, 1700), r.uniform(0.012, 0.035)), 0.3)
-    scatter(drops, r, 1.4, lambda: bubble(r, r.uniform(260, 420), 0.06), 0.35)
-    return seamless(add(out, reverb(drops, 0.45)), 0.08)
+def downpour(n, r):
+    """Wolkenbruch: breites Rauschen in Schwaden, dichter Tropfenteppich und das Trommeln auf Blaettern und Wasser."""
+    gusts = wander(n, r, 2.2, 0.62, 1.15)
+    out = mul(rain(n, r, 2600, 0.42, 0.34), gusts)
+    add(out, mul(svf(noise(n, r), 210, 0.6, "bp"), gusts), 0.55)
+    add(out, grains(n, r, 420, 500, 1900, (0.002, 0.009), gusts), 0.55)
+    return out
 
 
-def bed4_night(r):  # Wasser nachts: leiserer Regen, einzelne Tropfen, dunkles Rauschen
+def bed4_day(r):  # Wasser: Wolkenbruch, Teich, ferner Wasserfall
     n = bed_length()
-    out = rain(n, r, 330, 0.25, 0.07)
-    add(out, mul(svf(noise(n, r), 170, 0.8, "bp"), wander(n, r, 4, 0.5, 1.2)), 0.7)
+    out = downpour(n, r)
+    add(out, mul(svf(noise(n, r), 260, 0.6, "bp"), wander(n, r, 5, 0.7, 1)), 0.4)
     drops = [0.0] * n
-    scatter(drops, r, 0.55, lambda: bubble(r, r.uniform(420, 1200), r.uniform(0.02, 0.05)), 0.36)
-    scatter(drops, r, 3.2, lambda: bubble(r, r.uniform(150, 240), 0.11), 0.45)
-    return seamless(add(out, reverb(drops, 0.7, 0.84)), 0.055)
+    scatter(drops, r, 0.16, lambda: bubble(r, r.uniform(480, 1700), r.uniform(0.012, 0.035)), 0.4)
+    scatter(drops, r, 1.4, lambda: bubble(r, r.uniform(260, 420), 0.06), 0.45)
+    return seamless(add(out, reverb(drops, 0.45)), 0.165)
+
+
+def bed4_night(r):  # Wasser nachts: dunkler gefaerbter Wolkenbruch, einzelne schwere Tropfen
+    n = bed_length()
+    out = svf(downpour(n, r), 3800, 0.6, "lp")
+    add(out, mul(svf(noise(n, r), 170, 0.8, "bp"), wander(n, r, 4, 0.5, 1.2)), 0.6)
+    drops = [0.0] * n
+    scatter(drops, r, 0.55, lambda: bubble(r, r.uniform(420, 1200), r.uniform(0.02, 0.05)), 0.5)
+    scatter(drops, r, 3.2, lambda: bubble(r, r.uniform(150, 240), 0.11), 0.6)
+    return seamless(add(out, reverb(drops, 0.7, 0.84)), 0.15)
 
 
 # ---------------------------------------------------------------- Umgebung: Einzelklaenge
@@ -789,6 +796,7 @@ def parrot(r):
 
 
 def thunder(r, dur, crack, dark):
+    """Donner. crack ist der Anteil des trockenen Knalls eines nahen Einschlags, dark die Tiefe des Rollens in Hz."""
     n = int(dur * SR)
     # Rollen: mehrere Schlaege aus verschiedenen Entfernungen ueberlagern sich
     env = [0.0] * n
@@ -799,26 +807,30 @@ def thunder(r, dur, crack, dark):
             k = (i - start) / SR
             env[i] += level * min(1, k / 0.02) * math.exp(-k / tau)
         t += r.uniform(0.14, 0.5)
-        level *= r.uniform(0.7, 0.98)
+        level *= r.uniform(0.76, 1.0)
     air = noise(n, r)
     out = mul(svf(air, [dark + 170 * min(1, e) for e in env], 0.7, "lp"), env)
-    add(out, mul(svf(air, 420, 0.6, "bp"), [e * e for e in env]), 0.22)
+    add(out, mul(svf(air, 420, 0.6, "bp"), [e * e for e in env]), 0.26)
     if crack:
-        add(out, burst(0.5, r, 3200, 600, 0.5, [(0, 0), (0.012, 1), (0.12, 0.35), (0.5, 0)]), 0.6 * crack)
-    fade = curve([(0, 1), (dur * 0.7, 1), (dur, 0)], n)
-    return finish(reverb(mul(out, fade), 0.35, 0.86, tail=0.3), 0.85, 0.01, 1.8)
+        # Naher Einschlag: mehrere dicht aufeinander folgende Risse statt eines einzelnen Knalls
+        for at, power in ((0.0, 1.0), (0.07, 0.7), (0.17, 0.85), (0.33, 0.5)):
+            tear = burst(0.5, r, 3400, 500, 0.5, [(0, 0), (0.006, 1), (0.1, 0.4), (0.5, 0)])
+            add(out, tear, 0.62 * crack * power, at)
+    fade = curve([(0, 1), (dur * 0.72, 1), (dur, 0)], n)
+    # Kraeftig begrenzt: Die Spitze bleibt unter der Vollaussteuerung, das Rollen dahinter wird viel lauter
+    return finish(reverb(mul(out, fade), 0.35, 0.86, tail=0.3), 0.92, 0.01, 4.5)
 
 
 def thunder0(r):
-    return thunder(r, 4.6, 1.0, 130)
+    return thunder(r, 5.2, 1.0, 130)
 
 
 def thunder1(r):
-    return thunder(r, 5.4, 0.35, 105)
+    return thunder(r, 6.0, 0.45, 105)
 
 
 def thunder2(r):
-    return thunder(r, 6.0, 0, 80)
+    return thunder(r, 7.0, 0, 85)
 
 
 def gaugeHit(r):  # HP-Kugel: dumpfes Glas mit abfallendem Brummen
@@ -1246,6 +1258,54 @@ def flameFist(r):  # Schwung mit brennender Faust, dann Metall auf Koerper und a
     return finish(reverb(out, 0.18, tail=0.2), 0.85, 0.02, 1.7)
 
 
+# ---------------------------------------------------------------- Speicherterminal am Wrack
+
+
+def zap(r, dur, snaps, hum):
+    """Leiser Kurzschluss: einzelne harte Knackser, dazwischen feines Britzeln und ein Rest Netzbrummen."""
+    n = int(dur * SR)
+    env = [0.0] * n
+    for at, level in snaps:
+        start = int(at * SR)
+        for i in range(start, n):
+            env[i] = max(env[i], level * math.exp(-(i - start) / SR / 0.045))
+    out = grains(n, r, 420, 2200, 8200, (0.0004, 0.002), env)
+    buzz, phase = [0.0] * n, 0.0
+    for i in range(n):  # Lichtbogen: 100 Hz mit scharfen Kanten
+        phase += TAU * 100 / SR
+        buzz[i] = math.tanh(5 * math.sin(phase)) * env[i] * (0.6 + 0.4 * r.random())
+    add(out, svf(buzz, 2600, 0.8, "bp"), hum)
+    for at, level in snaps:
+        add(out, knock([3100, 4700, 6900], 0.0035, r, 1.0), 0.55 * level, at)
+    return finish(reverb(out, 0.14, 0.6, tail=0.08), 0.5, 0.02, 1.2)
+
+
+def termSpark0(r):
+    return zap(r, 0.42, [(0.01, 1), (0.07, 0.5), (0.19, 0.7)], 0.5)
+
+
+def termSpark1(r):
+    return zap(r, 0.30, [(0.01, 0.7), (0.05, 1)], 0.35)
+
+
+def termSpark2(r):
+    return zap(r, 0.62, [(0.01, 0.6), (0.12, 0.4), (0.22, 1), (0.31, 0.5), (0.40, 0.3)], 0.65)
+
+
+def termSave(r):
+    """Taste rastet ein, Datenrattern, dann zwei steigende Toene: gespeichert."""
+    out = [0.0] * int(0.95 * SR)
+    add(out, knock([210, 540, 1250], 0.018, r, 0.7), 0.8)
+    for k in range(7):  # kurze Digitalpiepser waehrend die Ziffern springen
+        n = int(0.022 * SR)
+        f = r.choice((1175, 1397, 1568, 1760, 2093))
+        blip = [math.tanh(2 * math.sin(TAU * f * i / SR)) * math.sin(math.pi * i / n) for i in range(n)]
+        add(out, blip, 0.16, 0.07 + k * 0.038)
+    add(out, bell([784, 1571, 2360], 0.10, r), 0.5, 0.36)
+    add(out, bell([1174.7, 2352, 3530], 0.20, r), 0.62, 0.47)
+    return finish(reverb(out, 0.3, tail=0.25), 0.6, 0.03)
+
+
 SOUNDS = [
     bed0_day, bed0_night, bed1_day, bed1_night, bed2_day, bed2_night, bed3_day, bed3_night, bed4_day, bed4_night,
     twig, vine, woodcreak, woodpecker, leafgust, gust, birdcall, owl, nightcall, growlFar, icewhistle, icecrack, wolfFar,
@@ -1255,6 +1315,7 @@ SOUNDS = [
     thunder0, thunder1, thunder2, gaugeHit, gaugeHeal, gaugeLevel, alert, uiMove, uiOk, uiBack, nightfall, daybreak,
     leaffall, leafswirl, leafrustle, starGet, starPlace, starHello, starFly, starLift, starHug, starBye,
     brownBear, brownBearAtk, wasp, waspAtk, waspRocket, rocketHit, flameFist,
+    termSpark0, termSpark1, termSpark2, termSave,
 ]
 
 

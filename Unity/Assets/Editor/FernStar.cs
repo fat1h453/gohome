@@ -6,7 +6,7 @@ using System.Reflection;
 using UnityEngine;
 
 /// <summary>
-/// Prüft den Respawnkanister (Seestern) und zeichnet seine Szenen.
+/// Prüft den Respawnkanister (das kleine R, im Code "Star") und zeichnet seine Szenen.
 /// FernCheck.Run ruft Check auf. Bilder: -executeMethod FernStar.Run mit FERN_OUT = Zielordner.
 /// </summary>
 public static class FernStar
@@ -59,7 +59,7 @@ public static class FernStar
         Expect((bool)Get("starOwned"), "kommt nicht bei der Figur an");
         Call("MaybeDropStar", 3f, 1f, 3f);
         Expect(!(bool)Get("starDropped"), "zweiter fällt, obwohl die Figur schon einen hat");
-        Expect(PlayerPrefs.GetInt("fernlicht.respawnStar", 0) == 1, "wird nicht gespeichert");
+        Expect((bool)Get("StarKept"), "gehört nicht zum Spielstand");
 
         Stand(0, 0);
         Call("PlaceStar");
@@ -96,28 +96,242 @@ public static class FernStar
         Kill();
         Expect((int)Get("state") == 9, "Tod startet keine Rettung");
         float highest = 0;
-        for (int i = 0; i < 90 * 30 && (int)Get("state") == 9; i++)
+        bool aired = false;
+        for (int i = 0; i < 90 * 40 && (int)Get("state") == 9; i++)
         {
             Call("Sim", Step);
+            aired |= (bool)Get("Breathing") && !(bool)Get("grounded") && (float)Get("life") > 1;
             highest = Mathf.Max(highest, (float)Get("y"));
         }
         var here = new Vector3((float)Get("x"), (float)Get("y"), (float)Get("z"));
         Expect((int)Get("state") == 1, "Rettung endet nicht im Spiel");
+        Expect(aired, "Transport: keine Beatmung unterwegs");
         Expect(Vector3.Distance(here, spot) < .3f, "setzt bei " + here + " ab statt " + spot);
         Expect(highest > spot.y + 4, "trägt die Figur nicht durch die Luft");
-        Expect((float)Get("life") > 1, "Figur hat nach der Rettung kein Leben");
+        float share = (float)Get("life") / (float)Get("maxLife") * 100;
+        Expect(Mathf.Abs(share - (float)Of(cfg, "starLife")) < 1, "Transport: Leben " + share + " %");
         Expect(!(bool)Get("starPlaced"), "bleibt nach der Rettung stehen");
-        Expect(PlayerPrefs.GetInt("fernlicht.respawnStar", 0) == 0, "ist nach der Rettung noch da");
+        Expect(!(bool)Get("StarKept"), "ist nach der Rettung noch da");
         Kill();
         Expect((int)Get("state") == 8, "zweiter Tod führt nicht zur Todessequenz");
         for (int i = 0; i < 400; i++)
             Call("Sim", Step);
         Expect((int)Get("state") == 7, "zweiter Tod endet nicht im Todesbildschirm");
 
+        CheckRevival(cfg, Expect);
+
         Set("starPlaced", true);
         Call("ResetWorld", 0);
         Expect(!(bool)Get("starPlaced") && !(bool)Get("starOwned"), "überlebt ein neues Spiel");
         Put(cfg, "starChance", 12f);
+    }
+
+    /// <summary>
+    /// Getragener Kanister: Er hilft vor dem platzierten, direkt am Todesort, und bringt die Figur nur dann woanders
+    /// hin, wenn sie dort nicht stehen kann.
+    /// </summary>
+    static void CheckRevival(object cfg, Action<bool, string> Expect)
+    {
+        float goal = (float)Of(cfg, "starLife");
+        Set("state", 1);
+        // Einer steht, einen trägt sie. Neben ihr ein wütendes Tier, dazu Hitze und Durst
+        Stand(12, 6);
+        Set("starOwned", true);
+        Call("PlaceStar");
+        Vector3 placed = (Vector3)Get("starAt"),
+            spot = (Vector3)Get("starSpot");
+        Stand(-20, -30);
+        Set("starOwned", true);
+        Set("heat", 90f);
+        Set("water", 3f);
+        object beast = null;
+        foreach (object e in (IList)Get("creatures"))
+            if ((int)Of(e, "kind") == 8 && (float)Of(e, "health") > 0)
+                beast = e;
+        if (beast != null)
+        {
+            Put(beast, "x", -18.4f);
+            Put(beast, "z", -30f);
+            Put(beast, "y", Call("H", -18.4f, -30f));
+            Put(beast, "angry", true);
+        }
+        var before = new Vector3(-20, (float)Get("y"), -30);
+        Kill();
+        Expect((int)Get("state") == 9, "vor Ort: Tod startet keine Hilfe");
+        Expect(!(bool)Get("starOwned"), "vor Ort: der getragene wird nicht verbraucht");
+        // Pause mitten in der Szene: alles steht still und geht danach weiter
+        for (int i = 0; i < 200; i++)
+            Call("Sim", Step);
+        float held = (float)Get("rescueTime");
+        Call("Pause");
+        for (int i = 0; i < 90; i++)
+            Call("Sim", Step);
+        Expect((int)Get("state") == 2 && (float)Get("rescueTime") == held, "vor Ort: Pause hält die Szene nicht an");
+        Call("Pause");
+        Expect((int)Get("state") == 9, "vor Ort: Szene geht nach der Pause nicht weiter");
+        Expect((bool)Get("StarKept"), "vor Ort: der platzierte ist nicht gesichert");
+        Follow("vor Ort", goal, Expect);
+        Expect(Vector3.Distance(Here(), before) < .1f, "vor Ort: Figur steht bei " + Here() + " statt " + before);
+        Expect((bool)Get("starPlaced") && (Vector3)Get("starAt") == placed, "vor Ort: der platzierte ist weg");
+        Expect((float)Get("heat") < 1 && (float)Get("water") > 99, "vor Ort: Hitze oder Durst bleiben");
+        if (beast != null)
+        {
+            float gap = Vector2.Distance(
+                new Vector2((float)Of(beast, "x"), (float)Of(beast, "z")),
+                new Vector2(-20, -30)
+            );
+            Expect(gap > 5 && !(bool)Of(beast, "angry"), "vor Ort: Tier steht noch " + gap + " m entfernt");
+        }
+        else
+            Expect(false, "vor Ort: kein Tier zum Prüfen");
+        // Der nächste Tod gehört dem platzierten, der danach ist endgültig
+        Kill();
+        Expect(!(bool)Get("rescueHere"), "zweiter Tod verwendet nicht den platzierten");
+        Follow("danach", goal, Expect);
+        Expect(Vector3.Distance(Here(), spot) < .3f && !(bool)Get("starPlaced"), "danach: falscher Platz");
+        Kill();
+        Expect((int)Get("state") == 8, "dritter Tod führt nicht zur Todessequenz");
+
+        // Im Sprung: fällt zu Boden und steht dort auf
+        Stand(-20, -30);
+        Set("y", (float)Get("y") + 1.5f);
+        Set("grounded", false);
+        Revive("im Sprung", goal, Expect);
+        Expect(Mathf.Abs((float)Get("y") - (float)Call("H", -20f, -30f)) < .02f, "im Sprung: landet nicht");
+
+        // Zwischen zwei Greifhaken-Stationen in der Luft
+        for (int i = 0; i < 5; i += 2)
+        {
+            object a = Call("Anchor", i),
+                b = Call("Anchor", i + 1);
+            float part = i == 2 ? .8f : .35f;
+            Set("peak", i);
+            Set("markIndex", i + 1);
+            Set("x", Mathf.Lerp((float)Of(a, "x"), (float)Of(b, "x"), part));
+            Set("z", Mathf.Lerp((float)Of(a, "z"), (float)Of(b, "z"), part));
+            Set("y", Mathf.Lerp((float)Of(a, "y"), (float)Of(b, "y"), part) + 5);
+            Set("grounded", false);
+            Set("grapple", 1 - part);
+            string name = "am Seil " + i;
+            Revive(name, goal, Expect);
+            object near = part > .5f ? b : a;
+            var dock = new Vector3((float)Of(near, "x"), (float)Of(near, "y"), (float)Of(near, "z"));
+            Expect(Vector3.Distance(Here(), dock) < .4f, name + ": steht bei " + Here() + " statt " + dock);
+            Expect((int)Get("peak") == (part > .5f ? i + 1 : i), name + ": falsche Station");
+        }
+        Set("peak", 0);
+
+        // In jedem Biom an vielen Orten: Die Figur steht danach fest, nicht im tiefen Wasser und nicht im Hindernis
+        var dice = new System.Random(5);
+        var seen = new HashSet<int>();
+        int deep = 0;
+        for (int i = 0; i < 90; i++)
+        {
+            float a = 0,
+                c = 0;
+            do
+            {
+                a = (float)dice.NextDouble() * 360 - 180;
+                c = (float)dice.NextDouble() * 360 - 180;
+            } while ((float)Call("Edge", a, c) > -2.4f);
+            if (i == 0) // Mitte des Teichs
+            {
+                a = (float)Get("poolX");
+                c = (float)Get("poolZ");
+            }
+            Stand(a, c);
+            Set("safeX", 0f);
+            Set("safeZ", 0f);
+            deep += (float)Get("y") < -1.45f ? 1 : 0;
+            int zone = (int)Call("Zone", a, c);
+            string name = "Biom " + zone + " bei " + a.ToString("0") + "/" + c.ToString("0");
+            Set("starOwned", true);
+            Set("invul", 0f);
+            Call("BeginDeath");
+            // Den vollen Ablauf je Biom einmal, sonst nur den gewählten Platz
+            if (seen.Add(zone) || i == 0)
+                Follow(name, goal, Expect);
+            else
+            {
+                var to = (Vector3)Get("rescueSpot");
+                Set("x", to.x);
+                Set("y", to.y);
+                Set("z", to.z);
+                Set("state", 1);
+            }
+            Vector3 end = Here();
+            Expect(end.y > -1.46f, name + ": steht zu tief, " + end.y);
+            Expect((bool)Call("Standable", end.x, end.y, end.z), name + ": steht in einem Hindernis");
+            Expect(
+                Vector2.Distance(new Vector2(a, c), new Vector2(end.x, end.z)) < 26,
+                name + ": nächster Platz ist zu weit weg"
+            );
+        }
+        Expect(seen.Count == 5 && deep > 0, "Orte: nicht alle Biome oder kein tiefes Wasser geprüft");
+
+        // Schneebiom ohne Anzug: Während der Schutzzeit kostet das Klima kein Leben
+        bool coat = (bool)Get("coat");
+        Set("coat", false);
+        Stand((float)Get("nx") + 6, (float)Get("nz"));
+        Revive("im Schnee", goal, Expect);
+        float life = (float)Get("life");
+        for (int i = 0; i < 90 * ((float)Of(cfg, "starShield") - .2f); i++)
+            Call("Sim", Step);
+        Expect((float)Get("life") >= life - .01f, "im Schnee: Schutz hält nicht, Leben " + Get("life"));
+        for (int i = 0; i < 90 * 2; i++)
+            Call("Sim", Step);
+        Expect((float)Get("life") < life && (int)Get("state") == 1, "im Schnee: Schutz endet nicht");
+        Set("coat", coat);
+        Set("life", 100f);
+        Debug.Log("FernStar: Hilfe am Todesort geprüft, " + deep + " Orte in tiefem Wasser");
+    }
+
+    static Vector3 Here() =>
+        new Vector3((float)Get("x"), (float)Get("y"), (float)Get("z"));
+
+    static void Revive(string name, float goal, Action<bool, string> expect)
+    {
+        Set("state", 1);
+        Set("starOwned", true);
+        Set("invul", 0f);
+        Call("BeginDeath");
+        Follow(name, goal, expect);
+    }
+
+    /// <summary>Spielt eine Rettung bis zum Ende: keine Sprünge, und das Leben steigt stetig mit der Beatmung.</summary>
+    static void Follow(string name, float goal, Action<bool, string> expect)
+    {
+        Vector3 at = Here(),
+            helper = (Vector3)Get("HelperAt");
+        float life = (float)Get("life"),
+            jump = 0,
+            leap = 0,
+            gain = 0,
+            rising = 0;
+        bool falls = false;
+        expect(life <= 0, name + ": Leben beginnt bei " + life);
+        for (int i = 0; i < 90 * 45 && (int)Get("state") == 9; i++)
+        {
+            Call("Sim", Step);
+            jump = Mathf.Max(jump, Vector3.Distance(at, at = Here()));
+            Vector3 next = (Vector3)Get("HelperAt");
+            // Der erste Schritt zählt nicht: Von weit her taucht der platzierte absichtlich näher auf
+            leap = Mathf.Max(leap, i == 0 ? 0 : Vector3.Distance(helper, next));
+            helper = next;
+            float now = (float)Get("life");
+            falls |= now < life - .001f;
+            gain = Mathf.Max(gain, now - life);
+            rising += now > life ? Step : 0;
+            life = now;
+        }
+        expect((int)Get("state") == 1, name + ": endet nicht im Spiel");
+        expect((bool)Get("grounded"), name + ": steht nicht auf dem Boden");
+        expect(jump < 1.3f, name + ": Figur springt um " + jump + " m in einem Schritt");
+        expect(leap < 1.6f, name + ": Helfer springt um " + leap + " m in einem Schritt");
+        expect(!falls && gain < 1.5f && rising > 3, name + ": Leben steigt nicht stetig, " + gain + " in " + rising + " s");
+        float share = life / (float)Get("maxLife") * 100;
+        expect(Mathf.Abs(share - goal) < 1, name + ": Leben " + share + " % statt " + goal);
+        expect((float)Get("invul") >= (float)Of(Get("cfg"), "starShield") - .1f, name + ": kein Schutz danach");
     }
 
     static void Kill()
@@ -204,25 +418,68 @@ public static class FernStar
             Stand(-30, -34);
             for (int i = 0; i < 30; i++)
                 Tick();
-            strip.Clear();
-            Kill();
-            for (int i = 0; i < 90 * 26; i++)
-            {
-                if ((int)Get("state") == 9)
-                    Call("Sim", Step);
-                else
-                    Tick();
-                Call("CameraPose");
-                if (i % 27 == 0 && strip.Count < 60)
-                    strip.Add(Pixels(320, 200));
-            }
-            Sheet(Path.Combine(target, "star_rescue.png"), strip);
+            Sequence(target, "star_rescue", 36);
+            // Der getragene hilft am Todesort, der platzierte bleibt stehen
+            Set("starOwned", true);
+            Stand(20, -14);
+            Call("PlaceStar");
+            Stand(6, -14);
+            Set("dir", 0f);
+            Set("yaw", 0f);
+            Set("starOwned", true);
+            for (int i = 0; i < 150; i++)
+                Tick();
+            Sequence(target, "star_revival", 36);
+            // Hüfttief im Teich
+            float side = 0;
+            while (side < 13 && (float)Call("H", (float)Get("poolX") + side, (float)Get("poolZ")) < -1.4f)
+                side += .1f;
+            Stand((float)Get("poolX") + side, (float)Get("poolZ"));
+            Set("starOwned", true);
+            for (int i = 0; i < 90; i++)
+                Tick();
+            Sequence(target, "star_water", 18);
             Debug.Log("FernStar: fertig");
         }
         finally
         {
             restore();
         }
+    }
+
+    /// <summary>
+    /// Lässt die Figur sterben und nimmt die Rettung auf: alle Phasen als Bildstreifen, dazu einzelne große Bilder.
+    /// </summary>
+    static void Sequence(string target, string name, int pictures)
+    {
+        Kill();
+        float end =
+            (float)Get("BreathTo") + ((bool)Get("rescueCarry") ? 2.3f + 2.1f : (float)Of(Get("cfg"), "starHelpWave"));
+        var strip = new List<Color[]>();
+        float next = 0,
+            part = .125f;
+        for (int i = 0; strip.Count < pictures && i < 90 * 60; i++)
+        {
+            if ((int)Get("state") == 9)
+                Call("Sim", Step);
+            else
+                Tick();
+            // Auch zwischen den Bildern zeichnen, sonst gelten sie als Zeitsprung und die Figur bewegt sich nicht
+            if (i % 3 == 0)
+                Pixels(16, 10);
+            float now = i * Step;
+            if (now >= next)
+            {
+                strip.Add(Pixels(480, 300));
+                next += (end + 2) / pictures;
+            }
+            if (now > part * end && part < 1)
+            {
+                Shot(target, name + "_" + Mathf.RoundToInt(part * 8), 1280, 800);
+                part += .125f;
+            }
+        }
+        Sheet(Path.Combine(target, name + ".png"), strip, 480, 300);
     }
 
     static void Shot(string target, string name, int width, int height)
@@ -253,22 +510,36 @@ public static class FernStar
         return pixels;
     }
 
-    static void Sheet(string file, List<Color[]> strip)
+    static void Sheet(string file, List<Color[]> strip, int width = 320, int height = 200)
     {
         const int columns = 6;
         int rows = (strip.Count + columns - 1) / columns;
-        var sheet = new Texture2D(columns * 320, rows * 200, TextureFormat.RGB24, false);
+        var sheet = new Texture2D(columns * width, rows * height, TextureFormat.RGB24, false);
         for (int i = 0; i < strip.Count; i++)
-            sheet.SetPixels(i % columns * 320, (rows - 1 - i / columns) * 200, 320, 200, strip[i]);
+            sheet.SetPixels(
+                i % columns * width,
+                (rows - 1 - i / columns) * height,
+                width,
+                height,
+                strip[i]
+            );
         File.WriteAllBytes(file, sheet.EncodeToPNG());
         UnityEngine.Object.DestroyImmediate(sheet);
     }
 
-    static object Of(object target, string name) =>
-        (
-            target.GetType().GetField(name, Any)
-            ?? throw new Exception("Feld " + name + " gibt es nicht")
-        ).GetValue(target);
+    static object Of(object target, string name)
+    {
+        FieldInfo field = target.GetType().GetField(name, Any);
+        if (field != null)
+            return field.GetValue(target);
+        // Umwege über Eigenschaften, HelperAt liefert einen Verweis und lässt sich nicht direkt lesen
+        if (name == "HelperAt")
+            return Get((bool)Get("rescueHere") ? "petAt" : "starAt");
+        PropertyInfo property =
+            target.GetType().GetProperty(name, Any)
+            ?? throw new Exception("Feld " + name + " gibt es nicht");
+        return property.GetValue(target);
+    }
 
     static void Put(object target, string name, object value) =>
         target.GetType().GetField(name, Any).SetValue(target, value);

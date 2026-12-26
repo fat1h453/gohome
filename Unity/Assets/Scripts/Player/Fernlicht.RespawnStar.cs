@@ -1,8 +1,10 @@
 using UnityEngine;
 
-// Respawnkanister: ein kleiner Seestern mit zwei Propellern. Besiegte Feinde lassen ihn mit einstellbarer
-// Wahrscheinlichkeit fallen. Er schwebt der Figur hinterher, wird mit einer Taste als Respawnpunkt platziert und holt
-// die Figur nach dem Tod genau einmal dorthin zurück. Gezeichnet wird er in Rendering/Fernlicht.StarRendering.cs.
+// Respawnkanister: ein kleiner Helfer in Form eines R mit zwei Propellern (im Code "Star", früher ein Seestern).
+// Besiegte Feinde lassen ihn mit einstellbarer Wahrscheinlichkeit fallen. Er schwebt der Figur hinterher und hilft ihr
+// nach dem Tod an Ort und Stelle auf (Player/Fernlicht.Revival.cs). Mit einer Taste platziert, wird er zum
+// Respawnpunkt und holt die Figur dorthin zurück, sobald sie keinen mehr bei sich trägt. Jeder hilft genau einmal.
+// Gezeichnet wird er in Rendering/Fernlicht.StarRendering.cs.
 public sealed partial class Fernlicht
 {
     bool starOwned; // eingesammelt, schwebt neben dem Rucksack
@@ -31,7 +33,11 @@ public sealed partial class Fernlicht
     float rescueTime; // Ablaufzeit der Rettung
     float rescueFlight; // Dauer des Flugs zum Respawnpunkt
     Vector3 rescueFrom; // hier ist die Figur gestorben
+    Vector3 rescueStart; // von hier fliegt der Helfer los
     float starLeave; // Restzeit des Abflugs nach der Rettung
+    Vector3 leaveFrom; // Ort, Blickrichtung und Größe beim Abflug
+    float leaveTurn;
+    float leaveSize;
     const float RescueCome = 2.5f, // Anflug, die Figur sinkt zusammen
         RescueLift = 1.7f, // Anheben
         RescueLower = 1.4f, // Absetzen
@@ -47,7 +53,7 @@ public sealed partial class Fernlicht
     bool Fallen =>
         state == StateDying
         || state == StateDead
-        || state == StateRescue && rescueTime < RescueCome;
+        || state == StateRescue && rescueTime < RescueComing && (grounded || !rescueCarry);
 
     /// <summary>Höhe der Sternmitte über dem Boden im platzierten Zustand.</summary>
     float StarHover => cfg.starPlacedSize * .5f + cfg.starHover;
@@ -71,7 +77,6 @@ public sealed partial class Fernlicht
     {
         starDropped = false;
         starOwned = true;
-        SaveStar();
         Sound("starGet", .6f);
         Burst(petAt.x, petAt.y, petAt.z, "light", 16, .08f);
         StarSay("star.got", 4.2f);
@@ -106,7 +111,6 @@ public sealed partial class Fernlicht
         starGrow = 0;
         starRoll = starRollSpeed = starWave = 0;
         starGreeted = true;
-        SaveStar();
         Sound("starPlace", .65f);
         StarSay("star.placed", 3);
     }
@@ -136,23 +140,20 @@ public sealed partial class Fernlicht
     /// Ein getragener oder platzierter Seestern bleibt beim nächsten Start erhalten. Weil dann eine neue Welt
     /// entsteht, liegt er danach wieder am Rucksack.
     /// </summary>
-    void SaveStar()
-    {
-        bool keep = starOwned || starPlaced && state != StateRescue;
-        PlayerPrefs.SetInt("fernlicht.respawnStar", keep ? 1 : 0);
-        PlayerPrefs.Save();
-    }
+    bool StarKept => starOwned || starPlaced && (state != StateRescue || rescueHere);
+
+    /// <summary>Teil des Spielstands, nur von SaveSession am Terminal aufgerufen.</summary>
+    void SaveStar() => PlayerPrefs.SetInt("fernlicht.respawnStar", StarKept ? 1 : 0);
 
     /// <summary>Setzt den Seestern mit der Welt zurück. Bei einem neuen Spiel gibt es keinen.</summary>
     void ResetStar(bool newGame)
     {
+        guardTime = 0;
         starOwned = !newGame && PlayerPrefs.GetInt("fernlicht.respawnStar", 0) == 1;
         starDropped = starPlaced = false;
         starLeave = 0;
         petAt = PetPlace();
         petSpeed = Vector3.zero;
-        if (newGame)
-            PlayerPrefs.DeleteKey("fernlicht.respawnStar");
     }
 
     /// <summary>Platz des kleinen Seesterns: rechts neben der HP-Kugel, hinter der Figur.</summary>
@@ -194,6 +195,7 @@ public sealed partial class Fernlicht
         if (starPlaced)
             TickPlacedStar(dt);
         starLeave = Max(0, starLeave - dt);
+        guardTime = Max(0, guardTime - dt);
     }
 
     /// <summary>Der kleine Seestern fliegt mit leichtem Nachlauf hinterher.</summary>
@@ -207,7 +209,9 @@ public sealed partial class Fernlicht
         }
         petSpeed += ((goal - petAt) * 70 - petSpeed * 13) * dt;
         petAt += petSpeed * dt;
-        petTurn += Delta(dir - petTurn) * Ease(5, dt);
+        // Er schaut zur Kamera, sonst wäre das R spiegelverkehrt
+        float face = dir + Delta(yaw + 3.1415927f - dir) * cfg.starFaceCamera;
+        petTurn += Delta(face - petTurn) * Ease(9, dt);
     }
 
     /// <summary>Wachsen am Platz, Drehen als Windrad, Ausrichten und Winken.</summary>
@@ -216,7 +220,7 @@ public sealed partial class Fernlicht
         starGrow = Min(1, starGrow + dt / 1.1f);
         float away = Dist(x - starAt.x, z - starAt.z) + Abs(y + 1 - starAt.y) * .5f;
         bool near = starGrow >= 1 && away < cfg.starSense,
-            facing = near && away < cfg.starFaceRadius,
+            facing = starGrow >= 1 && away < cfg.starFaceRadius,
             waving = near && away < cfg.starWaveRadius;
         if (near)
         {
@@ -242,55 +246,59 @@ public sealed partial class Fernlicht
     /// <summary>Der platzierte Seestern holt die sterbende Figur ab.</summary>
     void BeginRescue()
     {
-        state = StateRescue;
-        rescueTime = 0;
-        deathTimer = 0;
-        life = 0;
-        u = v = w = 0;
-        moveX = moveZ = 0;
-        shoot = tap = aim = jump = use = false;
-        snowballFlying = false;
-        grapple = 0;
-        dialog = 0;
-        rescueFrom = new Vector3(x, y, z);
-        float way = (starSpot - rescueFrom).magnitude;
-        rescueFlight = Mathf.Clamp(way / Max(5, cfg.starFlight), 1.8f, 7);
-        starFrom = starAt;
+        rescueHere = false;
+        rescueCarry = true;
+        rescueSpot = starSpot;
+        rescueYaw = starYaw;
+        rescueLedge = starPeak;
+        rescueFloor = FloorBelow(x, y, z);
+        StartRescue();
         // Von weit her käme er zu spät, er taucht deshalb in Sichtweite aus seiner Richtung auf
         Vector3 come = starAt - rescueFrom;
         if (come.magnitude > 34)
-            starFrom = rescueFrom + come.normalized * 34 + Vector3.up * 13;
+            rescueStart = rescueFrom + come.normalized * 34 + Vector3.up * 13;
         starGrow = 1;
-        starWave = 0;
-        SaveStar();
-        Sound("fail", .4f);
-        Sound("starFly", .6f);
     }
 
-    /// <summary>Anflug, Anheben, Transport, Absetzen, Umarmung und Winken.</summary>
+    /// <summary>Ein Schritt der Rettung, am Todesort oder mit Transport.</summary>
     void TickRescue(float dt)
     {
         float before = rescueTime;
         rescueTime += dt;
         clock += dt;
         deathTimer = Min(2.2f, rescueTime);
+        camY = Lerp(camY, y, Ease(22, dt));
+        TickRescueWorld(dt);
+        if (rescueCarry)
+            TickTransport(dt, before);
+        else
+            TickRevival(dt, before);
+    }
+
+    /// <summary>Anflug, Anheben, Transport, Absetzen, Beatmung, Umarmung und Winken.</summary>
+    void TickTransport(float dt, float before)
+    {
         bool Reached(float moment) => before < moment && rescueTime >= moment;
         float lift = RescueCome,
             carry = lift + RescueLift,
             lower = carry + rescueFlight,
             stand = RescueArrival,
-            wave = stand + RescueHug,
-            size = cfg.starPlacedSize;
-        starRoll -= Delta(starRoll) * Ease(6, dt);
-        camY = Lerp(camY, y, Ease(22, dt));
+            hug = BreathTo,
+            wave = hug + RescueHug,
+            size = HelperSize;
+        if (!rescueHere)
+            starRoll -= Delta(starRoll) * Ease(6, dt);
 
         if (rescueTime < lift)
         {
             float t = Curve(rescueTime / lift);
             Vector3 over = rescueFrom + Vector3.up * (2.3f + size * .5f);
-            Vector3 mid = Vector3.Lerp(starFrom, over, t);
-            starAt = mid + Vector3.up * (Sin(t * 3.1415927f) * 2.5f);
-            starTurn += Delta(Atan2(x - starFrom.x, z - starFrom.z) - starTurn) * Ease(6, dt);
+            Vector3 mid = Vector3.Lerp(rescueStart, over, t);
+            HelperAt = mid + Vector3.up * (Sin(t * 3.1415927f) * 2.5f);
+            // Über der Figur angekommen, wendet er sich der Kamera zu, damit das R lesbar ist
+            float heading = Atan2(x - rescueStart.x, z - rescueStart.z);
+            heading += Delta(yaw + 3.1415927f - heading) * Curve(Sat(t * 2 - 1));
+            HelperTurn += Delta(heading - HelperTurn) * Ease(6, dt);
         }
         else if (rescueTime < stand)
         {
@@ -306,53 +314,62 @@ public sealed partial class Fernlicht
             float up = Curve(Sat((rescueTime - lift) / RescueLift)),
                 k = Curve(Sat((rescueTime - carry) / rescueFlight)),
                 down = Curve(Sat((rescueTime - lower) / RescueLower));
-            x = Lerp(rescueFrom.x, starSpot.x, k);
-            z = Lerp(rescueFrom.z, starSpot.z, k);
-            float line = Lerp(rescueFrom.y, starSpot.y, k) + RescueHeight * up * (1 - down);
+            var last = new Vector3(x, y, z);
+            x = Lerp(rescueFrom.x, rescueSpot.x, k);
+            z = Lerp(rescueFrom.z, rescueSpot.z, k);
+            float line = Lerp(rescueFrom.y, rescueSpot.y, k) + RescueHeight * up * (1 - down);
             // Über Hügel und Bäume hinweg, an beiden Enden nah am Boden
-            float over = Sat(Min(k, 1 - k) * 5) * Sat((starSpot - rescueFrom).magnitude * .05f);
+            float over = Sat(Min(k, 1 - k) * 5) * Sat((rescueSpot - rescueFrom).magnitude * .05f);
             float high = Max(line, H(x, z) + RescueHeight) + 10 * Curve(over);
             y = k <= 0 || k >= 1 ? line : Lerp(y, high, Ease(6, dt));
             if (k > .97f)
                 y = Lerp(y, line, (k - .97f) / .03f);
-            float heading = Atan2(starSpot.x - rescueFrom.x, starSpot.z - rescueFrom.z);
-            if (k > 0 && k < 1 && D(starSpot.x, starSpot.z) > 3)
+            float heading = Atan2(rescueSpot.x - rescueFrom.x, rescueSpot.z - rescueFrom.z);
+            if (k > 0 && k < 1 && D(rescueSpot.x, rescueSpot.z) > 3)
             {
                 dir += Delta(heading - dir) * Ease(3, dt);
                 yaw += Delta(heading - yaw) * Ease(1.6f, dt);
             }
+            carrySpeed = (new Vector3(x, y, z) - last) / dt;
             biome = Zone(x, z);
-            starAt = new Vector3(x, y + 2.3f + size * .5f, z);
-            starTurn += Delta(dir - starTurn) * Ease(4, dt);
+            HelperAt = new Vector3(x, y + 2.3f + size * .5f, z);
+            // Unterwegs schaut er zur Kamera, damit das R lesbar bleibt
+            HelperTurn += Delta(yaw + 3.1415927f - HelperTurn) * Ease(4, dt);
             LiftSparks(1 - down);
+            TickBreathing(dt, before);
         }
         else
         {
             if (Reached(stand))
             {
-                y = starSpot.y;
+                carrySpeed = Vector3.zero;
+                y = rescueSpot.y;
                 grounded = true;
                 landing.speed -= .8f;
                 Sound("step", .5f);
             }
-            if (Reached(stand + .45f))
+            TickBreathing(dt, before);
+            if (Reached(hug + .45f))
                 Sound("starHug", .6f);
             if (Reached(wave))
                 Sound("starBye", .6f);
-            // Nach vorne zur Brust, für das Winken einen guten Schritt zurück
-            float t = rescueTime - stand,
-                close = Curve(Sat(t * 1.6f)),
-                back = Curve(Sat((t - RescueHug) * 1.8f));
-            float gap = Lerp(.33f + size * .1f, 1.25f + size * .4f, back);
-            var front = new Vector3(x + Sin(dir) * gap, y + 1.06f, z + Cos(dir) * gap);
+            // Vor das Gesicht zum Beatmen, zur Brust für die Umarmung, für das Winken einen guten Schritt zurück
+            float close = Curve(Sat((rescueTime - stand) * 1.6f)),
+                hold = Curve(Sat((rescueTime - hug) * 2)),
+                back = Curve(Sat((rescueTime - wave) * 1.8f));
+            float gap = Lerp(
+                Lerp(cfg.starBreathGap + size * .1f, .33f + size * .1f, hold),
+                1.25f + size * .4f,
+                back
+            );
+            float high = Lerp(BreathHeight(size), 1.06f, hold);
+            var front = new Vector3(x + Sin(dir) * gap, y + high, z + Cos(dir) * gap);
             var above = new Vector3(x, y + 2.3f + size * .5f, z);
-            starAt = Vector3.Lerp(above, front, close);
-            starAt += new Vector3(Sin(dir), 0, Cos(dir)) * (Sin(close * 3.1415927f) * .8f);
-            starTurn += Delta(dir + 3.1415927f - starTurn) * Ease(9, dt);
-            starWave = Lerp(starWave, back, Ease(8, dt));
-            // Die Kamera schaut von der Seite zu
-            yaw += Delta(dir + 1.15f - yaw) * Ease(2.2f, dt);
-            pitch = Lerp(pitch, .16f, Ease(2.2f, dt));
+            HelperAt = Vector3.Lerp(above, front, close);
+            HelperAt += new Vector3(Sin(dir), 0, Cos(dir)) * (Sin(close * 3.1415927f) * .8f);
+            HelperTurn += Delta(dir + 3.1415927f - HelperTurn) * Ease(9, dt);
+            helperWave = Lerp(helperWave, back, Ease(8, dt));
+            WatchFrom(dir + 1.15f, dt);
             if (rescueTime > wave + RescueWave)
                 EndRescue();
         }
@@ -361,31 +378,40 @@ public sealed partial class Fernlicht
     /// <summary>Am Respawnpunkt angekommen: Werte wie nach jedem Respawn, die Kamera bleibt.</summary>
     void Arrive()
     {
-        float height = y,
-            look = yaw,
-            tip = pitch;
-        safeX = starSpot.x;
-        safeZ = starSpot.z;
-        safeYaw = starYaw;
-        peak = starPeak;
-        Spawn();
-        y = camY = height;
-        yaw = look;
-        pitch = tip;
-        fade = 0;
+        peak = rescueLedge;
+        if (rescueHere) // nur ein kurzes Stück getragen, die Tiere bleiben, wo sie sind
+            Refresh();
+        else
+        {
+            float height = y,
+                look = yaw,
+                tip = pitch;
+            safeX = rescueSpot.x;
+            safeZ = rescueSpot.z;
+            safeYaw = rescueYaw;
+            float air = life; // die Beatmung läuft schon
+            Spawn();
+            life = air;
+            y = camY = height;
+            yaw = look;
+            pitch = tip;
+            fade = 0;
+        }
         grounded = false;
     }
 
-    /// <summary>Die Figur gehört wieder dem Spieler, der Seestern fliegt für immer davon.</summary>
+    /// <summary>Die Figur gehört wieder dem Spieler, der Helfer fliegt für immer davon.</summary>
     void EndRescue()
     {
         state = StatePlaying;
-        starPlaced = false;
+        if (!rescueHere)
+            starPlaced = false;
         starLeave = LeaveSeconds;
-        starFrom = starAt;
-        invul = 3;
-        Save();
-        SaveStar();
+        leaveFrom = HelperAt;
+        leaveTurn = HelperTurn;
+        leaveSize = HelperSize;
+        invul = Max(cfg.starShield, cfg.grace);
+        guardTime = cfg.starShield;
         StarSay("star.bye", 3);
     }
 
@@ -412,7 +438,7 @@ public sealed partial class Fernlicht
     /// <summary>Kurzer Satz als Sprechblase, {0} steht für die Taste zum Platzieren.</summary>
     void StarSay(string key, float seconds)
     {
-        Feedback(Txt(key, usingPad ? "R3" : respawnKey.ToString()), seconds, false, true);
-        speaker = SpeakerStar;
+        if (Feedback(Txt(key, usingPad ? "R3" : respawnKey.ToString()), seconds, false, true))
+            speaker = SpeakerStar;
     }
 }

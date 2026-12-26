@@ -13,6 +13,9 @@ public sealed partial class Fernlicht
     int Centre; // Shader-Kennung für den Mittelpunkt des Schattenbilds
     Material[] materials; // 0 Standard, 1 Himmel, 2 Meer, 3 Pflanzen, 4/9/11 HP-Anzeige, 5 Leuchtfeuer, 6 Nachttiere, 7 Tieraugen, 8/12/13 Figur, 10 Heilstation, 14 Schneeball, 15 Chrom, 16 Seestern
     Matrix4x4 parent; // Bezugspunkt für zusammengesetzte Modelle
+#if UNITY_EDITOR
+    static System.Action<string, Matrix4x4> drawProbe; // Messung der Tierbewegungen, siehe Editor/FernBlows.cs
+#endif
     Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>(); // Modelle aus Lumen.bytes nach Name
 
     /// <summary>Zeichnet ein Modell mit einheitlicher Größe.</summary>
@@ -197,7 +200,7 @@ public sealed partial class Fernlicht
             )
             {
                 renderingCanister = true;
-                Obj("ring", p.x, p.y + .92f, p.z, clock * .31f, .16f + .035f * Sin(clock * 2.8f));
+                Obj("ring", p.x, p.y + .92f, p.z, clock * .31f, (.16f + .035f * Sin(clock * 2.8f)) * Glow(cfg.glowStation, p.x, p.z));
                 renderingCanister = false;
             }
         }
@@ -214,10 +217,18 @@ public sealed partial class Fernlicht
             Obj("chest", boxX, H(boxX, boxZ) - .06f, boxZ, .81f, 1);
         if (D(nx, nz) < cfg.seePeople || state == StateEnding || state == StateFinished)
             Person(nx, H(nx, nz), nz, guardYaw, 2, true);
-        float flashBeacon = Sq(Sq(Max(0, Cos(clock * 4.25f))));
-        Obj("light", mastX, mastY + 12.45f, mastZ, 0, .47f + flashBeacon * .61f);
+        float flashBeacon = Sq(Sq(Max(0, Cos(clock * 4.25f)))),
+            mastGlow = Glow(cfg.glowMast, mastX, mastZ);
+        Obj("light", mastX, mastY + 12.45f, mastZ, 0, (.47f + flashBeacon * .61f) * mastGlow);
         if (flashBeacon > .1f)
-            Obj("ring", mastX, mastY + 12.45f, mastZ, clock, .62f + flashBeacon * 1.48f);
+            Obj(
+                "ring",
+                mastX,
+                mastY + 12.45f,
+                mastZ,
+                clock,
+                (.62f + flashBeacon * 1.48f) * mastGlow
+            );
         for (int j = 0; j < 20; j++)
         {
             float phase = j * 2.39f + clock * .67f;
@@ -227,12 +238,13 @@ public sealed partial class Fernlicht
                 H(hiveX, hiveZ) + 1.75f + Sin(clock * 1.67f + j),
                 hiveZ + 4.93f * Cos(phase),
                 phase,
-                .039f
+                .039f * Glow(cfg.glowHive, hiveX, hiveZ)
             );
         }
         DrawDecor();
         Fauna();
         DrawStars();
+        DrawTerminal();
         Weather();
         if (
             state == StateEditor
@@ -498,7 +510,7 @@ public sealed partial class Fernlicht
                 (id == "exo" || id == "opticVisor" || id == "earHeadset")
                     ? materials[9]
                     : (
-                        id == "harness0" || id == "harness1"
+                        id == "harness0" || id == "harness1" || id == "chestCO2"
                             ? materials[11]
                             : (headMesh ? materials[12] : (hairMesh ? materials[13] : materials[8]))
                     );
@@ -527,6 +539,9 @@ public sealed partial class Fernlicht
         );
         if (child)
             matrix = parent * matrix;
+#if UNITY_EDITOR
+        drawProbe?.Invoke(id, matrix);
+#endif
         if (!renderingPlayer && id == "gun2")
             guardMuzzle = matrix.MultiplyPoint3x4(new Vector3(0, .031f, .397f));
         if (renderingPlayer && (id == "exo" || id == "harness0" || id == "harness1"))
@@ -545,7 +560,7 @@ public sealed partial class Fernlicht
             0,
             viewCamera,
             0,
-            null,
+            GlowBlock(id),
             UnityEngine.Rendering.ShadowCastingMode.Off,
             false,
             null,

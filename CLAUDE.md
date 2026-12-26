@@ -15,9 +15,11 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 
 ## Stand (26.12.2026)
 
-- Alle 6 Aufgaben aus dem `KI-PLAN.md` vom 26.12.2026 (Commit `e56320f`) sind umgesetzt (Laufanimation, Respawnkanister, Laubgeräusche, Häufigkeit der Atmungskanister, Textseite, neue Tiere), ebenso die 8 Phasen des Vorgängers. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
-- Danach auf Wunsch des Nutzers: Beine drehen sich beim Laufen direkt mit (vom Nutzer bestätigt, nicht wieder träge machen), geglättete Bewegung zwischen den Simulationsschritten, Sichtweiten auf der Debug-Seite Distance, neue Laubschritte.
-- Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut. Körper, Gesicht, Haare und Kleidung der Spielfigur sind bewusst unverändert.
+- Umgesetzt: alle 10 Punkte aus dem `KI-PLAN.md` vom Commit `74418bf` samt Debug-Werten (Wasserbiom, Respawnkanister als R, leere Texte, Gesichtsausdrücke, Kleidung, Leuchtdistanzen, Tierangriffe, Respawn-Ablauf, Zufallsfigur im Editor, Speicherterminal), davor die Pläne bis Commit `e56320f`. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
+- **Noch nicht umgesetzt:** `KI-PLAN.md` bis `KI-PLAN5.md`, wie sie jetzt im Repository liegen. Jeder Plan folgt in einem eigenen Commit. `Game-Build/` ist bis zum letzten dieser Commits der alte Stand.
+- Fortschritt schreibt nur noch `SaveSession` am Terminal beim Flugzeugwrack, keine andere Stelle.
+- Auf Wunsch des Nutzers: Beine drehen sich beim Laufen direkt mit (vom Nutzer bestätigt, nicht wieder träge machen).
+- Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut, ebenso Gesichter, Kleidung und Ausrüstung der Spielfigur. Kopfform, Nase, Ohren und Haare sind unverändert.
 - Noch nie geprüft: Steam Deck, echter Controller, Klänge nach Gehör, Schwierigkeitswerte (auch Cozy und Hard), Bewegungen in Echtzeit. Offene Punkte: `POTENZIELLE-PROBLEME.md`.
 
 ## Vorgaben des Nutzers

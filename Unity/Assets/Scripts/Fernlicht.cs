@@ -6,15 +6,15 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Startet ein neues Spiel oder setzt einen Spielstand fort.</summary>
     void StartGame(bool resume)
     {
+        LoadSession(resume);
         ResetWorld(resume ? stored : 0);
+        oldSave = false; // nur ResetWorld braucht das alte Format
         characterEditorOpen = !resume;
         state = resume ? 1 : 0;
         Lock(resume);
         if (resume)
         {
             Sound("start", .52f);
-            if (oldSave)
-                Save();
         }
     }
 
@@ -37,7 +37,6 @@ public sealed partial class Fernlicht : MonoBehaviour
         LoadTuning();
         life = maxLife * .3f;
         skillStatsOpen = true;
-        Save();
         Sound("breath", .63f);
         Speak(1);
     }
@@ -59,8 +58,6 @@ public sealed partial class Fernlicht : MonoBehaviour
         use = false;
         jump = false;
         aim = false;
-        if (resumeState == StatePlaying)
-            Save();
     }
 
     /// <summary>Ein Simulationsschritt: Zeit, Zwischensequenzen, Bewegung, Klima, Tiere und Kampf.</summary>
@@ -68,12 +65,22 @@ public sealed partial class Fernlicht : MonoBehaviour
     {
         if (state == StateEditor)
             return;
-        if (state == StatePaused || state == StateFinished || state == StateDead)
+        if (state == StatePaused || state == StateFinished)
             return;
+        if (state == StateDead)
+        {
+            TickWeather(dt); // Regen und Blitze sollen nicht in der Luft stehen bleiben
+            CalmAnimals(dt);
+            return;
+        }
         if (state == StateDying)
         {
             deathTimer = Min(2.2f, deathTimer + dt);
             clock += dt;
+            shake = Max(0, shake - dt * .72f);
+            TickWeather(dt);
+            CalmAnimals(dt);
+            TickMotes(dt);
             if (deathTimer >= 2.2f)
             {
                 state = StateDead;
@@ -84,13 +91,18 @@ public sealed partial class Fernlicht : MonoBehaviour
         if (state == StateRescue)
         {
             TickRescue(dt);
+            TickWeather(dt);
+            if (RescueFlies) // sonst laufen die Tiere in TickRescueWorld weiter
+                CalmAnimals(dt);
             TickMotes(dt);
+            TickTerminal(dt);
             return;
         }
         feedbackTimer = Max(0, feedbackTimer - dt);
         chatter -= dt;
         catchTime = Max(0, catchTime - dt);
         beeFall = Max(0, beeFall - dt);
+        DropEmptySpeech();
         if (chatter <= 0 && Max(feedbackTimer, speechTimer) > .74f)
         {
             syllable = (syllable + 1) % 3;
@@ -106,6 +118,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         PassTime(dt);
         TickWeather(dt);
         TickMotes(dt);
+        TickTerminal(dt);
         if (state == StatePlaying && biome == BiomeSnow)
         {
             playerBreathTimer -= dt;
@@ -142,6 +155,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
         if (state == StateEnding)
         {
+            CalmAnimals(dt);
             ceremony += dt;
             if (ceremony > 2.66f && ceremony - dt <= 2.66f)
                 Speak(7);
@@ -191,6 +205,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         Travel(dt);
         TickStar(dt);
         Swarm(dt);
+        TickBeeLook(dt);
         Nearby();
         airBlend = Lerp(airBlend, grounded ? 0 : 1, dt * 14);
         if (grounded && !beforeGround)
@@ -205,9 +220,6 @@ public sealed partial class Fernlicht : MonoBehaviour
                 safeZ = z;
                 safeYaw = yaw;
             }
-            autoSave -= dt;
-            if (autoSave <= 0)
-                Save();
         }
         if (use)
         {
@@ -304,6 +316,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         InitializeWeather();
         InitializeScreenEffects();
         InitializeStatsIcon();
+        InitializeTerminal();
         audioOut = gameObject.AddComponent<AudioSource>();
         audioOut.playOnAwake = false;
         audioOut.spatialBlend = 0;
@@ -434,8 +447,13 @@ public sealed partial class Fernlicht : MonoBehaviour
         Layout();
         statsKey = (KeyCode)PlayerPrefs.GetInt("fernlicht.statsKey", (int)KeyCode.V);
         respawnKey = (KeyCode)PlayerPrefs.GetInt("fernlicht.respawnKey", (int)KeyCode.R);
-        StartGame(stored > 0);
+        sessionStored = stored > 0;
+        LoadSavedAt();
+        StartGame(sessionStored && !startFresh);
+        startFresh = false;
         LoadTuning();
+        if (characterEditorOpen)
+            RandomizeLook();
         life = maxLife * .3f;
         BuildWorldBodies();
     }
@@ -450,6 +468,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             Destroy(breathQuad);
         if (weatherMesh)
             Destroy(weatherMesh);
+        ReleaseStorm();
         foreach (WeatherLayer layer in weatherLayers)
             if (layer.material)
                 Destroy(layer.material);
@@ -465,6 +484,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         if (padPrompt)
             Destroy(padPrompt);
         ReleaseHud();
+        ReleaseTerminal();
         if (shadowMap)
         {
             shadowMap.Release();
@@ -494,16 +514,18 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
     }
 
-    /// <summary>Löscht den Spielstand und startet neu. Gespeicherte Debug-Einstellungen bleiben erhalten.</summary>
+    /// <summary>
+    /// Beginnt ein neues Spiel. Der Spielstand vom Terminal bleibt liegen, bis dort erneut gespeichert wird: Wer das
+    /// neue Spiel ungespeichert beendet, setzt beim nächsten Start den alten fort. Debug-Einstellungen bleiben erhalten.
+    /// </summary>
     void RestartGame()
     {
         SaveMix();
         PlayerPrefs.DeleteKey("solstice.walkSkillLevel");
-        // Debugger tuning persists across runs. Reset the saved character run, skills, and appearance.
-        PlayerPrefs.DeleteKey("fernlicht.hpSkillLevel");
-        PlayerPrefs.DeleteKey("fernlicht.hpSkillProgress");
-        PlayerPrefs.DeleteKey("fernlicht.sprintSkillLevel");
-        PlayerPrefs.DeleteKey("fernlicht.sprintSkillProgress");
+        // Ein Spielstand aus einer älteren Version kennt sein Aussehen noch nicht, gleich wird es zurückgesetzt
+        if (sessionStored && !PlayerPrefs.HasKey(LookKey))
+            SaveLook();
+        startFresh = true;
         PlayerPrefs.DeleteKey("fernlicht.walkSkillLevel");
         PlayerPrefs.DeleteKey("fernlicht.walkSkillProgress");
         PlayerPrefs.DeleteKey("fernlicht.characterPalette");
@@ -512,17 +534,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         PlayerPrefs.DeleteKey("fernlicht.characterGear");
         PlayerPrefs.DeleteKey("fernlicht.characterSkinTone");
         PlayerPrefs.DeleteKey("fernlicht.characterHairTone");
-        PlayerPrefs.DeleteKey("fernlicht.nacht");
-        PlayerPrefs.DeleteKey("fernlicht.wild");
         PlayerPrefs.DeleteKey("nacht.animals");
         PlayerPrefs.DeleteKey("fernlicht.animals");
-        PlayerPrefs.DeleteKey("nacht.x");
-        PlayerPrefs.DeleteKey("nacht.z");
-        PlayerPrefs.DeleteKey("nacht.yaw");
-        PlayerPrefs.DeleteKey("nacht.ledge");
-        PlayerPrefs.DeleteKey("nacht.dropX");
-        PlayerPrefs.DeleteKey("nacht.dropZ");
-        PlayerPrefs.DeleteKey("fernlicht.respawnStar");
         PlayerPrefs.Save();
         UnityEngine.Random.InitState(unchecked((int)System.DateTime.UtcNow.Ticks));
         UnityEngine.SceneManagement.SceneManager.LoadScene(
@@ -537,11 +550,9 @@ public sealed partial class Fernlicht : MonoBehaviour
             Toggle();
     }
 
-    /// <summary>Speichert beim Beenden.</summary>
+    /// <summary>Sichert beim Beenden die Einstellungen. Den Spielstand schreibt nur das Terminal.</summary>
     void OnApplicationQuit()
     {
-        if (state == StatePlaying)
-            Save();
         SaveMix();
     }
 

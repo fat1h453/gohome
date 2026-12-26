@@ -85,7 +85,8 @@ Shader "Fernlicht/BiomeLens" {
     float side=pow(saturate(dot(way,_Threat.xy)),3.0)*smoothstep(.36,.80,length(q)*1.28);
     c=lerp(c,float3(1.0,.45,.12),side*_Threat.z*.42);
     // Blitz: hellt das ganze Bild kurz auf
-    c+=_Light.z*(float3(.30,.36,.46)*(.35+c)+float3(.05,.06,.09)*i.uv.y);
+    // Blitz: Die Landschaft beleuchtet Island.shader, hier nur noch etwas Streulicht, das nie bis ins Weisse geht
+    c+=_Light.z*(float3(.17,.20,.26)*(.35+c)+float3(.05,.06,.09)*i.uv.y)*saturate(1.1-c);
     return fixed4(c,1);
    }
    ENDCG

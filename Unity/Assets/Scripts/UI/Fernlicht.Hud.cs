@@ -454,20 +454,20 @@ public sealed partial class Fernlicht
     /// <summary>Meldung über eine neue Stufe, ergänzend zum Pfeil in der HP-Kugel.</summary>
     void DrawLevelUp(Rect area, float shown)
     {
+        bool sprint = orbLevelUpType < 1.5f;
+        string title = Txt("level.title"),
+            note = sprint
+                ? Txt("level.sprint", sprintSkillLevel)
+                : Txt("level.health", hpSkillLevel, hpPerLevel);
+        if (Blank(title) && Blank(note))
+            return;
         Fit(area, 330);
         uiAlpha *= shown;
-        bool sprint = orbLevelUpType < 1.5f;
         DrawPlate(area, platePanel, .92f);
         Fill(At(10, 9, 5, 44), sprint ? Brass : Mint);
-        Write(At(28, 6, 290, 28), Txt("level.title"), 21, sprint ? Brass : Mint, bold: true);
-        Write(
-            At(28, 31, 290, 25),
-            sprint
-                ? Txt("level.sprint", sprintSkillLevel)
-                : Txt("level.health", hpSkillLevel, hpPerLevel),
-            19,
-            Cream
-        );
+        // Eine einzelne Zeile steht in der Mitte
+        Write(At(28, Blank(note) ? 17 : 6, 290, 28), title, 21, sprint ? Brass : Mint, bold: true);
+        Write(At(28, Blank(title) ? 18 : 31, 290, 25), note, 19, Cream);
     }
 
     /// <summary>Gibt die Grafiken der Anzeigen frei.</summary>

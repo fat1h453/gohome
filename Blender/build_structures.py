@@ -1131,8 +1131,198 @@ def inuit_pack():
     return m
 
 
+# --- Speicherterminal am Wrack ------------------------------------------------------------------------------
+# Die Vorderseite zeigt nach -z: Fuer den Betrachter ist rechts dann +x, Schrift und "E" sind nicht spiegelverkehrt.
+# Ursprung ist die Mitte des Bildschirms. Die Projektion, Funken und das Schweben zeichnet das Spiel
+# (Fernlicht.TerminalRendering.cs), dort stehen dieselben Masse.
+
+NEON = (0.24, 1.0, 0.10)
+TERM_W, TERM_H, TERM_CUT = 1.25, 0.80, 0.30  # halbe Breite, halbe Hoehe, abgeschraegte Ecken
+TERM_BAR = 0.17  # Breite des Rahmens
+TERM_BREAK = (0.98, 0.62, 0.0)  # hier fehlt die Ecke oben rechts
+
+
+def terminal_soot(color, p, reach=0.62):
+    d = math.dist(p, TERM_BREAK)
+    return mix(SOOT, color, min(1, max(0.10, (d - 0.16) / reach)))
+
+
+def terminal_frame():
+    """Bedienterminal aus dem Cockpit: Emaillerahmen mit Kupferecken, zersprungene Bildroehre, Ecke abgerissen."""
+    m = Model("termFrame", 71)
+    w, h, cut, bar = TERM_W, TERM_H, TERM_CUT, TERM_BAR
+    # Umriss von der Bruchstelle oben links herum bis zur Bruchstelle rechts
+    outer = [(0.60, h), (0.0, h), (-w + cut, h), (-w, h - cut), (-w, 0.0), (-w, -h + cut), (-w + cut, -h), (0.0, -h),
+             (w - cut, -h), (w, -h + cut), (w, 0.06)]  # fmt: skip
+    iw, ih, ic = w - bar, h - bar, cut * 0.78
+    inner = [(0.52, ih), (0.0, ih), (-iw + ic, ih), (-iw, ih - ic), (-iw, 0.0), (-iw, -ih + ic), (-iw + ic, -ih), (0.0, -ih),
+             (iw - ic, -ih), (iw, -ih + ic), (iw, 0.13)]  # fmt: skip
+    front, back, lip = -0.13, 0.10, 0.045
+    corner = (2, 5, 8)  # Abschnitte ueber den schraegen Ecken
+    for k in range(len(outer) - 1):
+        o0, o1, i0, i1 = outer[k], outer[k + 1], inner[k], inner[k + 1]
+        color = COPPER if k in corner else (0.80, 0.78, 0.70)
+
+        def at(p, q, t, z):
+            return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, z)
+
+        # Querschnitt aus sechs Punkten: abgeschraegte Kanten vorne
+        cuts = []
+        for o, i in ((o0, i0), (o1, i1)):
+            cuts.append([at(o, i, 0, back), at(o, i, 0, front + lip), at(o, i, 0.24, front), at(o, i, 0.76, front),
+                         at(o, i, 1, front + lip), at(o, i, 1, back)])  # fmt: skip
+        steps = 4  # kurze Stuecke, damit der Russ weich verlaeuft
+        for s in range(steps):
+            a = [mix(p, q, s / steps) for p, q in zip(*cuts)]
+            b = [mix(p, q, (s + 1) / steps) for p, q in zip(*cuts)]
+            for j in range(6):
+                n = (j + 1) % 6
+                part = color if j in (1, 2, 3) else (TEAL if k not in corner else COPPER_DARK)
+                m.face([a[j], a[n], b[n], b[j]], [terminal_soot(part, p) for p in (a[j], a[n], b[n], b[j])], 0.04)
+    # Bruchkanten: gezacktes Blech, das aus dem Rahmen ragt
+    for o, i, along in ((outer[0], inner[0], (1, 0)), (outer[-1], inner[-1], (0, 1))):
+        for n in range(5):
+            t0, t1 = n / 5, (n + 1) / 5
+            a, b = mix(o, i, t0), mix(o, i, t1)
+            tip = 0.05 + 0.13 * m.rng.random()
+            bend = m.rng.uniform(-0.09, 0.05)
+            for z in (front + 0.01, back - 0.01):
+                m.face([(a[0], a[1], z), (b[0], b[1], z), ((a[0] + b[0]) / 2 + along[0] * tip, (a[1] + b[1]) / 2 + along[1] * tip, z + bend)],
+                       mix(SOOT, STEEL_DARK, 0.35 + 0.4 * m.rng.random()), 0.1)  # fmt: skip
+        m.face([(o[0], o[1], front), (i[0], i[1], front), (i[0], i[1], back), (o[0], o[1], back)], SOOT)
+    # Messingringe und Nieten am Rahmen
+    for x, y in ((-0.62, h - bar / 2), (0.30, h - bar / 2), (-0.62, -h + bar / 2), (0.62, -h + bar / 2)):
+        m.box((x, y, front + 0.052), (0.055, bar + 0.035, 0.14), terminal_soot(BRASS, (x, y, 0)))
+    for y in (0.34, -0.34):
+        m.box((-w + bar / 2, y, front + 0.052), (bar + 0.035, 0.055, 0.14), BRASS)
+    m.box((w - bar / 2, -0.30, front + 0.052), (bar + 0.035, 0.055, 0.14), BRASS)
+    studs = [(-w + 0.20, h - 0.20), (-w + 0.20, -h + 0.20), (w - 0.20, -h + 0.20), (-0.30, h - bar / 2), (0.0, h - bar / 2),
+             (-0.30, -h + bar / 2), (0.30, -h + bar / 2), (w - bar / 2, -0.12)]  # fmt: skip
+    rivets(m, [(x, y, front - 0.004) for x, y in studs], 0.021)
+    # Anzeigen im linken Holm: eine lebt noch
+    porthole(m, (-w + bar / 2, 0.10, front - 0.004), (0, 0, -1), 0.052, HOT, BRASS, 10)
+    porthole(m, (-w + bar / 2, -0.10, front - 0.004), (0, 0, -1), 0.052, (0.13, 0.20, 0.22), BRASS, 10)
+
+    # Bildroehre: dunkles Glas, zur Bruchstelle hin herausgebrochen
+    glass = (0.030, 0.085, 0.070)
+    rim = [(-iw + ic, ih), (-iw, ih - ic), (-iw, -ih + ic), (-iw + ic, -ih), (iw - ic, -ih), (iw, -ih + ic), (iw, 0.02),
+           (0.90, 0.13), (0.78, 0.10), (0.72, 0.27), (0.56, 0.30), (0.50, 0.47), (0.34, 0.52), (0.36, ih)]  # fmt: skip
+    for k in range(len(rim)):
+        p, q = rim[k], rim[(k + 1) % len(rim)]
+        m.face([(-0.1, -0.05, 0.0), (p[0], p[1], -0.02), (q[0], q[1], -0.02)], [shine(glass, 1.5), glass, glass], 0.06)
+        if 6 <= k <= 12:  # helle Bruchkante des Glases
+            m.tube([(p[0], p[1], -0.026), (q[0], q[1], -0.026)], 0.009, 3, [(0.42, 0.62, 0.56)], cap=False)
+    # Risse: von der Bruchstelle strahlenfoermig ins Glas, mit Seitenaesten und zwei Querringen
+    crack = (0.40, 0.60, 0.54)
+    for k, (angle, length) in enumerate(((3.30, 1.25), (3.62, 0.85), (3.93, 1.45), (4.25, 0.80), (4.52, 0.95))):
+        x, y = 0.74 + 0.05 * math.cos(angle), 0.30 + 0.05 * math.sin(angle)
+        path = [(x, y, -0.027)]
+        for n in range(6):
+            angle += m.rng.uniform(-0.28, 0.28)
+            x, y = x + math.cos(angle) * length / 6, y + math.sin(angle) * length / 6
+            if abs(x) > iw - 0.03 or y < -ih + 0.03:
+                break
+            path.append((x, y, -0.027))
+            if n in (1, 3):
+                side = angle + (0.8 if (n + k) % 2 else -0.8)
+                m.tube([(x, y, -0.026), (x + 0.13 * math.cos(side), y + 0.13 * math.sin(side), -0.026)], [0.004, 0.001], 3, [crack], cap=False)
+        m.tube(path, [0.007 - 0.006 * n / len(path) for n in range(len(path))], 3, [crack], cap=False)
+
+    # Innenleben hinter der Bruchstelle: Platine, Roehren, Federn
+    m.box((0.76, 0.34, 0.06), (0.58, 0.52, 0.03), (0.10, 0.23, 0.17), 0, 0.12)
+    for x, y, r in ((0.60, 0.44, 0.030), (0.70, 0.42, 0.024), (0.86, 0.22, 0.032)):
+        m.tube([(x, y, 0.05), (x, y, -0.04), (x, y, -0.07)], [r, r, r * 0.3], 7, [BRASS, (0.36, 0.42, 0.40)])
+    for x, y in ((0.62, 0.32), (0.74, 0.30), (0.92, 0.38), (0.84, 0.46)):
+        m.box((x, y, 0.03), (0.07, 0.035, 0.04), terminal_soot(COPPER, (x, y, 0), 0.4), 0, 0.15)
+    # Holm der fehlenden Ecke, verbogen, und ein loses Blech
+    m.tube([(0.58, 0.70, 0.02), (0.82, 0.73, 0.0), (0.94, 0.66, -0.07), (0.98, 0.54, -0.12)], [0.026, 0.024, 0.020, 0.012], 5, [COPPER_DARK, STEEL_DARK])
+    m.tube([(1.16, 0.10, 0.02), (1.18, 0.26, 0.0), (1.12, 0.36, 0.05)], [0.024, 0.020, 0.010], 5, [STEEL_DARK])
+    m.face([(1.10, 0.10, -0.12), (1.24, 0.08, -0.12), (1.33, 0.27, -0.20), (1.21, 0.33, -0.17)], mix(SOOT, CREAM, 0.45), 0.1)
+
+    # Gehaeuse hinten: Wanne mit Kupferringen und Lueftungsschlitzen
+    shell = [(0.09, 1.02, 0.60), (0.24, 0.92, 0.52), (0.40, 0.52, 0.34), (0.47, 0.30, 0.20)]
+    rings = [[(x * a, y * b, z) for x, y in ((-1, -0.55), (-0.72, -1), (0.72, -1), (1, -0.55), (1, 0.30), (0.42, 1), (-0.72, 1), (-1, 0.55))]
+             for z, a, b in shell]  # fmt: skip
+    m.rings(rings, [TEAL_DARK, TEAL, COPPER_DARK], 0.05)
+    for k in range(5):
+        m.box((-0.42 + k * 0.17, -0.12, 0.455 - 0.02 * abs(k - 1.7)), (0.05, 0.26, 0.05), DARK)
+    m.torus((-0.05, 0, 0.44), 0.18, 0.022, COPPER, 14, (0, 0, 1), 4)
+    # Schwebeduesen unten: links in Betrieb, rechts ausgebrannt
+    for s in (-1, 1):
+        x = s * 0.66
+        m.box((x, -h - 0.035, 0.0), (0.30, 0.10, 0.20), COPPER_DARK, taper=1.1)
+        m.lathe([(0.085, -h - 0.17), (0.125, -h - 0.15), (0.105, -h - 0.07)], 10, [BRASS, COPPER], (x, 0, 0))
+        disc(m, (x, -h - 0.165, 0), (0, 1, 0), 0.085, CYAN if s < 0 else SOOT, 10)
+    # Projektoren: gruene Linsen in den Ecken, eine ist blind
+    for x, y, alive in ((-0.98, 0.52, True), (-0.98, -0.52, True), (0.98, -0.52, True), (0.0, -0.60, False)):
+        m.tube([(x, y, -0.05), (x, y, -0.155)], [0.050, 0.036], 8, [BRASS])
+        disc(m, (x, y, -0.158), (0, 0, -1), 0.034, (0.36, 1.0, 0.46) if alive else (0.10, 0.17, 0.14), 8)
+    # Geknickte Antenne
+    m.tube([(-0.86, h - 0.02, 0.03), (-0.86, h + 0.05, 0.03)], 0.030, 6, [BRASS])
+    m.tube([(-0.86, h + 0.05, 0.03), (-0.88, h + 0.30, 0.03), (-0.74, h + 0.42, 0.0)], [0.010, 0.008, 0.005], 4, [COPPER])
+    m.blob((-0.735, h + 0.425, 0.0), (0.020, 0.020, 0.020), RED, 0, None, 1, vary=0)
+    return m
+
+
+def terminal_cable(name, seed, length, sheath, strands):
+    """Abgerissenes Kabel, haengt vom Ursprung herab. Am Ende stehen blanke Kupferlitzen ab."""
+    m = Model(name, seed)
+    path = [(0.0, 0.03, 0.0), (0.02, -length * 0.22, -0.03), (-0.03, -length * 0.52, -0.05), (0.03, -length * 0.80, -0.02), (0.09, -length, 0.0)]
+    path = arc(path, 3)
+    m.tube(path, 0.019, 6, [sheath, shine(sheath, 0.8)])
+    m.torus((0, 0, 0), 0.026, 0.009, BRASS, 8, (0, 1, 0), 3)
+    end = path[-1]
+    for k in range(strands):
+        w = k * TAU / strands + m.rng.uniform(-0.3, 0.3)
+        out, down = 0.045 + 0.05 * m.rng.random(), 0.05 + 0.07 * m.rng.random()
+        m.tube([end, (end[0] + out * 0.5 * math.sin(w), end[1] - down * 0.7, end[2] + out * 0.5 * math.cos(w)),
+                (end[0] + out * math.sin(w), end[1] - down, end[2] + out * math.cos(w))], [0.0065, 0.005, 0.003], 3, [(0.86, 0.50, 0.26)])  # fmt: skip
+    return m
+
+
+def terminal_cable_long():
+    return terminal_cable("termCableA", 72, 0.62, (0.13, 0.14, 0.17), 6)
+
+
+def terminal_cable_short():
+    return terminal_cable("termCableB", 73, 0.40, (0.62, 0.20, 0.15), 5)
+
+
+def terminal_key():
+    """Speicherknopf: ein koerperliches "E", 0.40 m hoch, Vorderseite nach -z, Ruecken des Buchstabens links (-x)."""
+    m = Model("termKey", 74)
+    x0, x1, x2 = -0.15, -0.055, 0.15
+    y = (-0.20, -0.112, -0.044, 0.044, 0.112, 0.20)
+    # Umriss gegen den Uhrzeigersinn, der mittlere Balken ist etwas kuerzer
+    outline = [(x0, y[0]), (x2, y[0]), (x2, y[1]), (x1, y[1]), (x1, y[2]), (x2 - 0.035, y[2]), (x2 - 0.035, y[3]), (x1, y[3]),
+               (x1, y[4]), (x2, y[4]), (x2, y[5]), (x0, y[5])]  # fmt: skip
+    blocks = [(x0, x1, y[0], y[5]), (x1, x2, y[0], y[1]), (x1, x2 - 0.035, y[2], y[3]), (x1, x2, y[4], y[5])]
+    front, edge, back = -0.055, -0.035, 0.045
+    size = 0.016  # Fase
+
+    def inset(k):
+        # Eckpunkt um die Fase nach innen versetzt: Summe der Normalen beider Kanten
+        (ax, ay), (bx, by), (cx, cy) = outline[k - 1], outline[k], outline[(k + 1) % len(outline)]
+        n0, n1 = unit((ay - by, bx - ax, 0)), unit((by - cy, cx - bx, 0))
+        return (bx + size * (n0[0] + n1[0]), by + size * (n0[1] + n1[1]))
+
+    small = [inset(k) for k in range(len(outline))]
+    for k in range(len(outline)):
+        n = (k + 1) % len(outline)
+        p, q, a, b = outline[k], outline[n], small[k], small[n]
+        m.face([(*p, edge), (*q, edge), (*b, front), (*a, front)], shine(NEON, 0.86), 0)
+        m.face([(*p, edge), (*q, edge), (*q, back), (*p, back)], shine(NEON, 0.52), 0)
+    s = size
+    for k, (a, b, c, d) in enumerate(blocks):
+        left = a + s if k == 0 else a - s
+        m.face([(left, c + s, front), (b - s, c + s, front), (b - s, d - s, front), (left, d - s, front)], NEON, 0)
+        m.face([(a, c, back), (b, c, back), (b, d, back), (a, d, back)], shine(NEON, 0.35), 0)
+    return m
+
+
 BUILDERS = [igloo, ruin, dock, honeycomb, relay, plane, shuttle, chest, rope, jug, flame, gun2, grapnel, fishing_rod,
-            sting, inuit_body, inuit_head, inuit_upper, inuit_fore, inuit_thigh, inuit_shin, inuit_pack]  # fmt: skip
+            sting, inuit_body, inuit_head, inuit_upper, inuit_fore, inuit_thigh, inuit_shin, inuit_pack,
+            terminal_frame, terminal_cable_long, terminal_cable_short, terminal_key]  # fmt: skip
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))

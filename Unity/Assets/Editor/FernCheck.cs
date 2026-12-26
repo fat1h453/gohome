@@ -44,7 +44,13 @@ public static class FernCheck
             CheckStations();
             var starWorld = NewWorld(42);
             FernStar.Check(starWorld, Expect);
+            FernWelt.Check(starWorld, Expect);
             UnityEngine.Object.DestroyImmediate(starWorld.gameObject);
+            var figureWorld = NewWorld(42);
+            FernFigure.Check(figureWorld, Expect);
+            UnityEngine.Object.DestroyImmediate(figureWorld.gameObject);
+            FernTerminal.Check(Expect);
+            FernBlows.Check(Expect);
             ExportIntro();
         }
         finally
@@ -183,6 +189,10 @@ public static class FernCheck
         Expect(
             (int)Call(game, "ChangedTools") == 0,
             "Debug-Menü: nach dem Speichern noch geändert"
+        );
+        Expect(
+            !PlayerPrefs.HasKey("fernlicht.hpSkillLevel"),
+            "Debug-Menü: speichert Fertigkeitsstufen, das darf nur das Terminal"
         );
         Set(game, "tools", null);
         Call(game, "LoadTuning");

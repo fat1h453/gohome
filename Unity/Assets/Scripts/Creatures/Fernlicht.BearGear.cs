@@ -33,7 +33,7 @@ public sealed partial class Fernlicht
     /// </summary>
     void KnuckleFlames(Animal e, Pose p, float side)
     {
-        float blaze = cfg.bearFlameSize * (1 - p.fallen);
+        float blaze = cfg.bearFlameSize * (1 - p.fallen) * FlameGlow();
         if (blaze <= .01f)
             return;
         Matrix4x4 paw = parent * PawMatrix(side);

@@ -20,6 +20,45 @@ public sealed partial class Fernlicht
         public float seeEyes = 45; // Leuchtaugen bei Nacht
         public float seePeople = 120; // Inuit, Biene, Respawnkanister
         public float seeLamps = 35; // Lichtschein von Lampen, ab der Figur
+
+        // Abstand zur Figur, ab dem etwas zu leuchten beginnt (m), Debug-Seite Glow, siehe Rendering/Fernlicht.Glow.cs
+        public float glowStation = 2000; // Licht, Ring und Leuchtfarben der Atmungskanister
+        public float glowBloom = 35; // Lichtschein der Leuchtblüten
+        public float glowRuin = 35; // Lichtschein der Ruinen
+        public float glowApe = 26; // Früchte am Gorillaplatz
+        public float glowLampGlass = GlowFar; // Lampenglas, der Lichtschein ist seeLamps
+        public float glowBloomPetals = GlowFar;
+        public float glowRuinStone = GlowFar; // Schriftzeichen
+        public float glowIgloo = GlowFar;
+        public float glowMast = 1000; // rotes Leuchtfeuer, weist den Weg über die ganze Karte
+        public float glowHive = GlowFar; // Waben und kreisende Funken
+        public float glowWreck = GlowFar;
+        public float glowDock = GlowFar; // Greifhaken-Stationen und das Seil des Hakens
+        public float glowChest = GlowFar;
+        public float glowCrate = GlowFar;
+        public float glowItems = GlowFar; // Seile und Angel, wenn sie in der Welt liegen
+        public float glowInuit = GlowFar; // Ausrüstung des Inuit
+        public float glowShuttle = GlowFar;
+        public float glowStar = GlowFar; // Respawnkanister
+        public float glowSignal = GlowFar; // blinkende Masten im Schnee
+        public float glowSolar = GlowFar;
+        public float glowPipe = GlowFar;
+        public float glowGlowFern = GlowFar;
+        public float glowMushrooms = GlowFar;
+        public float glowFerns = GlowFar;
+        public float glowGrass = GlowFar; // Blüten im Gras
+        public float glowPlantain = GlowFar; // Bananenstauden am Gorillaplatz
+        public float glowVines = GlowFar; // Ranken und Astwerk
+        public float glowLilies = GlowFar;
+        public float glowTrees = GlowFar; // Bänder und Knospen an Bäumen
+        public float glowCactus = GlowFar;
+        public float glowCrystals = GlowFar; // Eis
+        public float glowSpires = GlowFar; // Felsnadeln
+        public float glowAnimals = GlowFar; // Leuchtmuster der Tiere, mal Faktor der Art
+        public float glowFlames = GlowFar; // Flammen und Düsen der Tiere, mal Faktor der Art
+        public float glowFireflies = 40; // Glühwürmchen, sie schweben nur bis rund 25 m
+        public float glowSunDust = 40; // Sonnenstaub im Herbst
+        public float glowSparks = 40; // Funken in der Wüste
         public float fog = 1; // Dichte des Nebels, er begrenzt die Sicht zusätzlich
 
         public float sprintGate = 3.8f; // Tempo, ab dem die Sprintanimation einsetzt (m/s)
@@ -32,6 +71,18 @@ public sealed partial class Fernlicht
         public float grappleSpeed = 0.856f; // Tempo des Greifhakens
         public float grappleRange = 37.0f; // Reichweite des Greifhakens (m)
         public float cadence = 1.0f; // Schrittfrequenz
+
+        // Figur: Gesicht, Kleidung und Ausrüstung
+        public float faceHurt = .75f; // ab diesem Lebensanteil sieht die Figur angeschlagen aus
+        public float faceWounded = .45f; // ab hier verletzt
+        public float faceCritical = .2f; // ab hier kritisch
+        public float facePreview = 0; // Ausdruck festhalten: 0 = nach HP, 1 = gesund bis 4 = kritisch
+        public float ledGlow = 1; // Helligkeit der LEDs am Gürtel
+        public float ledFlicker = 1; // Tempo ihres Flackerns, 0 = gleichmäßig
+        public float ledWorking = 5; // so viele der acht LEDs leuchten noch
+        public float chestGauge = 1; // Größe der eckigen CO2-Anzeige auf der Brust
+        public float antennaWobble = 1; // Wackeln der geknickten Antenne
+        public float randomLook = 1; // Figureneditor beginnt mit einer zufälligen Figur (0 = aus)
         public float xp = 1.0f; // Faktor für das Sprint-Training
         public float notice = 3.5f; // Dauer der Stufenanzeige in Sekunden
         public float arrow = 1.0f; // Größe des Stufenpfeils
@@ -72,12 +123,17 @@ public sealed partial class Fernlicht
         public float sneakSense = 3.7f; // größter Abstand, auf den Tiere eine schleichende Figur bemerken (m)
         public float nightWindup = 0.82f; // Dauer des Ausholens bei Nacht im Verhältnis zum Tag
         public float nightPause = 0.74f; // Pause zwischen Angriffen bei Nacht im Verhältnis zum Tag
+        public float blowStrike = 0.15f; // so lange vor dem Treffer beginnt der sichtbare Schlag der Tiere (s)
+        public float blowHold = 0.1f; // Nachhalten nach dem Treffer (s)
+        public float blowReturn = 0.42f; // Rückkehr in die Ausgangslage (s)
+        public float blowPower = 1.0f; // Weite der Schlagbewegung
         public float stingReach = 1.28f; // Reichweite des Bienenstichs (m)
         public float stingPause = 2.2f; // Pause zwischen zwei Stichen (s)
         public float smallNight = 0.5f; // ab diesem Grad der Nacht greifen Vögel und Fische an (0 = immer, 1 = tiefste Nacht)
         public float birdInterval = 14.0f; // Pause zwischen zwei Sturzflügen (s)
         public float birdWarning = 1.2f; // Dauer der Warnung vor dem Sturzflug (s)
         public float birdSpeed = 10.5f; // Tempo im Sturzflug (m/s)
+        public float birdReturn = 1.8f; // Dauer des Rückflugs auf die Kreisbahn (s)
         public float fishReach = 1.5f; // Abstand, auf den Fische zubeißen (m)
         public float fishWarning = 0.7f; // Dauer der Warnung vor dem Biss (s)
         public float fishPause = 4.0f; // Pause zwischen zwei Bissen eines Fischs (s)
@@ -116,6 +172,13 @@ public sealed partial class Fernlicht
         public float timeScale = 1.0f; // Spieltempo
         public float threatHint = 1.0f; // Stärke des Gefahrenhinweises am Bildrand
         public float lightning = 1.0f; // Häufigkeit der Blitze im Wasserbiom
+        public float lightningLight = 1.0f; // so hell beleuchtet ein Blitz Landschaft und Himmel
+        public float lightningFlicker = 3; // Lichtstöße je Blitz
+        public float lightningBolts = .75f; // Anteil der Blitze, die man als Linie am Himmel sieht
+        public float thunderVolume = 1.0f; // Lautstärke des Donners
+        public float rainAmount = 1.0f; // Menge der Regentropfen
+        public float rainStrength = 1.0f; // Größe, Deckkraft und Tempo der Tropfen, Ringe am Boden
+        public float rainVolume = 1.0f; // Lautstärke des Regens
         public float nightRespawn = 1.5f; // Tempo der Wiederkehr der Tiere bei Nacht
         public float weather = 2.0f; // Partikeldichte des Wetters
         public float wind = 1.0f; // Windfaktor für alle Biome
@@ -137,7 +200,7 @@ public sealed partial class Fernlicht
         public float starCarrySize = 0.3f; // Größe am Rucksack (m)
         public float starPlacedSize = 1.25f; // Größe im platzierten Zustand (m)
         public float starSense = 16.0f; // ab hier bemerkt er die Spielfigur und hält an (m)
-        public float starFaceRadius = 11.0f; // ab hier dreht er sich zur Spielfigur (m)
+        public float starFaceRadius = 60.0f; // ab hier dreht er sich zur Spielfigur, von hinten wäre das R spiegelverkehrt (m)
         public float starWaveRadius = 7.0f; // ab hier winkt er (m)
         public float starSpin = 0.7f; // Umdrehungen je Sekunde als Windrad
         public float starPropeller = 5.0f; // Umdrehungen je Sekunde der Propeller
@@ -146,6 +209,46 @@ public sealed partial class Fernlicht
         public float starBack = 0.5f; // Platz am Rucksack: nach hinten (m)
         public float starHeight = 1.5f; // Platz am Rucksack: über dem Boden (m)
         public float starFlight = 38.0f; // Tempo beim Transport (m/s)
+        public float starFaceCamera = 1.0f; // getragen zur Kamera schauen, damit das R lesbar ist (0 = Laufrichtung)
+        public float starHelpSize = 0.85f; // Größe beim Helfen am Todesort (m)
+        public float starHelpCome = 2.3f; // Anflug am Todesort, die Figur sinkt zusammen (s)
+        public float starHelpRise = 2.8f; // Aufstehen am Todesort (s)
+        public float starHelpWave = 2.0f; // Abschied am Todesort (s)
+        public float starBreathTime = 4.5f; // Beatmung mit CO2 im Stehen (s)
+        public float starBreathBubbles = 18.0f; // CO2-Blasen je Sekunde
+        public float starBreathGap = 0.8f; // Abstand beim Beatmen (m)
+        public float starLife = 60.0f; // Leben nach der Beatmung (% des Höchstwerts)
+        public float starShield = 6.0f; // Schutz nach dem Aufstehen (s)
+        public float starScare = 9.0f; // so weit hält der Helfer Tiere fern (m)
+        public float termSide = 3.4f; // Terminal: Abstand seitlich der Nase des Wracks (m)
+        public float termAhead = 5.6f; // Terminal: Abstand zur Mitte des Wracks nach vorn (m)
+        public float termHeight = 2.1f; // Terminal: Schwebehöhe der Bildschirmmitte (m)
+        public float termSize = 1.0f; // Terminal: Größe
+        public float termLean = 6.0f; // Terminal: Neigung nach hinten (Grad)
+        public float termRoll = 4.0f; // Terminal: Schräglage (Grad)
+        public float termSway = 0.055f; // Terminal: wie weit es auf und ab schwebt (m)
+        public float termWobble = 2.6f; // Terminal: wie stark es kippelt (Grad)
+        public float termSpeed = 1.0f; // Tempo des Schwankens, auch beim Knopf
+        public float termProject = 0.26f; // Abstand der Projektion vor dem Rahmen (m)
+        public float termBright = 1.0f; // Helligkeit der Projektion
+        public float termGlow = 60.0f; // ab hier leuchten Projektion und Knopf (m)
+        public float termSee = 140.0f; // Sichtweite des Terminals (m)
+        public float termText = 1.0f; // Schriftgröße auf der Projektion
+        public float termLongDate = 0.0f; // Datum ausgeschrieben statt in Zahlen (1 = ja)
+        public float termFlicker = 1.0f; // Stärke der Bildstörungen
+        public float termSparks = 26.0f; // Funkenschläge je Minute
+        public float termSparkCount = 9.0f; // Funken je Funkenschlag
+        public float termSparkSize = 1.0f; // Größe der Funken
+        public float termSparkSee = 45.0f; // Sichtweite der Funken (m)
+        public float termVolume = 1.0f; // Lautstärke von Funken und Speichern
+        public float termKeySize = 0.4f; // Speicherknopf: Höhe des E (m)
+        public float termKeySide = 0.86f; // Speicherknopf: Platz rechts der Bildschirmmitte (m)
+        public float termKeyHeight = -1.06f; // Speicherknopf: Platz über der Bildschirmmitte (m)
+        public float termKeyFront = 0.42f; // Speicherknopf: Platz vor dem Rahmen (m)
+        public float termKeySway = 0.035f; // Speicherknopf: wie stark er schwankt (m)
+        public float termKeyBright = 1.0f; // Speicherknopf: Helligkeit
+        public float termReach = 2.4f; // Speicherknopf: bedienbar bis zu diesem Abstand (m)
+        public float starFall = 4.0f; // aus dieser Höhe fällt die Figur noch zu Boden, sonst wird sie getragen (m)
     }
 
     readonly Tuning cfg = new Tuning(); // aktuelle Einstellwerte, im Debug-Menü änderbar
@@ -165,6 +268,7 @@ public sealed partial class Fernlicht
             PlayerPrefs.SetInt("fernlicht.particleDensity2Applied", 1);
             PlayerPrefs.Save();
         }
+        AdoptLampRange();
         // Frühere Vorgaben wurden mitgespeichert und gelten nicht als eigene Einstellung
         ReplaceOldDefault("hpSkillBaseSeconds", 20f, 50f);
         ReplaceOldDefault("sprintSkillSpeedMultiplier", 1.15f, 1.1f);
@@ -180,11 +284,6 @@ public sealed partial class Fernlicht
             if (!keep)
                 tool.set(value);
         }
-        hpSkillProgress = Mathf.Max(0, PlayerPrefs.GetFloat("fernlicht.hpSkillProgress", 0));
-        sprintSkillProgress = Mathf.Max(
-            0,
-            PlayerPrefs.GetFloat("fernlicht.sprintSkillProgress", 0)
-        );
         hpSkillLevel = Mathf.Min(hpSkillLevel, hpSkillMaxLevel);
         sprintSkillLevel = Mathf.Min(sprintSkillLevel, sprintSkillMaxLevel);
         maxLife = 100f + (hpSkillLevel - 1) * hpPerLevel;

@@ -24,6 +24,7 @@ public sealed partial class Fernlicht
         public float sway; // seitliches Pendeln (m)
         public float gust; // zusätzliche Dichte bei Böen
         public float glow; // 1 = leuchtet selbst und wird nachts nicht dunkler
+        public bool rain; // gehorcht den Reglern für Menge und Stärke des Regens
         public float night = 1; // Dichte bei Nacht im Verhältnis zum Tag
         public Vector3 box = new Vector3(34, 14, 34); // Raum um die Kamera (m)
         public float lift = 3; // Mitte des Raums über der Spielfigur (m)
@@ -178,31 +179,51 @@ public sealed partial class Fernlicht
             a = new Color(.82f, .92f, 1f, .07f),
             b = new Color(.93f, .97f, 1f, .15f),
         },
-        // Wasser: Dauerregen und Gischt
+        // Wasser: Wolkenbruch aus nahen Tropfen und dichten Schwaden dahinter, dazu Gischt
         new WeatherLayer
         {
             biome = BiomeWater,
             shape = ShapeStreak,
-            count = 1500,
-            size = .011f,
-            stretch = 38,
-            fall = 15,
-            wind = .45f,
+            rain = true,
+            count = 4200,
+            size = .0105f,
+            stretch = 62,
+            fall = 21,
+            wind = .6f,
+            gust = .35f,
+            box = new Vector3(30, 16, 30),
+            a = new Color(.74f, .9f, 1f, .42f),
+            b = new Color(.92f, .99f, 1f, .78f),
+        },
+        new WeatherLayer
+        {
+            biome = BiomeWater,
+            shape = ShapeStreak,
+            rain = true,
+            count = 5200,
+            size = .021f,
+            stretch = 52,
+            fall = 24,
+            wind = .75f,
             gust = .5f,
-            a = new Color(.78f, .92f, 1f, .38f),
-            b = new Color(.9f, .98f, 1f, .7f),
+            box = new Vector3(78, 26, 78),
+            lift = 8,
+            a = new Color(.62f, .8f, .9f, .2f),
+            b = new Color(.8f, .93f, 1f, .42f),
         },
         new WeatherLayer
         {
             biome = BiomeWater,
             shape = ShapeMist,
-            count = 20,
-            size = 2.3f,
-            wind = .35f,
-            box = new Vector3(40, 4, 40),
-            lift = .6f,
-            a = new Color(.6f, .8f, .86f, .06f),
-            b = new Color(.72f, .88f, .92f, .13f),
+            rain = true,
+            count = 34,
+            size = 2.6f,
+            wind = .8f,
+            gust = .8f,
+            box = new Vector3(44, 5, 44),
+            lift = .5f,
+            a = new Color(.6f, .8f, .86f, .07f),
+            b = new Color(.74f, .9f, .95f, .16f),
         },
     };
 
@@ -221,7 +242,26 @@ public sealed partial class Fernlicht
         var shader = Resources.Load<Shader>("Weather");
         if (!shader)
             return;
-        const int n = MaxWeatherParticles;
+        weatherMesh = MakeWeatherMesh(MaxWeatherParticles);
+        InitializeStorm();
+        foreach (WeatherLayer layer in weatherLayers)
+        {
+            layer.material = new Material(shader);
+            layer.material.SetVector("_Box", layer.box);
+            layer.material.SetColor("_ColorA", layer.a);
+            layer.material.SetColor("_ColorB", layer.b);
+            layer.material.SetFloat("_Shape", layer.shape);
+            layer.material.SetFloat("_Size", layer.size);
+            layer.material.SetFloat("_Stretch", layer.stretch);
+            layer.material.SetFloat("_Sway", layer.sway);
+            layer.material.SetFloat("_Glow", layer.glow);
+            layer.material.SetFloat("_Fine", layer.rain && layer.shape == ShapeStreak ? 1 : 0);
+        }
+    }
+
+    /// <summary>Teilchenvorrat mit n zur Kamera gedrehten Flächen, die Weather.shader verteilt und bewegt.</summary>
+    static Mesh MakeWeatherMesh(int n)
+    {
         var places = new Vector3[n * 4];
         var corners = new Vector4[n * 4];
         var seeds = new Vector2[n * 4];
@@ -242,26 +282,19 @@ public sealed partial class Fernlicht
             for (int k = 0; k < 6; k++)
                 triangles[i * 6 + k] = i * 4 + order[k];
         }
-        weatherMesh = new Mesh { name = "Weather particles" };
-        weatherMesh.vertices = places;
-        weatherMesh.SetUVs(0, corners);
-        weatherMesh.SetUVs(1, seeds);
-        weatherMesh.triangles = triangles;
-        // Die Grafikkarte verschiebt die Teilchen, deshalb darf Unity die Schicht nie ausblenden
-        weatherMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 2000);
-        weatherMesh.UploadMeshData(true);
-        foreach (WeatherLayer layer in weatherLayers)
+        var mesh = new Mesh
         {
-            layer.material = new Material(shader);
-            layer.material.SetVector("_Box", layer.box);
-            layer.material.SetColor("_ColorA", layer.a);
-            layer.material.SetColor("_ColorB", layer.b);
-            layer.material.SetFloat("_Shape", layer.shape);
-            layer.material.SetFloat("_Size", layer.size);
-            layer.material.SetFloat("_Stretch", layer.stretch);
-            layer.material.SetFloat("_Sway", layer.sway);
-            layer.material.SetFloat("_Glow", layer.glow);
-        }
+            name = "Weather particles",
+            indexFormat = UnityEngine.Rendering.IndexFormat.UInt32,
+        };
+        mesh.vertices = places;
+        mesh.SetUVs(0, corners);
+        mesh.SetUVs(1, seeds);
+        mesh.triangles = triangles;
+        // Die Grafikkarte verschiebt die Teilchen, deshalb darf Unity die Schicht nie ausblenden
+        mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 2000);
+        mesh.UploadMeshData(true);
+        return mesh;
     }
 
     /// <summary>Wie stark ein Biom gerade zu sehen ist. Beim Grenzübertritt blendet das Wetter über.</summary>
@@ -308,30 +341,11 @@ public sealed partial class Fernlicht
         {
             float wind = BiomeWind(layer.biome) * layer.wind * (1 + gustLevel * .7f);
             layer.drift.x += wind * dt;
-            layer.drift.y -= layer.fall * dt;
+            layer.drift.y -= LayerFall(layer) * dt;
             layer.drift.z += wind * .22f * dt;
         }
 
-        lightningAge += dt;
-        lightningTimer -= biome == BiomeWater ? dt * cfg.lightning : 0;
-        if (lightningTimer <= 0)
-        {
-            lightningAge = 0;
-            lightningTimer = Rand(16, 38);
-            thunderDelay = Rand(.5f, 2.8f);
-        }
-        // Zwei Lichtstöße, zusammen eine halbe Sekunde. Das bleibt unter drei Blitzen je Sekunde.
-        lightningGlow =
-            Max(
-                Sat(1 - lightningAge * 5.5f),
-                lightningAge > .24f ? .75f * Sat(1 - (lightningAge - .24f) * 3.2f) : 0
-            ) * tide;
-        if (thunderDelay >= 0)
-        {
-            thunderDelay -= dt;
-            if (thunderDelay < 0)
-                Sound("thunder" + Whole(Rand(0, 2.99f)), Rand(.55f, .9f) * tide);
-        }
+        TickStorm(dt);
     }
 
     /// <summary>Zeichnet die Wetterschichten rund um die Kamera, je Schicht ein Zeichenaufruf.</summary>
@@ -339,12 +353,14 @@ public sealed partial class Fernlicht
     {
         if (state == StateCrash || !weatherMesh)
             return;
+        DrawBolt();
         foreach (WeatherLayer layer in weatherLayers)
         {
             float share = BiomeShare(layer.biome);
             // cfg.weather hat als Vorgabe 2, das entspricht der einfachen Dichte
             float count =
                 layer.count
+                * LayerAmount(layer)
                 * share
                 * cfg.weather
                 * .5f
@@ -356,13 +372,14 @@ public sealed partial class Fernlicht
             Material m = layer.material;
             m.SetVector("_Origin", new Vector3(cx, y + layer.lift, cz));
             m.SetVector("_Drift", layer.drift);
-            m.SetVector("_Velocity", new Vector3(wind, -layer.fall, wind * .22f));
-            m.SetFloat("_Count", Min(count, MaxWeatherParticles));
+            m.SetVector("_Velocity", new Vector3(wind, -LayerFall(layer), wind * .22f));
+            m.SetFloat("_Count", Min(count, layer.rain ? MaxRainParticles : MaxWeatherParticles));
             m.SetFloat("_Opacity", Sat(share * 1.4f));
             m.SetFloat("_Phase", clock);
             m.SetFloat("_Daylight", daylight);
+            ShapeLayer(layer, share);
             Graphics.DrawMesh(
-                weatherMesh,
+                layer.rain ? rainMesh : weatherMesh,
                 Matrix4x4.identity,
                 m,
                 0,

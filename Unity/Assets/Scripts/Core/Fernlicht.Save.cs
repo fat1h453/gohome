@@ -1,6 +1,12 @@
 using UnityEngine;
 
 // Spielstand, Fortschritt und Zurücksetzen.
+//
+// Zwei Arten von gespeicherten Werten:
+// - Spielfortschritt (Quest, Ausrüstung, Fertigkeiten, Respawnkanister, Aussehen der Figur dieses Spielstands) schreibt
+//   nur SaveSession, und die ruft nur das Terminal am Wrack auf (World/Fernlicht.Terminal.cs).
+// - Einstellungen (Lautstärke, Oberfläche, Tasten, Texte, Debug-Werte, zuletzt gewähltes Aussehen) speichert ihr
+//   Menü sofort.
 public sealed partial class Fernlicht
 {
     /// <summary>Zählt lebende Tiere einer Art.</summary>
@@ -13,8 +19,13 @@ public sealed partial class Fernlicht
         return n;
     }
 
-    /// <summary>Speichert Quest, Ausrüstung und Fertigkeiten. Quest und Ausrüstung stecken gemeinsam in der Zahl stored.</summary>
-    void Save()
+    const string LookKey = "fernlicht.savedLook"; // Aussehen der Figur im Spielstand
+
+    static bool startFresh; // "Restart game": Die neu geladene Szene beginnt ein neues Spiel, obwohl ein Spielstand da ist
+    bool sessionStored; // es gibt einen Spielstand
+
+    /// <summary>Schreibt den ganzen Spielstand. Quest und Ausrüstung stecken gemeinsam in der Zahl stored.</summary>
+    void SaveSession()
     {
         stored = 1 + stage * 10 + ropes + (stinger ? 4 : 0);
         PlayerPrefs.SetInt("fernlicht.hpSkillLevel", hpSkillLevel);
@@ -26,15 +37,65 @@ public sealed partial class Fernlicht
             + (rod ? 256000 : 0)
             + (laser ? 512000 : 0)
             + (rodDropped ? 1024000 : 0);
+        SaveStar();
+        SaveLook();
+        savedAt = PreciseNow();
+        PlayerPrefs.SetString(SavedAtKey, StampOf(savedAt.Value));
         Store(stored);
-        autoSave = 7;
+        sessionStored = true;
+        oldSave = false; // liegt ab jetzt im heutigen Format vor
     }
 
-    /// <summary>Setzt den Questschritt, speichert und füllt die Werte auf.</summary>
+    /// <summary>Liest den Spielstand oder beginnt ohne ihn. Der gespeicherte bleibt in beiden Fällen unverändert.</summary>
+    void LoadSession(bool resume)
+    {
+        hpSkillLevel = sprintSkillLevel = 1;
+        hpSkillProgress = sprintSkillProgress = 0;
+        if (!resume)
+            return;
+        // Die Höchststufen aus dem Debug-Menü begrenzt danach LoadTuning
+        hpSkillLevel = Mathf.Clamp(PlayerPrefs.GetInt("fernlicht.hpSkillLevel", 1), 1, 30);
+        sprintSkillLevel = Mathf.Clamp(PlayerPrefs.GetInt("fernlicht.sprintSkillLevel", 1), 1, 30);
+        hpSkillProgress = Mathf.Max(0, PlayerPrefs.GetFloat("fernlicht.hpSkillProgress", 0));
+        sprintSkillProgress = Mathf.Max(
+            0,
+            PlayerPrefs.GetFloat("fernlicht.sprintSkillProgress", 0)
+        );
+        LoadLook();
+    }
+
+    /// <summary>
+    /// Das zuletzt gewählte Aussehen ist eine Einstellung und ändert sich mit jedem neuen Spiel. Der Spielstand merkt
+    /// sich deshalb sein eigenes, sonst sähe die Figur nach einem abgebrochenen neuen Spiel anders aus.
+    /// </summary>
+    void SaveLook() =>
+        PlayerPrefs.SetString(
+            LookKey,
+            $"{characterPalette},{characterGender},{characterHairStyle},{characterHeadwear},{characterSkinTone},{characterHairTone}"
+        );
+
+    void LoadLook()
+    {
+        string[] parts = PlayerPrefs.GetString(LookKey, "").Split(',');
+        var look = new int[6];
+        if (parts.Length != look.Length)
+            return; // Spielstand aus einer älteren Version
+        for (int i = 0; i < look.Length; i++)
+            if (!int.TryParse(parts[i], out look[i]))
+                return;
+        characterGender = look[1];
+        characterHairStyle = look[2];
+        characterHeadwear = look[3];
+        characterSkinTone = look[4];
+        characterHairTone = look[5];
+        SetCharacterPalette(look[0]);
+        SetCharacterAppearance();
+    }
+
+    /// <summary>Setzt den Questschritt und füllt die Werte auf.</summary>
     void Advance(int n)
     {
         stage = n;
-        Save();
         Sound("reward", .72f);
         Burst(x, y + 1, z, "ember", 26, .126f);
         if (life < maxLife - 2)
@@ -210,7 +271,7 @@ public sealed partial class Fernlicht
         Nearby();
     }
 
-    /// <summary>Schreibt Speichercode und Position.</summary>
+    /// <summary>Schreibt Speichercode und Position. Nur für SaveSession.</summary>
     void Store(int value)
     {
         PlayerPrefs.SetInt("fernlicht.nacht", value);
