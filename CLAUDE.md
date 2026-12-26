@@ -2,9 +2,20 @@
 
 Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel ab und findet über fünf Biome (Dschungel, Herbst, Wüste, Schnee, Wasser) nach Hause. Diese Datei gibt nur den Überblick, Einzelheiten stehen in den verlinkten Dokumenten.
 
+## Zuerst: KI-PLAN.md neu lesen
+
+`KI-PLAN.md` ist der aktuelle Auftrag und **ändert sich zwischen den Sessions**. Alte Aufgaben verschwinden, neue kommen dazu, die Nummern beginnen wieder bei 1.
+
+1. `git fetch` ausführen und nachsehen, ob es auf GitHub Neueres gibt. Der Plan wird auch dort geändert.
+2. `KI-PLAN.md` immer ganz lesen, nie aus dieser Datei oder dem Gedächtnis auf den Inhalt schließen.
+3. Mit `git log -p -3 -- KI-PLAN.md` und dem Abschnitt "Stand" abgleichen: Was ist neu, was schon erledigt?
+4. Nur das Neue oder Geänderte umsetzen. Was aus dem Plan verschwunden ist, bleibt im Spiel, außer der Plan verlangt ausdrücklich die Entfernung.
+5. Widerspricht der neue Plan dem Code oder dieser Datei, gilt der Plan. Ausnahme ist "Was nicht brechen darf": dann erst nachfragen.
+6. `KI-PLAN.md` selbst nicht ändern, sie gehört dem Nutzer.
+
 ## Stand (26.12.2026)
 
-- Alle 6 Aufgaben aus dem aktuellen `KI-PLAN.md` sind umgesetzt (Laufanimation, Respawnkanister, Laubgeräusche, Häufigkeit der Atmungskanister, Textseite, neue Tiere), ebenso die 8 Phasen des Vorgängers. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
+- Alle 6 Aufgaben aus dem `KI-PLAN.md` vom 26.12.2026 (Commit `e56320f`) sind umgesetzt (Laufanimation, Respawnkanister, Laubgeräusche, Häufigkeit der Atmungskanister, Textseite, neue Tiere), ebenso die 8 Phasen des Vorgängers. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
 - Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut. Körper, Gesicht, Haare und Kleidung der Spielfigur sind bewusst unverändert.
 - Noch nie geprüft: Steam Deck, echter Controller, Klänge nach Gehör, Schwierigkeitswerte (auch Cozy und Hard), Bewegungen in Echtzeit. Offene Punkte: `POTENZIELLE-PROBLEME.md`.
 
@@ -78,10 +89,10 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 
 | Datei | Inhalt |
 |---|---|
-| `KI-PLAN.md` | Auftrag und Abnahmekriterien |
+| `KI-PLAN.md` | Aktueller Auftrag, ändert sich zwischen den Sessions |
 | `ENTWICKLER.md` | Code, Regeln, Bauen, Prüfen, Modelle, Schwierigkeit |
 | `BESTAND.md` | Bestandsaufnahme aller Systeme, in Teilen älter als der Code |
 | `RUECKFRAGEN.md` | Offene Entscheidungen mit den getroffenen Annahmen |
 | `BUGFIXES.md`, `POTENZIELLE-PROBLEME.md`, `VORSCHLAEGE.md` | Behobene Fehler, Risiken, Ideen |
 
-Nach größeren Änderungen den Abschnitt "Stand" und die betroffenen Dokumente nachziehen.
+Nach größeren Änderungen den Abschnitt "Stand" (mit Datum und Commit des umgesetzten Plans) und **alle** betroffenen Dokumente der Tabelle nachziehen, auch `BESTAND.md`, `BUGFIXES.md` und `VORSCHLAEGE.md`, dazu die `README.txt`.
