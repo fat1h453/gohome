@@ -18,7 +18,7 @@
 - **V-09 (optional)** Kurzer Text zum aktuellen Questziel, etwa in der Statistikprojektion.
 - **V-10 (optional)** Aktuellen Seed im Pausemenü anzeigen und kopierbar machen.
 - **V-11 (optional)** Flachere Fähigkeitskurve, zum Beispiel Faktor 1,6 statt 3.
-- **V-12 (optional)** Tasten- und Controllerbelegung in den Optionen statt nur einer Taste im Debug-Menü.
-- **V-13 (optional)** Sprechblasen als echter Text statt als Bilder. Das macht Übersetzungen und skalierbare Schrift möglich.
+- **V-12** Teilweise umgesetzt: Die Tasten für V-tistics und Respawnkanister stehen unter Options > Controls. Offen (optional) sind die übrigen Tasten und die Controllerbelegung.
+- **V-13** Umgesetzt: Sprechblasen sind Text. Alle Texte stehen in `UI/Fernlicht.Texts.cs` und sind im Debug-Menü änderbar.
 - **V-14** Umgesetzt: Tierlaute kommen räumlich aus der Richtung des Tiers.
-- **V-15 (optional)** Nach dem Tod an der Absturzstelle mit Verlust eines Teils des Fortschritts weiterspielen, statt alles zu löschen.
+- **V-15** Teilweise umgesetzt: Ein platzierter Respawnkanister rettet die Figur ohne Verlust. Offen (optional): Ohne Kanister nach dem Tod an der Absturzstelle mit Verlust eines Teils des Fortschritts weiterspielen, statt alles zu löschen.

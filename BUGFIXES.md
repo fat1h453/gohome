@@ -22,6 +22,8 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 | B-14 | Krabben stecken im Wasserbiom ineinander | mittel | behoben, auf Bildern geprüft, Schwierigkeit noch nicht gespielt |
 | B-15 | Umgebungsschleifen springen hörbar am Schleifenpunkt | niedrig | behoben durch neue Schleifen, gemessen, nicht angehört |
 | B-16 | Bäume verdecken im Abspann das Shuttle | niedrig | behoben, mit vier Seeds auf Bildern geprüft |
+| B-17 | Beine wirken beim Hin- und Herlaufen magnetisch | mittel | behoben, mit `FernMotion` gemessen und auf Bildfolgen geprüft |
+| B-18 | Wespe hängt hinter Hindernissen fest und greift nie an | mittel | behoben, automatisch geprüft; vor der Auslieferung gefunden |
 
 ## B-01 Gorilla lässt keine Angel fallen
 
@@ -132,3 +134,17 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Auswirkung:** Eine Tanne steht direkt vor der festen Kamera, vom Shuttle ist kaum etwas zu sehen.
 - **Ursache:** Die Kamerafahrt nimmt keine Rücksicht auf den Baumbestand des Seeds.
 - **Lösung:** Im Abspann werden Tannen und Eis nahe der Sichtlinie nicht gezeichnet (`HidesRescue`). Geprüft mit den Seeds 1, 42, 12345 und 20261225.
+
+## B-17 Beine wirken magnetisch
+
+- **Reproduktion:** Im Sprint oder Gehen mehrfach schnell die Richtung wechseln.
+- **Auswirkung:** Die Füße kleben am Boden und schnellen dann an die neue Stelle, bei Kehrtwenden verdrehen sich die Beine gegen das Becken.
+- **Ursache:** Schrittziel und Schrittphase folgten sofort der neuen Laufrichtung.
+- **Lösung:** Schrittgeschwindigkeit und Körperdrehung sind geglättet, bei Kehrtwenden setzt die Figur neu an, und die Knie beugen sich höchstens mit 26 rad/s (`Player/Fernlicht.Footwork.cs`). Gemessen: höchstes Fußtempo im Sprint 125 → 10,8 m/s, Verdrehung beim Hin- und Herlaufen 173° → 66°.
+
+## B-18 Wespe hängt hinter Hindernissen fest
+
+- **Reproduktion:** Seed 42, Wüste: neben dem Heimatplatz einer Wespe stehen, sodass ein Hindernis dazwischen liegt.
+- **Auswirkung:** Die Wespe ist wütend, kommt aber nicht weiter, sieht die Figur nie und schießt nie.
+- **Ursache:** Sie umkreiste die Figur stur in einer Richtung und auf fester Höhe.
+- **Lösung:** Ohne freie Schusslinie steigt sie bis zu 3 m höher, und wenn sie feststeckt, dreht sie um (`Creatures/Fernlicht.Wasps.cs`).

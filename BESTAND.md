@@ -1,6 +1,6 @@
 # Bestand: Fernlicht / Go Home
 
-Stand: Commit `3056909`, vor der Aufteilung des Codes. Die neue Ordnerstruktur beschreibt [ENTWICKLER.md](ENTWICKLER.md). Grundlage ist das Lesen von Code und Projektdateien; das Spiel wurde dafür nicht gestartet. Verwiesen wird auf Methoden- und Feldnamen, weil `Fernlicht.cs` in mehrere partial-Dateien aufgeteilt wird.
+Stand: Commit `3056909`, vor der Aufteilung des Codes. Die neue Ordnerstruktur beschreibt [ENTWICKLER.md](ENTWICKLER.md). Grundlage ist das Lesen von Code und Projektdateien; das Spiel wurde dafür nicht gestartet. Verwiesen wird auf Methoden- und Feldnamen, weil `Fernlicht.cs` in mehrere partial-Dateien aufgeteilt wird. Was seitdem dazukam, steht in [Abschnitt 18](#18-stand-vom-26122026).
 
 ## 1. Aufbau
 
@@ -81,7 +81,7 @@ Gerendert wird je Objekt mit `Graphics.DrawMesh` in `Put`. Die Spiellogik nutzt 
 - `peak`: aktueller Anker, 0 Tor, 1-5 Felsvorsprünge.
 - `action`: 1/2 Seil, 3 Stachel, 7 reden, 9 Fisch abgeben, 10 Haken zum Nachbaranker, 11 Heilstation, 12 Truhe, 13 Haken aus der Wüste, 14 angeln, 15 Angel aufheben.
 - `coat`, `rod`, `laser`, `stinger`: Anzug, Angel, Schneeballhandschuh, Stachel. `laser` ist ein alter Name.
-- `speaker`: 0 Spieler, 1 Inuit, 2 Funk.
+- `speaker`: 0 Spieler, 1 Inuit, 2 Funk, 3 Seestern (Respawnkanister).
 - `dayMode`: 0 automatisch, 1 Tag, 2 Nacht.
 
 ## 4. Weltgenerierung und Seed
@@ -204,7 +204,7 @@ Anker in Wüstenkoordinaten; `b` = `bendSign` (±1), `s` = `shelfOffset` (-6 bis
 
 Vorgesehener Ablauf: zwei Seile und Bienenstachel (Herbst) → Haken → Wüstenroute → Anzug → Inuit im Winter gibt Handschuh → Gorilla (Dschungel) lässt Angel fallen → Fisch (Wasser) → Rückgabe → Abholung.
 
-**Dieser Ablauf ist derzeit ab dem Gorilla unterbrochen, siehe B-01 in [BUGFIXES.md](BUGFIXES.md).**
+Die frühere Unterbrechung ab dem Gorilla ist behoben, siehe B-01 in [BUGFIXES.md](BUGFIXES.md).
 
 `Advance` setzt `stage`, speichert und füllt Leben, Wasser und Hitze auf.
 
@@ -227,6 +227,8 @@ Vorgesehener Ablauf: zwei Seile und Bienenstachel (Herbst) → Haken → Wüsten
 | `fernlicht.master/music/effects/nature/bodySounds` | Lautstärken aus dem Optionsmenü |
 | `fernlicht.*Scale` | UI-Größen |
 | `fernlicht.hpYellowThreshold`, `hpRedThreshold`, `skillTabOffsetX/Y`, `statsKey` | HP-Farben, Anzeigeposition, Taste |
+| `fernlicht.respawnStar`, `fernlicht.respawnKey` | Respawnkanister und seine Taste |
+| `fernlicht.text.<Schlüssel>` | im Debug-Menü geänderte Texte |
 | `fernlicht.layout` | letzte Regionsanordnung |
 | `fernlicht.particleDensity2Applied` | einmalige Umstellung der Partikeldichte |
 | `solstice.*` | laufende Debug-Werte, automatisch gespeichert (91 Namen in `toolNames`); enthält auch `life`, `water`, `heat`, `invul`, `dayPhase` und Lautstärken |
@@ -269,9 +271,7 @@ Alles ist IMGUI: Kompass (`DrawCompass`), Statistik (`DrawSkillStats`, "V-tistic
 
 ## 14. Debug-Menü
 
-Taste P, zwölf Seiten: Player, Skills, Combat, Guard, Wildlife, Survival, World, Camera, Audio, Gear, Travel, Tests. Jeder Regler (`Adjust`) hat Wertebereich und Reset. `CaptureChanges` speichert Änderungen gegenüber `debugBefore` nach 0,28 s. Unten: Store/Load preset, Checkpoint, Respawn, Resume.
-
-**`toolNames` und `ToolValues` müssen in Reihenfolge und Länge übereinstimmen**; das ist derzeit verletzt (B-02).
+Taste P, 16 Seiten: World, Player, Combat, Wildlife, Animals, Inuit, Climate, Weather, Day / night, Camera, Audio, Skills, Quest, Actions, Respawn Item, Texts. Alle Regler stehen in der Liste `Tools()` und haben Wertebereich und Reset. Änderungen wirken sofort, bleiben aber nur mit "Save" erhalten. Unten: Presets Cozy, Standard, Hard und ein eigenes.
 
 ## 15. Eingabe
 
@@ -285,7 +285,7 @@ Taste P, zwölf Seiten: Player, Skills, Combat, Guard, Wildlife, Survival, World
 | Respawnkanister platzieren | R (`respawnKey`, änderbar unter Options > Controls), Controller R3 |
 | Pause / Debug | Esc / P |
 
-Touch-Steuerung ist nur auf Mobilgeräten aktiv (`Application.isMobilePlatform`). Gamepad-Eingabe gibt es nicht.
+Touch-Steuerung ist nur auf Mobilgeräten aktiv (`Application.isMobilePlatform`). Die Controller-Belegung steht in `Input/Fernlicht.Gamepad.cs` und in der `README.txt`.
 
 ## 16. Build
 
@@ -304,3 +304,32 @@ Touch-Steuerung ist nur auf Mobilgeräten aktiv (`Application.isMobilePlatform`)
 5. Zahlenformat von `fernlicht.nacht` und alle Schlüsselnamen; dazu `companyName` und `productName`.
 6. Mesh-Namen (höchstens 16 Zeichen), Vertexfarben-Kennungen und die 79 Animationsspalten.
 7. Fester Simulationsschritt von 1/90 s.
+
+## 18. Stand vom 26.12.2026
+
+Die Abschnitte davor beschreiben den Stand vor dem Umbau. Seitdem dazugekommen:
+
+**Weitere Tiere** (Vorgaben für Standard; Werte in `Core/Fernlicht.State.cs`, Verhalten in `Creatures/Fernlicht.Species.cs`)
+
+| Tier | Biom | Anzahl | Schaden Tag | HP |
+|---|---|---|---|---|
+| Eidechse | Dschungel | 4 | 6 | 2 |
+| Affe | Dschungel | 3 | 8 | 2 |
+| Husky | Winter | 3 | 14 | 3 |
+| Lawinenhund | Winter | 1 | 14 | 4 |
+| Eisbär mit brennenden Chrom-Schlagringen | Winter | 2 | 34, dazu 8 durch Feuer | 9 |
+| Skorpion | Wüste | 4 | 15 | 3 |
+| Schlange | Wüste | 4 | 12 | 2 |
+| Feuer-Dino | Wüste | 2 | 30 | 9 |
+| Braunbär mit Chromschuhen | Herbst | 2 | 26 | 8 |
+| Düsenwespe | Wüste | 4 | 12 je direktem Raketentreffer, 2 Raketen je Angriff | 2 |
+
+Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fische (je 2 Schaden, 1 HP). `kind` 7 bis 16 steht in `Core/Fernlicht.Constants.cs`.
+
+**Respawnkanister:** knallgelber Seestern, fällt mit 12 % Wahrscheinlichkeit von besiegten Gegnern, höchstens einer im Besitz. Platzieren mit R, Markierung im Kompass. Stirbt die Figur, trägt er sie zum Platz zurück und fliegt für immer davon. Code: `Player/Fernlicht.RespawnStar.cs`.
+
+**Atmungskanister:** Häufigkeit 0 bis 3x auf der Debug-Seite Climate, bei 1x stehen je nach Seed 10 oder 11 in der Welt. Zusätzliche stehen nie in der Wüste. Code: `World/Fernlicht.Stations.cs`.
+
+**Klänge:** eigene Schritte und Landungen auf Laub im Herbst, dazu Rascheln und Blätterfall (`Audio/Fernlicht.Footsteps.cs`). Die Umgebungsschleifen heißen jetzt `bed*_day` und `bed*_night`.
+
+**Texte:** 182 Dialog- und Anzeigetexte in 13 Gruppen, alle auf der Debug-Seite Texts änderbar (`UI/Fernlicht.Texts.cs`).
