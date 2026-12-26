@@ -271,7 +271,7 @@ Alles ist IMGUI: Kompass (`DrawCompass`), Statistik (`DrawSkillStats`, "V-tistic
 
 ## 14. Debug-Menü
 
-Taste P, 16 Seiten: World, Player, Combat, Wildlife, Animals, Inuit, Climate, Weather, Day / night, Camera, Audio, Skills, Quest, Actions, Respawn Item, Texts. Alle Regler stehen in der Liste `Tools()` und haben Wertebereich und Reset. Änderungen wirken sofort, bleiben aber nur mit "Save" erhalten. Unten: Presets Cozy, Standard, Hard und ein eigenes.
+Taste P, 17 Seiten: World, Player, Combat, Wildlife, Animals, Inuit, Climate, Weather, Day / night, Camera, Distance, Audio, Skills, Quest, Actions, Respawn Item, Texts. Alle Regler stehen in der Liste `Tools()` und haben Wertebereich und Reset. Änderungen wirken sofort, bleiben aber nur mit "Save" erhalten. Unten: Presets Cozy, Standard, Hard und ein eigenes.
 
 ## 15. Eingabe
 
@@ -289,7 +289,7 @@ Touch-Steuerung ist nur auf Mobilgeräten aktiv (`Application.isMobilePlatform`)
 
 ## 16. Build
 
-- `FernBuild.Windows` baut nach `Windows/Fernlicht.exe`, `FernBuild.AndroidApk` nach `Android/Fernlicht.apk`.
+- `FernBuild.Windows` baut nach `Game-Build/Fernlicht.exe`, `FernBuild.AndroidApk` nach `Android/Fernlicht.apk`.
 - `Unity-Start.cmd` baut nur, wenn noch kein Build vorhanden ist, und startet ihn dann.
 - Ein Headless-Build des unveränderten Stands mit 6000.3.10f1 war laut Auftrag erfolgreich, mit einer Shader-Warnung in `Island.shader`.
 - `_android_build/` enthält eine identische Kopie von `Fernlicht.cs`. `Unity-Android-Build.log` zeigt einen Abbruch mit Code 1 auf einem anderen Rechner.
@@ -330,6 +330,8 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 
 **Atmungskanister:** Häufigkeit 0 bis 3x auf der Debug-Seite Climate, bei 1x stehen je nach Seed 10 oder 11 in der Welt. Zusätzliche stehen nie in der Wüste. Code: `World/Fernlicht.Stations.cs`.
 
-**Klänge:** eigene Schritte und Landungen auf Laub im Herbst, dazu Rascheln und Blätterfall (`Audio/Fernlicht.Footsteps.cs`). Die Umgebungsschleifen heißen jetzt `bed*_day` und `bed*_night`.
+**Klänge:** eigene Schritte und Landungen auf Laub im Herbst, dazu Rascheln und Blätterfall. Jeder Schritt besteht aus vielen einzeln knickenden und reibenden Blättern, nicht aus Rauschen (`Audio/Fernlicht.Footsteps.cs`). Die Umgebungsschleifen heißen jetzt `bed*_day` und `bed*_night`.
 
 **Texte:** 182 Dialog- und Anzeigetexte in 13 Gruppen, alle auf der Debug-Seite Texts änderbar (`UI/Fernlicht.Texts.cs`).
+
+**Sichtweiten:** 16 Regler auf der Debug-Seite Distance: Modelle, Bäume, Gras, Gelände, Wolken, Dekoration, Effekte, Tiere, Leuchtaugen, Figuren, Lampen, Schatten, Nebel und Sichtbarkeit der Stationen. Messung: `FernPerf`.

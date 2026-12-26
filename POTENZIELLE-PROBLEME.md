@@ -66,7 +66,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 ## Werkzeuge und Repository
 
 - **P-29** `Unity-Start.cmd` startet einen vorhandenen Build auch nach Codeänderungen. Vor Tests neu bauen.
-- **P-30** Erledigt: `Unity-Build.log` steht in `.gitignore`. Der Build in `/Windows/` liegt auf Wunsch im Repository.
+- **P-30** Erledigt: `Unity-Build.log` steht in `.gitignore`. Der Build in `/Game-Build/` liegt auf Wunsch im Repository.
 - **P-31** `build_run_cycle.py` und `build_scuba_canister.py` sind für Blender 4.3 geschrieben und könnten mit 5.3.1 scheitern. `bake_motion.py` wurde im Arbeitsverzeichnis bereits auf 5.x angepasst; ob das Ergebnis der bisherigen `RunCycle.csv` entspricht, ist hier nicht geprüft.
 - **P-32** `bake_motion.py`, `build_run_cycle.py` und `build_scuba_canister.py` schreiben auch in `Fernlicht.html`. Diese Datei soll unverändert bleiben, also vor dem Ausführen anpassen.
 - **P-33** Erledigt: `Blender/lumen.py` exportiert Modelle in das Format von `Lumen.bytes`.
@@ -77,15 +77,18 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-35** Die 61 neuen Klänge sind berechnet und nur gemessen, nicht angehört. Glaubwürdigkeit der Tierstimmen und das Verhältnis von Musik, Umgebung und Rufen müssen mit Kopfhörern beurteilt werden.
 - **P-36** Harte Dekoration (Solarwracks, Kühlrohre, Masten, vereiste Felsen, Holzstapel, junge Ahorne) ist ein Hindernis. Sie hält Abstand zu Wegen und Questorten, die Kollision ist aber noch nicht im Spiel abgelaufen.
 - **P-37** (erledigt) Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut. Aus `Lumen.bytes` kommen noch Gelände, Himmel, Meer, einfache Effektformen sowie Körper, Gesicht, Haare und Kleidung der Spielfigur.
-- **P-42** Pflanzen und Tiere sind nur auf Standbildern geprüft: Schwingen im Wind, der Wechsel zum Fernmodell bei 30 m und die Übergänge zwischen Gangarten müssen im Spiel angesehen werden.
-- **P-44** Figur: Unter 30 Bildern pro Sekunde kann ein Fuß bei Kehrtwenden kurz neben dem Bein liegen, rückwärts sackt die Hüfte bei großen Schritten sichtbar ab.
+- **P-42** Pflanzen und Tiere sind nur auf Standbildern geprüft: Schwingen im Wind, der Wechsel zum Fernmodell (Vorgabe 70 m) und die Übergänge zwischen Gangarten müssen im Spiel angesehen werden.
+- **P-44** Figur: Bei Kehrtwenden gleiten die Füße kurz über den Boden (gewollt). Auf hohen Sprint-Stufen (bis 9,4 m/s) erreicht ein Fuß seinen Platz beim Abstoß um einige Zentimeter nicht.
 - **P-43** Bei hohem Tempo rutschen die Füße mancher Tiere leicht, weil die Schrittrate fest an den Weg gekoppelt ist (`Species.step`).
 - **P-40** Die Presets Cozy und Hard sowie die Werte der neuen Tiere sind geschätzt, nicht gespielt.
 - **P-41** (erledigt) Sprechblasen sind jetzt Text statt Bild und folgen der Textgröße. Die alten Bilder `Satz0` bis `Satz13` liegen noch in `Resources` und vergrößern den Build um ihre Dateigröße, das Spiel lädt sie nicht.
 - **P-38** Haltungen, Antenne, Flüssigkeit in der HP-Kugel und Steppenläufer sind nur auf Standbildern geprüft, nicht in Bewegung.
 - **P-39** Zwei Lizenzfragen bleiben beim Herausgeber: die Umsatzgrenze von Unity Personal (siehe ENTWICKLER.md) und die Nutzungsrechte an Schriften, falls eine mitgeliefert wird (V-06).
-- **P-45** Auch die 33 neuen Klänge (Laubschritte, Seestern, Bär, Wespe, Raketen) sind nur gemessen, nicht angehört. Laubschritte liegen 8 bis 10 dB über der Herbstkulisse.
+- **P-45** Auch die 33 neuen Klänge (Laubschritte, Seestern, Bär, Wespe, Raketen) sind nur gemessen, nicht angehört. Die Laubschritte wurden auf Wunsch neu erzeugt, weil sie nicht nach Blättern klangen, die neue Fassung muss noch jemand anhören. Klingt sie zu sehr nach Knistern oder Feuer, in `leaf_walk` und `leaf_run` (`Tools/generate_sounds.py`) die Risse je Blatt senken und das Reiben erhöhen.
 - **P-46** Drop-Chance (12 %), Raketen, Feuerschaden und Leben der neuen Tiere sind geschätzt, nicht gespielt.
 - **P-47** Zusätzliche Atmungskanister (Häufigkeit über 1) stehen nie in der Wüste, weil sie dort nicht heilen.
 - **P-48** `Feedback(..., dialogue: true)` richtet die Sprechblase am Inuit statt an der Figur aus, zum Beispiel bei "A snow suit!". Bestand schon vorher.
 - **P-49** Die Presets Cozy, Standard, Hard und das eigene Preset enthalten keine geänderten Texte.
+- **P-50** Die größeren Sichtweiten kosten auf dem Entwicklungsrechner 0,3 bis 1 ms je Bild (`FernPerf`). Auf dem Steam Deck ist das nicht gemessen. Läuft es dort zu langsam, auf der Debug-Seite Distance zuerst "Trees, rocks, plants up to" und "Detailed models up to" senken.
+- **P-51** Der Nebel verdeckt in den meisten Biomen fast alles jenseits von 60 bis 90 m. Größere Sichtweiten fallen erst auf, wenn "Fog density" sinkt.
+- **P-52** Das Schattenbild umfasst fest rund 50 m um die Kamera, deshalb endet der Regler "Shadows up to" dort.

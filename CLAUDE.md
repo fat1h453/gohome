@@ -16,6 +16,7 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 ## Stand (26.12.2026)
 
 - Alle 6 Aufgaben aus dem `KI-PLAN.md` vom 26.12.2026 (Commit `e56320f`) sind umgesetzt (Laufanimation, Respawnkanister, Laubgeräusche, Häufigkeit der Atmungskanister, Textseite, neue Tiere), ebenso die 8 Phasen des Vorgängers. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
+- Danach auf Wunsch des Nutzers: Beine drehen sich beim Laufen direkt mit (vom Nutzer bestätigt, nicht wieder träge machen), geglättete Bewegung zwischen den Simulationsschritten, Sichtweiten auf der Debug-Seite Distance, neue Laubschritte.
 - Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut. Körper, Gesicht, Haare und Kleidung der Spielfigur sind bewusst unverändert.
 - Noch nie geprüft: Steam Deck, echter Controller, Klänge nach Gehör, Schwierigkeitswerte (auch Cozy und Hard), Bewegungen in Echtzeit. Offene Punkte: `POTENZIELLE-PROBLEME.md`.
 
@@ -77,12 +78,14 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 | `FernUi.Run` | Bilder und Bedienung aller Menüs. Zielordner: Umgebungsvariable `FERN_OUT`. |
 | `FernShot.Run` | Bilder aus dem Spiel nach einer Liste (`FERN_SHOTS`, `FERN_OUT`), Format am Anfang der Datei. |
 | `FernMotion.Run` | Misst die Fußbewegung der Figur. Nach Änderungen an der Laufanimation. |
+| `FernShow.Run` | Führt die Laufbewegung im sichtbaren Editor vor, mit `-mute` und ohne `-batchmode -quit`. |
+| `FernPerf.Run` | Zeit je Bild mit alten und neuen Sichtweiten. |
 | `FernStar.Run` | Bilder vom Respawnkanister, Zielordner `FERN_OUT`. |
-| `FernBuild.Windows` | Baut `Windows/Fernlicht.exe`, zusätzlich `-buildTarget Win64` angeben. |
+| `FernBuild.Windows` | Baut `Game-Build/Fernlicht.exe`, zusätzlich `-buildTarget Win64` angeben. |
 
 - Alle Prüfungen (`Fern*`) **nie gleichzeitig** ausführen, auch nicht in Projektkopien: Sie teilen sich die PlayerPrefs des Editors.
 - Änderungen am Aussehen immer auf Bildern ansehen, alt gegen neu.
-- `Windows/` liegt in Git, damit man das Spiel nach dem Herunterladen direkt starten kann. Nach Codeänderungen neu bauen, `Unity-Start.cmd` startet sonst die alte Fassung. Jeder committete Build vergrößert das Repository um rund 50 MB, also nur fertige Stände committen.
+- `Game-Build/` (früher `Windows/`) liegt in Git, damit man das Spiel nach dem Herunterladen direkt starten kann. Nach Codeänderungen neu bauen, `Unity-Start.cmd` startet sonst die alte Fassung. Jeder committete Build vergrößert das Repository um rund 50 MB, also nur fertige Stände committen.
 - Ein Probelauf des fertigen Spiels schreibt unter `HKCU\Software\Lumen Transit`. Dort liegen auch echte Spielstände, also nur löschen, wenn der Schlüssel vorher nicht da war.
 
 ## Dokumente

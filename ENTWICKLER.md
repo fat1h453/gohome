@@ -78,7 +78,7 @@ Alles liegt in den Unity-PlayerPrefs:
 
 - `Lumen.bytes` enthält die ursprünglichen Modelle, neuere liegen in eigenen Dateien (siehe "Neue Modelle"). Den Aufbau beschreibt `LoadMeshes`.
 - `RunCycle.csv` enthält 120 Bilder mit je 79 Bewegungskanälen und wird mit `Blender/bake_motion.py` aus `Fernlicht.blend` erzeugt. Die Figur nutzt daraus noch Einzelbewegungen, die Gangarten nicht mehr.
-- Die Bewegung der Figur ist reine Darstellung und ändert keine Spielwerte. `Player/Fernlicht.BodyMotion.cs` berechnet die Haltung mit gedämpften Gelenken, `Fernlicht.Footwork.cs` setzt die Füße auf den Boden und gleicht Kehrtwenden, Tempowechsel und Kniebeugung aus, `Fernlicht.Gestures.cs` enthält Aufheben, Angeln, Anlegen, Schlag und Treffer.
+- Die Bewegung der Figur ist reine Darstellung und ändert keine Spielwerte. `Player/Fernlicht.BodyMotion.cs` berechnet die Haltung mit gedämpften Gelenken, `Fernlicht.Footwork.cs` setzt die Füße auf den Boden. Die Schritte hängen an der Blickrichtung, die Beine drehen sich also sofort mit der Figur, `Fernlicht.Gestures.cs` enthält Aufheben, Angeln, Anlegen, Schlag und Treffer.
 - Die Stiefel sind eigene Modelle. `Blender/split_boots.py` trennt sie vom Schienbein, `build_player_gear.py` ruft es am Ende auf.
 
 ## Headless bauen
@@ -87,7 +87,7 @@ Alles liegt in den Unity-PlayerPrefs:
 "C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Unity.exe" -batchmode -quit -projectPath Unity -buildTarget Win64 -executeMethod FernBuild.Windows -logFile Unity-Build.log
 ```
 
-Das Projekt darf dabei nicht im Unity-Editor geöffnet sein. Das Ergebnis liegt in `Windows/Fernlicht.exe`.
+Das Projekt darf dabei nicht im Unity-Editor geöffnet sein. Das Ergebnis liegt in `Game-Build/Fernlicht.exe`.
 
 ## Headless prüfen
 
@@ -101,7 +101,11 @@ Das Projekt darf dabei nicht im Unity-Editor geöffnet sein. Das Ergebnis liegt 
 
 `Assets/Editor/FernUi.cs` (Methode `FernUi.Run`) nimmt alle Menüs und Anzeigen in mehreren Auflösungen auf und bedient sie mit simulierter Maus und simuliertem Controller. Die Umgebungsvariablen stehen am Anfang der Datei.
 
-`Assets/Editor/FernMotion.cs` (Methode `FernMotion.Run`) misst Tempo, Beschleunigung und Verdrehung der Füße beim Gehen, Rennen und Umkehren und nimmt Bildfolgen auf. Nach Änderungen an der Figur ausführen.
+`Assets/Editor/FernMotion.cs` (Methode `FernMotion.Run`) misst Füße, Knie, Rutschen und Ruckeln beim Gehen, Rennen und Umkehren, wie im Spiel mit 144 und 60 Bildern je Sekunde. Mit `FERN_OUT` entstehen Bildfolgen von der Seite und von hinten sowie eine Tabelle aller Gelenke. Auch hohe Sprint-Stufen prüfen (`sprint5`, `sprint10`), dort ist die Figur mehr als doppelt so schnell. Nach Änderungen an der Figur ausführen.
+
+`Assets/Editor/FernShow.cs` führt die Laufbewegung im sichtbaren Editor vor: Menü "Fernlicht > Laufbewegung vorführen" oder `Unity.exe -projectPath Unity -mute -executeMethod FernShow.Run`. WASD übernimmt die Steuerung, F1 setzt die Vorführung fort.
+
+`Assets/Editor/FernPerf.cs` (Methode `FernPerf.Run`) misst die Zeit je Bild in allen Biomen mit den früheren und den jetzigen Sichtweiten. Nach Änderungen an Sichtweiten oder Modellen ausführen.
 
 `Assets/Editor/FernStar.cs` prüft den Respawnkanister (läuft in `FernCheck` mit). `FernStar.Run` nimmt Bilder vom Tragen, Platzieren und von der Rettung auf (Zielordner `FERN_OUT`).
 
@@ -159,7 +163,11 @@ Kollision, Weltdaten und Kamera sind auf Drehpunkt, Stammradius und Durchgänge 
 
  Beim Start ersetzen sie gleichnamige Modelle aus `Lumen.bytes`. Zum Zurücknehmen eines Modells genügt es, es aus dem Bauskript zu entfernen und neu zu exportieren.
 
-Häufige Modelle haben eine vereinfachte Fassung für die Ferne (`FarModels.bytes`, gleicher Name mit angehängtem `~`). Pflanzen bringen ihre Fernmodelle aus `build_plants.py` selbst mit. Für alle Modelle aus der Liste `KEEP` nach Änderungen das Skript `Blender/build_far_models.py` neu ausführen, sonst springt das Aussehen bei 30 m Abstand. Harte Dekoration bekommt ihr Hindernis in `DecorHull` (`World/Fernlicht.Decor.cs`).
+Häufige Modelle haben eine vereinfachte Fassung für die Ferne (`FarModels.bytes`, gleicher Name mit angehängtem `~`). Pflanzen bringen ihre Fernmodelle aus `build_plants.py` selbst mit. Für alle Modelle aus der Liste `KEEP` nach Änderungen das Skript `Blender/build_far_models.py` neu ausführen, sonst springt das Aussehen beim Wechsel (Regler "Detailed models up to", Vorgabe 70 m). Harte Dekoration bekommt ihr Hindernis in `DecorHull` (`World/Fernlicht.Decor.cs`).
+
+Alle Sichtweiten stehen in der Klasse `Tuning` und auf der Debug-Seite Distance, nie fest im Code. Neue Grenzen dort ergänzen. Der Nebel (`_FogScale`) begrenzt die Sicht zusätzlich.
+
+Das Spiel rechnet 90 Schritte je Sekunde und zeigt Zwischenstände (`Rendering/Fernlicht.Smoothing.cs`). Bekommt etwas Bewegliches eine eigene Position, gehört sie dort dazu, sonst ruckelt es.
 
 Chrom rechnet `Island.shader` selbst (`_Chrome`, `materials[15]`), der Seestern hat eigenes Aufhelllicht (`_Fill`, `materials[16]`).
 

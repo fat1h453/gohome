@@ -22,8 +22,10 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 | B-14 | Krabben stecken im Wasserbiom ineinander | mittel | behoben, auf Bildern geprüft, Schwierigkeit noch nicht gespielt |
 | B-15 | Umgebungsschleifen springen hörbar am Schleifenpunkt | niedrig | behoben durch neue Schleifen, gemessen, nicht angehört |
 | B-16 | Bäume verdecken im Abspann das Shuttle | niedrig | behoben, mit vier Seeds auf Bildern geprüft |
-| B-17 | Beine wirken beim Hin- und Herlaufen magnetisch | mittel | behoben, mit `FernMotion` gemessen und auf Bildfolgen geprüft |
+| B-17 | Beine wirken beim Hin- und Herlaufen magnetisch und hängen beim Rennen nach | mittel | behoben, gemessen und vom Nutzer im Spiel bestätigt |
 | B-18 | Wespe hängt hinter Hindernissen fest und greift nie an | mittel | behoben, automatisch geprüft; vor der Auslieferung gefunden |
+| B-19 | Figur und Tiere ruckeln, wenn die Bildrate nicht 90 beträgt | mittel | behoben, mit `FernMotion` bei 144 und 60 Bildern gemessen |
+| B-20 | Herbstschritte klingen nicht nach Laubblättern | niedrig | Klänge neu erzeugt und gemessen, noch nicht nach Gehör geprüft |
 
 ## B-01 Gorilla lässt keine Angel fallen
 
@@ -139,8 +141,8 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 
 - **Reproduktion:** Im Sprint oder Gehen mehrfach schnell die Richtung wechseln.
 - **Auswirkung:** Die Füße kleben am Boden und schnellen dann an die neue Stelle, bei Kehrtwenden verdrehen sich die Beine gegen das Becken.
-- **Ursache:** Schrittziel und Schrittphase folgten sofort der neuen Laufrichtung.
-- **Lösung:** Schrittgeschwindigkeit und Körperdrehung sind geglättet, bei Kehrtwenden setzt die Figur neu an, und die Knie beugen sich höchstens mit 26 rad/s (`Player/Fernlicht.Footwork.cs`). Gemessen: höchstes Fußtempo im Sprint 125 → 10,8 m/s, Verdrehung beim Hin- und Herlaufen 173° → 66°.
+- **Ursache:** Der stehende Fuß war fest in der Welt verankert, während sich der Körper darüber wegdrehte. Ein erster Versuch mit geglätteter Schrittrichtung ließ die Beine nur träger wirken. Beim Rennen sprang außerdem die Hüfte je Schritt um bis zu 5 cm, weil nur das stehende Bein ihre Höhe begrenzte.
+- **Lösung:** Die Schritte hängen an der Blickrichtung der Figur (`StepPlace`, `TurnFoot` in `Player/Fernlicht.Footwork.cs`): Dreht sie sich, drehen sich beide Beine sofort mit. Die Blickrichtung folgt der Eingabe statt der trägeren Geschwindigkeit. Beide Beine begrenzen die Hüfthöhe. Dass die Füße bei einer Kehrtwende kurz gleiten, ist gewollt.
 
 ## B-18 Wespe hängt hinter Hindernissen fest
 
@@ -148,3 +150,17 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Auswirkung:** Die Wespe ist wütend, kommt aber nicht weiter, sieht die Figur nie und schießt nie.
 - **Ursache:** Sie umkreiste die Figur stur in einer Richtung und auf fester Höhe.
 - **Lösung:** Ohne freie Schusslinie steigt sie bis zu 3 m höher, und wenn sie feststeckt, dreht sie um (`Creatures/Fernlicht.Wasps.cs`).
+
+## B-19 Figur ruckelt bei 60 oder 144 Bildern
+
+- **Reproduktion:** Auf einem Bildschirm mit 144 Hz geradeaus laufen.
+- **Auswirkung:** In gut jedem dritten Bild bewegt sich die Figur gar nicht, das sieht aus wie Zittern.
+- **Ursache:** Das Spiel rechnet fest 90 Schritte je Sekunde und zeigte immer den letzten Schritt.
+- **Lösung:** Jedes Bild zeigt einen Zwischenstand der letzten beiden Schritte (`Rendering/Fernlicht.Smoothing.cs`). `Update` stellt danach den echten Stand wieder her, die Spielregeln ändern sich nicht.
+
+## B-20 Herbstschritte klingen nicht nach Laub
+
+- **Reproduktion:** Im Herbstbiom gehen und rennen.
+- **Auswirkung:** Die Schritte klingen eher nach Kies oder Rauschen.
+- **Ursache:** Tausende überlappende Körner je Sekunde ergaben gleichmäßiges Rauschen, über 6 kHz fehlte fast alles. Beim Gehen mischten sich zwei dumpfe ältere Klänge ein, beim Rennen lag der drei Sekunden lange Windstoß `leafswirl` fast ständig darüber.
+- **Lösung:** Alle 18 Laubschritte neu erzeugt, jeder aus einzelnen Blättern, die knicken, reiben und nachfallen (`Tools/generate_sounds.py`). Beim Rennen rieseln einzelne Blätter nach (`Audio/Fernlicht.Footsteps.cs`).

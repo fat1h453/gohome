@@ -12,9 +12,9 @@ Extract the entire folder first.
 Open Fernlicht.html in Chrome or Edge with hardware acceleration for offline play.
 Click inside the window to capture the mouse. Browser saves are local to the browser and file location.
 
-On Windows, double-click Windows/Fernlicht.exe to play. The finished build is included, Unity is not needed.
+On Windows, double-click Game-Build/Fernlicht.exe to play. The finished build is included, Unity is not needed.
 
-If the Windows folder is missing, Unity-Start.cmd builds the desktop game on first launch using Unity 6000.3.10f1 and Windows Build Support. Close the project in Unity first. For a custom installation set UNITY_EDITOR to the full path of Unity.exe. Subsequent launches use Windows/Fernlicht.exe.
+If the Game-Build folder is missing, Unity-Start.cmd builds the desktop game on first launch using Unity 6000.3.10f1 and Windows Build Support. Close the project in Unity first. For a custom installation set UNITY_EDITOR to the full path of Unity.exe. Subsequent launches use Game-Build/Fernlicht.exe.
 
 To edit, open Unity in Unity Hub and load Assets/Scenes/Lumen.unity. Geometry and collision bodies are loaded at runtime. The Blender source is in Blender/Fernlicht.blend.
 
@@ -56,14 +56,15 @@ A placed starfish returns to your backpack when you start the game again, becaus
 
 Editing texts
 
+Debug (P) > Distance sets how far models, trees, grass, animals, shadows and fog reach.
 Debug (P) > Texts lists every dialogue and display text of the game. Changes show at once, Save keeps them.
 
 Testing without sound
 
-Windows\Fernlicht.exe -mute starts the game silently.
+Game-Build\Fernlicht.exe -mute starts the game silently.
 
 Controller (Xbox layout, also Steam Deck)
 
 Left stick move, right stick look, A jump, X interact, B sneak, Y statistics, right stick click respawn item. LB or left stick click sprint, LT aim, RT or RB attack. Menu button pause, View button debug menu.
 In menus: D-pad or left stick select, left and right change sliders, A confirm, X reset a debug value, LB and RB change page, B back.
-On Steam Deck, add Windows/Fernlicht.exe as a non-Steam game, force a Proton version in its compatibility settings and choose a gamepad controller layout.
+On Steam Deck, add Game-Build/Fernlicht.exe as a non-Steam game, force a Proton version in its compatibility settings and choose a gamepad controller layout.
