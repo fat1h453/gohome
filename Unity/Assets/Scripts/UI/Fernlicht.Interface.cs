@@ -32,9 +32,11 @@ public sealed partial class Fernlicht
         lookSensitivity = Stored("lookSensitivity", 1, .2f, 3);
         padSensitivity = Stored("padSensitivity", 1, .2f, 3);
         invertY = Stored("invertY", 0, 0, 1) > .5f;
+        sprintToggle = Stored("sprintToggle", Application.isMobilePlatform ? 1 : 0, 0, 1) > .5f;
+        crouchToggle = Stored("crouchToggle", Application.isMobilePlatform ? 1 : 0, 0, 1) > .5f;
         debugPlace.x = Stored("debug.x", .5f, 0, 1);
         debugPlace.y = Stored("debug.y", .5f, 0, 1);
-        debugAlpha = Stored("debug.alpha", 1, .3f, 1);
+        debugAlpha = Stored("debug.alpha", 1, 0, 1);
         foreach (HudElement element in HudElements())
         {
             string key = "hud." + element.id + ".";
@@ -66,6 +68,8 @@ public sealed partial class Fernlicht
         Store("lookSensitivity", lookSensitivity);
         Store("padSensitivity", padSensitivity);
         Store("invertY", invertY ? 1 : 0);
+        Store("sprintToggle", sprintToggle ? 1 : 0);
+        Store("crouchToggle", crouchToggle ? 1 : 0);
         Store("debug.x", debugPlace.x);
         Store("debug.y", debugPlace.y);
         Store("debug.alpha", debugAlpha);

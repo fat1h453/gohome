@@ -16,7 +16,7 @@ Shader "Fernlicht/Weather" {
    float3 _Drift;    // bisher zurückgelegter Weg durch Wind und Fall
    float3 _Velocity; // aktuelle Bewegung, bestimmt die Richtung der Streifen
    float4 _ColorA, _ColorB;
-   float _Count, _Shape, _Size, _Stretch, _Sway, _Phase, _Daylight, _Glow, _Opacity, _Fine, _Flash, _GlowRange;
+   float _Count, _Shape, _Size, _Stretch, _Sway, _Phase, _Daylight, _Glow, _Opacity, _Fine, _NightLight, _Flash, _GlowRange;
    float3 _GlowFrom; // Spielfigur, siehe Fernlicht.Glow.cs
    struct appdata { float4 vertex:POSITION; float4 uv:TEXCOORD0; float2 seed:TEXCOORD1; };
    struct v2f { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; float4 col:COLOR; };
@@ -52,7 +52,7 @@ Shader "Fernlicht/Weather" {
     p+=right*v.uv.x+up*v.uv.y;
     o.vertex=mul(UNITY_MATRIX_VP,float4(p,1));
     float3 c=lerp(_ColorA.rgb,_ColorB.rgb,frac(v.seed.y*7.31));
-    c*=lerp(lerp(float3(.26,.34,.56),float3(1,1,1),_Daylight),float3(1,1,1),_Glow);
+    c*=lerp(lerp(float3(.26,.34,.56)*_NightLight,float3(1,1,1),_Daylight),float3(1,1,1),_Glow);
     float blink=lerp(1.0,.35+.65*pow(.5+.5*sin(_Phase*(1.1+v.seed.x*1.6)+turn),2.0),_Glow);
     // Ein Blitz lässt Tropfen und Gischt aufleuchten
     float lit=saturate(_Flash)*(1.0-_Glow);

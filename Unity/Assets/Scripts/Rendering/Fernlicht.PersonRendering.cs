@@ -10,7 +10,7 @@ public sealed partial class Fernlicht
         renderingPlayer = !npc;
         if (npc)
             DrawInuit(a, h, c, face);
-        else
+        else if (!DrawMenuPose(a, h, c, suit))
             DrawExplorer(a, h, c, face, suit);
         renderingPlayer = false;
         ReleaseFigure();
@@ -47,7 +47,8 @@ public sealed partial class Fernlicht
         torsoMatrix = parent;
         Part(JacketModels[look], 0, 0, 0, 0, 0);
         DrawChestGauge(suit);
-        DrawPack(suit, Sin(stepPhase) * striding);
+        if (!DrawPackInHands(suit))
+            DrawPack(suit, Sin(stepPhase) * striding);
         DrawHead(suit);
         if (suit == 1)
             DrawRips();

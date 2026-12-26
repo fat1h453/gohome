@@ -378,3 +378,12 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - **Beute:** Seil und Stiefel sieht man schon am lebenden Tier. Das Seil trägt nur ein Affe (`ropeCarrier`). Gefallene Beute schwebt, dreht sich, schwankt und leuchtet (`Hover`, `LootGlow`).
 - **Nachttiere:** Eule mit Gummifüßen (Herbst), Riesenschnecke auf Reifen (Dschungel, bleibt immer feindlich), Jeti auf dem Schwebebrett (Schnee), Königstintenfisch (Wasser). Dateien: `NightCreatures`, `NightCreatureRendering`, `SquidBubbles`.
 - **Inuit:** Nachts schläft er bei geschlossener Tür, zu hören ist Schnarchen, dazu steht dort "zZzZzZz" (`InuitSleep`).
+## 23. KI-PLAN5: Oberfläche und Optionen
+
+- **Pausemenü:** Die Figur nimmt das Rückengerät samt HP-Kugel ab, die Kamera fährt in dessen Display, dann erscheinen die Optionen in 2D. In der Luft, am Seil, beim Angeln und in Zwischensequenzen erscheinen sie sofort (`UI/Fernlicht.PauseDevice.cs`).
+- **Farben:** Pausemenü und Debug-Menü sind gelb, Rahmen und Reglergriffe cyan (`UI/Fernlicht.MenuTheme.cs`). Das Debug-Menü lässt sich weiter ausblenden als bisher.
+- **Steuerung:** Sprint Toggle und Crouch Toggle (`Input/Fernlicht.Toggles.cs`).
+- **Grafik:** Auflösung, Vollbild, Synchronisierung und FPS-Limit (`UI/Fernlicht.ScreenOptions.cs`).
+- **Danger Glow:** aus, bis es das Rucksack-Upgrade gibt. Zum Testen `dangerGlow`.
+- **Nacht:** Helligkeit über `nightLight`.
+- **Vtistics:** eigene Digitalschrift, Flackern wie eine Projektion, eigene Klänge beim Öffnen und Schließen (`UI/Fernlicht.DigitalFont.cs`, `UI/Fernlicht.Projection.cs`).

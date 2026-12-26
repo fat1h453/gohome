@@ -82,6 +82,7 @@ public sealed partial class Fernlicht
             return;
         }
         CameraPose();
+        RideCamera(aspect);
         viewWidth = Mathf.Tan(fov * .5f * Mathf.Deg2Rad) * aspect;
         UpdateScreenEffects(aspect);
         Illuminate();
@@ -273,6 +274,7 @@ public sealed partial class Fernlicht
                 mesh.triangles = triangles;
                 mesh.RecalculateBounds();
 
+                SplitHarness(id, positions, colors, triangles);
                 mesh.UploadMeshData(!id.StartsWith("land"));
                 meshes[id] = mesh;
             }
@@ -298,6 +300,7 @@ public sealed partial class Fernlicht
             Thing lamp = localLights[j];
             pools[j] = new Vector4(lamp.x, lamp.y, lamp.z, lamp.s);
         }
+        Shader.SetGlobalFloat("_NightLight", cfg.nightLight);
         foreach (Material mat in materials)
         {
             mat.SetVectorArray("gleams", pools);

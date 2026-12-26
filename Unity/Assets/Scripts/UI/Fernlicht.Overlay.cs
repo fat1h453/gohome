@@ -48,6 +48,7 @@ public sealed partial class Fernlicht
         {
             if (state != StatePaused)
                 DrawHud();
+            UseTheme(menuTheme);
             DrawDebugMenu();
         }
         else if (characterEditorOpen)
@@ -59,9 +60,12 @@ public sealed partial class Fernlicht
         else if (state != StatePaused)
             DrawHud();
         else if (hudEditing)
+        {
+            UseTheme(menuTheme);
             DrawHudEditor();
+        }
         else
-            DrawOptions();
+            DrawPauseMenu();
     }
 
     /// <summary>Abblenden nach dem Tod, bevor der letzte Spielstand lädt.</summary>

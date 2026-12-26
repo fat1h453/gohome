@@ -866,18 +866,100 @@ def alert(r):  # zwei kurze, steigende Rufe wie ein altes Warngeraet
     return finish(reverb(out, 0.2, tail=0.12), 0.6)
 
 
-def uiMove(r):
-    return finish(knock([1350, 2250], 0.007, r, 0.35), 0.3, 0.002)
+def beep(dur, tone, env, edge=2.2, mod=(0, 0), hold=2):
+    """Ton eines Bedienfelds: angerundetes Rechteck, wahlweise frequenzmoduliert. hold wiederholt jeden Wert so oft
+    wie ein billiger Wandler, daher der digitale Rand. Einschwingen und Abbruch sind hart, aber knackfrei."""
+    n = int(dur * SR)
+    track, level, phase, out, held = curve(tone, n), curve(env, n), 0.0, [0.0] * n, 0.0
+    for i in range(n):
+        phase += TAU * track[i] / SR
+        if i % hold == 0:
+            held = math.tanh(edge * math.sin(phase + mod[1] * math.sin(phase * mod[0])))
+        out[i] = held * level[i]
+    return svf(out, 7600, 0.7)
 
 
-def uiOk(r):
-    out = arpeggio(r, (659.3, 987.8), 0.055, 0.06, (1, 2.01))
-    return finish(add(out, knock([900, 1900], 0.008, r, 0.5), 0.5), 0.38, 0.002)
+def key(f, dur=0.05, edge=2.2):
+    """Kurzer Tastenton mit gerader Flanke."""
+    return beep(dur, [(0, f), (dur, f)], [(0, 0), (0.0015, 1), (dur * 0.7, 0.8), (dur, 0)], edge)
 
 
-def uiBack(r):
-    out = arpeggio(r, (740, 493.9), 0.055, 0.06, (1, 2.01))
-    return finish(add(out, knock([700, 1500], 0.008, r, 0.5), 0.5), 0.35, 0.002)
+def uiMove(r):  # ein einzelner Rasterschritt
+    out = [0.0] * int(0.06 * SR)
+    add(out, key(2350, 0.016, 1.4), 1)
+    add(out, key(3520, 0.022, 1.2), 0.45, 0.014)
+    return finish(out, 0.24, 0.002)
+
+
+def uiOk(r):  # Eingabe angenommen: zwei steigende Toene, danach ein leises Datenknistern
+    out = [0.0] * int(0.21 * SR)
+    add(out, key(1318.5, 0.045), 0.9)
+    add(out, key(1975.5, 0.075), 1, 0.052)
+    for k in range(4):
+        add(out, key(r.choice((2637, 3136, 3951)), 0.011, 1.2), 0.2, 0.135 + k * 0.014)
+    return finish(reverb(out, 0.12, 0.6, tail=0.05), 0.28, 0.004)
+
+
+def uiBack(r):  # Eingabe verworfen: fallend und dunkler
+    out = [0.0] * int(0.17 * SR)
+    add(out, key(1480, 0.045), 0.9)
+    add(out, key(880, 0.085), 1, 0.052)
+    return finish(reverb(out, 0.12, 0.6, tail=0.05), 0.22, 0.004)
+
+
+def servo(dur, tone, env, r):
+    """Kleiner Stellmotor: Zahnradton mit rauem Mitlauf."""
+    n = int(dur * SR)
+    whir = beep(dur, tone, env, 1.6, (0.5, 0.9), 3)
+    grit = mul(svf(noise(n, r), curve([(t, f * 3.1) for t, f in tone], n), 3, "bp"), curve(env, n))
+    return add(mul(whir, 0.6), grit, 0.35)
+
+
+def menuOpen(r):  # Rueckengeraet loest sich, das Display klappt auf und faehrt hoch
+    out = [0.0] * int(0.95 * SR)
+    add(out, knock([410, 980, 2100], 0.012, r, 0.9), 0.8)
+    add(out, servo(0.34, [(0, 210), (0.26, 520), (0.34, 430)], [(0, 0), (0.03, 1), (0.28, 0.8), (0.34, 0)], r), 0.55, 0.06)
+    add(out, knock([620, 1500], 0.01, r, 0.7), 0.6, 0.4)
+    add(out, beep(0.3, [(0, 420), (0.3, 1760)], [(0, 0), (0.1, 0.7), (0.3, 0)], 1.2, (2, 0.8)), 0.4, 0.42)
+    for k, f in enumerate((988, 1318.5, 1975.5)):
+        add(out, key(f, 0.05), 0.6, 0.56 + k * 0.06)
+    return finish(reverb(out, 0.18, 0.7, tail=0.15), 0.5, limit=1.2)
+
+
+def menuClose(r):  # Gegenstueck: Display geht aus, klappt ein, das Geraet rastet am Ruecken ein
+    out = [0.0] * int(0.62 * SR)
+    for k, f in enumerate((1568, 1046.5)):
+        add(out, key(f, 0.045), 0.6, k * 0.055)
+    add(out, beep(0.22, [(0, 1500), (0.22, 260)], [(0, 0), (0.03, 0.7), (0.22, 0)], 1.2, (2, 0.8)), 0.4, 0.06)
+    add(out, servo(0.27, [(0, 480), (0.27, 190)], [(0, 0), (0.03, 0.9), (0.22, 0.8), (0.27, 0)], r), 0.5, 0.16)
+    add(out, knock([330, 820, 1900], 0.014, r, 1.0), 1, 0.45)
+    return finish(reverb(out, 0.15, 0.65, tail=0.12), 0.48, limit=1.2)
+
+
+def flutter(n, rate, depth):
+    """Flackern der Projektion als Lautstaerkeverlauf."""
+    return [1 - depth * (0.5 + 0.5 * math.sin(TAU * rate * i / SR)) * (0.6 + 0.4 * math.sin(TAU * rate * 0.37 * i / SR)) for i in range(n)]
+
+
+def holoOpen(r):  # Projektor zuendet: Summen steigt, flackert und rastet auf einem klaren Zweiklang ein
+    out = [0.0] * int(1.05 * SR)
+    rise = beep(0.62, [(0, 130), (0.35, 520), (0.62, 1174.7)], [(0, 0), (0.08, 0.7), (0.5, 1), (0.62, 0)], 1.1, (3.01, 1.6))
+    add(out, mul(rise, flutter(len(rise), 34, 0.85)), 0.6)
+    air = burst(0.6, r, 700, 5200, 3, [(0, 0), (0.4, 1), (0.6, 0)])
+    add(out, mul(air, flutter(len(air), 34, 0.6)), 0.3)
+    for f, gain in ((1174.7, 0.6), (1760, 0.42), (2637, 0.16)):
+        add(out, beep(0.42, [(0, f), (0.42, f)], [(0, 0), (0.01, 1), (0.42, 0)], 0.8, (2, 0.25), 1), gain, 0.56)
+    return finish(reverb(out, 0.38, 0.78, tail=0.3), 0.52, limit=1.2)
+
+
+def holoClose(r):  # Strahl reisst ab: zwei Aussetzer, dann faellt der Ton in sich zusammen
+    out = [0.0] * int(0.6 * SR)
+    for at in (0, 0.07):
+        add(out, beep(0.045, [(0, 1760), (0.045, 1568)], [(0, 0), (0.003, 1), (0.04, 0.7), (0.045, 0)], 1.1, (3.01, 1.2)), 0.6, at)
+    drop = beep(0.38, [(0, 1320), (0.16, 330), (0.38, 70)], [(0, 0), (0.02, 1), (0.2, 0.6), (0.38, 0)], 1.1, (3.01, 1.6))
+    add(out, mul(drop, flutter(len(drop), 27, 0.6)), 0.8, 0.14)
+    add(out, burst(0.3, r, 4200, 500, 2.5, [(0, 0), (0.03, 1), (0.3, 0)]), 0.28, 0.14)
+    return finish(reverb(out, 0.3, 0.74, tail=0.25), 0.5, limit=1.2)
 
 
 def pad(r, notes, dur, bright):
@@ -1736,6 +1818,7 @@ SOUNDS = [
     boulderRub, rodCreak, rodFling, skyPing, gorillaPlea, gorillaHappy, monkeyHappy, lizardHappy, parrotHappy,
     jungleSnore, burrowEarth, burrowLeaves, burrowSand, burrowSnow, burrowWater, apeStrike,
     breath, heal, ouch, pain0, pain1, panting, shiver, cold, jump, respirator, choke, starHum,
+    menuOpen, menuClose, holoOpen, holoClose,
 ]
 
 

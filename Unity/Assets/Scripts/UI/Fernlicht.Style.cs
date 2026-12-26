@@ -76,10 +76,13 @@ public sealed partial class Fernlicht
     void ApplyStyle()
     {
         int corner = Mathf.Max(5, Mathf.RoundToInt(9 * Unit));
-        if (!uiSkin || corner != uiSkinCorner)
+        if (!uiSkin || corner != uiSkinCorner || MenuColorsChanged)
             BuildStyle(corner);
         GUI.skin = uiSkin;
-        uiAlpha = 1;
+        UseTheme(gameTheme);
+        uiAlpha = plateFade = 1;
+        textHalo = 0;
+        GUI.backgroundColor = Color.white;
         insideScroll = false;
     }
 
@@ -111,6 +114,7 @@ public sealed partial class Fernlicht
         platePrimary = Plate(3);
         plateWell = Plate(4);
         plateKnob = Plate(5);
+        BuildThemes(corner, line);
 
         uiSkin = Instantiate(GUI.skin);
         uiSkin.name = "Fernlicht";
@@ -142,11 +146,7 @@ public sealed partial class Fernlicht
             wordWrap = true,
             padding = new RectOffset(corner, corner, inner, inner),
         };
-        uiSkin.settings.cursorColor = Mint;
-        uiSkin.settings.selectionColor = PetrolHover;
-        int bar = Mathf.RoundToInt(14 * Unit);
-        uiSkin.verticalScrollbar = new GUIStyle(plateWell) { fixedWidth = bar };
-        uiSkin.verticalScrollbarThumb = new GUIStyle(plateKnob) { fixedWidth = bar };
+        TintSkin(Mathf.RoundToInt(14 * Unit));
         uiSkin.verticalScrollbarUpButton = GUIStyle.none;
         uiSkin.verticalScrollbarDownButton = GUIStyle.none;
         writer = new GUIStyle(uiSkin.label)
@@ -272,7 +272,7 @@ public sealed partial class Fernlicht
         if (Event.current.type != EventType.Repaint)
             return;
         Color old = GUI.color;
-        GUI.color = new Color(1, 1, 1, alpha * uiAlpha);
+        GUI.color = new Color(1, 1, 1, alpha * uiAlpha * plateFade);
         plate.Draw(area, false, false, false, false);
         GUI.color = old;
     }
@@ -288,13 +288,17 @@ public sealed partial class Fernlicht
         Color color,
         TextAnchor align = TextAnchor.MiddleLeft,
         bool bold = false,
-        bool wrap = false
+        bool wrap = false,
+        bool italic = false
     )
     {
         if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text))
             return;
         writer.alignment = align;
-        writer.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+        writer.fontStyle =
+            italic ? FontStyle.Italic
+            : bold ? FontStyle.Bold
+            : FontStyle.Normal;
         writer.wordWrap = wrap;
         writer.fontSize = Mathf.Max(8, Mathf.RoundToInt(size * uiScale * textScale));
         writing.text = text;
@@ -311,6 +315,19 @@ public sealed partial class Fernlicht
                 writer.fontSize = Mathf.Max(8, Mathf.FloorToInt(writer.fontSize * fit));
         }
         color.a *= uiAlpha;
+        if (textHalo > 0)
+        {
+            float shift = Max(1, 1.5f * uiScale);
+            writer.normal.textColor = new Color(0, 0, 0, .85f * textHalo * color.a);
+            writer.Draw(
+                new Rect(area.x + shift, area.y + shift, area.width, area.height),
+                writing,
+                false,
+                false,
+                false,
+                false
+            );
+        }
         writer.normal.textColor = color;
         writer.Draw(area, writing, false, false, false, false);
     }
@@ -336,11 +353,11 @@ public sealed partial class Fernlicht
             new Rect(area.x + 30 * s, area.y + 14 * s, area.width - 220 * s, 36 * s),
             title,
             27,
-            Cream,
+            theme.title,
             TextAnchor.MiddleLeft,
             true
         );
-        Color[] stripes = { Brass, Coral, Mint };
+        Color[] stripes = { theme.edge, Coral, theme.accent };
         for (int i = 0; i < 3; i++)
             Fill(
                 new Rect(
@@ -353,17 +370,17 @@ public sealed partial class Fernlicht
             );
         Fill(
             new Rect(area.x + 28 * s, area.y + 55 * s, area.width - 56 * s, 1.4f * s),
-            new Color(Brass.r, Brass.g, Brass.b, .55f)
+            new Color(theme.edge.r, theme.edge.g, theme.edge.b, .55f)
         );
     }
 
     void Rivet(float px, float py, float radius)
     {
-        Fill(new Rect(px - radius, py - radius * .5f, radius * 2, radius), Brass);
-        Fill(new Rect(px - radius * .5f, py - radius, radius, radius * 2), Brass);
+        Fill(new Rect(px - radius, py - radius * .5f, radius * 2, radius), theme.edge);
+        Fill(new Rect(px - radius * .5f, py - radius, radius, radius * 2), theme.edge);
     }
 
     /// <summary>Bedienhinweise am unteren Rand eines Fensters, passend zum benutzten Gerät.</summary>
     void DrawHints(Rect area, string pad, string mouse) =>
-        Write(area, usingPad ? pad : mouse, 17, Dim, TextAnchor.MiddleCenter);
+        Write(area, usingPad ? pad : mouse, 17, theme.quiet, TextAnchor.MiddleCenter);
 }

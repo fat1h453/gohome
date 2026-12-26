@@ -20,9 +20,14 @@ public sealed partial class Fernlicht
             {
                 Rect area = HudRect(all[i], all[i].standard());
                 uiAlpha = all[i].visible ? Mathf.Max(.15f, all[i].alpha) : .15f;
+                UseTheme(gameTheme);
                 all[i].draw(area);
+                UseTheme(menuTheme);
                 uiAlpha = 1;
-                Color frame = i == hudChosen ? Mint : new Color(Brass.r, Brass.g, Brass.b, .6f);
+                Color frame = theme.edge;
+                frame.a = .6f;
+                if (i == hudChosen)
+                    frame = theme.accent;
                 float line = Mathf.Max(1, (i == hudChosen ? 2.5f : 1.2f) * Unit);
                 Fill(new Rect(area.x, area.y, area.width, line), frame);
                 Fill(new Rect(area.x, area.yMax - line, area.width, line), frame);
@@ -43,7 +48,7 @@ public sealed partial class Fernlicht
         }
         if (PlateButton(At(24, 16, 44, 40), "<"))
             hudChosen = (hudChosen + all.Length - 1) % all.Length;
-        Write(At(76, 16, 220, 40), Txt(chosen.label), 22, Mint, TextAnchor.MiddleCenter, true);
+        Write(At(76, 16, 220, 40), Txt(chosen.label), 22, theme.accent, TextAnchor.MiddleCenter, true);
         if (PlateButton(At(304, 16, 44, 40), ">"))
             hudChosen = (hudChosen + 1) % all.Length;
         DrawHudSettings(chosen, 24, 68, 540);
@@ -105,7 +110,7 @@ public sealed partial class Fernlicht
             At(left + width - 68, top, 68, 32),
             Mathf.RoundToInt(value * 100) + " %",
             18,
-            Dim,
+            theme.quiet,
             TextAnchor.MiddleRight
         );
         return value;

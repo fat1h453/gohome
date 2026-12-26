@@ -136,12 +136,12 @@ public static class FernUi
     static void CheckReach()
     {
         var pages = (string[])Get("ToolPages");
-        for (int page = -5; page < pages.Length; page++)
+        for (int page = -6; page < pages.Length; page++)
         {
-            string name = page < 0 ? "Optionen " + (page + 5) : "Debug " + pages[page];
+            string name = page < 0 ? "Optionen " + (page + 6) : "Debug " + pages[page];
             Set("debugOpen", page >= 0);
             Set("hudEditing", page == -1);
-            Set("escapePage", Mathf.Clamp(page + 5, 0, 3));
+            Set("escapePage", Mathf.Clamp(page + 6, 0, 4));
             Set("toolPage", Mathf.Max(0, page));
             DrawGui();
             DrawGui();
@@ -167,7 +167,11 @@ public static class FernUi
                         open.Enqueue(to);
                 }
             }
-            Expect(seen.Count == count, $"{name}: {seen.Count} von {count} Elementen erreichbar");
+            string missing = "";
+            for (int i = 0; i < count; i++)
+                if (!seen.Contains(i))
+                    missing += " " + i + " " + ((System.Collections.IList)Get("menuItems"))[i];
+            Expect(seen.Count == count, $"{name}: {seen.Count} von {count} Elementen erreichbar{missing}");
         }
         Set("debugOpen", false);
         Set("hudEditing", false);
@@ -284,7 +288,7 @@ public static class FernUi
         Set("feedbackTimer", 0f);
 
         Set("state", 2);
-        for (int page = 0; page < 4; page++)
+        for (int page = 0; page < 5; page++)
         {
             Set("escapePage", page);
             Set("usingPad", page == 1);
@@ -310,6 +314,8 @@ public static class FernUi
         Set("debugPlace", new Vector2(1, 0));
         Set("debugAlpha", .5f);
         Shot("debug_changed");
+        Set("debugAlpha", 0f);
+        Shot("debug_clear");
         Set("walkSpeed", 2f);
         Set("debugPlace", new Vector2(.5f, .5f));
         Set("debugAlpha", 1f);
@@ -396,8 +402,15 @@ public static class FernUi
         UnityEngine.Object.DestroyImmediate(screen);
     }
 
+    /// <summary>Für andere Prüfungen, die mit DrawGui eine Oberfläche über ihr Bild legen.</summary>
+    internal static void Attach(Fernlicht other, Vector2Int screen)
+    {
+        game = other;
+        size = screen;
+    }
+
     /// <summary>Ruft OnGUI so auf, wie Unity es tut: vor jedem Ereignis zuerst eines für das Layout.</summary>
-    static void DrawGui(
+    internal static void DrawGui(
         EventType type = EventType.Repaint,
         Vector2? mouse = null,
         Vector2 delta = default

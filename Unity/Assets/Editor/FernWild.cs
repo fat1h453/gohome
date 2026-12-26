@@ -140,7 +140,12 @@ public static class FernWild
 
     static void CheckMonkeys(Action<bool, string> expect)
     {
-        object monkey = Find("monkey");
+        // Reihum, denn nicht jeder hat zwei Bäume in Reichweite
+        var all = new List<object>();
+        foreach (object e in (IList)Get("creatures"))
+            if ((string)Of(e, "id") == "monkey")
+                all.Add(e);
+        object monkey = all[0];
         Put(Get("cfg"), "monkeySwing", 1f);
         Stand(0, 0);
         var seen = new HashSet<int>();
@@ -148,8 +153,9 @@ public static class FernWild
             deepest = 0;
         string jumpAt = "",
             deepAt = "";
-        for (int round = 0; round < 6 && seen.Count < 8; round++)
+        for (int round = 0; round < 9 && seen.Count < 8; round++)
         {
+            monkey = all[round % all.Count];
             Fresh(monkey);
             Put(monkey, "playPause", 0f);
             Vector3 before = At(monkey);
@@ -167,7 +173,7 @@ public static class FernWild
                 Most(ref deepest, (float)Call("H", now.x, now.z) - now.y, ref deepAt, play, monkey);
                 before = now;
             }
-            if (round == 3)
+            if (round == 5)
                 Put(Get("cfg"), "monkeySwing", 0f);
         }
         for (int play = 1; play <= 7; play++)

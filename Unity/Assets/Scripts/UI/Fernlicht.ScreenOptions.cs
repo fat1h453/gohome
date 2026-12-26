@@ -1,0 +1,258 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Auflösung, Vollbild, vertikale Synchronisierung und FPS-Limit.
+//
+// Die Auflösungen kommen vom System. Ohne gespeicherte Wahl gilt die des Bildschirms, auf dem Steam Deck höchstens
+// 1280x800 mit 60 FPS. Unity beachtet ein FPS-Limit nur ohne Synchronisierung, siehe FramePlan. Im Batchmode, im
+// Editor und auf Mobilgeräten wird nichts am Bildschirm geändert.
+public sealed partial class Fernlicht
+{
+    // Wählbare Limits, 0 = ohne
+    static readonly int[] FrameLimits = { 30, 40, 45, 60, 75, 90, 120, 144, 165, 240, 0 };
+
+    List<Vector2Int> screenModes = new List<Vector2Int>(); // Auflösungen des Systems, aufsteigend
+    Vector2Int screenMode; // eingestellte Auflösung
+    Vector2Int screenDraft; // in den Optionen gewählt, noch nicht übernommen
+    bool screenFull = true; // Vollbild ohne Rahmen, sonst Fenster
+    bool screenSync = true; // vertikale Synchronisierung
+    int frameLimit; // höchste Bildrate, 0 = ohne
+
+    static bool ScreenFixed =>
+        Application.isBatchMode || Application.isEditor || Application.isMobilePlatform;
+
+    /// <summary>Steam setzt diese Variable auf dem Steam Deck, auch für Spiele unter Proton.</summary>
+    static bool OnSteamDeck() => Environment.GetEnvironmentVariable("SteamDeck") == "1";
+
+    /// <summary>Lädt die Einstellungen und wendet sie an. Ohne eigene Wahl bleibt das Fenster, wie Unity es öffnet.</summary>
+    void LoadScreen()
+    {
+        bool deck = OnSteamDeck();
+        var native = new Vector2Int(Display.main.systemWidth, Display.main.systemHeight);
+        screenModes = UsableModes(Screen.resolutions, native);
+        screenMode = new Vector2Int(
+            PlayerPrefs.GetInt("fernlicht.screen.width", 0),
+            PlayerPrefs.GetInt("fernlicht.screen.height", 0)
+        );
+        // Eine Auflösung von einem anderen Bildschirm kennt dieser vielleicht nicht
+        bool chosen = screenModes.Contains(screenMode);
+        if (!chosen)
+            screenMode = StandardMode(screenModes, native, deck);
+        screenDraft = screenMode;
+        screenFull = PlayerPrefs.GetInt("fernlicht.screen.full", 1) == 1;
+        screenSync = PlayerPrefs.GetInt("fernlicht.screen.sync", 1) == 1;
+        frameLimit = PlayerPrefs.GetInt("fernlicht.screen.limit", deck ? 60 : 0);
+        ApplyFrames();
+        if (chosen || deck || PlayerPrefs.HasKey("fernlicht.screen.full"))
+            ApplyResolution();
+    }
+
+    /// <summary>Jede Größe einmal, aufsteigend. Zu kleine fallen weg, weil die Menüs dort unlesbar wären.</summary>
+    static List<Vector2Int> UsableModes(Resolution[] all, Vector2Int native)
+    {
+        var list = new List<Vector2Int>();
+        foreach (Resolution mode in all)
+        {
+            var size = new Vector2Int(mode.width, mode.height);
+            if (size.x >= 1024 && size.y >= 576 && !list.Contains(size))
+                list.Add(size);
+        }
+        if (native.x > 0 && native.y > 0 && !list.Contains(native))
+            list.Add(native);
+        list.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
+        return list;
+    }
+
+    /// <summary>Vorgabe: der Bildschirm selbst, auf dem Steam Deck die größte Auflösung bis 1280x800.</summary>
+    static Vector2Int StandardMode(List<Vector2Int> modes, Vector2Int native, bool deck)
+    {
+        if (!deck)
+            return native;
+        Vector2Int best = Vector2Int.zero;
+        foreach (Vector2Int mode in modes)
+            if (mode.x <= 1280 && mode.y <= 800 && mode.x * mode.y > best.x * best.y)
+                best = mode;
+        return best == Vector2Int.zero ? native : best;
+    }
+
+    /// <summary>
+    /// Das Limit gilt immer. Mit Synchronisierung wartet Unity auf den Bildschirm und übergeht targetFrameRate.
+    /// Ein Limit unter der Bildrate des Schirms geht dann nur auf, wenn es sie glatt teilt (jedes zweite, dritte
+    /// oder vierte Bild). Sonst schaltet das Limit die Synchronisierung ab.
+    /// </summary>
+    static void FramePlan(int limit, bool sync, float refresh, out int every, out int target)
+    {
+        target = limit > 0 ? limit : -1;
+        every = sync ? 1 : 0;
+        if (!sync || limit <= 0 || limit >= refresh - 1)
+            return;
+        float ratio = refresh / limit;
+        int whole = Mathf.RoundToInt(ratio);
+        every = whole <= 4 && Mathf.Abs(ratio - whole) < .02f ? whole : 0;
+    }
+
+    static float RefreshRate() => (float)Screen.currentResolution.refreshRateRatio.value;
+
+    void ApplyFrames()
+    {
+        if (Application.isBatchMode)
+            return;
+        FramePlan(frameLimit, screenSync, RefreshRate(), out int every, out int target);
+        QualitySettings.vSyncCount = every;
+        Application.targetFrameRate = target;
+    }
+
+    void ApplyResolution()
+    {
+        if (ScreenFixed)
+            return;
+        Screen.SetResolution(
+            screenMode.x,
+            screenMode.y,
+            screenFull ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed
+        );
+    }
+
+    /// <summary>Speichert und wendet an. resolution: auch Größe und Vollbild haben sich geändert.</summary>
+    void KeepScreen(bool resolution)
+    {
+        PlayerPrefs.SetInt("fernlicht.screen.width", screenMode.x);
+        PlayerPrefs.SetInt("fernlicht.screen.height", screenMode.y);
+        PlayerPrefs.SetInt("fernlicht.screen.full", screenFull ? 1 : 0);
+        PlayerPrefs.SetInt("fernlicht.screen.sync", screenSync ? 1 : 0);
+        PlayerPrefs.SetInt("fernlicht.screen.limit", frameLimit);
+        PlayerPrefs.Save();
+        if (resolution)
+            ApplyResolution();
+        ApplyFrames();
+    }
+
+    void ResetScreen()
+    {
+        bool deck = OnSteamDeck();
+        var native = new Vector2Int(Display.main.systemWidth, Display.main.systemHeight);
+        screenMode = screenDraft = StandardMode(screenModes, native, deck);
+        screenFull = screenSync = true;
+        frameLimit = deck ? 60 : 0;
+        KeepScreen(true);
+    }
+
+    /// <summary>Nächste Auflösung in der Liste, am Ende geht es vorne weiter.</summary>
+    void StepResolution(int way)
+    {
+        if (screenModes.Count == 0)
+            return;
+        int at = screenModes.IndexOf(screenDraft);
+        screenDraft = screenModes[(Mathf.Max(0, at) + way + screenModes.Count) % screenModes.Count];
+    }
+
+    void TakeResolution()
+    {
+        screenMode = screenDraft;
+        KeepScreen(true);
+    }
+
+    void StepLimit(int way)
+    {
+        int at = Mathf.Max(0, Array.IndexOf(FrameLimits, frameLimit));
+        frameLimit = FrameLimits[(at + way + FrameLimits.Length) % FrameLimits.Length];
+        KeepScreen(false);
+    }
+
+    void SwitchFullscreen()
+    {
+        screenFull = !screenFull;
+        KeepScreen(true);
+    }
+
+    void SwitchSync()
+    {
+        screenSync = !screenSync;
+        KeepScreen(false);
+    }
+
+    string ResolutionName(Vector2Int size) =>
+        size.x > 0 ? size.x + " × " + size.y : Txt("options.native");
+
+    string LimitName() =>
+        frameLimit > 0 ? Txt("options.fps", frameLimit) : Txt("options.unlimited");
+
+    /// <summary>Seite Graphics im Pausemenü.</summary>
+    void DrawGraphicsOptions()
+    {
+        // Alt+Enter schaltet am Menü vorbei um
+        if (!ScreenFixed)
+            screenFull = Screen.fullScreenMode != FullScreenMode.Windowed;
+        float row = optionTop;
+        int way = OptionStep(Txt("options.resolution"), ResolutionName(screenDraft));
+        if (way != 0)
+            StepResolution(way);
+        bool open = screenDraft != screenMode;
+        if (MenuButton(At(690, row + 3, 182, 36), Txt("options.apply"), open) && open)
+            TakeResolution();
+        if (OptionToggle(Txt("options.fullscreen"), screenFull) != screenFull)
+            SwitchFullscreen();
+        way = OptionStep(Txt("options.limit"), LimitName());
+        if (way != 0)
+            StepLimit(way);
+        if (OptionToggle(Txt("options.sync"), screenSync) != screenSync)
+            SwitchSync();
+        FramePlan(frameLimit, screenSync, RefreshRate(), out int every, out _);
+        string note =
+            !screenSync ? "options.syncOff"
+            : every == 0 ? "options.syncYields"
+            : "options.syncOn";
+        Write(
+            At(28, optionTop + 8, 844, 60),
+            Txt(note, Mathf.RoundToInt(RefreshRate())),
+            18,
+            theme.quiet,
+            TextAnchor.UpperLeft,
+            false,
+            true
+        );
+        if (MenuButton(At(602, 534, 270, 42), Txt("options.resetGraphics")))
+            ResetScreen();
+    }
+
+    /// <summary>Zeile mit Pfeilen links und rechts vom Wert. Liefert die gewählte Richtung: -1, 0 oder 1.</summary>
+    int OptionStep(string title, string value)
+    {
+        Write(At(28, optionTop, 296, 42), title, 20, Cream);
+        int way = 0;
+        if (MenuButton(At(330, optionTop + 3, 44, 36), "<"))
+            way = -1;
+        DrawPlate(At(380, optionTop + 3, 250, 36), plateWell);
+        Write(
+            At(388, optionTop + 3, 234, 36),
+            value,
+            20,
+            theme.accent,
+            TextAnchor.MiddleCenter,
+            true
+        );
+        if (MenuButton(At(636, optionTop + 3, 44, 36), ">"))
+            way = 1;
+        optionTop += 48;
+        return way;
+    }
+
+    /// <summary>Schaltflächen der Debug-Seite Menus: dieselben Werte wie in den Optionen und Probeklänge.</summary>
+    void DrawScreenTools()
+    {
+        ToolNote("Same settings as in the options. Changes in this block are saved at once.");
+        DrawGrid(
+            ("Resolution " + ResolutionName(screenDraft), false, () => StepResolution(1)),
+            ("Apply resolution", screenDraft != screenMode, TakeResolution),
+            ("Fullscreen", screenFull, SwitchFullscreen),
+            ("Limit " + LimitName(), frameLimit > 0, () => StepLimit(1)),
+            ("Vertical sync", screenSync, SwitchSync),
+            ("Play move", false, () => Sound("uiMove", .5f)),
+            ("Play confirm", false, () => Sound("uiOk", .5f)),
+            ("Play back", false, () => Sound("uiBack", .5f)),
+            ("Play menu opens", false, () => Sound("menuOpen", .5f)),
+            ("Play menu closes", false, () => Sound("menuClose", .5f))
+        );
+    }
+}

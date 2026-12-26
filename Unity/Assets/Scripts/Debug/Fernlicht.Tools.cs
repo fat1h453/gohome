@@ -57,7 +57,9 @@ public sealed partial class Fernlicht
         PageGear = "Gear",
         PageJungle = "Jungle",
         PageTexts = "Texts",
-        PageTerminal = "Terminal";
+        PageTerminal = "Terminal",
+        PageMenus = "Menus",
+        PageHologram = "Hologram";
 
     Tool[] tools;
 
@@ -792,6 +794,15 @@ public sealed partial class Fernlicht
             Cfg(PageRespawn, nameof(Tuning.starBack), "Carried: behind", "m", 0, 2),
             Cfg(PageRespawn, nameof(Tuning.starHeight), "Carried: height", "m", .3f, 3),
             Cfg(PageRespawn, nameof(Tuning.starFlight), "Rescue flight speed", "m/s", 10, 120),
+            Cfg(
+                PageWildlife,
+                nameof(Tuning.dangerGlow),
+                "Danger glow without upgrade",
+                "",
+                0,
+                1,
+                whole: true
+            ),
             Cfg(PageRespawn, nameof(Tuning.starFaceCamera), "Carried: faces the camera", "", 0, 1),
             Cfg(PageRespawn, nameof(Tuning.starHelpSize), "On the spot: size", "m", .3f, 2),
             Cfg(PageRespawn, nameof(Tuning.starHelpCome), "On the spot: arrival", "s", 1, 6),
@@ -850,6 +861,35 @@ public sealed partial class Fernlicht
                 1,
                 whole: true
             ),
+            Cfg(PageDay, nameof(Tuning.nightLight), "Night brightness", "x", .3f, 2.5f),
+            Cfg(PageMenus, nameof(Tuning.menuHue), "Menu color", "°", 0, 360),
+            Cfg(PageMenus, nameof(Tuning.menuTrimHue), "Slider and frame color", "°", 0, 360),
+            Cfg(PageMenus, nameof(Tuning.menuVolume), "Menu sounds", "x", 0, 2),
+            Cfg(PageMenus, nameof(Tuning.menuRide), "Menu on the backpack", "", 0, 1, whole: true),
+            Cfg(PageMenus, nameof(Tuning.menuOpenTime), "Opening time", "s", 0, 3),
+            Cfg(PageMenus, nameof(Tuning.menuCloseTime), "Closing time", "s", 0, 3),
+            Cfg(PageMenus, nameof(Tuning.menuMildTime), "Time with reduced motion", "x", 0, 1),
+            Cfg(PageMenus, nameof(Tuning.menuHoldFront), "Display: distance", "m", .4f, .7f),
+            Cfg(PageMenus, nameof(Tuning.menuHoldHeight), "Display: height", "m", .2f, .6f),
+            Cfg(PageMenus, nameof(Tuning.menuHoldTilt), "Display: tilt", "°", 0, 60),
+            Cfg(PageMenus, nameof(Tuning.menuFov), "Field of view at the display", "°", 30, 70),
+            Option("sprintToggle", "Sprint toggle", () => sprintToggle, v => sprintToggle = v),
+            Option("crouchToggle", "Crouch toggle", () => crouchToggle, v => crouchToggle = v),
+            Cfg(PageHologram, nameof(Tuning.holoFont), "Digital font", "", 0, 1, whole: true),
+            Cfg(PageHologram, nameof(Tuning.holoTextSize), "Text size", "x", .6f, 1.4f),
+            Cfg(PageHologram, nameof(Tuning.holoWeight), "Stroke weight", "x", .5f, 1.8f),
+            Cfg(PageHologram, nameof(Tuning.holoTracking), "Letter spacing", "x", 0, .4f),
+            Cfg(PageHologram, nameof(Tuning.holoSubSize), "Subtitle size", "", 8, 24),
+            Cfg(PageHologram, nameof(Tuning.holoSubSlant), "Subtitle slant", "°", 0, 30),
+            Cfg(PageHologram, nameof(Tuning.holoHue), "Color", "°", 0, 360),
+            Cfg(PageHologram, nameof(Tuning.holoBack), "Background opacity", "", 0, 1),
+            Cfg(PageHologram, nameof(Tuning.holoScan), "Scan lines", "x", 0, 3),
+            Cfg(PageHologram, nameof(Tuning.holoGlow), "Text glow", "x", 0, 2),
+            Cfg(PageHologram, nameof(Tuning.holoFlicker), "Flicker", "x", 0, 2),
+            Cfg(PageHologram, nameof(Tuning.holoFlickerSpeed), "Flicker speed", "x", .1f, 3),
+            Cfg(PageHologram, nameof(Tuning.holoGlitch), "Picture distortion", "x", 0, 3),
+            Cfg(PageHologram, nameof(Tuning.holoOpenVolume), "Opening sound", "x", 0, 2),
+            Cfg(PageHologram, nameof(Tuning.holoCloseVolume), "Closing sound", "x", 0, 2),
             Volume("master", "Master", () => master, v => master = v),
             Volume("music", "Music", () => music, v => music = v),
             Volume("nature", "Ambience", () => nature, v => nature = v),
@@ -1152,6 +1192,26 @@ public sealed partial class Fernlicht
         return tool;
     }
 
+    /// <summary>Schalter der Steuerung, auch in den Optionen einstellbar.</summary>
+    static Tool Option(string id, string label, Func<bool> get, Action<bool> set)
+    {
+        Tool tool = Own(
+            PageMenus,
+            id,
+            label,
+            "",
+            0,
+            1,
+            0,
+            () => get() ? 1 : 0,
+            v => set(v > .5f)
+        );
+        tool.key = "fernlicht." + id;
+        tool.whole = true;
+        tool.shared = true;
+        return tool;
+    }
+
     /// <summary>Wert einer Tierart.</summary>
     static Tool Beast(
         AnimalTuning animal,
@@ -1320,14 +1380,18 @@ public sealed partial class Fernlicht
             SettleTools();
     }
 
-    /// <summary>Eingebaute Schwierigkeit: 0 Cozy, 1 Standard, 2 Hard. Kamera, Ton und laufende Werte bleiben.</summary>
+    /// <summary>Eingebaute Schwierigkeit: 0 Cozy, 1 Standard, 2 Hard. Kamera, Menüs, Ton und laufende Werte bleiben.</summary>
     void BuiltInPreset(int level)
     {
         foreach (Tool tool in Tools())
-            if (!tool.live && !tool.shared && tool.page != PageCamera)
+            if (!tool.live && !tool.shared && !IsTaste(tool.page))
                 PutTool(tool, level == 0 ? tool.cozy : (level == 1 ? tool.standard : tool.hard));
         SettleTools();
     }
+
+    /// <summary>Seiten, die Geschmackssache sind und nichts mit der Schwierigkeit zu tun haben.</summary>
+    static bool IsTaste(string page) =>
+        page == PageCamera || page == PageMenus || page == PageHologram;
 
     /// <summary>Öffnet das Debug-Menü und hält das Spiel an.</summary>
     void OpenTools()

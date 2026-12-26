@@ -148,7 +148,7 @@ public sealed partial class Fernlicht
         float gap = 3 * Unit,
             line = Mathf.Max(2, 3 * Unit),
             tick = Min(14 * Unit, area.height * .5f);
-        Color color = Color.Lerp(Brass, Cream, .5f + .5f * Mathf.Sin(Time.unscaledTime * 5));
+        Color color = Color.Lerp(theme.edge, Cream, .5f + .5f * Mathf.Sin(Time.unscaledTime * 5));
         float left = area.x - gap - line,
             top = area.y - gap - line,
             right = area.xMax + gap,
@@ -157,8 +157,8 @@ public sealed partial class Fernlicht
         Fill(new Rect(left, bottom, right - left + line, line), color);
         Fill(new Rect(left, top, line, bottom - top + line), color);
         Fill(new Rect(right, top, line, bottom - top + line), color);
-        Fill(new Rect(left - line, top, line * 2, tick), Mint);
-        Fill(new Rect(right, bottom - tick + line, line * 2, tick), Mint);
+        Fill(new Rect(left - line, top, line * 2, tick), theme.accent);
+        Fill(new Rect(right, bottom - tick + line, line * 2, tick), theme.accent);
     }
 
     bool Hovered(Rect area) => !usingPad && area.Contains(Event.current.mousePosition);
@@ -191,7 +191,7 @@ public sealed partial class Fernlicht
             new Rect(area.x + pad, area.y, area.width - pad * 2, area.height),
             text,
             size,
-            primary ? Petrol : Cream,
+            primary ? theme.ink : Cream,
             TextAnchor.MiddleCenter,
             primary
         );
@@ -228,7 +228,7 @@ public sealed partial class Fernlicht
                 Mathf.Max(0, (track.width - knob) * part + knob * .5f - inset),
                 track.height - inset * 2
             ),
-            Hovered(area) || focus ? Mint : new Color(.3f, .72f, .65f)
+            Hovered(area) || focus ? theme.accent : theme.accentLow
         );
         DrawPlate(
             new Rect(area.x + (area.width - knob) * part, area.y, knob, area.height),
@@ -273,7 +273,7 @@ public sealed partial class Fernlicht
             new Rect(text, area.y, area.xMax - text, area.height),
             Txt(value ? "menu.on" : "menu.off"),
             19,
-            value ? Mint : Dim
+            value ? theme.accent : theme.quiet
         );
         bool hit = GUI.Button(area, GUIContent.none, GUIStyle.none);
         if (focus)

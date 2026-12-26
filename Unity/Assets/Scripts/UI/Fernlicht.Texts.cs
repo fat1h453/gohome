@@ -276,7 +276,7 @@ public sealed partial class Fernlicht
         ("time.fixed", TextHud, "Clock: stopped", "fixed"),
         // Hologramm
         ("stats.title", TextStats, "Title", "V-tistics"),
-        ("stats.version", TextStats, "Subtitle", "BaunzTrack 1.0"),
+        ("stats.version", TextStats, "Subtitle", "BaunzTrack1.0"),
         ("stats.speed", TextStats, "Speed", "{0:0.0} m/s"),
         ("stats.boost", TextStats, "Speed bonus", "×{0:0.00}"),
         ("stats.level", TextStats, "Level", "LV {0}/{1}"),
@@ -295,6 +295,7 @@ public sealed partial class Fernlicht
         ("menu.display", TextMenus, "Page display", "Display"),
         ("menu.hud", TextMenus, "Page HUD", "HUD"),
         ("menu.controls", TextMenus, "Page controls", "Controls"),
+        ("menu.graphics", TextMenus, "Page graphics", "Graphics"),
         ("menu.resume", TextMenus, "Resume", "Resume"),
         ("menu.restart", TextMenus, "Restart", "Restart game"),
         ("menu.quit", TextMenus, "Quit", "Quit game"),
@@ -348,6 +349,35 @@ public sealed partial class Fernlicht
         ("options.invert", TextOptions, "Invert look", "Invert vertical look"),
         ("options.statsKey", TextOptions, "Hologram key", "V-tistics key"),
         ("options.respawnKey", TextOptions, "Respawn item key", "Respawn item key"),
+        ("options.sprintToggle", TextOptions, "Sprint toggle", "Sprint Toggle"),
+        ("options.crouchToggle", TextOptions, "Crouch toggle", "Crouch Toggle"),
+        ("options.resolution", TextOptions, "Resolution", "Resolution"),
+        ("options.native", TextOptions, "Resolution of the screen", "Screen default"),
+        ("options.apply", TextOptions, "Apply resolution", "Apply"),
+        ("options.fullscreen", TextOptions, "Fullscreen", "Fullscreen"),
+        ("options.limit", TextOptions, "Frame rate limit", "FPS limit"),
+        ("options.fps", TextOptions, "Frame rate", "{0} FPS"),
+        ("options.unlimited", TextOptions, "No frame rate limit", "Unlimited"),
+        ("options.sync", TextOptions, "Vertical sync", "Vertical sync"),
+        (
+            "options.syncOn",
+            TextOptions,
+            "Note: sync on",
+            "Vertical sync follows the screen ({0} Hz), without tearing. A lower FPS limit still applies."
+        ),
+        (
+            "options.syncYields",
+            TextOptions,
+            "Note: limit replaces sync",
+            "This FPS limit does not fit a {0} Hz screen, so vertical sync pauses and the limit applies."
+        ),
+        (
+            "options.syncOff",
+            TextOptions,
+            "Note: sync off",
+            "Vertical sync is off. Only the FPS limit applies, the picture may tear. Screen: {0} Hz."
+        ),
+        ("options.resetGraphics", TextOptions, "Reset graphics", "Reset graphics"),
         // Tastenübersicht: Aktion, Tastatur, Controller
         ("controls.move", TextControls, "Move", "Move"),
         ("controls.move.keys", TextControls, "Move: keyboard", "W A S D"),

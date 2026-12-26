@@ -35,3 +35,5 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-29 | Graben sich alle Krabben aus? | Nur die acht, die die Figur umzingeln. Die drei übrigen sieht man wie bisher schon von weitem. |
 | R-30 | Wie viele Nachttiere gibt es? | Eins je Art. Es streift in der Nähe der Figur, sonst träfe man es kaum. |
 | R-31 | Kann man den Jeti besiegen? | Nicht mit Faust oder Schneeball, über Schneebälle lacht er. Der Gorilla als Begleiter kann es. |
+| R-32 | Wann ist der Danger Glow zu sehen? | Gar nicht. Das Rucksack-Upgrade gibt es noch nicht, im Debug-Menü lässt er sich zum Testen einschalten. |
+| R-33 | Welche Menüs werden gelb? | Pausemenü mit Optionen und Debug-Menü. Hauptmenü und Figureneditor behalten ihre Farben. |

@@ -219,3 +219,9 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 - Affen: `MonkeyPlay` ist ein Ablauf aus den Abschnitten `PlayWalk` bis `PlayDrop`. Wird der Affe wütend, lässt er sich fallen und greift an.
 - `FernWild.CheckAlone` prüft das in rund 20 Sekunden, `FernWild.Run` macht Bildstreifen (`FERN_OUT`, mit `FERN_ONLY` nur Teile davon). `FernNight.Check` prüft Nachttiere und Inuit. Beide laufen in `FernCheck.Run` mit.
 - Modelle: `Blender/build_night_creatures.py` (Nachttiere), `Blender/build_quest_gear.py` (Bohrer, Brocken, Ast, Liane, Brauen).
+## Pausemenü und Oberfläche
+
+- Ab Escape gilt `StatePaused`, die Spieluhr steht. Die Fahrt ins Display läuft in echter Zeit über `menuRide`.
+- Menüfarben nur über `theme`, nie fest im Code. Die Farbtöne stehen auf der Debug-Seite Menus.
+- `FernMenu.Check` läuft in `FernCheck.Run` mit. `FernMenu.Run` macht Bilder der Fahrt (`FERN_OUT`, mit `FERN_MENU` nur einzelne Szenen).
+- Das Display baut `Blender/build_menu_device.py`, die Menüklänge `Tools/generate_sounds.py`.

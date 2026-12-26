@@ -419,6 +419,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "FarModels",
                 "QuestModels",
                 "NightModels",
+                "MenuModels",
             }
         )
         {
@@ -427,6 +428,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 LoadMeshes(models.bytes);
         }
         Application.targetFrameRate = 144;
+        LoadScreen();
         Roll(0);
         Layout();
         statsKey = (KeyCode)PlayerPrefs.GetInt("fernlicht.statsKey", (int)KeyCode.V);
@@ -469,6 +471,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             Destroy(padPrompt);
         ReleaseHud();
         ReleaseTerminal();
+        ReleaseDigitalFont();
         if (shadowMap)
         {
             shadowMap.Release();
@@ -485,8 +488,15 @@ public sealed partial class Fernlicht : MonoBehaviour
             Destroy(viewCamera.gameObject);
     }
 
-    /// <summary>Pause samt angehaltener Figurenstimme und gespeicherten Einstellungen.</summary>
+    /// <summary>Öffnet oder schließt das Pausemenü, wenn möglich mit der Fahrt in UI/Fernlicht.PauseDevice.cs.</summary>
     void Toggle()
+    {
+        if (!SteerMenuRide())
+            SwitchPause();
+    }
+
+    /// <summary>Pause samt angehaltener Figurenstimme und gespeicherten Einstellungen.</summary>
+    void SwitchPause()
     {
         Pause();
         if (state == StatePaused)
@@ -545,7 +555,9 @@ public sealed partial class Fernlicht : MonoBehaviour
     void OnApplicationFocus(bool focus)
     {
         if (!focus && state == StatePlaying)
-            Toggle();
+            SwitchPause();
+        else if (!focus && rideActive)
+            rideWay = 1;
     }
 
     /// <summary>Sichert beim Beenden die Einstellungen. Den Spielstand schreibt nur das Terminal.</summary>
@@ -591,6 +603,8 @@ public sealed partial class Fernlicht : MonoBehaviour
             );
         HandleMobileInput();
         ReadGamepad(dt);
+        if (state != StatePlaying)
+            RestToggles();
         bool click = !Application.isMobilePlatform && Input.GetMouseButtonDown(0);
         if (debugOpen)
         {
@@ -643,16 +657,36 @@ public sealed partial class Fernlicht : MonoBehaviour
             Vector2 padTurn = PadLookDelta(dt);
             dx += padTurn.x;
             dy += padTurn.y;
-            InputFrame(
-                Mathf.Clamp(Held(KeyCode.D) - Held(KeyCode.A) + mobileMove.x + padMove.x, -1, 1),
-                Mathf.Clamp(Held(KeyCode.W) - Held(KeyCode.S) + mobileMove.y + padMove.y, -1, 1),
-                dx,
-                dy,
+            float side = Mathf.Clamp(
+                    Held(KeyCode.D) - Held(KeyCode.A) + mobileMove.x + padMove.x,
+                    -1,
+                    1
+                ),
+                ahead = Mathf.Clamp(
+                    Held(KeyCode.W) - Held(KeyCode.S) + mobileMove.y + padMove.y,
+                    -1,
+                    1
+                );
+            bool leap = Down(KeyCode.Space) || Down(PadA) || mobileJump;
+            StepToggles(
                 Held(KeyCode.LeftShift) + Held(KeyCode.RightShift) + Held(PadLeftBumper) > 0
-                    || padSprint
+                    || (sprintToggle ? Held(PadLeftStick) > 0 : padSprint)
                     || mobileRun,
                 Held(KeyCode.C) + Held(PadB) > 0 || mobileSneak,
-                Down(KeyCode.Space) || Down(PadA) || mobileJump,
+                leap,
+                Dist(side, ahead) > .1f,
+                dt,
+                out bool run,
+                out bool low
+            );
+            InputFrame(
+                side,
+                ahead,
+                dx,
+                dy,
+                run,
+                low,
+                leap,
                 Down(KeyCode.E) || Down(PadX) || mobileUse,
                 !Application.isMobilePlatform && Input.GetMouseButton(0)
                     || Held(KeyCode.F) > 0
@@ -672,7 +706,8 @@ public sealed partial class Fernlicht : MonoBehaviour
             ReloadSession();
             return;
         }
-        projector = Mathf.MoveTowards(projector, skillStatsOpen ? 1 : 0, dt * cfg.projection * 5);
+        TickHologram(dt);
+        TickMenuRide(dt);
         Tick(dt);
         SyncBodies();
         ShowBetween(accum * 90);

@@ -20,7 +20,7 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 - Umgesetzt: `KI-PLAN2.md` aus dem Commit `0f7ac7a` (schwebender Rucksack mit wählbarer Farbe, Magenta-Stiefel, Figur mit Maus oder Finger drehen, geschlechtsneutrale Stimme).
 - Umgesetzt: `KI-PLAN3.md` aus dem Commit `0f7ac7a` (R-Symbol im Kompass, Blinklicht, Propellerklang, Aufheben mit E, Atemgerät, Laden des letzten Spielstands nach dem Tod).
 - Umgesetzt: `KI-PLAN4.md` aus dem Commit `0f7ac7a` (Drohhaltung, kletternde Affen, sitzende Papageien, schwebende Beute, Flucht und Bohrer statt Tod, vier Nachttiere, schlafender Inuit).
-- **Noch nicht umgesetzt:** `KI-PLAN5.md`, wie er jetzt im Repository liegt. Jeder Plan folgt in einem eigenen Commit. `Game-Build/` ist bis zum letzten dieser Commits der alte Stand.
+- Umgesetzt: `KI-PLAN5.md` aus dem Commit `0f7ac7a` (Pausemenü auf dem Rückengerät, gelbe Menüs, Sprint und Crouch Toggle, Auflösung und FPS-Limit, Nachthelligkeit, digitales Vtistics-Menü, Menügeräusche). `Game-Build/` ist auf diesem Stand.
 - Fortschritt schreibt nur noch `SaveSession` am Terminal beim Flugzeugwrack, keine andere Stelle.
 - Auf Wunsch des Nutzers: Beine drehen sich beim Laufen direkt mit (vom Nutzer bestätigt, nicht wieder träge machen).
 - Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut, ebenso Gesichter, Kleidung und Ausrüstung der Spielfigur. Kopfform, Nase, Ohren und Haare sind unverändert.

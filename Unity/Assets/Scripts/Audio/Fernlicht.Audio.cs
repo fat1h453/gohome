@@ -154,7 +154,7 @@ public sealed partial class Fernlicht
         else if (IsNature(id))
             ambientOut.PlayOneShot(clip, volume * .63f);
         else
-            audioOut.PlayOneShot(clip, volume * .63f);
+            audioOut.PlayOneShot(clip, volume * .63f * MenuVolume(id));
     }
 
     /// <summary>

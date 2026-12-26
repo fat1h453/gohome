@@ -46,11 +46,11 @@ public sealed partial class Fernlicht
         settingRow += height + 8;
         bool changed = entry.Changed;
         if (changed)
-            Fill(At(0, row, 4, height), Brass);
+            Fill(At(0, row, 4, height), theme.edge);
         Color color =
             entry.broken ? Coral
-            : changed ? Brass
-            : entry.Own ? Mint
+            : changed ? theme.edge
+            : entry.Own ? theme.accent
             : Cream;
         Write(At(12, row, 248, 34), entry.label, 19, color);
 

@@ -7,6 +7,7 @@ public sealed partial class Fernlicht
     Vector2 threatWay; // Richtung der nächsten Gefahr auf dem Bildschirm
     float threatLevel; // Stärke des Gefahrenhinweises 0 bis 1
     float coldness; // Kälte der Spielfigur 0 bis 1
+    bool glowUpgrade = false; // schaltet den Gefahrenhinweis frei, vorbereitet für ein späteres Rucksack-Upgrade
 
     /// <summary>Hängt den Effekt an die Kamera.</summary>
     void InitializeScreenEffects()
@@ -45,9 +46,13 @@ public sealed partial class Fernlicht
         );
         lensMaterial.SetVector(
             "_Threat",
-            new Vector4(threatWay.x, threatWay.y, inGame ? threatLevel * cfg.threatHint : 0, 0)
+            new Vector4(threatWay.x, threatWay.y, inGame ? DangerGlow() : 0, 0)
         );
     }
+
+    /// <summary>Stärke des Gefahrenhinweises. Ohne Upgrade ist er aus, im Debug-Menü lässt er sich einschalten.</summary>
+    float DangerGlow() =>
+        glowUpgrade || cfg.dangerGlow > .5f ? threatLevel * cfg.threatHint : 0;
 
     /// <summary>
     /// Sucht das gefährlichste Tier in der Nähe. Der Bildrand leuchtet auf dessen Seite,

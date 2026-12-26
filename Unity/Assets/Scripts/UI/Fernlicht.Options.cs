@@ -14,6 +14,7 @@ public sealed partial class Fernlicht
         "menu.display",
         "menu.hud",
         "menu.controls",
+        "menu.graphics",
     };
     readonly string[] optionTabs = new string[OptionPages.Length];
 
@@ -37,8 +38,11 @@ public sealed partial class Fernlicht
             case 2:
                 DrawHudOptions();
                 break;
-            default:
+            case 3:
                 DrawControlOptions();
+                break;
+            default:
+                DrawGraphicsOptions();
                 break;
         }
         if (MenuButton(At(28, 596, 270, 48), Txt("menu.resume"), true))
@@ -113,9 +117,9 @@ public sealed partial class Fernlicht
                 hudPage = i;
         }
         HudElement chosen = all[hudPage];
-        Write(At(28, 246, 500, 34), Txt(chosen.label), 23, Mint, bold: true);
+        Write(At(28, 246, 500, 34), Txt(chosen.label), 23, theme.accent, bold: true);
         DrawHudSettings(chosen, 28, 292, 404);
-        Write(At(28, 412, 844, 50), Txt("hud.note"), 18, Dim, TextAnchor.UpperLeft, false, true);
+        Write(At(28, 412, 844, 50), Txt("hud.note"), 18, theme.quiet, TextAnchor.UpperLeft, false, true);
         if (MenuButton(At(28, 484, 270, 46), Txt("hud.resetOne")))
         {
             chosen.Reset();
@@ -132,11 +136,15 @@ public sealed partial class Fernlicht
 
     void DrawControlOptions()
     {
-        float before = lookSensitivity + padSensitivity * 11 + (invertY ? 101 : 0);
+        float before = ControlSum();
         lookSensitivity = OptionRow(Txt("options.mouse"), lookSensitivity, .2f, 3, 1);
         padSensitivity = OptionRow(Txt("options.pad"), padSensitivity, .2f, 3, 1);
         invertY = OptionToggle(Txt("options.invert"), invertY);
-        if (before != lookSensitivity + padSensitivity * 11 + (invertY ? 101 : 0))
+        float row = optionTop;
+        sprintToggle = OptionToggle(Txt("options.sprintToggle"), sprintToggle);
+        Write(At(520, row, 190, 42), Txt("options.crouchToggle"), 20, Cream);
+        crouchToggle = MenuToggle(At(720, row + 5, 152, 32), crouchToggle);
+        if (before != ControlSum())
             SaveInterface();
         Write(At(28, optionTop, 300, 42), Txt("options.statsKey"), 20, Cream);
         if (MenuButton(At(180, optionTop + 2, 220, 38), StatsKeyLabel()))
@@ -150,7 +158,7 @@ public sealed partial class Fernlicht
             waitingForRespawnKey = true;
             waitingForStatsKey = false;
         }
-        optionTop += 58;
+        optionTop += 54;
         string[,] keys =
         {
             { Txt("controls.move"), Txt("controls.move.keys"), Txt("controls.move.pad") },
@@ -162,15 +170,22 @@ public sealed partial class Fernlicht
             { Txt("controls.stats"), statsKey.ToString(), Txt("controls.stats.pad") },
             { Txt("controls.respawn"), respawnKey.ToString(), Txt("controls.respawn.pad") },
         };
-        Fill(At(28, optionTop - 8, 844, 1.4f), new Color(Brass.r, Brass.g, Brass.b, .4f));
+        Fill(At(28, optionTop - 8, 844, 1.4f), new Color(theme.edge.r, theme.edge.g, theme.edge.b, .4f));
         for (int i = 0; i < keys.GetLength(0); i++)
         {
-            float top = optionTop + i * 29;
-            Write(At(28, top, 270, 27), keys[i, 0], 18, Dim);
-            Write(At(330, top, 260, 27), keys[i, 1], 18, usingPad ? Dim : Cream);
-            Write(At(602, top, 270, 27), keys[i, 2], 18, usingPad ? Cream : Dim);
+            float top = optionTop + i * 26;
+            Write(At(28, top, 270, 25), keys[i, 0], 17, theme.quiet);
+            Write(At(330, top, 260, 25), keys[i, 1], 17, usingPad ? theme.quiet : Cream);
+            Write(At(602, top, 270, 25), keys[i, 2], 17, usingPad ? Cream : theme.quiet);
         }
     }
+
+    float ControlSum() =>
+        lookSensitivity
+        + padSensitivity * 11
+        + (invertY ? 101 : 0)
+        + (sprintToggle ? 211 : 0)
+        + (crouchToggle ? 431 : 0);
 
     string StatsKeyLabel() => waitingForStatsKey ? Txt("menu.pressKey") : statsKey.ToString();
 

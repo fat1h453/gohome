@@ -14,7 +14,7 @@ Shader "Fernlicht/BiomeLens" {
    float4 _Body;    // Hitze, Kälte, Verletzung, Zielen
    float4 _Light;   // Tageslicht, Dämmerung, Blitz, Böe
    float4 _Threat;  // Richtung der Gefahr auf dem Bildschirm (x, y), Stärke
-   float _Strength, _Phase, _Aspect;
+   float _Strength, _Phase, _Aspect, _NightLight;
    float2 hash2(float2 p){p=float2(dot(p,float2(127.1,311.7)),dot(p,float2(269.5,183.3)));return frac(sin(p)*43758.5453);}
    float cells(float2 p){
     float2 g=floor(p),f=frac(p);float a=8.0,b=8.0;
@@ -75,7 +75,7 @@ Shader "Fernlicht/BiomeLens" {
     c+=wet.z*.22*_Light.x;
     c*=1.0-s*edge*(.07+.13*(1.0-_Light.x)+.04*_Biome.w);
     // Nachts Schatten leicht anheben, damit Wege und Tiere erkennbar bleiben
-    c+=(1.0-_Light.x)*(1.0-smoothstep(0.0,.22,dot(c,float3(.3,.59,.11))))*float3(.012,.02,.036);
+    c+=(1.0-_Light.x)*(1.0-smoothstep(0.0,.22,dot(c,float3(.3,.59,.11))))*float3(.012,.02,.036)*_NightLight;
     c*=1.0+.22*(1.0-_Light.x);
     // Verletzung: ruhiger Puls am Rand. Bleibt auch bei abgeschalteten Effekten schwach sichtbar.
     float hurt=_Body.z*edge*(.62+.16*sin(_Phase*2.6))*max(s,.4);

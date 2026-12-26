@@ -64,6 +64,38 @@ public sealed partial class Fernlicht
         public float glowSparks = 40; // Funken in der Wüste
         public float fog = 1; // Dichte des Nebels, er begrenzt die Sicht zusätzlich
 
+        // Menüs, Debug-Seite Menus. Farbtöne in Grad: 48 = Gelb, 188 = Cyan der HP-Anzeige
+        public float menuHue = 48; // Flächen, Schrift und Füllungen
+        public float menuTrimHue = 188; // Rahmen, Reglergriffe, geänderte Werte
+        public float menuVolume = 1; // Menügeräusche
+        public float menuRide = 1; // Pausemenü auf dem Rückengerät, 0 = sofort in 2D
+        public float menuOpenTime = .9f; // Fahrt in das Display (s)
+        public float menuCloseTime = .6f; // Rückweg (s)
+        public float menuMildTime = .45f; // Anteil dieser Zeiten bei reduzierter Kamerabewegung
+        public float menuHoldFront = .54f; // Abstand der Scheibe vor der Hüftachse (m)
+        public float menuHoldHeight = .42f; // Höhe der Scheibe über der Hüfte (m)
+        public float menuHoldTilt = 32; // Neigung zum Gesicht (Grad)
+        public float menuFov = 50; // Bildwinkel vor der Scheibe
+        public float dangerGlow = 0; // Gefahrenhinweis auch ohne Rucksack-Upgrade zeigen
+        public float nightLight = 1; // Helligkeit der Nacht
+
+        // Hologramm V-tistics, Debug-Seite Hologram
+        public float holoFont = 1; // eigene Digitalschrift, 0 = Schrift der Oberfläche
+        public float holoTextSize = 1;
+        public float holoWeight = 1; // Strichstärke
+        public float holoTracking = .1f; // Abstand der Zeichen, Anteil der Schrifthöhe
+        public float holoSubSize = 12; // Schrifthöhe des Untertitels
+        public float holoSubSlant = 14; // Neigung des Untertitels (Grad)
+        public float holoHue = 46; // Farbe
+        public float holoBack = .72f; // Deckkraft des Hintergrunds
+        public float holoScan = 1; // Zeilen der Projektion
+        public float holoGlow = 1; // Schein um die Schrift
+        public float holoFlicker = 1; // Stärke des Flackerns
+        public float holoFlickerSpeed = 1;
+        public float holoGlitch = 1; // Häufigkeit und Stärke verrutschter Zeilen
+        public float holoOpenVolume = 1;
+        public float holoCloseVolume = 1;
+
         public float sprintGate = 3.8f; // Tempo, ab dem die Sprintanimation einsetzt (m/s)
         public float sneakSpeed = 2.16f; // Tempo beim Schleichen
         public float jumpForce = 7.49f; // Absprungtempo

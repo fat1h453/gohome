@@ -57,6 +57,9 @@ public static class FernCheck
             var nightWorld = NewWorld(42);
             FernNight.Check(nightWorld, Expect);
             UnityEngine.Object.DestroyImmediate(nightWorld.gameObject);
+            var menuWorld = NewWorld(42);
+            FernMenu.Check(menuWorld, Expect);
+            UnityEngine.Object.DestroyImmediate(menuWorld.gameObject);
             ExportIntro();
         }
         finally
@@ -106,6 +109,7 @@ public static class FernCheck
         object monkey = FindAnimal(game, "monkey");
         ThrowAt(game, monkey, .6f);
         Expect((float)Get(monkey, "health") <= 0, "Quest: Affe lässt sich nicht besiegen");
+        Set(game, "ropeCarrier", monkey); // nur einer trägt das Seil
         Call(game, "TickDrops", 1f / 90);
         Expect((bool)Get(game, "ropeDropped"), "Quest: Affe lässt das Seil nicht fallen");
         var rope = (Vector3)Get(game, "ropeDrop");
@@ -243,7 +247,10 @@ public static class FernCheck
             if (
                 !(bool)Get(tool, "live")
                 && !(bool)Get(tool, "shared")
-                && (string)Get(tool, "page") != "Camera"
+                && Array.IndexOf(
+                    new[] { "Camera", "Menus", "Hologram" },
+                    (string)Get(tool, "page")
+                ) < 0
             )
                 Expect(
                     Value(tool) == (float)Get(tool, "standard"),

@@ -42,7 +42,7 @@ Shader "Fernlicht/Atmosphere" {
    #include "UnityCG.cginc"
    float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow, _DrillCut; float4 station;
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
-   float _Flash, _Downpour, _GlowRange, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
+   float _NightLight, _Flash, _Downpour, _GlowRange, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
 float occlusion(float3 p){
  float2 uv=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
@@ -266,7 +266,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  c=lerp(c,c*float3(1.13,.95,.86),_Dusk*.55);
  float nightBlend=1.0-_Daylight;
  float luminance=dot(c,float3(.2126,.7152,.0722));
- float3 nightColor=c*float3(.24,.34,.57)+float3(.006,.011,.035);
+ float3 nightColor=(c*float3(.24,.34,.57)+float3(.006,.011,.035))*_NightLight; // _NightLight: Debug-Seite Day / night
  c=lerp(c,nightColor,nightBlend*(1.0-.82*glowNear*smoothstep(.55,1.3,luminance)));
  c+=flashLight*_Flash; // nach der Nacht, damit ein Blitz die dunkelste Stunde taghell macht
  c*=1.048*lerp(_CharacterTint.rgb,float3(1.0,1.0,1.0),saturate(canisterFog));

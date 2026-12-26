@@ -28,6 +28,8 @@ public sealed partial class Fernlicht
         PageRespawn,
         PageTexts,
         PageTerminal,
+        PageMenus,
+        PageHologram,
     };
     static readonly string[] BiomeNames = { "Jungle", "Autumn", "Desert", "Winter", "Water" };
 
@@ -46,9 +48,10 @@ public sealed partial class Fernlicht
         Rect window = Place(width, height, debugScale, debugPlace);
         DragTools(window);
         DrawWindow(window, "DEBUG", debugAlpha);
-        Write(At(150, 14, 640, 36), ToolStatus(), 18, Dim);
+        FadePlates(debugAlpha);
+        Write(At(150, 14, 640, 36), ToolStatus(), 18, theme.quiet);
 
-        int selected = MenuTabs(At(24, 62, 912, 80), toolPage, ToolPages, 10);
+        int selected = MenuTabs(At(24, 62, 912, 80), toolPage, ToolPages, (ToolPages.Length + 1) / 2);
         if (selected != toolPage)
         {
             toolPage = selected;
@@ -57,7 +60,7 @@ public sealed partial class Fernlicht
         }
         string page = ToolPages[toolPage];
         toolsScroll = BeginMenuScroll(
-            At(24, 152, 912, 388),
+            At(24, 152, 912, page == PageHologram ? 206 : 388),
             toolsScroll,
             new Rect(0, 0, 888 * uiScale, toolsHeight * uiScale)
         );
@@ -72,6 +75,8 @@ public sealed partial class Fernlicht
                 DrawTool(tool);
         toolsHeight = settingRow + 6;
         EndMenuScroll();
+        if (page == PageHologram)
+            DrawHologramPreview();
         DrawToolFooter(page, animal);
     }
 
@@ -95,12 +100,13 @@ public sealed partial class Fernlicht
         settingRow += 40;
         bool changed = tool.Changed;
         if (changed)
-            Fill(At(0, row, 4, 34), Brass);
-        Write(At(12, row, 252, 34), tool.label, 19, changed ? Brass : Cream);
+            Fill(At(0, row, 4, 34), theme.edge);
+        Write(At(12, row, 252, 34), tool.label, 19, changed ? theme.edge : Cream);
         float shown = Mathf.Clamp(value, tool.low, high),
             next;
         if (tool.whole && tool.high == 1)
-            next = MenuToggle(At(272, row + 3, 200, 28), shown > .5f) ? 1 : 0;
+            // So breit wie ein Regler, sonst überspringt die Auswahl per Steuerkreuz den Schalter
+            next = MenuToggle(At(272, row + 3, 250, 28), shown > .5f) ? 1 : 0;
         else
             next = MenuSlider(
                 At(272, row + 5, 250, 25),
@@ -115,14 +121,14 @@ public sealed partial class Fernlicht
             At(532, row, 110, 34),
             number + (tool.unit == "" ? "" : " " + tool.unit),
             19,
-            changed ? Brass : Mint,
+            changed ? theme.edge : theme.accent,
             TextAnchor.MiddleRight
         );
         Write(
             At(654, row, 146, 34),
             $"{tool.low:0.##}–{high:0.##}  ({standard:0.###})",
             17,
-            Dim,
+            theme.quiet,
             TextAnchor.MiddleRight
         );
         if (PlateButton(At(810, row + 1, 74, 32), "Reset", false, 17))
@@ -162,7 +168,7 @@ public sealed partial class Fernlicht
                 ToolNote("Same volumes as in the options. Changes are saved at once.");
                 break;
             case PageSkills:
-                ToolNote("Size and position of the hologram: Options > HUD > V-tistics.");
+                ToolNote("Hologram: page Hologram, its size and position: Options > HUD > V-tistics.");
                 ToolNote("The two levels are progress: they are only stored at the save terminal.");
                 break;
             case PageQuest:
@@ -182,6 +188,12 @@ public sealed partial class Fernlicht
                 break;
             case PageTerminal:
                 DrawTerminalTools();
+                break;
+            case PageMenus:
+                DrawScreenTools();
+                break;
+            case PageHologram:
+                DrawHologramTools();
                 break;
         }
     }
@@ -387,14 +399,14 @@ public sealed partial class Fernlicht
     void DrawToolFooter(string page, AnimalTuning animal)
     {
         int changed = ChangedTools() + ChangedTexts();
-        Fill(At(24, 545, 912, 1.4f), new Color(Brass.r, Brass.g, Brass.b, .5f));
+        Fill(At(24, 545, 912, 1.4f), new Color(theme.edge.r, theme.edge.g, theme.edge.b, .5f));
         Write(
             At(24, 552, 440, 38),
             changed == 0 ? "All values saved"
                 : changed == 1 ? "1 value changed temporarily"
                 : changed + " values changed temporarily",
             20,
-            changed == 0 ? Dim : Brass,
+            changed == 0 ? theme.quiet : theme.edge,
             bold: changed > 0
         );
         if (MenuButton(At(476, 552, 150, 38), "Reset page"))
@@ -430,7 +442,7 @@ public sealed partial class Fernlicht
         Write(At(24, 646, 90, 28), "Window", 19, Cream);
         debugPlace.x = WindowSlider(114, "Left / right", debugPlace.x, 0, .5f);
         debugPlace.y = WindowSlider(392, "Up / down", debugPlace.y, 0, .5f);
-        debugAlpha = WindowSlider(670, "Opacity", debugAlpha, .3f, 1);
+        debugAlpha = WindowSlider(670, "Opacity", debugAlpha, 0, 1);
         if (before != debugPlace.x + debugPlace.y * 7 + debugAlpha * 31)
             SaveInterface();
         DrawHints(
@@ -442,7 +454,7 @@ public sealed partial class Fernlicht
 
     float WindowSlider(float left, string title, float value, float low, float standard)
     {
-        Write(At(left, 646, 104, 28), title, 18, Dim);
+        Write(At(left, 646, 104, 28), title, 18, theme.quiet);
         return MenuSlider(At(left + 108, 649, 154, 23), value, low, 1, standard);
     }
 
@@ -477,7 +489,7 @@ public sealed partial class Fernlicht
     /// <summary>Hinweis oder Überschrift auf einer Seite.</summary>
     void ToolNote(string text)
     {
-        Write(At(12, settingRow, 870, 28), text, 18, Dim);
+        Write(At(12, settingRow, 870, 28), text, 18, theme.quiet);
         settingRow += 34;
     }
 

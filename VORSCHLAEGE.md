@@ -28,3 +28,4 @@
 - **V-19 (optional)** Auch die Farbe der Stiefel im Figureneditor wählbar machen.
 - **V-20 (optional)** V-16 ist zum Teil erledigt: Nach dem Tod lädt der letzte Spielstand. Ein Knopf dafür im Pausenmenü fehlt noch.
 - **V-21 (optional)** Für die spätere Freundschaft: Ein besiegtes Tier könnte beim Auftauchen vorsichtig schauen, statt sofort wieder anzugreifen. `BurrowOf` und `PoseFear` sind dafür vorbereitet.
+- **V-22 (optional)** Rucksack-Upgrade als Fund oder Questbelohnung, das den Danger Glow einschaltet.

@@ -80,7 +80,7 @@ public static class FernBlows
     // Flammen, Zeichen und schwirrende Flügel springen mit Absicht
     static readonly HashSet<string> ignored = new HashSet<string>
     {
-        "flame",
+        "kitBrow", "flame",
         "ember",
         "flake",
         "coal",

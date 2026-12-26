@@ -48,7 +48,7 @@ Options
 
 Esc or the Menu button pauses the game. Audio, Display, HUD and Controls each have their own page and a reset button.
 HUD opens an editor in which every element can be moved, resized, faded or hidden.
-Display has text size, screen effects, lightning flashes and reduced camera motion.
+Display has resolution, frame rate limit, text size, screen effects, lightning flashes and reduced camera motion. Controls can switch sprint and crouch from hold to toggle.
 
 Biomes and wildlife
 

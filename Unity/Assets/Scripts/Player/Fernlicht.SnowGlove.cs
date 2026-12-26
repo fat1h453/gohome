@@ -69,7 +69,7 @@ public sealed partial class Fernlicht
             true
         );
         // Nach einem Wurf wächst der nächste Ball nach
-        float ready = Curve(Sat((throwClock - .22f) * 3.5f)) * Curve(Sat(pulled * 3 - 2)),
+        float ready = Curve(Sat((throwClock - .22f) * 3.5f)) * Curve(Sat(pulled * 3 - 2)) * (rideActive ? 1 - RidePart(0, .2f) : 1),
             size = SnowballRadius * ready;
         if (size < .01f || rodHold > .3f)
             return;

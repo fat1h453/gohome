@@ -121,12 +121,13 @@ public sealed partial class Fernlicht
             area.height * grow
         );
         float unit = area.width / 360;
+        PrepareHologram(open);
         for (int i = -18; i <= 18; i++)
             RayUI(
                 anchor,
                 at + Vector2.up * i * 2.2f * unit,
                 2.8f * unit,
-                new Color(1, .81f, .14f, (i % 9 == 0 ? .37f : .055f) * open)
+                HoloTone(.86f, 1, (i % 9 == 0 ? .37f : .055f) * open * holoLight)
             );
         DrawStatsPanel(area, open);
     }
@@ -144,15 +145,16 @@ public sealed partial class Fernlicht
     void DrawStatsPanel(Rect area, float open)
     {
         Fit(area, 360);
-        uiAlpha *= open;
+        PrepareHologram(open);
+        uiAlpha *= open * holoLight;
         float t = Time.unscaledTime;
-        Color text = new Color(1, .97f, .8f),
-            gold = new Color(1, .84f, .32f);
-        Fill(area, new Color(.11f, .075f, .01f, .84f));
+        Color text = HoloTone(.2f, 1, 1),
+            gold = HoloTone(.68f, 1, 1);
+        Fill(area, HoloTone(.91f, .11f, cfg.holoBack));
         for (int i = 0; i < StatsHeight; i += 4)
             Fill(
-                At(0, i, 360, 1),
-                new Color(1, .8f, .1f, .05f + .1f * Sq(Max(0, Sin(i * .035f - t * 3))))
+                At(0, i, 360, 1.3f),
+                HoloTone(.9f, 1, cfg.holoScan * (.07f + .13f * Sq(Max(0, Sin(i * .035f - t * 3)))))
             );
         for (int i = 0; i < 4; i++)
         {
@@ -161,36 +163,46 @@ public sealed partial class Fernlicht
             Fill(At(left ? 0 : 326, top ? 0 : StatsHeight - 2.5f, 34, 2.5f), gold);
             Fill(At(left ? 0 : 357.5f, top ? 0 : StatsHeight - 18, 2.5f, 18), gold);
         }
-        Fill(At(0, Mathf.Repeat(t * 46, StatsHeight - 2), 360, 2), new Color(1, .85f, .18f, .25f));
+        // Zwei Lichtbalken laufen durch das Bild, wie bei einem abgefilmten Bildschirm
+        Fill(At(0, Mathf.Repeat(t * 46, StatsHeight - 2), 360, 2), HoloTone(.82f, 1, .3f));
+        Fill(At(0, Mathf.Repeat(-t * 71, StatsHeight - 24), 360, 24), HoloTone(.7f, 1, .05f * cfg.holoScan));
+        if (holoTearShift != 0)
+            Fill(At(0, holoTearTop, 360, 1.5f), HoloTone(.3f, 1, .5f));
 
         float boost = Mathf.Pow(sprintSkillSpeedMultiplier, sprintSkillLevel - 1);
-        Write(At(14, 6, 190, 30), Txt("stats.title"), 23, text, bold: true);
-        Write(At(204, 8, 142, 26), Txt("stats.version"), 17, gold, TextAnchor.MiddleRight);
+        WriteDigital(HoloAt(14, 6, 200, 30), Txt("stats.title"), 24, text);
+        WriteDigital(
+            HoloAt(214, 11, 130, 22),
+            Txt("stats.version"),
+            cfg.holoSubSize,
+            gold,
+            TextAnchor.MiddleRight,
+            cfg.holoSubSlant
+        );
         StatsLine(39);
         StatsIcon(statsIconStanding, 14, 44);
-        Write(At(52, 43, 120, 27), Txt("stats.speed", walkSpeed * boost), 20, text);
+        WriteDigital(HoloAt(52, 43, 120, 27), Txt("stats.speed", walkSpeed * boost), 20, text);
         StatsIcon(statsIconRunning, 14, 73);
-        Write(At(52, 72, 120, 27), Txt("stats.speed", sprintSpeed * boost), 20, text);
-        Write(
-            At(172, 56, 76, 30),
+        WriteDigital(HoloAt(52, 72, 120, 27), Txt("stats.speed", sprintSpeed * boost), 20, text);
+        WriteDigital(
+            HoloAt(172, 56, 76, 30),
             Txt("stats.boost", boost),
             20,
             gold,
-            TextAnchor.MiddleCenter,
-            true
+            TextAnchor.MiddleCenter
         );
-        Write(
-            At(246, 56, 100, 30),
+        WriteDigital(
+            HoloAt(246, 56, 100, 30),
             Txt("stats.level", sprintSkillLevel, sprintSkillMaxLevel),
             20,
             text,
             TextAnchor.MiddleRight
         );
         StatsLine(103);
-        Write(At(10, 107, 38, 28), Txt("stats.air"), 18, new Color(.45f, .9f, 1), bold: true);
-        Write(At(52, 107, 150, 28), Txt("stats.life", life, maxLife), 20, text);
-        Write(
-            At(246, 107, 100, 28),
+        WriteDigital(HoloAt(10, 107, 38, 28), Txt("stats.air"), 18, new Color(.45f, .9f, 1));
+        WriteDigital(HoloAt(52, 107, 150, 28), Txt("stats.life", life, maxLife), 20, text);
+        WriteDigital(
+            HoloAt(246, 107, 100, 28),
             Txt("stats.level", hpSkillLevel, hpSkillMaxLevel),
             20,
             text,
@@ -200,8 +212,8 @@ public sealed partial class Fernlicht
         float need = SprintSkillRequirement();
         bool full = sprintSkillLevel >= sprintSkillMaxLevel;
         StatsBar(149, full ? 1 : Sat(sprintSkillProgress / need), gold);
-        Write(
-            At(14, 161, 332, 26),
+        WriteDigital(
+            HoloAt(14, 161, 332, 26),
             full ? Txt("stats.maxSprint") : Txt("stats.nextSprint", need - sprintSkillProgress),
             19,
             text
@@ -209,14 +221,15 @@ public sealed partial class Fernlicht
         need = HpSkillRequirement();
         full = hpSkillLevel >= hpSkillMaxLevel;
         StatsBar(199, full ? 1 : Sat(hpSkillProgress / need), new Color(.42f, 1, .5f));
-        Write(
-            At(14, 211, 332, 26),
+        WriteDigital(
+            HoloAt(14, 211, 332, 26),
             full ? Txt("stats.maxHealth") : Txt("stats.nextHealth", need - hpSkillProgress),
             19,
             text
         );
         if (boots)
             DrawBoostStats(text);
+        FlushDigital();
     }
 
     /// <summary>Zeilen des Dämpfungssprungs: Höhe, Stufe und Fortschritt.</summary>
@@ -243,7 +256,7 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Trennlinie im Hologramm.</summary>
-    void StatsLine(float top) => Fill(At(14, top, 332, 1.2f), new Color(1, .76f, .19f, .45f));
+    void StatsLine(float top) => Fill(HoloAt(14, top, 332, 1.2f), HoloTone(.81f, 1, .45f));
 
     /// <summary>Fortschrittsbalken aus 24 Feldern.</summary>
     void StatsBar(float top, float part, Color color)
@@ -251,10 +264,10 @@ public sealed partial class Fernlicht
         for (int i = 0; i < 24; i++)
         {
             color.a = i < part * 24 ? 1 : .2f;
-            Fill(At(14 + 13.9f * i, top, 11.5f, 9), color);
+            Fill(HoloAt(14 + 13.9f * i, top, 11.5f, 9), color);
         }
     }
 
     /// <summary>Figurensymbol im Hologramm.</summary>
-    void StatsIcon(Texture2D icon, float left, float top) => Picture(At(left, top, 26, 26), icon);
+    void StatsIcon(Texture2D icon, float left, float top) => Picture(HoloAt(left, top, 26, 26), icon);
 }
