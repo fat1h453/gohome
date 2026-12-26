@@ -52,8 +52,6 @@ public sealed partial class Fernlicht
         }
         else if (characterEditorOpen)
             DrawCharacterEditor();
-        else if (state == StateFinished)
-            DrawResult(Txt("result.safe"), Txt("result.safeNote"), Mint, Txt("result.again"));
         else if (state == StateDead)
             DrawResult(Txt("result.dead"), Txt("result.deadNote"), Coral, Txt("result.restart"));
         else if (state != StatePaused)
@@ -64,7 +62,7 @@ public sealed partial class Fernlicht
             DrawOptions();
     }
 
-    /// <summary>Endbildschirm nach Rettung oder Tod.</summary>
+    /// <summary>Endbildschirm nach dem Tod.</summary>
     void DrawResult(string title, string message, Color accent, string again)
     {
         Fill(new Rect(0, 0, ScreenW, ScreenH), new Color(Petrol.r, Petrol.g, Petrol.b, .45f));

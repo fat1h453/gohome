@@ -70,26 +70,48 @@ public sealed partial class Fernlicht
     /// <summary>Gorilla im Knöchelgang. Vor dem Schlag steht er auf, trommelt auf die Brust und hebt beide Fäuste.</summary>
     void DrawGorilla(Animal e, Pose p, float sink)
     {
+        // Mit Sprungstiefeln steht er hinten höher und stützt sich weiter auf die Fäuste
+        float lift = PoseLeap(e, ref p, out float crouch),
+            worn = lift > 0 ? 1 : 0,
+            flying = e.health > 0 && e.leapSpan > 0 ? 1 : 0;
         float rear = Curve(Sat(p.windup * 3.6f)) * p.held;
         float drum = Sat(p.windup * 7 - 1.2f) * Sat((.66f - p.windup) * 9) * p.held;
         float raise = Curve(Sat((p.windup - .6f) * 4.2f)) * p.held;
         float swing = 4 * raise * (1 - p.held); // die Fäuste fahren im Bogen vor dem Körper herab
         float sniff =
             Sq(Max(0, Sin(p.time * .7f))) * Sat(1 - p.pace * 3) * (1 - p.angry) * (1 - p.fallen);
+        // Freund oder unter dem Felsen, siehe Fernlicht.JunglePeace.cs. Liegend stützt nur noch der Boden den Rumpf.
+        Mood mood = p.mood;
+        float prone = Curve(mood.prone),
+            effort = mood.effort * prone,
+            shiver = effort * Sin(clock * 43);
         Stand(e, p, .46f * p.strike - .14f * rear, .5f, sink, 1);
         Matrix4x4 ground = parent;
         Matrix4x4 trunk = Tilted(
-            1.14f
-                + .05f * Abs(Sin(p.step)) * p.pace
-                + .016f * Sin(p.time * 1.9f) * (1 - p.fallen)
-                + .1f * rear
-                - .13f * p.strike,
+            Lerp(
+                1.14f
+                    + .05f * Abs(Sin(p.step)) * p.pace
+                    + .016f * Sin(p.time * 1.9f) * (1 - p.fallen)
+                    + .1f * rear
+                    - .13f * p.strike
+                    + .8f * lift
+                    - .26f * crouch
+                    - .2f * mood.bow,
+                .5f + .17f * effort + .012f * shiver,
+                prone
+            ),
             0,
-            -.78f * rear
-                + .24f * p.strike
-                + .06f * Sin(p.step * 2) * p.pace
-                + .1f * sniff
-                - .16f * p.recoil,
+            Lerp(
+                -.78f * rear
+                    + (.2f * worn + .16f * crouch) * (1 - rear)
+                    + .24f * p.strike
+                    + .06f * Sin(p.step * 2) * p.pace
+                    + .1f * sniff
+                    + .5f * mood.bow
+                    - .16f * p.recoil,
+                -.04f - .27f * effort,
+                prone
+            ),
             .07f * Sin(p.step) * p.pace + .07f * drum * Sin(clock * 24),
             new Vector3(0, -.3f, -.4f)
         );
@@ -98,7 +120,13 @@ public sealed partial class Fernlicht
             float phase = p.step + (s == 1 ? 0 : 3.14159f);
             Vector3 hip = trunk.MultiplyPoint3x4(new Vector3(.33f * s, -.22f, -.36f));
             Vector3 foot = Step(.36f * s, -.3f, phase + 2.6f, .34f, .17f, p.pace);
-            foot += new Vector3(.1f * s * p.fallen, .3f * p.fallen, .1f * rear);
+            foot += new Vector3(
+                (.1f * p.fallen + .08f * worn) * s,
+                .3f * p.fallen + lift + .16f * flying,
+                .1f * rear
+            );
+            // Unter dem Felsen liegen die Beine ausgestreckt
+            foot = Vector3.Lerp(foot, new Vector3(.42f * s, .1f, -1.12f), prone);
             Reach(
                 "apeHip",
                 "apeCalf",
@@ -111,6 +139,7 @@ public sealed partial class Fernlicht
                 s,
                 false
             );
+            DrawApeBoot(e, foot, lift);
 
             Vector3 shoulder = trunk.MultiplyPoint3x4(new Vector3(.653f * s, .341f, .136f));
             Vector3 hand = Step(.6f * s, .42f, phase, .4f, .24f, p.pace);
@@ -128,6 +157,16 @@ public sealed partial class Fernlicht
                 hand,
                 trunk.MultiplyPoint3x4(new Vector3(.6f * s, -.5f, .75f)),
                 p.fallen
+            );
+            // Verbeugung mit einer Faust am Boden, Winken, und im Liegen krallen sich die Hände vor ihm in die Erde
+            hand = Vector3.Lerp(hand, new Vector3(.5f * s, s > 0 ? .06f : .62f, s > 0 ? 1.05f : .55f), mood.bow);
+            if (s > 0)
+                hand = Vector3.Lerp(hand, new Vector3(1.05f + .3f * Sin(clock * 8), 2.2f, .5f), mood.wave);
+            float claw = Max(0, Sin(p.time * 3.1f + (s > 0 ? 0 : 3.14159f))) * (1 - effort);
+            hand = Vector3.Lerp(
+                hand,
+                new Vector3(.66f * s, .05f + .14f * claw, 1.3f - .34f * effort + .2f * claw + .02f * shiver),
+                prone
             );
             Reach(
                 "apeArm",
@@ -155,8 +194,10 @@ public sealed partial class Fernlicht
                 - .5f * raise
                 - .06f * Sin(p.step * 2) * p.pace
                 + .12f * p.strike
+                + .35f * mood.bow
+                + prone * (.18f - .75f * effort + .05f * shiver)
                 + .3f * p.fallen,
-            -.05f * Sin(p.step) * p.pace
+            -.05f * Sin(p.step) * p.pace + .12f * prone * Sin(p.time * 1.3f)
         );
         Part(
             "apeJaw",
@@ -168,7 +209,8 @@ public sealed partial class Fernlicht
                 + .55f * p.bite
                 + .2f * p.strike
                 + .3f * p.recoil
-                + .22f * p.fallen
+                + .22f * p.fallen * (1 - .7f * mood.sleep)
+                + .38f * effort
                 + .02f * Sin(p.time * 2),
             0
         );

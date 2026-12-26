@@ -24,3 +24,7 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-18 | Sind Gürtel-LEDs, Antenne und Bedienfeld auch am neuen Winteranzug kaputt? | Ja. |
 | R-19 | "Vollständiges Datum" am Terminal: kurz oder ausgeschrieben? | Kurzes Format des Systems mit vierstelligem Jahr. Ausgeschrieben über die Debug-Seite Terminal. |
 | R-20 | Ab welcher Entfernung sollen Objekte leuchten? | Standard 160 m ab der Spielfigur, das sieht aus wie bisher. Lampen 35 m, Tieraugen 45 m, Atmungskanister und Funkmast deutlich weiter. |
+| R-21 | Wann wird der Dschungel friedlich? | Erst nach dem Gespräch im Iglu. |
+| R-22 | Kann man friedliche Tiere verletzen? | Nein. |
+| R-23 | Begrüßen die Tiere auch nachts? | Nein, die Begrüßung wartet bis zum Morgen. |
+| R-24 | Was, wenn die Figur die Sprungstiefel nie gewonnen hat? | Der befreite Gorilla schenkt sie ihr. |

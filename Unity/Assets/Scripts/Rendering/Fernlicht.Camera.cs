@@ -3,7 +3,7 @@ using UnityEngine;
 // Kameraführung.
 public sealed partial class Fernlicht
 {
-    /// <summary>Berechnet Kameraposition und Blickwinkel für Spiel, Absturz, Gespräch und Abspann.</summary>
+    /// <summary>Berechnet Kameraposition und Blickwinkel für Spiel, Absturz und Gespräch.</summary>
     void CameraPose()
     {
         roll = 0;
@@ -17,19 +17,6 @@ public sealed partial class Fernlicht
             LookAt(-7, 1.62f + 21 * (1 - k), 9 + 29 * (1 - k));
             if (!mild && sceneTime > 3.51f)
                 roll = .096f * Sin(clock * 38) * Sat(4.5f - sceneTime);
-            return;
-        }
-        if (state == StateEnding || state == StateFinished)
-        {
-            float t = Curve(Sat((ceremony - 2.8f) / 3.1f));
-            cx = nx + 7 + 9 * t;
-            cy = H(nx, nz) + 4 + 3.46f * t;
-            cz = nz + 8 + 11 * t;
-            LookAt(
-                nx + 2 + 3 * t,
-                H(nx, nz) + 1.4f + 3 * t + Sq(Max(0, ceremony - 10)) * 2.36f,
-                nz - 1 + 8 * t
-            );
             return;
         }
         float len = cfg.distance - zoom * 1.6f;
@@ -52,6 +39,7 @@ public sealed partial class Fernlicht
         }
         float limit = Segment(x, head, z, ax, ay, az, .161f, true);
         ratio = Min(ratio, Max(.153f, limit - .017f));
+        ratio = Min(ratio, RoomLimit(head, ax, ay, az)); // im Iglu nicht in den Schnee
         // Beim Rettungsflug über die Bäume würde jeder Ast die Kamera heranreißen
         if (state == StateRescue && rescueCarry && !grounded)
             ratio = Max(ratio, Sat((rescueTime - RescueCome - RescueLift) * 3));
@@ -91,5 +79,7 @@ public sealed partial class Fernlicht
             roll *= 1 - q;
             fov = Lerp(fov, 48, q);
         }
+        VisitCamera();
+        FlingCamera();
     }
 }

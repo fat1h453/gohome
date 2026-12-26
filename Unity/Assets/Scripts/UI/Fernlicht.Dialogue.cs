@@ -37,15 +37,36 @@ public sealed partial class Fernlicht
         new SpokenLine(0, 2.81f, "say.grapple"),
         new SpokenLine(0, 2.81f, "say.warm"),
         new SpokenLine(1, 2.16f, "inuit.fish"),
-        new SpokenLine(1, 3.16f, "inuit.radio"),
-        new SpokenLine(1, 2.54f, "inuit.thanks"),
-        new SpokenLine(2, 2.81f, "radio.answer"),
-        new SpokenLine(0, 1.57f, "say.shuttle"),
-        new SpokenLine(1, 2.15f, "inuit.farewell"),
-        new SpokenLine(0, 2.81f, "say.home"),
+        new SpokenLine(1, 3.6f, "inuit.thanks"),
         new SpokenLine(0, 2.81f, "say.fire"),
         new SpokenLine(0, 2.81f, "say.shade"),
+        // Rückkehr in den Dschungel
+        new SpokenLine(0, 3.4f, "say.boulder"),
+        new SpokenLine(0, 3.2f, "say.needRod"),
+        new SpokenLine(0, 3.4f, "say.thanks"),
+        new SpokenLine(0, 2.6f, "say.greeting"),
+        // Gespräch im Iglu, siehe World/Fernlicht.IglooVisit.cs
+        new SpokenLine(1, 3.2f, "visit.1"),
+        new SpokenLine(0, 2.8f, "visit.2"),
+        new SpokenLine(1, 2.8f, "visit.3"),
+        new SpokenLine(0, 2.8f, "visit.4"),
+        new SpokenLine(1, 3.8f, "visit.5"),
+        new SpokenLine(0, 2.6f, "visit.6"),
+        new SpokenLine(1, 3.4f, "visit.7"),
+        new SpokenLine(0, 2.6f, "visit.8"),
+        new SpokenLine(1, 3.8f, "visit.9"),
+        new SpokenLine(0, 3, "visit.10"),
+        new SpokenLine(1, 3.2f, "visit.11"),
+        new SpokenLine(0, 2.4f, "visit.12"),
+        new SpokenLine(1, 3.6f, "visit.13"),
     };
+    const int SayThankYou = 5,
+        SayBoulder = 8,
+        SayNeedRod = 9,
+        SayThanks = 10,
+        SayGreeting = 11,
+        VisitFirst = 12, // erste Zeile des Gesprächs im Iglu
+        VisitLines = 13;
 
     /// <summary>
     /// Ein leerer Text (auch nur Leerzeichen) heißt: Diese Meldung ist abgeschaltet. Dann erscheint keine Blase, kein
@@ -120,19 +141,13 @@ public sealed partial class Fernlicht
         }
         else if (speaker == 1 || speaker == 2)
         {
-            px = nx;
-            py = H(nx, nz) + 2.22f;
-            pz = nz;
+            Vector3 host = HostAt();
+            px = host.x;
+            py = host.y + HostHead + .62f;
+            pz = host.z;
         }
-        else if (state >= StateEnding)
-        {
-            float blend = Curve(Sat((ceremony - 5.8f) / 3.26f));
-            px = Lerp(x, nx + 6, blend);
-            py = Lerp(y, 7.23f, blend) + 2.23f;
-            pz = Lerp(z, nz + 8, blend);
-            if (bubbleId == 10)
-                py = 10.14f + Sq(Max(0, ceremony - 10)) * 2.43f;
-        }
+        else
+            py -= .4f * visitSeat;
         float ahead = Ahead(px, pz),
             side = (px - cx) * Cos(ang) - (pz - cz) * Sin(ang);
         float vertical = (py - cy) * Cos(pan) + ahead * Sin(pan),
@@ -321,6 +336,32 @@ public sealed partial class Fernlicht
         );
     }
 
+    /// <summary>Kurzer Text neben der Taste, bei Aktionen, die sich nicht von selbst erklären.</summary>
+    string PromptLabel() =>
+        action switch
+        {
+            ActionSit => Txt("prompt.sit"),
+            ActionNextLine => Txt("prompt.next"),
+            ActionFling => Txt("prompt.fling"),
+            ActionFollow => Txt(apeFollows ? "prompt.stay" : "prompt.follow"),
+            _ => "",
+        };
+
+    void DrawPromptLabel(Rect spot)
+    {
+        string label = PromptLabel();
+        if (Blank(label))
+            return;
+        writer.fontStyle = FontStyle.Bold;
+        writer.fontSize = Mathf.Max(8, Mathf.RoundToInt(19 * uiScale * textScale));
+        writer.wordWrap = false;
+        writing.text = label;
+        float width = writer.CalcSize(writing).x + 26 * uiScale;
+        var plate = new Rect(spot.xMax + 6 * uiScale, spot.y + 7 * uiScale, width, spot.height - 14 * uiScale);
+        DrawPlate(plate, platePanel, .9f);
+        Write(plate, label, 19, Cream, TextAnchor.MiddleCenter, true);
+    }
+
     Texture2D padPrompt; // runder Hintergrund für den Controller-Hinweis
 
     /// <summary>Hinweis auf die Taste zum Benutzen: E auf der Tastatur, X auf dem Controller.</summary>
@@ -329,6 +370,7 @@ public sealed partial class Fernlicht
         if (Blank(Txt(usingPad ? "prompt.pad" : "prompt.key")))
             return;
         Fit(spot, 52);
+        DrawPromptLabel(spot);
         if (!usingPad)
         {
             DrawPlate(spot, platePanel, .94f);

@@ -188,3 +188,8 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Auswirkung:** Die Tropfen bleiben in der Luft stehen.
 - **Ursache:** Das Wetter lief nur im normalen Spiel weiter.
 - **Lösung:** Wetter und Gewitter laufen auch beim Sterben, im Todesbildschirm und während der Rettung.
+## B-24 Flammen am Wrack sind nachts grün
+
+- **Auswirkung:** Die Feuer der Absturzstelle leuchten nachts grünlich.
+- **Ursache:** Die Flammenfarbe lag im Bereich, den der Shader als Leuchtfarbe Gelb und Türkis behandelt.
+- **Lösung:** Eigene Farben in Orange und Rot (`Blender/build_structures.py`).

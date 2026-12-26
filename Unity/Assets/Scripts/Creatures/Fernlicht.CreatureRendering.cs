@@ -37,7 +37,7 @@ public sealed partial class Fernlicht
             );
             DrawBee(beeFall * .61f * LoopPose(31, clock * 39), .5f * drop, nightLevel);
         }
-        if (stage < 2 && beePresent && D(hiveX, hiveZ) < cfg.seePeople)
+        if (BeeOut && D(hiveX, hiveZ) < cfg.seePeople)
         {
             float tense = beeBody.tense,
                 sting = beeBody.sting * cfg.blowPower,
@@ -75,16 +75,20 @@ public sealed partial class Fernlicht
             float fallen = ClipPose(38, dead / (e.kind == KindGorilla ? .97f : .72f));
             float sink = Curve(Sat((dead - 2.34f) / .9f)) * (e.kind == KindGorilla ? 2.3f : 1.57f);
             Pose p = PoseOf(e, dead, fallen, nightLevel);
+            ApplyMood(e, ref p);
+            if (Burrows(e))
+                sink = PoseBurrow(e, ref p, 2.6f);
             if (e.id == "fox")
                 DrawFox(e, p, sink);
             else if (e.kind == KindFish)
                 DrawFish(e, p, sink);
             else
                 DrawNewSpecies(e, p, sink);
+            if (Burrows(e))
+                DrawBurrow(e, SpeciesOf(e).radius * 1.35f);
         }
         creatureRendering = false;
-        if (rodDropped && !rod)
-            Obj("fishingRod", dropX, H(dropX, dropZ) + .91f, dropZ, .32f, 1);
+        DrawDrops();
         SetAnimalGlow("bird");
         DrawBirds();
         SetAnimalGlow("wasp");

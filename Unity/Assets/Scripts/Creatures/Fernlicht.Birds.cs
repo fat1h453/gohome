@@ -48,6 +48,7 @@ public sealed partial class Fernlicht
         bird.z = RZ(biome, across, along);
         bird.dir = Atan2(22 * Cos(a), -26 * Sin(a)) + Turn(biome) * 1.57079633f;
         bird.slope = BirdSlope(i);
+        BirdMood(i, bird);
     }
 
     /// <summary>Blendet Flügelschlag und Lage weich zwischen Kreisen, Warnen, Sturzflug und Rückflug über.</summary>
@@ -111,7 +112,7 @@ public sealed partial class Fernlicht
     /// <summary>Wählt nachts nach einer Pause den nächsten Vogel für einen Angriff.</summary>
     void StartDive(float nightLevel, float dt)
     {
-        if (state != StatePlaying)
+        if (state != StatePlaying || JunglePeace && biome == BiomeJungle)
             return;
         birdPause -= dt;
         if (birdPause > 0 || nightLevel < cfg.smallNight || invul > 0 || grapple > 0)
@@ -241,7 +242,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < birds.Length; i++)
         {
             Animal bird = birds[i];
-            if (bird.health <= 0)
+            if (bird.health <= 0 || Peaceful(bird))
                 continue;
             var centre = new Vector3(bird.x, bird.y, bird.z);
             float along = Mathf.Clamp01(
@@ -295,7 +296,7 @@ public sealed partial class Fernlicht
                 bird.z,
                 bird.dir,
                 bird.slope + 7 * falling,
-                Lerp(.31f * Sin(6 * orbit), .5f * Sin(clock * 9), look.strike),
+                Lerp(.31f * Sin(6 * orbit) * (1 - birdSleep), .5f * Sin(clock * 9), look.strike),
                 1
             );
             Part(model, 0, 0, 0, 0, 0);
@@ -305,12 +306,17 @@ public sealed partial class Fernlicht
                 + .746f
                     * LoopPose(32, clock * 12 + i + .32f * Sin(clock * 3 + i))
                     * Sat(.8f + Sin(clock * 1.69f + i));
+            flap = Lerp(flap, .8f * Sin(clock * 15 + i), birdJoy);
+            flap = Lerp(flap, -1.25f, birdSleep); // schläft mit angelegten Flügeln
             flap = Lerp(flap, .8f * Sin(clock * 16), look.retreat);
             flap = Lerp(flap, .85f * Sin(clock * 24), look.held);
             flap = Lerp(flap, .95f, look.strike);
             flap = Lerp(flap, -.7f + .2f * Sin(clock * 30), falling * 8);
             for (int side = -1; side <= 1; side += 2)
                 Put(model + "Wing", .083f * side, .027f, 0, 0, 0, side * flap, side, 1, 1, true);
+            if (birdSleep > .8f)
+                for (int side = -1; side <= 1; side += 2)
+                    Put("kitLidPeach", .085f * side, .155f, .265f, 0, 0, 0, .032f, .032f, .032f, true);
             if (i != diver)
                 continue;
             AnimalEyes(.05f, .2f, .05f, Sat((.58f - daylight) / .3f) * .8f);

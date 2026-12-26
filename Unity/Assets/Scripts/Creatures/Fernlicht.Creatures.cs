@@ -109,7 +109,7 @@ public sealed partial class Fernlicht
             animalTunings[0].hp * Mathf.Lerp(1, animalTunings[0].nightHp, NightLevel());
         if (beeHealth > maxBeeHealth)
             beeHealth = maxBeeHealth;
-        if (stage >= 2)
+        if (HasGrapple)
             return;
         flee = Max(0, flee - dt);
         buzz -= dt;
@@ -205,7 +205,8 @@ public sealed partial class Fernlicht
     {
         if (fade > .9f) // gerade erst erschienen
             ClearHazards();
-        TickSnowball(dt);
+        FlySnowball(dt);
+        TickDrops(dt);
         TickBirds(dt);
         TickRockets(dt);
         TickBurn(dt);
@@ -218,6 +219,7 @@ public sealed partial class Fernlicht
         inuitBeamTimer = Max(0, inuitBeamTimer - dt);
         float nightLevel = NightLevel();
         Guard(dt, nightLevel);
+        TickJungle(dt);
         for (int i = 0; i < creatures.Count; i++)
         {
             Animal e = creatures[i];
@@ -226,7 +228,9 @@ public sealed partial class Fernlicht
                 e.health = e.life;
             if (e.health <= 0)
             {
-                if (e.death > 2.66f && e.death - dt <= 2.66f && D(e.x, e.z) < 18)
+                if (Burrows(e) && e.death > 0)
+                    TickBurrow(e, dt);
+                else if (e.death > 2.66f && e.death - dt <= 2.66f && D(e.x, e.z) < 18)
                     SoundAt("fall", e.kind == KindGorilla ? .84f : .31f, e.x, e.y + 1, e.z);
                 if (e.respawn < 0)
                     continue;
@@ -266,6 +270,8 @@ public sealed partial class Fernlicht
                 );
                 e.breathTimer = Rand(1.7f, 3.2f);
             }
+            if (TickFriend(i, e, dis, nightLevel, dt))
+                continue;
             if (dis > Max(57, cfg.seeAnimals)) // wer zu sehen ist, soll sich auch bewegen
                 continue;
             e.timer -= dt;
@@ -307,6 +313,8 @@ public sealed partial class Fernlicht
                     SoundAt(e.id, callVolume, e.x, e.y + 1, e.z);
                 e.voice = Rand(2.78f, 5.81f);
             }
+            if (GorillaLeap(e, dis, nightLevel, dt))
+                continue;
             float tx = e.angry ? x : e.ox + 3.1f * Sin(t * .44f),
                 tz = e.angry ? z : e.oz + 2.63f * Cos(t * .44f);
             float speed = e.angry ? ChaseSpeed(e, species) : species.stroll;

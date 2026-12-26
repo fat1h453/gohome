@@ -99,3 +99,6 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-55** Terminal unter Proton: Datumsformat und Zeitzone kommen über Windows-Aufrufe, die Wine mit den Werten von SteamOS beantworten soll. Ungeprüft. Kennt die Segmentschrift die Zeichen einer Region nicht (zum Beispiel Arabisch), erscheint ein vereinfachtes Datum oder ISO 8601.
 - **P-56** Gesichter, Schläge der Tiere, Rettung am Todesort und das schwebende Terminal sind nur gemessen und auf Bildern geprüft, nicht in Echtzeit angesehen.
 - **P-57** Kleine Schönheitsfehler: Beim Losfliegen mit dem Respawnkanister bleiben die ersten CO2-Blasen kurz zurück. Krabbe und Käfer klappen beim Tod die Beine schnell weg (war schon so). Der Kompass zeigt den Kanister noch als Stern.
+- **P-58** Hohe Boost-Stufen der Sprungstiefel können über Baumstämme tragen.
+- **P-59** Beute, die noch am Boden liegt, steht nicht im Spielstand.
+- **P-60** Der Gorilla als Begleiter kann im Kampf die Figur verdecken. Sein Kampf ist nur gegen einen Wolf geprüft.

@@ -35,8 +35,9 @@ public sealed partial class Fernlicht
         stored +=
             (coat ? 64000 : 0)
             + (rod ? 256000 : 0)
-            + (laser ? 512000 : 0)
-            + (rodDropped ? 1024000 : 0);
+            + (laser ? 512000 : 0);
+        SaveBoots();
+        SaveEnding();
         SaveStar();
         SaveLook();
         savedAt = PreciseNow();
@@ -51,6 +52,8 @@ public sealed partial class Fernlicht
     {
         hpSkillLevel = sprintSkillLevel = 1;
         hpSkillProgress = sprintSkillProgress = 0;
+        LoadBoots(resume);
+        LoadEnding(resume);
         if (!resume)
             return;
         // Die Höchststufen aus dem Debug-Menü begrenzt danach LoadTuning
@@ -127,6 +130,7 @@ public sealed partial class Fernlicht
         hit = 0;
         attack = 0;
         delay = 0;
+        ResetBoost();
         walkRate = 0;
         cameraReach = 1;
         lastCameraTime = clock;
@@ -142,6 +146,7 @@ public sealed partial class Fernlicht
         injury = 0;
         crouch = 0;
         hand = 0;
+        EndVisit();
         for (int i = 0; i < creatures.Count; i++)
         {
             Animal e = creatures[i];
@@ -149,6 +154,8 @@ public sealed partial class Fernlicht
             e.wind = 0;
             e.recovery = 0;
             e.timer = 0;
+            e.leapWarn = e.leapSpan = e.leapPause = e.leapRest = 0;
+            e.arrived = false;
             if (e.kind != KindFish)
             {
                 e.x = e.ox;
@@ -173,8 +180,7 @@ public sealed partial class Fernlicht
         wasAtFire = false;
         healBubbleTimer = 0;
         feedbackTimer = 0;
-        dropX = apeX;
-        dropZ = apeZ;
+        ResetDrops();
         bubbleId = -1;
         conversation = 0;
         speechTimer = 0;
@@ -200,21 +206,21 @@ public sealed partial class Fernlicht
         coat = flags % 2 == 1 || stage >= StageSuit;
         rod = Whole(flags / 4) % 2 == 1 || stage >= StageFish;
         laser = Whole(flags / 8) % 2 == 1 || stage >= StageGlove;
-        rodDropped = (Whole(flags / 16) % 2 == 1 || stage == StageRod) && !rod;
+        if (code == 0)
+            boots = false;
+        // Früher galt Schritt 9 schon, wenn der Gorilla die Angel verlor. Sie liegt jetzt auf der Felsnadel.
+        if (stage == StageRod && !rod)
+            stage = StageGlove;
         if (stage >= 4 && stage < StageSuit)
             stage = StageGrapple;
-        if (rodDropped || rod || stage >= StageRod)
-        {
-            creatures[13].health = 0;
-            creatures[13].respawn = cfg.respawnTime;
-        }
+        SettleGrapple();
+        SettleEnding(code);
+        RestGorilla();
         if (stage >= StageFish)
         {
             creatures[14].health = 0;
             creatures[14].respawn = cfg.respawnTime;
         }
-        if (stage >= StageRescue)
-            rod = false;
         for (int i = 0; i < motes.Count; i++)
             motes[i].ttl = 0;
         sneak = false;
@@ -238,11 +244,6 @@ public sealed partial class Fernlicht
         safeZ = 0;
         safeYaw = 0;
         peak = 0;
-        if (rodDropped)
-        {
-            dropX = apeX;
-            dropZ = apeZ;
-        }
         if (code != 0)
         {
             safeX = 0;
@@ -278,8 +279,6 @@ public sealed partial class Fernlicht
         PlayerPrefs.SetFloat("nacht.x", safeX);
         PlayerPrefs.SetFloat("nacht.z", safeZ);
         PlayerPrefs.SetFloat("nacht.yaw", safeYaw);
-        PlayerPrefs.SetFloat("nacht.dropX", dropX);
-        PlayerPrefs.SetFloat("nacht.dropZ", dropZ);
         PlayerPrefs.SetInt("nacht.ledge", peak);
         PlayerPrefs.Save();
     }
@@ -287,11 +286,6 @@ public sealed partial class Fernlicht
     /// <summary>Liest die gespeicherte Position. Wird derzeit nirgends aufgerufen; nach dem Laden startet man am Wrack.</summary>
     void Restore()
     {
-        if (rodDropped)
-        {
-            dropX = PlayerPrefs.GetFloat("nacht.dropX", -32);
-            dropZ = PlayerPrefs.GetFloat("nacht.dropZ", 24);
-        }
         string key = oldSave ? "fernlicht." : "nacht.";
         safeX = PlayerPrefs.GetFloat(key + "x");
         safeZ = PlayerPrefs.GetFloat(key + "z");

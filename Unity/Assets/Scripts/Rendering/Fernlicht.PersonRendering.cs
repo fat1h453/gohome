@@ -13,6 +13,7 @@ public sealed partial class Fernlicht
         else
             DrawExplorer(a, h, c, face, suit);
         renderingPlayer = false;
+        ReleaseFigure();
         if (!npc)
             DrawFishingLine();
     }
@@ -21,6 +22,7 @@ public sealed partial class Fernlicht
     void DrawExplorer(float a, float h, float c, float face, int suit)
     {
         UpdateBody(a, h, c, face);
+        TurnFigure(a, h, c);
         float hip = h + SolveLegs(h);
         UpdateFace();
         UpdateLeds();
@@ -53,6 +55,8 @@ public sealed partial class Fernlicht
             DrawRips();
         Vector3 leftHand = DrawArm(-1, look, breath),
             rightHand = DrawArm(1, look, breath);
+        ropeHands[0] = parent.MultiplyPoint3x4(leftHand);
+        ropeHands[1] = parent.MultiplyPoint3x4(rightHand);
         DrawGlove(rightHand);
         DrawHeldItem(rightHand, leftHand);
         DrawCarried();
@@ -97,38 +101,6 @@ public sealed partial class Fernlicht
         return joint + Bone(ForeArm, swing + arm.elbow.at, spread);
     }
 
-    /// <summary>Handschuh am rechten Arm und der Schneeball, der darüber schwebt.</summary>
-    void DrawGlove(Vector3 hand)
-    {
-        float pulled =
-            gesture == GestureGlove
-                ? Track(glovePullTrack, gestureClock / gestureSeconds[gesture])
-                : 1;
-        if (!laser || !GloveReady() && gesture != GestureGlove || pulled < .1f)
-            return;
-        Vector3 wrist = hand + new Vector3(0, .055f, .04f);
-        float grow = .4f + .6f * pulled;
-        Put("light", wrist.x, wrist.y, wrist.z, 0, 0, 0, .13f * grow, .095f, .16f * grow, true);
-        // Nach einem Wurf wächst der nächste Ball nach
-        float ball = .115f * Curve(Sat((throwClock - .22f) * 3.5f)) * Curve(Sat(pulled * 3 - 2));
-        if (ball < .01f || rodHold > .3f)
-            return;
-        float orbit = clock * 3.4f;
-        Put(
-            "light",
-            wrist.x + .16f * Sin(orbit),
-            wrist.y + .24f + .035f * Sin(orbit * 2),
-            wrist.z + .16f * Cos(orbit),
-            orbit,
-            orbit * .7f,
-            orbit,
-            ball,
-            ball,
-            ball,
-            true
-        );
-    }
-
     /// <summary>Ausrüstung am Körper: Seile, Greifhaken, Angel, Stachel und Fisch.</summary>
     void DrawCarried()
     {
@@ -138,7 +110,7 @@ public sealed partial class Fernlicht
             gesture == GesturePick
             && gestureItem != null
             && gestureClock < .84f * gestureSeconds[gesture];
-        int stored = stowing && ropes < 3 ? 0 : ropes;
+        int stored = stowing ? 0 : ropes;
         if (stored >= 3)
         {
             Put("rope", -.271f, .069f, -.187f, 0, 1.47f, .22f, .246f, .246f, .246f, true);
@@ -161,38 +133,22 @@ public sealed partial class Fernlicht
             Put("rope", -.237f, .091f, -.21f, 0, 1.47f, .22f, .33f, .33f, .33f, true);
         if (rod)
             DrawRod();
-        if (stage < StageGrapple && stinger)
+        if (!HasGrapple && stinger)
             Part("sting", .246f, .027f, -.161f, .27f, .119f);
         if (stage == StageFish && catchTime <= 0)
             Put("fish", -.27f, .28f, -.343f, .23f, 1.23f, 0, .64f, .64f, .64f, true);
     }
 
-    /// <summary>Zeichnet den Inuit am Iglu. Er steht immer, dreht sich zur Figur oder zielt auf Wölfe.</summary>
+    /// <summary>Zeichnet den Inuit am Iglu. Er steht davor, zielt auf Wölfe oder sitzt im Iglu.</summary>
     void DrawInuit(float a, float h, float c, float face)
     {
-        float speaking =
-            Max(speechTimer, feedbackTimer) > 0 && speaker == 1
-                ? Sat(Max(speechTimer, feedbackTimer) * 4)
-                : 0;
+        float speaking = Sat(Talking(1) * 4);
         float breath = .012f * LoopPose(36, clock * 2.68f),
-            hip = h + .911f,
+            hip = h + InuitHip(),
             rock = speaking * .023f * Sin(clock * 4);
         Root(a, hip, c, face, 0, 0, 1);
-        for (int s = -1; s <= 1; s += 2)
-        {
-            float bend = .153f,
-                thigh = -bend * .51f;
-            Part("thigh2", .127f * s, -.051f, 0, thigh, 0);
-            Part(
-                "shin2",
-                .127f * s,
-                -.051f - .413f * Cos(thigh),
-                -.413f * Sin(thigh),
-                thigh + bend,
-                0
-            );
-        }
-        Root(a, hip + breath, c, face, 0, rock, 1);
+        DrawInuitLegs();
+        Root(a, hip + breath, c, face, .3f * Sin(3.1415927f * hostSeat), rock, 1);
         Part("body2", 0, 0, 0, 0, 0);
         Part("harness2", 0, 0, 0, 0, 0);
 
@@ -201,7 +157,7 @@ public sealed partial class Fernlicht
                 * (.11f * ClipPose(48, .5f + .5f * Sin(clock * 3.1f)) + .024f * Cos(clock * 4.73f))
             + Sin(clock * 2.36f) * .035f
             + (dialog > 0 ? .19f * Sin(clock * 5) : 0);
-        if (speechTimer > 0 && speaker == 1)
+        if (speechTimer > .25f && speaker == 1)
             nod += .053f * Sin(clock * 14);
         Put("head2", 0, .756f, .041f, Sin(clock * 1.3f) * .076f, nod, -rock * .56f, 1, 1, 1, true);
 
@@ -217,13 +173,16 @@ public sealed partial class Fernlicht
                 arm -= speaking * (.63f + .24f * Sin(clock * 3));
                 elbow -= .67f * speaking;
             }
+            // Im Sitzen liegen die Hände auf den Knien, im Gehen schwingen sie mit
+            arm += .4f * hostPace * Sin(hostStride) * s - .62f * hostSeat * (s == 1 ? 1 - speaking : 1);
+            elbow -= .6f * hostSeat * (s == 1 ? 1 - speaking : 1);
             arm = Lerp(arm, (s == 1 ? -1.03f : -.89f) + guardPitch, aiming) + recoil;
             elbow = Lerp(elbow, s == 1 ? -.53f : -.74f, aiming);
             side = Lerp(side, s == 1 ? .04f : .46f, aiming);
             Part("upper2", .277f * s, .43f, 0, arm, side);
             Vector3 joint = new Vector3(.277f * s, .43f, 0) + Bone(.297f, arm, side);
             Part("fore2", joint.x, joint.y, joint.z, arm + elbow, side);
-            if (s == 1)
+            if (s == 1 && hostSeat <= .5f) // im Iglu lehnt sie an der Wand
                 DrawInuitWeapon(joint, arm + elbow, aiming);
         }
     }

@@ -127,7 +127,7 @@ public sealed partial class Fernlicht
             if (a > 68 && a < 87)
                 h = -8;
         }
-        return h - Max(0, Edge(wx, wz) + 3) * 1.07f;
+        return LevelIgloo(wx, wz, h - Max(0, Edge(wx, wz) + 3) * 1.07f);
     }
 
     /// <summary>Würfelt die Lage der Biome und alle wichtigen Orte aus: Gorilla, Teich, Bienenstock, Seile, Iglu und Kiste.</summary>
@@ -477,6 +477,8 @@ public sealed partial class Fernlicht
                 distance
             );
         }
+        LightCrashSite();
+        LightIgloo();
         // Die Früchte am Gorillaplatz gehen jeder anderen Lichtquelle vor
         float ape = Sat((cfg.glowApe - D(apeX, apeZ)) * .21f);
         for (int j = 0; j < 3; j++)
@@ -490,6 +492,9 @@ public sealed partial class Fernlicht
     /// <summary>Baut die Welt aus dem aktuellen Seed auf. Die Reihenfolge der Schritte ist Teil des Seeds.</summary>
     void Layout()
     {
+        iglooLevel = false;
+        canisterShift = 0;
+        doorCanister = null;
         for (int q = 0; q < 64; q++)
         {
             pondA = Rand(-182, -100);
@@ -504,7 +509,7 @@ public sealed partial class Fernlicht
         Summit(185, 29, shelfOffset - 7 * bendSign);
         for (int i = 0; i < 8; i++)
             localLights.Add(Spot(0, 0, 0));
-        for (int i = 0; i < 100; i++)
+        for (int i = 0; i < 200; i++)
             motes.Add(new Particle());
         Beast(1, "fox", -17, 85, 2);
         Beast(1, "squirrel", 29, 123, 2);
@@ -547,7 +552,11 @@ public sealed partial class Fernlicht
         BuildHulls();
         PlaceDecor();
         PlaceNewSpecies();
+        PlaceRodRoute();
         PlaceTerminal();
+        HideDesertCanisters();
+        PlaceIglooRoom();
+        PlaceBoulder();
         ResetStations();
         ClearHazards();
         ResetWorld(0);
@@ -602,7 +611,9 @@ public sealed partial class Fernlicht
             pole = rod,
             gun = laser,
             sting = stinger,
-            dropped = rodDropped;
+            shoes = boots,
+            friend = apeFollows;
+        int oldEnding = ending;
         float hp = life,
             hydration = water,
             warmth = heat;
@@ -627,14 +638,12 @@ public sealed partial class Fernlicht
         rod = pole;
         laser = gun;
         stinger = sting;
-        rodDropped = dropped;
-        dropX = apeX;
-        dropZ = apeZ;
-        if (dropped || pole || stage >= StageRod)
-        {
-            creatures[13].health = 0;
-            creatures[13].respawn = cfg.respawnTime;
-        }
+        boots = shoes;
+        ending = oldEnding;
+        apeFollows = friend;
+        ResetVisit();
+        ResetJungle();
+        RestGorilla();
         if (stage >= StageFish)
         {
             creatures[14].health = 0;

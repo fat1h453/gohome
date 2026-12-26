@@ -656,8 +656,224 @@ def aircraft(name, broken):
     return m
 
 
-def plane():
-    return aircraft("plane", True)
+def spaceship():
+    """Abgestuerztes Raumschiff am Start: Hitzekacheln, Raketentriebwerke, schraege Leitflossen, aufgerissene Huelle.
+
+    Der Umriss passt zu den Hindernissen in BuildHulls (Rumpf, Tragflaechen, Leitwerk, zwei Triebwerke). Die Brandstellen
+    stehen auch in Fernlicht.CrashFire.cs (WreckFires), beide muessen zusammenpassen.
+    """
+    m = Model("plane", 31)
+    shell, warm = (0.80, 0.79, 0.73), (0.76, 0.74, 0.67)
+    tile, tile_light = (0.13, 0.15, 0.20), (0.20, 0.23, 0.29)
+    hot, ember = (1.0, 0.86, 0.34), (0.95, 0.36, 0.10)
+    burns = [((1.15, 0.75, -1.0), 1.7), ((5.55, -0.1, 0.0), 1.1), ((3.23, 0.4, -1.3), 1.0), ((-0.35, 1.0, -4.5), 1.1)]
+
+    def sooty(color, p):
+        """Russ rund um die Brandstellen, Schmauch an der Nase."""
+        clean = min(1, max(0.1, min((math.dist(p, at) - reach * 0.35) / reach for at, reach in burns)))
+        nose = min(1, max(0.35, (6.2 - p[2]) / 1.6))
+        return mix(SOOT, color, clean * nose)
+
+    # Rumpf: Tropfenform mit spitzer Nase, in kurzen Abschnitten, damit Kacheln und Nahtstellen entstehen
+    length = [(-5.3, 0.42, 0.62, 0.64), (-4.9, 0.40, 0.80, 0.82), (-4.3, 0.33, 0.96, 0.98), (-3.6, 0.25, 1.09, 1.12), (-2.8, 0.16, 1.19, 1.23), (-2.0, 0.10, 1.26, 1.32), (-1.5, 0.08, 1.29, 1.36), (-1.0, 0.06, 1.31, 1.39),
+              (-0.5, 0.05, 1.32, 1.41), (0.1, 0.05, 1.32, 1.42), (0.8, 0.05, 1.32, 1.42), (1.5, 0.05, 1.30, 1.40), (2.2, 0.02, 1.26, 1.34), (2.9, -0.04, 1.17, 1.22), (3.6, -0.12, 1.03, 1.05), (4.2, -0.19, 0.86, 0.86), (4.8, -0.26, 0.65, 0.63), (5.3, -0.31, 0.44, 0.42)]  # fmt: skip
+    hull = [(z, 0, y, rx, ry) for z, y, rx, ry in length]
+    sides = 24
+    # Das Leck: fehlende Bleche rechts oben an der groessten Brandstelle, ein kleineres am Heck
+    leak = {(6, 2), (6, 3), (7, 1), (7, 2), (7, 3), (7, 4), (8, 1), (8, 2), (8, 3), (5, 3), (1, 7), (1, 8), (2, 7)}
+
+    def paint(k, i, w):
+        up = math.sin(w - math.pi / sides)
+        z, _, b, ra, rb = hull[k]
+        if up < -0.30:
+            color = tile if (k + i) % 2 else tile_light
+        elif up < -0.05:
+            color = COPPER if k % 5 else BRASS
+        elif up > 0.93:
+            color = TEAL_DARK
+        else:
+            color = shell if (k + i // 3) % 4 else warm
+        if k in (12, 13) and -0.05 < up < 0.93:
+            color = RED
+        return sooty(color, (ra * math.cos(w), b + rb * up, z + 0.25))
+
+    loft(m, hull, sides, paint, vary=0.035, skip=lambda k, i: (k, i) in leak)
+    # Innenleben hinter dem Leck: dunkle Wanne, Spanten, gluehende Leitungen
+    loft(m, [(z, 0, b, ra * 0.8, rb * 0.8) for z, _, b, ra, rb in hull[:11]], 12, lambda k, i, w: SOOT if (k + i) % 3 else DARK, vary=0.08)
+    for z in (-1.75, -1.25, -0.75, -0.2):
+        rib = [(1.22 * math.cos(w), 0.06 + 1.3 * math.sin(w), z) for w in (0.1 + j * 0.2 for j in range(8))]
+        m.tube(rib, 0.045, 4, [STEEL_DARK], cap=False)
+    for y, x, color in ((0.45, 1.10, ember), (0.72, 1.0, hot), (0.98, 0.78, CYAN)):
+        m.tube(arc([(x - 0.05, y, -2.0), (x + 0.08, y + 0.05, -1.4), (x - 0.02, y - 0.06, -0.8), (x + 0.05, y + 0.02, -0.1)], 2), 0.035, 5, [color], 0)
+    # aufgebogene Bleche rund um das Leck
+    for p, q, tip in (((1.32, 0.18, -1.45), (1.32, 0.18, -0.75), (1.78, 0.02, -1.0)), ((0.75, 1.24, -1.4), (0.70, 1.26, -0.6), (1.0, 1.72, -0.85)), ((1.22, 0.55, -0.02), (0.98, 0.98, -0.05), (1.45, 1.0, 0.18)), ((1.18, 0.62, -2.0), (0.92, 1.0, -1.98), (1.42, 1.02, -2.2))):
+        m.face([p, q, tip], warm, 0.05)
+        m.face([(c[0] - 0.02, c[1] - 0.02, c[2]) for c in (q, p, tip)], SOOT, 0.05)
+
+    # Nase: gestauchter Hitzeschild mit Messsonde
+    m.torus((0, -0.31, 5.3), 0.44, 0.065, COPPER, 16, (0, 0, 1), 5)
+    loft(m, [(5.3, 0, -0.31, 0.42, 0.40), (5.6, 0.02, -0.34, 0.33, 0.31), (5.85, 0.05, -0.39, 0.19, 0.17), (5.98, 0.09, -0.43, 0.06, 0.05)], 14, lambda k, i, w: [COPPER_DARK, SOOT, SOOT][k], vary=0.08)
+    m.tube([(0.07, -0.42, 5.9), (0.12, -0.36, 6.2), (0.30, -0.20, 6.38)], [0.035, 0.025, 0.012], 5, [BRASS])
+    # Spantringe
+    for k in (3, 6, 11, 14):
+        z, _, b, ra, rb = hull[k]
+        ring = [((ra + 0.015) * math.cos(j * TAU / 24), b + (rb + 0.015) * math.sin(j * TAU / 24), z) for j in range(25)]
+        ring = [p for p in ring if k != 6 or not (p[0] > 0.7 and p[1] > 0.1)]
+        for part in ([ring] if k != 6 else [ring[:1], ring[1:]]):
+            if len(part) > 1:
+                m.tube(part, 0.035, 4, [COPPER], cap=False)
+
+    # Kanzel: flaches Panzerglas, das in den Rumpf uebergeht, zwei Felder geborsten
+    glass, bright = (0.08, 0.20, 0.30), (0.20, 0.44, 0.54)
+    canopy = [(1.25, 0.50, 1.36), (1.8, 0.74, 1.66), (2.5, 0.82, 1.72), (3.2, 0.78, 1.48), (3.9, 0.62, 0.98), (4.4, 0.40, 0.56)]
+    rows = []
+    for z, w, top in canopy:
+        base = pick([(1.2, 0.85), (2.5, 0.62), (4.4, 0.18)], z)
+        rows.append([(w * math.cos(j * math.pi / 10) * 1.06, base + (top - base) * math.sin(j * math.pi / 10) ** 0.75, z) for j in range(11)])
+    for k in range(len(rows) - 1):
+        for i in range(10):
+            broken = (k, i) in ((3, 2), (3, 3), (2, 6))
+            color = DARK if broken else (bright if (i + k) % 5 in (1, 2) else glass)
+            m.face([rows[k][i], rows[k][i + 1], rows[k + 1][i + 1], rows[k + 1][i]], color, 0.05)
+    m.face(rows[0], shell)
+    for k in range(6):
+        m.tube(rows[k], 0.045 if k in (0, 5) else 0.026, 4, [COPPER if k in (0, 5) else NAVY], cap=False)
+    for i in (0, 3, 5, 7, 10):
+        m.tube([row[i] for row in rows], 0.028, 4, [COPPER if i in (0, 10) else NAVY], cap=False)
+    # Sprungkanten im Glas
+    m.tube([rows[3][3], mix(rows[3][3], rows[4][2], 0.5), rows[4][2]], 0.012, 3, [CREAM], cap=False)
+
+    # Bullaugen, eines leuchtet noch
+    for f in (-1, 1):
+        for i, z in enumerate((0.75, 0.05, -2.75, -3.45)):
+            if f == 1 and i == 1:
+                continue
+            ra = pick([(-3.6, 1.09), (-2.8, 1.19), (0, 1.31), (1, 1.31)], z)
+            porthole(m, (f * ra * 0.965, 0.42, z), (f, 0.28, 0), 0.2, CYAN if (f, i) == (-1, 1) else (0.13, 0.28, 0.37), BRASS, 14, 0)
+    # Einstiegsluke links, einen Spalt offen, innen brennt noch Licht
+    loft(m, [(-1.345, 0.0, -1.35, 0.62, 0.40), (-1.30, 0.0, -1.35, 0.62, 0.40)], 12, BRASS, "x", 5.0, vary=0.02)
+    m.box((-1.352, 0.0, -1.35), (0.02, 1.08, 0.64), hot, vary=0)
+    m.box((-1.56, -0.03, -0.83), (0.08, 1.16, 0.74), TEAL_DARK, 0.5)
+    m.box((-1.60, -0.03, -0.83), (0.06, 0.12, 0.40), HOT, 0.5, vary=0)
+
+    # Lagesteuerduesen: je vier kleine Glocken an Bug und Heck
+    for f in (-1, 1):
+        for z, r, y in ((4.0, 0.86, 0.05), (-4.35, 0.92, 0.62)):
+            m.box((f * r, y, z), (0.16, 0.24, 0.34), NAVY)
+            for dy, dz in ((0.09, 0.09), (0.09, -0.09), (-0.07, 0.09), (-0.07, -0.09)):
+                m.tube([(f * (r + 0.06), y + dy, z + dz), (f * (r + 0.17), y + dy * 1.3, z + dz * 1.2)], [0.025, 0.05], 6, [COPPER_DARK])
+
+    def bell(x, y, z, r, depth, glow):
+        """Raketenglocke nach hinten, innen dunkel mit gluehendem Hals."""
+        curve = [(0.0, 0.42), (0.18, 0.36), (0.45, 0.60), (0.75, 0.84), (1.0, 1.0)]
+        loft(m, [(z - depth * t, x, y, r * q, r * q) for t, q in curve], 16, lambda k, i, w: [STEEL_DARK, COPPER, STEEL if i % 2 else STEEL_DARK, COPPER_DARK][k], cap=False, vary=0.04)
+        loft(m, [(z - depth * t - 0.005, x, y, r * q * 0.93, r * q * 0.93) for t, q in curve[1:]], 16, lambda k, i, w: [glow, SOOT, SOOT][k], cap=False, vary=0.05)
+        disc(m, (x, y, z - depth * 0.2), (0, 0, -1), r * 0.36, glow, 12, vary=0)
+        m.torus((x, y, z - depth), r, 0.035, BRASS, 16, (0, 0, 1), 4)
+        for i in range(4):
+            w = (i + 0.5) * TAU / 4
+            m.tube([(x + r * 0.55 * math.cos(w), y + r * 0.55 * math.sin(w), z + 0.05), (x + r * 0.72 * math.cos(w), y + r * 0.72 * math.sin(w), z - depth * 0.5)], 0.03, 5, [BRASS])
+
+    # Haupttriebwerk am Heck, dazu zwei kleine
+    m.torus((0, 0.42, -5.3), 0.63, 0.07, COPPER, 18, (0, 0, 1), 5)
+    bell(0, 0.42, -5.3, 0.66, 0.95, ember)
+    for f in (-1, 1):
+        bell(f * 0.66, 0.02, -5.0, 0.24, 0.5, SOOT)
+
+    # Tragflaechen: duenne Deltafluegel mit Hitzekante, rechts abgerissen
+    def cut(x, front, back, thick, y):
+        shape = ((1, 0), (0.8, 0.55), (0.3, 1), (-0.4, 0.8), (-1, 0.1), (-0.4, -0.6), (0.3, -0.8), (0.8, -0.5))
+        middle, half = (front + back) / 2, (front - back) / 2
+        return [(x, y + thick * h, middle + half * u) for u, h in shape]
+
+    for f in (-1, 1):
+        plan = [(1.0, 1.55, -1.45, 0.25), (2.4, 1.38, -1.42, 0.23), (3.6, 1.20, -1.38, 0.19), (4.6, 1.02, -1.34, 0.16), (5.4, 0.84, -1.30, 0.13), (6.1, 0.64, -1.26, 0.10), (6.75, 0.42, -1.22, 0.07)]
+        rings = [cut(f * x, a, b, t, -0.36 + 0.02 * x) for x, a, b, t in plan]
+        torn = 4 if f == 1 else -1
+        for k in range(len(rings) - 1):
+            for i in range(8):
+                j = (i + 1) % 8
+                if i in (0, 7):
+                    color = tile if k % 2 else tile_light
+                elif i in (4, 5, 6):
+                    color = tile if (i + k) % 2 else tile_light
+                else:
+                    color = (RED if k == 4 else shell) if i != 3 else TEAL_DARK
+                if k == torn and i in (1, 2, 3):
+                    continue
+                m.face([rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]], sooty(color, mix(rings[k][i], rings[k + 1][i], 0.5)), 0.05)
+        m.face(rings[-1], COPPER)
+        if torn > 0:
+            for z in (0.45, -0.2, -0.85):
+                m.tube([(f * 5.35, -0.24, z), (f * 6.15, -0.22, z)], 0.045, 5, [STEEL_DARK])
+            for x in (5.55, 5.85):
+                m.box((f * x, -0.24, -0.25), (0.04, 0.16, 1.8), STEEL_DARK)
+            m.tube([(f * 5.45, -0.18, 0.2), (f * 5.7, -0.10, 0.0), (f * 6.0, -0.20, -0.3)], 0.03, 5, [ember], 0)
+            for p, q, tip in (((5.4, -0.12, 0.5), (5.4, -0.12, -0.4), (5.72, 0.28, 0.0)), ((6.1, -0.14, 0.2), (6.1, -0.15, -0.9), (5.8, 0.14, -0.5))):
+                m.face([p, q, tip], shell, 0.05)
+                m.face([(c[0], c[1] - 0.02, c[2]) for c in (q, p, tip)], SOOT, 0.05)
+        # Fluegelohren, das rechte ist abgeknickt
+        tip = [(0.42, 0.0), (-1.22, 0.0), (-1.45, 0.95), (-0.75, 0.95)]
+        lean = 0.22 if f == -1 else 1.0
+        ear = [(f * (6.75 + h * lean), -0.22 + h * (1 if f == -1 else 0.45), z) for z, h in tip]
+        m.face(ear, TEAL, 0.03)
+        m.face([(p[0] + f * 0.05, p[1], p[2]) for p in ear], RED, 0.03)
+        m.tube(ear + ear[:1], 0.04, 4, [COPPER], cap=False)
+        m.blob((f * 6.78, -0.2, 0.3), (0.08, 0.08, 0.14), CYAN if f == -1 else (0.40, 0.18, 0.15), 0, None, 1, vary=0)
+        # Klappenfuge und Nietenreihe
+        m.tube([(f * 1.6, -0.17, -1.08), (f * 5.2, -0.13, -1.0)], 0.016, 3, [NAVY], cap=False)
+
+        # Raketengondel
+        x, y = f * 3.23, -0.2
+        pod = [(2.1, 0.04), (1.95, 0.24), (1.65, 0.45), (1.2, 0.64), (0.6, 0.76), (-0.1, 0.80), (-0.8, 0.78), (-1.3, 0.68), (-1.6, 0.54)]
+        open_pod = {(5, 2), (5, 3), (5, 4), (6, 2), (6, 3), (6, 4), (6, 5)} if f == 1 else set()
+
+        def nacelle(k, i, w):
+            color = [RED, RED, COPPER, shell, shell, TEAL_DARK if i % 4 else BRASS, NAVY, COPPER_DARK][k]
+            return sooty(color, (x + pod[k][1] * math.cos(w), y + pod[k][1] * math.sin(w), pod[k][0] - 0.3))
+
+        loft(m, [(z, x, y, r, r) for z, r in pod], 16, nacelle, cap=False, skip=lambda k, i: (k, i) in open_pod)
+        if open_pod:
+            # freigelegte Brennkammer mit gluehender Spule
+            m.tube([(x, y, 0.1), (x, y, -1.4)], 0.42, 12, [DARK])
+            for i in range(5):
+                m.torus((x, y, -0.15 - i * 0.24), 0.47, 0.05, ember if i % 2 else COPPER_DARK, 14, (0, 0, 1), 4, vary=0.02)
+        for z, r in ((1.2, 0.66), (0.0, 0.82)):
+            m.torus((x, y, z), r, 0.035, BRASS, 16, (0, 0, 1), 4)
+        for i in range(6):
+            # Kuehlrippen
+            w = 0.4 + i * TAU / 6
+            c, s = math.cos(w), math.sin(w)
+            m.face([(x + 0.72 * c, y + 0.72 * s, 0.85), (x + 0.92 * c, y + 0.92 * s, 0.55), (x + 0.92 * c, y + 0.92 * s, 0.15), (x + 0.80 * c, y + 0.80 * s, 0.05)], COPPER_DARK, 0.03)
+            m.face([(x + 0.72 * c - 0.02 * s, y + 0.72 * s + 0.02 * c, 0.85), (x + 0.92 * c - 0.02 * s, y + 0.92 * s + 0.02 * c, 0.55), (x + 0.92 * c - 0.02 * s, y + 0.92 * s + 0.02 * c, 0.15), (x + 0.80 * c - 0.02 * s, y + 0.80 * s + 0.02 * c, 0.05)], COPPER, 0.03)
+        bell(x, y, -1.55, 0.6, 0.62, ember if f == 1 else SOOT)
+
+        # Schraege Leitflossen
+        fin = [(0.45, 0.80, -3.7, -5.35, 0.09), (1.05, 1.55, -4.35, -5.75, 0.07), (1.62, 2.25, -4.95, -6.05, 0.05), (1.95, 2.65, -5.35, -6.15, 0.03)]
+        if f == 1:
+            fin = fin[:3] + [(1.72, 2.36, -5.30, -5.95, 0.03)]  # Spitze abgebrochen
+        for k in range(3):
+            (x0, y0, a0, b0, t0), (x1, y1, a1, b1, t1) = fin[k], fin[k + 1]
+            for s in (-1, 1):
+                quad = [(f * x0 + s * t0, y0, a0), (f * x0 + s * t0, y0, b0), (f * x1 + s * t1, y1, b1), (f * x1 + s * t1, y1, a1)]
+                m.face(quad, sooty([TEAL_DARK, shell, RED][k], quad[0]), 0.04)
+        edge = [(f * q[0], q[1], q[2]) for q in fin] + [(f * q[0], q[1], q[3]) for q in reversed(fin)]
+        m.tube(edge, 0.05, 4, [COPPER], cap=False)
+        disc(m, (f * 1.42, 1.86, -5.3), (f * 0.8, -0.6, 0), 0.2, BRASS, 14)
+        disc(m, (f * 1.44, 1.85, -5.3), (f * 0.8, -0.6, 0), 0.13, TEAL, 12)
+
+    # Richtantenne auf dem Ruecken, geknickt
+    m.tube([(0, 1.38, 0.1), (0, 1.78, 0.0), (-0.12, 1.95, -0.15)], 0.035, 5, [COPPER])
+    axis = unit((-0.5, 0.65, 0.55))
+    dish = [(0.03, 0.0), (0.16, 0.03), (0.27, 0.09), (0.34, 0.17)]
+    a = unit(cross(axis, (0, 1, 0)))
+    b = cross(axis, a)
+    base = (-0.14, 1.97, -0.15)
+    rings = [[tuple(base[c] + axis[c] * h + r * (math.cos(j * TAU / 12) * a[c] + math.sin(j * TAU / 12) * b[c]) for c in range(3)) for j in range(12)] for r, h in dish]
+    m.rings(rings, [CREAM, CREAM, COPPER], 0.03, False)
+    m.rings([[tuple(p[c] + axis[c] * 0.012 for c in range(3)) for p in ring] for ring in rings], [TEAL_DARK], 0.03, False)
+    m.tube([base, tuple(base[c] + axis[c] * 0.3 for c in range(3))], [0.014, 0.01], 4, [BRASS])
+    return m
 
 
 def shuttle():
@@ -783,10 +999,9 @@ def jug():
     return m
 
 
-def flame():
+def flame(name="flame", orange=(1.0, 0.45, 0.11), red=(0.90, 0.28, 0.08), core=(1.0, 0.80, 0.43)):
     """Flammenzunge fuer Feueratem und Funken: orange Huelle, heller Kern."""
-    m = Model("flame", 2)
-    orange, red, core = (1.0, 0.45, 0.11), (0.90, 0.28, 0.08), (1.0, 0.80, 0.43)
+    m = Model(name, 2)
 
     def tongue(x, z, r, h, lean, colors, sides, turn):
         path = [(0.35, 0.0), (0.95, 0.18), (1.0, 0.34), (0.62, 0.62), (0.22, 0.86), (0.0, 1.0)]
@@ -796,6 +1011,20 @@ def flame():
     tongue(0.0, 0.0, 0.23, 0.94, (0.05, 0.0), [red, orange, core, core, core], 7, 0)
     for i, (x, z, r, h) in enumerate(((-0.20, 0.12, 0.16, 0.62), (0.17, 0.15, 0.15, 0.70), (0.02, -0.21, 0.16, 0.58))):
         tongue(x, z, r, h, (x * 0.35, z * 0.35), [red, orange, orange, orange, core], 5, i)
+    return m
+
+
+def wreck_fire():
+    """Feuer am Raumschiff. Der Name kitGlow... gibt ihm das Aufhelllicht aus Fernlicht.SnowGlove.cs."""
+    return flame("kitGlowFire", (1.0, 0.36, 0.05), (0.98, 0.22, 0.03), (1.0, 0.66, 0.16))
+
+
+def smoke_puff():
+    """Rauchballen aus mehreren Kugeln, unten dunkel, oben heller. Halbmesser etwa 1."""
+    m = Model("smokePuff", 9)
+    low, high = (0.17, 0.16, 0.19), (0.40, 0.39, 0.43)
+    for x, y, z, r in ((0.0, 0.0, 0.0, 0.66), (0.48, 0.10, 0.22, 0.46), (-0.42, 0.16, 0.30, 0.44), (-0.20, -0.12, -0.50, 0.46), (0.30, 0.42, -0.28, 0.40), (-0.12, 0.52, 0.10, 0.42)):
+        m.blob((x, y, z), (r, r, r), mix(low, high, (y + 0.2) / 0.8), 0.06, mix(low, high, (y + 0.7) / 0.9), 1, vary=0.03)
     return m
 
 
@@ -1320,7 +1549,7 @@ def terminal_key():
     return m
 
 
-BUILDERS = [igloo, ruin, dock, honeycomb, relay, plane, shuttle, chest, rope, jug, flame, gun2, grapnel, fishing_rod,
+BUILDERS = [igloo, ruin, dock, honeycomb, relay, spaceship, shuttle, chest, rope, jug, flame, wreck_fire, smoke_puff, gun2, grapnel, fishing_rod,
             sting, inuit_body, inuit_head, inuit_upper, inuit_fore, inuit_thigh, inuit_shin, inuit_pack,
             terminal_frame, terminal_cable_long, terminal_cable_short, terminal_key]  # fmt: skip
 

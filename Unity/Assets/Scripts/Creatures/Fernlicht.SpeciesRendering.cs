@@ -24,6 +24,8 @@ public sealed partial class Fernlicht
         public float fallen; // Umfallen beim Sterben: 0 bis 1
         public float angry; // 1 = greift an
         public float night; // 0 bis 1
+        public string lid; // Modell des geschlossenen Augenlids, null = Augen offen
+        public Mood mood; // Körpersprache der Freunde, siehe Fernlicht.JunglePeace.cs
     }
 
     /// <summary>
@@ -118,8 +120,9 @@ public sealed partial class Fernlicht
             e.dir,
             e.slope * (1 - p.fallen),
             1.5f * p.fallen + .09f * p.recoil * Sin(clock * 47),
-            size
+            size * (1 + .022f * p.mood.sleep * Sin(clock * 1.5f + e.phase))
         );
+        MoodRoot(e, p.mood, size);
     }
 
     /// <summary>Zeichnet ein Teil und macht sein Gelenk zum neuen Bezugspunkt. Liefert den vorigen Bezugspunkt.</summary>
@@ -384,9 +387,9 @@ public sealed partial class Fernlicht
         float wave = Sin(p.step) * p.pace;
         float up = p.charge;
         Matrix4x4 trunk = Tilted(
-            .215f + .012f * Sin(p.time * 2.3f) + .04f * up + .09f * p.leap,
+            .215f + .012f * Sin(p.time * 2.3f) + .04f * up + .09f * p.leap - .13f * p.mood.sleep,
             0,
-            -.62f * up - .1f * p.angry * p.still + .12f * p.strike,
+            -.62f * up + .3f * p.mood.bow - .1f * p.angry * p.still + .12f * p.strike,
             0,
             new Vector3(0, -.05f, -.24f)
         );
@@ -404,7 +407,7 @@ public sealed partial class Fernlicht
                 .22f * end,
                 s * (.62f * Cos(phase) * p.pace - .25f * end),
                 (end > 0 ? .5f : .55f) * up - .45f * end * p.leap,
-                s * (.5f * Max(0, -Sin(phase)) * p.pace + (end > 0 ? .35f * up : 0)),
+                s * (.5f * Max(0, -Sin(phase)) * p.pace + (end > 0 ? .35f * up : 0) + 1.05f * p.mood.sleep),
                 s,
                 1,
                 1,
@@ -427,10 +430,14 @@ public sealed partial class Fernlicht
             .055f,
             .38f,
             .4f * Sin(p.time * 1.1f) * p.still * (1 - p.angry) - .1f * wave,
-            .5f * up - .1f * p.strike + .1f * Sq(Max(0, Sin(p.time * 2.4f))) * p.still,
+            .5f * up
+                - .1f * p.strike
+                + .1f * Sq(Max(0, Sin(p.time * 2.4f))) * p.still
+                + .55f * p.mood.bow * Sin(clock * 9)
+                + .2f * p.mood.sleep,
             0
         );
-        float open = .3f + .28f * p.angry + .55f * p.charge;
+        float open = (.3f + .28f * p.angry + .55f * p.charge) * (1 - .6f * p.mood.sleep);
         open *= 1 + .05f * Sin(clock * 31) * p.charge;
         Put("lizardFrill", 0, 0, -.02f, 0, 0, 0, open, open, .6f + .4f * open, true);
         Part("lizardJaw", 0, -.03f, .045f, .04f + .6f * p.charge + .65f * p.bite, 0);
@@ -445,7 +452,9 @@ public sealed partial class Fernlicht
         Matrix4x4 ground = parent;
         float hop = Abs(Sin(p.step)) * .09f * p.pace + .12f * p.leap;
         float up = p.charge;
-        float tilt = .16f + .5f * p.pace - .3f * up + .5f * p.strike;
+        Mood mood = p.mood;
+        float tilt =
+            .16f + .5f * p.pace - .3f * up + .5f * p.strike + .85f * mood.bow + .22f * mood.push - .75f * mood.pull;
         Matrix4x4 trunk = Tilted(
             .575f + hop + .05f * up - .03f * p.pace + .01f * Sin(p.time * 2.6f),
             0,
@@ -483,6 +492,22 @@ public sealed partial class Fernlicht
                     new Vector3(0, shoulder.y + .26f + .03f * Sin(clock * 19), .02f),
                     scratch
                 ) + Vector3.forward * (.3f * Sin(3.14159f * scratch));
+            // Am Felsen: beide Hände auf dem Stein, beim Zerren gestreckt
+            hand = Vector3.Lerp(
+                hand,
+                new Vector3(0, shoulder.y + .06f + .05f * s, shoulder.z + .4f + .05f * Sin(p.time * 9)),
+                mood.push
+            );
+            hand = Vector3.Lerp(hand, new Vector3(0, shoulder.y - .1f + .04f * s, shoulder.z + .54f), mood.pull);
+            // Winken mit der rechten Hand, Verbeugung mit einer Hand am Bauch
+            if (s > 0)
+                hand = Vector3.Lerp(
+                    hand,
+                    new Vector3(0, shoulder.y + .42f + .06f * Cos(clock * 11), .16f + .2f * Sin(clock * 11)),
+                    mood.wave
+                );
+            else
+                hand = Vector3.Lerp(hand, new Vector3(0, shoulder.y - .28f, shoulder.z + .16f), mood.bow);
             Limb("monkeyArm", "monkeyHand", shoulder, hand, .26f, .31f, -1, s);
         }
         parent = ground * trunk;
@@ -841,6 +866,9 @@ public sealed partial class Fernlicht
     /// <summary>Nachtaugen relativ zum aktuellen Bezugspunkt. Bei gestorbenen Tieren erlöschen sie.</summary>
     void Eyes(Pose p, float height, float forward, float offset)
     {
+        if (p.lid != null)
+            for (int s = -1; s <= 1; s += 2)
+                Put(p.lid, s * offset * .84f, height, forward - .025f, 0, 0, 0, .051f, .051f, .051f, true);
         float glow = p.night * (1 - p.fallen);
         if (glow > .03f)
             AnimalEyes(height, forward, offset, glow);

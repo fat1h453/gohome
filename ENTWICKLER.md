@@ -200,3 +200,9 @@ Chrom rechnet `Island.shader` selbst (`_Chrome`, `materials[15]`), der Respawnka
 ## Startbildschirm und Unity-Lizenz
 
 Der Hinweis "Made with Unity" ist in `ProjectSettings.asset` abgeschaltet (`m_ShowUnitySplashScreen: 0`). Mit Unity 6 ist das auch in Unity Personal erlaubt. Personal gilt bis 200.000 US-Dollar Umsatz und Finanzierung in zwölf Monaten, darüber ist Unity Pro nötig. Quelle: https://unity.com/en/products/pricing-updates (geprüft am 25.12.2026). Mit einer älteren Unity-Version darf der Hinweis nicht ohne Weiteres entfernt werden.
+## Questschluss und Ausrüstung ergänzen
+
+- `Blender/build_quest_gear.py` baut `QuestModels.bytes`: Stiefel, Greifhaken, Handschuh, Iglu-Einrichtung, Felsen.
+- `FernEnding.Run` macht Bilder vom Questschluss, `FernGear.Run` von der Ausrüstung (Zielordner `FERN_OUT`). Ihre Regeln laufen in `FernCheck` mit.
+- Weitere Tierarten eingraben: `Burrows(e)`. Weitere Arten friedlich machen: `Peaceful(e)`.
+- `Island.shader`: `_Indoors` und `_Room` nehmen im Iglu das Tageslicht weg.

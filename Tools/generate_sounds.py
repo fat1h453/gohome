@@ -1304,6 +1304,231 @@ def termSave(r):
     add(out, bell([784, 1571, 2360], 0.10, r), 0.5, 0.36)
     add(out, bell([1174.7, 2352, 3530], 0.20, r), 0.62, 0.47)
     return finish(reverb(out, 0.3, tail=0.25), 0.6, 0.03)
+# ---------------------------------------------------------------- Greifhaken, Schneeball, Sprungstiefel
+
+
+def gas(r, dur, f_from, f_to, env, spring=0.3):
+    """Gasfeder: zischendes Gas mit Nachzittern der Druckfeder."""
+    out = burst(dur, r, f_from, f_to, 1.1, env)
+    n = len(out)
+    level, phase = curve(env, n), 0.0
+    for i in range(n):
+        t = i / SR
+        phase += TAU * (f_from * 0.16 + (f_to - f_from) * 0.16 * t / dur) * (1 + 0.05 * math.sin(TAU * 27 * t)) / SR
+        out[i] += math.sin(phase + 0.9 * math.sin(phase * 2.02)) * level[i] * spring
+    return out
+
+
+def hookSnap(r):  # Magnet: kurzes Heranziehen, dann rastet Metall auf Metall ein
+    out = [0.0] * int(0.7 * SR)
+    n = int(0.09 * SR)
+    track, phase = curve([(0, 180), (0.09, 1150)], n), 0.0
+    for i in range(n):
+        phase += TAU * track[i] / SR
+        out[i] += math.sin(phase + 1.2 * math.sin(phase * 0.5)) * (i / n) ** 2 * 0.5
+    add(out, knock([410, 905, 1730], 0.035, r, 0.7), 1.1, 0.088)
+    add(out, bell([1240, 2310, 3720], 0.09, r, 0.001, 0.005), 0.5, 0.09)
+    add(out, knock([96, 180], 0.05, r, 0.1), 0.7, 0.09)
+    return finish(reverb(out, 0.25, tail=0.2), 0.75, limit=1.5)
+
+
+def snowThrow(r):  # Wurf: Luftzug, dazu knirschender Schnee und ein heller Eishauch
+    out = [0.0] * int(0.55 * SR)
+    add(out, burst(0.3, r, 700, 2600, 0.9, [(0, 0), (0.03, 1), (0.12, 0.55), (0.3, 0)]), 1)
+    n = int(0.16 * SR)
+    add(out, grains(n, r, 900, 1500, 5200, (0.001, 0.003), curve([(0, 1), (0.16, 0)], n)), 0.5)
+    add(out, knock([190, 340], 0.022, r, 0.2), 0.5)
+    add(out, bell([2093, 3136, 4186], 0.07, r, 0.004, 0.004), 0.12, 0.03)
+    return finish(reverb(out, 0.22, tail=0.15), 0.65, limit=1.3)
+
+
+def snowBurst(r):  # Treffer: dumpfer Aufprall, der Ball zerfaellt, Kruemel und Eis rieseln nach
+    out = [0.0] * int(0.95 * SR)
+    add(out, knock([105, 215], 0.03, r, 0.3), 1)
+    add(out, burst(0.26, r, 3000, 700, 0.6, [(0, 0), (0.004, 1), (0.07, 0.5), (0.26, 0)]), 0.95)
+    n = int(0.75 * SR)
+    add(out, grains(n, r, 1100, 1300, 6200, (0.001, 0.004), curve([(0, 1), (0.12, 0.6), (0.75, 0)], n)), 0.75, 0.015)
+    for k in range(5):
+        add(out, bell([r.uniform(2300, 4200), r.uniform(4500, 6000)], 0.04, r, 0.001), 0.13, 0.05 + 0.07 * k + r.uniform(0, 0.04))
+    return finish(reverb(out, 0.2, tail=0.2), 0.75, limit=1.5)
+
+
+def bootPress(r):  # Federn werden gestaucht
+    out = gas(r, 0.14, 2600, 900, [(0, 0), (0.02, 1), (0.14, 0)], 0.5)
+    add(out, knock([240, 520], 0.02, r, 0.4), 0.7)
+    return finish(out + [0.0] * int(0.04 * SR), 0.5)
+
+
+def bootSpring(r):  # Abstoss: Federschlag, Gasstoss und ein aufsteigender, lila schimmernder Ton
+    out = [0.0] * int(1.1 * SR)
+    add(out, knock([84, 172, 390], 0.05, r, 0.5), 1)
+    add(out, gas(r, 0.42, 900, 4200, [(0, 0), (0.012, 1), (0.14, 0.5), (0.42, 0)], 0.55), 0.9)
+    n = int(0.6 * SR)
+    track, phase = curve([(0, 150), (0.22, 520), (0.6, 640)], n), 0.0
+    env = curve([(0, 0), (0.02, 1), (0.6, 0)], n)
+    for i in range(n):
+        phase += TAU * track[i] * (1 + 0.06 * math.sin(TAU * 31 * i / SR) * (1 - i / n)) / SR
+        out[i] += math.sin(phase + 1.1 * math.sin(phase)) * env[i] * 0.55
+    add(out, bell([1318, 1976, 2637], 0.14, r, 0.01, 0.006), 0.2, 0.06)
+    return finish(reverb(out, 0.28, tail=0.25), 0.78, limit=1.5)
+
+
+def bootAir(r):  # Abstoss in der Luft: nur Gas und Ton, kein Schlag
+    out = [0.0] * int(0.9 * SR)
+    add(out, gas(r, 0.4, 1500, 5200, [(0, 0), (0.02, 1), (0.16, 0.45), (0.4, 0)], 0.45), 0.9)
+    add(out, chirpy(r, [(420, 1050)], 0.24, 0.05), 0.5)
+    add(out, bell([1760, 2637, 3520], 0.15, r, 0.01, 0.006), 0.25, 0.05)
+    return finish(reverb(out, 0.3, tail=0.25), 0.7, limit=1.3)
+
+
+def bootLand(r):  # weich abgefangenes Aufkommen: gedaempfter Schlag, Gas entweicht nach unten
+    out = [0.0] * int(0.75 * SR)
+    add(out, knock([72, 140], 0.06, r, 0.15), 1)
+    add(out, gas(r, 0.4, 2600, 500, [(0, 0), (0.02, 1), (0.12, 0.45), (0.4, 0)], 0.4), 0.7)
+    return finish(reverb(out, 0.18, tail=0.15), 0.72, limit=1.3)
+
+
+def bootCharge(r):  # der Gorilla laedt seine Federn auf: ansteigendes, pulsierendes Surren
+    dur = 0.8
+    n = int(dur * SR)
+    track, phase, env = curve([(0, 90), (dur, 330)], n), 0.0, curve([(0, 0), (0.1, 0.6), (0.7, 1), (dur, 0)], n)
+    out = [0.0] * n
+    for i in range(n):
+        phase += TAU * track[i] / SR
+        beat = 0.65 + 0.35 * math.sin(TAU * (9 + 14 * i / n) * i / SR)
+        out[i] = math.sin(phase + 1.5 * math.sin(phase * 1.5)) * env[i] * beat
+    add(out, mul(svf(noise(n, r), curve([(0, 800), (dur, 4200)], n), 2.5, "bp"), env), 0.45)
+    return finish(reverb(out, 0.25, tail=0.15), 0.7, 0.02, 1.3)
+
+
+# ---------------------------------------------------------------- Rueckkehr in den Dschungel
+
+
+def boulderRub(r):  # die Affen stemmen sich gegen den Felsen: Stein mahlt auf Stein, er ruehrt sich kaum
+    dur = 1.5
+    n = int(dur * SR)
+    env = mul(curve([(0, 0), (0.25, 1), (0.9, 0.8), (1.2, 0.35), (dur, 0)], n), wander(n, r, 0.05, 0.25, 1, 1.4))
+    out = grains(n, r, 260, 160, 900, (0.002, 0.009), env)
+    add(out, mul(svf(noise(n, r), 210, 1.4, "bp"), env), 1.1)
+    for at in (0.5, 0.86, 1.12):
+        add(out, knock([88, 176, 410], 0.03, r, 0.5), 0.35, at + r.uniform(-0.05, 0.05))
+    return finish(reverb(out, 0.18, tail=0.2), 0.7, 0.02, 1.4)
+
+
+def rodCreak(r):  # die Rute biegt sich bis kurz vor den Bruch, die Schnur singt immer hoeher
+    dur = 1.9
+    n = int(dur * SR)
+    out = [0.0] * n
+    rate, phase = curve([(0, 16), (1.3, 52), (dur, 74)], n), 0.0
+    env = curve([(0, 0), (0.2, 0.6), (1.6, 1), (dur, 0)], n)
+    for i in range(n):  # Haften und Rutschen des Bambus
+        phase += rate[i] * (1 + 0.25 * math.sin(TAU * 1.7 * i / SR)) / SR
+        out[i] = (1 - 2 * (phase % 1)) * env[i] * 0.8
+    out = svf(out, curve([(0, 420), (dur, 980)], n), 3.5, "bp")
+    tone, phase = curve([(0, 330), (1.5, 1180), (dur, 1420)], n), 0.0
+    for i in range(n):  # gespannte Schnur
+        phase += TAU * tone[i] * (1 + 0.006 * math.sin(TAU * 13 * i / SR)) / SR
+        out[i] += (math.sin(phase) + 0.35 * math.sin(2 * phase)) * env[i] ** 2 * 0.2
+    return finish(reverb(out, 0.2, tail=0.15), 0.62, 0.02, 1.2)
+
+
+def rodFling(r):  # die Rute schnellt zurueck: Peitschenhieb, der Felsen faucht davon und wird leiser
+    out = [0.0] * int(2.7 * SR)
+    add(out, burst(0.28, r, 500, 3600, 0.8, [(0, 0), (0.16, 1), (0.28, 0)]), 0.9)
+    add(out, knock([120, 260, 720, 1500], 0.03, r, 1.1), 1, 0.17)
+    add(out, knock([46, 82, 150], 0.12, r, 0.2), 1.2, 0.2)
+    n = int(2.3 * SR)
+    env = curve([(0, 0), (0.08, 1), (0.6, 0.55), (2.3, 0)], n)
+    add(out, mul(svf(noise(n, r), curve([(0, 420), (0.35, 1900), (2.3, 260)], n), 1.3, "bp"), env), 1.1, 0.22)
+    track, phase = curve([(0, 190), (0.4, 1250), (2.3, 2300)], n), 0.0
+    whistle = [0.0] * n
+    for i in range(n):
+        phase += TAU * track[i] * (1 + 0.01 * math.sin(TAU * 7 * i / SR)) / SR
+        whistle[i] = math.sin(phase) * env[i]
+    add(out, whistle, 0.24, 0.22)
+    return finish(reverb(out, 0.3, 0.84, tail=0.3), 0.82, 0.03, 1.7)
+
+
+def skyPing(r):  # der Felsen verschwindet als Funkeln am Himmel
+    out = [0.0] * int(1.6 * SR)
+    add(out, bell([2637, 3951, 5274], 0.34, r, 0.002, 0.005), 0.8)
+    add(out, bell([3520, 5280], 0.25, r, 0.002, 0.005), 0.4, 0.09)
+    add(out, arpeggio(r, (1568, 2093, 2637), 0.07, 0.2), 0.18, 0.12)
+    return finish(reverb(out, 0.5, 0.86, tail=0.4), 0.42, 0.04)
+
+
+def gorillaPlea(r):  # klaeglich, tief, mit Anstrengung: Er stemmt sich hoch und sackt zusammen
+    out = [0.0] * int(1.9 * SR)
+    add(out, voice(1.0, [(0, 92), (0.35, 150), (0.7, 138), (1.0, 104)], [(430, 360, 3, 1), (900, 720, 4, 0.55), (2100, 1800, 5, 0.12)], [(0, 0), (0.18, 0.9), (0.7, 1), (1.0, 0)], r, 0.24, 0.35, (9, 0.03), 1.3))
+    add(out, voice(0.75, [(0, 122), (0.75, 70)], [(520, 330, 3, 1), (980, 700, 4, 0.4)], [(0, 0), (0.1, 0.8), (0.75, 0)], r, 0.45, 0.2, (5, 0.02)), 0.7, 1.05)
+    return finish(reverb(out, 0.28, tail=0.35), 0.7, limit=1.4)
+
+
+def gorillaHappy(r):  # weiches, federndes Brummen, dann drei lockere Schlaege auf die Brust
+    out = [0.0] * int(1.6 * SR)
+    for at, f in ((0, 118), (0.24, 140), (0.48, 168)):
+        add(out, voice(0.24, [(0, f), (0.1, f * 1.22), (0.24, f * 0.95)], [(480, 420, 3, 1), (980, 860, 4, 0.5), (2300, 2100, 5, 0.12)], [(0, 0), (0.05, 1), (0.24, 0)], r, 0.16, 0.12, drive=1.2), 0.9, at)
+    for k in range(4):
+        add(out, knock([104 + 9 * (k % 2), 205, 340], 0.05, r, 0.12), 0.75, 0.82 + k * 0.13)
+    return finish(reverb(out, 0.25, tail=0.3), 0.7, limit=1.4)
+
+
+def monkeyHappy(r):  # Kichern in hellen, steigenden Rufen
+    out = [0.0] * int(1.25 * SR)
+    for k in range(6):
+        f = 520 + 85 * k + r.uniform(-20, 20)
+        add(out, voice(0.11, [(0, f), (0.05, f * 1.5), (0.11, f * 1.15)], [(1050, 1300, 3, 1), (2500, 2900, 4, 0.5)], [(0, 0), (0.02, 1), (0.11, 0)], r, 0.1, 0.05), 0.75, 0.02 + k * 0.13)
+    add(out, voice(0.34, [(0, 760), (0.15, 1320), (0.34, 980)], [(1200, 1500, 3, 1), (2700, 2900, 4, 0.4)], [(0, 0), (0.05, 1), (0.34, 0)], r, 0.1, 0.04, (11, 0.04)), 0.9, 0.82)
+    return finish(reverb(out, 0.25, tail=0.2), 0.6, limit=1.2)
+
+
+def lizardHappy(r):  # Gurren und Zwitschern, die Halskrause schnurrt dazu
+    out = [0.0] * int(1.2 * SR)
+    add(out, chirpy(r, [(620, 980), (820, 1240), (1040, 1500)], 0.12, 0.06), 0.8)
+    n = int(0.6 * SR)
+    env = curve([(0, 0), (0.12, 1), (0.6, 0)], n)
+    purr = [math.sin(TAU * 190 * i / SR) * max(0.0, math.sin(TAU * 24 * i / SR)) * env[i] for i in range(n)]
+    add(out, purr, 0.55, 0.45)
+    return finish(reverb(out, 0.25, tail=0.2), 0.55)
+
+
+def parrotHappy(r):  # munteres Pfeifen mit Triller
+    out = [0.0] * int(1.2 * SR)
+    add(out, chirpy(r, [(1350, 1900), (1700, 2400), (1500, 2700)], 0.13, 0.04, 0.1), 0.8)
+    add(out, bird(r, 2500, 6, 0.3, 0.05), 0.5, 0.55)
+    return finish(reverb(out, 0.3, tail=0.25), 0.5)
+
+
+def jungleSnore(r):  # tiefer Schlaf: einatmen mit leisem Rasseln, lang ausatmen
+    out = [0.0] * int(2.7 * SR)
+    add(out, voice(1.0, [(0, 66), (0.7, 88), (1.0, 80)], [(330, 420, 3, 1), (900, 1000, 4, 0.3)], [(0, 0), (0.5, 0.8), (0.9, 1), (1.0, 0)], r, 0.6, 0.65), 0.7)
+    add(out, burst(1.3, r, 620, 300, 0.9, [(0, 0), (0.25, 1), (1.3, 0)]), 0.6, 1.15)
+    return finish(reverb(svf(out, 1300, 0.7), 0.2, tail=0.2), 0.5, 0.03, 1.2)
+
+
+def burrowEarth(r):  # einbohren in Dschungelboden: Motor, Erde wird geworfen, Wurzeln knacken, dann dumpf und weg
+    dur = 2.6
+    n = int(dur * SR)
+    env = curve([(0, 0), (0.25, 0.8), (1.6, 1), (2.2, 0.5), (dur, 0)], n)
+    close = curve([(0, 2600), (1.2, 1700), (dur, 260)], n)
+    out = mul(grains(n, r, 420, 260, 2100, (0.002, 0.008), env), 1.0)
+    rate, phase = curve([(0, 9), (0.8, 24), (dur, 15)], n), 0.0
+    for i in range(n):
+        phase += TAU * rate[i] / SR
+        body = math.sin(phase * 4 + 1.4 * math.sin(phase * 2))
+        out[i] += (0.5 * body + 0.35 * math.tanh(3 * math.sin(phase))) * env[i] * 0.6
+    add(out, mul(svf(noise(n, r), 330, 0.9, "bp"), env), 0.8)
+    for at in (0.35, 0.8, 1.15, 1.7):
+        add(out, knock([300 * r.uniform(0.8, 1.3), 760, 1500], 0.012, r, 0.9), 0.4, at)
+    return finish(reverb(svf(out, close, 0.7), 0.15, tail=0.2), 0.75, 0.03, 1.5)
+
+
+def apeStrike(r):  # der Gorilla verteidigt seinen Freund: kurzer Kampflaut und ein satter Hieb
+    out = [0.0] * int(0.95 * SR)
+    add(out, voice(0.4, [(0, 130), (0.12, 210), (0.4, 120)], [(560, 430, 2.5, 1), (1150, 900, 3, 0.7)], [(0, 0), (0.05, 1), (0.4, 0)], r, 0.25, 0.5, drive=1.7), 0.8)
+    add(out, knock([62, 128, 270, 520], 0.07, r, 0.6), 1.3, 0.22)
+    add(out, burst(0.22, r, 1500, 300, 0.7, [(0, 0), (0.01, 1), (0.22, 0)]), 0.6, 0.22)
+    return finish(reverb(out, 0.2, tail=0.2), 0.8, limit=1.8)
 
 
 SOUNDS = [
@@ -1316,6 +1541,9 @@ SOUNDS = [
     leaffall, leafswirl, leafrustle, starGet, starPlace, starHello, starFly, starLift, starHug, starBye,
     brownBear, brownBearAtk, wasp, waspAtk, waspRocket, rocketHit, flameFist,
     termSpark0, termSpark1, termSpark2, termSave,
+    hookSnap, snowThrow, snowBurst, bootPress, bootSpring, bootAir, bootLand, bootCharge,
+    boulderRub, rodCreak, rodFling, skyPing, gorillaPlea, gorillaHappy, monkeyHappy, lizardHappy, parrotHappy,
+    jungleSnore, burrowEarth, apeStrike,
 ]
 
 

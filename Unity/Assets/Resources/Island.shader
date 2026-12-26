@@ -39,7 +39,7 @@ Shader "Fernlicht/Atmosphere" {
    #include "UnityCG.cginc"
    float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
-   float _Flash, _Downpour, _GlowRange, _IglooGlow, _MastGlow; float3 _FlashDir, _GlowFrom;
+   float _Flash, _Downpour, _GlowRange, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
 float occlusion(float3 p){
  float2 uv=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
@@ -159,6 +159,9 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   float3 lightDir=normalize(float3(-.55,1.0,.62));
   float facing=max(0.0,dot(norm,lightDir));
   float shade=occlusion(pos);
+  // Im Iglu kommt kein Tageslicht an, solange die Kamera drinnen ist (Rendering/Fernlicht.IglooRoom.cs)
+  float room=_Indoors*(1.0-smoothstep(4.0,5.4,distance(pos.xz,_Room.xz)));
+  shade=max(shade,.9*room);
   float ht=clamp(pos.y*.091,0.0,1.0);
   float speck=field(floor((pos.xz+pos.y*.42)*31.0))-.5;
   float pigment=sin(pos.x*3.49+sin(pos.z*.731)*5.0)*sin(pos.z*4.01+pos.x*.27);
@@ -192,6 +195,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   }
   float3 diffuse=float3(.478,.604,.783)+_Mood.x*float3(.305,-.032,-.137)+_Mood.y*float3(.406,.011,-.21)+_Mood.z*float3(-.052,-.026,.108)+_Mood.w*float3(-.041,.039,.037);
   c*=diffuse;
+  c*=lerp(float3(1.0,1.0,1.0),float3(.98,.80,.66),room);
   float edgeLight=pow(1.0-clamp(-dot(dir,norm),0.0,1.0),3.0);
   c+=float3(.085,.084,.144)*edgeLight*(.38+.62*sun);
   float unlit=clamp(1.0-dep/10.0,0.0,1.0);
@@ -249,7 +253,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  c+=_MastGlow*float3(1.0,.26,.058)*signalPower*(1.67/(1.0+rounding*4.0)+.18/(1.0+rounding*.33))*exp(-.009*length(relayDelta));
  float sunArc=max(0.0,dot(dir,normalize(float3(1.0,.165,.068))));
  float veil=.5+.5*sin(dir.y*51.0+dir.x*9.0+_Phase*3.1+sin(dir.z*11.0-_Phase*2.7));
- c+=_Mood.z*float3(.064,.075,.09)*veil;
+ c+=_Mood.z*float3(.064,.075,.09)*veil*(1.0-_Indoors);
  c+=_Mood.y*float3(1.0,.64,.27)*(.33*pow(sunArc,11.0)+.53*pow(sunArc,135.0)+.064*veil);
  if(_Kind==1)c+=_Mood.y*float3(1.0,.87,.61)*smoothstep(.9981,.9986,sunArc);
  c+=float3(.032,.039,.066)*pow(max(daylight,0.0),5.0);

@@ -54,6 +54,8 @@ public sealed partial class Fernlicht
         PageQuest = "Quest",
         PageActions = "Actions",
         PageRespawn = "Respawn Item",
+        PageGear = "Gear",
+        PageJungle = "Jungle",
         PageTexts = "Texts",
         PageTerminal = "Terminal";
 
@@ -156,8 +158,6 @@ public sealed partial class Fernlicht
             Cfg(PagePlayer, nameof(Tuning.accel), "Acceleration", "m/s²", 1, 45),
             Cfg(PagePlayer, nameof(Tuning.wetSpeed), "Speed in water", "x", .2f, 2),
             Cfg(PagePlayer, nameof(Tuning.aimSpeed), "Speed while aiming", "x", .1f, 1),
-            Cfg(PagePlayer, nameof(Tuning.grappleSpeed), "Grapple travel", "x", .25f, 3),
-            Cfg(PagePlayer, nameof(Tuning.grappleRange), "Grapple range", "m", 10, 80),
             Cfg(PagePlayer, nameof(Tuning.cadence), "Gait frequency", "x", .5f, 2),
             Cfg(PageCharacter, nameof(Tuning.faceHurt), "Face: hurt below", "x HP", 0, 1),
             Cfg(PageCharacter, nameof(Tuning.faceWounded), "Face: wounded below", "x HP", 0, 1),
@@ -295,6 +295,134 @@ public sealed partial class Fernlicht
                 () => sprintSkillSpeedMultiplier,
                 v => sprintSkillSpeedMultiplier = v
             ),
+            Skill(
+                "boostSkillLevel",
+                "Boost jump level",
+                "",
+                1,
+                30,
+                1,
+                () => boostSkillLevel,
+                v => boostSkillLevel = Mathf.RoundToInt(v),
+                whole: true,
+                live: true
+            ),
+            Skill(
+                "boostSkillMaxLevel",
+                "Boost jump level cap",
+                "",
+                1,
+                30,
+                10,
+                () => boostSkillMaxLevel,
+                v => boostSkillMaxLevel = Mathf.RoundToInt(v),
+                whole: true
+            ),
+            Skill(
+                "boostSkillBaseJumps",
+                "Boost jumps for first level",
+                "",
+                1,
+                100,
+                5,
+                () => boostSkillBaseJumps,
+                v => boostSkillBaseJumps = v,
+                whole: true
+            ),
+            Skill(
+                "boostSkillRequirementMultiplier",
+                "Boost jumps per level",
+                "x",
+                1,
+                3,
+                1.3f,
+                () => boostSkillRequirementMultiplier,
+                v => boostSkillRequirementMultiplier = v
+            ),
+            Skill(
+                "boostHeightMultiplier",
+                "Jump height per level",
+                "x",
+                1,
+                1.5f,
+                1.06f,
+                () => boostHeightMultiplier,
+                v => boostHeightMultiplier = v
+            ),
+            Cfg(PageGear, nameof(Tuning.ropeChance), "Rope drop per monkey", "%", 0, 100, 80, 35),
+            Cfg(
+                PageGear,
+                nameof(Tuning.ropeCertain),
+                "Rope at the latest from monkey",
+                "",
+                0,
+                20,
+                whole: true
+            ),
+            Cfg(PageGear, nameof(Tuning.grappleRange), "Grapple range", "m", 10, 80),
+            Cfg(PageGear, nameof(Tuning.grappleSpeed), "Grapple travel", "x", .25f, 3),
+            Cfg(
+                PageGear,
+                nameof(Tuning.grappleGround),
+                "Hills in reach of the ground",
+                "",
+                0,
+                4,
+                whole: true
+            ),
+            Cfg(PageGear, nameof(Tuning.hookTime), "Hook flight time", "s", .05f, 1.5f),
+            Cfg(PageGear, nameof(Tuning.ropeWaveHeight), "Rope wave height", "m", 0, 2),
+            Cfg(PageGear, nameof(Tuning.ropeWaveLength), "Rope wave length", "m", 1, 20),
+            Cfg(PageGear, nameof(Tuning.ropeWaveSpeed), "Rope waves per second", "/s", 0, 8),
+            Cfg(PageGear, nameof(Tuning.boostHeight), "Boost jump height", "m", 1.5f, 12),
+            Cfg(
+                PageGear,
+                nameof(Tuning.boostAttackLevel),
+                "Attack in boost from level",
+                "",
+                1,
+                31,
+                whole: true
+            ),
+            Cfg(
+                PageGear,
+                nameof(Tuning.boostAirLevel),
+                "Air boost from level",
+                "",
+                1,
+                31,
+                whole: true
+            ),
+            Cfg(PageGear, nameof(Tuning.boostAirJumps), "Air boosts per jump", "", 0, 5, whole: true),
+            Cfg(PageGear, nameof(Tuning.boostWindow), "Time to boost after landing", "s", 0, 1.5f),
+            Cfg(PageGear, nameof(Tuning.boostSquash), "Spring compression", "s", .01f, .5f),
+            Cfg(PageGear, nameof(Tuning.boostSpins), "Spins per boost jump", "", 0, 6, whole: true),
+            Cfg(PageJungle, nameof(Tuning.visitTalk), "Igloo talk: voice per line", "x", .3f, 3),
+            Cfg(PageJungle, nameof(Tuning.visitAuto), "Igloo talk: next line after, 0 = E", "s", 0, 10),
+            Cfg(PageJungle, nameof(Tuning.hostWait), "Inuit waits before leading", "s", 0, 10),
+            Cfg(PageJungle, nameof(Tuning.hostSpeed), "Inuit walking speed", "m/s", .5f, 4),
+            Cfg(PageJungle, nameof(Tuning.roomLight), "Igloo lamp brightness", "x", 0, 3),
+            Cfg(PageJungle, nameof(Tuning.boulderSize), "Boulder radius", "m", .8f, 2.4f),
+            Cfg(PageJungle, nameof(Tuning.flingReach), "Boulder: reach of the rod", "m", 3, 15),
+            Cfg(PageJungle, nameof(Tuning.flingSpeed), "Boulder: speed of the pull", "x", .4f, 2),
+            Cfg(PageJungle, nameof(Tuning.flingForce), "Boulder: launch speed", "m/s", 10, 120),
+            Cfg(PageJungle, nameof(Tuning.flingHeight), "Boulder: gone above", "m", 60, 400),
+            Cfg(PageJungle, nameof(Tuning.thanksTime), "Thanks: duration", "s", 4, 40),
+            Cfg(PageJungle, nameof(Tuning.greetTime), "Greeting: duration", "s", 2, 30),
+            Cfg(PageJungle, nameof(Tuning.greetPause), "Greeting: after time away", "s", 0, 300),
+            Cfg(PageJungle, nameof(Tuning.joyRing), "Friends: distance to you", "m", 1.8f, 7),
+            Cfg(PageJungle, nameof(Tuning.joyRun), "Friends: running speed", "m/s", 2, 14),
+            Cfg(PageJungle, nameof(Tuning.joyBeat), "Friends: time per gesture", "s", .8f, 5),
+            Cfg(PageJungle, nameof(Tuning.jungleVolume), "Friends: volume", "x", 0, 2),
+            Cfg(PageJungle, nameof(Tuning.snoreLetters), "Friends: Z while asleep", "", 0, 1, whole: true),
+            Cfg(PageJungle, nameof(Tuning.apeGap), "Gorilla: follows from", "m", 2, 15),
+            Cfg(PageJungle, nameof(Tuning.apeRun), "Gorilla: running speed", "m/s", 3, 16),
+            Cfg(PageJungle, nameof(Tuning.apeLost), "Gorilla: reappears from", "m", 15, 60),
+            Cfg(PageJungle, nameof(Tuning.apeTalk), "Gorilla: E works up to", "m", 1.5f, 6),
+            Cfg(PageJungle, nameof(Tuning.apeGuard), "Gorilla: guards you up to", "m", 3, 40),
+            Cfg(PageJungle, nameof(Tuning.apePower), "Gorilla: damage per blow", "HP", 0, 20, 5, 2),
+            Cfg(PageJungle, nameof(Tuning.apeRest), "Gorilla: time between blows", "s", .3f, 4),
+            Cfg(PageJungle, nameof(Tuning.apeWade), "Gorilla: deepest wading", "m", -1.9f, -.9f),
             Cfg(PageSkills, nameof(Tuning.xp), "Training rate", "x", 0, 25),
             Cfg(PageSkills, nameof(Tuning.notice), "Level arrow duration", "s", 1, 12),
             Cfg(PageSkills, nameof(Tuning.arrow), "Level arrow size", "x", .6f, 2),
@@ -466,6 +594,9 @@ public sealed partial class Fernlicht
             Cfg(PageClimate, nameof(Tuning.hydration), "Drinking", "/s", 0, 25),
             Cfg(PageClimate, nameof(Tuning.healing), "Station healing", "HP/s", 0, 50, 18, 9),
             Cfg(PageClimate, nameof(Tuning.healArea), "Station radius", "m", 1, 12),
+            Cfg(PageWorld, nameof(Tuning.wreckFire), "Crash site fire", "x", 0, 3),
+            Cfg(PageWorld, nameof(Tuning.wreckLight), "Crash site fire light", "x", 0, 3),
+            Cfg(PageWorld, nameof(Tuning.wreckSmoke), "Crash site smoke", "x", 0, 2),
             Cfg(PageWeather, nameof(Tuning.weather), "Particle density", "x", 0, 2),
             Cfg(PageWeather, nameof(Tuning.wind), "Wind overall", "x", 0, 3),
             Cfg(PageWeather, nameof(Tuning.snowWind), "Blizzard wind", "m/s", 0, 38),
@@ -548,13 +679,13 @@ public sealed partial class Fernlicht
             Cfg(PageGlow, nameof(Tuning.glowIgloo), "Igloo", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowMast), "Radio mast beacon", "m", 5, 2000),
             Cfg(PageGlow, nameof(Tuning.glowHive), "Beehive and sparks", "m", 5, 500),
-            Cfg(PageGlow, nameof(Tuning.glowWreck), "Plane wreck", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowWreck), "Crashed spaceship", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowDock), "Grapple stations and line", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowChest), "Chest", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowCrate), "Crates", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowItems), "Ropes and fishing rod", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowInuit), "Inuit gear", "m", 5, 500),
-            Cfg(PageGlow, nameof(Tuning.glowShuttle), "Rescue shuttle", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowRoom), "Igloo: lights inside", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowStar), "Respawn item", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowSignal), "Signal masts", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowSolar), "Broken solar panels", "m", 5, 500),
@@ -825,6 +956,17 @@ public sealed partial class Fernlicht
             Add(nameof(Tuning.bearFlameSize), "Flame size", "x", 0, 3);
             Add(nameof(Tuning.bearKnuckleSize), "Knuckle duster size", "x", .5f, 2);
         }
+        else if (animal.id == "gorilla")
+        {
+            Add(nameof(Tuning.apeLeap), "Leaps with boots", "", 0, 1, whole: true);
+            Add(nameof(Tuning.apeLeapNear), "Leap from distance", "m", 2, 15);
+            Add(nameof(Tuning.apeLeapFar), "Leap up to distance", "m", 5, 40);
+            Add(nameof(Tuning.apeLeapWarning), "Leap warning", "s", .1f, 3, 1, .55f);
+            Add(nameof(Tuning.apeLeapHeight), "Leap height", "m", 1, 15);
+            Add(nameof(Tuning.apeLeapSpeed), "Leap speed", "m/s", 3, 30, 9, 13);
+            Add(nameof(Tuning.apeLeapRadius), "Landing hits within", "m", 0, 6, 1.9f, 2.7f);
+            Add(nameof(Tuning.apeLeapPause), "Pause between leaps", "s", .5f, 30, 8, 4);
+        }
         else if (animal.id == "brownBear")
             Add(nameof(Tuning.brownShoeSize), "Shoe size", "x", .5f, 2);
     }
@@ -1013,6 +1155,9 @@ public sealed partial class Fernlicht
         sprintSkillLevel = Mathf.Clamp(sprintSkillLevel, 1, sprintSkillMaxLevel);
         if (sprintSkillLevel >= sprintSkillMaxLevel)
             sprintSkillProgress = 0;
+        boostSkillLevel = Mathf.Clamp(boostSkillLevel, 1, boostSkillMaxLevel);
+        if (boostSkillLevel >= boostSkillMaxLevel)
+            boostSkillProgress = 0;
         maxLife = 100f + (hpSkillLevel - 1) * hpPerLevel;
         life = Min(life, maxLife);
         ApplyMix();

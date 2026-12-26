@@ -26,8 +26,6 @@ public static class FernTerminal
         "nacht.x",
         "nacht.z",
         "nacht.yaw",
-        "nacht.dropX",
-        "nacht.dropZ",
         "nacht.ledge",
         "fernlicht.hpSkillLevel",
         "fernlicht.hpSkillProgress",
@@ -36,6 +34,8 @@ public static class FernTerminal
         "fernlicht.respawnStar",
         "fernlicht.savedAt",
         "fernlicht.savedLook",
+        "fernlicht.ending",
+        "fernlicht.apeFollows",
     };
 
     static Fernlicht game;
@@ -151,12 +151,15 @@ public static class FernTerminal
         }
         Expect(Snapshot() == empty, "Taste E speichert auch fern vom Terminal");
         Set("stage", 7);
+        Set("ending", 0);
         Set("ropes", 3);
         Set("stinger", true);
         Set("coat", true);
         Set("rod", false);
         Set("laser", false);
-        Set("rodDropped", false);
+        Set("boots", true);
+        Set("boostSkillLevel", 3);
+        Set("boostSkillProgress", 4f);
         Set("hpSkillLevel", 4);
         Set("hpSkillProgress", 12.5f);
         Set("sprintSkillLevel", 3);
@@ -230,12 +233,13 @@ public static class FernTerminal
         foreach (int stage in new[] { 0, 1, 3, 7, 8, 9, 10 })
         {
             Set("stage", stage);
-            Set("ropes", stage >= 1 ? 3 : 2);
+            Set("ropes", stage >= 3 ? 3 : stage); // ein Seil, mit dem Greifhaken zählt es als 3
             Set("stinger", stage >= 3);
             Set("coat", stage >= 7);
             Set("laser", stage >= 8);
-            Set("rod", stage >= 10);
-            Set("rodDropped", stage == 9);
+            Set("rod", stage >= 9);
+            Set("boots", stage >= 9);
+            Set("boostSkillLevel", 1 + stage % 4);
             Set("starOwned", stage % 2 == 0);
             string sent = Progress();
             Call("SaveSession");
@@ -243,6 +247,29 @@ public static class FernTerminal
             Call("ResetWorld", PlayerPrefs.GetInt("fernlicht.nacht"));
             Expect(Progress() == sent, $"Questschritt {stage}: geladen {Progress()} statt {sent}");
         }
+        // Und der Schluss: Einladung, nach dem Gespräch, Gorilla befreit, Gorilla folgt
+        Set("stage", 11);
+        Set("starOwned", false);
+        for (int ending = 1; ending <= 4; ending++)
+        {
+            Set("ending", Mathf.Min(3, ending));
+            Set("apeFollows", ending == 4);
+            string sent = Progress();
+            Call("SaveSession");
+            Set("ending", 0);
+            Set("apeFollows", false);
+            Call("LoadSession", true);
+            Call("ResetWorld", PlayerPrefs.GetInt("fernlicht.nacht"));
+            Expect(Progress() == sent, $"Schluss {ending}: geladen {Progress()} statt {sent}");
+            // Die neue Welt eines laufenden Spiels behält ihn ebenfalls
+            Call("RebuildWorld", 42);
+            Expect(Progress() == sent, $"Schluss {ending}: nach neuer Welt {Progress()} statt {sent}");
+        }
+        string finished = Snapshot();
+        Restart();
+        Start();
+        Expect((int)Get("ending") == 0 && !(bool)Get("apeFollows"), "neues Spiel erbt den Schluss");
+        Expect(Snapshot() == finished, "neues Spiel löscht den gespeicherten Schluss");
     }
 
     /// <summary>Spielstände aus früheren Versionen: ohne Zeitpunkt und ohne Aussehen, und das ganz alte Format.</summary>
@@ -505,12 +532,16 @@ public static class FernTerminal
                     "coat",
                     "rod",
                     "laser",
-                    "rodDropped",
+                    "boots",
+                    "boostSkillLevel",
+                    "boostSkillProgress",
                     "hpSkillLevel",
                     "hpSkillProgress",
                     "sprintSkillLevel",
                     "sprintSkillProgress",
                     "starOwned",
+                    "ending",
+                    "apeFollows",
                     "characterPalette",
                     "characterHairStyle",
                     "characterSkinTone",

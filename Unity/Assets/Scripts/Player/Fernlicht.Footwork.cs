@@ -421,6 +421,7 @@ public sealed partial class Fernlicht
             front -= foot.side * .09f * bodyLow;
         // Auf den Knien liegen die Füße hinter der Figur
         front = Lerp(front, -.27f - .03f * foot.side, Kneel(foot)) + RiseStep(foot);
+        front = Lerp(front, .4f, visitSeat); // auf dem Stuhl stehen beide Füße vor der Figur
         float a = bodyX + staggerX + side * Cos(bodyFace) + front * Sin(bodyFace),
             c = bodyZ + staggerZ - side * Sin(bodyFace) + front * Cos(bodyFace);
         return new Vector3(a, FootGround(a, c, h), c);
@@ -429,7 +430,8 @@ public sealed partial class Fernlicht
     /// <summary>Im Stand: Füße einzeln nachsetzen, sobald sie zu weit vom Ruheplatz weg sind.</summary>
     void RestFeet(float h, float dt)
     {
-        bool kneeling = Fallen && deathTimer > .3f || Rising && RiseShare < .85f;
+        bool kneeling = Fallen && deathTimer > .3f || Rising && RiseShare < .85f,
+            sitting = visitSeat > 0;
         // Gleich nach dem Anhalten darf ein Fuß etwas versetzt stehen, erst später rückt er bequem nach
         float room = Lerp(.14f, .075f, Sat(restTime * 2.5f - .6f)) - .04f * poseAlert;
         float worst = 0;
@@ -451,7 +453,7 @@ public sealed partial class Fernlicht
         bool free = true;
         foreach (Foot foot in feet)
             free &= !foot.swinging || foot.t > .8f;
-        if (next != null && (free || kneeling))
+        if (next != null && (free || kneeling || sitting))
             LiftFoot(next);
 
         foreach (Foot foot in feet)
@@ -489,6 +491,8 @@ public sealed partial class Fernlicht
             up = Lerp(leading ? .2f : .14f, .1f, arrive);
             pitch = Lerp(leading ? .7f : 1, -.3f, arrive);
         }
+        else if (BoostFoot(foot, out front, out up, out pitch))
+            side = .075f;
         else if (state != StatePlaying)
         {
             front = -.05f + .05f * Sin(clock * 1.7f + foot.side);
@@ -692,6 +696,11 @@ public sealed partial class Fernlicht
             1,
             1,
             true
+        );
+        DrawBoot(
+            FootModels[look],
+            ankle,
+            Rotation(Delta(foot.yaw - heading), foot.pitch + foot.slope, 0)
         );
     }
 

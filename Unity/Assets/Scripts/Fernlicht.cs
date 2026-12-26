@@ -65,7 +65,7 @@ public sealed partial class Fernlicht : MonoBehaviour
     {
         if (state == StateEditor)
             return;
-        if (state == StatePaused || state == StateFinished)
+        if (state == StatePaused)
             return;
         if (state == StateDead)
         {
@@ -130,10 +130,11 @@ public sealed partial class Fernlicht : MonoBehaviour
             npcBreathTimer -= dt;
             if (npcBreathTimer <= 0 && Dist(nx - x, nz - z) < 48)
             {
+                Vector3 host = HostAt();
                 SpawnBreath(
-                    nx + Sin(guardYaw) * .41f,
-                    H(nx, nz) + 1.62f,
-                    nz + Cos(guardYaw) * .41f,
+                    host.x + Sin(guardYaw) * .41f,
+                    host.y + HostHead + .02f,
+                    host.z + Cos(guardYaw) * .41f,
                     guardYaw,
                     .37f
                 );
@@ -153,34 +154,6 @@ public sealed partial class Fernlicht : MonoBehaviour
                 Wake();
             return;
         }
-        if (state == StateEnding)
-        {
-            CalmAnimals(dt);
-            ceremony += dt;
-            if (ceremony > 2.66f && ceremony - dt <= 2.66f)
-                Speak(7);
-            if (ceremony > 6.05f && ceremony - dt <= 6.05f)
-                Speak(8);
-            if (ceremony > 7.74f && ceremony - dt <= 7.74f)
-                Speak(9);
-            if (ceremony > 11.01f && ceremony - dt <= 11.01f)
-                Speak(10);
-            if (ceremony > 3 && ceremony - dt <= 3)
-                Sound("lift", .69f);
-            if (ceremony > 7 && ceremony - dt <= 7)
-            {
-                Sound("reward", .659f);
-                Burst(nx + 6, 6, nz + 8, "light", 60, .168f);
-            }
-            if (ceremony > 10 && ceremony - dt <= 10)
-                Sound("lift", .827f);
-            if (ceremony > 14.1f)
-            {
-                state = StateFinished;
-                Lock(false);
-            }
-            return;
-        }
         hit -= dt;
         hand = Max(0, hand - dt);
         latch -= dt;
@@ -193,16 +166,21 @@ public sealed partial class Fernlicht : MonoBehaviour
         if (dialog != 0)
         {
             ceremony += dt;
-            if (dialog == 2 && ceremony > 2.33f && ceremony - dt <= 2.33f)
-                Speak(5);
-            if (ceremony > 5.56f || D(nx, nz) > 7)
+            if (ceremony > 5.56f || D(HostAt().x, HostAt().z) > 7)
                 dialog = 0;
         }
-        float focusTarget = dialog > 0 && D(nx, nz) < 4.3f ? 1 : 0;
+        // Geht der Inuit los, bleibt die Kamera bei der Figur
+        float focusTarget = dialog > 0 && D(nx, nz) < 4.3f && !HostAway ? 1 : 0;
         conversation = Lerp(conversation, focusTarget, dt * 6.38f);
 
         bool beforeGround = grounded;
-        Travel(dt);
+        TickHost(dt);
+        TickFling(dt);
+        TickVisitView(dt);
+        if (Visiting)
+            TickVisit(dt);
+        else
+            Travel(dt);
         TickStar(dt);
         Swarm(dt);
         TickBeeLook(dt);
@@ -228,7 +206,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
         if (state == StatePlaying)
         {
-            Climate(dt);
+            if (!Visiting) // im Iglu ist es warm und die Zeit gehört dem Gespräch
+                Climate(dt);
             if (state != StatePlaying)
                 return;
             Wildlife(dt);
@@ -241,7 +220,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 if (delay <= 0)
                     Impact(0);
             }
-            if ((shoot || tap) && conversation < .18f)
+            if ((shoot || tap) && conversation < .18f && !Visiting && !Flinging)
                 Combat();
             injury = Lerp(injury, Sat((95 - life) / 76), dt * 4);
             crouch = Lerp(crouch, sneak ? 1 : 0, dt * 11);
@@ -291,7 +270,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             accum -= 1f / 90;
         }
         Mix(
-            state == StateEnding || state == StateFinished ? 5 : biome,
+            Visiting ? 5 : biome,
             dt,
             music * daylight * (state == StatePaused ? .19f : .386f)
         );
@@ -413,6 +392,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         materials[15].SetFloat("_Chrome", 1);
         materials[16] = new Material(materials[0]); // Seestern
         materials[16].SetFloat("_Fill", .34f);
+        AddQuestMaterial();
         characterPalette = PlayerPrefs.GetInt("fernlicht.characterPalette", 0);
         SetCharacterPalette(characterPalette);
         characterGender = PlayerPrefs.GetInt("fernlicht.characterGender", 0);
@@ -435,6 +415,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "StructureModels",
                 "PlayerModels",
                 "FarModels",
+                "QuestModels",
             }
         )
         {
@@ -616,11 +597,13 @@ public sealed partial class Fernlicht : MonoBehaviour
             skillStatsOpen = !skillStatsOpen;
         }
         else if ((Down(respawnKey) || Down(PadRightStick)) && state == StatePlaying)
-            PlaceStar();
+        {
+            if (!Visiting && !Flinging)
+                PlaceStar();
+        }
         else if (
             !characterEditorOpen
             && (Down(KeyCode.Escape) || Down(PadMenu) || Down(PadB) && state == StatePaused)
-            && state != StateFinished
             && state != StateDead
         )
         {

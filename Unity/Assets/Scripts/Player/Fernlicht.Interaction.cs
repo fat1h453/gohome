@@ -13,8 +13,7 @@ public sealed partial class Fernlicht
     /// <summary>Prüft, ob die Biene gefangen werden kann: geduckt, von hinten und nah genug.</summary>
     bool CanCatch()
     {
-        return stage <= StageRopes
-            && beePresent
+        return BeeOut
             && !stinger
             && flee <= 0
             && sneak
@@ -36,8 +35,11 @@ public sealed partial class Fernlicht
             && choice != ActionChest
             && choice != ActionFish
             && choice != ActionTakeRod
+            && choice != ActionTakeBoots
+            && choice != ActionRopeA
             && choice != ActionTalk
             && choice != ActionDeliverFish
+            && choice != ActionSit
             && Segment(x, y + 1.33f, z, a - x, b - y - 1.33f, c - z, .013f, false) < .874f
         )
             return;
@@ -55,7 +57,21 @@ public sealed partial class Fernlicht
         for (int i = 0; i < fires.Count; i++)
             if (D(fires[i].x, fires[i].z) < cfg.healArea)
                 nearestFire = i;
-        if (grapple > 0 || state >= StateEnding)
+        if (grapple > 0 || state != StatePlaying || Flinging)
+            return;
+        if (Visiting)
+        {
+            if (visitStep == VisitTalk)
+            {
+                action = ActionNextLine;
+                promptX = IglooX;
+                promptY = iglooFloor + .5f;
+                promptZ = IglooZ + .55f;
+            }
+            return;
+        }
+        OfferFling();
+        if (action == ActionFling)
             return;
         if (CanCatch() && D(beeX, beeZ) < 2.24f)
         {
@@ -67,8 +83,7 @@ public sealed partial class Fernlicht
         }
         float chestFloor = H(boxX, boxZ);
         if (
-            stage >= StageGrapple
-            && stage < StageSuit
+            !coat // allein der Anzug zählt: Der Questschritt kann hinter dem Greifhaken zurückliegen
             && D(boxX, boxZ) < 3.25f
             && Abs(y - chestFloor) < 3.2f
         )
@@ -79,9 +94,10 @@ public sealed partial class Fernlicht
             promptZ = boxZ;
             return;
         }
-        if (rodDropped && !rod && D(dropX, dropZ) < 3.2f)
+        // Nur wer oben auf der Felsnadel steht, erreicht die Angel
+        if (!rod && y > dropY - 1 && D(dropX, dropZ) < 3.2f)
         {
-            Offer(ActionTakeRod, dropX, H(dropX, dropZ) + .8f, dropZ);
+            Offer(ActionTakeRod, dropX, dropY + .8f, dropZ);
             if (action == ActionTakeRod)
                 return;
         }
@@ -96,65 +112,38 @@ public sealed partial class Fernlicht
                     return;
             }
         }
-        if (Exists("spoolA"))
-            Offer(ActionRopeA, ropeAX, H(ropeAX, ropeAZ) + 1.4f, ropeAZ);
-        if (Exists("spoolB"))
-            Offer(ActionRopeB, ropeBX, H(ropeBX, ropeBZ) + 1.4f, ropeBZ);
-        if (dialog == 0)
+        if (ropeDropped)
+            Offer(ActionRopeA, ropeDrop.x, ropeDrop.y + 1, ropeDrop.z);
+        if (bootsDropped)
+            Offer(ActionTakeBoots, bootsDrop.x, bootsDrop.y + .9f, bootsDrop.z);
+        OfferChair();
+        if (dialog == 0 && action != ActionSit)
+        {
+            Vector3 host = HostAt();
             Offer(
-                stage >= StageFish && laser ? ActionDeliverFish : ActionTalk,
-                nx,
-                H(nx, nz) + 2.32f,
-                nz
+                stage >= StageFish && ending == EndingNone && laser ? ActionDeliverFish : ActionTalk,
+                host.x,
+                host.y + HostHead + .72f,
+                host.z
             );
+        }
         if (action == ActionNone && nearestFire >= 0 && speechTimer <= 0)
         {
             Thing p = fires[nearestFire];
             Offer(ActionStation, p.x, p.y + 1.48f, p.z);
         }
-        if (action == ActionNone && ropes >= 3 && latch <= 0)
-        {
-            for (int i = 0; i <= peaks.Count; i++)
-            {
-                Thing p = Anchor(i);
-                if (Abs(y - p.y) < 2.12f && D(p.x, p.z) < 4.4f)
-                {
-                    int target = TetherTarget();
-                    if (target >= 0)
-                    {
-                        Thing next = Anchor(target);
-                        action = ActionGrapple;
-                        promptX = next.x;
-                        promptY = next.y + 2.86f;
-                        promptZ = next.z;
-                    }
-                }
-            }
-            if (action == ActionNone && DX(x, z) >= 87)
-            {
-                for (int i = 0; i < peaks.Count; i++)
-                {
-                    Thing p = peaks[i];
-                    if (
-                        D(p.x, p.z) < 34
-                        && Sin(yaw) * (p.x - x) + Cos(yaw) * (p.z - z) > .55f * D(p.x, p.z)
-                    )
-                    {
-                        action = ActionGrappleReturn;
-                        promptX = p.x;
-                        promptY = p.y + 2.86f;
-                        promptZ = p.z;
-                    }
-                }
-            }
-        }
+        if (action == ActionNone)
+            OfferGrapple();
+        OfferFollow();
         OfferTerminal();
     }
 
-    /// <summary>Baut den Greifhaken aus Seilen und Stachel zusammen.</summary>
+    /// <summary>Baut den Greifhaken aus Seil und Stachel zusammen.</summary>
     void Assemble()
     {
-        Advance(StageGrapple);
+        ropes = 3;
+        ropeDropped = false;
+        Advance(Mathf.Max(stage, StageGrapple));
         Sound("rope", .65f);
         Speak(2);
     }
@@ -162,11 +151,27 @@ public sealed partial class Fernlicht
     /// <summary>Führt die angebotene Aktion aus.</summary>
     void Interact()
     {
+        switch (action)
+        {
+            case ActionSit:
+                StartVisit();
+                return;
+            case ActionNextLine:
+                NextVisitLine();
+                return;
+            case ActionFling:
+                StartFling();
+                return;
+            case ActionFollow:
+                ToggleFollow();
+                return;
+        }
+        Vector3 host = HostAt();
         if (action > 0 && action != ActionTalk && action != ActionDeliverFish)
             hand = .54f;
         if (action == ActionTalk || action == ActionDeliverFish)
-            dir = Atan2(nx - x, nz - z);
-        if (action == ActionNone && D(nx, nz) < 3.6f && dialog != 0)
+            dir = Atan2(host.x - x, host.z - z);
+        if (action == ActionNone && D(host.x, host.z) < 3.6f && dialog != 0)
             return;
         if (action == ActionGrapple || action == ActionGrappleReturn)
         {
@@ -183,16 +188,17 @@ public sealed partial class Fernlicht
             if (Feedback(Txt("feedback.air"), 2.2f, true, true))
                 speaker = 0;
         }
-        if (action == ActionRopeA || action == ActionRopeB)
+        if (action == ActionRopeA)
         {
-            ropes += action;
+            ropes = 1;
+            ropeDropped = false;
             Sound("take", .71f);
             Feedback(Txt("feedback.rope"), 2.1f, true);
             Burst(x, y + .4f, z, "ember", 12, .096f);
-            if (ropes == 3 && stinger)
+            if (stinger)
                 Assemble();
-            else if (ropes == 3)
-                Advance(StageRopes);
+            else
+                Advance(Mathf.Max(stage, StageRopes));
         }
         else if (action == ActionCatchBee && CanCatch())
         {
@@ -202,7 +208,7 @@ public sealed partial class Fernlicht
             beePresent = false;
             beeRespawn = cfg.respawnTime;
             stinger = true;
-            if (ropes == 3)
+            if (ropes > 0)
                 Assemble();
         }
         else if (action == ActionChest)
@@ -210,7 +216,7 @@ public sealed partial class Fernlicht
             coat = true;
             Feedback(Txt("feedback.suit"), 2.1f, true);
             Sound("take", .72f);
-            Advance(StageSuit);
+            Advance(Mathf.Max(stage, StageSuit));
         }
         else if (action == ActionFish)
         {
@@ -219,21 +225,32 @@ public sealed partial class Fernlicht
         else if (action == ActionTakeRod)
         {
             rod = true;
-            rodDropped = false;
             Sound("take", .7f);
             Feedback(Txt("feedback.rod"), 2, true);
-            Advance(StageRod);
+            // Ohne Handschuh bleibt der Questschritt stehen, sonst gälte er nach dem Laden als gefunden
+            Advance(laser ? Mathf.Max(stage, StageRod) : stage);
+        }
+        else if (action == ActionTakeBoots)
+        {
+            boots = true;
+            bootsDropped = false;
+            Sound("take", .7f);
+            Sound("bootSpring", .5f);
+            Feedback(Txt("feedback.boots"), 3, true);
+            Advance(stage);
         }
         else if (action == ActionTalk)
         {
             dialog = 1;
             // Der Handschuh setzt den Anzug voraus, sonst überspringt man Herbst und Wüste
-            if (!coat)
+            if (ending != EndingNone)
+                Feedback(HostReminder(), 3.4f, true, true);
+            else if (!coat)
                 Feedback(Txt("inuit.noSuit"), 3.2f, true, true);
             else if (!laser)
             {
                 laser = true;
-                Advance(StageGlove);
+                Advance(Mathf.Max(stage, StageGlove));
                 Feedback(Txt("inuit.glove"), 3.5f, true, true);
             }
             else
@@ -241,14 +258,7 @@ public sealed partial class Fernlicht
         }
         else if (action == ActionDeliverFish)
         {
-            Advance(StageRescue);
-            state = StateEnding;
-            ceremony = 0;
-            dialog = 0;
-            Lock(false);
-            Speak(6);
-            Sound("radio", .58f);
-            Burst(nx, H(nx, nz) + 1, nz, "light", 27, .144f);
+            DeliverFish();
         }
         if (dialog != 0)
             ceremony = 0;
@@ -293,6 +303,6 @@ public sealed partial class Fernlicht
         fz = fish.z;
         Sound("splash", .78f);
         Feedback(Txt("feedback.fish"), 1.8f, true);
-        Advance(StageFish);
+        Advance(Mathf.Max(stage, StageFish));
     }
 }

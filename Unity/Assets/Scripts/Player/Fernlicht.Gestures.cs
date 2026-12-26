@@ -28,9 +28,10 @@ public sealed partial class Fernlicht
     float bodyCatch = 0;
     int bodyRopes = 0;
     int bodyDialog = 0;
-    int bodyState = 0;
+    int bodyEnding = 0;
     bool bodyCoat = false;
     bool bodyRod = false;
+    bool bodyBoots = false;
     bool bodyGlove = false;
     bool bodyStinger = false;
 
@@ -90,25 +91,23 @@ public sealed partial class Fernlicht
                 bodyY,
                 bodyZ + Cos(bodyFace) * .6f
             );
-            if (ropes > bodyRopes)
-            {
-                bool first = ropes - bodyRopes == 1;
-                float a = first ? ropeAX : ropeBX,
-                    c = first ? ropeAZ : ropeBZ;
-                StartGesture(GesturePick, new Vector3(a, H(a, c) + .3f, c), "rope");
-            }
+            // Kommt der Stachel zum Seil dazu, gehört die Bewegung der Biene, siehe unten
+            if (ropes > bodyRopes && bodyRopes == 0)
+                StartGesture(GesturePick, ropeDrop + Vector3.up * .3f, "rope");
+            else if (boots && !bodyBoots)
+                StartGesture(GesturePick, bootsDrop + Vector3.up * .2f, null);
             else if (coat && !bodyCoat)
                 StartGesture(GestureSuit, hands, null);
             else if (rod && !bodyRod)
-                StartGesture(GesturePick, new Vector3(dropX, H(dropX, dropZ) + .2f, dropZ), null);
+                StartGesture(GesturePick, new Vector3(dropX, dropY + .2f, dropZ), null);
             else if (laser && !bodyGlove)
                 StartGesture(GestureGlove, hands, null);
             else if (stinger && !bodyStinger)
                 StartGesture(GestureSnatch, new Vector3(beeX, beeY, beeZ), null);
-            else if (state == StateEnding && bodyState == StatePlaying)
-                StartGesture(GestureGive, new Vector3(nx, H(nx, nz) + 1.1f, nz), null);
+            else if (ending == EndingInvited && bodyEnding == EndingNone)
+                StartGesture(GestureGive, HostAt() + Vector3.up * 1.1f, null);
             else if (dialog > 0 && bodyDialog == 0)
-                StartGesture(GestureGreet, new Vector3(nx, H(nx, nz) + 1.5f, nz), null);
+                StartGesture(GestureGreet, HostAt() + Vector3.up * HostHead, null);
             else if (hand > bodyHand && catchTime <= bodyCatch && nearestFire >= 0 && grapple <= 0)
             {
                 Thing station = fires[nearestFire];
@@ -124,9 +123,10 @@ public sealed partial class Fernlicht
         bodyCatch = catchTime;
         bodyRopes = ropes;
         bodyDialog = dialog;
-        bodyState = state;
+        bodyEnding = ending;
         bodyCoat = coat;
         bodyRod = rod;
+        bodyBoots = boots;
         bodyGlove = laser;
         bodyStinger = stinger;
     }
@@ -292,7 +292,10 @@ public sealed partial class Fernlicht
             return t < .5f;
         if (rodHold < .4f)
             return false;
-        target = reelClock < .82f ? FlyingFish() : floatSpot;
+        target =
+            Flinging ? BoulderRest() + Vector3.up * Min(boulderHeight, 60)
+            : reelClock < .82f ? FlyingFish()
+            : floatSpot;
         return true;
     }
 
@@ -303,6 +306,13 @@ public sealed partial class Fernlicht
     void UpdateFishing(float dt, bool jumped)
     {
         reelClock += dt;
+        if (Flinging)
+        {
+            rodHold = Mathf.MoveTowards(rodHold, flingClock > FlingEnd - 1 ? 0 : 1, dt / .3f);
+            rodCasting = false;
+            rodPatience = -1;
+            return;
+        }
         if (!jumped && catchTime > bodyCatch)
         {
             reelClock = 0;
@@ -373,6 +383,8 @@ public sealed partial class Fernlicht
     /// <summary>Neigung der Rute im Moment, 0 = senkrecht.</summary>
     float RodPitch()
     {
+        if (Flinging)
+            return Track(flingTrack, flingClock);
         if (reelClock < 1.3f)
             return Track(reelTrack, reelClock);
         return rodCasting
@@ -433,6 +445,11 @@ public sealed partial class Fernlicht
     void DrawRod()
     {
         RodPlace(out Vector3 place, out Quaternion turn);
+        if (Flinging)
+        {
+            DrawBentRod(place, turn);
+            return;
+        }
         Vector3 angles = turn.eulerAngles * Mathf.Deg2Rad;
         Put("fishingRod", place.x, place.y, place.z, angles.y, angles.x, angles.z, 1, 1, 1, true);
         rodTip = parent.MultiplyPoint3x4(place + turn * new Vector3(.02f, 1.01f, 0));
@@ -441,6 +458,11 @@ public sealed partial class Fernlicht
     /// <summary>Schnur und Schwimmer, solange ausgeworfen ist.</summary>
     void DrawFishingLine()
     {
+        if (rod && Flinging)
+        {
+            DrawFlingLine();
+            return;
+        }
         if (!rod || !rodCasting || rodHold < .9f)
             return;
         Vector3 end = floatSpot;

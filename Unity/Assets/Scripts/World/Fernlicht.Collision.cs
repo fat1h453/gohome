@@ -128,18 +128,18 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Prüft, ob ein Hindernis noch da ist. Seile und Kiste verschwinden nach dem Einsammeln, Stationen über den
-    /// Regler im Debug-Menü.
+    /// Prüft, ob ein Hindernis noch da ist. Die Kiste verschwindet mit dem Anzug, Stationen über den Regler im
+    /// Debug-Menü. Die früheren Seile der Karte und die Kanister der Wüste gibt es nur noch in den Weltdaten.
     /// </summary>
     bool Exists(string id)
     {
-        if (id == "spoolA")
-            return ropes == 0 || ropes == 2;
-        if (id == "spoolB")
-            return ropes == 0 || ropes == 1;
+        if (id == "spoolA" || id == "spoolB")
+            return false;
         if (id == "pulse")
-            return stage < StageSuit;
-        return id != HiddenStation;
+            return !coat;
+        if (id == "boulder")
+            return BoulderDown;
+        return id != HiddenStation && id != HiddenCanister;
     }
 
     /// <summary>Schiebt einen Körper aus Hindernissen heraus. Ergebnis steht in solvedX, solvedZ, solvedFloor und solvedRoof.</summary>
@@ -204,7 +204,8 @@ public sealed partial class Fernlicht
             for (int j = 0; j < creatures.Count; j++)
             {
                 Animal e = creatures[j];
-                if (e.health <= 0 || Abs(e.y - b) > 1.21f)
+                // Durch Freunde kann man hindurch, sie gehen selbst zur Seite
+                if (e.health <= 0 || Abs(e.y - b) > 1.21f || ApeWith && e.kind == KindGorilla)
                     continue;
                 float ds = Max(.001f, Dist(a - e.x, c - e.z)),
                     width = SpeciesOf(e).width;
@@ -290,11 +291,12 @@ public sealed partial class Fernlicht
     /// <summary>Erzeugt die Unity-Kollisionskörper der Welt.</summary>
     void BuildWorldBodies()
     {
+        SettleIgloo();
         worldRoot = new GameObject("Seed " + worldSeed);
         worldRoot.transform.SetParent(transform, false);
         foreach (var land in lands)
         {
-            if (land.r == 4 || land.r == 0 || land.r == 2)
+            if (land.r != BiomeAutumn)
             {
                 var tile = meshes[land.id];
                 var vertices = tile.vertices;
@@ -313,7 +315,7 @@ public sealed partial class Fernlicht
         }
         foreach (var p in solids)
         {
-            if (p.id == "wood" || p.id == HiddenStation)
+            if (p.id == "wood" || p.id == HiddenStation || p.id == HiddenCanister)
                 continue;
             BoxCollider box = SolidBody(p);
             if (p.id == "pulse" || p.id.StartsWith("spool"))
@@ -370,7 +372,7 @@ public sealed partial class Fernlicht
             box.enabled = Exists(box.name);
         actors[0].height = sneak ? 1.44f : 1.859f;
         actors[0].transform.position = new Vector3(x, y + actors[0].height * .5f, z);
-        actors[1].enabled = stage < 2 && beePresent;
+        actors[1].enabled = BeeOut;
         actors[1].transform.position = new Vector3(beeX, beeY, beeZ);
         actors[2].enabled = catchTime > 0;
         actors[2].transform.position = new Vector3(fx, fy + .14f, fz);

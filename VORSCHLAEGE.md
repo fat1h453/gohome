@@ -24,3 +24,4 @@
 - **V-15** Teilweise umgesetzt: Ein getragener oder platzierter Respawnkanister rettet die Figur ohne Verlust. Offen (optional): Ohne Kanister nach dem Tod an der Absturzstelle mit Verlust eines Teils des Fortschritts weiterspielen, statt alles zu löschen.
 - **V-16 (optional)** Knopf "Load last save" auf dem Todesbildschirm und im Pausemenü. Heute lädt nur ein Neustart des Programms den letzten Spielstand vom Terminal (R-14).
 - **V-17 (optional)** Hinweis vor "Quit Game" und "Restart Game", wenn seit dem letzten Speichern Fortschritt dazugekommen ist.
+- **V-18 (optional)** Den Begleiter im Kampf halb durchsichtig zeichnen, wenn er zwischen Kamera und Figur steht.

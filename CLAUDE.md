@@ -16,7 +16,8 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 ## Stand (26.12.2026)
 
 - Umgesetzt: alle 10 Punkte aus dem `KI-PLAN.md` vom Commit `74418bf` samt Debug-Werten (Wasserbiom, Respawnkanister als R, leere Texte, Gesichtsausdrücke, Kleidung, Leuchtdistanzen, Tierangriffe, Respawn-Ablauf, Zufallsfigur im Editor, Speicherterminal), davor die Pläne bis Commit `e56320f`. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
-- **Noch nicht umgesetzt:** `KI-PLAN.md` bis `KI-PLAN5.md`, wie sie jetzt im Repository liegen. Jeder Plan folgt in einem eigenen Commit. `Game-Build/` ist bis zum letzten dieser Commits der alte Stand.
+- Umgesetzt: `KI-PLAN.md` aus dem Commit `0f7ac7a` (Sprungstiefel, Greifhaken, Schneeballhandschuh, Absturzstelle, Iglu-Besuch, Gorilla-Rettung, friedlicher Dschungel, Begleiter).
+- **Noch nicht umgesetzt:** `KI-PLAN2.md` bis `KI-PLAN5.md`, wie sie jetzt im Repository liegen. Jeder Plan folgt in einem eigenen Commit. `Game-Build/` ist bis zum letzten dieser Commits der alte Stand.
 - Fortschritt schreibt nur noch `SaveSession` am Terminal beim Flugzeugwrack, keine andere Stelle.
 - Auf Wunsch des Nutzers: Beine drehen sich beim Laufen direkt mit (vom Nutzer bestätigt, nicht wieder träge machen).
 - Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut, ebenso Gesichter, Kleidung und Ausrüstung der Spielfigur. Kopfform, Nase, Ohren und Haare sind unverändert.

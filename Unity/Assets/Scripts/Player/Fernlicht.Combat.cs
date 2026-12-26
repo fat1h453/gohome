@@ -18,7 +18,7 @@ public sealed partial class Fernlicht
     /// <summary>Löst einen Angriff aus: Faustschlag oder, mit Handschuh, Schneeball.</summary>
     void Combat()
     {
-        if (attack > 0 || grapple > 0)
+        if (attack > 0 || grapple > 0 || BoostBlocksAttack)
             return;
         if (laser)
         {
@@ -49,7 +49,7 @@ public sealed partial class Fernlicht
             new Vector3(Sin(ang) * cp, -Sin(pan), Cos(ang) * cp).normalized * cfg.snowballSpeed;
         attack = 1f / Mathf.Max(.1f, cfg.snowballFireRate);
         kick = .12f / attackSpeed;
-        Sound("shot", .55f);
+        SnowThrown();
     }
 
     /// <summary>Bewegt den Schneeball und prüft Treffer.</summary>
@@ -59,7 +59,7 @@ public sealed partial class Fernlicht
             return;
         Vector3 next = snowballPosition + snowballVelocity * dt;
         Vector3 delta = next - snowballPosition;
-        if (beePresent && stage < 2)
+        if (BeeOut)
         {
             Vector3 beeCenter = new Vector3(beeX, beeY, beeZ);
             float beeT = Mathf.Clamp01(
@@ -90,7 +90,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < creatures.Count; i++)
         {
             Animal target = creatures[i];
-            if (target.health <= 0 || target.kind == KindFish)
+            if (target.health <= 0 || target.kind == KindFish || Peaceful(target))
                 continue;
             float targetY = target.y + SpeciesOf(target).centre;
             Vector3 center = new Vector3(target.x, targetY, target.z);
@@ -114,8 +114,6 @@ public sealed partial class Fernlicht
                 target.respawn = Max(cfg.respawnTime, 3.24f);
                 target.wind = 0;
                 target.recovery = 0;
-                if (target.kind == KindGorilla)
-                    DropFishingRod(target);
                 MaybeDropStar(center.x, center.y, center.z);
             }
             Burst(center.x, center.y, center.z, "flake", 12, .13f);
@@ -147,18 +145,6 @@ public sealed partial class Fernlicht
         snowballPosition = next;
         if ((snowballPosition - new Vector3(x, y, z)).sqrMagnitude > cfg.beamRange * cfg.beamRange)
             snowballFlying = false;
-    }
-
-    /// <summary>Der besiegte Gorilla lässt die Angel fallen. Nach seiner Wiederkehr passiert das nicht noch einmal.</summary>
-    void DropFishingRod(Animal gorilla)
-    {
-        if (rod || rodDropped || stage >= StageRod)
-            return;
-        dropX = gorilla.x;
-        dropZ = gorilla.z;
-        rodDropped = true;
-        Feedback(Txt("feedback.gorilla"), 2.2f, true);
-        Advance(StageRod);
     }
 
     /// <summary>Trefferprüfung für Nahkampf (tier 0) und frühere Strahlenwaffen (tier 1 und 2).</summary>
@@ -197,7 +183,12 @@ public sealed partial class Fernlicht
         for (int i = 0; i < creatures.Count; i++)
         {
             Animal e = creatures[i];
-            if (e.health <= 0 || e.kind == KindFish || (e.kind == KindGorilla && !laser))
+            if (
+                e.health <= 0
+                || e.kind == KindFish
+                || (e.kind == KindGorilla && !laser)
+                || Peaceful(e)
+            )
                 continue;
             float dis = D(e.x, e.z);
             if (dis > cfg.beamRange + 4)
@@ -287,10 +278,6 @@ public sealed partial class Fernlicht
             fz = enemy.z;
             Sound("splash", .69f);
             Advance(StageRod);
-        }
-        else if (enemy.kind == KindGorilla)
-        {
-            DropFishingRod(enemy);
         }
         else if (enemy.kind == KindWolf && Count(3) == 0)
             Advance(stage);

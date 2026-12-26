@@ -12,6 +12,11 @@ public sealed partial class Fernlicht
     {
         float range = cfg.guardRadius,
             eye = H(nx, nz) + 1.46f;
+        if (HostAway)
+        {
+            guardBlend = Lerp(guardBlend, 0, dt * 10); // im Iglu und auf dem Weg dorthin zielt er nicht
+            return;
+        }
         Animal wolf = null;
         if (cfg.guardEnabled > .5f)
             for (int i = 7; i <= 9; i++)

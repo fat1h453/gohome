@@ -83,7 +83,7 @@ public sealed partial class Fernlicht
         {
             id = "stats",
             label = "hud.stats",
-            standard = () => Anchored(.62f, .42f, 360, 250),
+            standard = () => Anchored(.62f, .42f, 360, StatsHeight),
             draw = area => DrawStatsPanel(area, 1),
             getSize = () => tabScale,
             setSize = v => tabScale = v,
@@ -454,19 +454,25 @@ public sealed partial class Fernlicht
     /// <summary>Meldung über eine neue Stufe, ergänzend zum Pfeil in der HP-Kugel.</summary>
     void DrawLevelUp(Rect area, float shown)
     {
-        bool sprint = orbLevelUpType < 1.5f;
+        bool sprint = orbLevelUpType < 1.5f,
+            boost = orbLevelUpType > 2.5f;
         string title = Txt("level.title"),
             note = sprint
                 ? Txt("level.sprint", sprintSkillLevel)
+                : boost ? Txt("level.boost", boostSkillLevel, BoostHeight())
                 : Txt("level.health", hpSkillLevel, hpPerLevel);
         if (Blank(title) && Blank(note))
             return;
+        Color accent =
+            sprint ? Brass
+            : boost ? BoostColor
+            : Mint;
         Fit(area, 330);
         uiAlpha *= shown;
         DrawPlate(area, platePanel, .92f);
-        Fill(At(10, 9, 5, 44), sprint ? Brass : Mint);
+        Fill(At(10, 9, 5, 44), accent);
         // Eine einzelne Zeile steht in der Mitte
-        Write(At(28, Blank(note) ? 17 : 6, 290, 28), title, 21, sprint ? Brass : Mint, bold: true);
+        Write(At(28, Blank(note) ? 17 : 6, 290, 28), title, 21, accent, bold: true);
         Write(At(28, Blank(title) ? 18 : 31, 290, 25), note, 19, Cream);
     }
 

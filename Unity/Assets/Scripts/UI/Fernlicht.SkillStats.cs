@@ -8,6 +8,10 @@ public sealed partial class Fernlicht
     Vector3 orbWorld; // Position der HP-Kugel in der Welt
     Vector3 guardMuzzle; // Mündung der Waffe des Inuit
     float projector; // Öffnung des Hologramms 0 bis 1
+    static readonly Color BoostColor = new Color(.79f, .6f, 1); // Lila des Dämpfungssprungs
+
+    /// <summary>Höhe des Hologramms. Mit Sprungstiefeln kommt der Dämpfungssprung dazu.</summary>
+    int StatsHeight => boots ? 332 : 250;
 
     /// <summary>Erzeugt die Symbole für die Fertigkeitsanzeige.</summary>
     void InitializeStatsIcon()
@@ -98,9 +102,9 @@ public sealed partial class Fernlicht
             hudStats,
             new Rect(
                 anchor.x + (right ? 100 : -460) * u,
-                anchor.y + (Sin(Time.unscaledTime * 1.9f) * 3 - 230) * u,
+                anchor.y + (Sin(Time.unscaledTime * 1.9f) * 3 - StatsHeight + 20) * u,
                 360 * u,
-                250 * u
+                StatsHeight * u
             )
         );
         // Das Hologramm wächst aus dem Gerät heraus
@@ -136,7 +140,7 @@ public sealed partial class Fernlicht
         return true;
     }
 
-    /// <summary>Inhalt des Hologramms: Tempo, Lebenspunkte und Fortschritt beider Fertigkeiten.</summary>
+    /// <summary>Inhalt des Hologramms: Tempo, Lebenspunkte und Fortschritt aller Fertigkeiten.</summary>
     void DrawStatsPanel(Rect area, float open)
     {
         Fit(area, 360);
@@ -145,7 +149,7 @@ public sealed partial class Fernlicht
         Color text = new Color(1, .97f, .8f),
             gold = new Color(1, .84f, .32f);
         Fill(area, new Color(.11f, .075f, .01f, .84f));
-        for (int i = 0; i < 250; i += 4)
+        for (int i = 0; i < StatsHeight; i += 4)
             Fill(
                 At(0, i, 360, 1),
                 new Color(1, .8f, .1f, .05f + .1f * Sq(Max(0, Sin(i * .035f - t * 3))))
@@ -154,10 +158,10 @@ public sealed partial class Fernlicht
         {
             bool left = i % 2 == 0,
                 top = i < 2;
-            Fill(At(left ? 0 : 326, top ? 0 : 247.5f, 34, 2.5f), gold);
-            Fill(At(left ? 0 : 357.5f, top ? 0 : 232, 2.5f, 18), gold);
+            Fill(At(left ? 0 : 326, top ? 0 : StatsHeight - 2.5f, 34, 2.5f), gold);
+            Fill(At(left ? 0 : 357.5f, top ? 0 : StatsHeight - 18, 2.5f, 18), gold);
         }
-        Fill(At(0, Mathf.Repeat(t * 46, 248), 360, 2), new Color(1, .85f, .18f, .25f));
+        Fill(At(0, Mathf.Repeat(t * 46, StatsHeight - 2), 360, 2), new Color(1, .85f, .18f, .25f));
 
         float boost = Mathf.Pow(sprintSkillSpeedMultiplier, sprintSkillLevel - 1);
         Write(At(14, 6, 190, 30), Txt("stats.title"), 23, text, bold: true);
@@ -208,6 +212,31 @@ public sealed partial class Fernlicht
         Write(
             At(14, 211, 332, 26),
             full ? Txt("stats.maxHealth") : Txt("stats.nextHealth", need - hpSkillProgress),
+            19,
+            text
+        );
+        if (boots)
+            DrawBoostStats(text);
+    }
+
+    /// <summary>Zeilen des Dämpfungssprungs: Höhe, Stufe und Fortschritt.</summary>
+    void DrawBoostStats(Color text)
+    {
+        StatsLine(243);
+        Write(At(14, 247, 210, 28), Txt("stats.jump", BoostHeight()), 20, text);
+        Write(
+            At(246, 247, 100, 28),
+            Txt("stats.level", boostSkillLevel, boostSkillMaxLevel),
+            20,
+            text,
+            TextAnchor.MiddleRight
+        );
+        float need = BoostSkillRequirement();
+        bool full = boostSkillLevel >= boostSkillMaxLevel;
+        StatsBar(281, full ? 1 : Sat(boostSkillProgress / need), BoostColor);
+        Write(
+            At(14, 293, 332, 26),
+            full ? Txt("stats.maxBoost") : Txt("stats.nextBoost", need - boostSkillProgress),
             19,
             text
         );

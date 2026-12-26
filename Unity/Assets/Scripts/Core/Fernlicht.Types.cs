@@ -49,6 +49,22 @@ public sealed partial class Fernlicht
         public float alert; // Restzeit des Warnzeichens, wenn das Tier die Spielfigur bemerkt
         public float climb; // Wespe: zusätzliche Flughöhe über Hindernissen
         public float circling; // Wespe: Drehsinn beim Umkreisen, 1 oder -1
+        public Mood mood; // Körpersprache friedlicher Tiere, siehe Fernlicht.JunglePeace.cs
+        public float slot; // Platz im Halbkreis vor der Figur (rad)
+        public float moodClock; // Zeit in der Folge der Gesten
+        public bool arrived; // steht an seinem Platz
+        public bool looted; // hat seine Beute schon verloren, siehe Fernlicht.Drops.cs
+
+        // Sprung des Gorillas, siehe Fernlicht.GorillaLeap.cs
+        public float leapWarn; // Restzeit des Duckens vor dem Absprung
+        public float leapWarnSpan;
+        public float leapSpan; // Dauer des Flugs, 0 = am Boden
+        public float leapTime; // vergangene Flugzeit
+        public float leapHeight; // Höhe des Bogens
+        public float leapPause; // Zeit bis zum nächsten Sprung
+        public float leapRest; // kurze Starre nach der Landung
+        public Vector3 leapFrom;
+        public Vector3 leapTo;
         public float stuck; // Wespe: Zeit, seit der sie an einem Hindernis festhängt
 
         // Sichtbarer Angriff, siehe Fernlicht.Blows.cs

@@ -6,8 +6,8 @@ public sealed partial class Fernlicht
     const int StatePlaying = 1; // Spiel läuft
     const int StatePaused = 2; // Pause oder Debug-Menü
     const int StateCrash = 4; // Absturzsequenz
-    const int StateEnding = 5; // Rettung durch das Shuttle
-    const int StateFinished = 6; // Endbildschirm
+    const int StateEnding = 5; // früher die Rettung durch das Shuttle, nicht mehr vergeben
+    const int StateFinished = 6; // früher der Endbildschirm, nicht mehr vergeben
     const int StateDead = 7; // Todesbildschirm
     const int StateDying = 8; // Todessequenz
     const int StateRescue = 9; // der platzierte Seestern bringt die Figur zurück, siehe Fernlicht.RespawnStar.cs
@@ -39,18 +39,18 @@ public sealed partial class Fernlicht
 
     // Questschritt (stage). 2 sowie 4 bis 6 stammen aus alten Spielständen und werden beim Laden zu 3.
     const int StageStart = 0;
-    const int StageRopes = 1; // beide Seile gefunden, Bienenstachel fehlt
+    const int StageRopes = 1; // Seil gefunden, Bienenstachel fehlt
     const int StageGrapple = 3; // Greifhaken gebaut
     const int StageSuit = 7; // Schneeanzug aus der Kiste
     const int StageGlove = 8; // Schneeball-Handschuh vom Inuit
-    const int StageRod = 9; // Angel fallen gelassen oder eingesammelt
+    const int StageRod = 9; // Angel von der Felsnadel geholt
     const int StageFish = 10; // Fisch gefangen
-    const int StageRescue = 11; // Fisch abgegeben, Rettung läuft
+    const int StageRescue = 11; // Fisch abgegeben, danach zählt ending, siehe Core/Fernlicht.Ending.cs
 
     // Angebotene Aktion (action)
     const int ActionNone = 0;
-    const int ActionRopeA = 1; // Wert wird zu ropes addiert
-    const int ActionRopeB = 2; // Wert wird zu ropes addiert
+    const int ActionRopeA = 1; // Seil aufheben, das ein Affe fallen ließ
+    const int ActionRopeB = 2; // früher das zweite Seil, nicht mehr vergeben
     const int ActionCatchBee = 3;
     const int ActionTalk = 7;
     const int ActionDeliverFish = 9;
@@ -61,4 +61,9 @@ public sealed partial class Fernlicht
     const int ActionFish = 14;
     const int ActionTakeRod = 15;
     const int ActionSave = 16; // Speicherknopf am Terminal, siehe World/Fernlicht.Terminal.cs
+    const int ActionTakeBoots = 17; // Sprungstiefel des Gorillas
+    const int ActionSit = 18; // auf den freien Stuhl im Iglu setzen
+    const int ActionNextLine = 19; // im Gespräch weiterblättern
+    const int ActionFling = 20; // den Riesenfelsen mit der Angel wegschleudern
+    const int ActionFollow = 21; // Gorilla: Folgen ein und aus
 }

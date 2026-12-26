@@ -111,8 +111,6 @@ public sealed partial class Fernlicht
                 continue;
             if (Ahead(t.x, t.z) < -35 - Abs(pan) * 54)
                 continue;
-            if (HidesRescue(t))
-                continue;
             if (t.id == "wood")
             {
                 renderingCanister = true;
@@ -135,88 +133,29 @@ public sealed partial class Fernlicht
                 AddToBatch(t, Sqrt(dx * dx + dz * dz));
         }
         FlushBatches();
-        if (D(-7, 9) < fireViewDistance || state == StateCrash)
-        {
-            float a = state == StateCrash ? 1 - Sat(sceneTime / 3.55f) : 0;
-            Put(
-                "plane",
-                -7,
-                1.52f + 21 * a,
-                9 + 29 * a,
-                2.6f,
-                .214f + .369f * a,
-                .132f + .489f * a,
-                1,
-                1,
-                1,
-                false
-            );
-            if (a <= 0)
-            {
-                for (int i = 0; i < 16; i++)
-                {
-                    float k = (clock * .16f + i * .47f) % 7.5f;
-                    float spread = .24f + k * .43f;
-                    float phase = clock * .19f + i * 1.71f;
-                    Obj(
-                        "coal",
-                        -9 + Sin(phase) * spread,
-                        1.72f + k * 4.25f,
-                        9 + Cos(phase * .83f) * spread,
-                        k,
-                        .48f + k * .18f
-                    );
-                }
-                Obj(
-                    "coal",
-                    -9 + Sin(clock * .07f) * 1.2f,
-                    32.2f,
-                    9 + Cos(clock * .08f) * .8f,
-                    clock * .04f,
-                    3.8f
-                );
-                for (int i = 0; i < 12; i++)
-                {
-                    float angle = i * .523599f + clock * .025f;
-                    float radius = 3.1f + .42f * Sin(i * 2.3f);
-                    Obj(
-                        "coal",
-                        -9 + Sin(clock * .07f) * 1.2f + Cos(angle) * radius,
-                        32.6f + Sin(angle * 2 + clock * .09f) * 1.55f,
-                        9 + Cos(clock * .08f) * .8f + Sin(angle) * radius * .76f,
-                        angle,
-                        2.45f + .55f * Sin(i * 1.7f + clock * .12f)
-                    );
-                }
-            }
-        }
+        DrawCrashSite();
         for (int i = 0; i < fires.Count; i++)
         {
             Thing p = fires[i];
-            if (
-                Dist(p.x - cx, p.z - cz) < fireViewDistance
-                || state == StateEnding
-                || state == StateFinished
-            )
+            if (Dist(p.x - cx, p.z - cz) < fireViewDistance)
             {
                 renderingCanister = true;
                 Obj("ring", p.x, p.y + .92f, p.z, clock * .31f, (.16f + .035f * Sin(clock * 2.8f)) * Glow(cfg.glowStation, p.x, p.z));
                 renderingCanister = false;
             }
         }
-        if (ropes == 0 || ropes == 2)
-            Obj("rope", ropeAX, H(ropeAX, ropeAZ), ropeAZ, .5f, 1.52f);
-        if (ropes == 0 || ropes == 1)
-            Obj("rope", ropeBX, H(ropeBX, ropeBZ), ropeBZ, 1.38f, 1.52f);
         for (int i = 0; i <= peaks.Count; i++)
         {
             Thing p = Anchor(i);
             Obj("dock", p.x + 1.55f, p.y, p.z, 0, 1);
         }
-        if (stage < StageSuit)
+        if (!coat)
             Obj("chest", boxX, H(boxX, boxZ) - .06f, boxZ, .81f, 1);
-        if (D(nx, nz) < cfg.seePeople || state == StateEnding || state == StateFinished)
-            Person(nx, H(nx, nz), nz, guardYaw, 2, true);
+        if (D(nx, nz) < cfg.seePeople)
+        {
+            Vector3 host = HostAt();
+            Person(host.x, host.y, host.z, guardYaw, 2, true);
+        }
         float flashBeacon = Sq(Sq(Max(0, Cos(clock * 4.25f)))),
             mastGlow = Glow(cfg.glowMast, mastX, mastZ);
         Obj("light", mastX, mastY + 12.45f, mastZ, 0, (.47f + flashBeacon * .61f) * mastGlow);
@@ -242,9 +181,13 @@ public sealed partial class Fernlicht
             );
         }
         DrawDecor();
+        DrawRodRoute();
         Fauna();
+        DrawShockwave();
         DrawStars();
         DrawTerminal();
+        DrawIglooRoom();
+        DrawBoulder();
         Weather();
         if (
             state == StateEditor
@@ -256,24 +199,8 @@ public sealed partial class Fernlicht
         )
         {
             Person(x, y, z, dir, coat ? 1 : 0, false);
-            if (grapple > 0)
-            {
-                Beam(x, y + 1.27f, z, gx + 1.55f, gy + 2.01f, gz, .043f);
-                Obj("grapnel", gx + 1.55f, gy + 2.18f, gz, dir, 1.2f);
-            }
-            if (laser && snowballFlying)
-            {
-                renderingSnowballProjectile = true;
-                Obj(
-                    "light",
-                    snowballPosition.x,
-                    snowballPosition.y,
-                    snowballPosition.z,
-                    clock,
-                    .13f
-                );
-                renderingSnowballProjectile = false;
-            }
+            DrawGrapple();
+            DrawSnowball();
             if (inuitBeamTimer > 0 && D(nx, nz) < cfg.seePeople)
                 Beam(
                     guardMuzzle.x,
@@ -284,45 +211,6 @@ public sealed partial class Fernlicht
                     inuitBeamZ,
                     .027f
                 );
-        }
-        if (state == StateEnding || state == StateFinished)
-        {
-            float t = Curve(Sat((ceremony - 3) / 4));
-            float altitude = 7.02f + 34 * (1 - t) + Sq(Max(0, ceremony - 10)) * 2.43f;
-            if (ceremony > 2.7f)
-            {
-                Put("shuttle", nx + 6, altitude, nz + 8, -1.2f, 0, 0, 1, 1, 1, false);
-                Root(nx + 6, altitude, nz + 8, -1.2f, 0, 0, 1);
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    for (int i = 0; i < 5; i++)
-                    {
-                        float b = (clock * 3.23f + i * .29f) % 1.451f;
-                        float size = 1.28f - .57f * b;
-                        Put("ring", s * 3.23f, -1.19f - b, 0, 0, 0, 0, size, size, size, true);
-                    }
-                }
-            }
-            float approach = Curve(Sat((ceremony - 5.8f) / 3.26f));
-            if (ceremony < 9.21f)
-                Person(
-                    Lerp(x, nx + 6, approach),
-                    Lerp(y, 7.23f, approach),
-                    Lerp(z, nz + 8, approach),
-                    .68f,
-                    1,
-                    false
-                );
-            if (ceremony > 6 && ceremony < 10)
-                for (int i = 0; i < 10; i++)
-                    Obj(
-                        "ring",
-                        nx + 6,
-                        3.8f + ((ceremony * 1.9f + i * .31f) % 3.23f),
-                        nz + 8,
-                        0,
-                        2.4f
-                    );
         }
         for (int i = 0; i < motes.Count; i++)
         {
@@ -344,20 +232,6 @@ public sealed partial class Fernlicht
         BubblePose(aspect);
         ProjectKey(aspect);
         state = paused;
-    }
-
-    /// <summary>
-    /// Bäume und Eis, die im Abspann zwischen der festen Kamera, dem Inuit und dem Shuttle stünden. Die ganze
-    /// Kamerafahrt liegt dicht an der Linie vom Inuit nach (+16, +19), siehe FrameCamera im Zustand StateEnding.
-    /// </summary>
-    bool HidesRescue(Thing t)
-    {
-        if (state != StateEnding && state != StateFinished || t.id != "pine" && t.id != "ice")
-            return false;
-        float dx = t.x - nx,
-            dz = t.z - nz;
-        float along = Mathf.Clamp01((dx * 16 + dz * 19) / (16 * 16 + 19 * 19));
-        return Dist(dx - 16 * along, dz - 19 * along) < 4.2f + 1.5f * t.s;
     }
 
     /// <summary>Lädt alle Modelle aus Lumen.bytes. Aufbau je Modell: Name (16 Zeichen), Anzahl Punkte, Anzahl Indizes, Punkte mit Farbe, Indizes.</summary>
@@ -455,7 +329,7 @@ public sealed partial class Fernlicht
             skillLevelUpToast,
             Max(0, cfg.notice - skillLevelUpToast),
             cfg.arrow,
-            orbLevelUpType
+            orbLevelUpType > 2.5f ? 0 : orbLevelUpType // Dämpfungssprung: Pfeil ohne Symbol
         );
         materials[9].SetVector("_LevelPulse", levelPulse);
         materials[11].SetVector("_LevelPulse", levelPulse);
@@ -471,6 +345,8 @@ public sealed partial class Fernlicht
             Rotation(heading, tilt, roll),
             Vector3.one * size
         );
+        if (figureMoved)
+            parent = figureTurn * parent;
     }
 
     /// <summary>Zeichnet ein Modell mit freier Drehung und Größe und wählt das passende Material.</summary>
@@ -499,12 +375,9 @@ public sealed partial class Fernlicht
             || id == "polarHood"
             || id == "trailCap";
         bool hairMesh = id == "hairShort" || id == "hairLong" || id == "hairCurly";
-        bool snowGloveMesh =
-            (renderingPlayer && laser && id == "light")
-            || (renderingSnowballProjectile && id == "light");
         Material mat;
-        if (snowGloveMesh)
-            mat = materials[14];
+        if (id.StartsWith("kit", System.StringComparison.Ordinal))
+            mat = QuestMaterial(id);
         else if (renderingPlayer)
             mat =
                 (id == "exo" || id == "opticVisor" || id == "earHeadset")
@@ -545,7 +418,10 @@ public sealed partial class Fernlicht
         if (!renderingPlayer && id == "gun2")
             guardMuzzle = matrix.MultiplyPoint3x4(new Vector3(0, .031f, .397f));
         if (renderingPlayer && (id == "exo" || id == "harness0" || id == "harness1"))
-            orbWorld = matrix.MultiplyPoint3x4(new Vector3(0, .432f, -.466f));
+            // Das Hologramm soll bei der Drehung im Dämpfungssprung nicht mitkreisen
+            orbWorld = (figureMoved ? figureTurn.inverse * matrix : matrix).MultiplyPoint3x4(
+                new Vector3(0, .432f, -.466f)
+            );
         if (
             CastsShadow(id) && Dist(matrix.m03 - cx, matrix.m23 - cz) < cfg.seeShadow + 10
             || id.StartsWith("land")

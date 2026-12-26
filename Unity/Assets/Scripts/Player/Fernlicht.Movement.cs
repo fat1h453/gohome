@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Fortbewegung und Greifhaken.
+// Fortbewegung. Der Greifhaken steht in Fernlicht.Grapple.cs, der Dämpfungssprung in Fernlicht.JumpBoots.cs.
 public sealed partial class Fernlicht
 {
     /// <summary>Übernimmt die Eingaben eines Bildes, unabhängig vom Eingabegerät.</summary>
@@ -45,63 +45,13 @@ public sealed partial class Fernlicht
         return peaks[index - 1];
     }
 
-    /// <summary>Sucht die Station, auf die die Spielfigur schaut. Erlaubt sind nur benachbarte Stationen.</summary>
-    int TetherTarget()
-    {
-        int best = -1;
-        float score = -2,
-            bestDistance = 999;
-        for (int i = 0; i <= peaks.Count; i++)
-        {
-            Thing t = Anchor(i);
-            float dis = D(t.x, t.z);
-            if (dis > cfg.grappleRange || dis < 2.1f)
-                continue;
-            if (action != ActionGrappleReturn && Abs(i - peak) > 1)
-                continue;
-            if (i == peak && Abs(y - t.y) < 2.5f)
-                continue;
-            float facing = ((t.x - x) * Sin(yaw) + (t.z - z) * Cos(yaw)) / dis;
-            if (facing > score + .025f || (Abs(facing - score) <= .025f && dis < bestDistance))
-            {
-                best = i;
-                score = facing;
-                bestDistance = dis;
-            }
-        }
-        return best;
-    }
-
-    /// <summary>Startet den Flug mit dem Greifhaken.</summary>
-    void Tether()
-    {
-        if (ropes < 3 || grapple > 0 || latch > 0)
-            return;
-        int best = TetherTarget();
-        if (best < 0)
-            return;
-        Thing p = Anchor(best);
-        gx = p.x;
-        gy = p.y;
-        gz = p.z;
-        markIndex = best;
-        startX = x;
-        startY = y;
-        startZ = z;
-        grapple = 1;
-        u = 0;
-        v = 0;
-        w = 0;
-        dir = Atan2(gx - x, gz - z);
-        Sound("rope", .86f);
-        shake = .091f;
-    }
-
     /// <summary>Bewegt die Spielfigur: Greifhaken, Laufen, Springen, Schwerkraft, Schritte und Sprint-Training.</summary>
     void Travel(float dt)
     {
         if (grapple > 0)
         {
+            if (HookFlying(dt))
+                return;
             grapple = Max(0, grapple - dt * cfg.grappleSpeed);
             float t = 1 - grapple;
             float k = Curve(t);
@@ -137,10 +87,11 @@ public sealed partial class Fernlicht
             speed *= cfg.aimSpeed;
         u = Lerp(u, moveX * speed, dt * cfg.accel);
         w = Lerp(w, moveZ * speed, dt * cfg.accel);
-        if (grounded && jump && !sneak)
+        if (!BootJump(dt) && grounded && jump && !sneak)
         {
             v = cfg.jumpForce;
             grounded = false;
+            hopping = true;
             Sound("jump", .52f);
         }
         float a = x + u * dt,
@@ -161,6 +112,7 @@ public sealed partial class Fernlicht
         float h = Max(solvedFloor, H(a, c));
         if (
             h > y + .176f
+            || ClimbsHill(a, c)
             || (DX(a, c) > 87 && h - y > Max(.024f, Dist(a - x, c - z) * 1.31f) && v <= 0)
         )
         {
@@ -250,9 +202,12 @@ public sealed partial class Fernlicht
         camY = y;
         peak = stepIndex;
         grapple = 0;
+        ResetBoost();
         latch = 0;
         grounded = true;
         invul = 4;
+        EndVisit();
+        flingClock = -1;
         biome = Zone(x, z);
         Nearby();
     }

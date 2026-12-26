@@ -51,6 +51,8 @@ public static class FernCheck
             UnityEngine.Object.DestroyImmediate(figureWorld.gameObject);
             FernTerminal.Check(Expect);
             FernBlows.Check(Expect);
+            FernGear.Check(NewWorld, KnownWorlds.Keys, Expect);
+            FernEnding.CheckPlaces(Expect);
             ExportIntro();
         }
         finally
@@ -88,17 +90,35 @@ public static class FernCheck
         UnityEngine.Object.DestroyImmediate(game.gameObject);
     }
 
-    /// <summary>Spielt die Quest mit den echten Spielmethoden durch, vom Handschuh bis zur Rettung.</summary>
+    /// <summary>Spielt die Quest mit den echten Spielmethoden durch, vom Handschuh bis zum Gorilla als Begleiter.</summary>
     static void CheckQuest()
     {
         var game = NewWorld(42);
         Set(game, "state", 1);
         Act(game, 7);
         Expect(!(bool)Get(game, "laser"), "Quest: Handschuh gibt es schon ohne Schneeanzug");
+        // Ein besiegter Affe verliert das Seil, dazu kommt der Stachel
+        Set(Get(game, "cfg"), "ropeChance", 100f);
+        object monkey = FindAnimal(game, "monkey");
+        ThrowAt(game, monkey, .6f);
+        Expect((float)Get(monkey, "health") <= 0, "Quest: Affe lässt sich nicht besiegen");
+        Call(game, "TickDrops", 1f / 90);
+        Expect((bool)Get(game, "ropeDropped"), "Quest: Affe lässt das Seil nicht fallen");
+        var rope = (Vector3)Get(game, "ropeDrop");
+        StandAt(game, rope.x + .8f, rope.y, rope.z);
+        Expect((int)Get(game, "action") == 1, "Quest: Seil wird nicht angeboten");
         Act(game, 1);
-        Act(game, 2);
+        Expect((int)Get(game, "stage") == 1, "Quest: Seil bringt den Fortschritt nicht weiter");
         Set(game, "stinger", true);
         Call(game, "Assemble");
+        Expect((bool)Property(game, "HasGrapple"), "Quest: kein Greifhaken");
+        StandAt(
+            game,
+            (float)Get(game, "boxX") + 1.5f,
+            (float)Call(game, "H", Get(game, "boxX"), Get(game, "boxZ")),
+            (float)Get(game, "boxZ")
+        );
+        Expect((int)Get(game, "action") == 12, "Quest: Kiste wird nicht angeboten");
         Act(game, 12);
         Expect((bool)Get(game, "coat"), "Quest: kein Schneeanzug");
         Act(game, 7);
@@ -107,8 +127,23 @@ public static class FernCheck
         object gorilla = ((IList)Get(game, "creatures"))[13];
         ThrowAt(game, gorilla);
         Expect((float)Get(gorilla, "health") <= 0, "Quest: Gorilla lässt sich nicht besiegen");
-        Expect((bool)Get(game, "rodDropped"), "Quest: Gorilla lässt die Angel nicht fallen");
+        Call(game, "TickDrops", 1f / 90);
+        Expect((bool)Get(game, "bootsDropped"), "Quest: Gorilla lässt die Stiefel nicht fallen");
+        Expect((int)Get(game, "stage") == 8, "Quest: Gorilla bringt noch die Angel");
+        var found = (Vector3)Get(game, "bootsDrop");
+        StandAt(game, found.x + .8f, found.y, found.z);
+        Expect((int)Get(game, "action") == 17, "Quest: Stiefel werden nicht angeboten");
+        Act(game, 17);
+        Expect((bool)Get(game, "boots"), "Quest: Stiefel lassen sich nicht aufheben");
+        // Die Angel gibt es nur oben auf der Felsnadel
+        float rodX = (float)Get(game, "dropX"),
+            rodZ = (float)Get(game, "dropZ");
+        StandAt(game, rodX + 1.9f, (float)Call(game, "H", rodX, rodZ), rodZ);
+        Expect((int)Get(game, "action") != 15, "Quest: Angel ist vom Boden aus erreichbar");
+        StandAt(game, rodX + .5f, (float)Get(game, "dropY"), rodZ);
+        Expect((int)Get(game, "action") == 15, "Quest: Angel wird nicht angeboten");
         Act(game, 15);
+        Expect((int)Get(game, "stage") == 9, "Quest: Angel bringt den Fortschritt nicht weiter");
         Expect((bool)Get(game, "rod"), "Quest: Angel lässt sich nicht aufheben");
 
         object fish = ((IList)Get(game, "creatures"))[14];
@@ -119,13 +154,14 @@ public static class FernCheck
 
         Call(game, "Revive", 13);
         ThrowAt(game, gorilla);
+        Call(game, "TickDrops", 1f / 90);
         Expect(
-            (int)Get(game, "stage") == 10 && !(bool)Get(game, "rodDropped"),
+            (int)Get(game, "stage") == 10 && !(bool)Get(game, "bootsDropped"),
             "Quest: zweiter Sieg über den Gorilla wirft den Fortschritt zurück"
         );
 
-        Act(game, 9);
-        Expect((int)Get(game, "state") == 5, "Quest: Rettung startet nicht");
+        // Der Schluss: Fisch abgeben, Besuch im Iglu, Riesenfelsen, Begleiter
+        FernEnding.CheckQuestEnd(game, Expect);
         UnityEngine.Object.DestroyImmediate(game.gameObject);
     }
 
@@ -660,6 +696,18 @@ public static class FernCheck
             Call(game, "TickSnowball", 1f / 90);
         }
     }
+
+    /// <summary>Stellt die Figur an einen Ort und ermittelt die angebotene Aktion.</summary>
+    static void StandAt(Fernlicht game, float a, float b, float c)
+    {
+        Set(game, "x", a);
+        Set(game, "y", b);
+        Set(game, "z", c);
+        Call(game, "Nearby");
+    }
+
+    static object Property(object target, string name) =>
+        target.GetType().GetProperty(name, Any).GetValue(target);
 
     static void Act(Fernlicht game, int action)
     {

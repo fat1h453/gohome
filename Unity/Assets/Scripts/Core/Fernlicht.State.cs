@@ -41,7 +41,7 @@ public sealed partial class Fernlicht
     int state = StateEditor; // Spielzustand, siehe State-Konstanten
     int stage = StageStart; // Questschritt, siehe Stage-Konstanten
     int biome = BiomeJungle; // Biom der Spielfigur, siehe Biome-Konstanten
-    int ropes = 0; // gefundene Seile: 1 = Seil A, 2 = Seil B, 3 = beide
+    int ropes = 0; // 0 = kein Seil, 1 = Seil dabei, 3 = Greifhaken gebaut, siehe SettleGrapple
     int peak = 0; // aktuelle Greifhaken-Station
     int markIndex = 0; // Zielstation des Greifhakens
     int slot = 0; // nächster freier Partikelplatz
@@ -100,7 +100,7 @@ public sealed partial class Fernlicht
     int characterSkinTone = 0; // Hautfarbe
     int characterHairTone = 0; // Haarfarbe
     float skillLevelUpToast = 0; // Restzeit der Stufenanzeige
-    float orbLevelUpType = 0; // Art der Stufenanzeige: 1 = Sprint, 2 = HP
+    float orbLevelUpType = 0; // Art der Stufenanzeige: 1 = Sprint, 2 = HP, 3 = Dämpfungssprung
     float maxLife = 100f; // höchste Lebenspunkte
     float hpSkillProgress = 0; // Fortschritt zur nächsten HP-Stufe
     float hpSkillBaseSeconds = 50f; // zu heilende Lebenspunkte für die erste Stufe
@@ -122,7 +122,6 @@ public sealed partial class Fernlicht
     bool creatureRendering = false; // gerade werden Tiere gezeichnet
     bool renderingPlayer = false; // gerade wird die Spielfigur gezeichnet
     bool renderingCanister = false; // gerade wird eine Heilstation gezeichnet
-    bool renderingSnowballProjectile = false; // gerade wird der Schneeball gezeichnet
     bool characterEditorOpen = false; // Figureneditor ist offen
     int characterPalette = 0; // Anzugfarbe
     int dayMode = 0; // 0 = automatisch, 1 = Tag, 2 = Nacht
@@ -147,7 +146,7 @@ public sealed partial class Fernlicht
     float beeAttackCooldown = 0; // Zeit bis zum nächsten Stich
     float beeHealth = 1; // Lebenspunkte der Biene
     bool beePresent = true; // Biene ist da
-    float ceremony = 0; // Ablaufzeit von Gespräch und Abspann
+    float ceremony = 0; // Ablaufzeit des Gesprächs
     float deathTimer = 0; // Ablaufzeit der Todessequenz
     float accum = 0; // noch nicht simulierte Zeit
     float fade = 0; // Einblendung nach dem Erscheinen
@@ -232,7 +231,6 @@ public sealed partial class Fernlicht
     bool coat = false; // besitzt den Schneeanzug
     bool rod = false; // besitzt die Angel
     bool laser = false; // besitzt den Schneeball-Handschuh (früher Laser)
-    bool rodDropped = false; // Angel liegt in der Welt
     float delay = 0; // Zeit bis der Faustschlag trifft
     float walkRate = 0; // geglättete Laufgeschwindigkeit
     float sprintBlend = 0; // Anteil der Sprintanimation

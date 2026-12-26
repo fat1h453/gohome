@@ -7,6 +7,7 @@ using UnityEngine;
 public sealed partial class Fernlicht
 {
     const string HiddenStation = "woodOff"; // Kennung ausgeblendeter Stationen, siehe Exists
+    const string HiddenCanister = "jugOff"; // Kennung der früheren Kanister in der Wüste
     const float MostStations = 3; // höchster Wert des Reglers
 
     static readonly DecorKind stationSpace = new DecorKind { id = "wood", room = 2.8f };
@@ -24,6 +25,20 @@ public sealed partial class Fernlicht
     int seedSolids; // Zahl der Hindernisse ohne zusätzliche Stationen
     int stationsShown; // zuletzt hergestellte Anzahl
     bool extrasFound; // extraStations ist für diesen Seed berechnet
+
+    /// <summary>
+    /// In der Wüste gibt es keine Atmungskanister mehr. Sie bleiben ausgeblendet in den Weltdaten, damit die bekannten
+    /// Seeds gleich bleiben.
+    /// </summary>
+    void HideDesertCanisters()
+    {
+        foreach (Thing p in props)
+            if (p.id == "jug")
+                p.id = HiddenCanister;
+        foreach (Thing solid in solids)
+            if (solid.id == "jug")
+                solid.id = HiddenCanister;
+    }
 
     /// <summary>Merkt sich die Stationen einer neuen Welt. Läuft am Ende von Layout.</summary>
     void ResetStations()
@@ -169,6 +184,8 @@ public sealed partial class Fernlicht
     /// <summary>Abstand zu anderen Stationen und zu den Heimatplätzen der Tiere.</summary>
     bool StationFits(float a, float c, float gap)
     {
+        if (NearRoute(a, c))
+            return false;
         foreach (Thing other in stations)
             if (Dist(a - other.x, c - other.z) < gap)
                 return false;

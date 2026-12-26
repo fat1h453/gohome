@@ -346,3 +346,14 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 **Texte:** 190 Dialog- und Anzeigetexte in 14 Gruppen, alle auf der Debug-Seite Texts änderbar, ein leerer Text blendet sein Popup aus (`UI/Fernlicht.Texts.cs`).
 
 **Sichtweiten:** 16 Regler auf der Debug-Seite Distance: Modelle, Bäume, Gras, Gelände, Wolken, Dekoration, Effekte, Tiere, Leuchtaugen, Figuren, Lampen, Schatten, Nebel und Sichtbarkeit der Stationen. Messung: `FernPerf`.
+## 19. KI-PLAN: Questschluss und Ausrüstung
+
+**Ausrüstung:** Sprungstiefel mit aufladbarem Boost (`Player/Fernlicht.JumpBoots.cs`), neuer Greifhaken (`Player/Fernlicht.Grapple.cs`), Schneeballhandschuh (`Player/Fernlicht.SnowGlove.cs`). Der Gorilla springt im Angriff (`Creatures/Fernlicht.GorillaLeap.cs`), Beute liegt sichtbar in der Welt (`Creatures/Fernlicht.Drops.cs`).
+
+**Absturzstelle:** Feuer und Licht am Wrack (`Rendering/Fernlicht.CrashSite.cs`).
+
+**Questschluss:** Der abgegebene Fisch beendet das Spiel nicht mehr. Der Inuit lädt ins begehbare Iglu ein (`World/Fernlicht.IglooVisit.cs`, `Rendering/Fernlicht.IglooRoom.cs`), danach liegt der Gorilla im Dschungel unter einem Felsen, den die Figur mit der Angel wegschleudert (`Creatures/Fernlicht.BoulderRescue.cs`). Der Ablauf steht in `Core/Fernlicht.Ending.cs`.
+
+**Friedlicher Dschungel:** `JunglePeace` schaltet das Verhalten um, `Peaceful(e)` ist die Liste der freundlichen Arten (`Creatures/Fernlicht.JunglePeace.cs`). Der Gorilla folgt auf Wunsch mit E (`Creatures/Fernlicht.Companion.cs`) und gräbt sich bei einer Niederlage ein (`Creatures/Fernlicht.Burrow.cs`).
+
+**Spielstand:** neu sind `fernlicht.ending`, `fernlicht.apeFollows` und die Stiefel, alle nur über `SaveSession`. Alte Stände der letzten Queststufe beginnen bei der Einladung.

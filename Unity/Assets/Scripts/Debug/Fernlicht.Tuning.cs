@@ -18,6 +18,9 @@ public sealed partial class Fernlicht
         public float seeEffects = 45; // Gischt am Kühlrohr
         public float seeAnimals = 95;
         public float seeEyes = 45; // Leuchtaugen bei Nacht
+        public float wreckFire = 1; // Größe der Feuer am Raumschiff, 0 = aus
+        public float wreckLight = 1; // Feuerschein auf der Umgebung, 0 = aus
+        public float wreckSmoke = 1; // Dichte des Rauchs dort, 0 = aus
         public float seePeople = 120; // Inuit, Biene, Respawnkanister
         public float seeLamps = 35; // Lichtschein von Lampen, ab der Figur
 
@@ -38,7 +41,7 @@ public sealed partial class Fernlicht
         public float glowCrate = GlowFar;
         public float glowItems = GlowFar; // Seile und Angel, wenn sie in der Welt liegen
         public float glowInuit = GlowFar; // Ausrüstung des Inuit
-        public float glowShuttle = GlowFar;
+        public float glowRoom = GlowFar; // Lichterkette und Hängelampe im Iglu
         public float glowStar = GlowFar; // Respawnkanister
         public float glowSignal = GlowFar; // blinkende Masten im Schnee
         public float glowSolar = GlowFar;
@@ -249,6 +252,62 @@ public sealed partial class Fernlicht
         public float termKeyBright = 1.0f; // Speicherknopf: Helligkeit
         public float termReach = 2.4f; // Speicherknopf: bedienbar bis zu diesem Abstand (m)
         public float starFall = 4.0f; // aus dieser Höhe fällt die Figur noch zu Boden, sonst wird sie getragen (m)
+
+        // Greifhaken und Beute, Debug-Seite Gear
+        public float ropeChance = 50.0f; // Wahrscheinlichkeit für ein Seil je besiegtem Affen (%)
+        public float ropeCertain = 4; // spätestens dieser Affe hat eins, 0 = keine Garantie
+        public float grappleGround = 1; // so viele Hügel sind vom Wüstenboden aus erreichbar, von unten gezählt
+        public float hookTime = 0.32f; // so lange fliegt der Haken, bevor das Seil die Figur zieht (s)
+        public float ropeWaveHeight = 0.42f; // Ausschlag der Welle im Seil (m)
+        public float ropeWaveLength = 6.5f; // Abstand zweier Wellenberge (m)
+        public float ropeWaveSpeed = 2.2f; // Wellen je Sekunde
+
+        // Dämpfungssprung, Debug-Seite Gear. Stufe und Bedarf stehen auf der Seite Skills
+        public float boostHeight = 3.4f; // Sprunghöhe auf Stufe 1 (m), ein Stamm ist 2,6 m höher als der vorige
+        public float boostAttackLevel = 4; // ab dieser Stufe sind dabei Angriffe möglich
+        public float boostAirLevel = 7; // ab dieser Stufe geht ein weiterer Abstoß in der Luft
+        public float boostAirJumps = 1; // Zahl der Abstöße in der Luft
+        public float boostWindow = 0.35f; // so lange nach dem Aufkommen zählt die Eingabe noch (s)
+        public float boostSquash = 0.09f; // Dauer des Stauchens vor dem Abstoß (s)
+        public float boostSpins = 2; // Umdrehungen der Figur
+
+        // Sprung des Gorillas, Debug-Seite Animals
+        public float apeLeap = 1.0f; // Gorilla springt mit seinen Stiefeln (1 = ja)
+        public float apeLeapNear = 4.5f; // kleinster Abstand für einen Sprung (m)
+        public float apeLeapFar = 17.0f; // größter Abstand (m)
+        public float apeLeapWarning = 0.75f; // Dauer des Duckens vor dem Absprung (s)
+        public float apeLeapHeight = 4.5f; // Höhe des Bogens (m)
+        public float apeLeapSpeed = 11.0f; // Tempo über Grund (m/s)
+        public float apeLeapRadius = 2.3f; // so nah trifft die Landung (m)
+        public float apeLeapPause = 6.0f; // Pause zwischen zwei Sprüngen (s)
+
+        // Iglu, Riesenfelsen und die Freunde im Dschungel, Debug-Seite Jungle
+        public float visitTalk = 1.0f; // Dauer der Stimme je Zeile im Iglu
+        public float visitAuto = 0.0f; // blättert nach so vielen Sekunden selbst weiter, 0 = nur mit E
+        public float hostWait = 3.2f; // so lange bleibt der Inuit nach der Einladung stehen (s)
+        public float hostSpeed = 1.5f; // Tempo des Inuit auf dem Weg ins Iglu (m/s)
+        public float roomLight = 2.0f; // Helligkeit der Hängelampe im Iglu
+        public float boulderSize = 1.5f; // Halbmesser des Riesenfelsens (m)
+        public float flingReach = 6.5f; // von hier aus erreicht ihn die Angel (m)
+        public float flingSpeed = 1.0f; // Tempo der ganzen Bewegung
+        public float flingForce = 64.0f; // Tempo des Felsens beim Abheben (m/s)
+        public float flingHeight = 320.0f; // ab dieser Höhe ist er nicht mehr zu sehen (m)
+        public float thanksTime = 16.0f; // Dauer des Danks nach der Rettung (s)
+        public float greetTime = 9.0f; // Dauer der Begrüßung (s)
+        public float greetPause = 45.0f; // so lange muss die Figur fort gewesen sein (s)
+        public float joyRing = 3.4f; // Abstand der Tiere zur Figur dabei (m)
+        public float joyRun = 7.5f; // Tempo, mit dem sie herbeilaufen (m/s)
+        public float joyBeat = 1.9f; // Dauer einer Geste (s)
+        public float jungleVolume = 1.0f; // Lautstärke von Freude, Klagen, Schnarchen und Felsen
+        public float snoreLetters = 1.0f; // schlafende Freunde zeigen Z (1 = ja)
+        public float apeGap = 5.0f; // Begleiter: ab diesem Abstand zu seinem Platz läuft er nach (m)
+        public float apeRun = 7.8f; // Begleiter: höchstes Tempo (m/s)
+        public float apeLost = 27.0f; // Begleiter: ab hier taucht er hinter der Kamera wieder auf (m)
+        public float apeTalk = 3.0f; // Begleiter: E wirkt bis zu diesem Abstand (m)
+        public float apeGuard = 15.0f; // Begleiter: bekämpft Angreifer bis zu diesem Abstand zur Figur (m)
+        public float apePower = 3.0f; // Begleiter: Schaden je Hieb
+        public float apeRest = 0.9f; // Begleiter: Pause zwischen zwei Hieben (s)
+        public float apeWade = -1.45f; // Begleiter: so tief watet er höchstens (Höhe, Wasser liegt bei -1)
     }
 
     readonly Tuning cfg = new Tuning(); // aktuelle Einstellwerte, im Debug-Menü änderbar
@@ -286,6 +345,7 @@ public sealed partial class Fernlicht
         }
         hpSkillLevel = Mathf.Min(hpSkillLevel, hpSkillMaxLevel);
         sprintSkillLevel = Mathf.Min(sprintSkillLevel, sprintSkillMaxLevel);
+        boostSkillLevel = Mathf.Min(boostSkillLevel, boostSkillMaxLevel);
         maxLife = 100f + (hpSkillLevel - 1) * hpPerLevel;
         LoadInterface();
         if (beePresent)

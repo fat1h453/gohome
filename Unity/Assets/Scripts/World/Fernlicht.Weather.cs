@@ -365,7 +365,8 @@ public sealed partial class Fernlicht
                 * cfg.weather
                 * .5f
                 * (1 + layer.gust * gustLevel)
-                * Mathf.Lerp(layer.night, 1, daylight);
+                * Mathf.Lerp(layer.night, 1, daylight)
+                * (1 - indoors);
             if (count < 1)
                 continue;
             float wind = BiomeWind(layer.biome) * layer.wind * (1 + gustLevel * .7f);

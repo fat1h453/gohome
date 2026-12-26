@@ -23,6 +23,8 @@ public sealed partial class Fernlicht
         PageSkills,
         PageQuest,
         PageActions,
+        PageGear,
+        PageJungle,
         PageRespawn,
         PageTexts,
         PageTerminal,
@@ -169,6 +171,9 @@ public sealed partial class Fernlicht
             case PageActions:
                 DrawActionTools();
                 break;
+            case PageJungle:
+                DrawJungleTools();
+                break;
             case PageRespawn:
                 DrawStarTools();
                 break;
@@ -208,14 +213,16 @@ public sealed partial class Fernlicht
 
     void DrawQuestTools()
     {
-        bool grapple = ropes >= 3;
+        bool grapple = HasGrapple;
         (string, bool, Action)[] buttons =
         {
             ("Winter suit", coat, () => GrantDebugItems(0)),
             ("Fishing rod", rod, () => GrantDebugItems(1)),
             ("Snowball glove", laser, () => GrantDebugItems(2)),
             ("Grapple", grapple, () => GrantDebugItems(3)),
-            ("All gear", coat && rod && laser && grapple, () => GrantDebugItems(4)),
+            ("Jump boots", boots, () => GrantDebugItems(5)),
+            ("Drop rope here", ropeDropped, DropRopeHere),
+            ("All gear", coat && rod && laser && grapple && boots, () => GrantDebugItems(4)),
         };
         ToolNote("Gear");
         DrawGrid(buttons);
@@ -224,8 +231,8 @@ public sealed partial class Fernlicht
             ("Wreck", false, () => WarpTo(0, 0, 0)),
             ("Gorilla", false, () => WarpTo(apeX, apeZ + 5, 0)),
             ("Bee", false, () => WarpTo(hiveX, hiveZ + 5, 0)),
-            ("Rope A", false, () => WarpTo(ropeAX, ropeAZ + 1, 0)),
-            ("Rope B", false, () => WarpTo(ropeBX, ropeBZ + 1, 0)),
+            ("Monkey", false, WarpToMonkey),
+            ("Rod trunks", false, WarpToTrunks),
             ("Inuit", false, () => WarpTo(nx, nz + 2, 0)),
             ("Fishing pond", false, () =>
                 WarpTo(RX(4, pondA + 10, pondC), RZ(4, pondA + 10, pondC), 0)
@@ -239,6 +246,59 @@ public sealed partial class Fernlicht
             ("Ledge 4", false, () => WarpTo(Anchor(4).x, Anchor(4).z, 4)),
             ("Ledge 5", false, () => WarpTo(Anchor(5).x, Anchor(5).z, 5))
         );
+    }
+
+    /// <summary>Springt durch den Schluss: Einladung, Dialog, Felsen, Dank, Begrüßung und Begleiter.</summary>
+    void DrawJungleTools()
+    {
+        string[] steps = { "Fish not delivered", "Invited to the igloo", "Gorilla under the boulder", "Animals are friends" };
+        ToolNote("Now: " + steps[ending] + (apeFollows ? ", gorilla follows" : ""));
+        DrawGrid(
+            ("Deliver fish", ending == EndingNone, () => WarpToEnding(EndingNone)),
+            ("Igloo visit", ending == EndingInvited, () => WarpToEnding(EndingInvited)),
+            ("Boulder", ending == EndingTold, () => WarpToEnding(EndingTold)),
+            ("Friends", ending == EndingFreed, () => WarpToEnding(EndingFreed)),
+            ("Fling boulder", Flinging, StartFlingTest),
+            ("Thanks", jungleScene == SceneThanks, () => TestJungleScene(SceneThanks)),
+            ("Greeting", jungleScene == SceneGreet, () => TestJungleScene(SceneGreet)),
+            ("Gorilla follows", apeFollows, FollowTest)
+        );
+        ToolNote("Dialogue lines: page Texts, group Igloo. Lights: page Glow.");
+    }
+
+    void WarpToEnding(int step)
+    {
+        JumpToEnding(step);
+        if (step == EndingNone)
+            WarpTo(nx + 1, nz + 1.4f, 0);
+        else if (step == EndingInvited)
+            WarpTo(IglooX, IglooZ + 8, 0);
+        else
+            WarpTo(apeX + 7 * Sin(TrapTurn), apeZ + 7 * Cos(TrapTurn), 0);
+        yaw = dir = step <= EndingInvited ? 3.1415927f : TrapTurn + 3.1415927f;
+    }
+
+    void StartFlingTest()
+    {
+        CloseTools();
+        WarpToEnding(EndingTold);
+        StartFling();
+    }
+
+    void TestJungleScene(int scene)
+    {
+        CloseTools();
+        if (ending != EndingFreed || biome != BiomeJungle)
+            WarpToEnding(EndingFreed);
+        StartJungleScene(scene);
+    }
+
+    void FollowTest()
+    {
+        if (ending != EndingFreed)
+            JumpToEnding(EndingFreed);
+        apeFollows = !apeFollows;
+        ResetCompanion();
     }
 
     void DrawStarTools()
@@ -312,6 +372,7 @@ public sealed partial class Fernlicht
             ("Respawn", false, Spawn),
             ("Clear cooldowns", false, ClearCooldowns),
             ("Sprint level up", false, RaiseSprintLevel),
+            ("Boost level up", false, RaiseBoostLevel),
             ("Preview arrow", false, () => skillLevelUpToast = cfg.notice),
             ("Hologram", skillStatsOpen, () => skillStatsOpen = !skillStatsOpen),
             (StatsKeyLabel() + "  (hologram key)", false, () => waitingForStatsKey = true),
@@ -472,6 +533,49 @@ public sealed partial class Fernlicht
         Sound("reward", .72f);
     }
 
+    void RaiseBoostLevel()
+    {
+        boostSkillLevel = Mathf.Min(boostSkillMaxLevel, boostSkillLevel + 1);
+        boostSkillProgress = 0;
+        skillLevelUpToast = cfg.notice;
+        orbLevelUpType = 3;
+        Sound("reward", .72f);
+    }
+
+    /// <summary>Neben den nächsten lebenden Affen, sonst zum Heimatplatz des ersten.</summary>
+    void WarpToMonkey()
+    {
+        Animal goal = null;
+        foreach (Animal e in creatures)
+            if (e.kind == KindMonkey && (goal == null || goal.health <= 0 && e.health > 0))
+                goal = e;
+        if (goal != null)
+            WarpTo(goal.x, goal.z + 5, 0);
+    }
+
+    /// <summary>Neben den ersten Baumstamm, die Angel im Blick.</summary>
+    void WarpToTrunks()
+    {
+        Thing first = rodRoute[0],
+            second = rodRoute[1];
+        float away = Atan2(first.x - second.x, first.z - second.z);
+        WarpTo(first.x + 4 * Sin(away), first.z + 4 * Cos(away), 0);
+        yaw = dir = away + 3.1415927f;
+    }
+
+    /// <summary>Legt ein Seil vor die Figur, als wäre dort ein Affe besiegt worden.</summary>
+    void DropRopeHere()
+    {
+        if (HasGrapple || ropes > 0 || ropeDropped)
+            return;
+        float a = x + 2 * Sin(yaw),
+            c = z + 2 * Cos(yaw);
+        ropeDropped = true;
+        ropeDrop = new Vector3(a, Max(H(a, c), -.95f), c);
+        ropeFrom = ropeDrop + Vector3.up;
+        ropeDropClock = clock;
+    }
+
     void HealWolves()
     {
         for (int i = 7; i <= 9; i++)
@@ -490,25 +594,36 @@ public sealed partial class Fernlicht
     {
         if (item == 4)
         {
-            bool remove = coat && rod && laser && ropes >= 3;
-            coat = rod = laser = !remove;
-            ropes = remove ? 0 : 3;
-            stinger = !remove;
+            bool remove = coat && rod && laser && HasGrapple && boots;
+            coat = rod = laser = boots = !remove;
+            GrantGrapple(!remove);
         }
         else if (item == 0)
             coat = !coat;
         else if (item == 1)
         {
             rod = !rod;
-            rodDropped = false;
         }
         else if (item == 2)
             laser = !laser;
         else if (item == 3)
+            GrantGrapple(!HasGrapple);
+        else if (item == 5)
         {
-            bool remove = ropes >= 3;
-            ropes = remove ? 0 : 3;
-            stinger = !remove;
+            boots = !boots;
+            bootsDropped = false;
         }
+    }
+
+    /// <summary>Gibt oder nimmt den Greifhaken samt Seil, Stachel und Questschritt.</summary>
+    void GrantGrapple(bool give)
+    {
+        ropes = give ? 3 : 0;
+        stinger = give;
+        ropeDropped = false;
+        if (give)
+            stage = Mathf.Max(stage, StageGrapple);
+        else if (stage < StageSuit)
+            stage = StageStart;
     }
 }

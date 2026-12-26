@@ -39,13 +39,13 @@ public sealed partial class Fernlicht
             Kind(() => cfg.glowIgloo, "igloo"),
             Kind(() => cfg.glowMast, "relay"),
             Kind(() => cfg.glowHive, "honeycomb"),
-            Kind(() => cfg.glowWreck, "plane"),
+            Kind(() => cfg.glowWreck, "plane", "kitGlowFire", "shuttle"),
             Kind(() => cfg.glowDock, "dock", "line"),
             Kind(() => cfg.glowChest, "chest"),
             Kind(() => cfg.glowCrate, "crate"),
             Kind(() => cfg.glowItems, "rope", "fishingRod", "grapnel", "sting"),
             Kind(() => cfg.glowInuit, "harness2", "body2", "gun2", "comms2"),
-            Kind(() => cfg.glowShuttle, "shuttle"),
+            Kind(() => cfg.glowRoom, "kitGlowBulbs", "kitIglooRoom", "kitTable", "kitChair"),
             Kind(() => cfg.glowStar, "starBody", "starArmL", "starArmR", "starProp"),
             Kind(() => cfg.glowSignal, "signalMast"),
             Kind(() => cfg.termGlow, "termFrame"), // Regler auf der Seite Terminal, gilt auch für die Projektion
@@ -114,7 +114,9 @@ public sealed partial class Fernlicht
     {
         Shader.SetGlobalVector("_GlowFrom", new Vector3(x, y, z));
         // Der Lichtschein vor dem Iglu liegt neben dem Funkmast, beide rechnet Island.shader ohne Lichtquelle
-        Shader.SetGlobalFloat("_IglooGlow", Glow(cfg.glowIgloo, mastX + 6, mastZ + 5));
+        Shader.SetGlobalFloat("_IglooGlow", Glow(cfg.glowIgloo, mastX + 6, mastZ + 5) * (1 - .75f * indoors));
+        Shader.SetGlobalFloat("_Indoors", indoors);
+        Shader.SetGlobalVector("_Room", new Vector3(IglooX, iglooFloor, IglooZ));
         Shader.SetGlobalFloat("_MastGlow", Glow(cfg.glowMast, mastX, mastZ));
         if (glowByModel == null)
         {

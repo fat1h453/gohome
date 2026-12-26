@@ -373,14 +373,12 @@ public sealed partial class Fernlicht
         joints = all.ToArray();
     }
 
-    /// <summary>In der Luft: Sprung, Greifhaken oder Schweben zum Shuttle.</summary>
+    /// <summary>In der Luft: Sprung oder Greifhaken.</summary>
     bool Airborne(float h)
     {
         if (characterEditorOpen)
             return false;
-        if (state == StateEnding || state == StateFinished)
-            return h > y + .05f;
-        return !Fallen && (!grounded || grapple > 0);
+        return !Fallen && (!grounded || grapple > 0 && hookLeft <= 0);
     }
 
     /// <summary>Lässt alle Gelenke ihren Zielen folgen, in kleinen Schritten, damit auch 20 Bilder je Sekunde stabil sind.</summary>
@@ -460,8 +458,12 @@ public sealed partial class Fernlicht
             PoseAir();
         PoseFishing();
         PoseGesture();
+        PoseHook();
+        PoseSquash();
         PoseAttack();
         PoseHurt();
+        PoseFling();
+        PoseSeat();
         PoseGaze(dt, jumped);
         // Bis hierher gilt die Kopfneigung zur Welt, das Gelenk sitzt aber am geneigten Oberkörper
         headNod.goal -= torsoLean.goal * .8f;
@@ -621,18 +623,8 @@ public sealed partial class Fernlicht
         wiping.swing.Aim(-2.15f - torsoLean.goal * .4f, poseWipe);
         wiping.elbow.Aim(-.95f, poseWipe);
         wiping.spread.Aim(-.36f - .12f * Sin(clock * 5), poseWipe);
-        // Handschuh in Bereitschaft: Schneeball schwebt vor der Hand
-        if (GloveReady())
-        {
-            float ready = 1 - .45f * striding;
-            arms[1].swing.Aim(-.73f + pitch * .25f - torsoLean.goal * .8f, ready);
-            arms[1].elbow.Aim(-.53f, ready);
-            arms[1].spread.Aim(.127f, ready);
-        }
+        PoseGlove();
     }
-
-    /// <summary>Handschuh am rechten Arm ist in Gebrauch.</summary>
-    bool GloveReady() => laser && conversation < .18f && state == StatePlaying && grapple <= 0;
 
     /// <summary>Absprung, Flug und Fall sowie die Haltung am Greifhaken.</summary>
     void PoseAir()
@@ -643,7 +635,7 @@ public sealed partial class Fernlicht
             PoseGrapple(blend);
             return;
         }
-        bool floating = state == StateEnding || state == StateFinished || state == StateRescue;
+        bool floating = state == StateRescue;
         float rise = floating ? 0 : Sat(v * .16f), // 1 = kräftig nach oben
             fall = floating ? .25f : Sat(-v * .13f),
             speed = Sat(Dist(bodyU, bodyW) * .25f);
@@ -661,6 +653,11 @@ public sealed partial class Fernlicht
             arm.elbow.Aim(Lerp(-.7f, -.95f, rise) + .3f * fall, blend);
             arm.spread.Aim(Lerp(Lerp(.5f, .2f, rise), .95f, fall), blend);
         }
+        if (boosting)
+            PoseBoost(blend);
+        // Der Ball bleibt auch im Dämpfungssprung über der Hand
+        if (boosting && !BoostBlocksAttack)
+            PoseGlove();
     }
 
     /// <summary>Flug am Seil: beide Hände am Seil, der Körper hängt nach und schwingt vor der Landung nach vorne.</summary>
@@ -673,9 +670,8 @@ public sealed partial class Fernlicht
         torsoLean.Aim(Lerp(.42f, -.22f, arrive) + .06f * sway, blend);
         torsoRoll.Aim(.09f * Sin(t * 7 + 1), blend);
         torsoTwist.Aim(-.12f, blend);
-        // Das Seil beginnt in der Welt bei y + 1.27, siehe DrawScene
         Vector3 start = new Vector3(bodyX, bodyY + 1.27f, bodyZ),
-            along = (new Vector3(gx + 1.55f, gy + 2.01f, gz) - start).normalized;
+            along = (HookPlace - start).normalized;
         ReachFor(1, start + along * .5f, blend);
         ReachFor(-1, start + along * .3f, blend);
         headNod.Aim(-Mathf.Clamp(along.y, -.5f, .5f), blend);
@@ -814,9 +810,9 @@ public sealed partial class Fernlicht
         headNod.Aim(gazeNod, gazeWeight * .8f);
 
         // Sprechen und Zuhören
-        if (Max(speechTimer, feedbackTimer) > 0 && speaker == 0)
+        float speaking = Sat(Talking(0) * 4);
+        if (speaking > 0)
         {
-            float speaking = Sat(Max(speechTimer, feedbackTimer) * 4);
             headNod.goal +=
                 speaking
                 * (.09f * ClipPose(48, .5f + .5f * Sin(clock * 3.1f)) + .024f * Cos(clock * 4.73f));
@@ -829,14 +825,14 @@ public sealed partial class Fernlicht
     bool GazeTarget(out Vector3 target)
     {
         target = Vector3.zero;
-        if (characterEditorOpen || state != StatePlaying && state != StateEnding)
+        if (characterEditorOpen || state != StatePlaying)
             return false;
         if (GestureLook(out target))
             return true;
-        if (dialog > 0 || state == StateEnding)
+        if (dialog > 0 || Visiting)
         {
-            target = new Vector3(nx, H(nx, nz) + 1.6f, nz);
-            return Dist(nx - bodyX, nz - bodyZ) < 9;
+            target = HostAt() + Vector3.up * HostHead;
+            return Dist(target.x - bodyX, target.z - bodyZ) < 9;
         }
         bool night = NightLevel() > .5f;
         float best = night ? 13 : 10;

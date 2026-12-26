@@ -246,12 +246,23 @@ public static class FernUi
         Set("dayMode", 0);
         Set("daylight", 1f);
         Shot("hud_speech");
-        foreach (int line in new[] { 0, 5, 7 }) // zweizeilig, je Sprecher eine Farbe
+        foreach (int line in new[] { 0, 5, 16 }) // zweizeilig, je Sprecher eine Farbe
         {
             Set("bubbleId", line);
             Shot("hud_speech" + line);
         }
         Set("speechTimer", 0f);
+        // Tastenhinweis mit Text: Stuhl, Felsen und Gorilla
+        Set("showKey", true);
+        foreach (int action in new[] { 18, 20, 21 })
+        {
+            Set("action", action);
+            Set("usingPad", action == 20);
+            Shot("hud_prompt" + action);
+        }
+        Set("action", 0);
+        Set("usingPad", false);
+        Set("showKey", false);
 
         Set("state", 2);
         for (int page = 0; page < 4; page++)
