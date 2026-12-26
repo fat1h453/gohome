@@ -102,6 +102,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         chatter -= dt;
         catchTime = Max(0, catchTime - dt);
         beeFall = Max(0, beeFall - dt);
+        TickBeeBurrow(dt);
         DropEmptySpeech();
         if (chatter <= 0 && Max(feedbackTimer, speechTimer) > .74f)
         {
@@ -128,7 +129,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 playerBreathTimer = fast ? 1.18f : 2.05f;
             }
             npcBreathTimer -= dt;
-            if (npcBreathTimer <= 0 && Dist(nx - x, nz - z) < 48)
+            if (npcBreathTimer <= 0 && inuitDoor < 1 && Dist(nx - x, nz - z) < 48)
             {
                 Vector3 host = HostAt();
                 SpawnBreath(
@@ -417,6 +418,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "PlayerModels",
                 "FarModels",
                 "QuestModels",
+                "NightModels",
             }
         )
         {

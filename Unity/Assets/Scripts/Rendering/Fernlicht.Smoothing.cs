@@ -70,6 +70,8 @@ public sealed partial class Fernlicht
         RememberBee();
         foreach (Rocket r in rockets)
             r.before = r.at;
+        foreach (Bubble b in bubbles)
+            b.before = b.at;
     }
 
     /// <summary>Haltung eines Tiers, soweit man sie im Bild als Bewegung sieht.</summary>
@@ -178,6 +180,11 @@ public sealed partial class Fernlicht
             if (r.before != Vector3.zero)
                 r.at = Between(r.before, r.now, part);
         }
+        foreach (Bubble bubble in bubbles)
+        {
+            bubble.now = bubble.at;
+            bubble.at = Between(bubble.before, bubble.now, part);
+        }
     }
 
     /// <summary>
@@ -220,6 +227,8 @@ public sealed partial class Fernlicht
         foreach (Rocket r in rockets)
             if (r.before != Vector3.zero)
                 r.at = r.now;
+        foreach (Bubble b in bubbles)
+            b.at = b.now;
     }
 
     static Vector3 Between(Vector3 a, Vector3 b, float part) =>

@@ -55,6 +55,9 @@ Biomes and wildlife
 Jungle: lizards, monkeys, parrots, gorilla. Autumn: foxes, squirrels, bees, birds, brown bears in chrome shoes. Snow: wolves, huskies, a rescue dog, polar bears with burning chrome knuckle dusters. Water: crabs, fish, sharks. Desert: beetles, scorpions, snakes, fire dinos, jet wasps that fire tiny rockets.
 A yellow exclamation mark means an animal has noticed you, a red one means it is about to strike. The screen edge glows on the side the danger comes from. Animals are stronger and more alert at night.
 
+Four animals come out only at night: an owl with rubber feet (autumn), a giant snail on four wheels (jungle), a yeti on a hovering skateboard (snow) and the king squid with its bubbles (water). The Inuit sleeps at night, his igloo stays shut until morning.
+Animals are never killed. A defeated one runs away, turns into a drill and digs itself in. Later it digs back up somewhere in its biome. What an animal can drop is visible on it beforehand: look for the monkey carrying the rope.
+
 Respawn item
 
 Defeated enemies sometimes drop a yellow letter R with one eye and two propellers. It follows you like a pet. Press R (R3 on a controller) to place it, the compass shows where it is.

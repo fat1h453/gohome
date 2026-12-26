@@ -357,7 +357,7 @@ public sealed partial class Fernlicht
                 () => boostHeightMultiplier,
                 v => boostHeightMultiplier = v
             ),
-            Cfg(PageGear, nameof(Tuning.ropeChance), "Rope drop per monkey", "%", 0, 100, 80, 35),
+            Cfg(PageGear, nameof(Tuning.ropeChance), "Rope carrier drops it", "%", 0, 100, 80, 35),
             Cfg(
                 PageGear,
                 nameof(Tuning.ropeCertain),
@@ -492,6 +492,10 @@ public sealed partial class Fernlicht
                 1.4f
             ),
             Cfg(PageGuard, nameof(Tuning.guardTurn), "Aim response", "x", 2, 30),
+            Cfg(PageGuard, nameof(Tuning.inuitSleeps), "Sleeps at night", "", 0, 1, whole: true),
+            Cfg(PageGuard, nameof(Tuning.inuitSleepFrom), "Bedtime (1 = deep night)", "", .1f, 1),
+            Cfg(PageGuard, nameof(Tuning.inuitSnore), "Snoring volume", "x", 0, 1),
+            Cfg(PageGuard, nameof(Tuning.inuitSnoreText), "Snoring text visible up to", "m", 0, 50),
             Cfg(PageWildlife, nameof(Tuning.aggro), "Alert radius", "x", .1f, 4, .75f, 1.3f),
             Cfg(
                 PageWildlife,
@@ -549,6 +553,39 @@ public sealed partial class Fernlicht
             Cfg(PageWildlife, nameof(Tuning.blowHold), "Strike follow-through", "s", 0, 1),
             Cfg(PageWildlife, nameof(Tuning.blowReturn), "Return after strike", "s", .1f, 2),
             Cfg(PageWildlife, nameof(Tuning.blowPower), "Strike motion strength", "x", 0, 2),
+            Cfg(PageWildlife, nameof(Tuning.threat), "Threatening look in attack", "x", 0, 2),
+            Cfg(PageWildlife, nameof(Tuning.fleeTime), "Defeated: runs away for", "s", 0, 2.4f),
+            Cfg(PageWildlife, nameof(Tuning.fleeSpeed), "Defeated: run speed", "m/s", 0, 15),
+            Cfg(PageWildlife, nameof(Tuning.riseTime), "Digs back up in", "s", .4f, 5),
+            Cfg(PageWildlife, nameof(Tuning.drillSize), "Drill size", "x", .4f, 2),
+            Cfg(PageWildlife, nameof(Tuning.drillVolume), "Drill volume", "x", 0, 1),
+            Cfg(PageWildlife, nameof(Tuning.crabStagger), "Crabs dig out one by one", "s", 0, 2),
+            Cfg(PageWildlife, nameof(Tuning.monkeyPlay), "Monkeys climb trees", "x", 0, 4),
+            Cfg(PageWildlife, nameof(Tuning.monkeySwing), "Monkeys swing on vines", "", 0, 1),
+            Cfg(PageWildlife, nameof(Tuning.monkeyClimb), "Monkey climbing speed", "m/s", .5f, 5),
+            Cfg(PageWildlife, nameof(Tuning.monkeyHang), "Monkeys hang by the tail", "s", 1, 30),
+            Cfg(PageWildlife, nameof(Tuning.parrotPerch), "Parrots sit on branches", "", 0, 1),
+            Cfg(PageWildlife, nameof(Tuning.lootSpin), "Dropped item spin", "rad/s", 0, 6),
+            Cfg(PageWildlife, nameof(Tuning.lootHeight), "Dropped item hover height", "m", 0, 2),
+            Cfg(PageWildlife, nameof(Tuning.nightCreatures), "Night animals", "", 0, 1, whole: true),
+            Cfg(
+                PageWildlife,
+                nameof(Tuning.nightCreaturesFrom),
+                "Night animals appear (1 = deep night)",
+                "",
+                .1f,
+                1
+            ),
+            Cfg(
+                PageWildlife,
+                nameof(Tuning.nightProwl),
+                "Night animals prowl around you",
+                "x",
+                0,
+                1,
+                .5f,
+                .9f
+            ),
             Cfg(PageWildlife, nameof(Tuning.stingReach), "Bee sting reach", "m", .3f, 4),
             Cfg(PageWildlife, nameof(Tuning.stingPause), "Bee sting pause", "s", .3f, 10),
             Cfg(
@@ -826,7 +863,7 @@ public sealed partial class Fernlicht
                 Beast(
                     a,
                     "damage",
-                    a.id == "wasp" ? "Rocket damage" : "Damage",
+                    a.id == "wasp" ? "Rocket damage" : a.id == "kingSquid" ? "Bubble damage" : "Damage",
                     "HP",
                     0,
                     100,
@@ -911,6 +948,8 @@ public sealed partial class Fernlicht
             Add(nameof(Species.leash), "Territory radius", "m", 1, 80);
         if (now.kind == KindWasp)
             Add(nameof(Species.strike), "Firing range", "m", 2, 30);
+        else if (now.kind >= KindOwl && now.kind <= KindSquid)
+            Add(nameof(Species.strike), "Attack distance", "m", 2, 30);
         else
         {
             Add(nameof(Species.strike), "Attack distance", "m", .5f, 8);
@@ -983,6 +1022,36 @@ public sealed partial class Fernlicht
             Add(nameof(Tuning.apeLeapSpeed), "Leap speed", "m/s", 3, 30, 9, 13);
             Add(nameof(Tuning.apeLeapRadius), "Landing hits within", "m", 0, 6, 1.9f, 2.7f);
             Add(nameof(Tuning.apeLeapPause), "Pause between leaps", "s", .5f, 30, 8, 4);
+        }
+        else if (animal.id == "rubberOwl")
+        {
+            Add(nameof(Tuning.owlKickLength), "Leg stretch", "m", 1.5f, 12, 4.4f, 6);
+            Add(nameof(Tuning.owlKickTime), "Kick duration", "s", .05f, 1, .22f, .13f);
+            Add(nameof(Tuning.owlPush), "Kick push", "m/s", 0, 20);
+        }
+        else if (animal.id == "tireSnail")
+        {
+            Add(nameof(Tuning.snailCharge), "Run-over speed", "m/s", 3, 25, 9, 13);
+            Add(nameof(Tuning.snailChargeTime), "Run-over time", "s", .3f, 4);
+            Add(nameof(Tuning.snailSteer), "Run-over steering", "rad/s", 0, 4, .25f, .9f);
+            Add(nameof(Tuning.snailGrip), "Tire grip", "x", .1f, 3);
+            Add(nameof(Tuning.snailDrift), "Drift spin", "rad/s", 0, 12);
+        }
+        else if (animal.id == "yeti")
+        {
+            Add(nameof(Tuning.yetiCharge), "Saw ride speed", "m/s", 2, 20, 7, 10);
+            Add(nameof(Tuning.yetiChargeTime), "Saw ride time", "s", .3f, 4);
+            Add(nameof(Tuning.yetiSteer), "Saw ride steering", "rad/s", 0, 4, .5f, 1.4f);
+            Add(nameof(Tuning.yetiSawSize), "Saw size", "x", .5f, 2);
+        }
+        else if (animal.id == "kingSquid")
+        {
+            Add(nameof(Tuning.squidBubbles), "Bubbles per attack", "", 1, 20, 6, 12, true);
+            Add(nameof(Tuning.squidBubbleSpeed), "Bubble speed", "m/s", .5f, 10, 2.6f, 4);
+            Add(nameof(Tuning.squidBubbleSteer), "Bubble steering", "rad/s", 0, 6, 1.3f, 2.4f);
+            Add(nameof(Tuning.squidBubbleLife), "Bubble lifetime", "s", 1, 20);
+            Add(nameof(Tuning.squidBubbleSize), "Bubble size", "m", .08f, .6f);
+            Add(nameof(Tuning.squidDistance), "Keeps distance", "m", 2, 20);
         }
         else if (animal.id == "brownBear")
             Add(nameof(Tuning.brownShoeSize), "Shoe size", "x", .5f, 2);

@@ -138,6 +138,20 @@ public sealed partial class Fernlicht
         public float blowHold = 0.1f; // Nachhalten nach dem Treffer (s)
         public float blowReturn = 0.42f; // Rückkehr in die Ausgangslage (s)
         public float blowPower = 1.0f; // Weite der Schlagbewegung
+        public float threat = 1.0f; // Drohhaltung im Angriff: Brauen, rote Augen, Größe, Zittern
+        public float fleeTime = 1.25f; // so lange flieht ein besiegtes Tier, bevor es sich eingräbt (s)
+        public float fleeSpeed = 6.5f; // Tempo der Flucht (m/s)
+        public float riseTime = 1.7f; // Dauer des Ausgrabens (s)
+        public float drillSize = 1.0f; // Größe des Bohrers
+        public float drillVolume = 0.8f; // Lautstärke des Bohrens
+        public float crabStagger = 0.35f; // Abstand, in dem die Krabben auftauchen (s)
+        public float monkeyPlay = 1.0f; // wie oft Affen klettern, 0 = nie
+        public float monkeySwing = 0.65f; // Anteil der Affen, die danach zum nächsten Baum schwingen
+        public float monkeyClimb = 1.7f; // Klettertempo (m/s)
+        public float monkeyHang = 6.0f; // so lange hängen sie kopfüber (s)
+        public float parrotPerch = 0.6f; // Anteil der Zeit, den Papageien auf Ästen sitzen
+        public float lootSpin = 1.4f; // Drehung schwebender Beute (rad/s)
+        public float lootHeight = 0.65f; // Schwebehöhe der Beute (m)
         public float stingReach = 1.28f; // Reichweite des Bienenstichs (m)
         public float stingPause = 2.2f; // Pause zwischen zwei Stichen (s)
         public float smallNight = 0.5f; // ab diesem Grad der Nacht greifen Vögel und Fische an (0 = immer, 1 = tiefste Nacht)
@@ -162,6 +176,31 @@ public sealed partial class Fernlicht
         public float waspBlast = 0.9f; // Explosionsradius der Raketen (m)
         public float waspRocketSize = 1.0f; // Größe der Raketen
         public float waspJetSize = 1.0f; // Größe der Düsenflammen
+        public float nightCreatures = 1; // Nachttiere erscheinen (0 = nie)
+        public float nightCreaturesFrom = 0.6f; // ab diesem Grad der Nacht (0 = Dämmerung, 1 = tiefste Nacht)
+        public float nightProwl = 0.75f; // so oft streifen sie um die Spielfigur statt durch ihr Biom (0 bis 1)
+        public float owlKickLength = 5.2f; // so weit streckt die Eule ihr Gummibein (m)
+        public float owlKickTime = 0.16f; // so schnell schießt das Bein heraus (s)
+        public float owlPush = 6.0f; // Stoß durch den Tritt (m/s)
+        public float snailCharge = 11.0f; // Tempo der Riesenschnecke beim Überrollen (m/s)
+        public float snailChargeTime = 1.4f; // Dauer des Anlaufs (s)
+        public float snailSteer = 0.5f; // so stark lenkt sie dabei nach (Bogenmaß/s)
+        public float snailGrip = 1.0f; // Haftung der Reifen in Kurven, kleiner = mehr Drift
+        public float snailDrift = 5.0f; // Drehung beim Handbremsendrift (Bogenmaß/s)
+        public float yetiCharge = 8.5f; // Tempo des Jetis mit den Sägehänden (m/s)
+        public float yetiChargeTime = 1.3f; // Dauer dieser Fahrt (s)
+        public float yetiSteer = 0.9f; // so stark lenkt er dabei nach (Bogenmaß/s)
+        public float yetiSawSize = 1.0f; // Größe und Reichweite der Sägehände
+        public float squidBubbles = 9; // Blubberblasen je Angriff
+        public float squidBubbleSpeed = 3.2f; // Tempo der Blasen (m/s)
+        public float squidBubbleSteer = 1.8f; // so stark verfolgen sie die Spielfigur (Bogenmaß/s)
+        public float squidBubbleLife = 6.0f; // nach dieser Zeit zerplatzen sie (s)
+        public float squidBubbleSize = 0.2f; // Radius der Blasen (m)
+        public float squidDistance = 8.0f; // Abstand, den der Tintenfisch hält (m)
+        public float inuitSleeps = 1; // der Inuit schläft nachts im Iglu (0 = bleibt draußen)
+        public float inuitSleepFrom = 0.5f; // ab diesem Grad der Nacht geht er schlafen
+        public float inuitSnore = 0.8f; // Lautstärke des Schnarchens
+        public float inuitSnoreText = 16.0f; // so weit ist "zZzZzZz" zu sehen (m)
         public float bearFlameDamage = 8.0f; // Feuerschaden des Eisbären, zusätzlich zum Prankenhieb
         public float bearBurnTime = 2.0f; // Zeit, auf die sich der Feuerschaden verteilt (s)
         public float bearFlameSize = 1.0f; // Größe der Flammen an den Schlagringen
@@ -271,7 +310,7 @@ public sealed partial class Fernlicht
         public float starFall = 4.0f; // aus dieser Höhe fällt die Figur noch zu Boden, sonst wird sie getragen (m)
 
         // Greifhaken und Beute, Debug-Seite Gear
-        public float ropeChance = 50.0f; // Wahrscheinlichkeit für ein Seil je besiegtem Affen (%)
+        public float ropeChance = 100.0f; // Wahrscheinlichkeit, dass der Affe mit dem Seil es verliert (%)
         public float ropeCertain = 4; // spätestens dieser Affe hat eins, 0 = keine Garantie
         public float grappleGround = 1; // so viele Hügel sind vom Wüstenboden aus erreichbar, von unten gezählt
         public float hookTime = 0.32f; // so lange fliegt der Haken, bevor das Seil die Figur zieht (s)

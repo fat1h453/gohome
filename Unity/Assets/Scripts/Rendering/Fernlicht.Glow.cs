@@ -133,6 +133,8 @@ public sealed partial class Fernlicht
     /// <summary>Leuchtabstand eines Modells für den Zeichenaufruf, null = leuchtet immer.</summary>
     MaterialPropertyBlock GlowBlock(string id)
     {
+        if (animalCut)
+            return animalBlock; // blendet den Unterkörper grabender Tiere aus
         if (renderingPlayer || glowByModel == null)
             return null;
         if (creatureRendering || renderingChrome)

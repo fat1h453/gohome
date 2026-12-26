@@ -75,6 +75,7 @@ public sealed partial class Fernlicht
                     beeHealth = 0;
                     beePresent = false;
                     beeRespawn = Max(cfg.respawnTime, 3.24f);
+                    DropBee();
                     flee = 0;
                     MaybeDropStar(beeX, beeY, beeZ);
                 }
@@ -102,6 +103,11 @@ public sealed partial class Fernlicht
             float radius = SpeciesOf(target).hitRadius;
             if ((closest - center).sqrMagnitude > radius * radius)
                 continue;
+            if (LaughAtSnowball(target))
+            {
+                snowballFlying = false;
+                return;
+            }
             target.health -= cfg.snowballPower;
             target.flash = .219f;
             target.angry = true;
@@ -151,6 +157,8 @@ public sealed partial class Fernlicht
     void Impact(int tier)
     {
         Sound(tier == 0 ? "knock" : (tier == 1 ? "shot" : "nova"), .59f);
+        if (tier == 0)
+            PunchBubbles();
         CameraPose();
         float dx = Sin(ang) * Cos(pan),
             dy = -Sin(pan),

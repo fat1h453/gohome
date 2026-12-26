@@ -1523,6 +1523,42 @@ def burrowEarth(r):  # einbohren in Dschungelboden: Motor, Erde wird geworfen, W
     return finish(reverb(svf(out, close, 0.7), 0.15, tail=0.2), 0.75, 0.03, 1.5)
 
 
+def drilling(r, low, high, rate, grit, growl, lid, hiss=0.0, bubbles=0):
+    """Bohren im Boden eines Bioms: Motor, dazu das Material (Koernung low bis high Hz), zum Schluss dumpf und weg."""
+    dur = 2.1
+    n = int(dur * SR)
+    env = curve([(0, 0), (0.18, 0.85), (1.3, 1), (1.75, 0.5), (dur, 0)], n)
+    close = curve([(0, lid), (1.0, lid * 0.75), (dur, 300)], n)
+    out = mul(grains(n, r, rate, low, high, (0.0015, 0.006), env), grit)
+    speed, phase = curve([(0, 11), (0.7, 27), (dur, 17)], n), 0.0
+    for i in range(n):
+        phase += TAU * speed[i] / SR
+        whine = math.sin(phase * 9 + 0.8 * math.sin(phase * 3))
+        out[i] += (0.5 * math.sin(phase * 4 + 1.4 * math.sin(phase * 2)) + 0.14 * whine) * env[i] * growl
+    if hiss:
+        add(out, mul(svf(noise(n, r), curve([(0, high * 0.5), (dur, low)], n), 0.8, "bp"), env), hiss)
+    for _ in range(bubbles):
+        f = r.uniform(180, 520)
+        add(out, chirpy(r, [(f, f * r.uniform(1.6, 2.4))], r.uniform(0.05, 0.1), 0.01), 0.4, r.uniform(0.1, 1.6))
+    return finish(reverb(svf(out, close, 0.7), 0.15, tail=0.2), 0.72, 0.03, 1.5)
+
+
+def burrowLeaves(r):  # Herbst: trockenes Laub raschelt und fliegt, darunter der Motor
+    return drilling(r, 1800, 7600, 1300, 1.0, 0.42, 7800, 0.35)
+
+
+def burrowSand(r):  # Wueste: feiner Sand rieselt und zischt
+    return drilling(r, 2600, 9000, 2400, 0.55, 0.40, 6500, 0.75)
+
+
+def burrowSnow(r):  # Schnee: dumpf, knirschend, gedaempfter Motor
+    return drilling(r, 700, 2600, 520, 1.25, 0.34, 2400, 0.15)
+
+
+def burrowWater(r):  # Wasser: Schlamm schmatzt, Blasen steigen auf
+    return drilling(r, 300, 1500, 260, 0.8, 0.45, 1700, 0.3, 22)
+
+
 def apeStrike(r):  # der Gorilla verteidigt seinen Freund: kurzer Kampflaut und ein satter Hieb
     out = [0.0] * int(0.95 * SR)
     add(out, voice(0.4, [(0, 130), (0.12, 210), (0.4, 120)], [(560, 430, 2.5, 1), (1150, 900, 3, 0.7)], [(0, 0), (0.05, 1), (0.4, 0)], r, 0.25, 0.5, drive=1.7), 0.8)
@@ -1698,9 +1734,229 @@ SOUNDS = [
     termSpark0, termSpark1, termSpark2, termSave,
     hookSnap, snowThrow, snowBurst, bootPress, bootSpring, bootAir, bootLand, bootCharge,
     boulderRub, rodCreak, rodFling, skyPing, gorillaPlea, gorillaHappy, monkeyHappy, lizardHappy, parrotHappy,
-    jungleSnore, burrowEarth, apeStrike,
+    jungleSnore, burrowEarth, burrowLeaves, burrowSand, burrowSnow, burrowWater, apeStrike,
     breath, heal, ouch, pain0, pain1, panting, shiver, cold, jump, respirator, choke, starHum,
 ]
+
+
+# ---------------------------------------------------------------- Nachttiere und schlafender Inuit
+
+
+def rubber(r, dur, notes, env, wobble=(17, 0.10)):
+    """Gummi unter Zug: gleitender Ton, der federnd zittert."""
+    n = int(dur * SR)
+    tone, level = curve(notes, n), curve(env, n)
+    out, phase = [0.0] * n, r.random() * TAU
+    for i in range(n):
+        phase += TAU * tone[i] * (1 + wobble[1] * math.sin(TAU * wobble[0] * i / SR)) / SR
+        out[i] = (math.sin(phase + 0.9 * math.sin(phase)) + 0.35 * math.sin(phase * 3.01)) * level[i]
+    return add(out, mul(svf(noise(n, r), [t * 5 for t in tone], 5, "bp"), level), 0.35)
+
+
+def rubberOwl(r):  # hohles "Hu-huuu" mit Gummiquietschen
+    out = [0.0] * int(1.9 * SR)
+    for at, dur, f, gain in ((0.0, 0.3, 390, 0.7), (0.42, 0.95, 350, 1.0)):
+        add(out, voice(dur, [(0, f * 0.9), (dur * 0.3, f), (dur, f * 0.82)], [(400, 370, 6, 1), (820, 760, 6, 0.3)], [(0, 0), (0.07, 1), (dur * 0.6, 0.8), (dur, 0)], r, 0.35, 0.1, (6, 0.02)), gain, at)
+    add(out, rubber(r, 0.3, [(0, 620), (0.15, 880), (0.3, 540)], [(0, 0), (0.03, 0.4), (0.3, 0)]), 0.3, 1.32)
+    return finish(reverb(out, 0.45, tail=0.4), 0.7)
+
+
+def rubberOwlAtk(r):  # gellender Schrei, dazu wird das Gummibein knarrend gespannt
+    out = [0.0] * int(1.25 * SR)
+    add(out, voice(0.75, [(0, 620), (0.12, 1050), (0.75, 760)], [(1000, 900, 4, 1), (2300, 2000, 5, 0.6)], [(0, 0), (0.04, 1), (0.45, 0.7), (0.75, 0)], r, 0.4, 0.6, (24, 0.05)), 0.9)
+    add(out, rubber(r, 1.1, [(0, 130), (1.0, 520), (1.1, 560)], [(0, 0), (0.15, 0.6), (1.0, 1), (1.1, 0)], (31, 0.14)), 0.7, 0.1)
+    return finish(reverb(out, 0.2, tail=0.1), 0.8, limit=1.5)
+
+
+def owlKick(r):  # Schnalzen, Luftzug, dann federt das Bein nach
+    out = [0.0] * int(0.95 * SR)
+    add(out, burst(0.2, r, 500, 3600, 1.2, [(0, 0), (0.09, 1), (0.2, 0)]), 1.1)
+    add(out, knock([170, 390, 940], 0.03, r, 0.9), 0.9, 0.12)
+    add(out, rubber(r, 0.75, [(0, 420), (0.2, 250), (0.75, 170)], [(0, 1), (0.4, 0.5), (0.75, 0)], (19, 0.3)), 0.8, 0.14)
+    return finish(reverb(out, 0.12, tail=0.1), 0.8, limit=1.5)
+
+
+def owlHop(r):  # Gummisohle landet
+    out = [0.0] * int(0.3 * SR)
+    add(out, rubber(r, 0.26, [(0, 150), (0.08, 260), (0.26, 190)], [(0, 1), (0.12, 0.6), (0.26, 0)], (26, 0.2)), 0.9)
+    add(out, burst(0.07, r, 1600, 500, 1, [(0, 1), (0.07, 0)]), 0.4)
+    return finish(out, 0.6)
+
+
+def engine(r, dur, revs, env):
+    """Kleiner Motor: Zuendungen als dumpfe Schlaege, die mit der Drehzahl zum Brummen verschmelzen."""
+    n = int(dur * SR)
+    turn, level = curve(revs, n), curve(env, n)
+    out, phase, fire = [0.0] * n, 0.0, 1.0
+    for i in range(n):
+        phase += turn[i] / SR
+        if phase >= 1:
+            phase -= 1
+            fire = r.uniform(0.75, 1)
+        out[i] = (math.exp(-phase * 5) * 2 - 0.4 + 0.3 * (r.random() * 2 - 1) * math.exp(-phase * 9)) * fire * level[i]
+    return svf(out, [300 + 9 * t for t in turn], 1.1)
+
+
+def squeal(r, dur, notes, env):
+    """Quietschende Reifen: enge, unruhige Baender im Rauschen."""
+    n = int(dur * SR)
+    tone, level = curve(notes, n), curve(env, n)
+    shake = wander(n, r, 0.03, 0.94, 1.06)
+    hiss = noise(n, r)
+    out = [0.0] * n
+    for ratio, gain in ((1, 1), (1.52, 0.6), (2.43, 0.35)):
+        add(out, svf(hiss, [t * s * ratio for t, s in zip(tone, shake)], 22, "bp"), gain * 3)
+    add(out, svf(hiss, 2600, 0.8, "bp"), 0.18)
+    return mul(out, level)
+
+
+def tireSnail(r):  # Leerlauf mit schleimigem Schmatzen
+    out = [0.0] * int(1.9 * SR)
+    add(out, engine(r, 1.8, [(0, 26), (0.5, 48), (0.9, 30), (1.8, 24)], [(0, 0), (0.12, 1), (1.4, 0.8), (1.8, 0)]), 1)
+    for at in (0.3, 0.72, 1.2):
+        add(out, burst(0.2, r, 380, 1300, 5, [(0, 0), (0.06, 1), (0.2, 0)]), 0.9, at)
+    return finish(reverb(out, 0.15, tail=0.1), 0.7, limit=1.4)
+
+
+def tireSnailAtk(r):  # Motor heult auf, Reifen drehen auf der Stelle durch
+    out = [0.0] * int(1.5 * SR)
+    add(out, engine(r, 1.4, [(0, 40), (0.4, 120), (0.6, 95), (1.4, 175)], [(0, 0), (0.08, 1), (1.2, 1), (1.4, 0)]), 1)
+    add(out, squeal(r, 1.3, [(0, 700), (0.5, 980), (1.3, 1150)], [(0, 0), (0.25, 0.6), (1.1, 1), (1.3, 0)]), 0.7, 0.15)
+    return finish(reverb(out, 0.12, tail=0.1), 0.85, limit=1.7)
+
+
+def tireDrift(r):  # langes Reifenquietschen im Drift
+    out = [0.0] * int(1.3 * SR)
+    add(out, squeal(r, 1.2, [(0, 1180), (0.3, 1020), (1.2, 760)], [(0, 0), (0.06, 1), (0.7, 0.7), (1.2, 0)]), 1)
+    add(out, engine(r, 1.1, [(0, 150), (1.1, 60)], [(0, 0.8), (0.7, 0.5), (1.1, 0)]), 0.5)
+    return finish(reverb(out, 0.15, tail=0.1), 0.75, limit=1.4)
+
+
+def yeti(r):  # tiefes, kehliges Grollen mit eisigem Atem
+    out = [0.0] * int(1.9 * SR)
+    add(out, growl(r, 62, 0.72, 1.4), 1)
+    add(out, burst(1.0, r, 900, 2400, 0.8, [(0, 0), (0.4, 1), (1.0, 0)]), 0.28, 0.7)
+    return finish(reverb(out, 0.45, 0.82, tail=0.4), 0.75, limit=1.4)
+
+
+def saw(r, dur, notes, env):
+    """Kreissaege: schneller Zahntakt, metallisches Singen."""
+    n = int(dur * SR)
+    tone, level = curve(notes, n), curve(env, n)
+    out, phase = [0.0] * n, 0.0
+    for i in range(n):
+        phase += tone[i] / SR
+        q = phase % 1
+        out[i] = (1 - 2 * q) * 0.5 + 0.5 * math.sin(TAU * phase * 2.76) * (1 - q)
+    out = add(svf(out, [t * 3.1 for t in tone], 2.5, "bp"), svf(noise(n, r), 5200, 1.4, "bp"), 0.3)
+    return mul(out, level)
+
+
+def yetiAtk(r):  # Gebruell, darunter laufen die Saegehaende hoch
+    out = [0.0] * int(1.5 * SR)
+    add(out, voice(1.1, [(0, 90), (0.25, 165), (1.1, 100)], [(520, 640, 3, 1), (1100, 1000, 4, 0.6), (2300, 2200, 5, 0.25)], [(0, 0), (0.08, 1), (0.7, 0.9), (1.1, 0)], r, 0.35, 0.7, (21, 0.05), 1.5), 1)
+    add(out, saw(r, 1.35, [(0, 120), (1.1, 760), (1.35, 820)], [(0, 0), (0.5, 0.5), (1.2, 1), (1.35, 0)]), 0.6, 0.1)
+    return finish(reverb(out, 0.25, tail=0.2), 0.85, limit=1.7)
+
+
+def sawHands(r):  # Saegehaende auf voller Drehzahl
+    n = int(1.2 * SR)
+    out = add([0.0] * n, saw(r, 1.15, [(0, 800), (0.3, 860), (0.75, 830), (1.15, 640)], [(0, 0), (0.06, 1), (0.9, 0.8), (1.15, 0)]), 1)
+    return finish(reverb(out, 0.15, tail=0.1), 0.65, limit=1.3)
+
+
+def yetiLaugh(r):  # tiefes "Ho ho ho ho"
+    out = [0.0] * int(2.0 * SR)
+    for k in range(5):
+        f = 128 - k * 7
+        add(out, voice(0.27, [(0, f), (0.08, f * 1.15), (0.27, f * 0.8)], [(470, 400, 4, 1), (880, 800, 5, 0.6), (2300, 2200, 5, 0.15)], [(0, 0), (0.04, 1), (0.15, 0.8), (0.27, 0)], r, 0.35, 0.35), 1 - k * 0.1, 0.05 + k * 0.32)
+    return finish(reverb(out, 0.35, 0.8, tail=0.3), 0.75, limit=1.4)
+
+
+def bubbles(r, dur, count, low, high):
+    """Aufsteigende Blaeschen: kurze, hochgleitende Sinustoene."""
+    out = [0.0] * int(dur * SR)
+    for k in range(count):
+        span = r.uniform(0.05, 0.12)
+        n, f = int(span * SR), low * (high / low) ** r.random()
+        phase, tone = 0.0, []
+        for i in range(n):
+            t = i / n
+            phase += TAU * f * (1 + 0.9 * t * t) / SR
+            tone.append(math.sin(phase) * math.sin(math.pi * t) ** 0.7)
+        add(out, tone, r.uniform(0.4, 1), (dur - span) * (k + r.random()) / count)
+    return out
+
+
+def kingSquid(r):  # Blubbern und zwei digitale Toene aus der Bildroehre
+    out = [0.0] * int(1.5 * SR)
+    add(out, bubbles(r, 1.1, 9, 170, 420), 0.9)
+    for at, f in ((0.15, 660), (0.33, 495), (0.51, 880)):
+        n = int(0.14 * SR)
+        add(out, [(0.4 if math.sin(TAU * f * i / SR) > 0 else -0.4) * (1 - i / n) for i in range(n)], 0.55, at)
+    return finish(reverb(svf(out, 3200, 0.7), 0.35, tail=0.3), 0.65)
+
+
+def kingSquidAtk(r):  # Bildstoerung, wuetender Akkord, das Zepter laedt sich auf
+    out = [0.0] * int(1.4 * SR)
+    add(out, burst(0.22, r, 2600, 900, 0.8, [(0, 1), (0.22, 0)]), 0.7)
+    n = int(1.2 * SR)
+    rise = curve([(0, 150), (1.2, 460)], n)
+    level = curve([(0, 0), (0.1, 0.7), (1.0, 1), (1.2, 0)], n)
+    for ratio in (1, 1.26, 1.5):
+        phase, tone = 0.0, []
+        for i in range(n):
+            phase += rise[i] * ratio / SR
+            tone.append((1 if phase % 1 < 0.35 else -0.6) * level[i])
+        add(out, svf(tone, 2400, 0.8), 0.3, 0.08)
+    add(out, bubbles(r, 1.2, 14, 260, 900), 0.7, 0.1)
+    return finish(reverb(out, 0.25, tail=0.2), 0.8, limit=1.4)
+
+
+def squidHop(r):  # nasses Aufklatschen
+    out = [0.0] * int(0.4 * SR)
+    add(out, burst(0.18, r, 900, 260, 1.1, [(0, 1), (0.18, 0)]), 1)
+    add(out, bubbles(r, 0.3, 3, 200, 480), 0.6, 0.06)
+    return finish(out, 0.6)
+
+
+def squidBubbles(r):  # Blaeschenschwall aus dem Zepter
+    return finish(reverb(bubbles(r, 1.25, 30, 320, 1500), 0.3, tail=0.2), 0.7)
+
+
+def bubblePop(r):
+    out = bubbles(r, 0.12, 1, 700, 900)
+    add(out, burst(0.03, r, 4200, 1800, 1, [(0, 1), (0.03, 0)]), 0.7, 0.07)
+    return finish(out, 0.55)
+
+
+def snore(r):  # rasselndes Einatmen, pfeifendes Ausatmen, durch die Tuer gedaempft
+    out = [0.0] * int(3.4 * SR)
+    add(out, voice(1.35, [(0, 48), (0.7, 62), (1.35, 54)], [(330, 420, 3, 1), (900, 1050, 4, 0.5)], [(0, 0), (0.5, 0.8), (1.1, 1), (1.35, 0)], r, 0.8, 0.8), 1)
+    add(out, burst(1.4, r, 700, 420, 1.5, [(0, 0), (0.25, 1), (1.4, 0)]), 0.5, 1.75)
+    n = int(1.1 * SR)
+    pipe, level = curve([(0, 640), (0.4, 760), (1.1, 540)], n), curve([(0, 0), (0.3, 1), (1.1, 0)], n)
+    phase, whistle = 0.0, []
+    for i in range(n):
+        phase += TAU * pipe[i] / SR
+        whistle.append(math.sin(phase) * level[i])
+    add(out, whistle, 0.16, 1.9)
+    return finish(reverb(svf(out, 1500, 0.7), 0.3, tail=0.2), 0.7)
+
+
+def iglooDoor(r):  # Schiebetuer: Motor, Reiben, schwerer Anschlag, Riegel
+    out = [0.0] * int(1.9 * SR)
+    add(out, engine(r, 1.3, [(0, 40), (0.3, 75), (1.3, 70)], [(0, 0), (0.1, 0.6), (1.2, 0.6), (1.3, 0)]), 0.7)
+    add(out, burst(1.3, r, 600, 900, 1.0, [(0, 0), (0.1, 0.6), (1.2, 0.5), (1.3, 0)]), 0.3)
+    add(out, knock([92, 180, 410], 0.06, r, 0.6), 1.1, 1.3)
+    add(out, knock([720, 1450, 2600], 0.02, r, 0.8), 0.5, 1.55)
+    return finish(reverb(out, 0.25, tail=0.2), 0.75, limit=1.4)
+
+
+NIGHT_SOUNDS = [
+    rubberOwl, rubberOwlAtk, owlKick, owlHop, tireSnail, tireSnailAtk, tireDrift, yeti, yetiAtk, sawHands, yetiLaugh,
+    kingSquid, kingSquidAtk, squidHop, squidBubbles, bubblePop, snore, iglooDoor,
+]  # fmt: skip
 
 
 # ---------------------------------------------------------------- Dateien und Messung
@@ -1767,7 +2023,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS] + list(LEAF_STEPS)
+        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

@@ -139,6 +139,8 @@ public sealed partial class Fernlicht
             return !coat;
         if (id == "boulder")
             return BoulderDown;
+        if (id == IglooDoorId)
+            return inuitDoor > .5f;
         return id != HiddenStation && id != HiddenCanister;
     }
 
@@ -205,7 +207,13 @@ public sealed partial class Fernlicht
             {
                 Animal e = creatures[j];
                 // Durch Freunde kann man hindurch, sie gehen selbst zur Seite
-                if (e.health <= 0 || Abs(e.y - b) > 1.21f || ApeWith && e.kind == KindGorilla)
+                if (
+                    e.health <= 0
+                    || Abs(e.y - b) > 1.21f
+                    || ApeWith && e.kind == KindGorilla
+                    || RunsOver(e)
+                    || NightHidden(e)
+                )
                     continue;
                 float ds = Max(.001f, Dist(a - e.x, c - e.z)),
                     width = SpeciesOf(e).width;
@@ -318,7 +326,7 @@ public sealed partial class Fernlicht
             if (p.id == "wood" || p.id == HiddenStation || p.id == HiddenCanister)
                 continue;
             BoxCollider box = SolidBody(p);
-            if (p.id == "pulse" || p.id.StartsWith("spool"))
+            if (p.id == "pulse" || p.id.StartsWith("spool") || p.id == "resident" || p.id == IglooDoorId)
                 pickups.Add(box);
             if (p == terminalHull)
                 terminalBody = box;

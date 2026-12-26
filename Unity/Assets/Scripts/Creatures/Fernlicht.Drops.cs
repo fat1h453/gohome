@@ -1,6 +1,8 @@
 using UnityEngine;
 
-// Beute der Tiere für die Quest: Ein Affe lässt das Seil fallen, der Gorilla die Sprungstiefel.
+// Beute der Tiere für die Quest: Ein Affe lässt das Seil fallen, der Gorilla die Sprungstiefel. Beides sieht man schon
+// am lebenden Tier. Das Seil trägt immer nur ein Affe (ropeCarrier), die anderen haben keins. Am Boden schwebt, dreht
+// und leuchtet jedes Fundstück.
 // TickDrops sieht nach, welche Tiere gerade besiegt wurden. Der Ablauf des Sterbens spielt dabei keine Rolle:
 // Wer ihn umbaut, ruft DropLoot auf, sobald das Tier seine Beute verlieren soll. Mehrfach schadet nicht.
 public sealed partial class Fernlicht
@@ -12,6 +14,7 @@ public sealed partial class Fernlicht
     Vector3 ropeFrom; // von hier fällt es
     float ropeDropClock = 0; // Zeitpunkt des Fallenlassens (Spieluhr)
     int emptyMonkeys = 0; // besiegte Affen ohne Seil seit dem letzten Fund
+    Animal ropeCarrier; // dieser Affe trägt das Seil sichtbar bei sich
 
     bool bootsDropped = false; // die Sprungstiefel liegen in der Welt
     Vector3 bootsDrop;
@@ -48,6 +51,7 @@ public sealed partial class Fernlicht
     void ResetDrops()
     {
         ropeDropped = bootsDropped = false;
+        ropeCarrier = null;
         emptyMonkeys = 0;
         foreach (Animal e in creatures)
             e.looted = false;
@@ -69,6 +73,7 @@ public sealed partial class Fernlicht
     /// <summary>Sucht frisch besiegte Tiere und lässt ihre Beute fallen.</summary>
     void TickDrops(float dt)
     {
+        ChooseCarrier();
         foreach (Animal e in creatures)
         {
             if (e.health > 0)
@@ -95,13 +100,14 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Vielleicht hatte dieser Affe das Seil. Es liegt immer nur eins in der Welt, und wer eins hat, braucht kein
-    /// zweites. Nach einigen Fehlversuchen kommt es sicher, damit Pech niemanden aufhält.
+    /// Der Affe mit dem Seil verliert es. Es liegt immer nur eins in der Welt, und wer eins hat, braucht kein zweites.
+    /// Unter 100 % kann er damit entkommen, dann trägt es ein anderer. Nach einigen Fehlversuchen fällt es sicher.
     /// </summary>
     void MaybeDropRope(Animal monkey)
     {
-        if (ropes > 0 || ropeDropped || cfg.ropeChance <= 0)
+        if (ropes > 0 || ropeDropped || cfg.ropeChance <= 0 || monkey != ropeCarrier)
             return;
+        ropeCarrier = null;
         bool certain = cfg.ropeCertain > 0 && emptyMonkeys + 1 >= cfg.ropeCertain;
         if (!certain && Random.Range(0f, 100f) >= cfg.ropeChance)
         {
@@ -116,6 +122,26 @@ public sealed partial class Fernlicht
         Sound("reward", .4f);
         Burst(monkey.x, monkey.y + 1, monkey.z, "light", 14, .1f);
         Feedback(Txt("feedback.monkey"), 2.2f, true);
+    }
+
+    /// <summary>Gibt das Seil einem lebenden Affen, dem nächsten bei der Spielfigur. Er behält es, bis er besiegt ist.</summary>
+    void ChooseCarrier()
+    {
+        if (ropes > 0 || ropeDropped || cfg.ropeChance <= 0)
+        {
+            ropeCarrier = null;
+            return;
+        }
+        if (ropeCarrier != null)
+            return;
+        float nearest = 1e9f;
+        foreach (Animal e in creatures)
+        {
+            if (e.kind != KindMonkey || e.health <= 0 || D(e.x, e.z) >= nearest)
+                continue;
+            nearest = D(e.x, e.z);
+            ropeCarrier = e;
+        }
     }
 
     /// <summary>Der besiegte Gorilla verliert seine Sprungstiefel. Danach trägt er keine mehr.</summary>
@@ -157,27 +183,75 @@ public sealed partial class Fernlicht
         return Vector3.Lerp(from, to, t) + Vector3.up * (1.1f * Sin(t * 3.1415927f));
     }
 
-    /// <summary>Zeichnet Seil und Stiefel, die am Boden liegen, mit einem ruhigen Leuchten.</summary>
+    /// <summary>
+    /// Schwebende Beute: Sie dreht sich über dem Fundort, schwankt und steigt auf und ab. since ist der Zeitpunkt des
+    /// Fallenlassens, settled wächst danach von 0 auf 1.
+    /// </summary>
+    Vector3 Hover(Vector3 at, float since, out float turn, out float sway, out float settled)
+    {
+        settled = Curve(Sat((clock - since - DropSeconds * .6f) / .9f));
+        turn = (clock - since) * cfg.lootSpin;
+        sway = .24f * Sin(clock * 1.7f) * settled;
+        return at + Vector3.up * ((cfg.lootHeight + .11f * Sin(clock * 2.3f)) * settled);
+    }
+
+    /// <summary>Zeichnet Seil und Stiefel, die ein Tier verloren hat.</summary>
     void DrawDrops()
     {
         if (ropeDropped)
         {
-            Vector3 at = Falling(ropeFrom, ropeDrop, ropeDropClock);
-            Obj("rope", at.x, at.y, at.z, .5f, .8f);
-            LootGlow(ropeDrop, "ember");
+            Vector3 at = Hover(
+                Falling(ropeFrom, ropeDrop, ropeDropClock),
+                ropeDropClock,
+                out float turn,
+                out float sway,
+                out float settled
+            );
+            Put("rope", at.x, at.y, at.z, turn, .5f * settled + sway, sway, .8f, .8f, .8f, false);
+            LootGlow(ropeDrop, at + Vector3.up * .15f, "ember");
         }
         if (bootsDropped)
         {
-            Vector3 at = Falling(bootsFrom, bootsDrop, bootsDropClock);
+            Vector3 at = Hover(
+                Falling(bootsFrom, bootsDrop, bootsDropClock),
+                bootsDropClock,
+                out float turn,
+                out float sway,
+                out float settled
+            );
             for (int side = -1; side <= 1; side += 2)
-                DrawLooseBoot(at + new Vector3(.24f * side, .04f, .05f * side), .35f - .3f * side);
-            LootGlow(bootsDrop, "kitGlowSpark");
+            {
+                float a = .24f * side;
+                DrawLooseBoot(
+                    at + new Vector3(a * Cos(turn), .04f + sway * side * .5f, -a * Sin(turn)),
+                    turn + .35f - .3f * side
+                );
+            }
+            LootGlow(bootsDrop, at + Vector3.up * .25f, "kitGlowSpark");
         }
     }
 
-    /// <summary>Funken, die über einem Fundstück kreisen. So sieht man es auch im hohen Gras.</summary>
-    void LootGlow(Vector3 at, string spark)
+    /// <summary>
+    /// Leuchten eines Fundstücks: ein Ring am Boden, ein pulsierender Schein um das Stück und Funken, die darum
+    /// aufsteigen. So sieht man es auch im hohen Gras.
+    /// </summary>
+    void LootGlow(Vector3 at, Vector3 middle, string spark)
     {
+        float pulse = 1 + .16f * Sin(clock * 3.1f);
+        Obj("ring", at.x, at.y + .06f, at.z, clock, .55f * pulse);
+        for (int i = 0; i < 8; i++)
+        {
+            float turn = clock * 2.2f + i * .7854f,
+                tilt = Sin(clock * 1.3f + i * 1.9f);
+            Obj(
+                "light",
+                middle.x + .5f * Sin(turn),
+                middle.y + .3f * tilt,
+                middle.z + .5f * Cos(turn),
+                turn,
+                .034f * pulse
+            );
+        }
         for (int i = 0; i < 5; i++)
         {
             float turn = clock * 1.3f + i * 1.2566f,

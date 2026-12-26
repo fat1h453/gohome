@@ -201,6 +201,8 @@ public sealed partial class Fernlicht
             e.pace = 0;
             e.slope = 0;
             e.respawn = 0;
+            e.rising = false;
+            StopPlay(e);
             if (i >= 7 && i < 13)
                 flags = Whole(flags / 2);
         }

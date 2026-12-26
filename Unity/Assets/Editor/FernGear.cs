@@ -528,7 +528,7 @@ public static class FernGear
         Set("ropes", 0);
         Set("stage", 0);
         Set("stinger", false);
-        Put(cfg, "ropeChance", 50f);
+        Put(cfg, "ropeChance", 100f);
         Put(cfg, "ropeCertain", 4f);
     }
 
@@ -536,6 +536,7 @@ public static class FernGear
     static void Defeat(object animal)
     {
         Put(animal, "health", 1f);
+        Set("ropeCarrier", animal); // nur dieser Affe hat das Seil
         Call("TickDrops", Step);
         Put(animal, "health", 0f);
         Put(animal, "death", 3.24f);

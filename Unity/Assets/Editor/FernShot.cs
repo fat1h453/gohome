@@ -17,6 +17,7 @@ using UnityEngine;
 ///            pre.feld=wert setzt das Feld schon vor der Simulation, zum Beispiel pre.birdPause=0
 ///            cfg.wert=zahl ändert einen Einstellwert aus der Klasse Tuning, zum Beispiel cfg.seeProps=91
 ///   animal   wie view, dazu id=fox turn= pace= stride= wind= death= gap= (Abstand zur Figur)
+///            Nachttier: night.feld=wert (NightState), angry=1, bubbles= Sekunden seit dem Start der Blasen
 ///            Wespe: hover= Flughöhe, rocket= Sekunden seit dem Abschuss der Raketen
 ///            at=hive dx= dz= stellt die Figur neben einen Ort (Feldpaar hiveX/hiveZ; igloo steht für nx/nz)
 ///   mesh     einzelnes Modell. id= turn= tilt= dist= day=  Mehrere Modelle: id=a,b,c
@@ -226,6 +227,27 @@ public static class FernShot
         float death = num("death", 0);
         Put("health", death > 0 ? 0 : 5);
         Put("death", death > 0 ? 3.24f - death : 0);
+        // Nachttiere: night.feld=wert setzt ein Feld aus NightState, bubbles= Sekunden seit dem Start der Blasen
+        object night = Field(chosen, "night").GetValue(chosen);
+        if (night != null)
+        {
+            Field(night, "here").SetValue(night, true);
+            Field(night, "shown").SetValue(night, 1f);
+            foreach (FieldInfo info in night.GetType().GetFields(Any))
+            {
+                float value = num("night." + info.Name, float.NaN);
+                if (!float.IsNaN(value) && info.FieldType != typeof(bool))
+                    info.SetValue(night, Convert.ChangeType(value, info.FieldType));
+            }
+            Field(chosen, "angry").SetValue(chosen, num("angry", 0) > 0);
+            float drift = num("bubbles", 0);
+            for (int i = 0; i < 9 && drift > 0; i++)
+            {
+                Call("SendBubble", chosen, i);
+                for (float t = 0; t < drift / 9; t += 1f / 90)
+                    Call("TickBubbles", 1f / 90);
+            } if (drift > 0) foreach (object b in (IList)Get("bubbles")) if ((float)Field(b, "seed").GetValue(b) != 0) Debug.Log("FernShot: Blase " + Field(b, "alive").GetValue(b) + " " + Field(b, "at").GetValue(b) + " alter " + Field(b, "age").GetValue(b) + " Figur " + Get("x") + "/" + Get("y") + "/" + Get("z") + " tier " + ax + "/" + az + " state " + Get("state")); //TMP
+        }
         float flight = num("rocket", 0);
         if (flight <= 0)
             return;

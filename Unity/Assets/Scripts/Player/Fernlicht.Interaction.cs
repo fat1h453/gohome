@@ -117,7 +117,7 @@ public sealed partial class Fernlicht
         if (bootsDropped)
             Offer(ActionTakeBoots, bootsDrop.x, bootsDrop.y + .9f, bootsDrop.z);
         OfferChair();
-        if (dialog == 0 && action != ActionSit)
+        if (dialog == 0 && action != ActionSit && !inuitBedtime) // nachts schläft er im Iglu
         {
             Vector3 host = HostAt();
             Offer(
@@ -210,7 +210,7 @@ public sealed partial class Fernlicht
         {
             Burst(beeX, beeY, beeZ, "light", 19, .11f);
             Sound("hit", .65f);
-            beeFall = 1.1f;
+            DropBee();
             beePresent = false;
             beeRespawn = cfg.respawnTime;
             stinger = true;

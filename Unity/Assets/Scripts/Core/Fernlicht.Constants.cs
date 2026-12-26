@@ -37,6 +37,13 @@ public sealed partial class Fernlicht
     const int KindBird = 15; // Papagei und Vogel, siehe Fernlicht.Birds.cs
     const int KindWasp = 16; // Düsenwespe, siehe Fernlicht.Wasps.cs
 
+    // Nachttiere, siehe Fernlicht.NightCreatures.cs
+    const int KindBee = 17; // Biene, nur für das Eingraben, siehe Fernlicht.Burrow.cs
+    const int KindOwl = 31; // Eule mit Gummifüßen
+    const int KindSnail = 32; // Riesenschnecke auf vier Reifen
+    const int KindYeti = 33; // Jeti auf dem Schwebebrett
+    const int KindSquid = 34; // Königstintenfisch mit Monitor und Zepter
+
     // Questschritt (stage). 2 sowie 4 bis 6 stammen aus alten Spielständen und werden beim Laden zu 3.
     const int StageStart = 0;
     const int StageRopes = 1; // Seil gefunden, Bienenstachel fehlt

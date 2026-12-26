@@ -260,14 +260,6 @@ public sealed partial class Fernlicht
             Pain(AnimalDamage(r.owner, NightLevel()) * part);
     }
 
-    /// <summary>Abgeschossene Wespe: trudelt zu Boden.</summary>
-    void DropWasp(Animal e, float dt)
-    {
-        float ground = H(e.x, e.z) + .28f;
-        float since = 3.24f - e.death;
-        e.y = Max(ground, e.y - dt * (1.5f + since * 11));
-    }
-
     /// <summary>Düsenwespe. Beim Zielen krümmt sie den Hinterleib vor, die Rohre glühen und die Düsen fauchen.</summary>
     void DrawWasp(Animal e, Pose p, float sink)
     {

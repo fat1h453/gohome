@@ -698,14 +698,76 @@ def boulder():
     return s
 
 
-def clod():
-    """Erdklumpen beim Bohren, Halbmesser etwa 1."""
-    s = Shape("kitClod")
+def clod(name="kitClod", color=(104, 74, 50), rough=1.0):
+    """Klumpen aus dem Boden beim Bohren, Halbmesser etwa 1. rough staucht die Brocken flacher, zum Beispiel fuer Laub."""
+    s = Shape(name)
     r = random.Random(4)
-    s.blob((0, 0, 0), (0.9, 0.7, 0.8), (104, 74, 50), 8, 5)
+    s.blob((0, 0, 0), (0.9, 0.7 * rough, 0.8), color, 8, 5)
     for _ in range(5):
         t = r.uniform(0, TAU)
-        s.blob((0.6 * math.cos(t), r.uniform(-0.3, 0.45), 0.6 * math.sin(t)), (0.42, 0.36, 0.4), tint((104, 74, 50), r.uniform(0.75, 1.3)), 7, 4)
+        s.blob((0.6 * math.cos(t), r.uniform(-0.3, 0.45), 0.6 * math.sin(t)), (0.42, 0.36 * rough, 0.4), tint(color, r.uniform(0.75, 1.3)), 7, 4)
+    return s
+
+
+TEAL = (70, 255, 236)
+
+
+def drill():
+    """Bohrer, zu dem besiegte Tiere ihren Unterkoerper formen. Oben Halbmesser 1 bei y = 0, Spitze bei y = -1."""
+    s = Shape("kitDrill")
+    steel, bright = (92, 104, 128), (176, 190, 212)
+    s.lathe((0, 0, 0), (0, -1, 0), [(-0.05, 0.86), (-0.02, 1.02), (0.05, 1.04), (0.08, 0.92)], [DARK, bright, bright, DARK], 20)
+    s.lathe((0, 0, 0), (0, -1, 0), [(0.08, 0.95), (0.12, 0.95)], TEAL, 20)
+    s.lathe((0, 0, 0), (0, -1, 0), [(0.12, 0.86), (0.34, 0.70), (0.60, 0.46), (0.84, 0.21), (0.985, 0.03)], [steel, DARK, steel, DARK, bright], 18)
+    # Drei Schneiden winden sich bis zur Spitze, jede mit leuchtender Kante
+    for k in range(3):
+        blade, edge = [], []
+        for i in range(27):
+            t = i / 26
+            turn = k * TAU / 3 + t * 2.1 * TAU / 1.5
+            y, r = -(0.13 + 0.85 * t), 0.90 * (1 - t) ** 0.92 + 0.035
+            blade.append((r * math.cos(turn), y, r * math.sin(turn)))
+            edge.append(((r + 0.075 * (1 - t * 0.7)) * math.cos(turn), y - 0.012, (r + 0.075 * (1 - t * 0.7)) * math.sin(turn)))
+        s.tube(blade, [0.085 * (1 - 0.75 * i / 26) for i in range(27)], bright, 6)
+        s.tube(edge, [0.026 * (1 - 0.6 * i / 26) for i in range(27)], TEAL, 5)
+    return s
+
+
+def branch():
+    """Kraeftiger Ast, auf dem Papageien sitzen und an dem Affen haengen. Waechst vom Stamm nach +z, Laenge 2.2."""
+    s = Shape("kitBranch")
+    bark, light, moss = (66, 47, 58), (94, 66, 70), (70, 150, 84)
+    path = [(0, -0.28, -0.25), (0.02, -0.08, 0.35), (-0.03, 0.0, 0.95), (0.03, 0.02, 1.5), (0.0, 0.08, 2.2)]
+    s.tube(path, [0.17, 0.135, 0.11, 0.09, 0.035], [bark, light, bark, light, bark], 8)
+    s.tube([(0.0, 0.02, 1.35), (0.22, 0.2, 1.62), (0.34, 0.42, 1.74)], [0.05, 0.035, 0.012], bark, 6)
+    s.tube([(-0.02, 0.0, 0.8), (-0.24, 0.12, 1.02), (-0.4, 0.14, 1.22)], [0.045, 0.03, 0.012], light, 6)
+    for x, y, z, r in ((0.02, 0.1, 0.55, 0.12), (-0.05, 0.1, 1.2, 0.10), (0.34, 0.46, 1.76, 0.16), (-0.42, 0.17, 1.26, 0.14), (0.0, 0.1, 2.2, 0.17)):
+        s.blob((x, y, z), (r, r * 0.45, r * 1.2), moss, 8, 4)
+    return s
+
+
+def vine():
+    """Liane zum Schwingen. Haengt von y = 0 bis -1, das Spiel streckt sie auf ihre Laenge."""
+    s = Shape("kitVine")
+    leaf = (76, 190, 96)
+    s.tube([(0.35 * math.sin(i * 1.7) * (0 < i < 12), -i / 12, 0.35 * math.cos(i * 1.7) * (0 < i < 12)) for i in range(13)], 1.0, (58, 104, 62), 6)
+    r = random.Random(9)
+    for i in range(11):
+        t, y = r.uniform(0, TAU), -0.05 - 0.085 * i
+        s.blob((1.7 * math.cos(t), y, 1.7 * math.sin(t)), (1.5, 0.008, 1.1), tint(leaf, r.uniform(0.8, 1.2)), 7, 4)
+    return s
+
+
+def brow():
+    """Finstere Braue ueber einem Tierauge im Angriff: Halbmesser 1, innen spitz und tief (nach -x)."""
+    s = Shape("kitBrow")
+    s.rings(
+        [
+            [(x, y + h * math.sin(t), 0.55 * d * math.cos(t)) for t in (TAU * i / 8 for i in range(8))]
+            for x, y, h, d in ((-1.25, -0.42, 0.10, 0.5), (-0.7, -0.12, 0.30, 1.0), (0.1, 0.22, 0.36, 1.1), (0.8, 0.45, 0.26, 0.9), (1.35, 0.66, 0.07, 0.4))
+        ],
+        [(26, 20, 34), (44, 30, 46), (52, 34, 52), (44, 30, 46), (26, 20, 34)],
+    )
     return s
 
 
@@ -765,6 +827,14 @@ shapes = [
     bulbs(),
     boulder(),
     clod(),
+    clod("kitClodLeaf", (196, 92, 38), 0.45),
+    clod("kitClodSand", (222, 176, 112)),
+    clod("kitClodSnow", (222, 234, 248)),
+    clod("kitClodMud", (72, 96, 104)),
+    drill(),
+    branch(),
+    vine(),
+    brow(),
     sleep_z(),
     lid("kitLidGreen", (44, 178, 84)),
     lid("kitLidPeach", (232, 174, 126)),

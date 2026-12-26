@@ -106,6 +106,12 @@ public sealed partial class Fernlicht
             case KindWasp:
                 DrawWasp(e, p, sink);
                 break;
+            case KindOwl:
+            case KindSnail:
+            case KindYeti:
+            case KindSquid:
+                DrawNightCreature(e, p, sink);
+                break;
         }
     }
 
@@ -119,8 +125,8 @@ public sealed partial class Fernlicht
             e.z + Cos(e.dir) * forward,
             e.dir,
             e.slope * (1 - p.fallen),
-            1.5f * p.fallen + .09f * p.recoil * Sin(clock * 47),
-            size * (1 + .022f * p.mood.sleep * Sin(clock * 1.5f + e.phase))
+            1.5f * p.fallen + .09f * p.recoil * Sin(clock * 47) + .012f * p.angry * cfg.threat * Sin(clock * 39),
+            size * (1 + .022f * p.mood.sleep * Sin(clock * 1.5f + e.phase) + .07f * p.angry * cfg.threat)
         );
         MoodRoot(e, p.mood, size);
     }
@@ -451,8 +457,8 @@ public sealed partial class Fernlicht
         Stand(e, p, .4f * p.strike, .13f, sink, 1.15f);
         Matrix4x4 ground = parent;
         float hop = Abs(Sin(p.step)) * .09f * p.pace + .12f * p.leap;
-        float up = p.charge;
         Mood mood = p.mood;
+        float up = Max(p.charge, mood.grip);
         float tilt =
             .16f + .5f * p.pace - .3f * up + .5f * p.strike + .85f * mood.bow + .22f * mood.push - .75f * mood.pull;
         Matrix4x4 trunk = Tilted(
@@ -496,7 +502,7 @@ public sealed partial class Fernlicht
             hand = Vector3.Lerp(
                 hand,
                 new Vector3(0, shoulder.y + .06f + .05f * s, shoulder.z + .4f + .05f * Sin(p.time * 9)),
-                mood.push
+                Max(mood.push, mood.cling)
             );
             hand = Vector3.Lerp(hand, new Vector3(0, shoulder.y - .1f + .04f * s, shoulder.z + .54f), mood.pull);
             // Winken mit der rechten Hand, Verbeugung mit einer Hand am Bauch
@@ -533,6 +539,9 @@ public sealed partial class Fernlicht
         );
         Part("monkeyJaw", 0, .035f, .09f, .04f + .55f * p.charge + .5f * p.bite, 0);
         Eyes(p, .155f, .19f, .068f);
+        parent = ground * trunk;
+        if (e == ropeCarrier) // man sieht ihm an, dass er das Seil hat
+            Put("rope", 0, .02f, -.2f, 0, 1.5f, .35f, .4f, .4f, .4f, true);
         parent = body;
     }
 
@@ -869,7 +878,25 @@ public sealed partial class Fernlicht
         if (p.lid != null)
             for (int s = -1; s <= 1; s += 2)
                 Put(p.lid, s * offset * .84f, height, forward - .025f, 0, 0, 0, .051f, .051f, .051f, true);
-        float glow = p.night * (1 - p.fallen);
+        // Im Angriff ziehen sich finstere Brauen über die Augen, und sie glühen rot, auch am Tag
+        float fury = Sat(p.angry * cfg.threat);
+        float wide = Mathf.Clamp(offset * .72f, .038f, .1f); // Augen und Kopf sind je Art verschieden groß
+        if (fury > .05f)
+            for (int s = -1; s <= 1; s += 2)
+                Put(
+                    "kitBrow",
+                    s * offset,
+                    height + wide * (1.05f - .45f * fury),
+                    forward + wide * .1f,
+                    0,
+                    0,
+                    s * -.25f * (1 - fury),
+                    s * wide * fury,
+                    wide * fury,
+                    wide * fury,
+                    true
+                );
+        float glow = Max(p.night, fury) * (1 - p.fallen);
         if (glow > .03f)
             AnimalEyes(height, forward, offset, glow);
     }
@@ -900,6 +927,7 @@ public sealed partial class Fernlicht
             : e.kind == KindScorpion ? 1.95f
             : e.kind == KindSnake ? 1.55f
             : e.kind == KindWasp ? .75f
+            : e.night != null ? NightSignHeight(e)
             : 2.3f;
         float shown = striking
             ? Sat((e.windSpan - e.wind) * 9)

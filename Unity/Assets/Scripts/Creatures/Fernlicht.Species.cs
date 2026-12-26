@@ -253,6 +253,79 @@ public sealed partial class Fernlicht
                 punchable = true,
             },
             // Herbst: großes Tier mit Revier. Tagsüber lässt es sich mit Abstand umgehen.
+            ["rubberOwl"] = new Species
+            {
+                kind = KindOwl,
+                biome = BiomeAutumn,
+                speed = 4.2f,
+                stroll = 2,
+                sense = 15,
+                strike = 4.6f,
+                windup = 1.05f,
+                cooldown = 2.4f,
+                turn = 5,
+                radius = .4f,
+                width = .7f,
+                centre = 1.05f,
+                hitRadius = .85f,
+                punchable = true,
+            },
+            ["tireSnail"] = new Species
+            {
+                kind = KindSnail,
+                biome = BiomeJungle,
+                speed = 4.6f,
+                stroll = 2.4f,
+                sense = 16,
+                strike = 11,
+                windup = 1.35f,
+                cooldown = 3.6f,
+                turn = 2.1f,
+                radius = .85f,
+                width = 1.35f,
+                room = 1.6f,
+                centre = 1.1f,
+                hitRadius = 1.2f,
+                punchable = true,
+            },
+            ["yeti"] = new Species
+            {
+                kind = KindYeti,
+                biome = BiomeSnow,
+                speed = 5,
+                stroll = 2.8f,
+                sense = 17,
+                strike = 7.5f,
+                windup = 1.3f,
+                cooldown = 3.4f,
+                turn = 2.6f,
+                radius = .6f,
+                width = .95f,
+                room = 1.4f,
+                centre = 1.6f,
+                hitRadius = 1.05f,
+                mouthY = 2.4f,
+                mouthForward = .5f,
+                breath = .5f,
+            },
+            ["kingSquid"] = new Species
+            {
+                kind = KindSquid,
+                biome = BiomeWater,
+                speed = 3.6f,
+                stroll = 1.6f,
+                sense = 17,
+                strike = 14,
+                windup = 1.25f,
+                cooldown = 6,
+                turn = 4,
+                radius = .55f,
+                width = .85f,
+                room = 1.2f,
+                centre = 1.2f,
+                hitRadius = 1,
+                punchable = true,
+            },
             ["brownBear"] = new Species
             {
                 kind = KindBear,
@@ -341,6 +414,8 @@ public sealed partial class Fernlicht
         PlaceGroup("brownBear", 2);
         PlaceGroup("wasp", 4);
         layoutState = 0;
+        PlaceNightCreatures();
+        PlaceIglooDoor();
     }
 
     void PlaceGroup(string id, int count)

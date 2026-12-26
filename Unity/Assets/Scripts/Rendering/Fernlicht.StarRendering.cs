@@ -18,11 +18,12 @@ public sealed partial class Fernlicht
         {
             float bob = .08f * Sin(clock * 3);
             float grow = cfg.starCarrySize * (1.25f - .25f * Sat(dropTime - 1.4f));
+            // Wie jede Beute dreht er sich, schwankt und leuchtet
             DrawStar(
                 petAt + Vector3.up * bob,
-                petTurn,
-                0,
-                0,
+                petTurn + clock * cfg.lootSpin,
+                .12f * Sin(clock * 1.3f),
+                .2f * Sin(clock * 1.7f),
                 grow * Curve(Sat(dropTime * 3)),
                 0,
                 0

@@ -141,17 +141,20 @@ public sealed partial class Fernlicht
     /// </summary>
     void CalmAnimals(float dt)
     {
-        foreach (Animal e in creatures)
+        for (int i = 0; i < creatures.Count; i++)
         {
+            Animal e = creatures[i];
             e.wind = 0;
             e.flash = Max(0, e.flash - dt);
             e.recovery = Max(0, e.recovery - dt);
             e.alert = Max(0, e.alert - dt);
             if (e.health <= 0)
             {
-                e.death = Max(0, e.death - dt);
-                if (e.kind == KindWasp && e.death > 0)
-                    DropWasp(e, dt);
+                // Wer gerade flieht, sich eingräbt oder auftaucht, bringt auch das zu Ende
+                if (e.death > 0)
+                    TickDefeated(i, e, dt);
+                else if (e.rising && e.night == null)
+                    TickRise(e, dt);
             }
             else
             {

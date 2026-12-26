@@ -369,3 +369,12 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - Einen platzierten Kanister hebt man mit E wieder auf (`OfferStar`, `LiftStar`).
 - Nach der Wiederbelebung ist der CO2-Wert 100 %. Dazu Klänge für Atemgerät und Würgen.
 - Ohne Kanister lädt der Tod nach einer Abblende den letzten Spielstand. Gibt es keinen, kommt das bisherige Menü (`EndDeath`, `ReloadSession`).
+## 22. KI-PLAN4: Tiere, Verhalten und Besiegen
+
+- **Besiegen:** Kein Tier stirbt mehr sichtbar. Es rennt weg, formt den Unterkörper zum Bohrer und verschwindet im Boden. Nach der Wartezeit bohrt es sich an einer zufälligen Stelle seines Bioms wieder hoch (`Creatures/Fernlicht.Burrow.cs`). Fische und Haie bleiben in ihrem Gewässer, die Biene am Bienenstock. Brocken und Klang richten sich nach dem Biom.
+- **Drohhaltung:** Im Angriff werden Tiere größer, zittern und bekommen schräge Brauen und rote Augen (`Eyes`, Wert `threat`).
+- **Affen** klettern, hängen kopfüber am Schwanz und schwingen an Lianen zum nächsten Baum. **Papageien** sitzen zwischen den Runden auf Ästen (`Creatures/Fernlicht.TreeLife.cs`).
+- **Krabben:** Die acht Krabben des Hinterhalts warten im Boden und graben sich nacheinander aus. Die drei übrigen leben sichtbar an ihrem Platz.
+- **Beute:** Seil und Stiefel sieht man schon am lebenden Tier. Das Seil trägt nur ein Affe (`ropeCarrier`). Gefallene Beute schwebt, dreht sich, schwankt und leuchtet (`Hover`, `LootGlow`).
+- **Nachttiere:** Eule mit Gummifüßen (Herbst), Riesenschnecke auf Reifen (Dschungel, bleibt immer feindlich), Jeti auf dem Schwebebrett (Schnee), Königstintenfisch (Wasser). Dateien: `NightCreatures`, `NightCreatureRendering`, `SquidBubbles`.
+- **Inuit:** Nachts schläft er bei geschlossener Tür, zu hören ist Schnarchen, dazu steht dort "zZzZzZz" (`InuitSleep`).

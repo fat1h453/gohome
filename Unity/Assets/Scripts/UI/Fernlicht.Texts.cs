@@ -184,6 +184,7 @@ public sealed partial class Fernlicht
         ("inuit.invite", TextInuit, "Waits in the igloo", "Take the empty chair. The soup is getting cold!"),
         ("inuit.reminder", TextInuit, "After the talk", "The jungle needs you. Take your fishing rod with you!"),
         ("inuit.friend", TextInuit, "After the rescue", "The howling has stopped. You did well, my friend."),
+        ("inuit.sleep", TextInuit, "Asleep in the igloo", "zZzZzZz"),
         ("inuit.fish", TextInuit, "Soup (unused)", "I need a fish for my soup."),
         // Gespräch im Iglu, abwechselnd Inuit und Spielfigur. Eine leere Zeile entfällt.
         ("visit.1", TextIgloo, "1  Inuit", "Sit down! Six legs, that chair. Four always wobble on ice."),

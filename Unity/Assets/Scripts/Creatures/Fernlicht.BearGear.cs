@@ -125,5 +125,6 @@ public sealed partial class Fernlicht
     {
         burnLeft = 0;
         rockets.Clear();
+        ClearBubbles();
     }
 }

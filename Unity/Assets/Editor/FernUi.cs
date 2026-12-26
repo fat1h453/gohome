@@ -264,6 +264,25 @@ public static class FernUi
         Set("usingPad", false);
         Set("showKey", false);
 
+        // Schlafender Inuit: "zZzZzZz" über der Iglutür
+        Set("dayMode", 2);
+        Set("daylight", 0f);
+        Set("safeX", (float)Get("nx") - 2);
+        Set("safeZ", (float)Get("nz") + 5);
+        Set("safeYaw", 3.3f);
+        Call("Spawn");
+        for (int i = 0; i < 270; i++)
+            Call("Sim", 1f / 90);
+        Set("fade", 0f);
+        Set("feedbackTimer", 0f);
+        Set("snoreAge", 1.4f);
+        Shot("hud_snore");
+        Set("safeX", 0f);
+        Set("safeZ", 0f);
+        Set("safeYaw", 0f);
+        Play();
+        Set("feedbackTimer", 0f);
+
         Set("state", 2);
         for (int page = 0; page < 4; page++)
         {

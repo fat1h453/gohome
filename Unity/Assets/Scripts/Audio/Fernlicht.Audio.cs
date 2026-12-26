@@ -75,6 +75,7 @@ public sealed partial class Fernlicht
         "starHello",
         "starHug",
         "starBye",
+        "snore",
     };
 
     // Tiere und Umgebung, Regler "nature". Tierarten aus der speciesTable zählen immer dazu.
@@ -118,6 +119,14 @@ public sealed partial class Fernlicht
         "daybreak",
         // Waffen der Tiere, damit sie zum selben Regler gehören wie ihre Rufe
         "waspRocket",
+        "owlHop",
+        "owlKick",
+        "tireDrift",
+        "sawHands",
+        "yetiLaugh",
+        "squidHop",
+        "squidBubbles",
+        "bubblePop",
         "rocketHit",
         "flameFist",
     };

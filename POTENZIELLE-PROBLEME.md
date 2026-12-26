@@ -104,3 +104,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-60** Der Gorilla als Begleiter kann im Kampf die Figur verdecken. Sein Kampf ist nur gegen einen Wolf geprüft.
 - **P-61** Die neue Stimme der Figur ist nur gemessen, nicht nach Gehör geprüft.
 - **P-62** Propeller, Atemgerät und Würgen sind nur gemessen, nicht nach Gehör geprüft.
+- **P-63** Bohren, Lianen, Schnarchen und Nachttiere sind nur gemessen, nicht nach Gehör geprüft.
+- **P-64** Kletternde Affen und Bohrer sind auf Einzelbildern und mit Messwerten geprüft, nicht in Echtzeit angesehen.
+- **P-65** Die Schwierigkeit der vier Nachttiere ist geschätzt und noch nicht gespielt.
+- **P-66** Alle Äste an den Dschungelbäumen werden einzeln gezeichnet. Auf dem Steam Deck ist das nicht gemessen.

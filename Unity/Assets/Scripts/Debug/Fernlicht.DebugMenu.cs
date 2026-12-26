@@ -379,7 +379,8 @@ public sealed partial class Fernlicht
             ("Wolf encounter", false, TestWolf),
             ("Heal wolves", false, HealWolves),
             ("Return bee", false, ReturnBee),
-            ("Revive animals", false, ReviveAll)
+            ("Revive animals", false, ReviveAll),
+            ("Call night animal", false, CallNightCreature)
         );
 
     /// <summary>Speichern und Verwerfen, Presets und Lage des Fensters.</summary>

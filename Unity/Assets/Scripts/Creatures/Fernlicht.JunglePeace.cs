@@ -22,10 +22,16 @@ public sealed partial class Fernlicht
         public float effort; // Gorilla: stemmt sich hoch
         public float flip; // Winkel eines Purzelbaums
         public float spin; // Winkel einer Drehung auf der Stelle
+        public float hang; // Affe: hängt kopfüber am Schwanz
+        public float grip; // Affe: beide Hände oben an der Liane
+        public float cling; // Affe: hält sich am Stamm fest
 
         public static Mood Toward(Mood from, Mood goal, float dt) =>
             new Mood
             {
+                hang = from.hang, // diese drei führt Fernlicht.TreeLife.cs
+                grip = from.grip,
+                cling = from.cling,
                 push = Mathf.MoveTowards(from.push, goal.push, dt * 4),
                 pull = Mathf.MoveTowards(from.pull, goal.pull, dt * 4),
                 bow = Mathf.MoveTowards(from.bow, goal.bow, dt * 3),
@@ -238,6 +244,12 @@ public sealed partial class Fernlicht
         e.flash = Max(0, e.flash - dt);
         e.recovery = Max(0, e.recovery - dt);
         var goal = new Mood();
+        if (
+            MonkeyAloft(e)
+            && (ending == EndingTold || jungleScene != SceneNone || JungleSleeps)
+            && MonkeyPlay(index, e, dt, true)
+        )
+            return true; // kommt erst vom Baum herunter
         if (companion)
             Accompany(index, e, nightLevel, ref goal, dt);
         else
@@ -257,7 +269,7 @@ public sealed partial class Fernlicht
                 return true;
             else if (JungleSleeps)
                 TickSleep(index, e, distance, ref goal, dt);
-            else
+            else if (e.kind != KindMonkey || !MonkeyPlay(index, e, dt))
                 Potter(index, e, distance, dt);
         }
         e.mood = Mood.Toward(e.mood, goal, dt);
@@ -481,9 +493,17 @@ public sealed partial class Fernlicht
         if (mood.sleep > .5f)
             Snooze(e, mood.sleep, size);
         float jump = Abs(Sin(clock * 6.2f + e.phase)) * .34f * mood.hop + .9f * Sin(mood.flip * .5f);
+        float middle = .55f * size;
+        if (mood.hang > 0) // kopfüber, schaukelt leicht am Schwanz
+            parent =
+                parent
+                * Matrix4x4.Translate(Vector3.up * middle * 1.9f)
+                * Matrix4x4.Rotate(Rotation(0, 0, .13f * mood.hang * Sin(clock * 1.7f + e.phase)))
+                * Matrix4x4.Translate(Vector3.down * middle * .9f)
+                * Matrix4x4.Rotate(Rotation(0, 3.14159f * mood.hang, 0))
+                * Matrix4x4.Translate(Vector3.down * middle);
         if (jump <= 0 && mood.spin == 0)
             return;
-        float middle = .55f * size;
         parent =
             Matrix4x4.Translate(Vector3.up * jump * size)
             * parent

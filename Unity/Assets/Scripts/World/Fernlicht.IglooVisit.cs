@@ -285,9 +285,9 @@ public sealed partial class Fernlicht
     /// <summary>Bewegt den Inuit zwischen seinem Platz vor dem Iglu und seinem Stuhl.</summary>
     void TickHost(float dt)
     {
-        if (ending == EndingNone)
+        if (ending == EndingNone && !inuitBedtime && !HostAway)
             return;
-        if (canisterShift < 1)
+        if (canisterShift < 1) // macht den Eingang frei, auch wenn er nur schlafen geht
         {
             if (canisterShift == 0)
                 SoundAt("lift", .4f, IglooX, iglooFloor + 1, IglooZ + 4.55f);
@@ -295,7 +295,7 @@ public sealed partial class Fernlicht
         }
         if (hostStays && Dist(x - IglooX, z - IglooZ) > 7.5f)
             hostStays = false;
-        bool inside = ending == EndingInvited || Visiting || hostStays;
+        bool inside = ending == EndingInvited || Visiting || hostStays || inuitBedtime;
         float length = HostLength;
         hostWait = Max(0, hostWait - dt);
         if (D(nx, nz) > 40) // niemand sieht zu
@@ -317,7 +317,7 @@ public sealed partial class Fernlicht
         {
             if (hostSeat > 0)
                 hostSeat = Max(0, hostSeat - dt / .85f);
-            else if (hostWay > 0)
+            else if (hostWay > 0 && inuitDoor < .05f) // erst fährt die Tür auf
                 moved = -Min(hostWay, cfg.hostSpeed * dt);
         }
         hostWay += moved;

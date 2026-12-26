@@ -237,6 +237,7 @@ public sealed partial class Fernlicht
         }
         DrawBalloon();
         uiAlpha = 1;
+        DrawSnore();
     }
 
     // Schlüssel der Himmelsrichtungen

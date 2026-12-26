@@ -96,6 +96,7 @@ public sealed partial class Fernlicht
                 beeHealth =
                     animalTunings[0].hp * Mathf.Lerp(1, animalTunings[0].nightHp, NightLevel());
                 beeFall = 0;
+                beeBorn = clock;
                 flee = 0;
                 buzz = 0;
                 beeX = hiveX;
@@ -117,6 +118,7 @@ public sealed partial class Fernlicht
         beeX = hiveX + 1.23f * Sin(clock * .48f) + 13 * t;
         beeZ = hiveZ + 1.04f * Cos(clock * .39f) + 7 * t;
         beeY = H(beeX, beeZ) + 1.27f + .126f * Sin(clock * 4.74f) + 6 * t;
+        beeY -= 1.2f * (1 - Curve(Sat((clock - beeBorn) * .8f))); // steigt nach dem Ausgraben auf
         beeAngle = 3.14159f + .63f * Sin(clock * .66f) + .21f * Sin(clock * 1.18f);
         if (flee > 0)
         {
@@ -164,6 +166,7 @@ public sealed partial class Fernlicht
     {
         if (biome != BiomeWater)
         {
+            HideCrabs();
             siege = false;
             return;
         }
@@ -174,7 +177,7 @@ public sealed partial class Fernlicht
         for (int i = 21; i < 29; i++)
         {
             Animal e = creatures[i];
-            if (e.health <= 0)
+            if (e.kind != KindCrab || e.health <= 0 && !CrabWaits(e))
                 continue;
             float t = offset + (i - 21) * .785398f;
             for (int j = 0; j < 12; j++)
@@ -195,9 +198,13 @@ public sealed partial class Fernlicht
                 }
                 t += .42f;
             }
-            Burst(e.x, Max(e.y, -1), e.z, "flake", 8, .069f);
+            // Sie buddeln sich eine nach der anderen aus dem Boden
+            e.health = 0;
+            e.death = 0;
+            e.rising = true;
+            e.looted = false;
+            e.respawn = RiseSeconds + cfg.crabStagger * (i - 21) * Rand(.6f, 1);
         }
-        Sound("splash", .63f);
     }
 
     /// <summary>Verhalten aller übrigen Tiere: Wiederkehr, Aufmerksamkeit, Verfolgung, Angriff und Bewegung.</summary>
@@ -209,6 +216,7 @@ public sealed partial class Fernlicht
         TickDrops(dt);
         TickBirds(dt);
         TickRockets(dt);
+        TickBubbles(dt);
         TickBurn(dt);
         if (state != StatePlaying && state != StateRescue)
             return;
@@ -218,7 +226,9 @@ public sealed partial class Fernlicht
         inuitShotCooldown = Max(0, inuitShotCooldown - dt);
         inuitBeamTimer = Max(0, inuitBeamTimer - dt);
         float nightLevel = NightLevel();
-        Guard(dt, nightLevel);
+        TickInuitSleep(dt, nightLevel);
+        if (InuitHome)
+            Guard(dt, nightLevel);
         TickJungle(dt);
         for (int i = 0; i < creatures.Count; i++)
         {
@@ -226,34 +236,19 @@ public sealed partial class Fernlicht
             e.life = AnimalMaxHealth(e, nightLevel);
             if (e.health > e.life)
                 e.health = e.life;
+            if (e.night != null && NightCreature(i, e, nightLevel, dt))
+                continue;
             if (e.health <= 0)
             {
-                if (Burrows(e) && e.death > 0)
-                    TickBurrow(e, dt);
-                else if (e.death > 2.66f && e.death - dt <= 2.66f && D(e.x, e.z) < 18)
-                    SoundAt("fall", e.kind == KindGorilla ? .84f : .31f, e.x, e.y + 1, e.z);
                 if (e.respawn < 0)
                     continue;
-                e.death = Max(0, e.death - dt);
-                if (e.kind == KindWasp)
-                    DropWasp(e, dt);
+                if (e.death > 0)
+                    TickDefeated(i, e, dt);
+                if (CrabWaits(e) || e.night == null && TickRise(e, dt))
+                    continue;
                 e.respawn -= dt * Mathf.Lerp(1, cfg.nightRespawn, nightLevel);
                 if (e.respawn <= 0)
-                {
-                    e.health = e.life;
-                    e.death = 0;
-                    e.respawn = 0;
-                    e.x = e.ox;
-                    e.z = e.oz;
-                    e.y = HomeHeight(e);
-                    e.angry = false;
-                    e.wind = 0;
-                    e.recovery = 0;
-                    e.timer = 0;
-                    e.flash = 0;
-                    e.voice = Rand(2.78f, 5.81f);
-                    ClearBlow(e);
-                }
+                    Wake(e);
                 continue;
             }
             Species species = SpeciesOf(e);
@@ -314,6 +309,8 @@ public sealed partial class Fernlicht
                 e.voice = Rand(2.78f, 5.81f);
             }
             if (GorillaLeap(e, dis, nightLevel, dt))
+                continue;
+            if (e.kind == KindMonkey && MonkeyPlay(i, e, dt))
                 continue;
             float tx = e.angry ? x : e.ox + 3.1f * Sin(t * .44f),
                 tz = e.angry ? z : e.oz + 2.63f * Cos(t * .44f);
@@ -644,6 +641,9 @@ public sealed partial class Fernlicht
         e.z = e.oz;
         e.y = HomeHeight(e);
         e.angry = false;
+        e.rising = false;
+        e.play = PlayNone;
+        e.mood.hang = e.mood.grip = e.mood.cling = 0;
         ClearBlow(e);
     }
 

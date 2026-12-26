@@ -204,7 +204,7 @@ Der Hinweis "Made with Unity" ist in `ProjectSettings.asset` abgeschaltet (`m_Sh
 
 - `Blender/build_quest_gear.py` baut `QuestModels.bytes`: Stiefel, Greifhaken, Handschuh, Iglu-Einrichtung, Felsen.
 - `FernEnding.Run` macht Bilder vom Questschluss, `FernGear.Run` von der Ausrüstung (Zielordner `FERN_OUT`). Ihre Regeln laufen in `FernCheck` mit.
-- Weitere Tierarten eingraben: `Burrows(e)`. Weitere Arten friedlich machen: `Peaceful(e)`.
+- Weitere Arten friedlich machen: `Peaceful(e)`.
 - `Island.shader`: `_Indoors` und `_Room` nehmen im Iglu das Tageslicht weg.
 ## Farbe des Rucksacks
 
@@ -212,3 +212,10 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 ## Tod und Neuladen
 
 `FernReload.Run` prüft im Spielmodus, ob der letzte Spielstand nach dem Tod geladen wird. Diese Methode ohne `-quit` starten, sie beendet Unity selbst. `FernStar.Run` prüft zusätzlich Aufheben, Blinklicht und das Kompasszeichen. Alle Werte stehen auf der Debug-Seite des Kanisters.
+## Besiegen, Auftauchen und Baumleben
+
+- `BurrowOf(e)` sagt, wie tief ein Tier im Boden steckt: 0 = frei, 1 = verschwunden. Alles andere (Bild, Klang, Brocken) folgt daraus. Der Shader schneidet das Tier über `_DrillCut` am Bohrer ab.
+- Eine neue Tierart braucht nur eine Größe in `BurrowShape`, wenn die aus `Species` nicht passt.
+- Affen: `MonkeyPlay` ist ein Ablauf aus den Abschnitten `PlayWalk` bis `PlayDrop`. Wird der Affe wütend, lässt er sich fallen und greift an.
+- `FernWild.CheckAlone` prüft das in rund 20 Sekunden, `FernWild.Run` macht Bildstreifen (`FERN_OUT`, mit `FERN_ONLY` nur Teile davon). `FernNight.Check` prüft Nachttiere und Inuit. Beide laufen in `FernCheck.Run` mit.
+- Modelle: `Blender/build_night_creatures.py` (Nachttiere), `Blender/build_quest_gear.py` (Bohrer, Brocken, Ast, Liane, Brauen).

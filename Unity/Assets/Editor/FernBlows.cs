@@ -68,7 +68,7 @@ public static class FernBlows
     };
 
     static readonly bool trace = Environment.GetEnvironmentVariable("FERN_TRACE") == "1"; // schnelle Teile auflisten
-    static Fernlicht game;
+    internal static Fernlicht game;
     static readonly Dictionary<string, FieldInfo> fields = new Dictionary<string, FieldInfo>();
     static readonly Dictionary<string, MethodInfo> methods = new Dictionary<string, MethodInfo>();
 
@@ -469,7 +469,7 @@ public static class FernBlows
     static void Beat(object animal, bool bird)
     {
         Put(animal, "health", 0f);
-        Put(animal, "death", bird ? 1.2f : 3.24f);
+        Put(animal, "death", 3.24f);
         Put(animal, "respawn", 30f);
         if (bird)
         {
@@ -495,7 +495,7 @@ public static class FernBlows
         Set("ang", 1.5707963f);
     }
 
-    const int Wide = 300,
+    internal const int Wide = 300,
         High = 240; // Größe eines Bildes im Streifen
 
     /// <summary>Bild des Angriffs von der Seite, links das Tier, rechts die Figur.</summary>
@@ -546,7 +546,7 @@ public static class FernBlows
         return pixels;
     }
 
-    static void WriteStrip(string file, List<Color[]> strip)
+    internal static void WriteStrip(string file, List<Color[]> strip)
     {
         const int columns = 8;
         if (strip.Count == 0)

@@ -152,10 +152,7 @@ public sealed partial class Fernlicht
         if (!coat)
             Obj("chest", boxX, H(boxX, boxZ) - .06f, boxZ, .81f, 1);
         if (D(nx, nz) < cfg.seePeople)
-        {
-            Vector3 host = HostAt();
-            Person(host.x, host.y, host.z, guardYaw, 2, true);
-        }
+            DrawInuitCamp();
         float flashBeacon = Sq(Sq(Max(0, Cos(clock * 4.25f)))),
             mastGlow = Glow(cfg.glowMast, mastX, mastZ);
         Obj("light", mastX, mastY + 12.45f, mastZ, 0, (.47f + flashBeacon * .61f) * mastGlow);
@@ -398,7 +395,7 @@ public sealed partial class Fernlicht
                 id == "exo"
                     ? 4
                     : (
-                        creatureRendering ? 6
+                        creatureRendering ? creatureMaterial
                         : id == "sky" ? 1
                         : id == "sea" ? 2
                         : IsPlant(id) ? 3

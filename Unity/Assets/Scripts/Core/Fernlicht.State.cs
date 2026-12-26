@@ -36,6 +36,10 @@ public sealed partial class Fernlicht
         new AnimalTuning("bird", "Bird", 2f, 1f),
         new AnimalTuning("brownBear", "Brown bear", 26f, 8f),
         new AnimalTuning("wasp", "Jet wasp", 12f, 2f),
+        new AnimalTuning("rubberOwl", "Rubber owl (night)", 7f, 3f),
+        new AnimalTuning("tireSnail", "Tire snail (night)", 12f, 7f),
+        new AnimalTuning("yeti", "Yeti (night)", 18f, 9f),
+        new AnimalTuning("kingSquid", "King squid (night)", 4f, 8f),
     };
     List<Particle> motes = new List<Particle>(); // Partikelvorrat, wird reihum wiederverwendet
     int state = StateEditor; // Spielzustand, siehe State-Konstanten
@@ -228,7 +232,8 @@ public sealed partial class Fernlicht
     float animalCall = 2; // Zeit bis zum nächsten Dschungelruf
     float dropX = -32; // Fundort der Angel
     float dropZ = 24; // Fundort der Angel
-    float beeFall = 0; // Restzeit der fallenden Biene
+    float beeFall = 0; // Restzeit, in der die Biene flieht und sich eingräbt
+    float beeBorn = -99; // Zeitpunkt ihrer letzten Wiederkehr (Spieluhr)
     float catchTime = 0; // Restzeit der Angelbewegung
     bool coat = false; // besitzt den Schneeanzug
     bool rod = false; // besitzt die Angel

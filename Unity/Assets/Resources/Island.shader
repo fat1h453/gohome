@@ -26,6 +26,7 @@ Shader "Fernlicht/Atmosphere" {
   _Fill ("Fill light",Range(0,1)) = 0
   _FogScale ("Fog density",Float) = 1
   _EyeRange ("Glowing eye range",Float) = 45
+  _DrillCut ("Digging: cut height, on",Vector) = (0,0,0,0)
  }
  SubShader {
   Tags {"RenderType"="Opaque" "Queue"="Geometry"}
@@ -39,7 +40,7 @@ Shader "Fernlicht/Atmosphere" {
    #pragma multi_compile_instancing
    #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
-   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow; float4 station;
+   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow, _DrillCut; float4 station;
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
    float _Flash, _Downpour, _GlowRange, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
@@ -106,6 +107,9 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
    float4 frag(ToPixel i):SV_Target{
    if(_Beacon>.5){float h=saturate(_Health);float fade=_AnimalEye>.5?1.0-smoothstep(_EyeRange*.4,_EyeRange,distance(i.world.xz,_GlowFrom.xz)):1.0;return float4(lerp(float3(.65,.12,.08),float3(.18,.66,.28),h)*(.75+.12*h)*fade,1.0);}
     float3 pos=i.world; float3 col=i.col;
+    // Grabende Tiere: Unter der Schnitthoehe steht der Bohrer, darueber glueht ein schmaler Rand
+    float drillEdge=0.0;
+    if(_DrillCut.y>.5){clip(pos.y-_DrillCut.x);drillEdge=1.0-smoothstep(.0,.07,pos.y-_DrillCut.x);col=lerp(col,float3(.27,1.0,.92),drillEdge);i.col=col;}
  float3 d=pos-_WorldSpaceCameraPos;
  float3 dir=normalize(d);
  float3 c=i.col; float canisterFog=0.0;

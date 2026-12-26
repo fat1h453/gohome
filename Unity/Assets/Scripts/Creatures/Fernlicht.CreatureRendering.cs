@@ -22,21 +22,7 @@ public sealed partial class Fernlicht
                 1
             );
         }
-        if (beeFall > 0)
-        {
-            float drop = ClipPose(38, 1 - beeFall / 1.1f);
-            Root(
-                beeX,
-                Lerp(beeY, H(beeX, beeZ) + .27f, Sat(drop * drop * 3))
-                    - Curve(Sat((drop - .7f) * 3.4f)),
-                beeZ,
-                beeBody.turn + drop,
-                .66f * drop,
-                2.4f * drop,
-                1
-            );
-            DrawBee(beeFall * .61f * LoopPose(31, clock * 39), .5f * drop, nightLevel);
-        }
+        DrawFallenBee(nightLevel);
         if (BeeOut && D(hiveX, hiveZ) < cfg.seePeople)
         {
             float tense = beeBody.tense,
@@ -63,36 +49,35 @@ public sealed partial class Fernlicht
         for (int i = 0; i < creatures.Count; i++)
         {
             Animal e = creatures[i];
-            if (
-                (e.health <= 0 && e.death <= 0)
-                || Ahead(e.x, e.z) < -3
-                || D(e.x, e.z) > cfg.seeAnimals
-            )
+            float done = BurrowOf(e);
+            if (done >= 1 || Ahead(e.x, e.z) < -3 || D(e.x, e.z) > cfg.seeAnimals)
                 continue;
             WarningSign(e);
             SetAnimalGlow(e.id);
-            float dead = e.health > 0 ? 0 : 3.24f - e.death;
-            float fallen = ClipPose(38, dead / (e.kind == KindGorilla ? .97f : .72f));
-            float sink = Curve(Sat((dead - 2.34f) / .9f)) * (e.kind == KindGorilla ? 2.3f : 1.57f);
-            Pose p = PoseOf(e, dead, fallen, nightLevel);
+            Pose p = PoseOf(e, 0, 0, nightLevel);
             ApplyMood(e, ref p);
-            if (Burrows(e))
-                sink = PoseBurrow(e, ref p, 2.6f);
+            if (e.health <= 0)
+                PoseFear(e, ref p);
+            BurrowView view = done > 0 ? BeginBurrow(e, done) : default;
+            const float sink = 0;
             if (e.id == "fox")
                 DrawFox(e, p, sink);
             else if (e.kind == KindFish)
                 DrawFish(e, p, sink);
             else
                 DrawNewSpecies(e, p, sink);
-            if (Burrows(e))
-                DrawBurrow(e, SpeciesOf(e).radius * 1.35f);
+            if (done > 0)
+                EndBurrow(e, view);
         }
         creatureRendering = false;
+        DrawBranches();
+        DrawVines();
         DrawDrops();
         SetAnimalGlow("bird");
         DrawBirds();
         SetAnimalGlow("wasp");
         DrawRockets();
+        DrawBubbles();
     }
 
     /// <summary>Fuchs. Trabt über Kreuz, wedelt mit dem buschigen Schwanz und springt zum Biss nach vorne.</summary>
@@ -150,7 +135,7 @@ public sealed partial class Fernlicht
             true
         );
         if (p.night > .03f)
-            AnimalEyes(.49f, .76f, .102f, p.night);
+            Eyes(p, .49f, .76f, .102f);
         Put(
             "foxTail",
             0,
@@ -217,7 +202,7 @@ public sealed partial class Fernlicht
             true
         );
         if (nightLevel > .03f)
-            AnimalEyes(.11f, .4f, .09f, nightLevel);
+            Eyes(p, .11f, .4f, .09f);
     }
 
     /// <summary>Zeichnet leuchtende Tieraugen bei Nacht.</summary>

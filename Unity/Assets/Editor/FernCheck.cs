@@ -51,8 +51,12 @@ public static class FernCheck
             UnityEngine.Object.DestroyImmediate(figureWorld.gameObject);
             FernTerminal.Check(Expect);
             FernBlows.Check(Expect);
+            FernWild.Check(Expect);
             FernGear.Check(NewWorld, KnownWorlds.Keys, Expect);
             FernEnding.CheckPlaces(Expect);
+            var nightWorld = NewWorld(42);
+            FernNight.Check(nightWorld, Expect);
+            UnityEngine.Object.DestroyImmediate(nightWorld.gameObject);
             ExportIntro();
         }
         finally

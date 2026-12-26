@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed partial class Fernlicht
 {
     const float BirdGlide = .35f; // so lange trägt der Schwung nach dem Sturzflug nach (s)
-    const float BirdFall = 1.2f; // Dauer des Absturzes nach einem Treffer (s)
+    const float BirdFall = BurrowSeconds; // Flucht zum Boden und Eingraben nach einem Treffer (s)
 
     readonly Animal[] birds = new Animal[7];
     int diver = -1; // Vogel im Angriff oder -1
@@ -48,6 +48,9 @@ public sealed partial class Fernlicht
         bird.z = RZ(biome, across, along);
         bird.dir = Atan2(22 * Cos(a), -26 * Sin(a)) + Turn(biome) * 1.57079633f;
         bird.slope = BirdSlope(i);
+        PerchBird(i, bird);
+        if (bird.climb > 0) // gerade aus dem Boden gekommen, steigt zur Kreisbahn auf
+            BlendBird(bird, bird.leapFrom, bird.dir, Curve(bird.climb));
         BirdMood(i, bird);
     }
 
@@ -89,14 +92,17 @@ public sealed partial class Fernlicht
             TickBirdLook(bird, i == diver, dt);
             if (bird.health <= 0)
             {
-                bird.death = Max(0, bird.death - dt);
-                bird.y = Max(H(bird.x, bird.z) + .1f, bird.y - dt * 9 * (1.2f - bird.death));
-                bird.respawn -= dt * Mathf.Lerp(1, cfg.nightRespawn, nightLevel);
-                if (bird.respawn > 0)
+                if (bird.death > 0)
+                    TickDefeated(i, bird, dt);
+                bird.life = most;
+                if (!TickRise(bird, dt))
+                    bird.respawn -= dt * Mathf.Lerp(1, cfg.nightRespawn, nightLevel);
+                if (bird.health <= 0)
                     continue;
-                bird.death = 0;
-                bird.health = most;
+                bird.climb = 1;
+                bird.leapFrom = new Vector3(bird.x, H(bird.x, bird.z) + .2f, bird.z);
             }
+            bird.climb = Max(0, bird.climb - dt / 3.4f);
             // Unverletzte Vögel folgen einer Änderung im Debug-Menü sofort
             bird.health = bird.health >= bird.life ? most : Min(bird.health, most);
             bird.life = most;
@@ -283,20 +289,23 @@ public sealed partial class Fernlicht
         {
             Animal bird = birds[i];
             bool down = bird.health <= 0;
-            if (down && bird.death <= 0)
+            float done = BurrowOf(bird);
+            if (done >= 1)
                 continue;
             if (!down && i != diver)
                 BirdOrbit(i, bird);
             BlowPose look = bird.look;
-            float falling = down ? BirdFall - bird.death : 0;
+            float scared = down ? 1 : 0,
+                rest = Max(birdSleep, PerchPart(i));
+            BurrowView view = done > 0 ? BeginBurrow(bird, done) : default;
             float orbit = .34f * clock + i * 2.4f;
             Root(
                 bird.x,
                 bird.y,
                 bird.z,
                 bird.dir,
-                bird.slope + 7 * falling,
-                Lerp(.31f * Sin(6 * orbit) * (1 - birdSleep), .5f * Sin(clock * 9), look.strike),
+                bird.slope,
+                Lerp(.31f * Sin(6 * orbit) * (1 - rest), .5f * Sin(clock * 9), look.strike),
                 1
             );
             Part(model, 0, 0, 0, 0, 0);
@@ -307,19 +316,21 @@ public sealed partial class Fernlicht
                     * LoopPose(32, clock * 12 + i + .32f * Sin(clock * 3 + i))
                     * Sat(.8f + Sin(clock * 1.69f + i));
             flap = Lerp(flap, .8f * Sin(clock * 15 + i), birdJoy);
-            flap = Lerp(flap, -1.25f, birdSleep); // schläft mit angelegten Flügeln
+            flap = Lerp(flap, -1.25f, rest); // sitzt und schläft mit angelegten Flügeln
             flap = Lerp(flap, .8f * Sin(clock * 16), look.retreat);
             flap = Lerp(flap, .85f * Sin(clock * 24), look.held);
             flap = Lerp(flap, .95f, look.strike);
-            flap = Lerp(flap, -.7f + .2f * Sin(clock * 30), falling * 8);
+            flap = Lerp(flap, .9f * Sin(clock * 27) * (1 - done), scared); // flattert davon
             for (int side = -1; side <= 1; side += 2)
                 Put(model + "Wing", .083f * side, .027f, 0, 0, 0, side * flap, side, 1, 1, true);
             if (birdSleep > .8f)
                 for (int side = -1; side <= 1; side += 2)
                     Put("kitLidPeach", .085f * side, .155f, .265f, 0, 0, 0, .032f, .032f, .032f, true);
+            if (done > 0)
+                EndBurrow(bird, view);
             if (i != diver)
                 continue;
-            AnimalEyes(.05f, .2f, .05f, Sat((.58f - daylight) / .3f) * .8f);
+            AnimalEyes(.05f, .2f, .05f, Max(Sat((.58f - daylight) / .3f) * .8f, Sat(cfg.threat)));
             WarningSign(bird);
         }
     }

@@ -53,6 +53,23 @@ public sealed partial class Fernlicht
         public float slot; // Platz im Halbkreis vor der Figur (rad)
         public float moodClock; // Zeit in der Folge der Gesten
         public bool arrived; // steht an seinem Platz
+        public bool rising; // bohrt sich gerade nach oben, siehe Fernlicht.Burrow.cs
+        public float swerve; // Ausweichwinkel auf der Flucht (rad), Fisch: Stelle seiner Bahn beim Auftauchen
+
+        // Klettern und Schwingen der Affen, siehe Fernlicht.TreeLife.cs
+        public int play;
+        public float playTime; // Zeit im laufenden Abschnitt
+        public float playSpan; // Dauer des Hängens
+        public float playPause; // Zeit bis zum nächsten Klettern
+        public float playUp; // Höhe am Stamm (m)
+        public float playTurn; // Seite des Stamms (rad)
+        public float playRope; // Länge der Liane (m)
+        public float playVine; // Zeit seit dem Griff zur Liane
+        public Thing playTree;
+        public Thing playNext;
+        public Vector3 playFrom;
+        public Vector3 playTo;
+        public Vector3 playPivot; // hier hängt die Liane
         public bool looted; // hat seine Beute schon verloren, siehe Fernlicht.Drops.cs
 
         // Sprung des Gorillas, siehe Fernlicht.GorillaLeap.cs
@@ -66,6 +83,7 @@ public sealed partial class Fernlicht
         public Vector3 leapFrom;
         public Vector3 leapTo;
         public float stuck; // Wespe: Zeit, seit der sie an einem Hindernis festhängt
+        public NightState night; // nur bei Nachttieren, siehe Fernlicht.NightCreatures.cs
 
         // Sichtbarer Angriff, siehe Fernlicht.Blows.cs
         public float blow = BlowOver; // Zeit gegenüber dem Biss (s), negativ = davor
