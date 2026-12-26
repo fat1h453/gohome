@@ -77,7 +77,7 @@ Füge einen Braunbären hinzu, der chromfarbene Schuhe trägt.
 
 ### Winterbiom
 
-Der Eisbär trägt chromfarbene Schlagringe.
+Der Eisbär trägt chromfarbene Schlagringe mit Flammeneffekten.
 
 ### Wüstenbiom
 
