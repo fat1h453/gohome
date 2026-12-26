@@ -184,7 +184,7 @@ public sealed partial class Fernlicht
             if (!grounded && v < -4)
             {
                 shake = Min(.228f, -v * .014f);
-                Sound(y < -.99f ? "splash" : "step", .65f);
+                LandingSound();
             }
             y = h;
             v = 0;
@@ -221,39 +221,12 @@ public sealed partial class Fernlicht
             gait +=
                 (u * Sin(dir) + w * Cos(dir) < -.1f ? -1 : 1)
                 * dt
-                * cfg.cadence
-                * Lerp(
-                    Min(15, sp * 2.15f + Min(1, sp) * 1.76f),
-                    Min(15.3f, 8.35f + sp * .94f),
-                    sprintBlend
-                );
+                * GaitRate(sp);
             foot -= dt;
             if (grounded && foot <= 0)
             {
-                string id =
-                    y < -.96f
-                        ? "splash"
-                        : (
-                            biome == BiomeSnow
-                                ? (Sin(gait) > 0 ? "snowstep" : "snow")
-                                : (
-                                    biome == BiomeAutumn
-                                        ? (Sin(gait) > 0 ? "leafstep" : "leaves")
-                                        : (biome == BiomeDesert ? "sand" : "step")
-                                )
-                        );
-                Sound(id, sneak ? .087f : .29f);
-                foot =
-                    3.14159f
-                    / Max(
-                        4.3f,
-                        cfg.cadence
-                            * Lerp(
-                                Min(15, sp * 2.15f + Min(1, sp) * 1.76f),
-                                Min(15.3f, 8.35f + sp * .94f),
-                                sprintBlend
-                            )
-                    );
+                StepSound();
+                foot = 3.14159f / Max(4.3f, GaitRate(sp));
                 if (y < -.96f)
                     Burst(x, -.95f, z, "flake", 3, .037f);
             }

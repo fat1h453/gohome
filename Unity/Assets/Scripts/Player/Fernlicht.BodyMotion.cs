@@ -277,7 +277,11 @@ public sealed partial class Fernlicht
         }
         else
         {
-            float turn = Mathf.Clamp(Delta(face - bodyFace) * Ease(22, dt), -20 * dt, 20 * dt);
+            // Zielen und Zuschlagen dreht sofort, eine Kehrtwende im Laufen dauert eine Viertelsekunde
+            bool facing = aim || shoot || attack > .13f;
+            float swift = facing ? 20 : 12.5f;
+            float turn = Delta(face - bodyFace) * Ease(facing ? 22 : 16, dt);
+            turn = Mathf.Clamp(turn, -swift * dt, swift * dt);
             bodyFace += turn;
             bodyTurnRate = Lerp(bodyTurnRate, turn / dt, Ease(14, dt));
             float oldU = bodyU,
@@ -488,7 +492,8 @@ public sealed partial class Fernlicht
         hipSide.goal =
             striding * weight * Lerp(.03f, .012f, runness)
             + still * (.012f * Sin(clock * .7f) + .02f * poseEase * Sin(clock * .43f));
-        hipFront.goal = -.05f * low;
+        // Beim Antritt schiebt sich der Oberkörper vor, die Hüfte bleibt über den Füßen zurück
+        hipFront.goal = -.05f * low - .09f * outrun * striding;
 
         // Beschleunigen neigt nach vorne, Bremsen nach hinten, Kurven nach innen
         float effort = Mathf.Clamp(bodyPushFront * .016f, -.2f, .16f);
@@ -500,6 +505,7 @@ public sealed partial class Fernlicht
         torsoLean.goal =
             Lerp(.02f, Lerp(.07f, .22f, runness), striding)
             + effort
+            + .16f * outrun * striding
             + .5f * low
             + .026f * striding * Cos(2 * stepPhase + .6f)
             + .012f * breathe * still;

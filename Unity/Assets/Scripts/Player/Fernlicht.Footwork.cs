@@ -5,6 +5,10 @@ using UnityEngine;
 // Ein Fuß steht fest in der Welt, bis er wieder abhebt. Er rutscht deshalb bei keinem Tempo. Schrittlänge und
 // Standdauer folgen aus Laufgeschwindigkeit und Schrittphase (gait). Im Stand setzt die Figur die Füße einzeln nach,
 // sobald sie sich dreht oder schief steht. Die Beine rechnet SolveLeg von der Hüfte zum Knöchel aus.
+//
+// Damit nichts magnetisch wirkt, gilt für jeden Schritt: Er hat eine Mindestdauer, sein Ziel wandert weich statt zu
+// springen, und ein stehender Fuß dreht auf dem Ballen mit, wenn sich der Körper über ihm wegdreht. Bei einer
+// Kehrtwende läuft die Schrittphase weiter und gleitet in den neuen Takt. Messen lässt sich das mit FernMotion.
 public sealed partial class Fernlicht
 {
     class Foot
@@ -16,10 +20,10 @@ public sealed partial class Fernlicht
         public float slope; // Neigung des Bodens
         public bool swinging; // Fuß ist in der Luft auf dem Weg zum nächsten Stand
         public float t; // Fortschritt des Schritts von 0 bis 1
-        public float late; // Fortschritt, bei dem der Schritt begonnen hat
-        public bool rethink; // Ziel hat gewechselt, der Schritt beginnt von der jetzigen Stelle aus neu
+        public float hurry; // 1 = der Fuß war weit zurückgeblieben und zieht gleich zügig nach
+        public bool aimed; // goal ist gültig
+        public Vector3 goal; // Landepunkt, wandert weich zum gewünschten Ziel
         public Vector3 from; // Ausgangspunkt des Schritts
-        public float fromYaw;
         public float fromPitch;
 
         // Ergebnis von SolveLeg
@@ -27,6 +31,7 @@ public sealed partial class Fernlicht
         public float thigh;
         public float shin;
         public float spread;
+        public float knee; // Winkel im Knie, Pi = gestreckt
         public Vector3 miss; // Abstand zwischen gewünschtem und erreichtem Knöchel
 
         public Foot(int side)
@@ -41,15 +46,21 @@ public sealed partial class Fernlicht
         HipDrop = .051f, // Hüftgelenk unter dem Drehpunkt des Oberkörpers
         BallFront = .14f, // Fußballen vor dem Knöchel
         HeelBack = .11f, // Ferse hinter dem Knöchel
-        SwingReach = .62f; // größter Abstand eines schwingenden Fußes von der Körpermitte
+        KneeSpeed = 26, // schnellste Beugung des Knies in rad/s
+        StanceReach = .64f; // so weit darf ein stehender Fuß zurückbleiben, dann setzt er vorzeitig nach
 
     readonly Foot[] feet = { new Foot(-1), new Foot(1) };
     float stepPhase = 0; // Schrittphase, bei 0 setzt der rechte Fuß auf, bei Pi der linke
     float stepDuty = .5f; // Anteil des Schritts, in dem ein Fuß am Boden steht
     float bodyGait = 0; // gait im letzten Bild
     float legDrop = 0; // so weit ziehen weit gespreizte Beine die Hüfte nach unten
+    float strideU = 0; // geglättete Geschwindigkeit, geht bei einer Kehrtwende durch null
+    float strideW = 0;
     float strideX = 0; // Laufrichtung als Einheitsvektor
     float strideZ = 1;
+    float phaseDebt = 0; // so weit muss die Schrittphase noch in den neuen Takt gleiten
+    float outrun = 0; // 1 = der Körper ist beiden Füßen davongelaufen, etwa nach einer Kehrtwende
+    float restTime = 0; // Sekunden seit der letzten Laufbewegung
     bool wasWalking = false;
     bool wasAirborne = false;
     int airLead = 1; // Bein, das im Sprung vorne ist
@@ -59,14 +70,17 @@ public sealed partial class Fernlicht
     /// <summary>Bewegt beide Füße. Läuft nach StepJoints, weil Haltung und Hüfte dann feststehen.</summary>
     void UpdateFeet(float h, float dt, bool jumped)
     {
-        float speed = Dist(bodyU, bodyW);
-        if (speed > .3f)
+        float speed = Dist(bodyU, bodyW),
+            follow = jumped ? 1 : Ease(11, dt);
+        strideU = Lerp(strideU, bodyU, follow);
+        strideW = Lerp(strideW, bodyW, follow);
+        float pace = Dist(strideU, strideW);
+        bool reversed = false;
+        if (pace > .25f)
         {
-            bool reversed = !jumped && strideX * bodyU + strideZ * bodyW < -.2f * speed;
-            float follow = jumped || reversed ? 1 : Ease(16, dt);
-            strideX = Lerp(strideX, bodyU / speed, follow);
-            strideZ = Lerp(strideZ, bodyW / speed, follow);
-            wasWalking &= !reversed; // nach einer Kehrtwende beginnt der Schritt neu
+            reversed = strideX * strideU + strideZ * strideW < 0;
+            strideX = strideU / pace;
+            strideZ = strideW / pace;
         }
         AimHips(speed);
         float advance = Abs(gait - bodyGait);
@@ -99,18 +113,27 @@ public sealed partial class Fernlicht
             return;
         }
 
-        bool walking = advance > 0 && speed > .3f;
-        if (walking != wasWalking)
-            foreach (Foot foot in feet)
-                foot.rethink = foot.swinging;
+        // Beim Wenden steht die Figur nur für einen Augenblick, das ist noch kein Anhalten
+        restTime = advance > 0 && speed > .3f ? 0 : restTime + dt;
+        bool walking = restTime < .07f && (wasWalking || restTime == 0);
         if (walking)
         {
-            float span = StepSpan(speed);
-            if (!wasWalking)
-                StartStep(span);
-            stepPhase = Mathf.Repeat(stepPhase + advance, 6.2831853f);
+            float span = StepSpan(pace);
+            if (!wasWalking && striding < .25f)
+            {
+                stepPhase = FittingPhase(span);
+                phaseDebt = 0;
+            }
+            else if (!wasWalking || reversed)
+                phaseDebt = Delta(FittingPhase(span) - stepPhase);
+            // In den neuen Takt gleiten, ohne dass die Phase rückwärts läuft
+            float shift = Max(.2f * advance, advance + phaseDebt * Ease(13, dt));
+            phaseDebt -= shift - advance;
+            stepPhase = Mathf.Repeat(stepPhase + shift, 6.2831853f);
+            // Der vordere Fuß entscheidet: Ein schwingender zählt schon halb dort, wo er landen wird
+            outrun = Sat(-.4f - 3 * Max(Reached(feet[0]), Reached(feet[1])) / Max(.3f, span));
             foreach (Foot foot in feet)
-                StrideFoot(foot, h, speed, span, dt);
+                StrideFoot(foot, h, pace, span, dt);
         }
         else
             RestFeet(h, dt);
@@ -119,28 +142,37 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Wählt die Schrittphase passend zur Lage der Füße: Das vordere Bein trägt und ist so weit im Stand, wie es
-    /// steht. Das hintere holt sofort zum ersten Schritt aus.
+    /// Schrittphase passend zur Lage der Füße: Das vordere Bein trägt und ist so weit im Stand, wie es steht. Das
+    /// hintere holt zum nächsten Schritt aus.
     /// </summary>
-    void StartStep(float span)
+    float FittingPhase(float span)
     {
         bool right = wasAirborne ? airLead == 1 : Along(feet[1]) > Along(feet[0]);
         float along = Along(feet[right ? 1 : 0]),
-            stand = stepDuty * Mathf.Clamp(.47f - along / Max(.1f, span), .05f, .8f);
-        stepPhase = 6.2831853f * (stand + (right ? 0 : .5f));
+            stand = stepDuty * Mathf.Clamp(.47f - along / Max(.3f, span), .05f, .8f);
+        return 6.2831853f * (stand + (right ? 0 : .5f));
     }
 
-    /// <summary>Schrittfrequenz in rad/s, gleiche Formel wie für gait in Travel.</summary>
+    /// <summary>Schrittfrequenz in rad/s: beim Gehen gut zwei, beim Rennen gut drei Schritte je Sekunde.</summary>
     float GaitRate(float speed) =>
         cfg.cadence
         * Lerp(
-            Min(15, speed * 2.15f + Min(1, speed) * 1.76f),
-            Min(15.3f, 8.35f + speed * .94f),
+            Min(12, speed * 2.4f + Min(1, speed) * 2),
+            Min(15.3f, 6.5f + speed * .8f),
             sprintBlend
         );
 
     /// <summary>Lage eines Fußes entlang der Laufrichtung, von der Figur aus gesehen.</summary>
     float Along(Foot foot) => (foot.at.x - bodyX) * strideX + (foot.at.z - bodyZ) * strideZ;
+
+    /// <summary>Wie Along, bei einem schwingenden Fuß in der Mitte zwischen jetziger Stelle und Landepunkt.</summary>
+    float Reached(Foot foot)
+    {
+        if (!foot.swinging || !foot.aimed)
+            return Along(foot);
+        float landing = (foot.goal.x - bodyX) * strideX + (foot.goal.z - bodyZ) * strideZ;
+        return Lerp(Along(foot), landing, foot.t);
+    }
 
     /// <summary>
     /// Beim Zielen und Angreifen schaut die Figur nicht in Laufrichtung. Dann dreht sich das Becken zur Seite,
@@ -191,50 +223,42 @@ public sealed partial class Fernlicht
         float phase = Mathf.Repeat(stepPhase / 6.2831853f + (foot.side == 1 ? 0 : .5f), 1);
         // Verletzt: Das rechte Bein trägt nur kurz
         float duty = stepDuty * (foot.side == 1 ? 1 - .22f * injury : 1);
-        float heading = bodyFace + hipTurn.at,
+        float cycle = 6.2831853f / Max(.5f, GaitRate(speed)),
+            heading = bodyFace + hipTurn.at,
             touch = Lerp(-.24f, -.12f, runness) * (1 - poseSnow); // Zehen beim Aufsetzen oben
         touch = Lerp(touch, .22f, Max(bodyLow, poseWet * .8f)); // schleichend und im Wasser zuerst die Zehen
-        // Nach einer Kehrtwende steht der Fuß zu weit weg: sofort nachsetzen
-        bool stretched = !foot.swinging && Dist(foot.at.x - bodyX, foot.at.z - bodyZ) > .6f;
-        if (stretched || foot.rethink)
-            LiftFoot(foot, phase < duty ? 0 : (phase - duty) / (1 - duty));
-        if (foot.swinging && phase < duty && foot.t < .999f)
+        if (!foot.swinging)
         {
-            // Der Schritt hinkt der Phase hinterher, etwa beim Anlaufen: zügig zu Ende führen
-            foot.t = Min(1, foot.t + dt / .15f);
-        }
-        else if (phase >= duty)
-        {
-            float t = (phase - duty) / (1 - duty);
-            if (!foot.swinging)
+            if (!LeavesGround(foot, phase, duty, span, heading))
             {
-                if (t > .6f) // zu spät für diesen Schritt, der Fuß bleibt stehen
-                {
-                    StandFoot(foot, h, foot.pitch * (1 - Ease(14, dt)), dt);
-                    return;
-                }
-                LiftFoot(foot, t);
+                float stand = Sat(phase / duty);
+                float push =
+                    Lerp(.72f, 1, runness) * (1 - .35f * bodyLow) * (1 - .3f * poseHeat);
+                float pitch =
+                    touch * (1 - Sat(stand / .2f)) + push * Curve(Sat((stand - .58f) / .42f));
+                PivotFoot(foot, heading, ref pitch, dt);
+                StandFoot(foot, h, pitch, dt);
+                return;
             }
-            // Verspätete Schritte dürfen aufholen, aber nicht springen
-            float due = (t - foot.late) / Max(.05f, 1 - foot.late);
-            foot.t = Max(foot.t, Min(due, foot.t + dt / .11f));
-        }
-        else
-        {
-            foot.swinging = false;
-            float stand = phase / duty;
-            float push = Lerp(.72f, 1, runness) * (1 - .35f * bodyLow) * (1 - .3f * poseHeat);
-            float pitch = touch * (1 - Sat(stand / .2f)) + push * Curve(Sat((stand - .58f) / .42f));
-            StandFoot(foot, h, pitch, dt);
-            return;
+            LiftFoot(foot);
         }
 
-        // Landepunkt: so weit vor der Figur, dass sie den Fuß in der Mitte der Standzeit überholt
-        float cycle = 6.2831853f / Max(.5f, GaitRate(speed)),
-            rest = phase >= duty ? (1 - phase) * cycle : 0,
-            ahead = span * Lerp(.47f, .4f, runness) * (foot.side == 1 ? 1 - .25f * injury : 1);
-        float a = bodyX + bodyU * rest + strideX * ahead + Cos(heading) * foot.side * FootWidth(),
-            c = bodyZ + bodyW * rest + strideZ * ahead - Sin(heading) * foot.side * FootWidth();
+        // Der Schritt endet mit der Schrittphase. Ist er spät dran, beeilt er sich, aber nur bis zur Mindestdauer.
+        float left = 1 - foot.t,
+            due = phase >= duty ? (1 - phase) * cycle : 0,
+            quickest = Lerp(Lerp(.3f, .23f, runness), .19f, outrun),
+            time = Mathf.Clamp(due, left * quickest, left * .65f);
+        // Landepunkt: so weit vor der Figur, dass sie den Fuß in der Mitte der Standzeit überholt. Ein verspäteter
+        // Fuß setzt dort auf, wo er zu diesem Zeitpunkt schon stehen würde.
+        float past = Max(0, phase + time / cycle - (phase >= duty ? 1 : 0)),
+            lead = duty * Lerp(.47f, .4f, runness) * (foot.side == 1 ? 1 - .25f * injury : 1);
+        float ahead = cycle * Max(-.2f * duty, lead - past),
+            width = foot.side * FootWidth();
+        var target = new Vector3(
+            bodyX + bodyU * time + strideU * ahead + Cos(heading) * width,
+            0,
+            bodyZ + bodyW * time + strideW * ahead - Sin(heading) * width
+        );
         float lift =
             Lerp(.075f, .3f, runness)
             + .11f * poseSnow * (1 - runness)
@@ -243,62 +267,90 @@ public sealed partial class Fernlicht
             + .02f * poseEase;
         lift *= foot.side == 1 ? 1 - .5f * injury : 1;
         lift *= 1 - .7f * Sat(-landing.at * 9); // tief eingefedert bleibt kein Platz unter der Hüfte
-        SwingFoot(foot, h, a, c, heading, lift, Lerp(.8f, 1.3f, runness), touch);
+        foot.t = Min(1, foot.t + left * dt / Max(dt, time));
+        SwingFoot(foot, h, target, heading, lift, Lerp(.8f, 1.3f, runness), touch, dt);
+    }
+
+    /// <summary>
+    /// Ein stehender Fuß hebt ab, wenn er an der Reihe ist und hinter der Figur steht. Nach einer Kehrtwende auch
+    /// vorzeitig, sobald er zu weit weg oder auf der falschen Seite steht und der andere Fuß fast trägt.
+    /// </summary>
+    bool LeavesGround(Foot foot, float phase, float duty, float span, float heading)
+    {
+        if (phase >= duty && phase < duty + (1 - duty) * .6f && Along(foot) < .1f * span)
+            return true;
+        float dx = foot.at.x - bodyX,
+            dz = foot.at.z - bodyZ,
+            far = Dist(dx, dz),
+            crossed = -foot.side * (dx * Cos(heading) - dz * Sin(heading));
+        Foot other = feet[foot.side == 1 ? 0 : 1];
+        bool carried = !other.swinging || other.t > .6f;
+        return carried && (far > StanceReach - .2f * outrun || crossed > .14f)
+            || far > StanceReach + .2f - .15f * outrun;
     }
 
     /// <summary>Beginn eines Schritts.</summary>
-    static void LiftFoot(Foot foot, float late)
+    void LiftFoot(Foot foot)
     {
         foot.swinging = true;
-        foot.rethink = false;
+        foot.aimed = false;
         foot.t = 0;
-        foot.late = late;
+        foot.hurry = Sat((Dist(foot.at.x - bodyX, foot.at.z - bodyZ) - .55f) * 4);
         foot.from = foot.at;
-        foot.fromYaw = foot.yaw;
         foot.fromPitch = foot.pitch;
+    }
+
+    /// <summary>
+    /// Dreht sich der Körper über dem stehenden Fuß weg, folgt der Fuß auf dem Ballen, mit leicht gehobener Ferse.
+    /// </summary>
+    void PivotFoot(Foot foot, float heading, ref float pitch, float dt)
+    {
+        float turn = Delta(heading + foot.side * .09f - foot.yaw),
+            beyond = Abs(turn) - .4f;
+        if (beyond <= 0)
+            return;
+        var ball = foot.at + new Vector3(Sin(foot.yaw), 0, Cos(foot.yaw)) * BallFront;
+        foot.yaw += (turn < 0 ? -1 : 1) * beyond * Ease(15, dt);
+        foot.at = ball - new Vector3(Sin(foot.yaw), 0, Cos(foot.yaw)) * BallFront;
+        pitch = Max(pitch, .4f * Sat(beyond * 2.5f));
     }
 
     /// <summary>Der Fuß steht. Nur Höhe und Abrollen ändern sich.</summary>
     void StandFoot(Foot foot, float h, float pitch, float dt)
     {
         foot.at.y = Mathf.MoveTowards(foot.at.y, FootGround(foot.at.x, foot.at.z, h), dt * 7);
-        foot.pitch = Mathf.MoveTowards(foot.pitch, pitch, dt * 16);
+        foot.pitch += Mathf.Clamp((pitch - foot.pitch) * Ease(28, dt), -dt * 12, dt * 12);
     }
 
     /// <summary>Führt einen Fuß auf einem Bogen zum Ziel und setzt ihn dort ab.</summary>
     void SwingFoot(
         Foot foot,
         float h,
-        float a,
-        float c,
+        Vector3 target,
         float heading,
         float lift,
         float kick,
-        float touch
+        float touch,
+        float dt
     )
     {
+        // Wechselt das Ziel mitten im Schritt, biegt der Fuß weich dorthin ab
+        foot.goal = foot.aimed ? Vector3.Lerp(foot.goal, target, Ease(16 + 16 * outrun, dt)) : target;
+        foot.aimed = true;
         float t = foot.t,
-            along = Curve(t),
-            ground = FootGround(a, c, h);
-        foot.at.x = foot.from.x + (a - foot.from.x) * along;
-        foot.at.z = foot.from.z + (c - foot.from.z) * along;
-        // Ein schwingender Fuß bleibt in Reichweite des Beins, auch nach Kehrtwenden und bei wenigen Bildern
-        float far = Dist(foot.at.x - bodyX, foot.at.z - bodyZ);
-        if (far > SwingReach)
-        {
-            foot.at.x = bodyX + (foot.at.x - bodyX) * SwingReach / far;
-            foot.at.z = bodyZ + (foot.at.z - bodyZ) * SwingReach / far;
-        }
+            along = Curve(Mathf.Pow(t, 1 - .3f * foot.hurry)),
+            ground = FootGround(foot.goal.x, foot.goal.z, h);
+        foot.at.x = foot.from.x + (foot.goal.x - foot.from.x) * along;
+        foot.at.z = foot.from.z + (foot.goal.z - foot.from.z) * along;
         // Beginnt der Schritt schon in der Luft, kommt nur die fehlende Höhe dazu
         lift = Max(0, lift - Max(0, foot.from.y - FootGround(foot.from.x, foot.from.z, h)));
+        float arc = Sin(3.1415927f * Mathf.Pow(t, .8f));
         foot.at.y =
-            foot.from.y
-            + (ground - foot.from.y) * along
-            + lift * Sin(3.1415927f * Mathf.Pow(t, .8f));
+            foot.from.y + (ground - foot.from.y) * along + lift * arc * (.35f + .65f * arc);
         // Nicht durch Buckel im Gelände
         foot.at.y = Max(Min(foot.at.y, h + .45f), FootGround(foot.at.x, foot.at.z, h));
-        float toes = heading + foot.side * .09f;
-        foot.yaw = foot.fromYaw + Delta(toes - foot.fromYaw) * along;
+        float turn = Delta(heading + foot.side * .09f - foot.yaw);
+        foot.yaw += Mathf.Clamp(turn * Ease(17, dt), -15 * dt, 15 * dt);
         foot.pitch = Lerp(
             Lerp(foot.fromPitch, kick, Curve(Sat(t * 2.7f))),
             touch,
@@ -345,6 +397,8 @@ public sealed partial class Fernlicht
     void RestFeet(float h, float dt)
     {
         bool kneeling = (state == StateDying || state == StateDead) && deathTimer > .3f;
+        // Gleich nach dem Anhalten darf ein Fuß etwas versetzt stehen, erst später rückt er bequem nach
+        float room = Lerp(.2f, .11f, Sat(restTime - .7f)) - .08f * poseAlert;
         float worst = 0;
         Foot next = null;
         foreach (Foot foot in feet)
@@ -353,7 +407,7 @@ public sealed partial class Fernlicht
                 continue;
             Vector3 home = FootHome(foot, h);
             float turn = Abs(Delta(bodyFace + foot.side * .12f - foot.yaw));
-            float need = Dist(home.x - foot.at.x, home.z - foot.at.z) / .1f + turn / .42f;
+            float need = Dist(home.x - foot.at.x, home.z - foot.at.z) / room + turn / .6f;
             if (need > 1 && need > worst)
             {
                 worst = need;
@@ -363,25 +417,24 @@ public sealed partial class Fernlicht
         // Der zweite Fuß darf erst los, wenn der erste fast steht
         bool free = true;
         foreach (Foot foot in feet)
-            free &= !foot.swinging || foot.t > .75f;
+            free &= !foot.swinging || foot.t > .8f;
         if (next != null && (free || kneeling))
-            LiftFoot(next, 0);
+            LiftFoot(next);
 
         foreach (Foot foot in feet)
         {
             float toes = kneeling ? 1.35f * Curve(Sat((deathTimer - .4f) * 2.5f)) : 0;
-            if (foot.rethink)
-                LiftFoot(foot, 0);
             if (!foot.swinging)
             {
+                PivotFoot(foot, bodyFace, ref toes, dt);
                 StandFoot(foot, h, Lerp(foot.pitch, toes, Ease(13, dt)), dt);
                 continue;
             }
             Vector3 home = FootHome(foot, h);
             float way = Dist(home.x - foot.from.x, home.z - foot.from.z);
-            foot.t = Min(1, foot.t + dt / (kneeling ? .34f : Lerp(.2f, .27f, Sat(way * 2))));
-            float lift = kneeling ? .02f : Min(.1f, .035f + way * .16f) + .05f * poseSnow;
-            SwingFoot(foot, h, home.x, home.z, bodyFace + foot.side * .03f, lift, .35f, toes);
+            foot.t = Min(1, foot.t + dt / Lerp(.27f, .42f, Sat(way * 1.6f)));
+            float lift = kneeling ? .02f : Min(.1f, .035f + way * .14f) + .05f * poseSnow;
+            SwingFoot(foot, h, home, bodyFace + foot.side * .03f, lift, .35f, toes, dt);
         }
     }
 
@@ -453,6 +506,8 @@ public sealed partial class Fernlicht
         float span = walking ? StepSpan(speed) : 0;
         wasWalking = walking;
         wasAirborne = false;
+        phaseDebt = 0;
+        restTime = walking ? 0 : 9;
         staggerX = staggerZ = 0;
         foreach (Foot foot in feet)
         {
@@ -463,19 +518,20 @@ public sealed partial class Fernlicht
             if (!walking)
                 continue;
             float phase = Mathf.Repeat(stepPhase / 6.2831853f + (foot.side == 1 ? 0 : .5f), 1),
-                ahead = span * .47f;
-            foot.at.x = bodyX + Cos(bodyFace) * foot.side * FootWidth();
-            foot.at.z = bodyZ - Sin(bodyFace) * foot.side * FootWidth();
-            float offset = ahead - span * Min(1, phase / stepDuty);
-            foot.at.x += strideX * offset;
-            foot.at.z += strideZ * offset;
+                offset = span * (.47f - Min(1, phase / stepDuty));
+            if (phase >= stepDuty) // Abhebepunkt, von dem sich die Figur schon entfernt hat
+                offset -= (phase - stepDuty) * 6.2831853f / Max(.5f, GaitRate(speed)) * speed;
+            foot.at.x = bodyX + Cos(bodyFace) * foot.side * FootWidth() + strideX * offset;
+            foot.at.z = bodyZ - Sin(bodyFace) * foot.side * FootWidth() + strideZ * offset;
             foot.at.y = FootGround(foot.at.x, foot.at.z, h);
             if (phase >= stepDuty)
             {
-                LiftFoot(foot, 0);
+                LiftFoot(foot);
+                foot.hurry = 0;
                 foot.fromPitch = .7f;
+                foot.t = (phase - stepDuty) / (1 - stepDuty);
             }
-            StrideFoot(foot, h, speed, span, .02f);
+            StrideFoot(foot, h, speed, span, .001f);
         }
     }
 
@@ -495,7 +551,7 @@ public sealed partial class Fernlicht
             if (foot.swinging || wasAirborne)
                 continue;
             float away = Dist(ankle.x - joint.x, ankle.z - joint.z),
-                leg = (ThighLength + ShinLength) * .997f;
+                leg = (ThighLength + ShinLength) * .985f;
             float limit = ankle.y - h + Sqrt(Max(.04f, leg * leg - away * away)) + HipDrop;
             drop = Max(drop, height - limit);
         }
@@ -545,18 +601,19 @@ public sealed partial class Fernlicht
             upper = ThighLength * shrink,
             lower = ShinLength * shrink,
             wanted = Dist(dy, dz),
-            reach = Mathf.Clamp(wanted, .28f, (upper + lower) * .9995f); // Knie höchstens 135 Grad gebeugt
+            reach = Max(.28f, Stretch(wanted, upper + lower)), // Knie höchstens 135 Grad gebeugt
+            bend = KneeAngle(upper, lower, reach);
+        if (frameTime > 0 && Abs(bend - foot.knee) > KneeSpeed * frameTime)
+        {
+            // Ein gestrecktes Bein knickt sonst in einem einzigen Bild ein. Der Fuß folgt dafür etwas später.
+            bend = foot.knee + (bend < foot.knee ? -1 : 1) * KneeSpeed * frameTime;
+            reach = Sqrt(upper * upper + lower * lower - 2 * upper * lower * Cos(bend));
+        }
+        foot.knee = bend;
         float line = Atan2(-dz, -dy),
             open = Mathf.Acos(
                 Mathf.Clamp(
                     (upper * upper + reach * reach - lower * lower) / (2 * upper * reach),
-                    -1,
-                    1
-                )
-            ),
-            bend = Mathf.Acos(
-                Mathf.Clamp(
-                    (upper * upper + lower * lower - reach * reach) / (2 * upper * lower),
                     -1,
                     1
                 )
@@ -565,6 +622,26 @@ public sealed partial class Fernlicht
         foot.shin = foot.thigh + 3.1415927f - bend;
         foot.hip = joint;
         foot.miss = way * (reach / Max(.01f, wanted) - 1);
+    }
+
+    static float KneeAngle(float upper, float lower, float reach) =>
+        Mathf.Acos(
+            Mathf.Clamp(
+                (upper * upper + lower * lower - reach * reach) / (2 * upper * lower),
+                -1,
+                1
+            )
+        );
+
+    /// <summary>
+    /// Abstand von der Hüfte zum Knöchel, den das Bein wirklich erreicht. Kurz vor dem Durchstrecken gibt es weich
+    /// nach, sonst schnappt das Knie auf dem letzten Zentimeter gerade.
+    /// </summary>
+    static float Stretch(float wanted, float length)
+    {
+        float soft = length * .965f,
+            rest = length * .9985f - soft;
+        return wanted <= soft ? wanted : soft + rest * (1 - Mathf.Exp((soft - wanted) / rest));
     }
 
     /// <summary>Zeichnet ein Bein aus Oberschenkel, Schienbein und Stiefel.</summary>
