@@ -66,4 +66,5 @@ public sealed partial class Fernlicht
     const int ActionNextLine = 19; // im Gespräch weiterblättern
     const int ActionFling = 20; // den Riesenfelsen mit der Angel wegschleudern
     const int ActionFollow = 21; // Gorilla: Folgen ein und aus
+    const int ActionTakeStar = 22; // platzierten Respawnkanister wieder aufheben
 }

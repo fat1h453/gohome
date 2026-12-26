@@ -139,7 +139,8 @@ public sealed partial class Fernlicht
             }
             // An einer Heilstation steigt das Leben stetig, nach Questschritten auf einen Schlag
             healing = gained > 3 || dt > 0 && gained / dt > 1.5f;
-            if (healing && gearHeal < .1f)
+            // Am Atmungskanister und bei der Beatmung ist schon der Beatmungsklang zu hören
+            if (healing && gearHeal < .1f && !wasAtFire && !Breathing)
                 Sound("gaugeHeal", .4f);
             if (healing && gearSpark <= 0)
             {

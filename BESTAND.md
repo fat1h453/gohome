@@ -363,3 +363,9 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - Zerrissene Magenta-Stiefel (`Blender/player_clothes.py`).
 - Im Figureneditor dreht man die Figur mit Maus, Finger, Pfeiltasten oder rechtem Stick, die Pfeilknöpfe sind weg.
 - Stimme der Figur neu und geschlechtsneutral (`Tools/generate_sounds.py`, Abschnitt "Stimme der Spielfigur").
+## 21. KI-PLAN3: Respawnkanister und Tod
+
+- Im Kompass steht ein R mit Auge. Oben am Kanister blinkt ein gelbes Licht, sein Propeller ist im Wellenbereich zu hören.
+- Einen platzierten Kanister hebt man mit E wieder auf (`OfferStar`, `LiftStar`).
+- Nach der Wiederbelebung ist der CO2-Wert 100 %. Dazu Klänge für Atemgerät und Würgen.
+- Ohne Kanister lädt der Tod nach einer Abblende den letzten Spielstand. Gibt es keinen, kommt das bisherige Menü (`EndDeath`, `ReloadSession`).

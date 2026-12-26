@@ -1668,7 +1668,10 @@ def letter_r():
     # Mast fuer die beiden Propeller
     body.torus((0, 0.502, 0), (0, 1, 0), 0.050, 0.016, BRASS, 10, 4)
     body.tube([(0, 0.49, 0), (0, 0.52, 0), (0, 0.735, 0)], [0.030, 0.015, 0.013], STEEL, 7)
-    body.ball((0, 0.745, 0), 0.026, COPPER, 7, 5)
+    body.torus((0, 0.738, 0), (0, 1, 0), 0.020, 0.008, BRASS, 8, 4)  # Fassung der LED
+    # LED an der Spitze: dunkles Glas, darueber beim Blinken die leuchtende Haube. Ursprung = StarMastTip im Code
+    Model("starLedGlass", 0.02).ball((0, 0, 0), (0.026, 0.028, 0.026), (0.62, 0.44, 0.06), 8, 6)
+    Model("starLed", 0).ball((0, 0, 0), (0.027, 0.029, 0.027), HOT, 8, 6)
 
     # Kurze, schlanke Arme in warmem Gelb, damit der Buchstabe erkennbar bleibt. Haende mit lila Baendchen.
     for s, name in ((-1, "starArmL"), (1, "starArmR")):

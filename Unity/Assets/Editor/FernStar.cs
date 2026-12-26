@@ -89,6 +89,15 @@ public static class FernStar
         Expect(Mathf.Abs(off) < 12, "schaut die Figur nicht an, Abweichung " + off);
         Expect((float)Get("starWave") > .8f, "winkt nicht");
         Expect(Mathf.Abs((float)Get("starRollSpeed")) < .2f, "dreht sich in der Nähe weiter");
+        Stand(star.x + 2, star.z);
+        Set("starOwned", true);
+        Call("PlaceStar");
+        for (int i = 0; i < 100; i++)
+        {
+            Call("TickPlacedStar", Step);
+            Expect((float)Get("starRoll") == 0, "kippt beim Platzieren neben der Figur");
+        }
+        spot = (Vector3)Get("starSpot");
 
         // Tod weit weg: genau eine Rettung zum Platz, beim nächsten Tod der normale Bildschirm
         Set("starOwned", false);
@@ -118,12 +127,91 @@ public static class FernStar
             Call("Sim", Step);
         Expect((int)Get("state") == 7, "zweiter Tod endet nicht im Todesbildschirm");
 
+        CheckPickup(cfg, Expect);
+        CheckDeath(cfg, Expect);
         CheckRevival(cfg, Expect);
 
         Set("starPlaced", true);
         Call("ResetWorld", 0);
         Expect(!(bool)Get("starPlaced") && !(bool)Get("starOwned"), "überlebt ein neues Spiel");
         Put(cfg, "starChance", 12f);
+    }
+
+    /// <summary>Platzierten Kanister mit E aufheben, Propeller nur im Winkradius, LED an der Spitze der Stange.</summary>
+    static void CheckPickup(object cfg, Action<bool, string> Expect)
+    {
+        const int take = 22; // ActionTakeStar
+        Set("state", 1);
+        Stand(12, 6);
+        Set("starOwned", true);
+        Call("PlaceStar");
+        Expect((bool)Get("starPlaced"), "Aufheben: lässt sich nicht platzieren");
+        Call("Nearby");
+        Expect((int)Get("action") != take, "Aufheben: schon möglich, während er noch wächst");
+        for (int i = 0; i < 110; i++)
+            Call("TickPlacedStar", Step);
+        float wave = (float)Of(cfg, "starWaveRadius"),
+            level = (float)Call("StarHumLevel");
+        Expect(level > .5f, "Propeller: daneben nur zu " + level + " zu hören");
+        Vector3 star = (Vector3)Get("starAt");
+        Stand(star.x + wave - .8f, star.z);
+        float edge = (float)Call("StarHumLevel");
+        Expect(edge > 0 && edge < level, "Propeller: am Rand des Winkradius " + edge);
+        Call("Nearby");
+        Expect((int)Get("action") != take, "Aufheben: geht aus " + wave + " m");
+        Stand(star.x + wave + 1, star.z);
+        Expect((float)Call("StarHumLevel") == 0, "Propeller: außerhalb des Winkradius zu hören");
+        Stand(12, 6);
+        Set("starOwned", true); // mit einem zweiten am Rucksack bleibt er stehen
+        Call("Nearby");
+        Expect((int)Get("action") != take, "Aufheben: trägt danach zwei");
+        Set("starOwned", false);
+        Call("Nearby");
+        Expect((int)Get("action") == take, "Aufheben: kein Hinweis, sondern Aktion " + Get("action"));
+        Call("Interact");
+        Expect((bool)Get("starOwned") && !(bool)Get("starPlaced"), "Aufheben: liegt nicht wieder am Rucksack");
+        Expect((float)Call("StarHumLevel") == 0, "Propeller: nach dem Aufheben noch zu hören");
+        for (int i = 0; i < 90; i++)
+            Tick();
+        Expect((float)Get("petShrink") == 0, "Aufheben: bleibt groß");
+        Expect(Vector3.Distance((Vector3)Get("petAt"), (Vector3)Call("PetPlace")) < .5f, "Aufheben: folgt nicht");
+        Call("PlaceStar");
+        Expect((bool)Get("starPlaced"), "Aufheben: lässt sich danach nicht neu platzieren");
+        Set("starPlaced", false);
+        Set("starOwned", false);
+
+        foreach (string clip in new[] { "starHum", "respirator", "choke" })
+            Expect(Resources.Load<AudioClip>(clip) != null, "Klang " + clip + " fehlt");
+    }
+
+    /// <summary>
+    /// Tod ohne Kanister: Mit Spielstand wird er geladen, sonst kommt das Todesmenü. Atmungskanister füllen das CO2.
+    /// </summary>
+    static void CheckDeath(object cfg, Action<bool, string> Expect)
+    {
+        bool stored = (bool)Get("sessionStored");
+        foreach (bool saved in new[] { true, false })
+        {
+            Set("state", 1);
+            Stand(12, 6);
+            Set("sessionStored", saved);
+            Kill();
+            for (int i = 0; i < 400; i++)
+                Call("Sim", Step);
+            Expect((int)Get("state") == 7, "Tod: endet in Zustand " + Get("state"));
+            Expect((bool)Get("loadingSave") == saved, saved ? "Tod: lädt den Spielstand nicht" : "Tod: kein Todesmenü");
+            Expect(!saved || (float)Get("loadFade") > (float)Of(cfg, "deathLoadTime"), "Tod: Abblenden endet nicht");
+        }
+        Put(cfg, "deathLoads", 0f);
+        Set("sessionStored", true);
+        Call("EndDeath");
+        Expect(!(bool)Get("loadingSave"), "Tod: lädt trotz abgeschalteter Einstellung");
+        Put(cfg, "deathLoads", 1f);
+        Set("sessionStored", stored);
+        Set("loadingSave", false);
+        Set("state", 1);
+        Set("life", 100f);
+        Expect((float)Of(cfg, "starLife") == 100, "CO2 nach dem Respawn ist nicht voll");
     }
 
     /// <summary>
@@ -401,6 +489,8 @@ public static class FernStar
                     strip.Add(Pixels(320, 200));
             }
             Shot(target, "star_wave", 1280, 800);
+            Icon(target);
+            Close(target);
             Sheet(Path.Combine(target, "star_place.png"), strip);
             Vector3 star = (Vector3)Get("starAt");
             Stand(star.x, star.z - 19);
@@ -480,6 +570,51 @@ public static class FernStar
             }
         }
         Sheet(Path.Combine(target, name + ".png"), strip, 480, 300);
+    }
+
+    /// <summary>Kompasssymbol groß und in der Größe, in der es im Kompass steht.</summary>
+    static void Icon(string target)
+    {
+        var icon = (Texture2D)Call("MakeStarIcon");
+        var sheet = new Texture2D(320, 256, TextureFormat.RGB24, false);
+        var paint = new RenderTexture(320, 256, 0);
+        RenderTexture.active = paint;
+        GL.Clear(true, true, new Color(.05f, .13f, .17f));
+        GL.PushMatrix();
+        GL.LoadPixelMatrix(0, 320, 256, 0);
+        Graphics.DrawTexture(new Rect(0, 0, 256, 256), icon);
+        Graphics.DrawTexture(new Rect(273, 40, 30, 30), icon);
+        Graphics.DrawTexture(new Rect(277, 100, 22, 22), icon);
+        GL.PopMatrix();
+        sheet.ReadPixels(new Rect(0, 0, 320, 256), 0, 0);
+        RenderTexture.active = null;
+        File.WriteAllBytes(Path.Combine(target, "star_icon.png"), sheet.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(paint);
+        UnityEngine.Object.DestroyImmediate(sheet);
+    }
+
+    /// <summary>LED an der Propellerstange, an und aus, bei Tag und Nacht.</summary>
+    static void Close(string target)
+    {
+        var meshes = (IDictionary)Get("meshes");
+        float tip = ((Mesh)meshes["starBody"]).bounds.max.y;
+        if (!meshes.Contains("starLed") || !meshes.Contains("starLedGlass") || Mathf.Abs(tip - .746f) > .02f)
+            Debug.LogError("FernStar: LED fehlt oder sitzt nicht auf der Stange, Spitze bei " + tip);
+        var strip = new List<Color[]>();
+        foreach (float light in new[] { 1f, 0f })
+        {
+            Set("daylight", light);
+            Set("dayMode", light > 0 ? 1 : 2);
+            for (int i = 0; i < 3; i++)
+            {
+                for (int k = 0; k < 25; k++)
+                    Tick();
+                strip.Add(Pixels(640, 400));
+            }
+        }
+        Set("dayMode", 1);
+        Set("daylight", 1f);
+        Sheet(Path.Combine(target, "star_led.png"), strip, 640, 400);
     }
 
     static void Shot(string target, string name, int width, int height)

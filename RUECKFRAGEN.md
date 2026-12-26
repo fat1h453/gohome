@@ -29,3 +29,4 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-23 | Begrüßen die Tiere auch nachts? | Nein, die Begrüßung wartet bis zum Morgen. |
 | R-24 | Was, wenn die Figur die Sprungstiefel nie gewonnen hat? | Der befreite Gorilla schenkt sie ihr. |
 | R-25 | Zeigt die gelbe Kugel am Rücken weiter die Gesundheitsfarben? | Nein, sie ist immer gelb, nur der Füllstand zeigt die Gesundheit. Die Anzeige auf der Brust behält ihre Farben. Beides ist umschaltbar. |
+| R-26 | Was passiert beim Tod ohne Spielstand? | Es bleibt beim Menü mit Neustart, denn es gibt nichts zu laden. Das Laden ist mit `deathLoads` abschaltbar. |

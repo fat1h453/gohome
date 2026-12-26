@@ -46,7 +46,7 @@ public sealed partial class Fernlicht
             Kind(() => cfg.glowItems, "rope", "fishingRod", "grapnel", "sting"),
             Kind(() => cfg.glowInuit, "harness2", "body2", "gun2", "comms2"),
             Kind(() => cfg.glowRoom, "kitGlowBulbs", "kitIglooRoom", "kitTable", "kitChair"),
-            Kind(() => cfg.glowStar, "starBody", "starArmL", "starArmR", "starProp"),
+            Kind(() => cfg.glowStar, "starBody", "starArmL", "starArmR", "starProp", "starLed"),
             Kind(() => cfg.glowSignal, "signalMast"),
             Kind(() => cfg.termGlow, "termFrame"), // Regler auf der Seite Terminal, gilt auch für die Projektion
             Kind(() => cfg.glowSolar, "solarWreck"),

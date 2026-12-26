@@ -199,6 +199,54 @@ public sealed partial class Fernlicht
             DuckFor(id, clip);
     }
 
+    AudioSource starHum; // Propeller des platzierten Respawnkanisters
+
+    /// <summary>
+    /// Propeller des platzierten Respawnkanisters: zu hören, solange die Figur in seinem Winkradius ist, am Rand
+    /// weich eingeblendet.
+    /// </summary>
+    void HumStar(float dt)
+    {
+        if (!starHum)
+        {
+            if (!clips.TryGetValue("starHum", out AudioClip clip))
+                return;
+            var holder = new GameObject("Star hum");
+            holder.transform.SetParent(transform, false);
+            starHum = holder.AddComponent<AudioSource>();
+            starHum.clip = clip;
+            starHum.playOnAwake = false;
+            starHum.loop = true;
+            starHum.volume = 0;
+            starHum.spatialBlend = .8f; // ein Rest bleibt mittig, damit er beim Umdrehen nicht springt
+            starHum.dopplerLevel = 0;
+            starHum.spread = 60;
+            starHum.rolloffMode = AudioRolloffMode.Linear;
+            starHum.minDistance = 6;
+            starHum.maxDistance = 90; // die Entfernung regelt StarHumLevel
+        }
+        float goal = StarHumLevel() * cfg.starHum * effects * (state == StatePaused ? .25f : 1);
+        starHum.volume = Mathf.MoveTowards(starHum.volume, goal, dt * 1.6f);
+        if (starHum.volume > 0)
+        {
+            starHum.transform.position = starAt;
+            starHum.pitch = .82f + .036f * cfg.starPropeller;
+            if (!starHum.isPlaying)
+                starHum.Play();
+        }
+        else if (starHum.isPlaying)
+            starHum.Stop();
+    }
+
+    /// <summary>Anteil der Propellerlautstärke am Ort der Figur: 0 außerhalb des Winkradius, nah am Kanister 1.</summary>
+    float StarHumLevel()
+    {
+        if (!starPlaced || state != StatePlaying && state != StatePaused)
+            return 0;
+        float away = Dist(x - starAt.x, z - starAt.z) + Abs(y + 1 - starAt.y) * .5f;
+        return away >= cfg.starWaveRadius ? 0 : .35f + .65f * Curve(1 - away / cfg.starWaveRadius);
+    }
+
     /// <summary>Regler, der zu einem Klang mit Ort gehört. In der Pause sind sie nur leise zu hören.</summary>
     float VoiceSlider(string id)
     {
@@ -232,6 +280,7 @@ public sealed partial class Fernlicht
             PrepareSoundscape();
         duckTime -= dt;
         duck = Mathf.MoveTowards(duck, duckTime > 0 ? .45f : 1, dt * (duckTime > 0 ? 5 : .9f));
+        HumStar(dt);
         float night = NightTone();
         for (int i = 0; i < breeze.Length; i++)
         {

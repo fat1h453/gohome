@@ -8,7 +8,8 @@ public sealed partial class Fernlicht
         StarShoulderL = new Vector3(-.215f, -.02f, 0), // an der Taille zwischen Bogen und Bein
         StarArm = new Vector3(.265f, -.105f, 0); // von der Schulter zur Hand, links gespiegelt
     const float StarMastLow = .585f, // Höhe des unteren Propellers
-        StarMastHigh = .685f; // Höhe des oberen Propellers
+        StarMastHigh = .685f, // Höhe des oberen Propellers
+        StarMastTip = .760f; // Spitze der Stange mit der LED
 
     /// <summary>Alle Seesterne dieses Bildes.</summary>
     void DrawStars()
@@ -38,7 +39,7 @@ public sealed partial class Fernlicht
                 petTurn + .22f * Sin(clock * .8f) * (1 - Sat(speed)),
                 Mathf.Clamp(along * .06f, -.3f, .3f),
                 .09f * Sin(clock * 2.1f),
-                cfg.starCarrySize,
+                Lerp(cfg.starCarrySize, cfg.starPlacedSize, Curve(petShrink)),
                 0,
                 0
             );
@@ -223,5 +224,12 @@ public sealed partial class Fernlicht
         float spin = clock * cfg.starPropeller * 6.2831853f;
         Put("starProp", 0, StarMastLow, 0, spin, 0, 0, 1, 1, 1, true);
         Put("starProp", 0, StarMastHigh, 0, -spin * 1.13f, 0, 0, .8f, .8f, .8f, true);
+        // Die LED blitzt kurz auf und glimmt aus, dazwischen sieht man nur ihr dunkles Glas
+        float led = cfg.starLedSize,
+            blink = cfg.starLed <= 0 ? 0 : 1 - Curve(Sat(Mathf.Repeat(clock * cfg.starLed, 1) * 2.2f - .35f));
+        Put("starLedGlass", 0, StarMastTip, 0, 0, 0, 0, led, led, led, true);
+        led *= 1.02f + .55f * blink;
+        if (blink > .05f)
+            Put("starLed", 0, StarMastTip, 0, 0, 0, 0, led, led, led, true);
     }
 }

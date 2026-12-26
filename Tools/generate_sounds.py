@@ -1575,6 +1575,58 @@ def grunt(r, dur, start, end, hiss=0.5):
     return out
 
 
+def respirator(r):
+    """Atemzug an der Maske: Das Ventil klickt, CO2 stroemt ein, dann ein ruhiges Ausatmen durch die Maske."""
+    out = [0.0] * int(1.5 * SR)
+    add(out, knock([1900, 3100], 0.003, r, 0.6), 0.10, 0.01)
+    flow = air(0.62, [(0, 0), (0.1, 0.75), (0.42, 1), (0.62, 0)], r, 0.8, 1.3, True)
+    add(out, flow, 0.9, 0.03)
+    # Zischen der Leitung, leise unter dem Atem
+    add(out, burst(0.55, r, 3400, 4300, 1.2, [(0, 0), (0.08, 1), (0.4, 0.7), (0.55, 0)]), 0.16, 0.04)
+    add(out, knock([1300, 2300], 0.004, r, 0.6), 0.08, 0.68)
+    gasp = air(0.74, [(0, 0), (0.1, 1), (0.34, 0.6), (0.74, 0)], r, 1.0, 0.74)
+    add(out, gasp, 0.8, 0.72)
+    add(out, svf(gasp, 320, 2.2, "bp"), 0.9, 0.72)  # der Hohlraum der Maske
+    return finish(reverb(out, 0.14, 0.6), 0.72, 0.03, 1.6)
+
+
+def choke(r):
+    """Ersticken: drei Mal ringt die Figur nach Luft, die Kehle macht zu, am Ende verebbt ein letzter Hauch."""
+    out = [0.0] * int(2.5 * SR)
+    at = 0.0
+    for k, (long_, size) in enumerate(((0.34, 1.0), (0.30, 0.85), (0.26, 0.6))):
+        # Enge Kehle: Die Luft pfeift, die Stimme knarrt darunter
+        pull = air(long_, [(0, 0), (long_ * 0.35, 1), (long_ * 0.8, 0.7), (long_, 0)], r, 0.92 + 0.08 * k, 1.35, True)
+        add(out, pull, 0.75 * size, at)
+        add(out, mul(svf(noise(int(long_ * SR), r), 1750 + 160 * k, 9, "bp"), curve([(0, 0), (long_ * 0.5, 1), (long_, 0)], int(long_ * SR))), 0.5 * size, at)
+        add(out, hum(long_, [(0, 118), (long_, 146)], [(0, 0), (long_ * 0.4, 0.8), (long_, 0)], r, 0.75, 0.85, 0.82), 0.5 * size, at)
+        # Der Atem reisst ab
+        add(out, knock([210, 430, 900], 0.014, r, 0.7), 0.42 * size, at + long_ * 0.98)
+        add(out, grunt(r, 0.13, 132, 104, 0.35), 0.5 * size, at + long_ + 0.05)
+        at += long_ + 0.27 + 0.05 * k
+    add(out, air(0.85, [(0, 0), (0.12, 0.8), (0.4, 0.35), (0.85, 0)], r, 0.95, 0.66), 0.55, at)
+    add(out, hum(0.5, [(0, 122), (0.5, 88)], [(0, 0), (0.08, 0.5), (0.5, 0)], r, 0.85, 0.9, 0.8), 0.28, at + 0.02)
+    return finish(reverb(out, 0.1), 0.86, 0.05, 2.0)
+
+
+def starHum(r):
+    """Propeller des wartenden Kanisters als nahtlose Schleife: ganze Umdrehungen, das Ende in den Anfang geblendet."""
+    loop, blend = int(4.0 * SR), int(0.5 * SR)
+    n, out, a, b = loop + blend, [], 0.0, 0.3
+    wind = svf(noise(n, r), 1300, 0.7, "bp")
+    for i in range(n):
+        a, b = (a + 34 / SR) % 1, (b + 36.25 / SR) % 1  # 136 und 145 Umdrehungen in 4 s
+        chop = math.exp(-a * 5) + 0.8 * math.exp(-b * 5)
+        tone = math.sin(TAU * a * 4 + 0.6 * math.sin(TAU * a * 8)) + 0.7 * math.sin(TAU * b * 4)
+        out.append(wind[i] * chop * 1.4 + tone * 0.15 + math.sin(TAU * a) * 0.28)
+    for i in range(blend):
+        k = i / blend * math.pi / 2
+        out[i] = out[i] * math.sin(k) + out[loop + i] * math.cos(k)
+    out = out[:loop]
+    top, mean = max(map(abs, out)), sum(out) / loop
+    return [(v - mean) / top * 0.6 for v in out]
+
+
 def ouch(r):
     return finish(grunt(r, 0.36, 196, 158), 0.68, 0.02, 1.4)
 
@@ -1647,7 +1699,7 @@ SOUNDS = [
     hookSnap, snowThrow, snowBurst, bootPress, bootSpring, bootAir, bootLand, bootCharge,
     boulderRub, rodCreak, rodFling, skyPing, gorillaPlea, gorillaHappy, monkeyHappy, lizardHappy, parrotHappy,
     jungleSnore, burrowEarth, apeStrike,
-    breath, heal, ouch, pain0, pain1, panting, shiver, cold, jump,
+    breath, heal, ouch, pain0, pain1, panting, shiver, cold, jump, respirator, choke, starHum,
 ]
 
 

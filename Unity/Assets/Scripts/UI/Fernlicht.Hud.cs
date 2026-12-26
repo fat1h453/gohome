@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Globalization;
 using UnityEngine;
@@ -312,7 +313,7 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Markiert den platzierten Seestern im Kompass. Liegt er außerhalb des Bands, wartet die Marke am näheren Rand.
+    /// Markiert den platzierten Respawnkanister im Kompass. Liegt er außerhalb des Bands, wartet die Marke am näheren Rand.
     /// </summary>
     void DrawStarBearing(float degrees)
     {
@@ -321,45 +322,71 @@ public sealed partial class Fernlicht
         float bearing = Atan2(starAt.x - x, starAt.z - z) * Mathf.Rad2Deg,
             place = 210 + Mathf.DeltaAngle(degrees, bearing) * 2.95f,
             shown = Mathf.Clamp(place, 24, 396),
-            size = shown == place ? 26 : 19;
+            size = shown == place ? 30 : 22;
         if (!starIcon)
             starIcon = MakeStarIcon();
         Picture(At(shown - size * .5f, 20 - size * .5f, size, size), starIcon);
     }
 
-    Texture2D starIcon; // Marke des Seesterns im Kompass
+    Texture2D starIcon; // Marke des Respawnkanisters im Kompass
 
-    /// <summary>Gelber Stern mit dunklem Umriss und lilanen Punkten.</summary>
+    /// <summary>Gelbes R mit dunklem Umriss, wie der Kanister selbst: Das eine Auge füllt die obere Öffnung.</summary>
     static Texture2D MakeStarIcon()
     {
-        const int size = 64;
-        var pixels = new Color[size * size];
+        const int size = 96;
+        // Strichmitten in einem Feld von -1 bis 1: Stamm, Bogen und Bein
+        var line = new List<Vector2>
+        {
+            new Vector2(-.42f, -.72f),
+            new Vector2(-.42f, .72f),
+            new Vector2(.06f, .72f),
+        };
+        for (int i = 1; i < 8; i++)
+            line.Add(new Vector2(.08f + .38f * Sin(i * .3926991f), .34f + .38f * Cos(i * .3926991f)));
+        line.Add(new Vector2(.06f, -.04f));
+        line.Add(new Vector2(-.42f, -.04f));
+        var leg = (new Vector2(.02f, -.06f), new Vector2(.48f, -.72f));
+        var eye = new Vector2(.0f, .34f);
+        const float half = .185f, // halbe Strichbreite
+            rim = .11f; // Umriss
         Color yellow = new Color(1, .86f, .05f),
             violet = new Color(.52f, .16f, .78f);
+        var pixels = new Color[size * size];
         for (int i = 0; i < pixels.Length; i++)
         {
-            float px = (i % size + .5f) / size * 2 - 1,
-                py = (i / size + .5f) / size * 2 - 1,
-                radius = Dot(px, py),
-                turn = Mathf.Atan2(px, py),
-                wedge = Mathf.Abs(Mathf.Repeat(turn / 1.2566371f + .5f, 1) - .5f) * 2;
-            // wedge ist 0 in der Mitte eines Arms und 1 zwischen zwei Armen
-            float edge = Mathf.Lerp(.93f, .47f, Mathf.SmoothStep(0, 1, wedge));
-            Color color = radius < edge - .13f ? yellow : Ink;
-            float arm = (Mathf.Round(turn / 1.2566371f)) * 1.2566371f;
-            if (Dot(px - Mathf.Sin(arm) * .5f, py - Mathf.Cos(arm) * .5f) < .11f)
+            var at = new Vector2((i % size + .5f) / size * 2 - 1, (i / size + .5f) / size * 2 - 1);
+            float away = StrokeGap(at, leg.Item1, leg.Item2);
+            for (int k = 1; k < line.Count; k++)
+                away = Mathf.Min(away, StrokeGap(at, line[k - 1], line[k]));
+            float sight = Vector2.Distance(at, eye);
+            Color color = Color.Lerp(yellow, Ink, Mathf.Clamp01((away - half) * size * .5f));
+            // Lila Bauch am Stamm und am Bein, das Auge zuletzt
+            if (Vector2.Distance(at, new Vector2(-.42f, -.52f)) < .09f || Vector2.Distance(at, new Vector2(.34f, -.52f)) < .09f)
                 color = violet;
-            color.a = Mathf.Clamp01((edge - radius) * size * .5f);
+            if (sight < .23f)
+                color = Color.Lerp(Color.white, Ink, Mathf.Clamp01((sight - .19f) * size * .5f));
+            if (sight < .11f)
+                color = Ink;
+            float shape = Mathf.Min(away - half - rim, sight - .24f);
+            color.a = Mathf.Clamp01(-shape * size * .5f);
             pixels[i] = color;
         }
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
         {
             wrapMode = TextureWrapMode.Clamp,
             hideFlags = HideFlags.HideAndDontSave,
         };
         texture.SetPixels(pixels);
-        texture.Apply(false, true);
+        texture.Apply(true, true);
         return texture;
+    }
+
+    /// <summary>Abstand eines Punkts von einer Strecke.</summary>
+    static float StrokeGap(Vector2 at, Vector2 from, Vector2 to)
+    {
+        Vector2 way = to - from;
+        float k = Mathf.Clamp01(Vector2.Dot(at - from, way) / way.sqrMagnitude);
+        return Vector2.Distance(at, from + way * k);
     }
 
     static float Dot(float a, float b) => Mathf.Sqrt(a * a + b * b);

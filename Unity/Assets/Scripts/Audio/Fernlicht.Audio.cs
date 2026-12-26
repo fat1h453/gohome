@@ -69,6 +69,8 @@ public sealed partial class Fernlicht
         "breath",
         "ouch",
         "jump",
+        "respirator",
+        "choke",
         // Stimme des Respawnkanisters
         "starHello",
         "starHug",

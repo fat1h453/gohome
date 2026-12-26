@@ -156,6 +156,7 @@ public sealed partial class Fernlicht
     float moveX = 0; // gewünschte Laufrichtung X
     float moveZ = 0; // gewünschte Laufrichtung Z
     float breath = 0; // Zeit bis zum nächsten Atemgeräusch
+    float breathNext = 0; // Zeit bis zum nächsten Beatmungsklang am Atmungskanister
     float reactionTime = 0; // Zeit bis zur nächsten Reaktion auf Hitze oder Kälte
     float playerBreathTimer = 0; // Zeit bis zur nächsten Atemwolke der Spielfigur
     float npcBreathTimer = 1.3f; // Zeit bis zur nächsten Atemwolke des Inuit

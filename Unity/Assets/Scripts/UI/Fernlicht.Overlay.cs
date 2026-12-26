@@ -52,6 +52,8 @@ public sealed partial class Fernlicht
         }
         else if (characterEditorOpen)
             DrawCharacterEditor();
+        else if (state == StateDead && loadingSave)
+            DrawLoading();
         else if (state == StateDead)
             DrawResult(Txt("result.dead"), Txt("result.deadNote"), Coral, Txt("result.restart"));
         else if (state != StatePaused)
@@ -60,6 +62,17 @@ public sealed partial class Fernlicht
             DrawHudEditor();
         else
             DrawOptions();
+    }
+
+    /// <summary>Abblenden nach dem Tod, bevor der letzte Spielstand lädt.</summary>
+    void DrawLoading()
+    {
+        float dark = Curve(Sat(loadFade / Max(.01f, cfg.deathLoadTime * .8f)));
+        Fill(new Rect(0, 0, ScreenW, ScreenH), new Color(0, 0, 0, dark));
+        Rect line = Place(700, 60, resultScale, new Vector2(.5f, .5f));
+        Color tone = Cream;
+        tone.a = dark;
+        Write(line, Txt("result.loading"), 26, tone, TextAnchor.MiddleCenter);
     }
 
     /// <summary>Endbildschirm nach dem Tod.</summary>

@@ -136,6 +136,7 @@ public sealed partial class Fernlicht
             OfferGrapple();
         OfferFollow();
         OfferTerminal();
+        OfferStar();
     }
 
     /// <summary>Baut den Greifhaken aus Seil und Stachel zusammen.</summary>
@@ -181,6 +182,11 @@ public sealed partial class Fernlicht
         if (action == ActionSave)
         {
             UseTerminal();
+            return;
+        }
+        if (action == ActionTakeStar)
+        {
+            LiftStar();
             return;
         }
         if (action == ActionStation)

@@ -228,7 +228,16 @@ public sealed partial class Fernlicht
         public float starBreathTime = 4.5f; // Beatmung mit CO2 im Stehen (s)
         public float starBreathBubbles = 18.0f; // CO2-Blasen je Sekunde
         public float starBreathGap = 0.8f; // Abstand beim Beatmen (m)
-        public float starLife = 60.0f; // Leben nach der Beatmung (% des Höchstwerts)
+        public float starLife = 100.0f; // CO2 nach der Beatmung (% des Höchstwerts der aktuellen Stufe)
+        public float starTake = 2.2f; // so nah lässt sich der platzierte mit E aufheben (m)
+        public float starHum = 0.55f; // Lautstärke der Propeller im Winkradius
+        public float starLed = 1.1f; // LED an der Propellerstange: Blinken je Sekunde (0 = aus)
+        public float starLedSize = 1.0f; // Größe der LED
+        public float breathVolume = 0.75f; // Beatmungsklang am Atmungskanister und beim Respawn
+        public float breathEvery = 2.1f; // Abstand der Atemzüge am Atmungskanister (s)
+        public float chokeVolume = 0.95f; // Erstickungsgeräusch beim Tod
+        public float deathLoads = 1.0f; // nach dem Tod den letzten Spielstand laden, wenn kein Respawn möglich ist (1 = ja)
+        public float deathLoadTime = 1.8f; // Abblenden vor dem Laden (s)
         public float starShield = 6.0f; // Schutz nach dem Aufstehen (s)
         public float starScare = 9.0f; // so weit hält der Helfer Tiere fern (m)
         public float termSide = 3.4f; // Terminal: Abstand seitlich der Nase des Wracks (m)

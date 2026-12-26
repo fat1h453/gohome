@@ -16,6 +16,7 @@ public sealed partial class Fernlicht
     Vector3 petAt; // Ort des kleinen Seesterns, auch auf dem Weg zur Figur
     Vector3 petSpeed;
     float petTurn; // Blickrichtung des kleinen Seesterns
+    float petShrink; // nach dem Aufheben: 1 = noch so groß wie am Platz, 0 = Tragegröße
     float dropTime; // Sekunden seit dem Fallenlassen
 
     Vector3 starAt; // Ort des platzierten Seesterns
@@ -115,6 +116,37 @@ public sealed partial class Fernlicht
         StarSay("star.placed", 3);
     }
 
+    /// <summary>Bietet an, den platzierten Kanister wieder mitzunehmen. Mehr als einen kann die Figur nicht tragen.</summary>
+    void OfferStar()
+    {
+        if (!starPlaced || starOwned || starGrow < 1 || state != StatePlaying)
+            return;
+        float away = D(starAt.x, starAt.z);
+        if (away > cfg.starTake || Abs(starAt.y - y - 1) > 2.4f)
+            return;
+        if (action != ActionNone && (action != ActionStation || D(promptX, promptZ) < away))
+            return;
+        action = ActionTakeStar;
+        promptX = starAt.x;
+        promptY = starAt.y + cfg.starPlacedSize * .85f;
+        promptZ = starAt.z;
+    }
+
+    /// <summary>Mit E aufgehoben: Er schrumpft und fliegt zurück an den Rucksack.</summary>
+    void LiftStar()
+    {
+        dir = Atan2(starAt.x - x, starAt.z - z);
+        starPlaced = false;
+        starOwned = true;
+        petAt = starAt;
+        petSpeed = Vector3.up * 2;
+        petTurn = starTurn;
+        petShrink = 1;
+        Sound("starGet", .6f);
+        Burst(starAt.x, starAt.y, starAt.z, "light", 16, .08f);
+        StarSay("star.back", 2.4f);
+    }
+
     /// <summary>Schwebeplatz neben der Figur: schräg vor ihr, damit sie ihn nicht verdeckt, notfalls woanders, zuletzt über ihr.</summary>
     Vector3 StarPlace()
     {
@@ -148,7 +180,7 @@ public sealed partial class Fernlicht
     /// <summary>Setzt den Seestern mit der Welt zurück. Bei einem neuen Spiel gibt es keinen.</summary>
     void ResetStar(bool newGame)
     {
-        guardTime = 0;
+        guardTime = petShrink = 0;
         starOwned = !newGame && PlayerPrefs.GetInt("fernlicht.respawnStar", 0) == 1;
         starDropped = starPlaced = false;
         starLeave = 0;
@@ -192,6 +224,7 @@ public sealed partial class Fernlicht
         }
         else if (starOwned)
             FollowPlayer(dt);
+        petShrink = Max(0, petShrink - dt / .7f);
         if (starPlaced)
             TickPlacedStar(dt);
         starLeave = Max(0, starLeave - dt);
@@ -222,7 +255,7 @@ public sealed partial class Fernlicht
         bool near = starGrow >= 1 && away < cfg.starSense,
             facing = starGrow >= 1 && away < cfg.starFaceRadius,
             waving = near && away < cfg.starWaveRadius;
-        if (near)
+        if (away < cfg.starSense) // auch schon beim Wachsen, sonst kippt er neben der Figur zur Seite
         {
             // Bemerkt: Das Windrad läuft aus und bleibt aufrecht stehen
             starRollSpeed = Lerp(starRollSpeed, 0, Ease(3, dt));

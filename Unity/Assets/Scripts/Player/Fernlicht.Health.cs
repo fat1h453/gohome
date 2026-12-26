@@ -48,7 +48,25 @@ public sealed partial class Fernlicht
         deathTimer = 0;
         life = 0;
         Lock(false);
-        Sound("fail", .55f);
+        Choke();
+    }
+
+    bool loadingSave; // nach dem Tod wird gleich der letzte Spielstand geladen
+    float loadFade; // Sekunden seit dem Beginn des Abblendens
+
+    /// <summary>Erstickungsgeräusch, bei jedem Tod zu hören, auch wenn gleich ein Respawnkanister hilft.</summary>
+    void Choke() => Sound("choke", cfg.chokeVolume);
+
+    /// <summary>
+    /// Ende der Todessequenz. Weil kein Respawn möglich war, lädt der letzte Spielstand vom Terminal. Ohne Spielstand
+    /// erscheint das Todesmenü.
+    /// </summary>
+    void EndDeath()
+    {
+        state = StateDead;
+        loadingSave = sessionStored && cfg.deathLoads > .5f;
+        loadFade = 0;
+        Lock(loadingSave);
     }
 
     /// <summary>Nötige geheilte Lebenspunkte bis zur nächsten HP-Stufe.</summary>

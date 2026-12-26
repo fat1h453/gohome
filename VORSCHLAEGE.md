@@ -26,3 +26,4 @@
 - **V-17 (optional)** Hinweis vor "Quit Game" und "Restart Game", wenn seit dem letzten Speichern Fortschritt dazugekommen ist.
 - **V-18 (optional)** Den Begleiter im Kampf halb durchsichtig zeichnen, wenn er zwischen Kamera und Figur steht.
 - **V-19 (optional)** Auch die Farbe der Stiefel im Figureneditor wählbar machen.
+- **V-20 (optional)** V-16 ist zum Teil erledigt: Nach dem Tod lädt der letzte Spielstand. Ein Knopf dafür im Pausenmenü fehlt noch.

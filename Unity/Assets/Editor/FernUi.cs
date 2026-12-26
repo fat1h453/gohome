@@ -309,6 +309,20 @@ public static class FernUi
         Set("uiSkinCorner", 0);
         Set("state", 7);
         Shot("death");
+        Set("loadingSave", true);
+        Set("loadFade", 1f);
+        Shot("star_loading");
+        Set("loadingSave", false);
+        // Platzierter Respawnkanister: Symbol im Kompass und der Hinweis zum Aufheben
+        Play();
+        Set("starOwned", true);
+        Call("PlaceStar");
+        for (int i = 0; i < 120; i++)
+            Call("Sim", 1f / 90);
+        Set("yaw", (float)Get("dir"));
+        Set("fade", 0f);
+        Shot("star_pickup");
+        Set("starPlaced", false);
         Set("state", 6);
         Shot("finish");
     }

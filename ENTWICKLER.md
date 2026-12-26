@@ -209,3 +209,6 @@ Der Hinweis "Made with Unity" ist in `ProjectSettings.asset` abgeschaltet (`m_Sh
 ## Farbe des Rucksacks
 
 Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTint`. `_GaugeYellow` schaltet HP-Kugel (x) und Brustanzeige (y) auf festes Gelb. Regler auf der Debug-Seite Character.
+## Tod und Neuladen
+
+`FernReload.Run` prüft im Spielmodus, ob der letzte Spielstand nach dem Tod geladen wird. Diese Methode ohne `-quit` starten, sie beendet Unity selbst. `FernStar.Run` prüft zusätzlich Aufheben, Blinklicht und das Kompasszeichen. Alle Werte stehen auf der Debug-Seite des Kanisters.

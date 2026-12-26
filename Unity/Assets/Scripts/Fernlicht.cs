@@ -71,6 +71,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         {
             TickWeather(dt); // Regen und Blitze sollen nicht in der Luft stehen bleiben
             CalmAnimals(dt);
+            loadFade += dt;
             return;
         }
         if (state == StateDying)
@@ -83,8 +84,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             TickMotes(dt);
             if (deathTimer >= 2.2f)
             {
-                state = StateDead;
-                Lock(false);
+                EndDeath();
             }
             return;
         }
@@ -519,6 +519,20 @@ public sealed partial class Fernlicht : MonoBehaviour
         PlayerPrefs.DeleteKey("nacht.animals");
         PlayerPrefs.DeleteKey("fernlicht.animals");
         PlayerPrefs.Save();
+        ReloadScene();
+    }
+
+    /// <summary>Lädt nach dem Tod den letzten Spielstand vom Terminal.</summary>
+    void ReloadSession()
+    {
+        SaveMix();
+        startFresh = false;
+        ReloadScene();
+    }
+
+    /// <summary>Baut die Szene neu auf. Ob sie den Spielstand fortsetzt, entscheidet startFresh.</summary>
+    static void ReloadScene()
+    {
         UnityEngine.Random.InitState(unchecked((int)System.DateTime.UtcNow.Ticks));
         UnityEngine.SceneManagement.SceneManager.LoadScene(
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
@@ -649,6 +663,12 @@ public sealed partial class Fernlicht : MonoBehaviour
 #if UNITY_EDITOR
             demoInput?.Invoke();
 #endif
+        }
+        if (loadingSave && state == StateDead && loadFade >= cfg.deathLoadTime)
+        {
+            loadingSave = false;
+            ReloadSession();
+            return;
         }
         projector = Mathf.MoveTowards(projector, skillStatsOpen ? 1 : 0, dt * cfg.projection * 5);
         Tick(dt);

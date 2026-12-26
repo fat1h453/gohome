@@ -140,6 +140,7 @@ public sealed partial class Fernlicht
         ("result.dead", TextEnd, "Death: title", "You died"),
         ("result.deadNote", TextEnd, "Death: message", "Your adventure ends here. Try again?"),
         ("result.restart", TextEnd, "Death: button", "Restart game"),
+        ("result.loading", TextEnd, "Death: loading the last save", "Loading last save"),
         ("result.quit", TextEnd, "Quit button", "Quit game"),
         // Sätze der Spielfigur
         ("say.mayday", TextPlayer, "During the crash", "Mayday! Both engines\nare out!"),
@@ -235,6 +236,7 @@ public sealed partial class Fernlicht
             "A respawn buddy! It helps me up, or {0} places it."
         ),
         ("star.placed", TextStar, "Placed", "I'll come and get you!"),
+        ("star.back", TextStar, "Picked up again", "Back with you!"),
         ("star.none", TextStar, "None available", "I don't have a respawn buddy."),
         ("star.where", TextStar, "Bad place", "I can't place it here."),
         ("star.help", TextStar, "Helps on the spot", "Hold on, I've got you!"),

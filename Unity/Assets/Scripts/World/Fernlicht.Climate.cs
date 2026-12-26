@@ -104,11 +104,18 @@ public sealed partial class Fernlicht
         if (atFire && life < maxLife - 1 && (!wasAtFire || fireComforted))
         {
             fireComforted = false;
-            Sound("heal", .59f);
+            breathNext = 0;
             Feedback(Txt("feedback.air"), 2.2f, true);
         }
         if (atFire && life < maxLife - 1)
         {
+            // Beatmungsklang, solange der Kanister die Figur versorgt
+            breathNext -= dt;
+            if (breathNext <= 0)
+            {
+                Sound("respirator", cfg.breathVolume);
+                breathNext = cfg.breathEvery;
+            }
             healBubbleTimer -= dt;
             if (healBubbleTimer <= 0)
             {
@@ -126,7 +133,7 @@ public sealed partial class Fernlicht
             if (life >= maxLife - .1f && !fireComforted)
             {
                 fireComforted = true;
-                Sound("well", .64f);
+                Sound("breath", .64f);
                 Feedback(Txt("feedback.healed"), 2.2f, true);
             }
         }

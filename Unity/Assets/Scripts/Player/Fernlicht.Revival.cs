@@ -104,7 +104,7 @@ public sealed partial class Fernlicht
         helperWave = 0;
         bubbleDebt = 0;
         carrySpeed = Vector3.zero;
-        Sound("fail", .4f);
+        Choke();
         Sound("starFly", .6f);
     }
 
@@ -334,7 +334,6 @@ public sealed partial class Fernlicht
             return;
         if (before < BreathFrom)
         {
-            Sound("heal", .59f);
             StarSay("star.breathe", 2.8f);
         }
         life = Max(life, Max(1, maxLife * cfg.starLife * .01f * BreathShare));
@@ -342,13 +341,13 @@ public sealed partial class Fernlicht
         if (rescueTime >= BreathTo)
         {
             if (before < BreathTo)
-                Sound("well", .64f);
+                Sound("breath", .64f);
             return;
         }
         float cycle = (rescueTime - BreathFrom) / BreathCycle;
         if (Mathf.Floor(cycle - .2f) > Mathf.Floor((before - BreathFrom) / BreathCycle - .2f))
         {
-            Sound("breath", .42f);
+            Sound("respirator", cfg.breathVolume);
             Vector3 mouth = HelperMouth();
             SpawnBreath(mouth.x, mouth.y, mouth.z, HelperTurn, .3f);
         }

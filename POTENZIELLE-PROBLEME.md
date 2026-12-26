@@ -103,3 +103,4 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-59** Beute, die noch am Boden liegt, steht nicht im Spielstand.
 - **P-60** Der Gorilla als Begleiter kann im Kampf die Figur verdecken. Sein Kampf ist nur gegen einen Wolf geprüft.
 - **P-61** Die neue Stimme der Figur ist nur gemessen, nicht nach Gehör geprüft.
+- **P-62** Propeller, Atemgerät und Würgen sind nur gemessen, nicht nach Gehör geprüft.
