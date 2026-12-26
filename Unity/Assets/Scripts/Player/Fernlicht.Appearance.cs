@@ -30,6 +30,16 @@ public sealed partial class Fernlicht
         new Color(0.8078f, 0.8549f, 0.8941f),
         new Color(0.2118f, 0.5451f, 0.8196f),
     };
+    // Lack des Rückenteils, der Wert gilt für das Modell mit der Grundfarbe 232
+    static readonly Color[] PackColors =
+    {
+        new Color(.129f, .448f, .483f), // Petrol
+        new Color(.720f, .165f, .140f), // Rot
+        new Color(.170f, .300f, .690f), // Blau
+        new Color(.330f, .500f, .200f), // Grün
+        new Color(.480f, .260f, .640f), // Violett
+        new Color(.300f, .310f, .360f), // Graphit
+    };
     static readonly string[] HairToneNames =
     {
         "Brown",
@@ -60,7 +70,7 @@ public sealed partial class Fernlicht
     }
 
     const string LastLookKey = "fernlicht.lastLook"; // zuletzt gezeigte Figur, bleibt beim Neustart erhalten
-    const int LookTraits = 5; // Merkmale der Figur (Geschlecht, Haut, Frisur, Haarfarbe, Kopfbedeckung)
+    const int LookTraits = 6; // Merkmale der Figur (Geschlecht, Haut, Frisur, Haarfarbe, Kopfbedeckung, Rückenteil)
     static readonly System.Random lookDice = new System.Random(System.Guid.NewGuid().GetHashCode());
 
     /// <summary>
@@ -78,6 +88,7 @@ public sealed partial class Fernlicht
             hairNames.Length,
             HairToneColors.Length,
             headwearNames.Length,
+            PackColors.Length,
         };
         int last = PlayerPrefs.GetInt(LastLookKey, -1);
         var picked = new int[LookTraits];
@@ -99,6 +110,7 @@ public sealed partial class Fernlicht
         characterHairStyle = picked[2];
         characterHairTone = picked[3];
         characterHeadwear = picked[4];
+        characterPack = picked[5];
         RememberLook();
         SetCharacterAppearance();
     }
@@ -112,6 +124,7 @@ public sealed partial class Fernlicht
                 + 100 * characterHairStyle
                 + 1000 * characterHairTone
                 + 10000 * characterHeadwear
+                + 100000 * characterPack
         );
 
     /// <summary>Überträgt Haut- und Haarfarbe auf die Materialien und speichert das Aussehen.</summary>
@@ -121,6 +134,7 @@ public sealed partial class Fernlicht
         characterHairStyle = Mathf.Clamp(characterHairStyle, 0, 5);
         characterHeadwear = Mathf.Clamp(characterHeadwear, 0, 3);
         characterSkinTone = Mathf.Clamp(characterSkinTone, 0, SkinToneColors.Length - 1);
+        characterPack = Mathf.Clamp(characterPack, 0, PackColors.Length - 1);
         characterHairTone = Mathf.Clamp(characterHairTone, 0, HairToneColors.Length - 1);
         if (
             materials != null
@@ -138,6 +152,18 @@ public sealed partial class Fernlicht
         PlayerPrefs.SetInt("fernlicht.characterGear", characterHeadwear);
         PlayerPrefs.SetInt("fernlicht.characterSkinTone", characterSkinTone);
         PlayerPrefs.SetInt("fernlicht.characterHairTone", characterHairTone);
+        PlayerPrefs.SetInt("fernlicht.characterPack", characterPack);
         PlayerPrefs.Save();
+    }
+
+    /// <summary>Farbe des Rückenteils. Das Debug-Menü kann sie festhalten und aufhellen.</summary>
+    void ApplyPackColor()
+    {
+        int fixedColor = Mathf.RoundToInt(cfg.packColor);
+        Color tone = PackColors[fixedColor > 0 ? Mathf.Min(fixedColor, PackColors.Length) - 1 : characterPack] * cfg.packShade;
+        tone.a = 1;
+        foreach (int index in new[] { 4, 9, 11, 12 })
+            if (materials[index] != null)
+                materials[index].SetColor("_PackTint", tone);
     }
 }

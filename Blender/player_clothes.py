@@ -30,7 +30,6 @@ from player_cloth import (
     plate,
     ribbon,
     stitches,
-    strap,
     tear,
     thread,
 )
@@ -63,6 +62,11 @@ NAVY = (20, 40, 96)
 SKY = (104, 164, 226)
 SILVER = (176, 188, 202)
 SOLE = (28, 36, 60)
+
+# Weltraumstiefel der Startkleidung
+MAGENTA = (204, 26, 126)
+MAGENTA_DARK = (118, 12, 78)
+MAGENTA_FRAY = (244, 150, 204)
 
 ANKLE = 0.36
 
@@ -214,9 +218,6 @@ def chest_gauge():
     for x in (-0.0455, 0.0455):
         for y in (-0.0445, 0.0445):
             s.lathe((x, y, 0.005), (0, 0, 1), [(0, 0.0042), (0.002, 0.0040), (0.003, 0.002)], BRASS_DARK, 6)
-    for side in (-1, 1):  # Laschen fuer den Brustgurt
-        plate(s, (side * 0.074, 0, -0.034), right, up, (0.030, 0.060), 0.018, STEEL, 0.004, corner=0.3)
-        plate(s, (side * 0.076, 0, -0.017), right, up, (0.010, 0.040), 0.002, SOOT, 0.001, corner=0.3)
     return s
 
 
@@ -291,26 +292,6 @@ def start_jacket(g):
     belt(s, waist, LEATHER, BROWN, 0.010)
     # Schmutziger Aufnaeher auf der Hose
     patch(s, Wrap([hips]), 2.5, -0.045, 0.070, 0.060, RUST, CREAM, 0.006, 0.2)
-    return s
-
-
-def straps(g, winter):
-    """Schultergurte und Brustgurt des Rueckengeraets. Eigenes Modell, damit sie sich einzeln weglassen lassen."""
-    s = Shape("newstrap%d%d" % (g, winter))
-    if winter:
-        body, x, tone, buckle, off = winter_body(g)[1], 0.138, NAVY, SILVER, 0.032
-        path, heights, chest = (-0.55, 2.50), (0.262, 0.440), (0.82, 0.048, 0.040)
-    else:
-        body, x, tone, buckle, off = Wrap([original("jacket%d0" % g)[1]]), 0.128, LEATHER, STEEL, 0.030
-        path, heights, chest = (-0.62, 2.55), (0.250, 0.430), (0.86, 0.046, 0.036)
-    for side in (-1, 1):
-        strap(s, body, side * x, side * (x - 0.009), *path, 0.045, tone, off)
-        for y in heights:
-            spot = body.front(side * x, y, off - 0.001)
-            metal = BRASS_DARK if y > 0.3 and not winter else buckle
-            plate(s, spot, (1, 0, 0), (0, 1, 0), (0.055, 0.024), 0.009, metal, 0.003)
-    reach, width, lift = chest
-    ribbon(s, body, [(-reach, GAUGE_Y), (reach, GAUGE_Y)], width, tone, lift, 0.008)
     return s
 
 
@@ -431,11 +412,11 @@ def start_shin(g, left):
     add_piece(s, moved(pieces[1], 0.0, (0.93, 1, 0.93)), FLESH)
     outward = -PI / 2 if left else PI / 2
     if left:
-        outline = hem(-0.270, -0.030, 0.030, 10, 35 + g, upper=0.050)
-        holes = [tear(-0.6, -0.150, 0.060, 0.085, 53, r, 9, 0.3)]
+        outline = hem(-0.188, -0.030, 0.034, 10, 35 + g, upper=0.050)
+        holes = [tear(-0.6, -0.115, 0.055, 0.060, 53, r, 9, 0.3)]
     else:
-        outline = hem(-0.270, -0.085, 0.030, 9, 38 + g, upper=0.070)
-        holes = [tear(0.9, -0.180, 0.050, 0.060, 54, r, 9)]
+        outline = hem(-0.190, -0.060, 0.034, 9, 38 + g, upper=0.050)
+        holes = [tear(0.9, -0.140, 0.045, 0.036, 54, r, 9)]
     stripe = [(outward + x / r, y) for x, y in ((-0.020, -0.6), (0.020, -0.6), (0.020, 0.2), (-0.020, 0.2))]
     cloth(s, leg, outline, PANTS, holes, [(stripe, MUSTARD)], 0.010, 0.006, (74, 34, 24), FRAY, 0.04)
     for k, polygon in enumerate(holes):
@@ -443,9 +424,14 @@ def start_shin(g, left):
     # Stiefelschaft: helle Schale mit Ringen, rechts eingerissen
     boot = Wrap([shaft])
     split = tear(0.2, -0.215, 0.050, 0.100, 57, r, 9) if not left else tear(2.4, -0.225, 0.045, 0.080, 58, r, 9)
-    cloth(s, boot, band(-0.380, -0.215), CREAM, [split], [(band(-0.300, -0.275), RUST)], 0.012, 0.008, SOOT, BROWN, 0.04)
-    loop(s, boot, -0.217, 0.012, 0.0095, BROWN, 18, 6)
-    loop(s, boot, -0.340, 0.012, 0.008, STEEL, 18, 6)
+    gash = tear(2.7, -0.300, 0.046, 0.060, 67, r, 9) if not left else tear(-0.5, -0.310, 0.050, 0.055, 68, r, 9)
+    # Ausgefranster Schaft mit Polsterwuelsten, hellem Streifen und Dichtring
+    top = hem(-0.380, -0.150, 0.0, 9, 71 + left, upper=0.035)
+    cloth(s, boot, top, MAGENTA, [split, gash], [(band(-0.246, -0.222), CREAM), (band(-0.190, -0.10), MAGENTA_DARK)], lambda a, y: 0.016 + 0.009 * abs(math.sin(PI * (y + 0.340) / 0.050)) ** 0.7, 0.008, SOOT, MAGENTA_FRAY, 0.025)
+    for k, polygon in enumerate((split, gash)):
+        fringe(s, boot, polygon, MAGENTA_FRAY, 3, 0.022, 120 + k + 5 * left)
+    loop(s, boot, -0.190, 0.017, 0.0090, STEEL, 18, 6)
+    loop(s, boot, -0.340, 0.014, 0.0105, STEEL, 18, 6)
     if left:
         # Knieschuetzer, gesprungen
         cloth(s, Wrap([knee]), patch_outline(0, -0.030, 0.120, 0.095, 0.1, 0.12), TEAL, [tear(0.45, 0.010, 0.050, 0.060, 59, 0.1, 9)], (), 0.012, 0.010, SOOT, CREAM, 0.03)
@@ -461,12 +447,15 @@ def start_foot(g, left):
     centre = 0.054
     points = [(x * 0.90, y * 0.88 - 0.002, centre + (z - centre) * 0.925) for x, y, z in upper[0]]
     add_piece(s, (points, upper[1], upper[2]), FLESH if not left else (70, 60, 56))
-    add_piece(s, sole, lambda p: SOOT if p[1] < -0.055 else (52, 46, 48))
+    add_piece(s, sole, lambda p: SOOT if p[1] < -0.055 else (150, 146, 150))
     boot = Wrap([upper], (0.0, 0.05))
     toe = tear(-0.25, 0.012, 0.075, 0.046, 61, 0.15, 11) if not left else tear(0.75, 0.018, 0.045, 0.030, 62, 0.15, 9)
     side = tear(1.9 if not left else -2.0, 0.020, 0.050, 0.036, 63, 0.13, 9)
-    regions = [(band(-0.07, -0.022), RUST), (band(-0.022, -0.012), BROWN)]
-    cloth(s, boot, band(-0.050, 0.088), CREAM, [toe, side], regions, 0.005, 0.007, SOOT, BROWN, 0.035)
+    heel = tear(2.95 if left else -2.85, 0.022, 0.052, 0.040, 64, 0.13, 9)
+    regions = [(band(-0.07, -0.022), MAGENTA_DARK), (band(-0.022, -0.010), CREAM)]
+    cloth(s, boot, band(-0.050, 0.088), MAGENTA, [toe, side, heel], regions, 0.005, 0.008, SOOT, MAGENTA_FRAY, 0.032)
+    for k, polygon in enumerate((toe, side, heel)):
+        fringe(s, boot, polygon, MAGENTA_FRAY, 3, 0.018, 140 + k + 5 * left)
     # Zwei Schnallenriemen ueber dem Spann, einer ist gerissen
     for k, (z, low) in enumerate(((0.075, 0.0), (0.125, 0.0))):
         reach = 1.35 if k == 0 or left else 0.35
@@ -476,7 +465,7 @@ def start_foot(g, left):
             hit = _across(boot, z, t)
             row.append(hit)
         rows = [[tuple(p + Vector((0, 0, d))) for d in (-0.011, 0.011)] + [tuple(p * 0.98 + Vector((0, 0, d))) for d in (0.011, -0.011)] for p in row]
-        s.rings(rows, LEATHER)
+        s.rings(rows, (222, 214, 206))
         spot = row[3] if left else row[9 if k == 0 else 3]
         s.lathe(tuple(spot), tuple(spot - Vector((0, 0, z))), [(-0.002, 0.013), (0.005, 0.013), (0.007, 0.009)], BRASS_DARK, 6)
     return s
@@ -761,7 +750,6 @@ def build():
     for g in (0, 1):
         shapes.append(start_jacket(g))
         shapes.append(winter_jacket(g))
-        shapes += [straps(g, 0), straps(g, 1)]
         for left in (False, True):
             shapes += [f(g, left) for f in (start_upper, start_fore, start_thigh, start_shin, start_foot)]
             shapes += [f(g, left) for f in (winter_upper, winter_fore, winter_thigh, winter_shin, winter_foot)]

@@ -74,6 +74,7 @@ Game-Build\Fernlicht.exe -mute starts the game silently.
 Controller (Xbox layout, also Steam Deck)
 
 Left stick move, right stick look, A jump, X interact, B sneak, Y statistics, right stick click respawn item. LB or left stick click sprint, LT aim, RT or RB attack. Menu button pause, View button debug menu.
+In the character editor: drag the explorer with the mouse, or use the arrow keys or right stick, to turn it.
 In menus: D-pad or left stick select, left and right change sliders, A confirm, X reset a debug value, LB and RB change page, B back.
 On Steam Deck, add Game-Build/Fernlicht.exe as a non-Steam game, force a Proton version in its compatibility settings and choose a gamepad controller layout.
 After you bring the fish, the Inuit invites you into the igloo and the story continues in the jungle. Jump boots: hold jump to charge a higher leap. Press E at the gorilla to let it follow you or stay.

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Kleidung und Ausrüstung am Körper: kaputte LEDs am Gürtel, eckige CO2-Anzeige auf der Brust, Risse im Winteranzug.
+// Kleidung und Ausrüstung am Körper: kaputte LEDs am Gürtel, eckige HP-Anzeige auf der Brust, Risse im Winteranzug.
 // Die Modelle baut Blender/player_clothes.py. Alles hier ist reine Darstellung.
 public sealed partial class Fernlicht
 {
@@ -14,7 +14,6 @@ public sealed partial class Fernlicht
     }
 
     static readonly string[] JacketModels = Outfit("jacket", false),
-        StrapModels = Outfit("newstrap", false),
         UpperModels = Outfit("newupper"),
         ForeModels = Outfit("newfore"),
         ThighModels = Outfit("newthigh"),
@@ -71,7 +70,7 @@ public sealed partial class Fernlicht
     static float Jitter(int led, float t) =>
         Mathf.Repeat(Sin(Mathf.Floor(t) * 12.9898f + led * 78.233f) * 43758.55f, 1);
 
-    /// <summary>Eckige Schnalle auf der Brust. Der Shader füllt sie mit demselben CO2-Zustand wie die Kugel hinten.</summary>
+    /// <summary>Eckige Schnalle auf der Brust. Der Shader füllt sie mit demselben Zustand wie die Kugel hinten.</summary>
     void DrawChestGauge(int suit)
     {
         float size = cfg.chestGauge;

@@ -8,11 +8,12 @@ Feste Vorgaben aus dem Spiel:
     keine andere Flaeche darf aehnlich tuerkis sein.
   - harness0 gehoert zur normalen Kleidung, harness1 zum Schneeanzug.
   - Bewegliche Teile heissen newGear...; der Vorsatz "new" waehlt im Spiel das ungetoente Material.
-Kleidung, Schultergurte und Brustanzeige stehen in player_clothes.py, die Gesichter in player_faces.py, gemeinsame
+Kleidung und Brustanzeige stehen in player_clothes.py, die Gesichter in player_faces.py, gemeinsame
 Grundformen in player_shapes.py und player_cloth.py.
 """
 import math
 import os
+import random
 import sys
 
 import bpy
@@ -28,8 +29,9 @@ from player_shapes import Shape, arc, frame  # noqa: E402
 RESOURCES = os.path.join(HERE, "..", "Unity", "Assets", "Resources")
 
 LENS = (9, 219, 250)
-ENAMEL = (30, 104, 112)
-ENAMEL_DARK = (18, 64, 76)
+PACK = 120  # Alphawert: Diese Flaechen faerbt der Shader mit der gewaehlten Farbe des Rueckenteils
+ENAMEL = (232, 232, 232, PACK)
+ENAMEL_DARK = (142, 142, 148, PACK)
 CREAM = (226, 204, 164)
 COPPER = (205, 104, 52)
 COPPER_DARK = (134, 62, 36)
@@ -38,6 +40,91 @@ BRASS_DARK = (158, 104, 38)
 IRON = (40, 42, 54)
 SOOT = (20, 21, 28)
 FELT = (206, 190, 168)
+HOVER_Y = (0.265, 0.485)  # Hoehe der Schwebespulen, siehe DrawPack in Fernlicht.BackpackFeedback.cs
+
+
+def flat(s, at, normal, outline, color, lift):
+    """Duenne Flaeche mit freiem Umriss auf einer Oberflaeche. outline sind Punkte (rechts, hoch) in Metern."""
+    ax, u, v = frame(normal)
+    # u und v so drehen, dass v nach oben zeigt
+    up = [(0, 1, 0)[k] - ax[1] * ax[k] for k in range(3)]
+    size = math.sqrt(sum(c * c for c in up))
+    if size > 0.2:
+        v = [c / size for c in up]
+        u = [v[1] * ax[2] - v[2] * ax[1], v[2] * ax[0] - v[0] * ax[2], v[0] * ax[1] - v[1] * ax[0]]
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(outline, outline[1:] + outline[:1]))
+    if area < 0:
+        outline = outline[::-1]
+    rings = [
+        [tuple(at[k] + u[k] * a + v[k] * b + ax[k] * height for k in range(3)) for a, b in outline]
+        for height in (-0.002, lift)
+    ]
+    s.rings(rings, color)
+
+
+def scratch(s, at, normal, length, width, tilt, color=(214, 206, 188), lift=0.0009):
+    """Kratzer: schmal zulaufender Strich mit leichtem Knick."""
+    c, d = math.cos(tilt), math.sin(tilt)
+    points = [(-0.5, 0), (-0.15, -0.5), (0.2, -0.32), (0.5, 0), (0.1, 0.42), (-0.2, 0.5)]
+    flat(s, at, normal, [(a * length * c - b * width * d, a * length * d + b * width * c) for a, b in points], color, lift)
+
+
+def chip(s, at, normal, size, seed, inner=(74, 60, 54), rim=(204, 198, 184)):
+    """Abgeplatzter Lack: heller Rand, darunter dunkles Metall."""
+    rng = random.Random(seed)
+    outline = []
+    for i in range(9):
+        t, r = math.tau * (i + rng.uniform(-0.25, 0.25)) / 9, size * rng.uniform(0.55, 1.1)
+        outline.append((r * math.cos(t) * 1.25, r * math.sin(t)))
+    flat(s, at, normal, outline, rim, 0.0008)
+    flat(s, at, normal, [(a * 0.74, b * 0.74) for a, b in outline], inner, 0.0014)
+
+
+def weathering(s, w, front):
+    """Kratzer, Schrammen, abgeplatzter Lack und Russ. Alles sitzt auf den Flaechen aus harness."""
+    back, plate, side = (0, 0, -1), -0.4412, 0.1277 * w
+    # Lack hinten: Rand neben der hellen Platte und unterhalb der Lueftung
+    for x, y, length, tilt in ((-0.117, 0.40, 0.075, 1.35), (0.116, 0.49, 0.060, 1.75), (-0.060, 0.188, 0.070, 0.25), (0.055, 0.196, 0.045, -0.35), (0.117, 0.31, 0.040, 1.45)):
+        scratch(s, (x * w, y, -0.4303), back, length, 0.0045, tilt)
+    chip(s, (-0.098 * w, 0.205, -0.4303), back, 0.017, 3)
+    chip(s, (0.104 * w, 0.575, -0.4303), back, 0.015, 4)
+    # Helle Platte: lange Schrammen quer ueber die Ecken, Russ und Rostlaeufer
+    for x, y, length, width, tilt in (
+        (-0.080, 0.525, 0.062, 0.0050, 0.75), (-0.070, 0.515, 0.040, 0.0030, 0.82), (0.082, 0.350, 0.058, 0.0045, 0.95),
+        (0.090, 0.362, 0.034, 0.0028, 0.90), (0.080, 0.528, 0.038, 0.0040, -0.6), (-0.088, 0.335, 0.044, 0.0036, -0.95),
+    ):
+        scratch(s, (x * w, y, plate), back, length, width, tilt, (112, 78, 52))
+    for x, y, size in ((0.094, 0.445, 0.010), (-0.097, 0.462, 0.012), (-0.050, 0.306, 0.009)):
+        chip(s, (x * w, y, plate), back, size, int(size * 1e4) + 7, (126, 74, 40), (196, 150, 104))
+    # Kupferbaender: verbeult und blank gescheuert
+    for x, y, tilt in ((-0.05, 0.572, 0.2), (0.07, 0.571, -0.3), (0.02, 0.205, 0.1), (-0.09, 0.206, 0.4)):
+        scratch(s, (x * w, y, -0.4367), back, 0.034, 0.0050, tilt, (244, 178, 124))
+    for sign in (-1, 1):
+        out = (sign, 0, 0)
+        # Seitenflaechen vor und hinter den Tanks
+        for z, y, length, tilt in ((-0.395, 0.46, 0.11, 1.2), (-0.385, 0.35, 0.08, 1.9), (-0.225, 0.41, 0.09, 1.4), (-0.235, 0.30, 0.06, 1.0)):
+            scratch(s, (sign * side, y + 0.02 * sign, z), out, length, 0.0052, tilt * sign)
+        chip(s, (sign * side, 0.53, -0.39), out, 0.018, 11 + sign)
+        chip(s, (sign * side, 0.255, -0.24), out, 0.016, 21 + sign)
+        # Tanks: Schrammen folgen der Rundung
+        x, z, r = sign * 0.158 * w, -0.30, 0.0472
+        for k, (y, turn, length, tilt) in enumerate(((0.300, 2.6, 0.050, 1.2), (0.355, 2.2, 0.075, 1.75), (0.420, 2.9, 0.045, 0.9), (0.330, 1.5, 0.065, 1.5), (0.400, 1.2, 0.040, 1.9))):
+            n = (sign * math.sin(turn), 0, math.cos(turn))
+            scratch(s, (x + n[0] * r, y + 0.012 * sign, z + n[2] * r), n, length, 0.0050, tilt, (250, 190, 140) if k % 2 else (96, 44, 28))
+        n = (sign * math.sin(2.35), 0, math.cos(2.35))
+        chip(s, (x + n[0] * r, 0.262 if sign > 0 else 0.440, z + n[2] * r), n, 0.013, 31 + sign, (70, 42, 34), (236, 170, 120))
+    # Russfahne ueber dem Auspuff und Kratzer am Druckdom
+    for turn, y, length in ((2.6, 0.6085, 0.030), (3.5, 0.6085, 0.024)):
+        n = (math.sin(turn) * 0.75, 0.66, math.cos(turn) * 0.75)
+        scratch(s, (math.sin(turn) * 0.0745, 0.6135, -0.315 + math.cos(turn) * 0.0745), n, length, 0.005, 0.3, (120, 84, 56), 0.0016)
+
+
+def hover():
+    """Schwebering: haelt das Rueckengeraet ohne Traeger in der Luft, sitzt im Spalt zum Ruecken. Ursprung = Ringmitte."""
+    s = Shape("newGearHover")
+    s.torus((0, 0, 0), (0, 0, 1), 0.052, 0.0062, (255, 226, 92), 28, 8)
+    s.torus((0, 0, 0), (0, 0, 1), 0.028, 0.0040, (255, 238, 150), 20, 6)
+    return s
 
 
 def harness(name, winter):
@@ -45,8 +132,11 @@ def harness(name, winter):
     w = 1.07 if winter else 1.0
     front = -0.20 if winter else -0.165  # Rueckenflaeche der Kleidung
 
-    # Traggestell und Gehaeuse
+    # Rueckplatte mit zwei Schwebespulen und Gehaeuse. Traeger gibt es keine, das Geraet schwebt
     s.slab((0, 0.375, front - 0.02), (0.31 * w, 0.46, 0.05), 0.05, 0.010, IRON)
+    for y in HOVER_Y:
+        s.lathe((0, y, front + 0.004), (0, 0, 1), [(0, 0.074), (0.010, 0.070), (0.012, 0.060), (0.006, 0.040), (0.010, 0.016), (0.014, 0.004)], COPPER_DARK, 24)
+        s.torus((0, y, front + 0.012), (0, 0, 1), 0.068, 0.006, BRASS, 24, 6)
     s.slab((0, 0.385, -0.315), (0.255 * w, 0.44, 0.23), 0.055, 0.022, ENAMEL)
     # Kupferne Spannbaender
     for y in (0.205, 0.572):
@@ -112,6 +202,7 @@ def harness(name, winter):
     # Unterer Ablass
     s.lathe((0, 0.172, -0.33), (0, -1, 0), [(0, 0.045), (0.018, 0.045), (0.030, 0.026), (0.050, 0.024)], COPPER_DARK, 12)
     s.torus((0, 0.128, -0.33), (0, 1, 0), 0.026, 0.007, BRASS, 12, 6)
+    weathering(s, w, front)
     return s
 
 
@@ -175,7 +266,7 @@ def lamp(name, color):
     return s
 
 
-shapes = [harness("harness0", False), harness("harness1", True), mast(), valve(), flap()]
+shapes = [harness("harness0", False), harness("harness1", True), mast(), valve(), flap(), hover()]
 shapes += [
     lamp("newGearLampOff", (86, 62, 48)),
     lamp("newGearLampRed", (255, 62, 34)),

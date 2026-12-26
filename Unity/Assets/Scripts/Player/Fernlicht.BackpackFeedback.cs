@@ -175,7 +175,48 @@ public sealed partial class Fernlicht
             liquidTilt
         );
         foreach (int index in new[] { 4, 9, 11 })
+        {
             materials[index].SetVector("_Gauge", gauge);
+            materials[index].SetVector("_GaugeYellow", new Vector4(cfg.orbYellow, cfg.chestYellow));
+        }
+    }
+
+    /// <summary>
+    /// Das Rückengerät hat keine Träger. Es schwebt dicht am Rücken, wippt langsam und gibt bei Schritten und Landungen
+    /// etwas nach. Im Spalt leuchten zwei Schweberinge.
+    /// </summary>
+    void DrawPack(int suit, float swing)
+    {
+        float t = clock * cfg.packHoverSpeed,
+            sway = cfg.packHover,
+            gap = cfg.packGap * (1 + .16f * sway * Sin(t * 1.9f + 1));
+        Matrix4x4 torso = parent;
+        ApplyPackColor();
+        Vector3 at = new Vector3(
+            sway * (.006f * Sin(t * .83f) - .010f * swing),
+            sway * (.011f * Sin(t * 1.37f) - .22f * Mathf.Clamp(landing.at, -.12f, .06f)),
+            -gap
+        );
+        Quaternion turn = Rotation(
+            sway * .030f * Sin(t * .71f + 2),
+            sway * (.024f * Sin(t * 1.13f) - .05f * striding),
+            sway * (.026f * Sin(t * .97f + 1) + .03f * swing)
+        );
+        // Um die Mitte des Geräts drehen, nicht um die Hüfte
+        Vector3 middle = new Vector3(0, .39f, -.3f);
+        parent = torso * Matrix4x4.TRS(at + middle - turn * middle, turn, Vector3.one);
+        Part(HarnessModels[suit], 0, 0, 0, 0, 0);
+        DrawGear(suit, swing);
+        if (gap > .012f)
+            for (int i = 0; i < 2; i++)
+            {
+                // Die Ringe wandern abwechselnd vom Gerät zum Rücken
+                float wave = Mathf.Repeat(t * .55f + i * .5f, 1),
+                    size = (1.25f - .55f * wave) * Curve(Sat(Min(wave, 1 - wave) * 5));
+                float front = suit == 1 ? -.186f : -.151f;
+                Put("newGearHover", 0, i == 0 ? .265f : .485f, front + gap * wave * .8f, 0, 0, 0, size, size, 1, true);
+            }
+        parent = torso;
     }
 
     /// <summary>

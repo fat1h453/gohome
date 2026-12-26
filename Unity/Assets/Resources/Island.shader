@@ -18,6 +18,8 @@ Shader "Fernlicht/Atmosphere" {
   _CharacterTint ("Character tint",Color) = (1,1,1,1)
   _SkinTint ("Skin tint",Color) = (1,1,1,1)
   _HairTint ("Hair tint",Color) = (1,1,1,1)
+  _PackTint ("Backpack tint",Color) = (1,1,1,1)
+  _GaugeYellow ("Always yellow: orb, chest gauge",Vector) = (0,0,0,0)
   _Canister ("Canister fog",Float) = 0
   _SnowGlove ("Snow glove",Float) = 0
   _Chrome ("Chrome",Range(0,1)) = 0
@@ -37,7 +39,7 @@ Shader "Fernlicht/Atmosphere" {
    #pragma multi_compile_instancing
    #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
-   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
+   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow; float4 station;
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
    float _Flash, _Downpour, _GlowRange, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
@@ -96,7 +98,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  o.world.x+=mirage*(.043*sin(6.7*o.world.y+_Phase*3.2+o.world.z*.85)+.021*sin(o.world.z*3.2-_Phase*4.3));
  o.world.y+=mirage*.047*sin(o.world.x*1.71+_Phase*3.31+sin(o.world.z*.61));
     o.vertex=mul(UNITY_MATRIX_VP,float4(o.world,1));
-    o.col=v.color.rgb; if(abs(v.color.a*255-41)<.4)o.col*=_SkinTint.rgb; if(abs(v.color.a*255-82)<.4)o.col*=_HairTint.rgb;o.lensPos=v.vertex.xyz;
+    o.col=v.color.rgb; if(abs(v.color.a*255-41)<.4)o.col*=_SkinTint.rgb; if(abs(v.color.a*255-82)<.4)o.col*=_HairTint.rgb; if(abs(v.color.a*255-120)<.4)o.col*=_PackTint.rgb;o.lensPos=v.vertex.xyz;
     // LEDs am Guertel: Alpha 100 bis 107 ist ihre Nummer, _Leds die Helligkeit. Dunkle Leuchten wirken wie totes Glas
     float led=round(v.color.a*255)-100; o.led=-1; if(led>=0&&led<8){o.led=_Leds[(int)led]; o.col*=.42;}
     return o;
@@ -281,6 +283,8 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     float hp=saturate(_Health);
     float rim=smoothstep(lerp(.80,.92,chest),lerp(.86,.97,chest),radial);
     float3 hpColor=hp<=_HealthRed?lerp(float3(.82,.035,.018),float3(1.0,.12,.025),saturate(hp/max(.01,_HealthRed))):(hp<_HealthYellow?lerp(float3(1.0,.12,.025),float3(1.0,.76,.045),saturate((hp-_HealthRed)/max(.01,_HealthYellow-_HealthRed))):lerp(float3(1.0,.76,.045),float3(.12,.88,.24),saturate((hp-_HealthYellow)/max(.01,1.0-_HealthYellow))));
+    // Die Kugel am Ruecken bleibt gelb, dort zeigt nur der Fuellstand die Gesundheit
+    hpColor=lerp(hpColor,float3(1.0,.76,.045),lerp(_GaugeYellow.x,_GaugeYellow.y,chest));
     // Gehaeuse: eigene Farben, nachts leicht selbstleuchtend, dazu Schein der Kugel
     c=c*1.1+col*(.06+.05*(1.0-_Daylight));
     float spill=exp(-2.6*max(0.0,radial-1.0))*max(chest,step(i.lensPos.z,-.25));

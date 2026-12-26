@@ -387,6 +387,7 @@ public sealed partial class Fernlicht
         ("look.cap", TextLook, "Headwear 2", "Cap"),
         ("look.headset", TextLook, "Headwear 3", "Headset"),
         ("look.both", TextLook, "Headwear 4", "Both"),
+        ("look.pack", TextLook, "Backpack color", "Backpack color"),
         ("look.portrait", TextLook, "Show portrait", "Portrait"),
         ("look.fullBody", TextLook, "Show full body", "Full body"),
         ("look.winter", TextLook, "Winter view", "Winter view"),
@@ -400,8 +401,8 @@ public sealed partial class Fernlicht
         ),
         ("hint.pause.keys", TextHints, "Pause: keyboard", "Esc  back to the game"),
         ("hint.result.pad", TextHints, "End: controller", "D-pad  select      A  confirm"),
-        ("hint.look.pad", TextHints, "Character: controller", "D-pad  select      A  confirm"),
-        ("hint.look.keys", TextHints, "Character: mouse", "Click to choose"),
+        ("hint.look.pad", TextHints, "Character: controller", "D-pad  select    A  confirm    Right stick  rotate"),
+        ("hint.look.keys", TextHints, "Character: mouse", "Drag the explorer or use the arrow keys to rotate"),
         (
             "hint.hud.pad",
             TextHints,

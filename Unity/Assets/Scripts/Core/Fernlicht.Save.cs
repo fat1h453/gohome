@@ -74,16 +74,16 @@ public sealed partial class Fernlicht
     void SaveLook() =>
         PlayerPrefs.SetString(
             LookKey,
-            $"{characterPalette},{characterGender},{characterHairStyle},{characterHeadwear},{characterSkinTone},{characterHairTone}"
+            $"{characterPalette},{characterGender},{characterHairStyle},{characterHeadwear},{characterSkinTone},{characterHairTone},{characterPack}"
         );
 
     void LoadLook()
     {
         string[] parts = PlayerPrefs.GetString(LookKey, "").Split(',');
-        var look = new int[6];
-        if (parts.Length != look.Length)
+        var look = new int[7];
+        if (parts.Length < 6)
             return; // Spielstand aus einer älteren Version
-        for (int i = 0; i < look.Length; i++)
+        for (int i = 0; i < Mathf.Min(look.Length, parts.Length); i++) // die Farbe des Rückenteils kam später dazu
             if (!int.TryParse(parts[i], out look[i]))
                 return;
         characterGender = look[1];
@@ -91,6 +91,7 @@ public sealed partial class Fernlicht
         characterHeadwear = look[3];
         characterSkinTone = look[4];
         characterHairTone = look[5];
+        characterPack = look[6];
         SetCharacterPalette(look[0]);
         SetCharacterAppearance();
     }

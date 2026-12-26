@@ -166,6 +166,7 @@ public static class FernTerminal
         Set("sprintSkillProgress", 7.25f);
         Set("starOwned", true);
         Set("characterHairStyle", 2);
+        Set("characterPack", 4);
         Set("characterSkinTone", 1);
         Call("SetCharacterPalette", 2);
         string wanted = Progress();
@@ -543,6 +544,7 @@ public static class FernTerminal
                     "ending",
                     "apeFollows",
                     "characterPalette",
+                    "characterPack",
                     "characterHairStyle",
                     "characterSkinTone",
                 },

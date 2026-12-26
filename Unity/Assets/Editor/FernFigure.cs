@@ -62,7 +62,6 @@ public static class FernFigure
             {
                 "FaceModels",
                 "JacketModels",
-                "StrapModels",
                 "UpperModels",
                 "ForeModels",
                 "ThighModels",
@@ -74,7 +73,7 @@ public static class FernFigure
         )
             foreach (string id in (string[])Get(list))
                 Expect(meshes.Contains(id), "Modell " + id + " fehlt");
-        foreach (string id in new[] { "chestCO2", "newGearMast", "polarHood", "tear10", "tear11", "tear12" })
+        foreach (string id in new[] { "chestCO2", "newGearMast", "newGearHover", "polarHood", "tear10", "tear11", "tear12" })
             Expect(meshes.Contains(id), "Modell " + id + " fehlt");
 
         // LEDs: drei tot, die übrigen flackern unregelmäßig
@@ -106,6 +105,15 @@ public static class FernFigure
         }
         Expect(dead == 3, dead + " statt 3 tote LEDs");
 
+        // Drehen im Editor: ganze Umdrehungen bleiben im Bereich, das Tempo ist einstellbar
+        Set("turnAngle", 0f);
+        Call("TurnFigure", 1f);
+        Expect(Mathf.Abs((float)Get("turnAngle") - 1) < .001f, "Figur dreht sich nicht");
+        Put(cfg, "lookDrag", 2f);
+        Call("TurnFigure", -1f);
+        Expect(Mathf.Abs((float)Get("turnAngle") - (2 * Mathf.PI - 1)) < .001f, "Drehtempo wirkt nicht");
+        Put(cfg, "lookDrag", 1f);
+
         // Zufällige Figur: nie zweimal hintereinander fast dieselbe, alle Möglichkeiten kommen vor
         string[] traits =
         {
@@ -114,6 +122,7 @@ public static class FernFigure
             "characterHairStyle",
             "characterHairTone",
             "characterHeadwear",
+            "characterPack",
         };
         var seen = new HashSet<string>();
         var before = new int[traits.Length];
@@ -130,7 +139,7 @@ public static class FernFigure
             }
             Expect(round == 0 || different >= 3, "nur " + different + " Merkmale anders als zuletzt");
         }
-        Expect(seen.Count == 2 + 6 + 6 + 6 + 4, "Zufall nutzt nur " + seen.Count + " von 24 Möglichkeiten");
+        Expect(seen.Count == 2 + 6 + 6 + 6 + 4 + 6, "Zufall nutzt nur " + seen.Count + " von 30 Möglichkeiten");
         Put(cfg, "randomLook", 0f);
         Call("RandomizeLook");
         for (int i = 0; i < traits.Length; i++)

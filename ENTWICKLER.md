@@ -206,3 +206,6 @@ Der Hinweis "Made with Unity" ist in `ProjectSettings.asset` abgeschaltet (`m_Sh
 - `FernEnding.Run` macht Bilder vom Questschluss, `FernGear.Run` von der Ausrüstung (Zielordner `FERN_OUT`). Ihre Regeln laufen in `FernCheck` mit.
 - Weitere Tierarten eingraben: `Burrows(e)`. Weitere Arten friedlich machen: `Peaceful(e)`.
 - `Island.shader`: `_Indoors` und `_Room` nehmen im Iglu das Tageslicht weg.
+## Farbe des Rucksacks
+
+Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTint`. `_GaugeYellow` schaltet HP-Kugel (x) und Brustanzeige (y) auf festes Gelb. Regler auf der Debug-Seite Character.

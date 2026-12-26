@@ -46,10 +46,8 @@ public sealed partial class Fernlicht
         );
         torsoMatrix = parent;
         Part(JacketModels[look], 0, 0, 0, 0, 0);
-        Part(StrapModels[look], 0, 0, 0, 0, 0);
-        Part(HarnessModels[suit], 0, 0, 0, 0, 0);
         DrawChestGauge(suit);
-        DrawGear(suit, Sin(stepPhase) * striding);
+        DrawPack(suit, Sin(stepPhase) * striding);
         DrawHead(suit);
         if (suit == 1)
             DrawRips();

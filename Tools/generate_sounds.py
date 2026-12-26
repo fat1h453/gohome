@@ -1531,6 +1531,109 @@ def apeStrike(r):  # der Gorilla verteidigt seinen Freund: kurzer Kampflaut und 
     return finish(reverb(out, 0.2, tail=0.2), 0.8, limit=1.8)
 
 
+# ---------------------------------------------------------------- Stimme der Spielfigur
+# Geschlechtsneutral: Grundton um 175 Hz, Formanten zwischen den ueblichen Lagen, viel Luft und wenig Stimme. Die
+# Figur hoert man vor allem atmen, die Stimme schwingt nur kurz und leise mit.
+
+THROAT = ((640, 1.0), (1320, 0.42), (2600, 0.16), (3800, 0.05))
+
+
+def air(dur, env, r, start=1.0, end=1.0, inward=False):
+    """Atemzug ohne Stimme: Rauschen durch den Rachen. inward klingt heller und enger wie beim Einatmen."""
+    n = int(dur * SR)
+    source, level, out = noise(n, r), curve(env, n), [0.0] * n
+    for f, gain in THROAT:
+        f *= 1.18 if inward else 1
+        add(out, svf(source, curve([(0, f * start), (dur, f * end)], n), 2.6 if inward else 1.7, "bp"), gain)
+    return mul(out, level)
+
+
+def hum(dur, pitch, env, r, breath=0.55, rough=0.15, open_=1.0):
+    """Leiser Stimmanteil in neutraler Lage."""
+    formants = [(690 * open_, 640 * open_, 3.2, 1), (1400, 1330, 4, 0.55), (2720, 2640, 5, 0.2)]
+    return voice(dur, pitch, formants, env, r, breath, rough, (5.3, 0.008), 1.0)
+
+
+def breath(r):  # erleichtertes Ausatmen
+    out = air(0.6, [(0, 0), (0.07, 1), (0.22, 0.6), (0.6, 0)], r, 1.12, 0.84)
+    return finish(out, 0.4, 0.03)
+
+
+def heal(r):  # tief einatmen, kurz halten, entspannt ausatmen
+    out = [0.0] * int(1.25 * SR)
+    add(out, air(0.46, [(0, 0), (0.3, 1), (0.4, 0.7), (0.46, 0)], r, 0.86, 1.2, True), 0.85)
+    add(out, air(0.68, [(0, 0), (0.09, 1), (0.3, 0.55), (0.68, 0)], r, 1.08, 0.8), 1, 0.54)
+    add(out, hum(0.5, [(0, 188), (0.12, 182), (0.5, 160)], [(0, 0), (0.08, 0.5), (0.25, 0.3), (0.5, 0)], r, 0.8, 0.05), 0.24, 0.56)
+    return finish(reverb(out, 0.12, tail=0.06), 0.78, 0.02, 1.8)
+
+
+def grunt(r, dur, start, end, hiss=0.5):
+    """Kurzer Schmerzlaut: gepresste Luft, die Stimme bricht nach dem Ansatz weg."""
+    out = [0.0] * int((dur + 0.12) * SR)
+    add(out, hum(dur, [(0, start), (dur * 0.2, start * 1.08), (dur, end)], [(0, 0), (0.018, 1), (dur * 0.35, 0.55), (dur, 0)], r, 0.5, 0.4), 0.75)
+    add(out, air(dur + 0.1, [(0, 0), (0.02, 1), (dur * 0.4, 0.5), (dur + 0.1, 0)], r, 1.1, 0.78), hiss)
+    return out
+
+
+def ouch(r):
+    return finish(grunt(r, 0.36, 196, 158), 0.68, 0.02, 1.4)
+
+
+def pain0(r):
+    out = [0.0] * int(0.9 * SR)
+    add(out, grunt(r, 0.34, 190, 152, 0.45))
+    add(out, air(0.4, [(0, 0), (0.24, 0.6), (0.4, 0)], r, 0.9, 1.15, True), 0.7, 0.46)  # zieht danach Luft
+    return finish(out, 0.86, 0.03, 1.9)
+
+
+def pain1(r):
+    out = [0.0] * int(0.92 * SR)
+    add(out, air(0.16, [(0, 0), (0.1, 0.8), (0.16, 0)], r, 1.0, 1.25, True), 0.8)
+    add(out, grunt(r, 0.42, 182, 166, 0.55), 1, 0.17)
+    return finish(out, 0.86, 0.03, 1.9)
+
+
+def panting(r):  # hecheln bei Hitze
+    out = [0.0] * int(2.38 * SR)
+    at = 0.0
+    for k in range(4):
+        size = 1 - 0.07 * k
+        add(out, air(0.22, [(0, 0), (0.12, 1), (0.22, 0)], r, 0.95, 1.18, True), 0.62 * size, at)
+        add(out, air(0.33, [(0, 0), (0.05, 1), (0.16, 0.5), (0.33, 0)], r, 1.05, 0.84), size, at + 0.23)
+        at += 0.58 + r.uniform(-0.02, 0.02)
+    return finish(out, 0.85, 0.02, 1.8)
+
+
+def shudder(r, count, spacing, start):
+    """Zitternder Atem mit Zaehneklappern."""
+    out = [0.0] * int((count * spacing + 0.35) * SR)
+    for k in range(count):
+        at = k * spacing * r.uniform(0.96, 1.04)
+        add(out, air(spacing * 1.15, [(0, 0), (spacing * 0.3, 1), (spacing * 1.15, 0)], r, start, start * 0.95, k < count * 0.4), 0.9 - 0.4 * k / count, at)
+        if k % 2:
+            add(out, knock([2350, 3600], 0.004, r, 0.5), 0.10, at + spacing * 0.5)
+    return out
+
+
+def shiver(r):
+    out = shudder(r, 11, 0.115, 1.06)
+    add(out, hum(0.9, [(0, 184), (0.9, 170)], [(0, 0), (0.2, 0.5), (0.9, 0)], r, 0.9, 0.2), 0.16, 0.45)
+    return finish(out, 0.85, 0.03, 1.8)
+
+
+def cold(r):
+    out = [0.0] * int(2.15 * SR)
+    add(out, shudder(r, 7, 0.10, 1.12), 0.8)
+    add(out, air(0.9, [(0, 0), (0.12, 1), (0.4, 0.5), (0.9, 0)], r, 1.08, 0.78), 1, 1.0)
+    return finish(out, 0.8, 0.04, 1.9)
+
+
+def jump(r):  # kurzer Kraftaufwand
+    out = air(0.3, [(0, 0), (0.03, 1), (0.12, 0.4), (0.3, 0)], r, 0.9, 1.15)
+    add(out, hum(0.16, [(0, 168), (0.16, 196)], [(0, 0), (0.02, 0.8), (0.16, 0)], r, 0.7, 0.2, 0.8), 0.9)
+    return finish(out, 0.45, 0.02)
+
+
 SOUNDS = [
     bed0_day, bed0_night, bed1_day, bed1_night, bed2_day, bed2_night, bed3_day, bed3_night, bed4_day, bed4_night,
     twig, vine, woodcreak, woodpecker, leafgust, gust, birdcall, owl, nightcall, growlFar, icewhistle, icecrack, wolfFar,
@@ -1544,6 +1647,7 @@ SOUNDS = [
     hookSnap, snowThrow, snowBurst, bootPress, bootSpring, bootAir, bootLand, bootCharge,
     boulderRub, rodCreak, rodFling, skyPing, gorillaPlea, gorillaHappy, monkeyHappy, lizardHappy, parrotHappy,
     jungleSnore, burrowEarth, apeStrike,
+    breath, heal, ouch, pain0, pain1, panting, shiver, cold, jump,
 ]
 
 

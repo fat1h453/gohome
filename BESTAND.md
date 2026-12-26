@@ -357,3 +357,9 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 **Friedlicher Dschungel:** `JunglePeace` schaltet das Verhalten um, `Peaceful(e)` ist die Liste der freundlichen Arten (`Creatures/Fernlicht.JunglePeace.cs`). Der Gorilla folgt auf Wunsch mit E (`Creatures/Fernlicht.Companion.cs`) und gräbt sich bei einer Niederlage ein (`Creatures/Fernlicht.Burrow.cs`).
 
 **Spielstand:** neu sind `fernlicht.ending`, `fernlicht.apeFollows` und die Stiefel, alle nur über `SaveSession`. Alte Stände der letzten Queststufe beginnen bei der Einladung.
+## 20. KI-PLAN2: Figur und Rucksack
+
+- Der Rucksack schwebt ohne Gurte hinter der Figur, ist zerkratzt und hat sechs wählbare Farben (`Player/Fernlicht.BackpackFeedback.cs`, `Appearance.cs`). Gespeichert unter `fernlicht.characterPack`.
+- Zerrissene Magenta-Stiefel (`Blender/player_clothes.py`).
+- Im Figureneditor dreht man die Figur mit Maus, Finger, Pfeiltasten oder rechtem Stick, die Pfeilknöpfe sind weg.
+- Stimme der Figur neu und geschlechtsneutral (`Tools/generate_sounds.py`, Abschnitt "Stimme der Spielfigur").

@@ -124,6 +124,7 @@ public sealed partial class Fernlicht
     bool renderingCanister = false; // gerade wird eine Heilstation gezeichnet
     bool characterEditorOpen = false; // Figureneditor ist offen
     int characterPalette = 0; // Anzugfarbe
+    int characterPack = 0; // Farbe des Rückenteils
     int dayMode = 0; // 0 = automatisch, 1 = Tag, 2 = Nacht
     float grapple = 0; // Restweg des Greifhakenflugs von 1 bis 0
     float latch = 0; // Sperrzeit nach einem Greifhakenflug

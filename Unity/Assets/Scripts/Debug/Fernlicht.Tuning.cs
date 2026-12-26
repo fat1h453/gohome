@@ -83,7 +83,15 @@ public sealed partial class Fernlicht
         public float ledGlow = 1; // Helligkeit der LEDs am Gürtel
         public float ledFlicker = 1; // Tempo ihres Flackerns, 0 = gleichmäßig
         public float ledWorking = 5; // so viele der acht LEDs leuchten noch
-        public float chestGauge = 1; // Größe der eckigen CO2-Anzeige auf der Brust
+        public float chestGauge = 1; // Größe der eckigen HP-Anzeige auf der Brust
+        public float packGap = .05f; // Abstand des schwebenden Rückengeräts zum Rücken
+        public float packHover = 1; // Stärke des Schwebens
+        public float packHoverSpeed = 1;
+        public float packColor = 0; // 0 = Farbe aus dem Figureneditor, sonst eine feste
+        public float packShade = 1; // Helligkeit der Farbe
+        public float orbYellow = 1; // HP-Kugel am Rücken immer gelb (0 = Farbe nach Gesundheit)
+        public float chestYellow = 0; // dasselbe für die eckige Anzeige auf der Brust
+        public float lookDrag = 1; // Drehen der Figur im Editor: Maus und Pfeiltasten
         public float antennaWobble = 1; // Wackeln der geknickten Antenne
         public float randomLook = 1; // Figureneditor beginnt mit einer zufälligen Figur (0 = aus)
         public float xp = 1.0f; // Faktor für das Sprint-Training

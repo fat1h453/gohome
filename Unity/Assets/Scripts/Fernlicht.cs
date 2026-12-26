@@ -400,6 +400,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         characterHeadwear = PlayerPrefs.GetInt("fernlicht.characterGear", 0);
         characterSkinTone = PlayerPrefs.GetInt("fernlicht.characterSkinTone", 0);
         characterHairTone = PlayerPrefs.GetInt("fernlicht.characterHairTone", 0);
+        characterPack = PlayerPrefs.GetInt("fernlicht.characterPack", 0);
         SetCharacterAppearance();
         foreach (Material material in materials)
             material.enableInstancing = true;
