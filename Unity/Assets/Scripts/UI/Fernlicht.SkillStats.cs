@@ -151,27 +151,34 @@ public sealed partial class Fernlicht
         Fill(At(0, Mathf.Repeat(t * 46, 248), 360, 2), new Color(1, .85f, .18f, .25f));
 
         float boost = Mathf.Pow(sprintSkillSpeedMultiplier, sprintSkillLevel - 1);
-        Write(At(14, 6, 190, 30), "V-tistics", 23, text, bold: true);
-        Write(At(204, 8, 142, 26), "BaunzTrack 1.0", 17, gold, TextAnchor.MiddleRight);
+        Write(At(14, 6, 190, 30), Txt("stats.title"), 23, text, bold: true);
+        Write(At(204, 8, 142, 26), Txt("stats.version"), 17, gold, TextAnchor.MiddleRight);
         StatsLine(39);
         StatsIcon(statsIconStanding, 14, 44);
-        Write(At(52, 43, 120, 27), $"{walkSpeed * boost:0.0} m/s", 20, text);
+        Write(At(52, 43, 120, 27), Txt("stats.speed", walkSpeed * boost), 20, text);
         StatsIcon(statsIconRunning, 14, 73);
-        Write(At(52, 72, 120, 27), $"{sprintSpeed * boost:0.0} m/s", 20, text);
-        Write(At(172, 56, 76, 30), $"×{boost:0.00}", 20, gold, TextAnchor.MiddleCenter, true);
+        Write(At(52, 72, 120, 27), Txt("stats.speed", sprintSpeed * boost), 20, text);
+        Write(
+            At(172, 56, 76, 30),
+            Txt("stats.boost", boost),
+            20,
+            gold,
+            TextAnchor.MiddleCenter,
+            true
+        );
         Write(
             At(246, 56, 100, 30),
-            $"LV {sprintSkillLevel}/{sprintSkillMaxLevel}",
+            Txt("stats.level", sprintSkillLevel, sprintSkillMaxLevel),
             20,
             text,
             TextAnchor.MiddleRight
         );
         StatsLine(103);
-        Write(At(10, 107, 38, 28), "CO₂", 18, new Color(.45f, .9f, 1), bold: true);
-        Write(At(52, 107, 150, 28), $"{life:0}/{maxLife:0} HP", 20, text);
+        Write(At(10, 107, 38, 28), Txt("stats.air"), 18, new Color(.45f, .9f, 1), bold: true);
+        Write(At(52, 107, 150, 28), Txt("stats.life", life, maxLife), 20, text);
         Write(
             At(246, 107, 100, 28),
-            $"LV {hpSkillLevel}/{hpSkillMaxLevel}",
+            Txt("stats.level", hpSkillLevel, hpSkillMaxLevel),
             20,
             text,
             TextAnchor.MiddleRight
@@ -182,7 +189,7 @@ public sealed partial class Fernlicht
         StatsBar(149, full ? 1 : Sat(sprintSkillProgress / need), gold);
         Write(
             At(14, 161, 332, 26),
-            full ? "Sprint at highest level" : $"Next: sprint {need - sprintSkillProgress:0} s",
+            full ? Txt("stats.maxSprint") : Txt("stats.nextSprint", need - sprintSkillProgress),
             19,
             text
         );
@@ -191,7 +198,7 @@ public sealed partial class Fernlicht
         StatsBar(199, full ? 1 : Sat(hpSkillProgress / need), new Color(.42f, 1, .5f));
         Write(
             At(14, 211, 332, 26),
-            full ? "Health at highest level" : $"Next: heal {need - hpSkillProgress:0} HP",
+            full ? Txt("stats.maxHealth") : Txt("stats.nextHealth", need - hpSkillProgress),
             19,
             text
         );

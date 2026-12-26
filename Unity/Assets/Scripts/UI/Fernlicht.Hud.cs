@@ -9,7 +9,7 @@ public sealed partial class Fernlicht
     class HudElement
     {
         public string id; // Teil des Speichernamens fernlicht.hud.<id>.*
-        public string label; // Name in den Optionen
+        public string label; // Schlüssel des Namens in textTable
         public Func<Rect> standard; // Lage bei Größe 1 ohne Verschiebung, auch Vorschau im Bearbeitungsmodus
         public Action<Rect> draw; // zeichnet Beispielinhalt für den Bearbeitungsmodus
         public Func<float> getSize; // ältere Größenregler liegen in eigenen Feldern mit eigenem Speichernamen
@@ -59,7 +59,7 @@ public sealed partial class Fernlicht
         hudCompass = new HudElement
         {
             id = "compass",
-            label = "Compass",
+            label = "hud.compass",
             standard = () => TopRect(0, 14, 420, 56),
             draw = DrawCompass,
             getSize = () => compassScale,
@@ -68,21 +68,21 @@ public sealed partial class Fernlicht
         hudDaytime = new HudElement
         {
             id = "daytime",
-            label = "Time of day",
+            label = "hud.daytime",
             standard = () => TopRect(305, 16, 160, 50),
             draw = DrawDaytime,
         };
         hudLevel = new HudElement
         {
             id = "level",
-            label = "Level up",
+            label = "hud.level",
             standard = () => TopRect(0, 104, 330, 62),
             draw = area => DrawLevelUp(area, 1),
         };
         hudStats = new HudElement
         {
             id = "stats",
-            label = "V-tistics",
+            label = "hud.stats",
             standard = () => Anchored(.62f, .42f, 360, 250),
             draw = area => DrawStatsPanel(area, 1),
             getSize = () => tabScale,
@@ -91,39 +91,38 @@ public sealed partial class Fernlicht
         hudSpeech = new HudElement
         {
             id = "speech",
-            label = "Speech bubbles",
+            label = "hud.speech",
             standard = () =>
                 Anchored(
                     .36f,
                     .36f,
-                    SpeechSize(spokenLines[1].text).x,
-                    SpeechSize(spokenLines[1].text).y
+                    SpeechSize(Txt("say.awake")).x,
+                    SpeechSize(Txt("say.awake")).y
                 ),
-            draw = area =>
-                DrawSpeech(area, SpeechSize(spokenLines[1].text).x, spokenLines[1].text, 0, 1),
+            draw = area => DrawSpeech(area, SpeechSize(Txt("say.awake")).x, Txt("say.awake"), 0, 1),
             getSize = () => dialogueScale,
             setSize = v => dialogueScale = v,
         };
         hudFeedback = new HudElement
         {
             id = "feedback",
-            label = "Hints",
+            label = "hud.feedback",
             standard = () => Anchored(.3f, .62f, 460, 130),
-            draw = area => DrawSpeech(area, 460, "This is a hint.", 1, 1),
+            draw = area => DrawSpeech(area, 460, Txt("hud.example"), 1, 1),
             getSize = () => feedbackScale,
             setSize = v => feedbackScale = v,
         };
         hudPrompt = new HudElement
         {
             id = "prompt",
-            label = "Button prompt",
+            label = "hud.prompt",
             standard = () => Anchored(.2f, .3f, 52, 52),
             draw = DrawPrompt,
         };
         hudTouch = new HudElement
         {
             id = "touch",
-            label = "Touch controls",
+            label = "hud.touch",
             standard = MobilePadStandard,
             draw = _ => { },
         };
@@ -239,6 +238,15 @@ public sealed partial class Fernlicht
         uiAlpha = 1;
     }
 
+    // Schlüssel der Himmelsrichtungen
+    static readonly string[] CompassLetters =
+    {
+        "compass.n",
+        "compass.e",
+        "compass.s",
+        "compass.w",
+    };
+
     /// <summary>Kompassband. Schwingt leicht mit der Kamera mit.</summary>
     void DrawCompass(Rect area)
     {
@@ -268,7 +276,7 @@ public sealed partial class Fernlicht
                 continue;
             bool major = tick % 30 == 0;
             string letter =
-                tick % 90 == 0 ? "NESW".Substring(tick / 90, 1)
+                tick % 90 == 0 ? Txt(CompassLetters[tick / 90])
                 : tick % 90 == 45 ? "·"
                 : null;
             float edge = Sat((188 - Abs(px - 210)) / 60);
@@ -288,6 +296,7 @@ public sealed partial class Fernlicht
                     true
                 );
         }
+        DrawStarBearing(degrees);
         Fill(At(208.6f, 32, 2.8f, 20), Mint);
         Fill(At(204, 50, 12, 3), Mint);
         DrawPlate(At(177, 54, 66, 25), plateWell, .8f);
@@ -301,6 +310,59 @@ public sealed partial class Fernlicht
         );
         GUI.matrix = oldMatrix;
     }
+
+    /// <summary>
+    /// Markiert den platzierten Seestern im Kompass. Liegt er außerhalb des Bands, wartet die Marke am näheren Rand.
+    /// </summary>
+    void DrawStarBearing(float degrees)
+    {
+        if (!starPlaced)
+            return;
+        float bearing = Atan2(starAt.x - x, starAt.z - z) * Mathf.Rad2Deg,
+            place = 210 + Mathf.DeltaAngle(degrees, bearing) * 2.95f,
+            shown = Mathf.Clamp(place, 24, 396),
+            size = shown == place ? 26 : 19;
+        if (!starIcon)
+            starIcon = MakeStarIcon();
+        Picture(At(shown - size * .5f, 20 - size * .5f, size, size), starIcon);
+    }
+
+    Texture2D starIcon; // Marke des Seesterns im Kompass
+
+    /// <summary>Gelber Stern mit dunklem Umriss und lilanen Punkten.</summary>
+    static Texture2D MakeStarIcon()
+    {
+        const int size = 64;
+        var pixels = new Color[size * size];
+        Color yellow = new Color(1, .86f, .05f),
+            violet = new Color(.52f, .16f, .78f);
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            float px = (i % size + .5f) / size * 2 - 1,
+                py = (i / size + .5f) / size * 2 - 1,
+                radius = Dot(px, py),
+                turn = Mathf.Atan2(px, py),
+                wedge = Mathf.Abs(Mathf.Repeat(turn / 1.2566371f + .5f, 1) - .5f) * 2;
+            // wedge ist 0 in der Mitte eines Arms und 1 zwischen zwei Armen
+            float edge = Mathf.Lerp(.93f, .47f, Mathf.SmoothStep(0, 1, wedge));
+            Color color = radius < edge - .13f ? yellow : Ink;
+            float arm = (Mathf.Round(turn / 1.2566371f)) * 1.2566371f;
+            if (Dot(px - Mathf.Sin(arm) * .5f, py - Mathf.Cos(arm) * .5f) < .11f)
+                color = violet;
+            color.a = Mathf.Clamp01((edge - radius) * size * .5f);
+            pixels[i] = color;
+        }
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            hideFlags = HideFlags.HideAndDontSave,
+        };
+        texture.SetPixels(pixels);
+        texture.Apply(false, true);
+        return texture;
+    }
+
+    static float Dot(float a, float b) => Mathf.Sqrt(a * a + b * b);
 
     /// <summary>Uhrzeit des Spiels. Mittag ist dayPhase 0, Mitternacht .5.</summary>
     static string GameTime(float phase)
@@ -331,20 +393,22 @@ public sealed partial class Fernlicht
         Picture(At(px - 11, py - 11, 22, 22), disc);
         Write(
             At(74, 4, 78, 24),
-            dayMode == 0 ? GameTime(dayPhase) : (dayMode == 1 ? "DAY" : "NIGHT"),
+            dayMode == 0
+                ? GameTime(dayPhase)
+                : Txt(dayMode == 1 ? "time.fixedDay" : "time.fixedNight"),
             20,
             Cream,
             TextAnchor.MiddleCenter,
             true
         );
         string part =
-            daylight > .75f ? "day"
-            : night ? "night"
-            : dayPhase < .5f ? "dusk"
-            : "dawn";
+            daylight > .75f ? "time.day"
+            : night ? "time.night"
+            : dayPhase < .5f ? "time.dusk"
+            : "time.dawn";
         Write(
             At(74, 25, 78, 20),
-            dayMode == 0 ? part : "fixed",
+            Txt(dayMode == 0 ? part : "time.fixed"),
             17,
             night ? new Color(.68f, .78f, 1) : Brass,
             TextAnchor.MiddleCenter
@@ -395,10 +459,12 @@ public sealed partial class Fernlicht
         bool sprint = orbLevelUpType < 1.5f;
         DrawPlate(area, platePanel, .92f);
         Fill(At(10, 9, 5, 44), sprint ? Brass : Mint);
-        Write(At(28, 6, 290, 28), "LEVEL UP", 21, sprint ? Brass : Mint, bold: true);
+        Write(At(28, 6, 290, 28), Txt("level.title"), 21, sprint ? Brass : Mint, bold: true);
         Write(
             At(28, 31, 290, 25),
-            sprint ? $"Sprint {sprintSkillLevel}" : $"Health {hpSkillLevel}   +{hpPerLevel:0} HP",
+            sprint
+                ? Txt("level.sprint", sprintSkillLevel)
+                : Txt("level.health", hpSkillLevel, hpPerLevel),
             19,
             Cream
         );
@@ -409,6 +475,7 @@ public sealed partial class Fernlicht
     {
         Discard(sunIcon);
         Discard(moonIcon);
+        Discard(starIcon);
         ReleaseStyle();
     }
 }

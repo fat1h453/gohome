@@ -20,16 +20,22 @@ public sealed partial class Fernlicht
         else if (damage == 6 && heat >= 99)
             Sound("burn", .36f);
         if (feedbackTimer <= 0)
-            Feedback("Ouch! That hurts!", 1.55f, false);
+            Feedback(Txt("feedback.pain"), 1.55f, false);
         if (life <= 0)
         {
             BeginDeath();
         }
     }
 
-    /// <summary>Startet die Todessequenz.</summary>
+    /// <summary>Startet die Todessequenz oder, mit platziertem Seestern, die Rettung.</summary>
     void BeginDeath()
     {
+        burnLeft = 0;
+        if (starPlaced)
+        {
+            BeginRescue();
+            return;
+        }
         state = StateDying;
         deathTimer = 0;
         life = 0;

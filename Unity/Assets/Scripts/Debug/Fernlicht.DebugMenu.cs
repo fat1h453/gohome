@@ -20,6 +20,8 @@ public sealed partial class Fernlicht
         PageSkills,
         PageQuest,
         PageActions,
+        PageRespawn,
+        PageTexts,
     };
     static readonly string[] BiomeNames = { "Jungle", "Autumn", "Desert", "Winter", "Water" };
 
@@ -40,10 +42,11 @@ public sealed partial class Fernlicht
         DrawWindow(window, "DEBUG", debugAlpha);
         Write(At(150, 14, 640, 36), ToolStatus(), 18, Dim);
 
-        int selected = MenuTabs(At(24, 62, 912, 80), toolPage, ToolPages, 7);
+        int selected = MenuTabs(At(24, 62, 912, 80), toolPage, ToolPages, 8);
         if (selected != toolPage)
         {
             toolPage = selected;
+            leaveField = true;
             toolsScroll = Vector2.zero;
         }
         string page = ToolPages[toolPage];
@@ -156,6 +159,12 @@ public sealed partial class Fernlicht
             case PageActions:
                 DrawActionTools();
                 break;
+            case PageRespawn:
+                DrawStarTools();
+                break;
+            case PageTexts:
+                DrawTextTools();
+                break;
         }
     }
 
@@ -163,7 +172,10 @@ public sealed partial class Fernlicht
     {
         Write(At(12, settingRow, 200, 40), "Seed  " + worldSeed, 20, Cream);
         uiSkin.textField.fontSize = Mathf.RoundToInt(20 * uiScale);
+        ReleaseField();
+        GUI.SetNextControlName(TextControl + "seed");
         seedEntry = GUI.TextField(At(220, settingRow, 190, 40), seedEntry, 9);
+        NoteField();
         if (MenuButton(At(422, settingRow, 200, 40), "Apply seed"))
         {
             if (int.TryParse(seedEntry, out int value) && value > 0)
@@ -216,6 +228,61 @@ public sealed partial class Fernlicht
         );
     }
 
+    void DrawStarTools()
+    {
+        ToolNote(
+            $"Key: {respawnKey}, controller: R3.   "
+                + (starOwned ? "Carried.   " : "Not carried.   ")
+                + (starPlaced ? $"Placed {D(starAt.x, starAt.z):0} m away." : "None placed.")
+        );
+        DrawGrid(
+            ("Give item", starOwned, GiveStar),
+            ("Remove all", false, RemoveStars),
+            ("Drop here", starDropped, DropStarHere),
+            ("Test rescue", false, TestRescue)
+        );
+    }
+
+    void GiveStar()
+    {
+        starDropped = false;
+        starOwned = true;
+        petAt = PetPlace();
+        SaveStar();
+    }
+
+    void RemoveStars()
+    {
+        starOwned = starDropped = starPlaced = false;
+        SaveStar();
+    }
+
+    /// <summary>Lässt einen Seestern vor der Figur fallen, als wäre dort ein Feind besiegt worden.</summary>
+    void DropStarHere()
+    {
+        if (starOwned || starDropped)
+            return;
+        float before = cfg.starChance;
+        cfg.starChance = 101;
+        MaybeDropStar(x + Sin(yaw) * 5, y + .5f, z + Cos(yaw) * 5);
+        cfg.starChance = before;
+    }
+
+    /// <summary>Schließt das Menü und lässt die Figur sterben. Ohne platzierten Seestern steht vorher einer hier.</summary>
+    void TestRescue()
+    {
+        CloseTools();
+        if (state != StatePlaying)
+            return;
+        if (!starPlaced)
+        {
+            GiveStar();
+            PlaceStar();
+        }
+        if (starPlaced)
+            BeginRescue();
+    }
+
     void DrawActionTools() =>
         DrawGrid(
             ("Refill", false, Refill),
@@ -235,7 +302,7 @@ public sealed partial class Fernlicht
     /// <summary>Speichern und Verwerfen, Presets und Lage des Fensters.</summary>
     void DrawToolFooter(string page, AnimalTuning animal)
     {
-        int changed = ChangedTools();
+        int changed = ChangedTools() + ChangedTexts();
         Fill(At(24, 545, 912, 1.4f), new Color(Brass.r, Brass.g, Brass.b, .5f));
         Write(
             At(24, 552, 440, 38),
@@ -247,11 +314,21 @@ public sealed partial class Fernlicht
             bold: changed > 0
         );
         if (MenuButton(At(476, 552, 150, 38), "Reset page"))
+        {
             ResetTools(page, animal);
+            if (page == PageTexts)
+                ResetTexts(textGroups[textGroup]);
+        }
         if (MenuButton(At(634, 552, 146, 38), "Discard") && changed > 0)
+        {
             DiscardTools();
+            DiscardTexts();
+        }
         if (MenuButton(At(788, 552, 148, 38), "Save", changed > 0) && changed > 0)
+        {
             KeepTools();
+            KeepTexts();
+        }
 
         Write(At(24, 598, 90, 38), "Preset", 19, Cream);
         string[] presets = { "Cozy", "Standard", "Hard" };

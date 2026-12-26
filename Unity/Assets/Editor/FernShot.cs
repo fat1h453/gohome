@@ -16,6 +16,7 @@ using UnityEngine;
 ///            des Spiels als set.feld=wert, zum Beispiel set.coat=1 set.life=20 set.walkRate=1.8 set.gait=1
 ///            pre.feld=wert setzt das Feld schon vor der Simulation, zum Beispiel pre.birdPause=0
 ///   animal   wie view, dazu id=fox turn= pace= stride= wind= death= gap= (Abstand zur Figur)
+///            Wespe: hover= Flughöhe, rocket= Sekunden seit dem Abschuss der Raketen
 ///            at=hive dx= dz= stellt die Figur neben einen Ort (Feldpaar hiveX/hiveZ; igloo steht für nx/nz)
 ///   mesh     einzelnes Modell. id= turn= tilt= dist= day=  Mehrere Modelle: id=a,b,c
 /// </summary>
@@ -208,7 +209,9 @@ public static class FernShot
             az = (float)Get("z") + Mathf.Cos(yaw + .35f) * gap;
         Put("x", ax);
         Put("z", az);
-        Put("y", num("height", (float)Call("H", ax, az)));
+        // Wespen schweben: Bei ihnen ist y die Körpermitte
+        float hover = id == "wasp" ? num("hover", 1.9f) : 0;
+        Put("y", num("height", (float)Call("H", ax, az)) + hover);
         Put("dir", yaw + num("turn", 2.4f));
         Put("pace", num("pace", 0));
         Put("stride", num("stride", 0));
@@ -219,6 +222,12 @@ public static class FernShot
         float death = num("death", 0);
         Put("health", death > 0 ? 0 : 5);
         Put("death", death > 0 ? 3.24f - death : 0);
+        float flight = num("rocket", 0);
+        if (flight <= 0)
+            return;
+        Call("FireRockets", chosen);
+        for (float t = 0; t < flight; t += 1f / 90)
+            Call("TickRockets", 1f / 90);
     }
 
     static void DrawMeshes(string[] ids, Func<string, float, float> num)

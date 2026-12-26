@@ -890,6 +890,265 @@ def daybreak(r):
     return finish(reverb(out, 0.55, 0.86, tail=0.8), 0.45, 0.05)
 
 
+# ---------------------------------------------------------------- Laub im Herbstbiom
+
+
+def crunch(dur, r, rate, env, low=700, high=6200, tau=(0.0012, 0.006)):
+    """Trockene Blaetter brechen: viele kleine Knackser, dazu das Schleifen der Blattflaechen."""
+    n = int(dur * SR)
+    level = curve(env, n)
+    out = grains(n, r, rate, low, high, tau, level)
+    # Einzelne groessere Blaetter knicken hoerbar heraus
+    add(out, grains(n, r, rate * 0.05, 900, 2600, (0.004, 0.011), level), 1.5)
+    return add(out, mul(svf(noise(n, r), r.uniform(2300, 3300), 0.7, "bp"), level), 0.3)
+
+
+def leaf_walk(r):
+    """Gehen: Ferse drueckt das Laub zusammen, dann rollt der Ballen ab."""
+    toe = r.uniform(0.1, 0.135)
+    out = [0.0] * int(0.38 * SR)
+    add(out, crunch(0.17, r, 2600, [(0, 0), (0.012, 1), (0.06, 0.5), (0.17, 0)]), 1)
+    add(out, crunch(0.24, r, 2300, [(0, 0), (0.03, 0.9), (0.1, 0.4), (0.24, 0)], 900, 7000), r.uniform(0.65, 0.85), toe)
+    add(out, knock([r.uniform(88, 112), 205], 0.022, r, 0.1), 0.5)
+    return finish(out, 0.85, 0.02, 2.2)
+
+
+def leaf_run(r):
+    """Rennen: harter Auftritt, danach wirbeln Blaetter hinter dem Fuss auf."""
+    out = [0.0] * int(0.4 * SR)
+    add(out, crunch(0.15, r, 4200, [(0, 0), (0.006, 1), (0.05, 0.6), (0.15, 0)], 600, 5600), 1.15)
+    add(out, crunch(0.33, r, 1500, [(0, 0), (0.05, 0.75), (0.14, 0.4), (0.33, 0)], 1800, 7600, (0.0008, 0.003)), 0.75, 0.06)
+    add(out, burst(0.26, r, 1300, 3400, 0.9, [(0, 0), (0.07, 1), (0.26, 0)]), 0.3, 0.05)
+    add(out, knock([r.uniform(74, 92), 168], 0.03, r, 0.15), 0.95)
+    return finish(out, 0.92, 0.02, 2.6)
+
+
+def leaf_sneak(r):
+    """Schleichen: Der Fuss senkt sich langsam, nur einzelne Blaetter knistern."""
+    out = crunch(0.56, r, 620, [(0, 0), (0.14, 0.8), (0.3, 1), (0.42, 0.35), (0.56, 0)], 1300, 5200, (0.0008, 0.003))
+    add(out, burst(0.5, r, 1500, 2300, 0.8, [(0, 0), (0.22, 1), (0.5, 0)]), 0.16)
+    return finish(out, 0.6, 0.03, 1.6)
+
+
+def leaf_land(r):
+    """Landen nach einem Sprung: Haufen gibt nach, Blaetter fliegen auf und rieseln zurueck."""
+    out = [0.0] * int(1.15 * SR)
+    add(out, crunch(0.3, r, 5200, [(0, 0), (0.008, 1), (0.09, 0.65), (0.3, 0)], 500, 5600, (0.0015, 0.008)), 1.2)
+    add(out, knock([r.uniform(62, 74), 134, 260], 0.045, r, 0.2), 1.3)
+    add(out, burst(0.55, r, 900, 3200, 0.8, [(0, 0), (0.12, 1), (0.55, 0)]), 0.4, 0.04)
+    add(out, grains(int(0.95 * SR), r, 620, 1900, 7000, (0.0008, 0.003), curve([(0, 0.2), (0.25, 0.8), (0.95, 0)], int(0.95 * SR))), 0.7, 0.18)
+    return finish(out, 0.92, 0.04, 2.4)
+
+
+# Mehrere Fassungen je Gangart, die Ziffer im Namen gibt jeder einen eigenen Zufallsstart
+LEAF_STEPS = {}
+for _name, _make, _count in (("leafWalk", leaf_walk, 5), ("leafRun", leaf_run, 5), ("leafSneak", leaf_sneak, 4), ("leafLand", leaf_land, 2)):
+    for _k in range(_count):
+        LEAF_STEPS[_name + str(_k)] = _make
+
+
+def leaffall(r):  # Blaetter loesen sich und rieseln durch die Zweige
+    n = int(3.2 * SR)
+    env = curve([(0, 0), (0.5, 0.8), (1.3, 1), (2.3, 0.4), (3.2, 0)], n)
+    out = grains(n, r, 210, 2300, 7200, (0.0008, 0.003), env)
+    for _ in range(11):  # einzelne Blaetter setzen auf
+        at = r.uniform(0.2, 2.7)
+        add(out, crunch(0.09, r, 1500, [(0, 0), (0.01, 1), (0.09, 0)], 1500, 4600), r.uniform(0.15, 0.5), at)
+    return finish(out, 0.5, 0.04, 1.5)
+
+
+def leafswirl(r):  # Windstoss dreht trockene Blaetter ueber den Boden
+    n = int(3.0 * SR)
+    env = curve([(0, 0), (0.7, 1), (1.2, 0.45), (1.8, 0.9), (3.0, 0)], n)
+    turn = [e * (0.6 + 0.4 * math.sin(TAU * (2.1 + 0.9 * e) * i / SR)) for i, e in enumerate(env)]
+    out = grains(n, r, 1900, 1500, 6400, (0.001, 0.005), turn)
+    add(out, mul(svf(noise(n, r), [450 + 1300 * e for e in turn], 0.9, "bp"), turn), 0.6)
+    return finish(out, 0.55, 0.04, 1.4)
+
+
+def leafrustle(r):  # ein kleines Tier huscht durchs Laub
+    out, t = [0.0] * int(1.7 * SR), 0.02
+    while t < 1.35:
+        for _ in range(r.randint(3, 6)):
+            add(out, crunch(0.075, r, 2100, [(0, 0), (0.008, 1), (0.075, 0)], 1200, 5600), r.uniform(0.4, 1), t)
+            t += r.uniform(0.045, 0.085)
+        t += r.uniform(0.14, 0.34)
+    return finish(reverb(out, 0.15, tail=0.15), 0.55, 0.02, 1.5)
+
+
+# ---------------------------------------------------------------- Respawnkanister: Seestern mit zwei Propellern
+
+
+def chirpy(r, notes, dur, gap, rough=0.05):
+    """Stimme des Seesterns: runde, piepsige Silben. notes sind Paare aus Anfangs- und Endhoehe."""
+    out = [0.0] * int((len(notes) * (dur + gap) + 0.05) * SR)
+    for k, (f0, f1) in enumerate(notes):
+        syllable = voice(dur, [(0, f0), (dur * 0.7, f1), (dur, f1 * 0.94)], [(f1 * 1.25, f1 * 1.4, 4, 1), (2300, 2700, 5, 0.35)], [(0, 0), (dur * 0.15, 1), (dur * 0.6, 0.8), (dur, 0)], r, 0.12, rough, (9, 0.012))
+        add(out, syllable, 1, k * (dur + gap))
+    return out
+
+
+def props(r, dur, speed, env):
+    """Zwei gegenlaeufige kleine Propeller: Blattschlag, Motorsurren und Luft. speed sind (Zeit, Hz)-Punkte."""
+    n = int(dur * SR)
+    rate, level, air = curve(speed, n), curve(env, n), svf(noise(n, r), 1500, 0.8, "bp")
+    out, a, b = [0.0] * n, 0.0, 0.3
+    for i in range(n):
+        a = (a + rate[i] / SR) % 1
+        b = (b + rate[i] * 1.07 / SR) % 1  # leicht verstimmt, daher das Schweben
+        chop = math.exp(-a * 5) + 0.8 * math.exp(-b * 5)
+        hum = math.sin(TAU * a * 4 + 0.6 * math.sin(TAU * a * 8)) + 0.7 * math.sin(TAU * b * 4)
+        out[i] = (air[i] * chop * 1.5 + hum * 0.16 + math.sin(TAU * a) * 0.3) * level[i]
+    return out
+
+
+def starGet(r):
+    out = arpeggio(r, (659.3, 784, 987.8, 1318.5), 0.075, 0.17)
+    add(out, chirpy(r, [(520, 760), (700, 1080)], 0.12, 0.04), 0.4, 0.3)
+    return finish(reverb(out, 0.4, tail=0.35), 0.6)
+
+
+def starPlace(r):
+    out = [0.0] * int(1.5 * SR)
+    n = int(0.55 * SR)  # waechst auf volle Groesse
+    track, phase, grow = curve([(0, 170), (0.55, 620)], n), 0.0, [0.0] * n
+    for i in range(n):
+        phase += TAU * track[i] / SR
+        grow[i] = math.sin(phase + 0.7 * math.sin(phase * 2)) * math.sin(math.pi * i / n) ** 0.7
+    add(out, grow, 0.55)
+    add(out, knock([150, 290, 620], 0.05, r, 0.4), 0.9, 0.5)
+    add(out, arpeggio(r, (523.3, 784, 1046.5), 0.06, 0.16), 0.5, 0.52)
+    add(out, props(r, 0.95, [(0, 12), (0.95, 34)], [(0, 0), (0.3, 0.8), (0.95, 0)]), 0.35, 0.5)
+    return finish(reverb(out, 0.35, tail=0.3), 0.65, limit=1.3)
+
+
+def starHello(r):
+    return finish(reverb(chirpy(r, [(480, 820), (760, 690), (640, 1040)], 0.15, 0.05), 0.3, tail=0.25), 0.55)
+
+
+def starFly(r):
+    out = props(r, 2.6, [(0, 20), (0.8, 44), (1.9, 38), (2.6, 24)], [(0, 0), (0.7, 1), (1.8, 0.9), (2.6, 0)])
+    return finish(reverb(out, 0.2, tail=0.2), 0.6, 0.04, 1.3)
+
+
+def starLift(r):
+    dur = 2.6
+    n = int(dur * SR)
+    env = curve([(0, 0), (0.5, 0.8), (1.9, 1), (dur, 0)], n)
+    out = [0.0] * n
+    for base, gain in ((98, 1), (147, 0.7), (294, 0.4), (441, 0.22)):
+        track, phase = curve([(0, base), (dur, base * 1.68)], n), r.random() * TAU
+        for i in range(n):
+            phase += TAU * track[i] * (1 + 0.012 * math.sin(TAU * 5.5 * i / SR)) / SR
+            out[i] += math.sin(phase + 0.8 * math.sin(phase * 0.5)) * gain * env[i] * (0.75 + 0.25 * math.sin(TAU * (3 + 5 * i / n) * i / SR))
+    add(out, mul(svf(noise(n, r), curve([(0, 500), (dur, 3200)], n), 5, "bp"), env), 0.5)
+    return finish(reverb(out, 0.5, 0.84, tail=0.5), 0.6, 0.04, 1.2)
+
+
+def starHug(r):
+    out = [0.0] * int(1.7 * SR)
+    add(out, burst(0.3, r, 500, 900, 0.8, [(0, 0), (0.12, 1), (0.3, 0)]), 0.35)  # weiches Druecken
+    add(out, knock([120, 230], 0.05, r, 0.05), 0.5, 0.1)
+    add(out, voice(0.85, [(0, 470), (0.3, 620), (0.85, 430)], [(700, 560, 4, 1), (1900, 1700, 5, 0.25)], [(0, 0), (0.15, 0.9), (0.5, 0.8), (0.85, 0)], r, 0.16, 0.04, (6, 0.015)), 0.8, 0.12)
+    add(out, arpeggio(r, (523.3, 659.3, 784), 0.11, 0.24), 0.35, 0.45)
+    return finish(reverb(out, 0.4, 0.8, tail=0.35), 0.55)
+
+
+def starBye(r):
+    out = [0.0] * int(3.2 * SR)
+    add(out, chirpy(r, [(900, 760), (760, 520)], 0.24, 0.07), 0.8)
+    away = props(r, 2.5, [(0, 26), (0.7, 46), (2.5, 62)], [(0, 0), (0.4, 1), (1.1, 0.7), (2.5, 0)])
+    add(out, svf(away, curve([(0, 7000), (0.8, 5000), (2.5, 600)], len(away)), 0.7), 0.9, 0.6)
+    add(out, arpeggio(r, (1046.5, 784, 659.3, 523.3), 0.16, 0.26), 0.3, 0.7)
+    return finish(reverb(out, 0.45, 0.84, tail=0.5), 0.6, 0.04, 1.2)
+
+
+# ---------------------------------------------------------------- Braunbaer, Duesenwespe, Flammenfaeuste
+
+
+def chrome(r, at, out, gain):
+    """Helles Klirren der verchromten Schuhe und Schlagringe."""
+    return add(out, bell([1730 * r.uniform(0.96, 1.04), 2890, 4410], 0.07, r, 0.001, 0.004), gain, at)
+
+
+def brownBear(r):  # brummelt durch die Nase, tiefer und kuerzer als der Eisbaer, mit klirrenden Schuhen
+    out = [0.0] * int(1.75 * SR)
+    add(out, voice(0.75, [(0, 74), (0.3, 96), (0.75, 64)], [(280, 230, 3, 1), (620, 540, 4, 0.5), (1500, 1300, 4, 0.15)], [(0, 0), (0.15, 1), (0.5, 0.7), (0.75, 0)], r, 0.3, 0.6, drive=1.3), 0.9)
+    add(out, voice(0.8, [(0, 60), (0.3, 72), (0.8, 46)], [(250, 200, 3, 1), (560, 470, 4, 0.5)], [(0, 0), (0.25, 1), (0.8, 0)], r, 0.35, 0.7, drive=1.3), 1, 0.8)
+    add(out, burst(0.22, r, 900, 420, 1.2, [(0, 0), (0.04, 1), (0.22, 0)]), 0.3, 0.72)
+    out = svf(out, 1900, 0.7)
+    chrome(r, 0.36, out, 0.09)
+    chrome(r, 1.2, out, 0.07)
+    return finish(reverb(out, 0.28, tail=0.35), 0.7, limit=1.4)
+
+
+def brownBearAtk(r):  # kurzes Aufbruellen, dann stampfen die Chromschuhe
+    out = [0.0] * int(1.5 * SR)
+    add(out, voice(1.05, [(0, 96), (0.22, 168), (0.6, 140), (1.05, 70)], [(430, 340, 2.5, 1), (930, 760, 3, 0.9), (2100, 1800, 4, 0.35)], [(0, 0), (0.07, 0.9), (0.6, 1), (1.05, 0)], r, 0.28, 0.8, (24, 0.05), 2))
+    out = svf(out, 2500, 0.7)
+    for at in (0.78, 0.98):
+        add(out, knock([68, 140, 310], 0.05, r, 0.4), 1, at)
+        chrome(r, at, out, 0.28)
+    return finish(reverb(out, 0.22, tail=0.3), 0.85, limit=3)
+
+
+def wingbeat(r, dur, pitch, env, rough):
+    """Wespensurren: harter, ungleichmaessiger Fluegelschlag."""
+    return voice(dur, pitch, [(620, 700, 2, 1), (1500, 1700, 3, 0.8), (3400, 3700, 4, 0.35)], env, r, 0.25, rough, (31, 0.03), 1.6)
+
+
+def jetwhine(r, dur, tone, env):
+    """Kleine Duese: Turbinenton und zischender Strahl."""
+    n = int(dur * SR)
+    track, level, phase, out = curve(tone, n), curve(env, n), 0.0, [0.0] * n
+    hiss = svf(noise(n, r), [f * 1.3 for f in track], 1.1, "bp")
+    for i in range(n):
+        phase += TAU * track[i] / SR
+        out[i] = (hiss[i] * 0.9 + 0.22 * math.sin(phase + 0.5 * math.sin(phase * 0.5))) * level[i]
+    return out
+
+
+def wasp(r):
+    env = [(0, 0), (0.2, 0.9), (0.9, 1), (1.4, 0)]
+    out = wingbeat(r, 1.4, [(0, 150), (0.4, 205), (0.8, 180), (1.4, 160)], env, 0.35)
+    add(out, jetwhine(r, 1.4, [(0, 1500), (0.5, 2300), (1.4, 1700)], env), 0.55)
+    return finish(reverb(out, 0.12, tail=0.1), 0.6, 0.03, 1.3)
+
+
+def waspAtk(r):  # Duese faehrt hoch, das Surren wird schrill: Warnung vor dem Schuss
+    out = wingbeat(r, 1.0, [(0, 190), (0.6, 330), (1.0, 380)], [(0, 0), (0.05, 0.8), (0.75, 1), (1.0, 0)], 0.5)
+    add(out, jetwhine(r, 1.0, [(0, 1300), (0.8, 4300), (1.0, 4500)], [(0, 0), (0.2, 0.6), (0.8, 1), (1.0, 0)]), 0.8)
+    return finish(reverb(out, 0.1, tail=0.1), 0.78, limit=1.6)
+
+
+def waspRocket(r):
+    out = [0.0] * int(0.95 * SR)
+    add(out, knock([210, 460, 1100], 0.018, r, 1.1), 0.8)
+    add(out, jetwhine(r, 0.9, [(0, 3600), (0.12, 2900), (0.9, 1100)], [(0, 0), (0.025, 1), (0.3, 0.55), (0.9, 0)]), 1)
+    add(out, crackle(int(0.7 * SR), r, curve([(0, 1), (0.7, 0)], int(0.7 * SR))), 0.3, 0.03)
+    return finish(reverb(out, 0.15, tail=0.15), 0.75, limit=1.7)
+
+
+def rocketHit(r):  # kleiner Einschlag: trockener Knall, kurzer Nachhall aus Funken
+    out = [0.0] * int(0.75 * SR)
+    add(out, knock([92, 190, 430], 0.05, r, 0.9), 1.1)
+    add(out, burst(0.4, r, 2400, 320, 0.6, [(0, 0), (0.006, 1), (0.1, 0.4), (0.4, 0)]), 0.9)
+    add(out, crackle(int(0.6 * SR), r, curve([(0, 0.9), (0.6, 0)], int(0.6 * SR))), 0.45, 0.06)
+    return finish(reverb(out, 0.2, tail=0.2), 0.8, limit=2)
+
+
+def flameFist(r):  # Schwung mit brennender Faust, dann Metall auf Koerper und auflodernde Flamme
+    out = [0.0] * int(1.35 * SR)
+    add(out, burst(0.34, r, 350, 1700, 0.8, [(0, 0), (0.24, 1), (0.34, 0)]), 0.7)
+    add(out, knock([78, 165, 380], 0.05, r, 0.7), 1.2, 0.27)
+    chrome(r, 0.27, out, 0.4)
+    n = int(1.0 * SR)
+    env = curve([(0, 0), (0.08, 1), (0.4, 0.55), (1.0, 0)], n)
+    fire = mul(svf(noise(n, r), [300 + 1000 * e for e in env], 0.6, "bp"), env)
+    add(out, add(fire, crackle(n, r, env), 0.55), 0.9, 0.28)
+    return finish(reverb(out, 0.18, tail=0.2), 0.85, 0.02, 1.7)
+
+
 SOUNDS = [
     bed0_day, bed0_night, bed1_day, bed1_night, bed2_day, bed2_night, bed3_day, bed3_night, bed4_day, bed4_night,
     twig, vine, woodcreak, woodpecker, leafgust, gust, birdcall, owl, nightcall, growlFar, icewhistle, icecrack, wolfFar,
@@ -897,6 +1156,8 @@ SOUNDS = [
     lizard, lizardAtk, monkey, monkeyAtk, husky, huskyAtk, rescueDog, rescueDogAtk, bear, bearAtk, shark, sharkAtk,
     scorpion, scorpionAtk, snake, snakeAtk, fireDino, fireDinoAtk, parrot,
     thunder0, thunder1, thunder2, gaugeHit, gaugeHeal, gaugeLevel, alert, uiMove, uiOk, uiBack, nightfall, daybreak,
+    leaffall, leafswirl, leafrustle, starGet, starPlace, starHello, starFly, starLift, starHug, starBye,
+    brownBear, brownBearAtk, wasp, waspAtk, waspRocket, rocketHit, flameFist,
 ]
 
 
@@ -905,7 +1166,8 @@ SOUNDS = [
 
 def write(job):
     name, folder = job
-    x = globals()[name](random.Random(zlib.crc32(name.encode())))
+    make = LEAF_STEPS.get(name) or globals()[name]
+    x = make(random.Random(zlib.crc32(name.encode())))
     data = array.array("h", (max(-32767, min(32767, round(v * 32767))) for v in x))
     with wave.open(os.path.join(folder, name + ".wav"), "wb") as w:
         w.setparams((1, 2, SR, len(data), "NONE", ""))
@@ -957,7 +1219,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS]
+        names = args or [f.__name__ for f in SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

@@ -46,7 +46,9 @@ public sealed partial class Fernlicht
         PageCamera = "Camera",
         PageAudio = "Audio",
         PageQuest = "Quest",
-        PageActions = "Actions";
+        PageActions = "Actions",
+        PageRespawn = "Respawn Item",
+        PageTexts = "Texts";
 
     Tool[] tools;
 
@@ -420,6 +422,16 @@ public sealed partial class Fernlicht
             Cfg(PageWildlife, nameof(Tuning.hearing), "Bee hearing", "x", 0, 2),
             Cfg(PageWildlife, nameof(Tuning.escapeTime), "Bee escape time", "s", 1, 15),
             Cfg(PageWildlife, nameof(Tuning.fishing), "Fishing reach", "m", 2, 14),
+            Cfg(
+                PageClimate,
+                nameof(Tuning.canisterRate),
+                "Breathing canister frequency",
+                "x",
+                0,
+                MostStations,
+                1.5f,
+                .75f
+            ),
             Cfg(PageClimate, nameof(Tuning.exposure), "Climate damage", "x", 0, 4, .5f, 1.5f),
             Cfg(PageClimate, nameof(Tuning.jungle), "Jungle drain", "HP/s", 0, 4),
             Cfg(PageClimate, nameof(Tuning.autumn), "Autumn drain", "HP/s", 0, 4),
@@ -483,6 +495,37 @@ public sealed partial class Fernlicht
             Cfg(PageCamera, nameof(Tuning.bob), "Head bob", "m", 0, .04f),
             Cfg(PageCamera, nameof(Tuning.rollScale), "Turn roll", "x", 0, 2),
             Cfg(PageCamera, nameof(Tuning.kickScale), "Throw motion", "x", 0, .5f),
+            Cfg(
+                PageTexts,
+                nameof(Tuning.commentBubbles),
+                "Show spoken comments",
+                "",
+                0,
+                1,
+                whole: true
+            ),
+            Cfg(
+                PageRespawn,
+                nameof(Tuning.starChance),
+                "Drop chance per enemy",
+                "%",
+                0,
+                100,
+                20,
+                7
+            ),
+            Cfg(PageRespawn, nameof(Tuning.starCarrySize), "Size while carried", "m", .1f, 1),
+            Cfg(PageRespawn, nameof(Tuning.starPlacedSize), "Size when placed", "m", .3f, 4),
+            Cfg(PageRespawn, nameof(Tuning.starSense), "Player detection radius", "m", 0, 60),
+            Cfg(PageRespawn, nameof(Tuning.starFaceRadius), "Turn to player radius", "m", 0, 60),
+            Cfg(PageRespawn, nameof(Tuning.starWaveRadius), "Wave radius", "m", 0, 60),
+            Cfg(PageRespawn, nameof(Tuning.starSpin), "Pinwheel speed", "/s", 0, 4),
+            Cfg(PageRespawn, nameof(Tuning.starPropeller), "Propeller speed", "/s", 0, 15),
+            Cfg(PageRespawn, nameof(Tuning.starHover), "Hover height", "m", 0, 2),
+            Cfg(PageRespawn, nameof(Tuning.starSide), "Carried: to the right", "m", -1.5f, 1.5f),
+            Cfg(PageRespawn, nameof(Tuning.starBack), "Carried: behind", "m", 0, 2),
+            Cfg(PageRespawn, nameof(Tuning.starHeight), "Carried: height", "m", .3f, 3),
+            Cfg(PageRespawn, nameof(Tuning.starFlight), "Rescue flight speed", "m/s", 10, 120),
             Volume("master", "Master", () => master, v => master = v),
             Volume("music", "Music", () => music, v => music = v),
             Volume("nature", "Ambience", () => nature, v => nature = v),
@@ -496,7 +539,7 @@ public sealed partial class Fernlicht
                 Beast(
                     a,
                     "damage",
-                    "Damage",
+                    a.id == "wasp" ? "Rocket damage" : "Damage",
                     "HP",
                     0,
                     100,
@@ -535,6 +578,7 @@ public sealed partial class Fernlicht
                 )
             );
             AddBehaviour(list, a);
+            AddSpecials(list, a);
         }
         return tools = list.ToArray();
     }
@@ -574,11 +618,57 @@ public sealed partial class Fernlicht
             Add(nameof(Species.daySense), "Alert radius by day", "m", 0, 40);
         if (standard.leash > 0)
             Add(nameof(Species.leash), "Territory radius", "m", 1, 80);
-        Add(nameof(Species.strike), "Attack distance", "m", .5f, 8);
-        Add(nameof(Species.reach), "Extra reach", "m", 0, 4);
+        if (now.kind == KindWasp)
+            Add(nameof(Species.strike), "Firing range", "m", 2, 30);
+        else
+        {
+            Add(nameof(Species.strike), "Attack distance", "m", .5f, 8);
+            Add(nameof(Species.reach), "Extra reach", "m", 0, 4);
+        }
         Add(nameof(Species.windup), "Attack windup", "s", .1f, 3);
         Add(nameof(Species.cooldown), "Attack pause", "s", .2f, 10);
         Add(nameof(Species.turn), "Turning", "x", .5f, 20);
+    }
+
+    /// <summary>Werte, die es nur bei einer Tierart gibt: Raketen, Flammen und Chromteile.</summary>
+    void AddSpecials(List<Tool> list, AnimalTuning animal)
+    {
+        void Add(
+            string field,
+            string label,
+            string unit,
+            float low,
+            float high,
+            float cozy = float.NaN,
+            float hard = float.NaN,
+            bool whole = false
+        )
+        {
+            Tool tool = Cfg(PageAnimals, field, label, unit, low, high, cozy, hard, whole);
+            tool.animal = animal;
+            list.Add(tool);
+        }
+        if (animal.id == "wasp")
+        {
+            Add(nameof(Tuning.waspHeight), "Flight height", "m", .8f, 6);
+            Add(nameof(Tuning.waspDistance), "Keeps distance", "m", 1.5f, 15);
+            Add(nameof(Tuning.waspSalvo), "Rockets per attack", "", 1, 6, 1, 3, true);
+            Add(nameof(Tuning.waspRocketSpeed), "Rocket speed", "m/s", 2, 25, 7, 11.5f);
+            Add(nameof(Tuning.waspRocketSteer), "Rocket steering", "rad/s", 0, 4, .15f, .7f);
+            Add(nameof(Tuning.waspRocketRange), "Rocket range", "m", 5, 50);
+            Add(nameof(Tuning.waspBlast), "Blast radius", "m", 0, 4);
+            Add(nameof(Tuning.waspRocketSize), "Rocket size", "x", .5f, 4);
+            Add(nameof(Tuning.waspJetSize), "Jet flame size", "x", 0, 3);
+        }
+        else if (animal.id == "bear")
+        {
+            Add(nameof(Tuning.bearFlameDamage), "Fire damage", "HP", 0, 60, 5, 12);
+            Add(nameof(Tuning.bearBurnTime), "Burning time", "s", .2f, 10);
+            Add(nameof(Tuning.bearFlameSize), "Flame size", "x", 0, 3);
+            Add(nameof(Tuning.bearKnuckleSize), "Knuckle duster size", "x", .5f, 2);
+        }
+        else if (animal.id == "brownBear")
+            Add(nameof(Tuning.brownShoeSize), "Shoe size", "x", .5f, 2);
     }
 
     static readonly Tuning standardTuning = new Tuning(); // unveränderte Vorgaben

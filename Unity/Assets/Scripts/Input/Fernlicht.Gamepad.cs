@@ -12,6 +12,7 @@ public sealed partial class Fernlicht
     const KeyCode PadView = KeyCode.JoystickButton6;
     const KeyCode PadMenu = KeyCode.JoystickButton7;
     const KeyCode PadLeftStick = KeyCode.JoystickButton8;
+    const KeyCode PadRightStick = KeyCode.JoystickButton9; // Seestern platzieren
 
     const float StickDeadZone = .18f; // Ruhebereich der Sticks
     const float TriggerPoint = .35f; // ab diesem Weg gilt ein Trigger als gedrückt
@@ -42,7 +43,7 @@ public sealed partial class Fernlicht
 
         Vector2 cross = new Vector2(Input.GetAxisRaw("Pad DX"), Input.GetAxisRaw("Pad DY"));
         bool button = false;
-        for (KeyCode key = PadA; key <= PadLeftStick; key++)
+        for (KeyCode key = PadA; key <= PadRightStick; key++)
             button |= Input.GetKey(key);
         if (
             button

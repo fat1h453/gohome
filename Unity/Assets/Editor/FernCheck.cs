@@ -39,6 +39,12 @@ public static class FernCheck
             CheckSettings();
             CheckAnimals();
             CheckSmallAnimals();
+            CheckRockets();
+            CheckBears();
+            CheckStations();
+            var starWorld = NewWorld(42);
+            FernStar.Check(starWorld, Expect);
+            UnityEngine.Object.DestroyImmediate(starWorld.gameObject);
             ExportIntro();
         }
         finally
@@ -335,6 +341,284 @@ public static class FernCheck
         }
     }
 
+    static object FindAnimal(Fernlicht game, string id)
+    {
+        foreach (object animal in (IList)Get(game, "creatures"))
+            if ((string)Get(animal, "id") == id)
+                return animal;
+        throw new Exception("FernCheck: " + id + " fehlt");
+    }
+
+    /// <summary>Stellt die Spielfigur im Abstand gap neben den Heimatplatz eines Tiers, zur Biommitte hin.</summary>
+    static void StandNear(Fernlicht game, object animal, float gap)
+    {
+        float a = (float)Get(animal, "ox"),
+            c = (float)Get(animal, "oz"),
+            middle = 130 / Mathf.Max(Mathf.Abs(a), Mathf.Abs(c));
+        var way = new Vector2(a * middle - a, c * middle - c);
+        if (way.magnitude < 1)
+            way = new Vector2(-c, a);
+        way = way.normalized * gap;
+        Set(game, "x", a + way.x);
+        Set(game, "z", c + way.y);
+        Set(game, "y", (float)Call(game, "H", a + way.x, c + way.y));
+        Set(game, "life", 1000f);
+        Set(game, "invul", 0f);
+        Set(game, "fade", 0f);
+        Set(game, "daylight", 1f);
+    }
+
+    /// <summary>Setzt eine Wespe an ihren Heimatplatz, auf Flughöhe über der Spielfigur und mit Blick zu ihr.</summary>
+    static void PoseWasp(Fernlicht game, object wasp)
+    {
+        float a = (float)Get(wasp, "ox"),
+            c = (float)Get(wasp, "oz");
+        Set(wasp, "health", 5f);
+        Set(wasp, "x", a);
+        Set(wasp, "z", c);
+        Set(wasp, "y", Mathf.Max((float)Get(game, "y"), (float)Call(game, "H", a, c)) + 1.9f);
+        Set(wasp, "dir", Mathf.Atan2((float)Get(game, "x") - a, (float)Get(game, "z") - c));
+    }
+
+    /// <summary>
+    /// Raketen der Wespen: Sie treffen, wer stehen bleibt, verfehlen, wer zur Seite rennt, und zerplatzen an
+    /// Hindernissen. Die Wespe warnt vor dem Schuss und lässt sich besiegen.
+    /// </summary>
+    static void CheckRockets()
+    {
+        var game = NewWorld(42);
+        Set(game, "state", 1);
+        object wasp = FindAnimal(game, "wasp");
+        var rockets = (IList)Get(game, "rockets");
+
+        // Freies Feld: Hier zählt nur der Flug
+        var solids = (IList)Get(game, "solids");
+        var kept = new object[solids.Count];
+        solids.CopyTo(kept, 0);
+        solids.Clear();
+        float Attack(float strafe)
+        {
+            StandNear(game, wasp, 7);
+            PoseWasp(game, wasp);
+            float a = (float)Get(game, "x"),
+                c = (float)Get(game, "z");
+            var side = new Vector2(c - (float)Get(wasp, "z"), (float)Get(wasp, "x") - a);
+            side = side.normalized * strafe;
+            Call(game, "FireRockets", wasp);
+            Expect(rockets.Count > 0, "Wespe schießt keine Raketen");
+            for (int step = 0; step < 90 * 5 && rockets.Count > 0; step++)
+            {
+                Set(game, "x", a + side.x * step / 90f);
+                Set(game, "z", c + side.y * step / 90f);
+                Set(game, "invul", 0f);
+                Call(game, "TickRockets", 1f / 90);
+            }
+            Expect(rockets.Count == 0, "Raketen fliegen endlos");
+            return 1000 - (float)Get(game, "life");
+        }
+        float hit = Attack(0);
+        Expect(hit > 5, $"Rakete trifft eine stehende Figur nicht (Schaden {hit})");
+        float missed = Attack(4);
+        Expect(missed == 0, $"Raketen lassen sich nicht ausweichen (Schaden {missed})");
+
+        // Eine besiegte Wespe schießt nicht mehr
+        Call(game, "FireRockets", wasp);
+        Set(wasp, "health", 0f);
+        Call(game, "TickRockets", 1f / 90);
+        Expect(rockets.Count == 0, "besiegte Wespe schießt weiter");
+
+        // Eine Wand zwischen Wespe und Figur fängt die Raketen ab
+        StandNear(game, wasp, 8);
+        PoseWasp(game, wasp);
+        Expect((bool)Call(game, "WaspSees", wasp), "Wespe sieht die Figur auf freiem Feld nicht");
+        Call(
+            game,
+            "Box",
+            "wall",
+            ((float)Get(game, "x") + (float)Get(wasp, "x")) * .5f,
+            (float)Get(game, "y") - 9,
+            ((float)Get(game, "z") + (float)Get(wasp, "z")) * .5f,
+            9f,
+            22f,
+            .5f,
+            Get(wasp, "dir")
+        );
+        Expect(!(bool)Call(game, "WaspSees", wasp), "Wespe sieht durch eine Wand");
+        Call(game, "FireRockets", wasp);
+        for (int step = 0; step < 90 * 5; step++)
+            Call(game, "TickRockets", 1f / 90);
+        Expect((float)Get(game, "life") == 1000, "Rakete fliegt durch eine Wand");
+        solids.Clear();
+        foreach (object solid in kept)
+            solids.Add(solid);
+
+        // Ganzer Ablauf mit den Tierregeln: erst Warnung, dann Raketen, und die Wespe bleibt in der Luft
+        bool warned = false,
+            early = false,
+            fired = false;
+        float lowest = 99;
+        Call(game, "ReviveAll");
+        Set(game, "biome", 2);
+        for (int step = 0; step < 90 * 14; step++)
+        {
+            StandNear(game, wasp, 6);
+            Set(game, "clock", step / 90f);
+            Call(game, "Wildlife", 1f / 90);
+            warned |= (float)Get(wasp, "wind") > 0;
+            foreach (object rocket in rockets)
+                fired |= Get(rocket, "owner") == wasp;
+            early |= fired && !warned;
+            float ground = (float)Call(game, "H", (float)Get(wasp, "x"), (float)Get(wasp, "z"));
+            lowest = Mathf.Min(lowest, (float)Get(wasp, "y") - ground);
+        }
+        Expect(warned && fired, $"Wespe greift nicht an (Warnung {warned}, Raketen {fired})");
+        Expect(!early, "Wespe schießt ohne Warnung");
+        Expect(lowest > .4f, $"Wespe fliegt zu tief ({lowest:0.00} m)");
+        ThrowAt(game, wasp, 0);
+        Expect((float)Get(wasp, "health") <= 0, "Wespe lässt sich nicht abschießen");
+        UnityEngine.Object.DestroyImmediate(game.gameObject);
+    }
+
+    /// <summary>Der Eisbär setzt in Brand, der Braunbär nicht. Der Feuerschaden entspricht dem Regler.</summary>
+    static void CheckBears()
+    {
+        var game = NewWorld(42);
+        Set(game, "state", 1);
+        foreach (string id in new[] { "bear", "brownBear" })
+        {
+            object bear = FindAnimal(game, id);
+            StandNear(game, bear, 2);
+            Set(game, "y", 5f); // nicht im Wasser
+            Call(game, "Bite", bear, 0f);
+            float bitten = (float)Get(game, "life");
+            Expect(bitten < 1000, id + " verletzt nicht");
+            Set(game, "invul", 9f); // Feuer wirkt auch in der Schonzeit nach dem Treffer
+            for (int step = 0; step < 90 * 4; step++)
+                Call(game, "TickBurn", 1f / 90);
+            float burned = bitten - (float)Get(game, "life"),
+                wanted = id == "bear" ? (float)Get(Get(game, "cfg"), "bearFlameDamage") : 0;
+            Expect(
+                Mathf.Abs(burned - wanted) < .1f,
+                $"{id}: Feuerschaden {burned:0.00} statt {wanted:0.00}"
+            );
+            Call(game, "Bite", bear, 0f);
+            Expect((float)Get(game, "burnLeft") <= 0, id + " zündet trotz Schonzeit");
+        }
+        // Tod durch Feuer führt in die normale Todessequenz
+        object polar = FindAnimal(game, "bear");
+        StandNear(game, polar, 2);
+        Set(game, "y", 5f);
+        Call(game, "Ignite", polar, 0f);
+        Set(game, "life", 1f);
+        for (int step = 0; step < 90 * 3; step++)
+            Call(game, "TickBurn", 1f / 90);
+        Expect((int)Get(game, "state") == 8, "Tod durch Feuer wird nicht erkannt");
+        UnityEngine.Object.DestroyImmediate(game.gameObject);
+    }
+
+    static int CountId(IList things, string id)
+    {
+        int count = 0;
+        foreach (object thing in things)
+            if ((string)Get(thing, "id") == id)
+                count++;
+        return count;
+    }
+
+    /// <summary>Häufigkeit der Atmungskanister: 0 entfernt alle, 3 verdreifacht sie, 1 stellt die Welt wieder her.</summary>
+    static void CheckStations()
+    {
+        foreach (int seed in KnownWorlds.Keys)
+        {
+            var game = NewWorld(seed);
+            Set(game, "state", 1);
+            object tuning = Get(game, "cfg");
+            IList fires = (IList)Get(game, "fires"),
+                props = (IList)Get(game, "props"),
+                solids = (IList)Get(game, "solids"),
+                lamps = (IList)Get(game, "fixtures");
+            List<object> Snapshot()
+            {
+                var all = new List<object>();
+                foreach (IList list in new[] { fires, props, solids, lamps })
+                foreach (object thing in list)
+                    all.Add(thing);
+                return all;
+            }
+            void Rate(float rate)
+            {
+                Set(tuning, "canisterRate", rate);
+                Call(game, "UpdateStations");
+                foreach (IList list in new[] { props, solids, lamps })
+                    Expect(
+                        CountId(list, "wood") == fires.Count,
+                        $"Seed {seed}, Häufigkeit {rate}: {fires.Count} Stationen, aber {CountId(list, "wood")} Modelle, Hindernisse oder Lichter"
+                    );
+            }
+            List<object> before = Snapshot();
+            int normal = fires.Count;
+            object spot = fires[0];
+            Rate(1);
+            Rate(.5f);
+            Expect(
+                fires.Count == Mathf.CeilToInt(normal * .5f),
+                $"Seed {seed}: halbe Häufigkeit ergibt {fires.Count} von {normal} Stationen"
+            );
+            Rate(0);
+            Expect(fires.Count == 0, $"Seed {seed}: Häufigkeit 0 lässt Stationen stehen");
+            Set(game, "x", (float)Get(spot, "x") + 1.2f);
+            Set(game, "z", Get(spot, "z"));
+            Set(game, "y", Get(spot, "y"));
+            Call(game, "Nearby");
+            Expect((int)Get(game, "nearestFire") < 0, $"Seed {seed}: ausgeblendete Station heilt");
+
+            Rate(3);
+            Debug.Log($"FernCheck: Seed {seed}: {normal} Atmungskanister, bei 3x {fires.Count}");
+            Expect(
+                fires.Count == normal * 3,
+                $"Seed {seed}: dreifache Häufigkeit ergibt {fires.Count} statt {normal * 3} Stationen"
+            );
+            for (int i = normal; i < fires.Count; i++)
+            {
+                float a = (float)Get(fires[i], "x"),
+                    c = (float)Get(fires[i], "z");
+                Expect(
+                    (int)Call(game, "Zone", a, c) != 2,
+                    $"Seed {seed}: zusätzliche Station in der Wüste"
+                );
+                Expect(
+                    (float)Call(game, "Edge", a, c) < -4 && (float)Call(game, "H", a, c) > -.9f,
+                    $"Seed {seed}: zusätzliche Station im Wasser"
+                );
+                for (int j = 0; j < i; j++)
+                {
+                    var apart = new Vector2(
+                        a - (float)Get(fires[j], "x"),
+                        c - (float)Get(fires[j], "z")
+                    );
+                    Expect(apart.magnitude > 10, $"Seed {seed}: Stationen stehen aufeinander");
+                }
+            }
+            object extra = fires[fires.Count - 1];
+            Set(game, "x", (float)Get(extra, "x") + 1.2f);
+            Set(game, "z", Get(extra, "z"));
+            Set(game, "y", Get(extra, "y"));
+            Call(game, "Nearby");
+            Expect((int)Get(game, "nearestFire") >= 0, $"Seed {seed}: neue Station heilt nicht");
+
+            Rate(1);
+            List<object> after = Snapshot();
+            bool same = before.Count == after.Count;
+            for (int i = 0; same && i < before.Count; i++)
+                same = before[i] == after[i];
+            Expect(
+                same && Fingerprint(game) == KnownWorlds[seed],
+                $"Seed {seed}: Häufigkeit 1 stellt die Welt nicht wieder her"
+            );
+            UnityEngine.Object.DestroyImmediate(game.gameObject);
+        }
+    }
+
     /// <summary>Schreibt den Introhintergrund als Bild, wenn FERN_INTRO_PNG einen Pfad enthält.</summary>
     static void ExportIntro()
     {
@@ -348,7 +632,7 @@ public static class FernCheck
         System.IO.File.WriteAllBytes(path, image.EncodeToPNG());
     }
 
-    static void ThrowAt(Fernlicht game, object target)
+    static void ThrowAt(Fernlicht game, object target, float height = 1.28f)
     {
         for (int shot = 0; shot < 20 && (float)Get(target, "health") > 0; shot++)
         {
@@ -357,7 +641,7 @@ public static class FernCheck
                 "snowballPosition",
                 new Vector3(
                     (float)Get(target, "x"),
-                    (float)Get(target, "y") + 1.28f,
+                    (float)Get(target, "y") + height,
                     (float)Get(target, "z")
                 )
             );

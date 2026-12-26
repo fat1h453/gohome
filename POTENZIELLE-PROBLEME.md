@@ -84,3 +84,8 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-41** (erledigt) Sprechblasen sind jetzt Text statt Bild und folgen der Textgröße. Die alten Bilder `Satz0` bis `Satz13` liegen noch in `Resources` und vergrößern den Build um ihre Dateigröße, das Spiel lädt sie nicht.
 - **P-38** Haltungen, Antenne, Flüssigkeit in der HP-Kugel und Steppenläufer sind nur auf Standbildern geprüft, nicht in Bewegung.
 - **P-39** Zwei Lizenzfragen bleiben beim Herausgeber: die Umsatzgrenze von Unity Personal (siehe ENTWICKLER.md) und die Nutzungsrechte an Schriften, falls eine mitgeliefert wird (V-06).
+- **P-45** Auch die 33 neuen Klänge (Laubschritte, Seestern, Bär, Wespe, Raketen) sind nur gemessen, nicht angehört. Laubschritte liegen 8 bis 10 dB über der Herbstkulisse.
+- **P-46** Drop-Chance (12 %), Raketen, Feuerschaden und Leben der neuen Tiere sind geschätzt, nicht gespielt.
+- **P-47** Zusätzliche Atmungskanister (Häufigkeit über 1) stehen nie in der Wüste, weil sie dort nicht heilen.
+- **P-48** `Feedback(..., dialogue: true)` richtet die Sprechblase am Inuit statt an der Figur aus, zum Beispiel bei "A snow suit!". Bestand schon vorher.
+- **P-49** Die Presets Cozy, Standard, Hard und das eigene Preset enthalten keine geänderten Texte.

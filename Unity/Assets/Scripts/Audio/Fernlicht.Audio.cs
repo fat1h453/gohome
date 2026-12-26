@@ -69,6 +69,10 @@ public sealed partial class Fernlicht
         "breath",
         "ouch",
         "jump",
+        // Stimme des Respawnkanisters
+        "starHello",
+        "starHug",
+        "starBye",
     };
 
     // Tiere und Umgebung, Regler "nature". Tierarten aus der speciesTable zählen immer dazu.
@@ -88,6 +92,9 @@ public sealed partial class Fernlicht
         "woodcreak",
         "woodpecker",
         "leafgust",
+        "leaffall",
+        "leafswirl",
+        "leafrustle",
         "gust",
         "owl",
         "nightcall",
@@ -107,6 +114,10 @@ public sealed partial class Fernlicht
         "thunder2",
         "nightfall",
         "daybreak",
+        // Waffen der Tiere, damit sie zum selben Regler gehören wie ihre Rufe
+        "waspRocket",
+        "rocketHit",
+        "flameFist",
     };
 
     /// <summary>Erkennt Tier- und Umgebungsklänge. "Atk" am Ende steht für den Angriffslaut einer Tierart.</summary>

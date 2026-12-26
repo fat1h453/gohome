@@ -47,6 +47,9 @@ public sealed partial class Fernlicht
         public int kind; // Tierart, siehe Kind-Konstanten
         public bool angry; // greift an
         public float alert; // Restzeit des Warnzeichens, wenn das Tier die Spielfigur bemerkt
+        public float climb; // Wespe: zusätzliche Flughöhe über Hindernissen
+        public float circling; // Wespe: Drehsinn beim Umkreisen, 1 oder -1
+        public float stuck; // Wespe: Zeit, seit der sie an einem Hindernis festhängt
     }
 
     class AnimalTuning

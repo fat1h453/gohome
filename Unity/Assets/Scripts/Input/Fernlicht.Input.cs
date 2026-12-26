@@ -37,6 +37,8 @@ public sealed partial class Fernlicht
             return new Rect(safe.xMax - side * 2 - 24, safe.y + 16, side, side * .62f);
         if (index == 8)
             return new Rect(safe.x + 16, safe.y + 16, side, side * .62f);
+        if (index == 9) // Seestern platzieren
+            return new Rect(safe.x + side + 24, safe.y + 16, side, side * .62f);
         Rect pad = MobilePadRect();
         side *= Min(hudTouch.Size, 1.4f);
         int col = index % 3,
@@ -129,6 +131,11 @@ public sealed partial class Fernlicht
                     skillStatsOpen = !skillStatsOpen;
                 continue;
             }
+            if (touch.phase == TouchPhase.Began && TouchHit(touch, MobileButtonRect(9)))
+            {
+                PlaceStar();
+                continue;
+            }
             if (TouchHit(touch, MobileButtonRect(0)))
             {
                 mobileFire = true;
@@ -170,6 +177,17 @@ public sealed partial class Fernlicht
         Write(rect, text, 20, active ? Petrol : Cream, TextAnchor.MiddleCenter, true);
     }
 
+    // Schlüssel der Beschriftungen
+    static readonly string[] TouchLabels =
+    {
+        "touch.snow",
+        "touch.jump",
+        "touch.aim",
+        "touch.use",
+        "touch.sneak",
+        "touch.run",
+    };
+
     /// <summary>Zeichnet die Touch-Steuerung.</summary>
     void DrawMobileControls()
     {
@@ -197,7 +215,6 @@ public sealed partial class Fernlicht
                 plateKnob,
                 .8f
             );
-            string[] labels = { "SNOW", "JUMP", "AIM", "USE", "SNEAK", "RUN" };
             bool[] active =
             {
                 mobileFire,
@@ -208,12 +225,17 @@ public sealed partial class Fernlicht
                 mobileRun,
             };
             for (int i = 0; i < 6; i++)
-                DrawMobileControl(MobileButtonRect(i), labels[i], active[i]);
-            DrawMobileControl(MobileButtonRect(8), "STATS", skillStatsOpen);
+                DrawMobileControl(MobileButtonRect(i), Txt(TouchLabels[i]), active[i]);
+            DrawMobileControl(MobileButtonRect(8), Txt("touch.stats"), skillStatsOpen);
+            if (starOwned)
+                DrawMobileControl(MobileButtonRect(9), Txt("touch.star"));
         }
         uiAlpha = 1;
-        DrawMobileControl(MobileButtonRect(6), state == StatePaused ? "RESUME" : "PAUSE");
+        DrawMobileControl(
+            MobileButtonRect(6),
+            Txt(state == StatePaused ? "touch.resume" : "touch.pause")
+        );
         if (debugOpen)
-            DrawMobileControl(MobileButtonRect(7), "DEBUG");
+            DrawMobileControl(MobileButtonRect(7), Txt("touch.debug"));
     }
 }

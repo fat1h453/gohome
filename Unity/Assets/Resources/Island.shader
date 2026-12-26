@@ -20,6 +20,8 @@ Shader "Fernlicht/Atmosphere" {
   _HairTint ("Hair tint",Color) = (1,1,1,1)
   _Canister ("Canister fog",Float) = 0
   _SnowGlove ("Snow glove",Float) = 0
+  _Chrome ("Chrome",Range(0,1)) = 0
+  _Fill ("Fill light",Range(0,1)) = 0
  }
  SubShader {
   Tags {"RenderType"="Opaque" "Queue"="Geometry"}
@@ -33,7 +35,7 @@ Shader "Fernlicht/Atmosphere" {
    #pragma multi_compile_instancing
    #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
-   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
+   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint; float4 station;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
 float occlusion(float3 p){
  float2 uv=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
@@ -64,6 +66,19 @@ float rainRings(float2 p){
 }
 float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=saturate(dot(pa,ba)/max(dot(ba,ba),1e-5));return length(pa-ba*h);}
    float4 _Gauge;
+// Chrom: gerechnete Spiegelung aus Himmel, hellem Horizont, dunkler Kante darunter und Boden, dazu die Sonne
+float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zenith,float sun){
+ float3 r=reflect(dir,norm);
+ float h=r.y+.05*sin(r.x*7.0+r.z*5.0); // leicht verbogener Horizont wie auf gewoelbtem Metall
+ float3 sky=lerp(mist*.40+float3(.68,.67,.66),mist*.22+zenith*.35+float3(.27,.29,.33),smoothstep(.02,.70,h));
+ float3 ground=lerp(float3(.06,.062,.08),mist*.30+float3(.34,.33,.32),1.0-smoothstep(-.80,-.03,h));
+ float3 c=lerp(ground,sky,smoothstep(-.035,.02,h));
+ c+=float3(.30,.29,.26)*exp(-90.0*(h-.10)*(h-.10));
+ float glint=max(0.0,dot(r,lightDir));
+ c+=float3(1.0,.95,.82)*(.22*pow(glint,9.0)+1.35*pow(glint,70.0))*(.25+.75*sun);
+ float edge=1.0-saturate(-dot(dir,norm));
+ return c*(.86+.14*sun)+.22*edge*edge*edge;
+}
    struct InputVertex { float4 vertex : POSITION; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
    struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; };
    ToPixel vert(InputVertex v){
@@ -167,6 +182,12 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
   c+=float3(.085,.084,.144)*edgeLight*(.38+.62*sun);
   float unlit=clamp(1.0-dep/10.0,0.0,1.0);
   c+=col*.196*unlit;
+  if(_Chrome>.001){
+   // Nur neutrales Hellgrau spiegelt, bunte und dunkle Teile desselben Modells behalten ihre Farbe
+   float low=min(col.r,min(col.g,col.b)),high=max(col.r,max(col.g,col.b));
+   float metal=_Chrome*smoothstep(.45,.62,low)*(1.0-smoothstep(.10,.20,high-low));
+   c=lerp(c,chromeColor(dir,norm,lightDir,mist,zenith,sun)*(.55+.5*col),metal);
+  }
   float igloo=length(pos.xz-(station.xz+float2(6.0,5.0)));
   c+=float3(.496,.21,.067)*exp(-igloo*igloo*.087);
   for(int l=0;l<8;l++){
@@ -187,6 +208,7 @@ float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=s
    c+=float3(.16,.18,.152)*nearLight*nearLight*faceLight;
   }
   c+=col*.25*shine;
+  c+=col*_Fill; // eigenes Aufhelllicht, der Seestern bleibt auch im Schatten knallgelb
   float3 footDistance=(pos-_Contact.xyz)*float3(1.7,3.8,1.7);
   c*=1.0-.49*exp(-dot(footDistance,footDistance));
   float lowMist=exp(-.292*max(pos.y,0.0))*(.81+.19*sin(pos.z*.33+pos.x*.24+_Phase*.126));

@@ -81,7 +81,7 @@ public sealed partial class Fernlicht
     void UpdateGesture(float dt, bool jumped)
     {
         gestureClock += dt;
-        if (jumped || gestureClock > gestureSeconds[gesture] || state == StateDying)
+        if (jumped || gestureClock > gestureSeconds[gesture] || Fallen)
             gesture = GestureNone;
         if (!jumped)
         {

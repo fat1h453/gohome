@@ -203,8 +203,14 @@ public sealed partial class Fernlicht
     /// <summary>Verhalten aller übrigen Tiere: Wiederkehr, Aufmerksamkeit, Verfolgung, Angriff und Bewegung.</summary>
     void Wildlife(float dt)
     {
+        if (fade > .9f) // gerade erst erschienen
+            ClearHazards();
         TickSnowball(dt);
         TickBirds(dt);
+        TickRockets(dt);
+        TickBurn(dt);
+        if (state != StatePlaying)
+            return;
         Ambush();
         shoreSound -= dt;
         alertSound -= dt;
@@ -225,6 +231,8 @@ public sealed partial class Fernlicht
                 if (e.respawn < 0)
                     continue;
                 e.death = Max(0, e.death - dt);
+                if (e.kind == KindWasp)
+                    DropWasp(e, dt);
                 e.respawn -= dt * Mathf.Lerp(1, cfg.nightRespawn, nightLevel);
                 if (e.respawn <= 0)
                 {
@@ -284,24 +292,12 @@ public sealed partial class Fernlicht
                 SharkSwim(e, species, dis, nightLevel, dt);
                 continue;
             }
-            float sense =
-                species.daySense < 0
-                    ? species.sense
-                    : Mathf.Lerp(species.daySense, species.sense, nightLevel);
-            sense *= Mathf.Lerp(1, cfg.nightSense, nightLevel);
-            bool wasAngry = e.angry;
-            e.angry =
-                dis < cfg.aggro * (e.angry ? 18 : (sneak ? Min(sense, cfg.sneakSense) : sense))
-                && invul < 1.53f
-                && Zone(x, z) == species.biome
-                && (species.leash == 0 || Dist(x - e.ox, z - e.oz) < species.leash);
-            if (e.angry && !wasAngry)
+            if (e.kind == KindWasp)
             {
-                e.alert = .8f;
-                if (alertSound <= 0)
-                    SoundAt("alert", .5f, e.x, e.y + 1, e.z);
-                alertSound = 2.5f;
+                WaspFly(i, e, species, dis, nightLevel, dt);
+                continue;
             }
+            Notice(e, species, dis, nightLevel);
             e.alert = Max(0, e.alert - dt);
             if (e.kind == KindCrab && biome == BiomeWater)
                 e.angry = true;
@@ -342,6 +338,8 @@ public sealed partial class Fernlicht
                     e.recovery = .33f;
                     if (e.kind == KindDino)
                         BreatheFire(e);
+                    if (e.id == "bear")
+                        FlamePunch(e);
                 }
                 if (
                     e.wind <= 0
@@ -408,6 +406,33 @@ public sealed partial class Fernlicht
                 dt * 10
             );
         }
+    }
+
+    /// <summary>
+    /// Entscheidet, ob ein Tier die Spielfigur angreift. reachable = false schließt sie aus, zum Beispiel wegen der
+    /// Höhe. Liefert true, wenn es sie gerade erst bemerkt hat.
+    /// </summary>
+    bool Notice(Animal e, Species species, float distance, float nightLevel, bool reachable = true)
+    {
+        float sense =
+            species.daySense < 0
+                ? species.sense
+                : Mathf.Lerp(species.daySense, species.sense, nightLevel);
+        sense *= Mathf.Lerp(1, cfg.nightSense, nightLevel);
+        bool wasAngry = e.angry;
+        e.angry =
+            reachable
+            && distance < cfg.aggro * (e.angry ? 18 : (sneak ? Min(sense, cfg.sneakSense) : sense))
+            && invul < 1.53f
+            && Zone(x, z) == species.biome
+            && (species.leash == 0 || Dist(x - e.ox, z - e.oz) < species.leash);
+        if (!e.angry || wasAngry)
+            return false;
+        e.alert = .8f;
+        if (alertSound <= 0)
+            SoundAt("alert", .5f, e.x, e.y + 1, e.z);
+        alertSound = 2.5f;
+        return true;
     }
 
     /// <summary>Nachts knabbern Fische an, wer neben ihnen im Wasser steht. Ein Spritzer und das Warnzeichen gehen voraus.</summary>
@@ -523,6 +548,9 @@ public sealed partial class Fernlicht
             Animal other = creatures[j];
             if (j == index || other.health <= 0 || other.kind == KindFish)
                 continue;
+            // Wespen schweben über den Bodentieren
+            if (e.kind == KindWasp != (other.kind == KindWasp))
+                continue;
             float dx = e.x - other.x,
                 dz = e.z - other.z;
             float room = (species.Room + SpeciesOf(other).Room) * .8f;
@@ -542,14 +570,24 @@ public sealed partial class Fernlicht
     /// <summary>Fügt der Spielfigur den Schaden eines Tiers zu, nachts entsprechend mehr.</summary>
     void Bite(Animal e, float nightLevel)
     {
-        AnimalTuning tuning = AnimalConfig(e);
-        Pain(
-            tuning.damage
-                * cfg.animalDamage
-                * Mathf.Lerp(1, tuning.nightDamage, nightLevel)
-                * Mathf.Lerp(1, cfg.nightDamageMultiplier, nightLevel)
-        );
+        bool hurts = state == StatePlaying && invul <= 0 && grapple <= 0;
+        Pain(AnimalDamage(e, nightLevel));
+        if (hurts && e.id == "bear" && state == StatePlaying)
+            Ignite(e, nightLevel);
     }
+
+    /// <summary>Schaden eines Treffers, noch ohne den allgemeinen Faktor aus Pain.</summary>
+    float AnimalDamage(Animal e, float nightLevel)
+    {
+        AnimalTuning tuning = AnimalConfig(e);
+        return tuning.damage * DamageFactor(tuning, nightLevel);
+    }
+
+    /// <summary>Schadensfaktor aller Tiere, nachts entsprechend mehr.</summary>
+    float DamageFactor(AnimalTuning tuning, float nightLevel) =>
+        cfg.animalDamage
+        * Mathf.Lerp(1, tuning.nightDamage, nightLevel)
+        * Mathf.Lerp(1, cfg.nightDamageMultiplier, nightLevel);
 
     /// <summary>Flammenstoß des Feuer-Dinos in Blickrichtung.</summary>
     void BreatheFire(Animal e)
@@ -603,11 +641,13 @@ public sealed partial class Fernlicht
         inuitShotCooldown = 0;
     }
 
-    /// <summary>Höhe eines Tiers an seinem Heimatplatz. Fische und Haie schwimmen.</summary>
+    /// <summary>Höhe eines Tiers an seinem Heimatplatz. Fische und Haie schwimmen, Wespen schweben.</summary>
     float HomeHeight(Animal e)
     {
         if (e.kind == KindFish)
             return -.966f;
+        if (e.kind == KindWasp)
+            return H(e.x, e.z) + cfg.waspHeight;
         return e.kind == KindShark ? -1.32f : H(e.x, e.z);
     }
 }

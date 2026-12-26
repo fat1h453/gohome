@@ -7,14 +7,24 @@ public sealed partial class Fernlicht
     float optionTop; // Höhe der nächsten Zeile
     int hudPage; // gewählte Anzeige auf der Seite HUD
 
-    static readonly string[] OptionPages = { "Audio", "Display", "HUD", "Controls" };
+    // Schlüssel der Seitennamen, optionTabs enthält die aktuellen Texte dazu
+    static readonly string[] OptionPages =
+    {
+        "menu.audio",
+        "menu.display",
+        "menu.hud",
+        "menu.controls",
+    };
+    readonly string[] optionTabs = new string[OptionPages.Length];
 
     /// <summary>Zeichnet das Pausemenü.</summary>
     void DrawOptions()
     {
         Rect window = Place(900, 690, escapeScale, new Vector2(.5f, .5f));
-        DrawWindow(window, "PAUSED");
-        escapePage = MenuTabs(At(28, 70, 844, 44), escapePage, OptionPages, OptionPages.Length);
+        DrawWindow(window, Txt("menu.paused"));
+        for (int i = 0; i < optionTabs.Length; i++)
+            optionTabs[i] = Txt(OptionPages[i]);
+        escapePage = MenuTabs(At(28, 70, 844, 44), escapePage, optionTabs, optionTabs.Length);
         optionTop = 134;
         switch (escapePage)
         {
@@ -31,44 +41,40 @@ public sealed partial class Fernlicht
                 DrawControlOptions();
                 break;
         }
-        if (MenuButton(At(28, 596, 270, 48), "Resume", true))
+        if (MenuButton(At(28, 596, 270, 48), Txt("menu.resume"), true))
         {
             Sound("uiBack", .5f);
             Toggle();
         }
-        if (MenuButton(At(315, 596, 270, 48), "Restart game"))
+        if (MenuButton(At(315, 596, 270, 48), Txt("menu.restart")))
             RestartGame();
-        if (MenuButton(At(602, 596, 270, 48), "Quit game"))
+        if (MenuButton(At(602, 596, 270, 48), Txt("menu.quit")))
             QuitGame();
-        DrawHints(
-            At(40, 651, 820, 24),
-            "LB / RB  page      D-pad  select and change      A  confirm      X  reset      B  back",
-            "Esc  back to the game"
-        );
+        DrawHints(At(40, 651, 820, 24), Txt("hint.pause.pad"), Txt("hint.pause.keys"));
     }
 
     void DrawAudioOptions()
     {
-        master = OptionRow("Master", master, 0, 1, 1);
-        music = OptionRow("Music", music, 0, 1, 1);
-        effects = OptionRow("Effects", effects, 0, 1, 1);
-        nature = OptionRow("Ambience", nature, 0, 1, 1);
-        bodySounds = OptionRow("Character", bodySounds, 0, 1, 1);
+        master = OptionRow(Txt("options.master"), master, 0, 1, 1);
+        music = OptionRow(Txt("options.music"), music, 0, 1, 1);
+        effects = OptionRow(Txt("options.effects"), effects, 0, 1, 1);
+        nature = OptionRow(Txt("options.nature"), nature, 0, 1, 1);
+        bodySounds = OptionRow(Txt("options.body"), bodySounds, 0, 1, 1);
         ApplyMix();
     }
 
     void DrawDisplayOptions()
     {
         float check = DisplaySum();
-        textScale = OptionRow("Text size", textScale, .7f, 1.5f, 1);
-        screenEffects = OptionRow("Screen effects", screenEffects, 0, 1, 1);
-        flashes = OptionToggle("Lightning and flashes", flashes);
-        mild = OptionToggle("Reduce camera motion", mild);
-        escapeScale = OptionRow("Size of this menu", escapeScale, .6f, 1.6f, 1);
-        characterScale = OptionRow("Size of character setup", characterScale, .6f, 1.6f, 1);
-        resultScale = OptionRow("Size of end screens", resultScale, .6f, 1.6f, 1);
-        debugScale = OptionRow("Size of debug menu", debugScale, .6f, 1.6f, 1);
-        if (MenuButton(At(602, 534, 270, 42), "Reset display"))
+        textScale = OptionRow(Txt("options.textSize"), textScale, .7f, 1.5f, 1);
+        screenEffects = OptionRow(Txt("options.screenEffects"), screenEffects, 0, 1, 1);
+        flashes = OptionToggle(Txt("options.flashes"), flashes);
+        mild = OptionToggle(Txt("options.mild"), mild);
+        escapeScale = OptionRow(Txt("options.menuSize"), escapeScale, .6f, 1.6f, 1);
+        characterScale = OptionRow(Txt("options.characterSize"), characterScale, .6f, 1.6f, 1);
+        resultScale = OptionRow(Txt("options.resultSize"), resultScale, .6f, 1.6f, 1);
+        debugScale = OptionRow(Txt("options.debugSize"), debugScale, .6f, 1.6f, 1);
+        if (MenuButton(At(602, 534, 270, 42), Txt("options.resetDisplay")))
         {
             textScale = screenEffects = escapeScale = characterScale = resultScale = 1;
             debugScale = 1;
@@ -97,30 +103,27 @@ public sealed partial class Fernlicht
         {
             Rect chip = At(28 + i % 4 * 213, 134 + i / 4 * 50, 205, 42);
             if (
-                MenuButton(chip, all[i].label + (all[i].visible ? "" : "  (off)"), i == hudPage, 18)
+                MenuButton(
+                    chip,
+                    all[i].visible ? Txt(all[i].label) : Txt("hud.hidden", Txt(all[i].label)),
+                    i == hudPage,
+                    18
+                )
             )
                 hudPage = i;
         }
         HudElement chosen = all[hudPage];
-        Write(At(28, 246, 500, 34), chosen.label, 23, Mint, bold: true);
+        Write(At(28, 246, 500, 34), Txt(chosen.label), 23, Mint, bold: true);
         DrawHudSettings(chosen, 28, 292, 404);
-        Write(
-            At(28, 412, 844, 50),
-            "Position is relative to the normal place. Speech bubbles, hints, prompts and V-tistics still follow the character or object they belong to.",
-            18,
-            Dim,
-            TextAnchor.UpperLeft,
-            false,
-            true
-        );
-        if (MenuButton(At(28, 484, 270, 46), "Reset this element"))
+        Write(At(28, 412, 844, 50), Txt("hud.note"), 18, Dim, TextAnchor.UpperLeft, false, true);
+        if (MenuButton(At(28, 484, 270, 46), Txt("hud.resetOne")))
         {
             chosen.Reset();
             SaveInterface();
         }
-        if (MenuButton(At(315, 484, 270, 46), "Reset all elements"))
+        if (MenuButton(At(315, 484, 270, 46), Txt("hud.resetAll")))
             ResetHud();
-        if (MenuButton(At(602, 484, 270, 46), "Arrange on screen", true))
+        if (MenuButton(At(602, 484, 270, 46), Txt("hud.arrange"), true))
         {
             hudEditing = true;
             hudChosen = hudPage;
@@ -130,24 +133,34 @@ public sealed partial class Fernlicht
     void DrawControlOptions()
     {
         float before = lookSensitivity + padSensitivity * 11 + (invertY ? 101 : 0);
-        lookSensitivity = OptionRow("Mouse sensitivity", lookSensitivity, .2f, 3, 1);
-        padSensitivity = OptionRow("Controller sensitivity", padSensitivity, .2f, 3, 1);
-        invertY = OptionToggle("Invert vertical look", invertY);
+        lookSensitivity = OptionRow(Txt("options.mouse"), lookSensitivity, .2f, 3, 1);
+        padSensitivity = OptionRow(Txt("options.pad"), padSensitivity, .2f, 3, 1);
+        invertY = OptionToggle(Txt("options.invert"), invertY);
         if (before != lookSensitivity + padSensitivity * 11 + (invertY ? 101 : 0))
             SaveInterface();
-        Write(At(28, optionTop, 300, 42), "V-tistics key", 20, Cream);
-        if (MenuButton(At(330, optionTop + 2, 250, 38), StatsKeyLabel()))
+        Write(At(28, optionTop, 300, 42), Txt("options.statsKey"), 20, Cream);
+        if (MenuButton(At(180, optionTop + 2, 220, 38), StatsKeyLabel()))
+        {
             waitingForStatsKey = true;
+            waitingForRespawnKey = false;
+        }
+        Write(At(430, optionTop, 214, 42), Txt("options.respawnKey"), 20, Cream);
+        if (MenuButton(At(652, optionTop + 2, 220, 38), RespawnKeyLabel()))
+        {
+            waitingForRespawnKey = true;
+            waitingForStatsKey = false;
+        }
         optionTop += 58;
         string[,] keys =
         {
-            { "Move", "W A S D", "Left stick" },
-            { "Look", "Mouse", "Right stick" },
-            { "Jump", "Space", "A" },
-            { "Use", "E", "X" },
-            { "Attack / aim", "Left / right click", "RT / LT" },
-            { "Sprint / sneak", "Shift / C", "LB / B" },
-            { "V-tistics", statsKey.ToString(), "Y" },
+            { Txt("controls.move"), Txt("controls.move.keys"), Txt("controls.move.pad") },
+            { Txt("controls.look"), Txt("controls.look.keys"), Txt("controls.look.pad") },
+            { Txt("controls.jump"), Txt("controls.jump.keys"), Txt("controls.jump.pad") },
+            { Txt("controls.use"), Txt("controls.use.keys"), Txt("controls.use.pad") },
+            { Txt("controls.attack"), Txt("controls.attack.keys"), Txt("controls.attack.pad") },
+            { Txt("controls.sprint"), Txt("controls.sprint.keys"), Txt("controls.sprint.pad") },
+            { Txt("controls.stats"), statsKey.ToString(), Txt("controls.stats.pad") },
+            { Txt("controls.respawn"), respawnKey.ToString(), Txt("controls.respawn.pad") },
         };
         Fill(At(28, optionTop - 8, 844, 1.4f), new Color(Brass.r, Brass.g, Brass.b, .4f));
         for (int i = 0; i < keys.GetLength(0); i++)
@@ -159,7 +172,27 @@ public sealed partial class Fernlicht
         }
     }
 
-    string StatsKeyLabel() => waitingForStatsKey ? "Press a key…" : statsKey.ToString();
+    string StatsKeyLabel() => waitingForStatsKey ? Txt("menu.pressKey") : statsKey.ToString();
+
+    string RespawnKeyLabel() => waitingForRespawnKey ? Txt("menu.pressKey") : respawnKey.ToString();
+
+    /// <summary>Nimmt die nächste Taste zum Platzieren des Seesterns. Escape bricht ab.</summary>
+    void CatchRespawnKey()
+    {
+        if (!waitingForRespawnKey || Event.current.type != EventType.KeyDown)
+            return;
+        KeyCode key = Event.current.keyCode;
+        if (key == KeyCode.None)
+            return;
+        if (key != KeyCode.Escape)
+        {
+            respawnKey = key;
+            PlayerPrefs.SetInt("fernlicht.respawnKey", (int)respawnKey);
+            PlayerPrefs.Save();
+        }
+        waitingForRespawnKey = false;
+        Event.current.Use();
+    }
 
     /// <summary>Nimmt die nächste Taste als neue Hologramm-Taste. Escape bricht ab.</summary>
     void CatchStatsKey()

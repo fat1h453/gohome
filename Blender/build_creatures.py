@@ -29,6 +29,8 @@ WHITE = (0.97, 0.98, 1.0)
 GLOW = (0.16, 1.0, 0.96)
 HOT = (1.0, 0.95, 0.20)
 EMBER = (1.0, 0.48, 0.10)
+# Neutrales Hellgrau: mit dem Chrom-Material (_Chrome im Shader) spiegeln genau diese Flaechen.
+CHROME = (0.86, 0.88, 0.92)
 
 PI = math.pi
 models = []
@@ -1444,6 +1446,365 @@ squirrel()
 beetle()
 crab()
 bee()
+
+# ---------------------------------------------------------------- Braunbaer
+def brown_bear():
+    """Gleiche Drehpunkte und Masse wie bear(), damit DrawBear nur die Namen tauscht."""
+    fur, dark, tan = (0.47, 0.26, 0.13), (0.31, 0.16, 0.09), (0.80, 0.56, 0.33)
+    strap = (0.13, 0.42, 0.36)
+    body = Model("brownBody")
+    body.loft(
+        [
+            ((0, -0.02, -0.95), 0.16, 0.18, dark),
+            ((0, 0.02, -0.80), 0.40, 0.40, fur),
+            ((0, 0.05, -0.45), 0.50, 0.50, fur),
+            ((0, 0.00, -0.05), 0.47, 0.47, fur),
+            ((0, 0.06, 0.35), 0.48, 0.52, fur),
+            ((0, 0.12, 0.65), 0.38, 0.42, fur),
+            ((0, 0.16, 0.90), 0.26, 0.28, dark),
+        ],
+        12,
+        belly=dark,
+        level=-0.3,
+    )
+    body.ball((0, 0.44, 0.40), (0.27, 0.20, 0.30), mix(fur, tan, 0.22), 10, 6)  # Schulterbuckel
+    for row, (z, y, r) in enumerate(((0.72, 0.14, 0.33), (0.56, 0.12, 0.42), (0.34, 0.08, 0.49))):
+        for k in range(12):
+            a = PI * (k + 0.5 * (row % 2)) / 11 - 0.05
+            d = Vector((math.cos(a), math.sin(a), 0))
+            start = Vector((0, y, z)) + d * r * (0.92 if row else 0.85)
+            body.spike(start, start + d * 0.09 + Vector((0, -0.03, -0.20)), 0.09, (fur, dark, mix(fur, tan, 0.3))[(k + row) % 3], None, 4, 0.5)
+    body.ball((0, 0.02, 0.88), (0.17, 0.16, 0.08), tan, 8, 5)  # helle Brust
+    # Tragegurte, Lederrolle mit Laub und leuchtendes Honigfass auf dem Ruecken
+    for z, big in ((0.10, 0.478), (-0.50, 0.502)):
+        body.torus((0, 0.03, z), (0, 0, 1), big, 0.026, strap, 16, 4)
+        for s in SIDES:
+            body.box((s * (big + 0.012), 0.10, z), (0.035, 0.10, 0.09), BRASS)
+    for z0, z1, r0, r1 in ((-0.52, -0.40, 0.13, 0.17), (-0.40, -0.18, 0.17, 0.17), (-0.18, -0.06, 0.17, 0.13)):
+        body.loft([((0, 0.64, z0), r0, r0, (0.62, 0.36, 0.17)), ((0, 0.64, z1), r1, r1, (0.62, 0.36, 0.17))], 10)
+    for z in (-0.40, -0.18):
+        body.torus((0, 0.64, z), (0, 0, 1), 0.172, 0.016, BRASS, 12, 4)
+    for s in SIDES:
+        body.port((s * 0.168, 0.66, -0.29), (s, 0.15, 0), 0.055, HOT)
+    body.port((0, 0.64, -0.525), (0, 0, -1), 0.07, HOT)
+    body.tube([(0, 0.80, -0.29), (0, 0.87, -0.29)], [0.05, 0.04], BRASS, 7)
+    for k, (x, z, tone) in enumerate(((-0.13, 0.12, EMBER), (0.10, 0.20, (0.86, 0.22, 0.12)), (0.02, 0.05, (0.95, 0.72, 0.20)))):
+        body.spike((x, 0.55 + 0.03 * k, z - 0.08), (x + 0.05, 0.63 + 0.03 * k, z + 0.08), 0.06, tone, None, 5, 0.25)
+    body.ball((0, 0.10, -0.98), (0.08, 0.08, 0.09), dark, 7, 5)
+
+    head = Model("brownHead")
+    head.loft([((0, 0.0, -0.12), 0.24, 0.24, fur), ((0, 0.05, 0.10), 0.25, 0.235, fur), ((0, 0.05, 0.27), 0.20, 0.18, tan), ((0, 0.01, 0.40), 0.125, 0.115, tan), ((0, -0.005, 0.55), 0.095, 0.082, tan)], 10, belly=mix(tan, dark, 0.3), level=-0.5)
+    head.ball((0, 0.045, 0.57), (0.06, 0.045, 0.04), DARK, 7, 5)
+    for s in SIDES:
+        head.ball((s * 0.19, 0.25, 0.02), (0.085, 0.09, 0.045), dark, 8, 5)
+        head.ball((s * 0.192, 0.25, 0.045), (0.048, 0.052, 0.03), tan, 7, 4)
+        head.eye((s * 0.115, 0.15, 0.30), 0.036, (0.95, 0.58, 0.14))
+        head.box((s * 0.115, 0.205, 0.30), (0.10, 0.026, 0.05), dark, (0.2, 0, s * -0.35))
+        head.spike((s * 0.21, 0.02, 0.12), (s * 0.27, -0.08, 0.0), 0.085, mix(fur, tan, 0.3), dark, 5, 0.5)
+        for z in (0.44, 0.50):
+            head.spike((s * 0.06, -0.06, z), (s * 0.058, -0.125, z + 0.005), 0.016, WHITE, None, 4)
+    head.torus((0, 0.0, -0.10), (0, 0.15, 1), 0.245, 0.03, strap, 14, 5)
+    head.port((0, -0.235, -0.055), (0, -1, 0.7), 0.05, HOT)
+
+    jaw = Model("brownJaw")
+    jaw.loft([((0, 0, 0), 0.13, 0.05, dark), ((0, -0.01, 0.17), 0.095, 0.045, tan), ((0, 0.0, 0.29), 0.06, 0.03, tan)], 8)
+    jaw.loft([((0, 0.042, 0.04), 0.06, 0.014, (0.95, 0.42, 0.48)), ((0, 0.045, 0.24), 0.045, 0.012, (0.95, 0.42, 0.48))], 6)
+    for s in SIDES:
+        for z in (0.20, 0.26):
+            jaw.spike((s * 0.05, 0.02, z), (s * 0.052, 0.085, z + 0.004), 0.014, WHITE, None, 4)
+
+    leg = Model("brownLeg")
+    leg.loft([((0, 0.20, 0), 0.13, 0.19, fur), ((0, 0.03, 0), 0.185, 0.24, fur), ((0, -0.20, 0), 0.155, 0.18, fur), ((0, -0.43, 0), 0.125, 0.135, dark)], 9)
+    paw = Model("brownPaw")
+    paw.loft([((0, 0.05, 0), 0.125, 0.135, dark), ((0, -0.18, 0), 0.115, 0.12, dark), ((0, -0.33, 0.01), 0.135, 0.145, dark)], 9)
+    paw.ball((0, -0.36, 0.07), (0.165, 0.085, 0.21), dark, 9, 6)
+    for x in (-0.10, -0.035, 0.035, 0.10):
+        paw.spike((x, -0.37, 0.24), (x * 1.1, -0.42, 0.34), 0.026, tan, WHITE, 4)
+
+
+# ---------------------------------------------------------------- Chrom: Schuhe des Braunbaeren, Schlagring des Eisbaeren
+def bear_chrome():
+    """Drehpunkt wie bearPaw und brownPaw. Graue Flaechen spiegeln, bunte behalten ihre Farbe."""
+    red, sole = (0.92, 0.16, 0.14), (0.15, 0.16, 0.22)
+    shoe = Model("bearShoe", 0.02)
+    # Schaft um das Bein, vorne offen fuer die Zunge
+    shoe.loft([((0, -0.17, -0.005), 0.168, 0.172, CHROME), ((0, -0.25, 0.0), 0.172, 0.180, CHROME), ((0, -0.36, 0.0), 0.185, 0.20, CHROME)], 14, caps=False)
+    shoe.torus((0, -0.17, -0.005), (0, 1, 0), 0.165, 0.024, CHROME, 14, 6)
+    # Fuss von der Ferse bis zur runden Kappe
+    shoe.loft(
+        [
+            ((0, -0.355, -0.225), 0.09, 0.05, CHROME),
+            ((0, -0.345, -0.18), 0.155, 0.095, CHROME),
+            ((0, -0.335, -0.02), 0.190, 0.115, CHROME),
+            ((0, -0.340, 0.12), 0.200, 0.112, CHROME),
+            ((0, -0.350, 0.25), 0.200, 0.100, CHROME),
+            ((0, -0.362, 0.35), 0.165, 0.080, CHROME),
+            ((0, -0.375, 0.405), 0.090, 0.045, CHROME),
+        ],
+        14,
+    )
+    shoe.torus((0, -0.335, 0.215), (0, 0.35, 1), 0.200, 0.014, CHROME, 16, 5, 0.53)  # Naht der Kappe
+    # Sohle: umlaufendes dunkles Gummi mit rotem Streifen
+    outline = [(0.0, -0.245), (0.10, -0.225), (0.165, -0.15), (0.19, 0.0), (0.212, 0.15), (0.208, 0.28), (0.165, 0.375), (0.08, 0.43)]
+    outline += [(-x, z) for x, z in reversed(outline[1:])]
+    for y0, y1, tone, grow in ((-0.460, -0.415, sole, 1.0), (-0.415, -0.392, red, 1.02)):
+        for k in range(len(outline)):
+            (ax, az), (bx, bz) = outline[k], outline[(k + 1) % len(outline)]
+            low = [Vector((x * grow, y0, z * grow)) for x, z in ((ax, az), (bx, bz))]
+            high = [Vector((p.x, y1, p.z)) for p in low]
+            shoe.face([low[0], low[1], high[1], high[0]], tone)
+            shoe.face([low[0], low[1], (0, y0, 0.08)], tone)
+            shoe.face([high[0], high[1], (0, y1, 0.08)], tone)
+    # Zunge, Schnuersenkel und Leuchtstreifen an der Ferse
+    shoe.box((0, -0.175, 0.185), (0.15, 0.15, 0.035), sole, (-0.25, 0, 0))
+    for y, z in ((-0.205, 0.178), (-0.232, 0.20), (-0.247, 0.235)):
+        shoe.tube([(-0.085, y - 0.012, z - 0.004), (0, y + 0.012, z + 0.022), (0.085, y - 0.012, z - 0.004)], 0.013, red, 4)
+    for s in SIDES:
+        shoe.spike((s * 0.05, -0.205, 0.215), (s * 0.13, -0.225, 0.235), 0.028, red, None, 4, 0.5)
+        shoe.port((s * 0.196, -0.325, 0.03), (s, 0.1, 0), 0.036, GLOW, CHROME)
+    shoe.box((0, -0.27, -0.186), (0.05, 0.12, 0.02), GLOW)
+
+    ring = Model("bearKnuckle", 0.02)
+    xs = (-0.126, -0.042, 0.042, 0.126)
+    for x in xs:
+        z = 0.262 - abs(x) * 0.42
+        turn = x * 1.3
+        ring.torus((x, -0.352, z), (turn, 0.1, 1), 0.050, 0.021, CHROME, 10, 6, 1.15)
+        ring.box((x, -0.285, z + 0.012), (0.082, 0.062, 0.075), CHROME, (0.1, -turn * 0.8, 0), 0.8)
+        d = Vector((turn, 0.12, 1)).normalized()
+        ring.spike(Vector((x, -0.292, z + 0.035)), Vector((x, -0.292, z + 0.035)) + d * 0.10, 0.034, CHROME, None, 5)
+    # Buegel ueber den Handruecken und Leuchtsteg
+    ring.tube([(-0.178, -0.36, 0.05), (-0.155, -0.292, 0.13), (-0.06, -0.250, 0.20), (0.06, -0.250, 0.20), (0.155, -0.292, 0.13), (0.178, -0.36, 0.05)], 0.026, CHROME, 7)
+    ring.tube([(-0.11, -0.243, 0.195), (0, -0.226, 0.215), (0.11, -0.243, 0.195)], 0.013, EMBER, 5)
+
+    # Flammenzunge: Fuss im Ursprung, Hoehe 1
+    flame = Model("knuckleFlame", 0.03)
+    red = (1.0, 0.25, 0.06)
+    flame.loft(
+        [((0, 0, 0), 0.07, 0.07, HOT), ((0.01, 0.12, 0), 0.17, 0.15, HOT), ((-0.01, 0.30, 0.01), 0.19, 0.16, HOT), ((-0.05, 0.52, 0.02), 0.135, 0.12, EMBER), ((0.0, 0.76, 0.0), 0.07, 0.065, red), ((0.06, 1.0, -0.01), 0.004, 0.004, red)],
+        8,
+    )
+    for s, h, z in ((-1, 0.62, 0.05), (1, 0.50, -0.05)):
+        flame.loft([((s * 0.05, 0.02, z), 0.06, 0.06, HOT), ((s * 0.15, 0.16, z), 0.09, 0.08, EMBER), ((s * 0.20, h * 0.62, z), 0.055, 0.05, red), ((s * 0.17, h, z), 0.004, 0.004, red)], 6)
+
+
+# ---------------------------------------------------------------- Seestern: Helfer des Respawnkanisters
+def starfish():
+    yellow, warm, purple = (1.0, 0.81, 0.03), (1.0, 0.62, 0.02), (0.56, 0.16, 0.86)
+    lobes = (((0, 1), 0.44, 0.17, 0.06), ((-0.5, -0.866), 0.515, 0.17, 0.062), ((0.5, -0.866), 0.515, 0.17, 0.062))
+
+    def outside(px, py):
+        """Abstand zum Umriss: Mitte und drei spitz zulaufende Zacken, weich verbunden."""
+        ways = [math.hypot(px, py) - 0.225]
+        for (ax, ay), length, r0, r1 in lobes:
+            t = max(0, min(1, (px * ax + py * ay) / length))
+            ways.append(math.hypot(px - ax * length * t, py - ay * length * t) - (r0 + (r1 - r0) * t))
+        return -math.log(sum(math.exp(-w * 34) for w in ways)) / 34
+
+    def radius(a):
+        r = 0.18
+        for _ in range(40):
+            r -= outside(r * math.cos(a), r * math.sin(a)) * 0.7
+        return r
+
+    count = 44
+    angles = [2 * PI * k / count + PI / 2 for k in range(count)]
+    rim = [radius(a) for a in angles]
+    top = max(r * math.sin(a) for r, a in zip(rim, angles))
+    low = min(r * math.sin(a) for r, a in zip(rim, angles))
+    size = 1 / (top - low)
+    lift = -(top + low) / 2 * size
+    depth = 0.165
+
+    def surface(px, py, side):
+        """Punkt der Oberflaeche ueber (px, py)."""
+        qx, qy = px / size, (py - lift) / size
+        r = radius(math.atan2(qy, qx))
+        s = min(1, math.hypot(qx, qy) / r)
+        return Vector((px, py, side * depth * math.sqrt(1 - s * s)))
+
+    body = Model("starBody", 0.03)
+    steps = (0.0, 0.34, 0.60, 0.80, 0.93, 1.0)
+    for side in SIDES:
+        rows = []
+        for s in steps:
+            rows.append([Vector((r * s * math.cos(a) * size, r * s * math.sin(a) * size + lift, side * depth * math.sqrt(1 - s * s))) for r, a in zip(rim, angles)])
+        for i in range(len(steps) - 1):
+            tone = mix(yellow, warm, (0, 0, 0.15, 0.5, 0.9)[i])
+            for k in range(count):
+                n = (k + 1) % count
+                ring = [rows[i][k], rows[i + 1][k], rows[i + 1][n]]
+                body.face(ring if i == 0 else ring + [rows[i][n]], tone)
+
+    def dot(model, place, normal, r):
+        turn = Vector((0, 0, 1)).rotation_difference(normal.normalized()).to_matrix()
+        model.ball(place, (r, r, 0.014), purple, 8, 4, turn)
+
+    def body_dot(px, py, side, r):
+        e = 0.01
+        here = surface(px, py, side)
+        a, b = surface(px + e, py, side) - surface(px - e, py, side), surface(px, py + e, side) - surface(px, py - e, side)
+        dot(body, here, a.cross(b) * side, r)
+
+    for px, py, r in ((0.005, 0.30, 0.030), (-0.05, 0.215, 0.018), (0.055, 0.22, 0.014), (-0.14, -0.20, 0.040), (0.125, -0.17, 0.030), (-0.215, -0.335, 0.030), (0.205, -0.30, 0.040), (0.255, -0.405, 0.020), (-0.10, -0.115, 0.018), (0.0, -0.165, 0.024)):
+        body_dot(px, py, 1, r)
+    for px, py, r in ((0, 0.29, 0.032), (0.05, 0.19, 0.020), (-0.10, 0.08, 0.045), (0.11, 0.03, 0.034), (0.0, -0.07, 0.028), (-0.13, -0.19, 0.036), (0.15, -0.21, 0.044), (-0.22, -0.35, 0.030), (0.235, -0.37, 0.026)):
+        body_dot(px, py, -1, r)
+    # Gesicht: grosse Augen, Laecheln, rosa Wangen
+    for s in SIDES:
+        body.eye((s * 0.078, 0.085, 0.135), 0.056, (0.30, 0.62, 1.0), (0.05, 0.02, 1))
+        body.ball((s * 0.142, 0.005, 0.120), (0.030, 0.020, 0.012), (1.0, 0.46, 0.42), 7, 4)
+    smile = [(-0.072, 0.000), (-0.045, -0.032), (0, -0.046), (0.045, -0.032), (0.072, 0.000)]
+    body.tube([(a, b, 0.158 - 0.35 * abs(a) ** 1.4) for a, b in smile], [0.008, 0.012, 0.013, 0.012, 0.008], (0.30, 0.08, 0.30), 5)
+    # Mast fuer die beiden Propeller
+    body.torus((0, 0.468, 0), (0, 1, 0), 0.050, 0.016, BRASS, 10, 4)
+    body.tube([(0, 0.46, 0), (0, 0.50, 0), (0, 0.735, 0)], [0.030, 0.015, 0.013], STEEL, 7)
+    body.ball((0, 0.745, 0), 0.026, COPPER, 7, 5)
+
+    for s, name in ((-1, "starArmL"), (1, "starArmR")):
+        arm = Model(name, 0.03)
+        d = Vector((s * 0.95, 0.31, 0)).normalized()
+        line = ((-0.07, 0.10, 0.085, yellow), (0.02, 0.105, 0.098, yellow), (0.12, 0.085, 0.090, yellow), (0.22, 0.066, 0.074, yellow), (0.30, 0.050, 0.058, warm), (0.345, 0.032, 0.036, warm), (0.362, 0.010, 0.012, warm))
+        arm.loft([(d * t, rx, ry, tone) for t, rx, ry, tone in line], 10)
+        up = Vector((-d.y * s, d.x * s, 0))
+        for side in SIDES:
+            for t, off, r in ((0.075, 0.020, 0.030), (0.165, -0.018, 0.024), (0.245, 0.012, 0.020)):
+                deep = 0.096 - 0.17 * max(0, t - 0.03)
+                dot(arm, d * t + up * off + Vector((0, 0, side * deep)), Vector((0.12 * s, off * 4, side)), r)
+        dot(arm, d * 0.17 + up * 0.081, up, 0.024)
+
+    prop = Model("starProp", 0.03)
+    prop.ball((0, 0, 0), (0.034, 0.026, 0.034), BRASS, 8, 5)
+    for k in range(3):
+        a = 2 * PI * k / 3
+        out, side = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
+        tilt = Vector((0, 0.022, 0))
+
+        def at(r, w):
+            return out * r + side * w + tilt * (w / 0.04)
+
+        blade = [at(0.022, -0.012), at(0.09, -0.036), at(0.165, -0.040), at(0.165, 0.040), at(0.09, 0.034), at(0.022, 0.012)]
+        prop.sheet(blade, purple, 0.006, 1)
+        prop.sheet([at(0.165, -0.040), at(0.205, -0.022), at(0.212, 0.012), at(0.165, 0.040)], WHITE, 0.006, 1)
+
+
+# ---------------------------------------------------------------- Duesenwespe
+def wasp():
+    lemon, black, red = (1.0, 0.80, 0.06), (0.13, 0.11, 0.17), (0.90, 0.17, 0.12)
+    hull = (0.70, 0.75, 0.83)
+    body = Model("waspBody")  # Brust
+    body.loft(
+        [
+            ((0, 0.02, -0.36), 0.045, 0.045, black),
+            ((0, 0.03, -0.29), 0.13, 0.13, black),
+            ((0, 0.05, -0.16), 0.22, 0.225, black),
+            ((0, 0.06, 0.02), 0.245, 0.255, black),
+            ((0, 0.06, 0.18), 0.21, 0.22, lemon),
+            ((0, 0.06, 0.29), 0.11, 0.12, black),
+        ],
+        11,
+        pattern=lambda i, k, h, c: lemon if i == 2 and h > 0.55 else c,
+    )
+    # Rueckenplatte mit Treibstoffleitung zu den Duesen
+    body.box((0, 0.300, -0.03), (0.20, 0.07, 0.30), red, (0.05, 0, 0), 0.7)
+    body.port((0, 0.338, -0.02), (0, 1, 0), 0.045, HOT)
+    for s in SIDES:
+        body.tube([(s * 0.07, 0.31, -0.12), (s * 0.17, 0.27, -0.17), (s * 0.235, 0.14, -0.15)], 0.018, BRASS, 5)
+        body.torus((s * 0.175, 0.235, -0.01), (s * 0.7, 0.7, 0), 0.050, 0.014, STEEL, 9, 4)  # Fluegelwurzel
+        body.torus((s * 0.232, 0.09, -0.13), (s, 0.1, 0), 0.052, 0.016, STEEL, 9, 4)  # Duesenhalter
+        for k in range(3):
+            body.spike((s * 0.10, 0.20 - 0.05 * k, 0.24), (s * 0.19, 0.27 - 0.08 * k, 0.15), 0.035, lemon if k % 2 else WHITE, None, 4, 0.5)
+
+    head = Model("waspHead")  # Drehpunkt am Hals
+    head.ball((0, 0.0, 0.13), (0.185, 0.165, 0.125), black, 10, 7)
+    head.loft([((0, 0.03, 0.20), 0.115, 0.10, lemon), ((0, -0.03, 0.265), 0.085, 0.085, lemon), ((0, -0.10, 0.27), 0.05, 0.045, lemon)], 8)
+    for s in SIDES:
+        head.ball((s * 0.135, 0.045, 0.165), (0.085, 0.120, 0.100), lambda d: (0.96, 0.24, 0.10) if d.y > 0.15 else (0.55, 0.07, 0.08), 9, 7)
+        head.ball((s * 0.150, 0.085, 0.262), 0.018, WHITE, 5, 4)
+        # Zornige Brauen, Fuehler mit Antennenlampe, Zangen
+        head.box((s * 0.100, 0.135, 0.225), (0.15, 0.030, 0.07), black, (0.25, 0, s * 0.45))
+        head.tube([(s * 0.05, 0.14, 0.19), (s * 0.10, 0.30, 0.24), (s * 0.19, 0.36, 0.40)], [0.016, 0.012, 0.009], black, 5)
+        head.ball((s * 0.195, 0.362, 0.415), 0.028, HOT, 6, 4)
+        head.spike((s * 0.060, -0.115, 0.265), (s * 0.018, -0.205, 0.33), 0.030, BRASS, STEEL, 5)
+
+    # Hinterleib: Drehpunkt an der Taille
+    belly = Model("waspBelly")
+    size = (0.040, 0.050, 0.150, 0.225, 0.245, 0.225, 0.175, 0.105, 0.040)
+    where = (0.03, -0.07, -0.16, -0.28, -0.42, -0.56, -0.70, -0.82, -0.91)
+    rings = [((0, -0.10 * z * z, z), r, r * 0.96, lemon if i in (2, 4, 6) else black) for i, (z, r) in enumerate(zip(where, size))]
+
+    def stripes(i, k, height, color):
+        # gelbe Baender mit schwarzer Zacke auf dem Ruecken
+        return black if color == lemon and height > 0.82 else color
+
+    belly.loft(rings, 12, pattern=stripes)
+    for i in (3, 5):
+        belly.torus(rings[i][0], (0, 0.1, 1), size[i], 0.016, STEEL, 14, 4)
+    for s in SIDES:
+        for i in (3, 5):
+            (x, y, z), r = rings[i][0], (size[i] + size[i + 1]) / 2
+            belly.box((s * r * 0.98, y, z - 0.07), (0.03, 0.07, 0.06), HOT)
+    belly.loft([((0, -0.080, -0.88), 0.050, 0.050, STEEL), ((0, -0.100, -0.95), 0.034, 0.034, STEEL), ((0, -0.165, -1.14), 0.003, 0.003, WHITE)], 7)
+
+    wing = Model("waspWing")  # nach rechts, Hinterkante bei -z
+    glass, edge = (1.0, 0.78, 0.46), (0.42, 0.20, 0.10)
+    wing.sheet([(0, 0, 0.04), (0.40, 0.02, 0.05), (0.85, 0.04, -0.03), (1.08, 0.04, -0.20), (1.00, 0.04, -0.30), (0.62, 0.02, -0.26), (0.25, 0.01, -0.14), (0, 0, -0.05)], glass, 0.010, 1, mix(glass, WHITE, 0.4))
+    wing.sheet([(0.02, -0.01, -0.05), (0.32, -0.01, -0.19), (0.62, -0.01, -0.34), (0.60, -0.01, -0.46), (0.36, -0.01, -0.46), (0.12, -0.01, -0.26)], mix(glass, edge, 0.25), 0.008, 1, glass)
+    wing.tube([(0, 0.004, 0.04), (0.40, 0.024, 0.05), (0.85, 0.044, -0.03), (1.08, 0.044, -0.20)], [0.024, 0.018, 0.012, 0.006], edge, 5)
+    wing.tube([(0.02, 0.004, 0.0), (0.45, 0.028, -0.08), (0.96, 0.046, -0.25)], [0.014, 0.010, 0.005], edge, 4)
+    wing.tube([(0.03, 0.0, -0.08), (0.35, 0.002, -0.30), (0.56, 0.0, -0.44)], [0.012, 0.008, 0.004], edge, 4)
+
+    leg = Model("waspLeg")  # rechtes Bein, haengt im Flug nach hinten
+    leg.tube([(0, 0.03, 0), (0.08, -0.05, 0.02), (0.17, -0.10, 0.03)], [0.030, 0.034, 0.026], black, 6)
+    leg.tube([(0.17, -0.10, 0.03), (0.155, -0.24, -0.04), (0.14, -0.33, -0.10)], [0.026, 0.020, 0.014], lemon, 5)
+    leg.tube([(0.14, -0.33, -0.10), (0.145, -0.40, -0.12), (0.15, -0.43, -0.07)], [0.014, 0.012, 0.006], black, 5)
+
+    # Triebwerk rechts: Ursprung am Halter der Brust, Gondel aussen, Austritt nach hinten
+    jet = Model("waspJet", 0.03)
+    jet.tube([(-0.02, 0, 0), (0.10, 0.015, 0)], [0.045, 0.035], STEEL, 6)
+    cx = 0.150
+    jet.loft([((cx, 0.02, 0.17), 0.070, 0.070, hull), ((cx, 0.02, 0.13), 0.092, 0.092, red), ((cx, 0.02, 0.05), 0.102, 0.102, hull), ((cx, 0.02, -0.10), 0.096, 0.096, hull), ((cx, 0.02, -0.19), 0.074, 0.074, red)], 11, caps=False)
+    jet.torus((cx, 0.02, 0.165), (0, 0, 1), 0.074, 0.015, BRASS, 11, 4)
+    jet.spike((cx, 0.02, 0.10), (cx, 0.02, 0.20), 0.040, DARK, STEEL, 7)
+    for k in range(6):  # Verdichterschaufeln
+        a = 2 * PI * k / 6
+        u, w = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        c = Vector((cx, 0.02, 0.125))
+        jet.face([c + u * 0.03, c + u * 0.078 + w * 0.026, c + u * 0.078 - w * 0.026 - Vector((0, 0, 0.03))], STEEL)
+    jet.loft([((cx, 0.02, -0.18), 0.060, 0.060, DARK), ((cx, 0.02, -0.25), 0.064, 0.064, COPPER), ((cx, 0.02, -0.29), 0.078, 0.078, COPPER)], 11, caps=False)
+    jet.ball((cx, 0.02, -0.215), (0.052, 0.052, 0.02), HOT, 9, 4)
+    jet.spike((cx, 0.10, -0.06), (cx + 0.015, 0.215, -0.17), 0.055, red, WHITE, 4, 0.25)
+    jet.torus((cx, 0.02, -0.03), (0, 0, 1), 0.099, 0.010, GLOW, 11, 3)
+
+    # Startrohr rechts: Ursprung am Halter, Muendung vorne
+    tube = Model("waspTube", 0.03)
+    tube.box((0.015, -0.015, 0), (0.05, 0.05, 0.10), STEEL)
+    mid = (0.055, -0.055)
+    tube.loft([((*mid, -0.16), 0.040, 0.040, DARK), ((*mid, -0.15), 0.060, 0.060, hull), ((*mid, 0.16), 0.060, 0.060, hull), ((*mid, 0.20), 0.066, 0.066, red)], 9, caps=False)
+    tube.ball((*mid, -0.13), (0.052, 0.052, 0.012), DARK, 9, 4)
+    tube.ball((*mid, 0.10), (0.052, 0.052, 0.012), DARK, 9, 4)
+    tube.torus((*mid, 0.195), (0, 0, 1), 0.062, 0.010, BRASS, 10, 4)
+    tube.torus((*mid, -0.02), (0, 0, 1), 0.061, 0.010, HOT, 10, 3)
+
+    # Strahl: Ursprung an der Duese, zeigt nach hinten, Laenge 1
+    flame = Model("jetFlame", 0.02)
+    flame.loft([((0, 0, 0), 0.11, 0.11, HOT), ((0, 0, -0.14), 0.165, 0.165, HOT), ((0, 0, -0.42), 0.115, 0.115, EMBER), ((0, 0, -0.72), 0.055, 0.055, (1.0, 0.28, 0.07)), ((0, 0, -1.0), 0.003, 0.003, (1.0, 0.28, 0.07))], 8)
+
+    rocket = Model("waspRocket", 0.03)  # Mitte im Ursprung, Spitze nach +z
+    rocket.loft([((0, 0, -0.09), 0.020, 0.020, DARK), ((0, 0, -0.075), 0.030, 0.030, WHITE), ((0, 0, 0.035), 0.030, 0.030, WHITE), ((0, 0, 0.075), 0.021, 0.021, red), ((0, 0, 0.110), 0.002, 0.002, red)], 8)
+    rocket.torus((0, 0, 0.0), (0, 0, 1), 0.030, 0.006, HOT, 8, 3)
+    for k in range(4):
+        a = PI / 4 + PI / 2 * k
+        u = Vector((math.cos(a), math.sin(a), 0))
+        z = Vector((0, 0, 1))
+        rocket.sheet([u * 0.025 - z * 0.03, u * 0.062 - z * 0.09, u * 0.060 - z * 0.110, u * 0.022 - z * 0.085], red, 0.004, 0 if abs(u.x) < 0.5 else 1)
+    rocket.ball((0, 0, -0.092), (0.018, 0.018, 0.012), HOT, 6, 4)
+
+
+brown_bear()
+bear_chrome()
+starfish()
+wasp()
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 target = args[0] if args else os.path.join(HERE, "..", "Unity", "Assets", "Resources", "CreatureModels.bytes")

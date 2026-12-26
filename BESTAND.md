@@ -52,6 +52,7 @@ Gerendert wird je Objekt mit `Graphics.DrawMesh` in `Put`. Die Spiellogik nutzt 
 | 6 | Endbildschirm |
 | 7 | Todesbildschirm |
 | 8 | Sterbeanimation, 2,2 s |
+| 9 | Rettung durch den Respawnkanister (`StateRescue`) |
 
 **`stage` (Quest)**
 
@@ -280,7 +281,8 @@ Taste P, zwölf Seiten: Player, Skills, Combat, Guard, Wildlife, Survival, World
 | Sprint / Ducken / Springen | Umschalt / C / Leertaste |
 | Interagieren | E |
 | Angriff / Zielen | linke Maustaste oder F / rechte Maustaste |
-| Statistik | V (`statsKey`, änderbar unter Debug > Tests) |
+| Statistik | V (`statsKey`, änderbar unter Options > Controls) |
+| Respawnkanister platzieren | R (`respawnKey`, änderbar unter Options > Controls), Controller R3 |
 | Pause / Debug | Esc / P |
 
 Touch-Steuerung ist nur auf Mobilgeräten aktiv (`Application.isMobilePlatform`). Gamepad-Eingabe gibt es nicht.

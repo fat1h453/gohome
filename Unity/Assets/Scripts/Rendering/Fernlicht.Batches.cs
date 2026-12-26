@@ -123,5 +123,7 @@ public sealed partial class Fernlicht
         && id != "peak"
         && id != "coal"
         && id != "line"
+        && id != "jetFlame"
+        && id != "knuckleFlame"
         && !id.StartsWith("grass", System.StringComparison.Ordinal);
 }

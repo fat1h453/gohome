@@ -107,73 +107,73 @@ public static class FernMotion
             steps = 0;
         var strip = new List<Color[]>();
         foreach (Leg leg in legs)
-        for (float t = 0; t < leg.time; t += Step)
-        {
-            Call(
-                "InputFrame",
-                leg.a,
-                leg.b,
-                0f,
-                0f,
-                leg.run,
-                leg.low,
-                false,
-                false,
-                false,
-                false,
-                leg.aim
-            );
-            Set("life", 100f);
-            Set("invul", 9f);
-            Call("Sim", Step);
-            float x = (float)Get("x"),
-                y = (float)Get("y"),
-                z = (float)Get("z");
-            Call("UpdateBody", x, y, z, (float)Get("dir"));
-            Call("SolveLegs", y);
-            float heading = (float)Get("bodyFace") + (float)Of(Get("hipTurn"), "at");
-            for (int i = 0; i < 2; i++)
+            for (float t = 0; t < leg.time; t += Step)
             {
-                object foot = feet.GetValue(i);
-                var at = (Vector3)Of(foot, "at");
-                Vector3 speed = (at - old[i]) / Step;
-                float shin = (float)Of(foot, "shin") - (float)Of(foot, "thigh");
-                bool swinging = (bool)Of(foot, "swinging");
-                if (frames > 10)
+                Call(
+                    "InputFrame",
+                    leg.a,
+                    leg.b,
+                    0f,
+                    0f,
+                    leg.run,
+                    leg.low,
+                    false,
+                    false,
+                    false,
+                    false,
+                    leg.aim
+                );
+                Set("life", 100f);
+                Set("invul", 9f);
+                Call("Sim", Step);
+                float x = (float)Get("x"),
+                    y = (float)Get("y"),
+                    z = (float)Get("z");
+                Call("UpdateBody", x, y, z, (float)Get("dir"));
+                Call("SolveLegs", y);
+                float heading = (float)Get("bodyFace") + (float)Of(Get("hipTurn"), "at");
+                for (int i = 0; i < 2; i++)
                 {
-                    fastest = Mathf.Max(fastest, new Vector2(speed.x, speed.z).magnitude);
-                    hardest = Mathf.Max(hardest, (speed - oldSpeed[i]).magnitude / Step);
-                    twist = Mathf.Max(
-                        twist,
-                        Mathf.Abs(
-                            Mathf.DeltaAngle(
-                                (float)Of(foot, "yaw") * Mathf.Rad2Deg,
-                                heading * Mathf.Rad2Deg
+                    object foot = feet.GetValue(i);
+                    var at = (Vector3)Of(foot, "at");
+                    Vector3 speed = (at - old[i]) / Step;
+                    float shin = (float)Of(foot, "shin") - (float)Of(foot, "thigh");
+                    bool swinging = (bool)Of(foot, "swinging");
+                    if (frames > 10)
+                    {
+                        fastest = Mathf.Max(fastest, new Vector2(speed.x, speed.z).magnitude);
+                        hardest = Mathf.Max(hardest, (speed - oldSpeed[i]).magnitude / Step);
+                        twist = Mathf.Max(
+                            twist,
+                            Mathf.Abs(
+                                Mathf.DeltaAngle(
+                                    (float)Of(foot, "yaw") * Mathf.Rad2Deg,
+                                    heading * Mathf.Rad2Deg
+                                )
                             )
-                        )
-                    );
-                    bend = Mathf.Max(bend, Mathf.Abs(shin - knee[i]) / Step);
+                        );
+                        bend = Mathf.Max(bend, Mathf.Abs(shin - knee[i]) / Step);
+                    }
+                    if (swinging && began[i] <= 0)
+                        began[i] = time;
+                    else if (!swinging && began[i] > 0)
+                    {
+                        shortest = Mathf.Min(shortest, time - began[i]);
+                        steps++;
+                        began[i] = 0;
+                    }
+                    old[i] = at;
+                    oldSpeed[i] = speed;
+                    knee[i] = shin;
                 }
-                if (swinging && began[i] <= 0)
-                    began[i] = time;
-                else if (!swinging && began[i] > 0)
+                frames++;
+                time += Step;
+                if (!string.IsNullOrEmpty(target) && time >= nextShot)
                 {
-                    shortest = Mathf.Min(shortest, time - began[i]);
-                    steps++;
-                    began[i] = 0;
+                    nextShot += 1f / 15;
+                    strip.Add(Side(x, y, z));
                 }
-                old[i] = at;
-                oldSpeed[i] = speed;
-                knee[i] = shin;
             }
-            frames++;
-            time += Step;
-            if (!string.IsNullOrEmpty(target) && time >= nextShot)
-            {
-                nextShot += 1f / 15;
-                strip.Add(Side(x, y, z));
-            }
-        }
         Debug.Log(
             string.Format(
                 CultureInfo.InvariantCulture,
@@ -224,7 +224,13 @@ public static class FernMotion
         int rows = (strip.Count + columns - 1) / columns;
         var sheet = new Texture2D(columns * Wide, rows * High, TextureFormat.RGB24, false);
         for (int i = 0; i < strip.Count; i++)
-            sheet.SetPixels(i % columns * Wide, (rows - 1 - i / columns) * High, Wide, High, strip[i]);
+            sheet.SetPixels(
+                i % columns * Wide,
+                (rows - 1 - i / columns) * High,
+                Wide,
+                High,
+                strip[i]
+            );
         File.WriteAllBytes(file, sheet.EncodeToPNG());
         UnityEngine.Object.DestroyImmediate(sheet);
     }

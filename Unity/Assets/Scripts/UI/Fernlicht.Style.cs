@@ -136,6 +136,12 @@ public sealed partial class Fernlicht
             look.background = uiTextures[4];
             look.textColor = Cream;
         }
+        int inner = Mathf.RoundToInt(5 * Unit);
+        uiSkin.textArea = new GUIStyle(uiSkin.textField) // mehrzeilig, für die Seite Texts im Debug-Menü
+        {
+            wordWrap = true,
+            padding = new RectOffset(corner, corner, inner, inner),
+        };
         uiSkin.settings.cursorColor = Mint;
         uiSkin.settings.selectionColor = PetrolHover;
         int bar = Mathf.RoundToInt(14 * Unit);

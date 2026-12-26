@@ -73,6 +73,7 @@ public sealed partial class Fernlicht
         if (rodDropped && !rod)
             Obj("fishingRod", dropX, H(dropX, dropZ) + .91f, dropZ, .32f, 1);
         DrawBirds();
+        DrawRockets();
     }
 
     /// <summary>Fuchs. Trabt über Kreuz, wedelt mit dem buschigen Schwanz und springt zum Biss nach vorne.</summary>

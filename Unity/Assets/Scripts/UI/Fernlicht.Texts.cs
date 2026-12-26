@@ -1,0 +1,455 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+// Alle sichtbaren Texte des Spiels an einer Stelle. Bearbeitet werden sie im Debug-Menü auf der Seite Texts.
+// Ein neuer Text braucht eine Zeile in textTable, gelesen wird er mit Txt("schlüssel"). Eigene Texte liegen in
+// PlayerPrefs unter fernlicht.text.<schlüssel> und bleiben auch nach "Restart game" erhalten.
+// Nicht enthalten sind die Texte des Debug-Menüs selbst, Tastennamen, Zahlen und Einheiten der Regler.
+public sealed partial class Fernlicht
+{
+    /// <summary>Ein Text mit Vorgabe, gespeicherter und aktueller Fassung.</summary>
+    class TextEntry
+    {
+        public readonly string key;
+        public readonly string group; // Gruppe auf der Seite Texts
+        public readonly string label; // Beschreibung im Debug-Menü
+        public readonly string standard; // Vorgabe
+        public readonly string control; // Name des Textfelds
+        public string saved; // gespeicherte Fassung
+        public bool broken; // ein Platzhalter stimmt nicht, gezeigt wird die Vorgabe
+        string text;
+        object[] lastValues; // zuletzt eingesetzte Werte und ihr Ergebnis
+        string lastResult;
+
+        public TextEntry(string key, string group, string label, string standard)
+        {
+            this.key = key;
+            this.group = group;
+            this.label = label;
+            this.standard = standard;
+            control = TextControl + key;
+            saved = PlayerPrefs.GetString(PrefKey, standard);
+            Text = saved;
+        }
+
+        public string PrefKey => "fernlicht.text." + key;
+
+        /// <summary>Weicht von der gespeicherten Fassung ab und gilt nur bis zum Beenden.</summary>
+        public bool Changed => text != saved;
+
+        /// <summary>Weicht von der Vorgabe ab.</summary>
+        public bool Own => text != standard;
+
+        public string Text
+        {
+            get => text;
+            set
+            {
+                text = value;
+                lastResult = null;
+                broken = false;
+                // Probe mit Beispielwerten, damit ein Tippfehler schon beim Bearbeiten auffällt
+                if (Own && standard.Contains("{0"))
+                    broken = TryFill(text, sampleValues) == null;
+            }
+        }
+
+        /// <summary>Text mit eingesetzten Werten. Bei einem fehlerhaften Platzhalter gilt die Vorgabe.</summary>
+        public string Fill(object[] values)
+        {
+            if (lastResult != null && Same(values))
+                return lastResult;
+            string result = broken ? null : TryFill(text, values);
+            if (result == null)
+            {
+                broken = true;
+                result = string.Format(CultureInfo.InvariantCulture, standard, values);
+            }
+            lastValues = values;
+            return lastResult = result;
+        }
+
+        bool Same(object[] values)
+        {
+            if (lastValues.Length != values.Length)
+                return false;
+            for (int i = 0; i < values.Length; i++)
+                if (!Equals(lastValues[i], values[i]))
+                    return false;
+            return true;
+        }
+
+        static string TryFill(string form, object[] values)
+        {
+            try
+            {
+                string result = string.Format(CultureInfo.InvariantCulture, form, values);
+                return result.Length > 2000 ? null : result; // "{0,99999}" ist auch ein Tippfehler
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+        }
+    }
+
+    const string TextControl = "text:"; // Anfang der Namen aller Textfelder
+    static readonly object[] sampleValues = { 1, 1 }; // mehr als zwei Werte setzt kein Text ein
+
+    const string TextEnd = "End screens",
+        TextPlayer = "Player",
+        TextInuit = "Inuit",
+        TextFeedback = "Feedback",
+        TextStar = "Respawn item",
+        TextHud = "HUD",
+        TextStats = "V-tistics",
+        TextMenus = "Menus",
+        TextOptions = "Options",
+        TextControls = "Controls",
+        TextLook = "Character",
+        TextHints = "Key hints",
+        TextTouch = "Touch";
+
+    /// <summary>Gruppen in der Reihenfolge der Schaltflächen auf der Seite Texts.</summary>
+    static readonly string[] textGroups =
+    {
+        TextEnd,
+        TextPlayer,
+        TextInuit,
+        TextFeedback,
+        TextStar,
+        TextHud,
+        TextStats,
+        TextMenus,
+        TextOptions,
+        TextControls,
+        TextLook,
+        TextHints,
+        TextTouch,
+    };
+
+    // Schlüssel, Gruppe, Beschreibung, Vorgabe. {0} und {1} stehen für eingesetzte Werte.
+    static readonly (string key, string group, string label, string text)[] textTable =
+    {
+        ("result.dead", TextEnd, "Death: title", "You died"),
+        ("result.deadNote", TextEnd, "Death: message", "Your adventure ends here. Try again?"),
+        ("result.restart", TextEnd, "Death: button", "Restart game"),
+        ("result.safe", TextEnd, "Rescue: title", "You're safe"),
+        ("result.safeNote", TextEnd, "Rescue: message", "You made it through every biome."),
+        ("result.again", TextEnd, "Rescue: button", "Play again"),
+        ("result.quit", TextEnd, "Quit button", "Quit game"),
+        // Sätze der Spielfigur
+        ("say.mayday", TextPlayer, "During the crash", "Mayday! Both engines\nare out!"),
+        ("say.awake", TextPlayer, "After the crash", "I... I made it."),
+        ("say.grapple", TextPlayer, "Grapple built", "That should hold."),
+        ("say.warm", TextPlayer, "Warm (unused)", "Warm at last."),
+        ("say.shuttle", TextPlayer, "Shuttle arrives", "There they are!"),
+        ("say.home", TextPlayer, "On board", "I'm going home."),
+        ("say.fire", TextPlayer, "Fire (unused)", "A moment by the fire..."),
+        ("say.shade", TextPlayer, "Shade (unused)", "My own patch of shade."),
+        (
+            "feedback.air",
+            TextPlayer,
+            "At a breathing station",
+            "The air is filtered here. I can breathe again."
+        ),
+        // Gespräch mit dem Inuit und Funk
+        (
+            "inuit.noSuit",
+            TextInuit,
+            "Without snow suit",
+            "You will freeze out here! Find a snow suit in the desert first."
+        ),
+        (
+            "inuit.glove",
+            TextInuit,
+            "Gives the glove",
+            "I need a fish for my soup. Here, take this snowball glove. Maybe it will help."
+        ),
+        ("inuit.waiting", TextInuit, "Still waiting", "I still need a fish for my soup."),
+        ("inuit.thanks", TextInuit, "Gets the fish", "Thank you! I'll call them."),
+        ("inuit.farewell", TextInuit, "Farewell", "Safe travels, my friend."),
+        ("inuit.radio", TextInuit, "Radio", "My radio can reach\nthe rescue shuttle."),
+        ("inuit.fish", TextInuit, "Soup (unused)", "I need a fish for my soup."),
+        ("radio.answer", TextInuit, "Shuttle on the radio", "Shuttle here.\nWe have your signal."),
+        // Kommentare, die bisher nur als Stimme zu hören sind
+        ("feedback.pain", TextFeedback, "Hit (voice)", "Ouch! That hurts!"),
+        ("feedback.cold", TextFeedback, "Freezing (voice)", "I'm freezing!"),
+        ("feedback.hot", TextFeedback, "Too hot (voice)", "It's way too hot here!"),
+        ("feedback.healed", TextFeedback, "Fully healed (voice)", "I'm feeling great again!"),
+        (
+            "feedback.dusk",
+            TextFeedback,
+            "Nightfall (voice)",
+            "It's getting dark. The animals are waking up."
+        ),
+        ("feedback.dawn", TextFeedback, "Morning (voice)", "The sun is back. That feels better."),
+        ("feedback.rope", TextFeedback, "Rope found (voice)", "This will come in handy."),
+        ("feedback.suit", TextFeedback, "Suit found (voice)", "A snow suit!"),
+        (
+            "feedback.gorilla",
+            TextFeedback,
+            "Gorilla loot (voice)",
+            "The gorilla dropped something!"
+        ),
+        ("feedback.rod", TextFeedback, "Rod found (voice)", "A fishing rod!"),
+        ("feedback.fish", TextFeedback, "Fish caught (voice)", "Got one!"),
+        // Respawnkanister
+        (
+            "star.got",
+            TextStar,
+            "Received, {0} = key",
+            "A respawn starfish! Press {0} to place it."
+        ),
+        ("star.placed", TextStar, "Placed", "I'll come and get you!"),
+        ("star.none", TextStar, "None available", "I don't have a respawn starfish."),
+        ("star.where", TextStar, "Bad place", "I can't place it here."),
+        ("star.bye", TextStar, "Farewell", "Take care of yourself!"),
+        // Anzeigen im Spiel
+        ("intro.title", TextHud, "Intro screen", "Made with fantasy by FT <3"),
+        ("level.title", TextHud, "Level up: title", "LEVEL UP"),
+        ("level.sprint", TextHud, "Level up: sprint", "Sprint {0}"),
+        ("level.health", TextHud, "Level up: health", "Health {0}   +{1:0} HP"),
+        ("compass.n", TextHud, "Compass: north", "N"),
+        ("compass.e", TextHud, "Compass: east", "E"),
+        ("compass.s", TextHud, "Compass: south", "S"),
+        ("compass.w", TextHud, "Compass: west", "W"),
+        ("prompt.key", TextHud, "Use prompt: keyboard", "E"),
+        ("prompt.pad", TextHud, "Use prompt: controller", "X"),
+        ("time.day", TextHud, "Clock: day", "day"),
+        ("time.dusk", TextHud, "Clock: dusk", "dusk"),
+        ("time.night", TextHud, "Clock: night", "night"),
+        ("time.dawn", TextHud, "Clock: dawn", "dawn"),
+        ("time.fixedDay", TextHud, "Clock: always day", "DAY"),
+        ("time.fixedNight", TextHud, "Clock: always night", "NIGHT"),
+        ("time.fixed", TextHud, "Clock: stopped", "fixed"),
+        // Hologramm
+        ("stats.title", TextStats, "Title", "V-tistics"),
+        ("stats.version", TextStats, "Subtitle", "BaunzTrack 1.0"),
+        ("stats.speed", TextStats, "Speed", "{0:0.0} m/s"),
+        ("stats.boost", TextStats, "Speed bonus", "×{0:0.00}"),
+        ("stats.level", TextStats, "Level", "LV {0}/{1}"),
+        ("stats.air", TextStats, "Health symbol", "CO₂"),
+        ("stats.life", TextStats, "Health", "{0:0}/{1:0} HP"),
+        ("stats.nextSprint", TextStats, "Next sprint level", "Next: sprint {0:0} s"),
+        ("stats.maxSprint", TextStats, "Highest sprint level", "Sprint at highest level"),
+        ("stats.nextHealth", TextStats, "Next health level", "Next: heal {0:0} HP"),
+        ("stats.maxHealth", TextStats, "Highest health level", "Health at highest level"),
+        // Pausemenü und Anzeigen-Editor
+        ("menu.paused", TextMenus, "Title", "PAUSED"),
+        ("menu.audio", TextMenus, "Page audio", "Audio"),
+        ("menu.display", TextMenus, "Page display", "Display"),
+        ("menu.hud", TextMenus, "Page HUD", "HUD"),
+        ("menu.controls", TextMenus, "Page controls", "Controls"),
+        ("menu.resume", TextMenus, "Resume", "Resume"),
+        ("menu.restart", TextMenus, "Restart", "Restart game"),
+        ("menu.quit", TextMenus, "Quit", "Quit game"),
+        ("menu.on", TextMenus, "Switch on", "On"),
+        ("menu.off", TextMenus, "Switch off", "Off"),
+        ("menu.pressKey", TextMenus, "Waiting for a key", "Press a key…"),
+        ("hud.compass", TextMenus, "Element: compass", "Compass"),
+        ("hud.daytime", TextMenus, "Element: time", "Time of day"),
+        ("hud.level", TextMenus, "Element: level", "Level up"),
+        ("hud.stats", TextMenus, "Element: hologram", "V-tistics"),
+        ("hud.speech", TextMenus, "Element: speech", "Speech bubbles"),
+        ("hud.feedback", TextMenus, "Element: hints", "Hints"),
+        ("hud.prompt", TextMenus, "Element: prompt", "Button prompt"),
+        ("hud.touch", TextMenus, "Element: touch", "Touch controls"),
+        ("hud.hidden", TextMenus, "Hidden element, {0} = name", "{0}  (off)"),
+        ("hud.example", TextMenus, "Example hint", "This is a hint."),
+        ("hud.size", TextMenus, "HUD: size", "Size"),
+        ("hud.opacity", TextMenus, "HUD: opacity", "Opacity"),
+        ("hud.visible", TextMenus, "HUD: visible", "Visible"),
+        ("hud.x", TextMenus, "HUD: left / right", "Left / right"),
+        ("hud.y", TextMenus, "HUD: up / down", "Up / down"),
+        (
+            "hud.note",
+            TextMenus,
+            "HUD: note",
+            "Position is relative to the normal place. Speech bubbles, hints, prompts and V-tistics still follow the character or object they belong to."
+        ),
+        ("hud.resetOne", TextMenus, "HUD: reset one", "Reset this element"),
+        ("hud.resetAll", TextMenus, "HUD: reset all", "Reset all elements"),
+        ("hud.arrange", TextMenus, "HUD: arrange", "Arrange on screen"),
+        ("hudEditor.resetOne", TextMenus, "Arrange: reset one", "Reset this"),
+        ("hudEditor.resetAll", TextMenus, "Arrange: reset all", "Reset all"),
+        ("hudEditor.done", TextMenus, "Arrange: done", "Done"),
+        // Einstellungen
+        ("options.master", TextOptions, "Overall volume", "Master"),
+        ("options.music", TextOptions, "Music", "Music"),
+        ("options.effects", TextOptions, "Effects", "Effects"),
+        ("options.nature", TextOptions, "Ambience", "Ambience"),
+        ("options.body", TextOptions, "Character sounds", "Character"),
+        ("options.textSize", TextOptions, "Text size", "Text size"),
+        ("options.screenEffects", TextOptions, "Screen effects", "Screen effects"),
+        ("options.flashes", TextOptions, "Flashes", "Lightning and flashes"),
+        ("options.mild", TextOptions, "Camera motion", "Reduce camera motion"),
+        ("options.menuSize", TextOptions, "Menu size", "Size of this menu"),
+        ("options.characterSize", TextOptions, "Character size", "Size of character setup"),
+        ("options.resultSize", TextOptions, "End screen size", "Size of end screens"),
+        ("options.debugSize", TextOptions, "Debug menu size", "Size of debug menu"),
+        ("options.resetDisplay", TextOptions, "Reset display", "Reset display"),
+        ("options.mouse", TextOptions, "Mouse sensitivity", "Mouse sensitivity"),
+        ("options.pad", TextOptions, "Controller sensitivity", "Controller sensitivity"),
+        ("options.invert", TextOptions, "Invert look", "Invert vertical look"),
+        ("options.statsKey", TextOptions, "Hologram key", "V-tistics key"),
+        ("options.respawnKey", TextOptions, "Respawn item key", "Respawn item key"),
+        // Tastenübersicht: Aktion, Tastatur, Controller
+        ("controls.move", TextControls, "Move", "Move"),
+        ("controls.move.keys", TextControls, "Move: keyboard", "W A S D"),
+        ("controls.move.pad", TextControls, "Move: controller", "Left stick"),
+        ("controls.look", TextControls, "Look", "Look"),
+        ("controls.look.keys", TextControls, "Look: keyboard", "Mouse"),
+        ("controls.look.pad", TextControls, "Look: controller", "Right stick"),
+        ("controls.jump", TextControls, "Jump", "Jump"),
+        ("controls.jump.keys", TextControls, "Jump: keyboard", "Space"),
+        ("controls.jump.pad", TextControls, "Jump: controller", "A"),
+        ("controls.use", TextControls, "Use", "Use"),
+        ("controls.use.keys", TextControls, "Use: keyboard", "E"),
+        ("controls.use.pad", TextControls, "Use: controller", "X"),
+        ("controls.attack", TextControls, "Attack", "Attack / aim"),
+        ("controls.attack.keys", TextControls, "Attack: keyboard", "Left / right click"),
+        ("controls.attack.pad", TextControls, "Attack: controller", "RT / LT"),
+        ("controls.sprint", TextControls, "Sprint", "Sprint / sneak"),
+        ("controls.sprint.keys", TextControls, "Sprint: keyboard", "Shift / C"),
+        ("controls.sprint.pad", TextControls, "Sprint: controller", "LB / B"),
+        ("controls.stats", TextControls, "Hologram", "V-tistics"),
+        ("controls.stats.pad", TextControls, "Hologram: controller", "Y"),
+        ("controls.respawn", TextControls, "Respawn item", "Place respawn item"),
+        ("controls.respawn.pad", TextControls, "Respawn item: controller", "R3"),
+        // Figureneditor
+        ("look.title", TextLook, "Title", "EXPLORER"),
+        ("look.model", TextLook, "Model", "Model"),
+        ("look.male", TextLook, "Model 1", "Male"),
+        ("look.female", TextLook, "Model 2", "Female"),
+        ("look.skin", TextLook, "Skin tone", "Skin tone"),
+        ("look.hair", TextLook, "Hair style", "Hair style"),
+        ("look.crop", TextLook, "Hair 1", "Crop"),
+        ("look.bob", TextLook, "Hair 2", "Bob"),
+        ("look.curls", TextLook, "Hair 3", "Curls"),
+        ("look.bald", TextLook, "Hair 4", "Bald"),
+        ("look.bun", TextLook, "Hair 5", "Bun"),
+        ("look.braid", TextLook, "Hair 6", "Braid"),
+        ("look.hairColor", TextLook, "Hair color", "Hair color"),
+        ("look.headwear", TextLook, "Headwear", "Headwear"),
+        ("look.none", TextLook, "Headwear 1", "None"),
+        ("look.cap", TextLook, "Headwear 2", "Cap"),
+        ("look.headset", TextLook, "Headwear 3", "Headset"),
+        ("look.both", TextLook, "Headwear 4", "Both"),
+        ("look.portrait", TextLook, "Show portrait", "Portrait"),
+        ("look.fullBody", TextLook, "Show full body", "Full body"),
+        ("look.winter", TextLook, "Winter view", "Winter view"),
+        ("look.start", TextLook, "Start button", "Start expedition"),
+        // Bedienhinweise am unteren Rand der Fenster
+        (
+            "hint.pause.pad",
+            TextHints,
+            "Pause: controller",
+            "LB / RB  page      D-pad  select and change      A  confirm      X  reset      B  back"
+        ),
+        ("hint.pause.keys", TextHints, "Pause: keyboard", "Esc  back to the game"),
+        ("hint.result.pad", TextHints, "End: controller", "D-pad  select      A  confirm"),
+        ("hint.look.pad", TextHints, "Character: controller", "D-pad  select      A  confirm"),
+        ("hint.look.keys", TextHints, "Character: mouse", "Click to choose"),
+        (
+            "hint.hud.pad",
+            TextHints,
+            "Arrange: controller",
+            "LB / RB  element      D-pad  select and change      X  reset value      B  back"
+        ),
+        (
+            "hint.hud.keys",
+            TextHints,
+            "Arrange: mouse",
+            "Drag an element to move it      Mouse wheel changes its size      Esc  back"
+        ),
+        // Tasten der Touch-Steuerung
+        ("touch.snow", TextTouch, "Throw", "SNOW"),
+        ("touch.jump", TextTouch, "Jump", "JUMP"),
+        ("touch.aim", TextTouch, "Aim", "AIM"),
+        ("touch.use", TextTouch, "Use", "USE"),
+        ("touch.sneak", TextTouch, "Sneak", "SNEAK"),
+        ("touch.run", TextTouch, "Run", "RUN"),
+        ("touch.star", TextTouch, "Respawn item", "STAR"),
+        ("touch.stats", TextTouch, "Hologram", "STATS"),
+        ("touch.pause", TextTouch, "Pause", "PAUSE"),
+        ("touch.resume", TextTouch, "Resume", "RESUME"),
+        ("touch.debug", TextTouch, "Debug menu", "DEBUG"),
+    };
+
+    TextEntry[] texts; // alle Texte in der Reihenfolge von textTable
+    Dictionary<string, TextEntry> textByKey;
+
+    /// <summary>Alle Texte. Beim ersten Zugriff werden die eigenen Fassungen geladen.</summary>
+    TextEntry[] Texts()
+    {
+        if (texts != null)
+            return texts;
+        textByKey = new Dictionary<string, TextEntry>(textTable.Length);
+        texts = new TextEntry[textTable.Length];
+        for (int i = 0; i < texts.Length; i++)
+        {
+            var (key, group, label, text) = textTable[i];
+            texts[i] = new TextEntry(key, group, label, text);
+            textByKey.Add(key, texts[i]);
+        }
+        return texts;
+    }
+
+    /// <summary>Aktueller Text zu einem Schlüssel.</summary>
+    string Txt(string key)
+    {
+        Texts();
+        return textByKey.TryGetValue(key, out TextEntry entry) ? entry.Text : key;
+    }
+
+    /// <summary>Aktueller Text mit eingesetzten Werten für {0} und {1}.</summary>
+    string Txt(string key, params object[] values)
+    {
+        Texts();
+        return textByKey.TryGetValue(key, out TextEntry entry) ? entry.Fill(values) : key;
+    }
+
+    int ChangedTexts()
+    {
+        int count = 0;
+        foreach (TextEntry entry in Texts())
+            if (entry.Changed)
+                count++;
+        return count;
+    }
+
+    /// <summary>Speichert alle geänderten Texte. Eine Vorgabe braucht keinen Eintrag.</summary>
+    void KeepTexts()
+    {
+        foreach (TextEntry entry in Texts())
+        {
+            if (!entry.Changed)
+                continue;
+            if (entry.Own)
+                PlayerPrefs.SetString(entry.PrefKey, entry.Text);
+            else
+                PlayerPrefs.DeleteKey(entry.PrefKey);
+            entry.saved = entry.Text;
+        }
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>Nimmt alle nicht gespeicherten Änderungen zurück.</summary>
+    void DiscardTexts()
+    {
+        foreach (TextEntry entry in Texts())
+            if (entry.Changed)
+                entry.Text = entry.saved;
+    }
+
+    /// <summary>Setzt eine Gruppe von Texten auf die Vorgabe.</summary>
+    void ResetTexts(string group)
+    {
+        foreach (TextEntry entry in Texts())
+            if (entry.group == group && entry.Own)
+                entry.Text = entry.standard;
+    }
+}

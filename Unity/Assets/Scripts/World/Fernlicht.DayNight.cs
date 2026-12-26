@@ -31,13 +31,13 @@ public sealed partial class Fernlicht
         {
             nightAnnounced = true;
             if (feedbackTimer <= 0)
-                Feedback("It's getting dark. The animals are waking up.", 3.2f, true);
+                Feedback(Txt("feedback.dusk"), 3.2f, true);
         }
         else if (nightAnnounced && night < .05f)
         {
             nightAnnounced = false;
             if (feedbackTimer <= 0)
-                Feedback("The sun is back. That feels better.", 2.8f, true);
+                Feedback(Txt("feedback.dawn"), 2.8f, true);
         }
     }
 }

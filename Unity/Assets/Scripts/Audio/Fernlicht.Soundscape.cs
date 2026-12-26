@@ -57,11 +57,16 @@ public sealed partial class Fernlicht
         new AmbientCall(BiomeAutumn, false, true, "woodpecker", .5f, 14, 28, 7),
         new AmbientCall(BiomeAutumn, false, true, "birdcall", .5f, 8, 22, 6),
         new AmbientCall(BiomeAutumn, false, false, "leafgust", .6f, 6, 14, 3),
+        new AmbientCall(BiomeAutumn, false, false, "leaffall", .6f, 4, 10, 3),
+        new AmbientCall(BiomeAutumn, false, false, "leafswirl", .6f, 5, 13, 0),
+        new AmbientCall(BiomeAutumn, false, false, "leafrustle", .65f, 6, 15, 0),
         new AmbientCall(BiomeAutumn, false, false, "woodcreak", .4f, 9, 20, 4),
         new AmbientCall(BiomeAutumn, true, true, "owl", .6f, 18, 32, 7),
         new AmbientCall(BiomeAutumn, true, true, "fox", .22f, 26, 38, 1),
         new AmbientCall(BiomeAutumn, true, false, "woodcreak", .6f, 14, 26, 4),
         new AmbientCall(BiomeAutumn, true, false, "gust", .4f, 12, 20, 4),
+        new AmbientCall(BiomeAutumn, true, false, "leaffall", .4f, 12, 20, 3),
+        new AmbientCall(BiomeAutumn, true, false, "leafrustle", .5f, 14, 26, 0),
         new AmbientCall(BiomeDesert, false, true, "buzzard", .5f, 20, 34, 16),
         new AmbientCall(BiomeDesert, false, false, "sandhiss", .55f, 6, 15, 1),
         new AmbientCall(BiomeDesert, false, false, "heatping", .5f, 7, 18, 1),
@@ -209,6 +214,8 @@ public sealed partial class Fernlicht
             || id == "hit"
             || id == "ouch"
             || id == "gaugeHit"
+            || id == "waspRocket"
+            || id == "flameFist"
             || id.EndsWith("Atk", System.StringComparison.Ordinal)
             || id.StartsWith("pain", System.StringComparison.Ordinal)
             || id.StartsWith("talk", System.StringComparison.Ordinal)
@@ -265,6 +272,9 @@ public sealed partial class Fernlicht
         {
             PlayAmbientCall(night, false);
             soundTime = night ? Random.Range(9f, 19f) : Random.Range(4.1f, 9.73f);
+            // Im Herbst rieselt und raschelt es zusätzlich, ohne die übrigen Geräusche zu verdrängen
+            if (biome == BiomeAutumn)
+                soundTime *= .6f;
         }
     }
 

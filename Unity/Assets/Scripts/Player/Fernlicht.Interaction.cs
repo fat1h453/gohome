@@ -174,14 +174,14 @@ public sealed partial class Fernlicht
         }
         if (action == ActionStation)
         {
-            Feedback("The air is filtered here. I can breathe again.", 2.2f, true, true);
+            Feedback(Txt("feedback.air"), 2.2f, true, true);
             speaker = 0;
         }
         if (action == ActionRopeA || action == ActionRopeB)
         {
             ropes += action;
             Sound("take", .71f);
-            Feedback("This will come in handy.", 2.1f, true);
+            Feedback(Txt("feedback.rope"), 2.1f, true);
             Burst(x, y + .4f, z, "ember", 12, .096f);
             if (ropes == 3 && stinger)
                 Assemble();
@@ -206,7 +206,7 @@ public sealed partial class Fernlicht
         else if (action == ActionChest)
         {
             coat = true;
-            Feedback("A snow suit!", 2.1f, true);
+            Feedback(Txt("feedback.suit"), 2.1f, true);
             Sound("take", .72f);
             Advance(StageSuit);
         }
@@ -219,7 +219,7 @@ public sealed partial class Fernlicht
             rod = true;
             rodDropped = false;
             Sound("take", .7f);
-            Feedback("A fishing rod!", 2, true);
+            Feedback(Txt("feedback.rod"), 2, true);
             Advance(StageRod);
         }
         else if (action == ActionTalk)
@@ -227,25 +227,15 @@ public sealed partial class Fernlicht
             dialog = 1;
             // Der Handschuh setzt den Anzug voraus, sonst überspringt man Herbst und Wüste
             if (!coat)
-                Feedback(
-                    "You will freeze out here! Find a snow suit in the desert first.",
-                    3.2f,
-                    true,
-                    true
-                );
+                Feedback(Txt("inuit.noSuit"), 3.2f, true, true);
             else if (!laser)
             {
                 laser = true;
                 Advance(StageGlove);
-                Feedback(
-                    "I need a fish for my soup. Here, take this snowball glove. Maybe it will help.",
-                    3.5f,
-                    true,
-                    true
-                );
+                Feedback(Txt("inuit.glove"), 3.5f, true, true);
             }
             else
-                Feedback("I still need a fish for my soup.", 2.4f, true, true);
+                Feedback(Txt("inuit.waiting"), 2.4f, true, true);
         }
         else if (action == ActionDeliverFish)
         {
@@ -302,7 +292,7 @@ public sealed partial class Fernlicht
         fy = -.89f;
         fz = fish.z;
         Sound("splash", .78f);
-        Feedback("Got one!", 1.8f, true);
+        Feedback(Txt("feedback.fish"), 1.8f, true);
         Advance(StageFish);
     }
 }

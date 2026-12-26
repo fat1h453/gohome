@@ -34,6 +34,8 @@ public sealed partial class Fernlicht
         new AnimalTuning("snake", "Snake", 12f, 2f),
         new AnimalTuning("fireDino", "Fire dino", 30f, 9f),
         new AnimalTuning("bird", "Bird", 2f, 1f),
+        new AnimalTuning("brownBear", "Brown bear", 26f, 8f),
+        new AnimalTuning("wasp", "Jet wasp", 12f, 2f),
     };
     List<Particle> motes = new List<Particle>(); // Partikelvorrat, wird reihum wiederverwendet
     int state = StateEditor; // Spielzustand, siehe State-Konstanten

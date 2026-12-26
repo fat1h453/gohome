@@ -25,7 +25,7 @@ public sealed partial class Fernlicht
     {
         if (!lensMaterial)
             return;
-        bool inGame = state == StatePlaying || state == StateDying || state == StateDead;
+        bool inGame = state == StatePlaying || Fallen;
         lensMaterial.SetFloat("_Strength", characterEditorOpen ? 0 : screenEffects);
         lensMaterial.SetFloat("_Phase", clock);
         lensMaterial.SetFloat("_Aspect", aspect);

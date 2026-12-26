@@ -43,24 +43,20 @@ public sealed partial class Fernlicht
         }
         if (PlateButton(At(24, 16, 44, 40), "<"))
             hudChosen = (hudChosen + all.Length - 1) % all.Length;
-        Write(At(76, 16, 220, 40), chosen.label, 22, Mint, TextAnchor.MiddleCenter, true);
+        Write(At(76, 16, 220, 40), Txt(chosen.label), 22, Mint, TextAnchor.MiddleCenter, true);
         if (PlateButton(At(304, 16, 44, 40), ">"))
             hudChosen = (hudChosen + 1) % all.Length;
         DrawHudSettings(chosen, 24, 68, 540);
-        if (MenuButton(At(380, 16, 170, 40), "Reset this"))
+        if (MenuButton(At(380, 16, 170, 40), Txt("hudEditor.resetOne")))
         {
             chosen.Reset();
             SaveInterface();
         }
-        if (MenuButton(At(560, 16, 170, 40), "Reset all"))
+        if (MenuButton(At(560, 16, 170, 40), Txt("hudEditor.resetAll")))
             ResetHud();
-        if (MenuButton(At(946, 16, 210, 40), "Done", true))
+        if (MenuButton(At(946, 16, 210, 40), Txt("hudEditor.done"), true))
             CloseHudEditor();
-        DrawHints(
-            At(24, 178, 1130, 24),
-            "LB / RB  element      D-pad  select and change      X  reset value      B  back",
-            "Drag an element to move it      Mouse wheel changes its size      Esc  back"
-        );
+        DrawHints(At(24, 178, 1130, 24), Txt("hint.hud.pad"), Txt("hint.hud.keys"));
         DragHud(all, bar);
     }
 
@@ -70,12 +66,21 @@ public sealed partial class Fernlicht
         float right = left + width + 36,
             before = element.x + element.y * 7 + element.alpha * 31 + element.Size * 53;
         bool shown = element.visible;
-        element.Size = HudSlider("Size", element.Size, .5f, 2, 1, left, top, width);
-        element.alpha = HudSlider("Opacity", element.alpha, .1f, 1, 1, left, top + 36, width);
-        Write(At(left, top + 72, 120, 32), "Visible", 19, Cream);
+        element.Size = HudSlider(Txt("hud.size"), element.Size, .5f, 2, 1, left, top, width);
+        element.alpha = HudSlider(
+            Txt("hud.opacity"),
+            element.alpha,
+            .1f,
+            1,
+            1,
+            left,
+            top + 36,
+            width
+        );
+        Write(At(left, top + 72, 120, 32), Txt("hud.visible"), 19, Cream);
         element.visible = MenuToggle(At(left + 124, top + 73, 160, 30), element.visible);
-        element.x = HudSlider("Left / right", element.x, -1, 1, 0, right, top, width);
-        element.y = HudSlider("Up / down", element.y, -1, 1, 0, right, top + 36, width);
+        element.x = HudSlider(Txt("hud.x"), element.x, -1, 1, 0, right, top, width);
+        element.y = HudSlider(Txt("hud.y"), element.y, -1, 1, 0, right, top + 36, width);
         if (
             shown != element.visible
             || before != element.x + element.y * 7 + element.alpha * 31 + element.Size * 53

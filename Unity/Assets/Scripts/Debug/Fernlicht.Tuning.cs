@@ -69,6 +69,21 @@ public sealed partial class Fernlicht
         public float hearing = 1.0f; // Gehör der Biene
         public float escapeTime = 5.4f; // Fluchtdauer der Biene
         public float fishing = 5.4f; // Reichweite der Angel
+        public float waspHeight = 1.9f; // Flughöhe der Wespen über dem Boden (m)
+        public float waspDistance = 7.0f; // Abstand, den die Wespen zur Spielfigur halten (m)
+        public float waspSalvo = 2; // Raketen je Angriff
+        public float waspRocketSpeed = 9.0f; // Tempo der Raketen (m/s)
+        public float waspRocketSteer = 0.35f; // so schnell lenken die Raketen nach (Bogenmaß/s)
+        public float waspRocketRange = 24.0f; // nach dieser Strecke zerplatzen die Raketen (m)
+        public float waspBlast = 0.9f; // Explosionsradius der Raketen (m)
+        public float waspRocketSize = 1.0f; // Größe der Raketen
+        public float waspJetSize = 1.0f; // Größe der Düsenflammen
+        public float bearFlameDamage = 8.0f; // Feuerschaden des Eisbären, zusätzlich zum Prankenhieb
+        public float bearBurnTime = 2.0f; // Zeit, auf die sich der Feuerschaden verteilt (s)
+        public float bearFlameSize = 1.0f; // Größe der Flammen an den Schlagringen
+        public float bearKnuckleSize = 1.0f; // Größe der Schlagringe
+        public float brownShoeSize = 1.0f; // Größe der Schuhe des Braunbären
+        public float canisterRate = 1.0f; // Häufigkeit der Atmungskanister, 1 = Welt des Seeds
         public float exposure = 1.0f; // Faktor für alle Klimaschäden
         public float jungle = 0.18f; // Lebensverlust pro Sekunde im Dschungel
         public float autumn = 0.58f; // Lebensverlust pro Sekunde im Herbst
@@ -100,6 +115,20 @@ public sealed partial class Fernlicht
         public float bob = 0.006f; // Kopfbewegung beim Laufen
         public float rollScale = 0.46f; // Kameraneigung beim Drehen
         public float kickScale = 0.105f; // Kamerabewegung beim Wurf
+        public float commentBubbles = 0.0f; // kurze Kommentare der Figur auch als Sprechblase zeigen (1 = ja)
+        public float starChance = 12.0f; // Wahrscheinlichkeit für einen Seestern je besiegtem Feind (%)
+        public float starCarrySize = 0.3f; // Größe am Rucksack (m)
+        public float starPlacedSize = 1.25f; // Größe im platzierten Zustand (m)
+        public float starSense = 16.0f; // ab hier bemerkt er die Spielfigur und hält an (m)
+        public float starFaceRadius = 11.0f; // ab hier dreht er sich zur Spielfigur (m)
+        public float starWaveRadius = 7.0f; // ab hier winkt er (m)
+        public float starSpin = 0.7f; // Umdrehungen je Sekunde als Windrad
+        public float starPropeller = 5.0f; // Umdrehungen je Sekunde der Propeller
+        public float starHover = 0.18f; // Abstand vom Boden im platzierten Zustand (m)
+        public float starSide = 0.5f; // Platz am Rucksack: nach rechts (m)
+        public float starBack = 0.5f; // Platz am Rucksack: nach hinten (m)
+        public float starHeight = 1.5f; // Platz am Rucksack: über dem Boden (m)
+        public float starFlight = 38.0f; // Tempo beim Transport (m/s)
     }
 
     readonly Tuning cfg = new Tuning(); // aktuelle Einstellwerte, im Debug-Menü änderbar

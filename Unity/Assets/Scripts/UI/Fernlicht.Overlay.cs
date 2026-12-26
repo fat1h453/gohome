@@ -26,6 +26,7 @@ public sealed partial class Fernlicht
             return;
         }
         CatchStatsKey();
+        CatchRespawnKey();
         BeginMenu(MenuKind());
         DrawOverlayGUI();
         EndMenu();
@@ -52,9 +53,9 @@ public sealed partial class Fernlicht
         else if (characterEditorOpen)
             DrawCharacterEditor();
         else if (state == StateFinished)
-            DrawResult("You're safe", "You made it through every biome.", Mint, "Play again");
+            DrawResult(Txt("result.safe"), Txt("result.safeNote"), Mint, Txt("result.again"));
         else if (state == StateDead)
-            DrawResult("You died", "Your adventure ends here. Try again?", Coral, "Restart game");
+            DrawResult(Txt("result.dead"), Txt("result.deadNote"), Coral, Txt("result.restart"));
         else if (state != StatePaused)
             DrawHud();
         else if (hudEditing)
@@ -76,17 +77,19 @@ public sealed partial class Fernlicht
         Write(At(40, 172, 620, 40), message, 23, Cream, TextAnchor.MiddleCenter);
         if (MenuButton(At(50, 250, 290, 58), again, true, 22))
             RestartGame();
-        if (MenuButton(At(360, 250, 290, 58), "Quit game", false, 22))
+        if (MenuButton(At(360, 250, 290, 58), Txt("result.quit"), false, 22))
             QuitGame();
-        DrawHints(At(40, 328, 620, 24), "D-pad  select      A  confirm", "");
+        DrawHints(At(40, 328, 620, 24), Txt("hint.result.pad"), "");
     }
 
     /// <summary>Schließt ein Untermenü, bevor Escape oder B die Pause beendet. Liefert true, wenn eines offen war.</summary>
     bool CloseSubMenu()
     {
-        if (waitingForStatsKey)
+        if (LeaveField())
+            return true;
+        if (waitingForStatsKey || waitingForRespawnKey)
         {
-            waitingForStatsKey = false;
+            waitingForStatsKey = waitingForRespawnKey = false;
             return true;
         }
         if (!hudEditing)

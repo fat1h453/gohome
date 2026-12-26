@@ -16,14 +16,14 @@ Das Spiel besteht aus einer einzigen Unity-Komponente, `Fernlicht`. Sie ist als 
 |---|---|
 | `Fernlicht.cs` | Start (`Awake`), Hauptschleife (`Update`, `Tick`, `Sim`), Pause und Neustart |
 | `Core` | Spielzustand, Konstanten, Datentypen, Mathematik, Speichern |
-| `World` | Weltgenerierung, Weltdaten, Kollision, Klima und Wetter |
-| `Player` | Bewegung, Interaktion, Gesundheit, Kampf, Aussehen, Animation |
-| `Creatures` | Tiere, Inuit und ihre Darstellung |
+| `World` | Weltgenerierung, Weltdaten, Kollision, Klima und Wetter, Häufigkeit der Atmungskanister (`Stations`) |
+| `Player` | Bewegung, Interaktion, Gesundheit, Kampf, Aussehen, Animation, Respawnkanister (`RespawnStar`) |
+| `Creatures` | Tiere, Inuit und ihre Darstellung; Wespen und Raketen (`Wasps`), Chromteile und Feuer der Bären (`BearGear`), Ansatzpunkte (`Mounts`) |
 | `Rendering` | Bildaufbau, Kamera, Figuren, Partikel |
-| `Audio` | Klänge und Mischung |
-| `UI` | Introscreen, Optionen, Kompass, Sprechblasen, Hologramm, Figureneditor, Menünavigation |
+| `Audio` | Klänge und Mischung, Schritte je Untergrund (`Footsteps`) |
+| `UI` | Alle Texte (`Texts`), Introscreen, Optionen, Kompass, Sprechblasen, Hologramm, Figureneditor, Menünavigation |
 | `Input` | Tastatur, Controller und Touch |
-| `Debug` | Debug-Menü und Einstellwerte |
+| `Debug` | Debug-Menü, Einstellwerte, Textseite (`TextTools`) |
 
 `Fernlicht.cs` muss seinen Namen und seine `.meta`-Datei behalten. Die Szene `Lumen.unity` verweist darauf.
 
@@ -55,11 +55,21 @@ Cfg(PageWeather, nameof(Tuning.lightning), "Lightning", "x", 0, 3),
 
 Regler, Speichern, Verwerfen, Zurücksetzen und Presets entstehen daraus von selbst. Zwei weitere Zahlen am Ende sind die Werte für Cozy und Hard. `FernCheck` prüft jeden Eintrag.
 
+## Texte
+
+Jeder Text, den man im Spiel sieht, steht mit Schlüssel, Gruppe und Vorgabe in `UI/Fernlicht.Texts.cs`. Der Code holt ihn mit `Txt("schlüssel")`, Platzhalter `{0}` und `{1}` füllt `Txt(schlüssel, werte)`. Neue Texte dort eintragen, sie erscheinen dann von selbst im Debug-Menü auf der Seite Texts. Nicht änderbar sind die Beschriftungen des Debug-Menüs, Tastennamen und Einheiten.
+
+## Respawnkanister
+
+`Player/Fernlicht.RespawnStar.cs` enthält Ablauf und Regeln, `Rendering/Fernlicht.StarRendering.cs` die Darstellung. Er ist entweder fallen gelassen, getragen oder platziert. Stirbt die Figur, während einer platziert ist, ruft `BeginDeath` statt der Sterbeanimation `BeginRescue` auf (`StateRescue`): anfliegen, anheben, tragen, umarmen, winken, davonfliegen. Beim nächsten Start liegt ein platzierter Kanister wieder im Rucksack, weil jeder Start eine neue Welt erzeugt.
+
 ## Speicherdaten
 
 Alles liegt in den Unity-PlayerPrefs:
 
 - `fernlicht.*`: Spielstand, Fertigkeiten, Aussehen, Lautstärken und Anzeigegrößen
+- `fernlicht.respawnStar`, `fernlicht.respawnKey`: Respawnkanister und seine Taste
+- `fernlicht.text.*`: im Debug-Menü geänderte Texte
 - `nacht.*`: letzte sichere Position
 - `solstice.*`: Einstellwerte aus dem Debug-Menü, gespeichert mit "Save"
 - `aurora.*`: ausdrücklich gespeichertes Preset
@@ -68,7 +78,7 @@ Alles liegt in den Unity-PlayerPrefs:
 
 - `Lumen.bytes` enthält die ursprünglichen Modelle, neuere liegen in eigenen Dateien (siehe "Neue Modelle"). Den Aufbau beschreibt `LoadMeshes`.
 - `RunCycle.csv` enthält 120 Bilder mit je 79 Bewegungskanälen und wird mit `Blender/bake_motion.py` aus `Fernlicht.blend` erzeugt. Die Figur nutzt daraus noch Einzelbewegungen, die Gangarten nicht mehr.
-- Die Bewegung der Figur ist reine Darstellung und ändert keine Spielwerte. `Player/Fernlicht.BodyMotion.cs` berechnet die Haltung mit gedämpften Gelenken, `Fernlicht.Footwork.cs` setzt die Füße fest auf den Boden, `Fernlicht.Gestures.cs` enthält Aufheben, Angeln, Anlegen, Schlag und Treffer.
+- Die Bewegung der Figur ist reine Darstellung und ändert keine Spielwerte. `Player/Fernlicht.BodyMotion.cs` berechnet die Haltung mit gedämpften Gelenken, `Fernlicht.Footwork.cs` setzt die Füße auf den Boden und gleicht Kehrtwenden, Tempowechsel und Kniebeugung aus, `Fernlicht.Gestures.cs` enthält Aufheben, Angeln, Anlegen, Schlag und Treffer.
 - Die Stiefel sind eigene Modelle. `Blender/split_boots.py` trennt sie vom Schienbein, `build_player_gear.py` ruft es am Ende auf.
 
 ## Headless bauen
@@ -90,6 +100,10 @@ Das Projekt darf dabei nicht im Unity-Editor geöffnet sein. Das Ergebnis liegt 
 `Assets/Editor/FernSoak.cs` (Methode `FernSoak.Run`) spielt 50 Sekunden lang viele Welten mit zufälligen Eingaben durch und meldet Ausnahmen und unmögliche Zustände, zum Beispiel Tiere im Boden. Nach Änderungen an Welt, Tieren oder Bewegung ausführen.
 
 `Assets/Editor/FernUi.cs` (Methode `FernUi.Run`) nimmt alle Menüs und Anzeigen in mehreren Auflösungen auf und bedient sie mit simulierter Maus und simuliertem Controller. Die Umgebungsvariablen stehen am Anfang der Datei.
+
+`Assets/Editor/FernMotion.cs` (Methode `FernMotion.Run`) misst Tempo, Beschleunigung und Verdrehung der Füße beim Gehen, Rennen und Umkehren und nimmt Bildfolgen auf. Nach Änderungen an der Figur ausführen.
+
+`Assets/Editor/FernStar.cs` prüft den Respawnkanister (läuft in `FernCheck` mit). `FernStar.Run` nimmt Bilder vom Tragen, Platzieren und von der Rettung auf (Zielordner `FERN_OUT`).
 
 Diese Prüfungen nacheinander ausführen, nie gleichzeitig, auch nicht in zwei Projektkopien: Sie teilen sich die PlayerPrefs des Unity-Editors und würden sich gegenseitig Testwerte hinterlassen.
 
@@ -135,7 +149,7 @@ Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in
 
 | Skript | Datei | Inhalt |
 |---|---|---|
-| `build_creatures.py` | `CreatureModels.bytes` | alle Tiere |
+| `build_creatures.py` | `CreatureModels.bytes` | alle Tiere, Chromteile der Bären, Rakete, Respawnkanister |
 | `build_props.py` | `PropModels.bytes` | Felsen, Kakteen, Lampen, Dekoration |
 | `build_plants.py` | `PlantModels.bytes` | Bäume, Farne, Gräser, Blüten, Wolken, Berge, samt Fernmodellen |
 | `build_structures.py` | `StructureModels.bytes` | Iglu, Ruine, Dock, Wabe, Funkmast, Flugzeug, Shuttle, Werkzeuge, Inuit |
@@ -146,6 +160,8 @@ Kollision, Weltdaten und Kamera sind auf Drehpunkt, Stammradius und Durchgänge 
  Beim Start ersetzen sie gleichnamige Modelle aus `Lumen.bytes`. Zum Zurücknehmen eines Modells genügt es, es aus dem Bauskript zu entfernen und neu zu exportieren.
 
 Häufige Modelle haben eine vereinfachte Fassung für die Ferne (`FarModels.bytes`, gleicher Name mit angehängtem `~`). Pflanzen bringen ihre Fernmodelle aus `build_plants.py` selbst mit. Für alle Modelle aus der Liste `KEEP` nach Änderungen das Skript `Blender/build_far_models.py` neu ausführen, sonst springt das Aussehen bei 30 m Abstand. Harte Dekoration bekommt ihr Hindernis in `DecorHull` (`World/Fernlicht.Decor.cs`).
+
+Chrom rechnet `Island.shader` selbst (`_Chrome`, `materials[15]`), der Seestern hat eigenes Aufhelllicht (`_Fill`, `materials[16]`).
 
 ## Startbildschirm und Unity-Lizenz
 

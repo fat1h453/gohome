@@ -44,8 +44,17 @@ Display has text size, screen effects, lightning flashes and reduced camera moti
 
 Biomes and wildlife
 
-Jungle: lizards, monkeys, parrots, gorilla. Autumn: foxes, squirrels, bees, birds. Snow: wolves, huskies, a rescue dog, polar bears. Water: crabs, fish, sharks. Desert: beetles, scorpions, snakes, fire dinos.
+Jungle: lizards, monkeys, parrots, gorilla. Autumn: foxes, squirrels, bees, birds, brown bears in chrome shoes. Snow: wolves, huskies, a rescue dog, polar bears with burning chrome knuckle dusters. Water: crabs, fish, sharks. Desert: beetles, scorpions, snakes, fire dinos, jet wasps that fire tiny rockets.
 A yellow exclamation mark means an animal has noticed you, a red one means it is about to strike. The screen edge glows on the side the danger comes from. Animals are stronger and more alert at night.
+
+Respawn item
+
+Defeated enemies sometimes drop a yellow starfish with two propellers. It follows you like a pet. Press R (R3 on a controller) to place it, the compass shows where it is. If you die while it is placed, it carries you back there, says goodbye and flies away for good. You can only carry one, and placing a new one replaces the old one. The key can be changed under Options > Controls, all values are on the debug page Respawn Item.
+A placed starfish returns to your backpack when you start the game again, because every launch creates a new world.
+
+Editing texts
+
+Debug (P) > Texts lists every dialogue and display text of the game. Changes show at once, Save keeps them.
 
 Testing without sound
 
@@ -53,6 +62,6 @@ Windows\Fernlicht.exe -mute starts the game silently.
 
 Controller (Xbox layout, also Steam Deck)
 
-Left stick move, right stick look, A jump, X interact, B sneak, Y statistics. LB or left stick click sprint, LT aim, RT or RB attack. Menu button pause, View button debug menu.
+Left stick move, right stick look, A jump, X interact, B sneak, Y statistics, right stick click respawn item. LB or left stick click sprint, LT aim, RT or RB attack. Menu button pause, View button debug menu.
 In menus: D-pad or left stick select, left and right change sliders, A confirm, X reset a debug value, LB and RB change page, B back.
 On Steam Deck, add Windows/Fernlicht.exe as a non-Steam game, force a Proton version in its compatibility settings and choose a gamepad controller layout.

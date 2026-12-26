@@ -76,6 +76,7 @@ public sealed partial class Fernlicht
                     beePresent = false;
                     beeRespawn = Max(cfg.respawnTime, 3.24f);
                     flee = 0;
+                    MaybeDropStar(beeX, beeY, beeZ);
                 }
                 snowballFlying = false;
                 return;
@@ -115,6 +116,7 @@ public sealed partial class Fernlicht
                 target.recovery = 0;
                 if (target.kind == KindGorilla)
                     DropFishingRod(target);
+                MaybeDropStar(center.x, center.y, center.z);
             }
             Burst(center.x, center.y, center.z, "flake", 12, .13f);
             snowballFlying = false;
@@ -155,7 +157,7 @@ public sealed partial class Fernlicht
         dropX = gorilla.x;
         dropZ = gorilla.z;
         rodDropped = true;
-        Feedback("The gorilla dropped something!", 2.2f, true);
+        Feedback(Txt("feedback.gorilla"), 2.2f, true);
         Advance(StageRod);
     }
 
@@ -275,6 +277,8 @@ public sealed partial class Fernlicht
         enemy.recovery = 0;
         Sound(enemy.id, .45f);
         Burst(fxBeam, fyBeam, fzBeam, "light", 22, .14f);
+        if (enemy.kind != KindFish)
+            MaybeDropStar(fxBeam, fyBeam, fzBeam);
         if (enemy.kind == KindFish)
         {
             fishIndex = found;

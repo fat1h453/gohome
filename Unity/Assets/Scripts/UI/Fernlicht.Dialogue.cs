@@ -12,38 +12,39 @@ public sealed partial class Fernlicht
     float byScreen = 0;
     float bOpacity = 0; // Deckkraft der Sprechblase
     float bSize = 1; // Größe der Sprechblase
-    int speaker = 0; // Sprecher: 0 = Spielfigur, 1 = Inuit, 2 = Funk
+    int speaker = 0; // Sprecher: 0 = Spielfigur, 1 = Inuit, 2 = Funk, 3 = Seestern
+    const int SpeakerStar = 3;
 
-    /// <summary>Vorbereiteter Satz: Sprecher, Dauer in Sekunden und Text.</summary>
+    /// <summary>Vorbereiteter Satz: Sprecher, Dauer in Sekunden und Schlüssel des Textes in textTable.</summary>
     readonly struct SpokenLine
     {
         public readonly int speaker;
         public readonly float seconds;
-        public readonly string text;
+        public readonly string key;
 
-        public SpokenLine(int speaker, float seconds, string text)
+        public SpokenLine(int speaker, float seconds, string key)
         {
             this.speaker = speaker;
             this.seconds = seconds;
-            this.text = text;
+            this.key = key;
         }
     }
 
     static readonly SpokenLine[] spokenLines =
     {
-        new SpokenLine(0, 2.81f, "Mayday! Both engines\nare out!"),
-        new SpokenLine(0, 2.81f, "I... I made it."),
-        new SpokenLine(0, 2.81f, "That should hold."),
-        new SpokenLine(0, 2.81f, "Warm at last."),
-        new SpokenLine(1, 2.16f, "I need a fish for my soup."),
-        new SpokenLine(1, 3.16f, "My radio can reach\nthe rescue shuttle."),
-        new SpokenLine(1, 2.54f, "Thank you! I'll call them."),
-        new SpokenLine(2, 2.81f, "Shuttle here.\nWe have your signal."),
-        new SpokenLine(0, 1.57f, "There they are!"),
-        new SpokenLine(1, 2.15f, "Safe travels, my friend."),
-        new SpokenLine(0, 2.81f, "I'm going home."),
-        new SpokenLine(0, 2.81f, "A moment by the fire..."),
-        new SpokenLine(0, 2.81f, "My own patch of shade."),
+        new SpokenLine(0, 2.81f, "say.mayday"),
+        new SpokenLine(0, 2.81f, "say.awake"),
+        new SpokenLine(0, 2.81f, "say.grapple"),
+        new SpokenLine(0, 2.81f, "say.warm"),
+        new SpokenLine(1, 2.16f, "inuit.fish"),
+        new SpokenLine(1, 3.16f, "inuit.radio"),
+        new SpokenLine(1, 2.54f, "inuit.thanks"),
+        new SpokenLine(2, 2.81f, "radio.answer"),
+        new SpokenLine(0, 1.57f, "say.shuttle"),
+        new SpokenLine(1, 2.15f, "inuit.farewell"),
+        new SpokenLine(0, 2.81f, "say.home"),
+        new SpokenLine(0, 2.81f, "say.fire"),
+        new SpokenLine(0, 2.81f, "say.shade"),
     };
 
     /// <summary>Kurzer Kommentar mit Stimme, auf Wunsch als Sprechblase mit Text.</summary>
@@ -60,7 +61,11 @@ public sealed partial class Fernlicht
             speaker = 1;
         }
         else if (speechTimer <= 0)
+        {
             speaker = 0;
+            showFeedbackText = cfg.commentBubbles > .5f;
+            feedbackText = message;
+        }
         chatter = vocal ? .13f : .41f;
     }
 
@@ -168,15 +173,17 @@ public sealed partial class Fernlicht
         new Color(.93f, .66f, .27f),
         new Color(.2f, .72f, .62f),
         new Color(.6f, .5f, .92f),
+        new Color(.62f, .24f, .86f),
     };
     static readonly Color[] speakerPapers =
     {
         new Color(1f, .955f, .835f),
         new Color(.84f, .985f, .93f),
         new Color(.905f, .88f, 1f),
+        new Color(1f, .93f, .45f),
     };
-    readonly GUIStyle[] speechPlates = new GUIStyle[3];
-    readonly Texture2D[] speechTails = new Texture2D[3];
+    readonly GUIStyle[] speechPlates = new GUIStyle[4];
+    readonly Texture2D[] speechTails = new Texture2D[4];
     int speechCorner; // Eckengröße, für die die Grafiken gebaut wurden
 
     /// <summary>Baut die Grafiken der Sprechblasen im Stil der Oberfläche, für jeden Sprecher eine Farbe.</summary>
@@ -300,7 +307,7 @@ public sealed partial class Fernlicht
         if (!usingPad)
         {
             DrawPlate(spot, platePanel, .94f);
-            Write(spot, "E", 28, Cream, TextAnchor.MiddleCenter, true);
+            Write(spot, Txt("prompt.key"), 28, Cream, TextAnchor.MiddleCenter, true);
             return;
         }
         if (!padPrompt)
@@ -312,7 +319,14 @@ public sealed partial class Fernlicht
             padPrompt.Apply();
         }
         Picture(spot, padPrompt);
-        Write(spot, "X", 28, new Color(.55f, .86f, 1f), TextAnchor.MiddleCenter, true);
+        Write(
+            spot,
+            Txt("prompt.pad"),
+            28,
+            new Color(.55f, .86f, 1f),
+            TextAnchor.MiddleCenter,
+            true
+        );
     }
 
     const float SpeechWidth = 460; // größte Entwurfsbreite einer Sprechblase
@@ -359,7 +373,7 @@ public sealed partial class Fernlicht
                     ),
                     hint.x,
                     feedbackText,
-                    Mathf.Clamp(speaker, 0, 2),
+                    Mathf.Clamp(speaker, 0, 3),
                     Sat(feedbackTimer)
                 );
             }
@@ -367,7 +381,8 @@ public sealed partial class Fernlicht
         }
         if (bOpacity <= 0 || bubbleId < 0 || !HudShown(hudSpeech))
             return;
-        Vector2 design = SpeechSize(spokenLines[bubbleId].text);
+        string spoken = Txt(spokenLines[bubbleId].key);
+        Vector2 design = SpeechSize(spoken);
         Vector2 size = design * u * bSize;
         DrawSpeech(
             HudRect(
@@ -375,7 +390,7 @@ public sealed partial class Fernlicht
                 new Rect(speech.x - size.x * .5f, speech.y - size.y * .97f, size.x, size.y)
             ),
             design.x,
-            spokenLines[bubbleId].text,
+            spoken,
             spokenLines[bubbleId].speaker,
             bOpacity
         );

@@ -228,6 +228,49 @@ public sealed partial class Fernlicht
                 centre = 1.15f,
                 hitRadius = 1.05f,
             },
+            // Düsenwespe: schwebt auf Abstand und schießt Raketen, siehe Fernlicht.Wasps.cs
+            ["wasp"] = new Species
+            {
+                kind = KindWasp,
+                biome = BiomeDesert,
+                leash = 26,
+                speed = 5.4f,
+                stroll = 1.7f,
+                sense = 14,
+                strike = 12, // Schussweite
+                windup = .9f,
+                cooldown = 3.4f,
+                turn = 8,
+                radius = .4f,
+                width = .9f,
+                centre = 0, // e.y ist schon die Körpermitte
+                hitRadius = .6f,
+                punchable = true,
+            },
+            // Herbst: großes Tier mit Revier. Tagsüber lässt es sich mit Abstand umgehen.
+            ["brownBear"] = new Species
+            {
+                kind = KindBear,
+                biome = BiomeAutumn,
+                leash = 30,
+                speed = 4.2f,
+                stroll = 1.1f,
+                sense = 11.5f,
+                daySense = 7.5f,
+                strike = 2.3f,
+                reach = .5f,
+                windup = .8f,
+                cooldown = 3f,
+                turn = 3.8f,
+                step = 1.9f,
+                radius = .85f,
+                width = 1.25f,
+                centre = 1.1f,
+                hitRadius = 1.1f,
+                mouthY = 1.3f,
+                mouthForward = 1.35f,
+                breath = .5f,
+            },
         };
 
     static Species Forest() =>
@@ -289,6 +332,9 @@ public sealed partial class Fernlicht
         PlaceGroup("fireDino", 2);
         for (int i = 0; i < 2; i++)
             AddAnimal("shark", RX(BiomeWater, pondA, pondC), RZ(BiomeWater, pondA, pondC));
+        // Neue Arten nur hier anhängen, sonst ziehen die bisherigen Tiere um
+        PlaceGroup("brownBear", 2);
+        PlaceGroup("wasp", 4);
         layoutState = 0;
     }
 
@@ -336,6 +382,14 @@ public sealed partial class Fernlicht
         // Der Eisbär hält Abstand zum Iglu, damit der Weg dorthin zu schaffen bleibt
         if (Dist(a - nx, c - nz) < (species.kind == KindBear ? 40 : 16))
             return false;
+        // Der Braunbär lässt den Weg zum Bienenstock und zu den Seilen frei
+        if (species.kind == KindBear && k == BiomeAutumn)
+            if (
+                Dist(a - hiveX, c - hiveZ) < 24
+                || Dist(a - ropeAX, c - ropeAZ) < 16
+                || Dist(a - ropeBX, c - ropeBZ) < 16
+            )
+                return false;
         if (Dist(a - boxX, c - boxZ) < 14 || Dist(a - ropeAX, c - ropeAZ) < 9)
             return false;
         if (Dist(a - ropeBX, c - ropeBZ) < 9)

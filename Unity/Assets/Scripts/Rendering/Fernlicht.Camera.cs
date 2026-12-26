@@ -52,6 +52,9 @@ public sealed partial class Fernlicht
         }
         float limit = Segment(x, head, z, ax, ay, az, .161f, true);
         ratio = Min(ratio, Max(.153f, limit - .017f));
+        // Beim Rettungsflug über die Bäume würde jeder Ast die Kamera heranreißen
+        if (state == StateRescue && !grounded)
+            ratio = Max(ratio, Sat((rescueTime - RescueCome - RescueLift) * 3));
         cameraReach = Min(ratio, Lerp(cameraReach, ratio, (clock - lastCameraTime) * 7));
         lastCameraTime = clock;
         ratio = cameraReach;

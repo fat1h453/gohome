@@ -206,6 +206,7 @@ public sealed partial class Fernlicht
             }
         }
         Spawn();
+        ResetStar(code == 0);
         Nearby();
     }
 

@@ -94,6 +94,9 @@ public sealed partial class Fernlicht
             case KindDino:
                 DrawDino(e, p, sink);
                 break;
+            case KindWasp:
+                DrawWasp(e, p, sink);
+                break;
         }
     }
 
@@ -172,6 +175,8 @@ public sealed partial class Fernlicht
         float b = Atan2(-(ez - kz), -(ey - ky));
         Put(upper, hip.x, hip.y, hip.z, 0, a, 0, side, 1, 1, true);
         Put(lower, hip.x, ky, kz, 0, b, 0, side, 1, 1, true);
+        limbKnee = new Vector3(hip.x, ky, kz);
+        limbTilt = b;
         return new Vector3(hip.x, ey, ez);
     }
 
@@ -280,9 +285,13 @@ public sealed partial class Fernlicht
         parent = body;
     }
 
-    /// <summary>Eisbär. Vor dem Prankenhieb richtet er sich hoch auf.</summary>
+    /// <summary>
+    /// Eisbär mit brennenden Chrom-Schlagringen und Braunbär mit Chromschuhen. Vor dem Prankenhieb richten sie sich
+    /// hoch auf. Beide Modellsätze haben gleiche Maße und Drehpunkte.
+    /// </summary>
     void DrawBear(Animal e, Pose p, float sink)
     {
+        bool brown = e.id == "brownBear";
         Stand(e, p, .75f * p.strike, .42f, sink, 1.05f);
         Matrix4x4 ground = parent;
         float rear = p.charge * (1 - p.strike);
@@ -311,12 +320,28 @@ public sealed partial class Fernlicht
                 foot.y += .3f * p.strike * (s > 0 ? 1 : .25f);
             }
             foot.y += .4f * p.fallen;
-            Limb("bearLeg", "bearPaw", hip, foot, .42f, .43f, end > 0 ? -1 : 1, s);
+            Limb(
+                brown ? "brownLeg" : "bearLeg",
+                brown ? "brownPaw" : "bearPaw",
+                hip,
+                foot,
+                .42f,
+                .43f,
+                end > 0 ? -1 : 1,
+                s
+            );
+            if (brown)
+                Wear("bearShoe", s, cfg.brownShoeSize);
+            else if (end > 0)
+            {
+                Wear("bearKnuckle", s, cfg.bearKnuckleSize);
+                KnuckleFlames(e, p, s);
+            }
         }
         parent = ground * trunk;
-        Put("bearBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        Put(brown ? "brownBody" : "bearBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         Matrix4x4 body = Joint(
-            "bearHead",
+            brown ? "brownHead" : "bearHead",
             0,
             .16f,
             .92f,
@@ -329,7 +354,7 @@ public sealed partial class Fernlicht
             .05f * Sin(p.step) * p.pace
         );
         Part(
-            "bearJaw",
+            brown ? "brownJaw" : "bearJaw",
             0,
             -.07f,
             .24f,
@@ -832,6 +857,7 @@ public sealed partial class Fernlicht
             : e.kind == KindShark ? 1.5f
             : e.kind == KindScorpion ? 1.95f
             : e.kind == KindSnake ? 1.55f
+            : e.kind == KindWasp ? .75f
             : 2.3f;
         float shown = striking
             ? Sat((e.windSpan - e.wind) * 9)

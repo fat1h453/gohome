@@ -232,8 +232,7 @@ public sealed partial class Fernlicht
             if (!LeavesGround(foot, phase, duty, span, heading))
             {
                 float stand = Sat(phase / duty);
-                float push =
-                    Lerp(.72f, 1, runness) * (1 - .35f * bodyLow) * (1 - .3f * poseHeat);
+                float push = Lerp(.72f, 1, runness) * (1 - .35f * bodyLow) * (1 - .3f * poseHeat);
                 float pitch =
                     touch * (1 - Sat(stand / .2f)) + push * Curve(Sat((stand - .58f) / .42f));
                 PivotFoot(foot, heading, ref pitch, dt);
@@ -335,7 +334,9 @@ public sealed partial class Fernlicht
     )
     {
         // Wechselt das Ziel mitten im Schritt, biegt der Fuß weich dorthin ab
-        foot.goal = foot.aimed ? Vector3.Lerp(foot.goal, target, Ease(16 + 16 * outrun, dt)) : target;
+        foot.goal = foot.aimed
+            ? Vector3.Lerp(foot.goal, target, Ease(16 + 16 * outrun, dt))
+            : target;
         foot.aimed = true;
         float t = foot.t,
             along = Curve(Mathf.Pow(t, 1 - .3f * foot.hurry)),
@@ -345,8 +346,7 @@ public sealed partial class Fernlicht
         // Beginnt der Schritt schon in der Luft, kommt nur die fehlende Höhe dazu
         lift = Max(0, lift - Max(0, foot.from.y - FootGround(foot.from.x, foot.from.z, h)));
         float arc = Sin(3.1415927f * Mathf.Pow(t, .8f));
-        foot.at.y =
-            foot.from.y + (ground - foot.from.y) * along + lift * arc * (.35f + .65f * arc);
+        foot.at.y = foot.from.y + (ground - foot.from.y) * along + lift * arc * (.35f + .65f * arc);
         // Nicht durch Buckel im Gelände
         foot.at.y = Max(Min(foot.at.y, h + .45f), FootGround(foot.at.x, foot.at.z, h));
         float turn = Delta(heading + foot.side * .09f - foot.yaw);
@@ -382,7 +382,7 @@ public sealed partial class Fernlicht
             front = foot.side * (-.025f - .1f * poseAlert) - .02f;
         if (bodyLow > .3f)
             front -= foot.side * .09f * bodyLow;
-        if (state == StateDying || state == StateDead)
+        if (Fallen)
         {
             // Auf den Knien liegen die Füße hinter der Figur
             float kneel = Curve(Sat((deathTimer - .3f) * 2));
@@ -396,7 +396,7 @@ public sealed partial class Fernlicht
     /// <summary>Im Stand: Füße einzeln nachsetzen, sobald sie zu weit vom Ruheplatz weg sind.</summary>
     void RestFeet(float h, float dt)
     {
-        bool kneeling = (state == StateDying || state == StateDead) && deathTimer > .3f;
+        bool kneeling = Fallen && deathTimer > .3f;
         // Gleich nach dem Anhalten darf ein Fuß etwas versetzt stehen, erst später rückt er bequem nach
         float room = Lerp(.2f, .11f, Sat(restTime - .7f)) - .08f * poseAlert;
         float worst = 0;

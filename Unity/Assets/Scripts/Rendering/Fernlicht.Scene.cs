@@ -11,7 +11,7 @@ public sealed partial class Fernlicht
     Material caster; // Material für das Schattenbild
     UnityEngine.Rendering.CommandBuffer depthPass; // Zeichenbefehle für das Schattenbild
     int Centre; // Shader-Kennung für den Mittelpunkt des Schattenbilds
-    Material[] materials; // 0 Standard, 1 Himmel, 2 Meer, 3 Pflanzen, 4/9/11 HP-Anzeige, 5 Leuchtfeuer, 6 Nachttiere, 7 Tieraugen, 8/12/13 Figur, 10 Heilstation, 14 Schneeball
+    Material[] materials; // 0 Standard, 1 Himmel, 2 Meer, 3 Pflanzen, 4/9/11 HP-Anzeige, 5 Leuchtfeuer, 6 Nachttiere, 7 Tieraugen, 8/12/13 Figur, 10 Heilstation, 14 Schneeball, 15 Chrom, 16 Seestern
     Matrix4x4 parent; // Bezugspunkt für zusammengesetzte Modelle
     Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>(); // Modelle aus Lumen.bytes nach Name
 
@@ -232,6 +232,7 @@ public sealed partial class Fernlicht
         }
         DrawDecor();
         Fauna();
+        DrawStars();
         Weather();
         if (
             state == StateEditor
@@ -239,6 +240,7 @@ public sealed partial class Fernlicht
             || state == StatePaused
             || state == StateDead
             || state == StateDying
+            || state == StateRescue
         )
         {
             Person(x, y, z, dir, coat ? 1 : 0, false);
@@ -444,6 +446,7 @@ public sealed partial class Fernlicht
         materials[9].SetVector("_LevelPulse", levelPulse);
         materials[11].SetVector("_LevelPulse", levelPulse);
         materials[6].SetFloat("_NightLevel", Sat((.58f - daylight) / .3f));
+        materials[15].SetFloat("_NightLevel", Sat((.58f - daylight) / .3f));
     }
 
     /// <summary>Setzt den Bezugspunkt für zusammengesetzte Modelle.</summary>
@@ -499,6 +502,10 @@ public sealed partial class Fernlicht
                     );
         else if (renderingCanister)
             mat = materials[10];
+        else if (renderingChrome)
+            mat = materials[15];
+        else if (id.StartsWith("star", System.StringComparison.Ordinal))
+            mat = materials[16];
         else
             mat = materials[
                 id == "exo"

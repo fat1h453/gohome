@@ -51,10 +51,14 @@ public sealed partial class Fernlicht
         var line = new Rect(0, top, ScreenW, 70 * unit);
         title.normal.textColor = new Color(.02f, .06f, .09f, 1);
         GUI.color = new Color(1, 1, 1, text * .8f);
-        GUI.Label(new Rect(3 * unit, top + 3 * unit, line.width, line.height), IntroText, title);
+        GUI.Label(
+            new Rect(3 * unit, top + 3 * unit, line.width, line.height),
+            Txt("intro.title"),
+            title
+        );
         title.normal.textColor = new Color(1f, .91f, .7f, 1);
         GUI.color = new Color(1, 1, 1, text);
-        GUI.Label(line, IntroText, title);
+        GUI.Label(line, Txt("intro.title"), title);
         float width = 430 * unit * Curve(Sat((introTime - .6f) / .8f));
         GUI.color = new Color(.42f, .96f, .83f, text * .9f);
         GUI.DrawTexture(
@@ -63,8 +67,6 @@ public sealed partial class Fernlicht
         );
         GUI.color = old;
     }
-
-    const string IntroText = "Made with fantasy by FT <3";
 
     /// <summary>Malt eine Abendszene: Himmel, gestreifte Retro-Sonne und Dschungel als Silhouette.</summary>
     static Texture2D MakeIntroBackdrop(int width, int height)

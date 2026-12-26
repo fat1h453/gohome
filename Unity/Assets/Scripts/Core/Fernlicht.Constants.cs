@@ -10,6 +10,7 @@ public sealed partial class Fernlicht
     const int StateFinished = 6; // Endbildschirm
     const int StateDead = 7; // Todesbildschirm
     const int StateDying = 8; // Todessequenz
+    const int StateRescue = 9; // der platzierte Seestern bringt die Figur zurück, siehe Fernlicht.RespawnStar.cs
 
     // Biome (biome, Zone)
     const int BiomeJungle = 0;
@@ -28,12 +29,13 @@ public sealed partial class Fernlicht
     const int KindLizard = 7;
     const int KindMonkey = 8;
     const int KindDog = 9; // Husky und Lawinenhund
-    const int KindBear = 10;
+    const int KindBear = 10; // Eisbär und Braunbär
     const int KindShark = 11;
     const int KindScorpion = 12;
     const int KindSnake = 13;
     const int KindDino = 14; // Feuer-Dino
     const int KindBird = 15; // Papagei und Vogel, siehe Fernlicht.Birds.cs
+    const int KindWasp = 16; // Düsenwespe, siehe Fernlicht.Wasps.cs
 
     // Questschritt (stage). 2 sowie 4 bis 6 stammen aus alten Spielständen und werden beim Laden zu 3.
     const int StageStart = 0;

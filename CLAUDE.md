@@ -4,7 +4,7 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 
 ## Stand (26.12.2026)
 
-- Alle 8 Phasen aus `KI-PLAN.md` sind umgesetzt. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
+- Alle 6 Aufgaben aus dem aktuellen `KI-PLAN.md` sind umgesetzt (Laufanimation, Respawnkanister, Laubgeräusche, Häufigkeit der Atmungskanister, Textseite, neue Tiere), ebenso die 8 Phasen des Vorgängers. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
 - Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut. Körper, Gesicht, Haare und Kleidung der Spielfigur sind bewusst unverändert.
 - Noch nie geprüft: Steam Deck, echter Controller, Klänge nach Gehör, Schwierigkeitswerte (auch Cozy und Hard), Bewegungen in Echtzeit. Offene Punkte: `POTENZIELLE-PROBLEME.md`.
 
@@ -38,6 +38,8 @@ Eine einzige Komponente, `Fernlicht`, als `partial class` unter `Unity/Assets/Sc
 | Oberfläche, Sprechblasen, HUD-Editor | `UI/` |
 | Modelle | `Blender/build_*.py` schreiben `Unity/Assets/Resources/*Models.bytes` |
 | Klänge | `Tools/generate_sounds.py` |
+| Texte im Spiel | `UI/Fernlicht.Texts.cs`, nie fest in den Code schreiben |
+| Respawnkanister (Seestern) | `Player/Fernlicht.RespawnStar.cs`, `Rendering/Fernlicht.StarRendering.cs` |
 
 ## Was nicht brechen darf
 
@@ -63,9 +65,11 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 | `FernSoak.Run` | Dauertest mit zufälligen Eingaben. Nach Änderungen an Welt, Tieren oder Bewegung. |
 | `FernUi.Run` | Bilder und Bedienung aller Menüs. Zielordner: Umgebungsvariable `FERN_OUT`. |
 | `FernShot.Run` | Bilder aus dem Spiel nach einer Liste (`FERN_SHOTS`, `FERN_OUT`), Format am Anfang der Datei. |
+| `FernMotion.Run` | Misst die Fußbewegung der Figur. Nach Änderungen an der Laufanimation. |
+| `FernStar.Run` | Bilder vom Respawnkanister, Zielordner `FERN_OUT`. |
 | `FernBuild.Windows` | Baut `Windows/Fernlicht.exe`, zusätzlich `-buildTarget Win64` angeben. |
 
-- `FernCheck`, `FernSoak` und `FernUi` **nie gleichzeitig** ausführen, auch nicht in Projektkopien: Sie teilen sich die PlayerPrefs des Editors.
+- Alle Prüfungen (`Fern*`) **nie gleichzeitig** ausführen, auch nicht in Projektkopien: Sie teilen sich die PlayerPrefs des Editors.
 - Änderungen am Aussehen immer auf Bildern ansehen, alt gegen neu.
 - `Windows/` ist nicht in Git. Nach Codeänderungen neu bauen, `Unity-Start.cmd` startet sonst die alte Fassung.
 - Ein Probelauf des fertigen Spiels schreibt unter `HKCU\Software\Lumen Transit`. Dort liegen auch echte Spielstände, also nur löschen, wenn der Schlüssel vorher nicht da war.

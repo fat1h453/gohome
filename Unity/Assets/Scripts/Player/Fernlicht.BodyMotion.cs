@@ -380,7 +380,7 @@ public sealed partial class Fernlicht
             return false;
         if (state == StateEnding || state == StateFinished)
             return h > y + .05f;
-        return state != StateDying && state != StateDead && (!grounded || grapple > 0);
+        return !Fallen && (!grounded || grapple > 0);
     }
 
     /// <summary>Lässt alle Gelenke ihren Zielen folgen, in kleinen Schritten, damit auch 20 Bilder je Sekunde stabil sind.</summary>
@@ -465,8 +465,10 @@ public sealed partial class Fernlicht
         PoseGaze(dt, jumped);
         // Bis hierher gilt die Kopfneigung zur Welt, das Gelenk sitzt aber am geneigten Oberkörper
         headNod.goal -= torsoLean.goal * .8f;
-        if (state == StateDying || state == StateDead)
+        if (Fallen)
             PoseFall();
+        else if (state == StateRescue)
+            PoseGoodbye();
     }
 
     /// <summary>Grundbewegung im Stehen, Gehen, Rennen und Schleichen.</summary>
@@ -638,7 +640,7 @@ public sealed partial class Fernlicht
             PoseGrapple(blend);
             return;
         }
-        bool floating = state == StateEnding || state == StateFinished;
+        bool floating = state == StateEnding || state == StateFinished || state == StateRescue;
         float rise = floating ? 0 : Sat(v * .16f), // 1 = kräftig nach oben
             fall = floating ? .25f : Sat(-v * .13f),
             speed = Sat(Dist(bodyU, bodyW) * .25f);
@@ -758,6 +760,25 @@ public sealed partial class Fernlicht
             arm.elbow.Aim(Track(fallElbowTrack, t - (s == 1 ? .06f : 0)), weight);
             arm.spread.Aim(.12f, weight);
         }
+    }
+
+    /// <summary>Abschied vom Seestern: Die Figur drückt ihn an sich und winkt zurück.</summary>
+    void PoseGoodbye()
+    {
+        float t = rescueTime - RescueArrival;
+        if (t < 0)
+            return;
+        float hug = Curve(Sat(t * 2 - .5f)) * (1 - Curve(Sat((t - RescueHug + .2f) * 3))),
+            wave = Curve(Sat((t - RescueHug - .3f) * 3)),
+            size = cfg.starPlacedSize;
+        torsoLean.Aim(.12f, hug);
+        headNod.Aim(.25f, hug);
+        for (int s = -1; s <= 1; s += 2)
+            ReachLocal(s, new Vector3(.16f * s, .28f, .3f + .12f * size), hug);
+        // Winkende Hand über der Schulter
+        var hand = new Vector3(.42f + .12f * Sin(clock * 9), .95f, .12f);
+        ReachLocal(1, hand, wave);
+        headTurn.Aim(0, Max(hug, wave));
     }
 
     /// <summary>

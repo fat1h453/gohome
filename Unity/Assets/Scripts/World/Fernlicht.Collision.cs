@@ -127,7 +127,10 @@ public sealed partial class Fernlicht
         Box("resident", nx, H(nx, nz), nz, .63f, 2, .63f, 0);
     }
 
-    /// <summary>Prüft, ob ein Hindernis noch da ist. Seile und Kiste verschwinden nach dem Einsammeln.</summary>
+    /// <summary>
+    /// Prüft, ob ein Hindernis noch da ist. Seile und Kiste verschwinden nach dem Einsammeln, Stationen über den
+    /// Regler im Debug-Menü.
+    /// </summary>
     bool Exists(string id)
     {
         if (id == "spoolA")
@@ -136,7 +139,7 @@ public sealed partial class Fernlicht
             return ropes == 0 || ropes == 1;
         if (id == "pulse")
             return stage < StageSuit;
-        return true;
+        return id != HiddenStation;
     }
 
     /// <summary>Schiebt einen Körper aus Hindernissen heraus. Ergebnis steht in solvedX, solvedZ, solvedFloor und solvedRoof.</summary>
@@ -310,15 +313,13 @@ public sealed partial class Fernlicht
         }
         foreach (var p in solids)
         {
-            var box = Body(p.id).AddComponent<BoxCollider>();
-            box.transform.SetPositionAndRotation(
-                new Vector3(p.x, (p.y + p.top) * .5f, p.z),
-                Quaternion.Euler(0, p.a * Mathf.Rad2Deg, 0)
-            );
-            box.size = new Vector3(2 * p.rx, p.top - p.y, 2 * p.rz);
+            if (p.id == "wood" || p.id == HiddenStation)
+                continue;
+            BoxCollider box = SolidBody(p);
             if (p.id == "pulse" || p.id.StartsWith("spool"))
                 pickups.Add(box);
         }
+        BuildStationBodies();
         for (int i = 0; i < creatures.Count + 3; i++)
         {
             var capsule = Body(
@@ -329,14 +330,26 @@ public sealed partial class Fernlicht
                 )
                 .AddComponent<CapsuleCollider>();
             bool gorilla = i >= 3 && creatures[i - 3].kind == 6;
+            // Biene, gefangener Fisch, Fische und Wespen
+            bool small =
+                i < 3 || creatures[i - 3].kind == KindFish || creatures[i - 3].kind == KindWasp;
             capsule.radius = i == 0 ? .304f : (gorilla ? .56f : .35f);
-            capsule.height =
-                i == 0
-                    ? 1.86f
-                    : (gorilla ? 2.45f : (i < 3 || creatures[i - 3].kind == 5 ? .7f : 1.19f));
+            capsule.height = i == 0 ? 1.86f : (gorilla ? 2.45f : (small ? .7f : 1.19f));
             actors.Add(capsule);
         }
         SyncBodies();
+    }
+
+    /// <summary>Kollisionskörper eines festen Hindernisses.</summary>
+    BoxCollider SolidBody(Thing p)
+    {
+        var box = Body(p.id).AddComponent<BoxCollider>();
+        box.transform.SetPositionAndRotation(
+            new Vector3(p.x, (p.y + p.top) * .5f, p.z),
+            Quaternion.Euler(0, p.a * Mathf.Rad2Deg, 0)
+        );
+        box.size = new Vector3(2 * p.rx, p.top - p.y, 2 * p.rz);
+        return box;
     }
 
     /// <summary>Erzeugt ein leeres Objekt unter dem Wurzelobjekt der Welt.</summary>
@@ -350,6 +363,7 @@ public sealed partial class Fernlicht
     /// <summary>Gleicht die Unity-Kollisionskörper mit dem Spielzustand ab.</summary>
     void SyncBodies()
     {
+        UpdateStations();
         foreach (var box in pickups)
             box.enabled = Exists(box.name);
         actors[0].height = sneak ? 1.44f : 1.859f;
@@ -362,9 +376,11 @@ public sealed partial class Fernlicht
         {
             Animal e = creatures[i];
             actors[i + 3].enabled = e.health > 0;
+            // Bei Schwimmern und Fliegern ist e.y schon die Körpermitte
+            bool floats = e.kind == KindFish || e.kind == KindShark || e.kind == KindWasp;
             actors[i + 3].transform.position = new Vector3(
                 e.x,
-                e.y + (e.kind == KindFish || e.kind == KindShark ? 0 : actors[i + 3].height * .5f),
+                e.y + (floats ? 0 : actors[i + 3].height * .5f),
                 e.z
             );
         }

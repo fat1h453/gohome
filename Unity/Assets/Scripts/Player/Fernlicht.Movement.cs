@@ -218,10 +218,7 @@ public sealed partial class Fernlicht
         if (sp > .35f)
         {
             dir += Delta(Atan2(u, w) - dir) * dt * 16;
-            gait +=
-                (u * Sin(dir) + w * Cos(dir) < -.1f ? -1 : 1)
-                * dt
-                * GaitRate(sp);
+            gait += (u * Sin(dir) + w * Cos(dir) < -.1f ? -1 : 1) * dt * GaitRate(sp);
             foot -= dt;
             if (grounded && foot <= 0)
             {

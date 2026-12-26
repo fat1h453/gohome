@@ -48,7 +48,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         if (state == StatePaused)
         {
             state = resumeState;
-            Lock(state == StatePlaying || state == StateCrash);
+            Lock(state == StatePlaying || state == StateCrash || state == StateRescue);
             return;
         }
         resumeState = state;
@@ -81,6 +81,12 @@ public sealed partial class Fernlicht : MonoBehaviour
             }
             return;
         }
+        if (state == StateRescue)
+        {
+            TickRescue(dt);
+            TickMotes(dt);
+            return;
+        }
         feedbackTimer = Max(0, feedbackTimer - dt);
         chatter -= dt;
         catchTime = Max(0, catchTime - dt);
@@ -99,27 +105,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         speechTimer = Max(0, speechTimer - dt);
         PassTime(dt);
         TickWeather(dt);
-        for (int i = 0; i < motes.Count; i++)
-        {
-            Particle f = motes[i];
-            if (f.ttl <= 0)
-                continue;
-            f.x += f.u * dt;
-            f.y += f.v * dt;
-            f.z += f.w * dt;
-            if (f.id == "airBubble")
-                f.v += .13f * dt;
-            else if (f.id == "breath")
-            {
-                f.v += .14f * dt;
-                f.size += .19f * dt;
-                f.u = Lerp(f.u, Sin(clock + f.z) * .11f, dt * .7f);
-                f.w = Lerp(f.w, Cos(clock * .8f + f.x) * .11f, dt * .7f);
-            }
-            else
-                f.v -= 5.08f * dt;
-            f.ttl -= dt;
-        }
+        TickMotes(dt);
         if (state == StatePlaying && biome == BiomeSnow)
         {
             playerBreathTimer -= dt;
@@ -203,6 +189,7 @@ public sealed partial class Fernlicht : MonoBehaviour
 
         bool beforeGround = grounded;
         Travel(dt);
+        TickStar(dt);
         Swarm(dt);
         Nearby();
         airBlend = Lerp(airBlend, grounded ? 0 : 1, dt * 14);
@@ -253,6 +240,32 @@ public sealed partial class Fernlicht : MonoBehaviour
         camY = Lerp(camY, y, dt * (grapple > 0 ? 14 : 8.7f));
         zoom = Lerp(zoom, aim ? 1 : 0, dt * 9);
         tilt = Lerp(tilt, 0, dt * 6.86f);
+    }
+
+    /// <summary>Bewegt alle Partikel.</summary>
+    void TickMotes(float dt)
+    {
+        for (int i = 0; i < motes.Count; i++)
+        {
+            Particle f = motes[i];
+            if (f.ttl <= 0)
+                continue;
+            f.x += f.u * dt;
+            f.y += f.v * dt;
+            f.z += f.w * dt;
+            if (f.id == "airBubble")
+                f.v += .13f * dt;
+            else if (f.id == "breath")
+            {
+                f.v += .14f * dt;
+                f.size += .19f * dt;
+                f.u = Lerp(f.u, Sin(clock + f.z) * .11f, dt * .7f);
+                f.w = Lerp(f.w, Cos(clock * .8f + f.x) * .11f, dt * .7f);
+            }
+            else
+                f.v -= 5.08f * dt;
+            f.ttl -= dt;
+        }
     }
 
     /// <summary>Führt die Simulation in festen Schritten von 1/90 Sekunde aus, unabhängig von der Bildrate.</summary>
@@ -348,7 +361,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             }
         }
         var shader = Resources.Load<Shader>("Island");
-        materials = new Material[15];
+        materials = new Material[17];
         for (int i = 0; i < 4; i++)
         {
             materials[i] = new Material(shader);
@@ -382,6 +395,10 @@ public sealed partial class Fernlicht : MonoBehaviour
         materials[14].SetColor("_CharacterTint", Color.white);
         materials[14].SetColor("_SkinTint", Color.white);
         materials[14].SetFloat("_SnowGlove", 1f);
+        materials[15] = new Material(materials[6]); // Chromteile der Bären
+        materials[15].SetFloat("_Chrome", 1);
+        materials[16] = new Material(materials[0]); // Seestern
+        materials[16].SetFloat("_Fill", .34f);
         characterPalette = PlayerPrefs.GetInt("fernlicht.characterPalette", 0);
         SetCharacterPalette(characterPalette);
         characterGender = PlayerPrefs.GetInt("fernlicht.characterGender", 0);
@@ -415,6 +432,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         Roll(0);
         Layout();
         statsKey = (KeyCode)PlayerPrefs.GetInt("fernlicht.statsKey", (int)KeyCode.V);
+        respawnKey = (KeyCode)PlayerPrefs.GetInt("fernlicht.respawnKey", (int)KeyCode.R);
         StartGame(stored > 0);
         LoadTuning();
         life = maxLife * .3f;
@@ -503,6 +521,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         PlayerPrefs.DeleteKey("nacht.ledge");
         PlayerPrefs.DeleteKey("nacht.dropX");
         PlayerPrefs.DeleteKey("nacht.dropZ");
+        PlayerPrefs.DeleteKey("fernlicht.respawnStar");
         PlayerPrefs.Save();
         UnityEngine.Random.InitState(unchecked((int)System.DateTime.UtcNow.Ticks));
         UnityEngine.SceneManagement.SceneManager.LoadScene(
@@ -555,7 +574,12 @@ public sealed partial class Fernlicht : MonoBehaviour
         bool click = !Application.isMobilePlatform && Input.GetMouseButtonDown(0);
         if (debugOpen)
         {
-            if (Down(KeyCode.P) || Down(KeyCode.Escape) || Down(PadB) || Down(PadView))
+            if (
+                Down(KeyCode.P) && !TypingText
+                || Down(KeyCode.Escape)
+                || Down(PadB)
+                || Down(PadView)
+            )
             {
                 if (!CloseSubMenu())
                     CloseTools();
@@ -569,6 +593,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         {
             skillStatsOpen = !skillStatsOpen;
         }
+        else if ((Down(respawnKey) || Down(PadRightStick)) && state == StatePlaying)
+            PlaceStar();
         else if (
             !characterEditorOpen
             && (Down(KeyCode.Escape) || Down(PadMenu) || Down(PadB) && state == StatePaused)

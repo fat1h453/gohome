@@ -271,7 +271,7 @@ public sealed partial class Fernlicht
         float text = track.xMax + 12 * uiScale;
         Write(
             new Rect(text, area.y, area.xMax - text, area.height),
-            value ? "On" : "Off",
+            Txt(value ? "menu.on" : "menu.off"),
             19,
             value ? Mint : Dim
         );

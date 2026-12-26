@@ -96,11 +96,7 @@ public sealed partial class Fernlicht
                 biome == BiomeSnow && coat ? .22f : .52f
             );
             if (feedbackTimer <= 0 && ((biome == BiomeSnow && !coat) || heat > 68))
-                Feedback(
-                    biome == BiomeSnow ? "I'm freezing!" : "It's way too hot here!",
-                    2.4f,
-                    true
-                );
+                Feedback(Txt(biome == BiomeSnow ? "feedback.cold" : "feedback.hot"), 2.4f, true);
             reactionTime = biome == BiomeSnow && coat ? Rand(10, 18) : Rand(3.4f, 5.3f);
         }
         bool atFire = nearestFire >= 0 && biome != BiomeDesert && (biome != BiomeSnow || coat);
@@ -108,7 +104,7 @@ public sealed partial class Fernlicht
         {
             fireComforted = false;
             Sound("heal", .59f);
-            Feedback("The air is filtered here. I can breathe again.", 2.2f, true);
+            Feedback(Txt("feedback.air"), 2.2f, true);
         }
         if (atFire && life < maxLife - 1)
         {
@@ -130,7 +126,7 @@ public sealed partial class Fernlicht
             {
                 fireComforted = true;
                 Sound("well", .64f);
-                Feedback("I'm feeling great again!", 2.2f, true);
+                Feedback(Txt("feedback.healed"), 2.2f, true);
             }
         }
         wasAtFire = atFire;
