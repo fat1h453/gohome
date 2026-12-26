@@ -68,3 +68,21 @@ Ermögliche es, sämtliche Dialogtexte direkt im Debug-Menü zu bearbeiten. Dazu
 - Die Dialoge zwischen dem Spieler und dem Inuit
 - Sämtliche Feedback-Dialoge
 - Alle weiteren Dialog- und Anzeigetexte
+
+## 6. Neue Tiere und Anpassungen der Tierwelt
+
+### Herbstbiom
+
+Füge einen Braunbären hinzu, der chromfarbene Schuhe trägt.
+
+### Winterbiom
+
+Der Eisbär trägt chromfarbene Schlagringe.
+
+### Wüstenbiom
+
+Füge neue Wespen mit Düsenantrieb hinzu, die winzige Raketen abschießen können.
+
+### Debug-Menü
+
+Alle Werte der neuen und angepassten Tiere sollen wie bei den übrigen Tieren jederzeit im Debug-Menü konfigurierbar sein.
