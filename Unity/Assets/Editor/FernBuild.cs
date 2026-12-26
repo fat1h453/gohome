@@ -51,7 +51,7 @@ public static class FernBuild
     [MenuItem("Fernlicht/Build Android APK")]
     public static void AndroidApk()
     {
-        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Android"));
+        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Android-Game-Build"));
         Directory.CreateDirectory(dir);
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.fernlicht.castaway");
         PlayerSettings.productName = "Fernlicht";

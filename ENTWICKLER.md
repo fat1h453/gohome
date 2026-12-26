@@ -225,3 +225,8 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 - Menüfarben nur über `theme`, nie fest im Code. Die Farbtöne stehen auf der Debug-Seite Menus.
 - `FernMenu.Check` läuft in `FernCheck.Run` mit. `FernMenu.Run` macht Bilder der Fahrt (`FERN_OUT`, mit `FERN_MENU` nur einzelne Szenen).
 - Das Display baut `Blender/build_menu_device.py`, die Menüklänge `Tools/generate_sounds.py`.
+## Android
+
+- `Unity-Android-Build.cmd` oder `FernBuild.AndroidApk` (mit `-buildTarget Android`) baut `Android-Game-Build/Fernlicht.apk` für ARM64 im Querformat. Dafür braucht Unity das Modul Android Build Support.
+- Bedienung über Touch-Tasten (`Input/Fernlicht.Input.cs`). USE steht für E: reden, greifen, aufheben. Sprinten und Schleichen rasten auf dem Handy von Haus aus ein.
+- `_android_build/` ist ein alter Stand und wird dafür nicht gebraucht.

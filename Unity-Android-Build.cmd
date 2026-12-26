@@ -7,8 +7,8 @@ if not exist "%EDITOR%" goto missing
 echo Building Fernlicht for Android. Close the project in Unity first.
 start "" /wait "%EDITOR%" -batchmode -quit -projectPath "%~dp0Unity" -buildTarget Android -executeMethod FernBuild.AndroidApk -logFile "%~dp0Unity-Android-Build.log"
 if errorlevel 1 goto failed
-if not exist "Android\Fernlicht.apk" goto failed
-echo APK created at Android\Fernlicht.apk
+if not exist "Android-Game-Build\Fernlicht.apk" goto failed
+echo APK created at Android-Game-Build\Fernlicht.apk
 exit /b 0
 :missing
 echo Unity 6000.3.10f1 was not found. Set UNITY_EDITOR to Unity.exe.

@@ -110,3 +110,4 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-66** Alle Äste an den Dschungelbäumen werden einzeln gezeichnet. Auf dem Steam Deck ist das nicht gemessen.
 - **P-67** Auflösung und FPS-Limit sind im fertigen Spiel nicht an mehreren Bildschirmen geprüft, auf dem Steam Deck gar nicht.
 - **P-68** Die Menügeräusche und die Klänge des Vtistics-Menüs sind nur gemessen, nicht nach Gehör geprüft.
+- **P-69** Die APK ist noch auf keinem Handy gestartet worden. Bildrate, Speicher und Größe der Touch-Tasten sind ungeprüft.
