@@ -16,7 +16,7 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 - Unity und Blender headless verwenden, ein sichtbares Unity nur, wenn es nicht anders geht.
 - Das Spiel muss auf Windows und dem Steam Deck (über Proton) gut laufen. Ziel: 60 fps bei 1280x800.
 - Code lesbar und auf Dateien verteilt halten, Kommentare auf Deutsch. Nichts darf verloren gehen.
-- Bisher wurde nur lokal committet und nie gepusht. Vor einem Push fragen.
+- Vor einem Push fragen.
 
 ## Werkzeuge
 
@@ -71,7 +71,7 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 
 - Alle Prüfungen (`Fern*`) **nie gleichzeitig** ausführen, auch nicht in Projektkopien: Sie teilen sich die PlayerPrefs des Editors.
 - Änderungen am Aussehen immer auf Bildern ansehen, alt gegen neu.
-- `Windows/` ist nicht in Git. Nach Codeänderungen neu bauen, `Unity-Start.cmd` startet sonst die alte Fassung.
+- `Windows/` liegt in Git, damit man das Spiel nach dem Herunterladen direkt starten kann. Nach Codeänderungen neu bauen, `Unity-Start.cmd` startet sonst die alte Fassung. Jeder committete Build vergrößert das Repository um rund 50 MB, also nur fertige Stände committen.
 - Ein Probelauf des fertigen Spiels schreibt unter `HKCU\Software\Lumen Transit`. Dort liegen auch echte Spielstände, also nur löschen, wenn der Schlüssel vorher nicht da war.
 
 ## Dokumente

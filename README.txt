@@ -12,7 +12,9 @@ Extract the entire folder first.
 Open Fernlicht.html in Chrome or Edge with hardware acceleration for offline play.
 Click inside the window to capture the mouse. Browser saves are local to the browser and file location.
 
-On Windows, Unity-Start.cmd builds the desktop game on first launch using Unity 6000.3.10f1 and Windows Build Support. Close the project in Unity first. For a custom installation set UNITY_EDITOR to the full path of Unity.exe. Subsequent launches use Windows/Fernlicht.exe.
+On Windows, double-click Windows/Fernlicht.exe to play. The finished build is included, Unity is not needed.
+
+If the Windows folder is missing, Unity-Start.cmd builds the desktop game on first launch using Unity 6000.3.10f1 and Windows Build Support. Close the project in Unity first. For a custom installation set UNITY_EDITOR to the full path of Unity.exe. Subsequent launches use Windows/Fernlicht.exe.
 
 To edit, open Unity in Unity Hub and load Assets/Scenes/Lumen.unity. Geometry and collision bodies are loaded at runtime. The Blender source is in Blender/Fernlicht.blend.
 

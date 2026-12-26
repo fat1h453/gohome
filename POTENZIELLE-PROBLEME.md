@@ -66,7 +66,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 ## Werkzeuge und Repository
 
 - **P-29** `Unity-Start.cmd` startet einen vorhandenen Build auch nach Codeänderungen. Vor Tests neu bauen.
-- **P-30** Erledigt: `/Windows/` und `Unity-Build.log` stehen in `.gitignore`.
+- **P-30** Erledigt: `Unity-Build.log` steht in `.gitignore`. Der Build in `/Windows/` liegt auf Wunsch im Repository.
 - **P-31** `build_run_cycle.py` und `build_scuba_canister.py` sind für Blender 4.3 geschrieben und könnten mit 5.3.1 scheitern. `bake_motion.py` wurde im Arbeitsverzeichnis bereits auf 5.x angepasst; ob das Ergebnis der bisherigen `RunCycle.csv` entspricht, ist hier nicht geprüft.
 - **P-32** `bake_motion.py`, `build_run_cycle.py` und `build_scuba_canister.py` schreiben auch in `Fernlicht.html`. Diese Datei soll unverändert bleiben, also vor dem Ausführen anpassen.
 - **P-33** Erledigt: `Blender/lumen.py` exportiert Modelle in das Format von `Lumen.bytes`.
