@@ -1,88 +1,74 @@
 # KI-Plan für das Unity-Spiel Go Home
 
-## 1. Geh- und Laufanimationen
+Lies die Kontextdatei `CLAUDE.md`.
 
-Überarbeite die Geh- und Laufanimationen. Die Beine wirken beim Hin- und Herlaufen zu magnetisch. Korrigiere die Animationen, damit die Bewegungen natürlicher wirken.
+## 1. Wasserbiom
 
-## 2. Neues Item: Respawnkanister
+Verstärke den Regen, sodass er deutlich stärker strömt. Das Gewitter soll kräftiger wirken und die Umgebung durch Blitze stärker aufhellen. Erhöhe die Lautstärke der Regen- und Donnergeräusche deutlich.
 
-Beim Töten von Feinden besteht eine einstellbare Wahrscheinlichkeit, ein neues Item namens **Respawnkanister** zu erhalten. Die Drop-Wahrscheinlichkeit soll im Debug-Menü konfigurierbar sein.
+## 2. Respawn-Item als Buchstabe R
 
-### Platzierung und Funktionsweise
+Gestalte den Respawn-Stern in Form eines „R“, damit die zugehörige Taste erkennbar ist. Seine bisherige Funktionsweise bleibt erhalten. Das Item hat nur ein Auge. Dafür dient die obere Öffnung des Buchstabens R.
 
-- Das Item kann mit der Taste `R` auf der Karte platziert werden.
-- Die Taste soll in den Optionen konfigurierbar sein.
-- Der Platzierungsort wird im Kompass markiert.
-- Besitzt der Spieler bereits einen Respawnkanister, kann kein weiterer gedroppt werden.
-- Das Item ist einmal verwendbar.
-- Nach der Platzierung kann erneut ein Respawnkanister von Feinden gedroppt werden.
-- Wird ein weiterer Respawnkanister platziert, verschwindet der vorherige. Nur die neue Platzierung bleibt aktiv.
+## 3. Leere Texte
 
-### Aussehen und Animation
+Wenn eine Textkonfiguration leer ist, soll kein Popup erscheinen.
 
-Das Item ist ein knallgelber Seestern mit lilanen Punkten und zwei übereinander angeordneten kleinen Propellern auf seinem Kopf.
+## 4. Gesichtsausdrücke
 
-- Solange der Seestern eingesammelt, aber noch nicht platziert wurde, schwebt er im Kleinformat rechts neben dem HP-Rucksack hinter dem Spieler her, ähnlich wie ein kleines Haustier.
-- Bei der Platzierung wächst der Seestern auf seine volle Größe und positioniert sich am gewählten Spawnpunkt.
-- Im platzierten Zustand dreht er sich kontinuierlich wie ein Windrad.
-- Befindet sich der Spieler in seiner Nähe, richtet sich der Seestern zu ihm aus und winkt ihm zu.
+Modelliere neue Gesichtsausdrücke, die sich je nach HP-Schwelle ändern.
 
-### Debug-Menü
+## 5. Kleidung und Ausrüstung
 
-Alle Werte des Respawnkanisters sollen unter einem eigenen Menüpunkt namens **„Respawn Item“** konfigurierbar sein, darunter:
+Modelliere neue Kleidung im retro-futuristischen Stil. Die Startkleidung soll weiterhin kaputt und zerrissen sein.
 
-- Drop-Wahrscheinlichkeit
-- Größe im Kleinformat
-- Größe im platzierten Zustand
-- Erkennungsradius des Spielers
-- Radius für das Ausrichten zum Spieler
-- Radius für das Zuwinken
+- Am Gürtel befinden sich kaputte LEDs.
+- Die Antenne des Rucksacks ist geknickt und beschädigt.
+- Am linken Unterarm befindet sich ein Bedienfeld mit einem gesprungenen und zerkratzten Display. Es ist nicht funktionsfähig.
+- Der vordere Schnallpunkt auf der Brust bleibt eckig. Er zeigt wie der Rucksack den CO2-Zustand an, ist jedoch kleiner und ebenfalls eckig.
 
-### Respawn-Verhalten
+Die Winterkleidung soll weiß und blau gestaltet sein und ebenfalls einen stärker retro-futuristischen Stil erhalten.
 
-Der platzierte Seestern dient als mobiler Respawn-Helfer.
+## 6. Leuchtdistanzen
 
-Stirbt der Spieler an irgendeinem Ort auf der Karte, während ein Seestern platziert ist, läuft folgende Sequenz ab:
+Mache die Distanz, ab der ein Objekt zu leuchten beginnt, für jedes Objekt einzeln im Debug-Menü einstellbar.
 
-1. Der Seestern fliegt zum Spieler.
-2. Er hebt den Spieler mithilfe eines Gravitationseffekts an.
-3. Er transportiert den Spieler zurück zum Platzierungsort.
-4. Anschließend verabschiedet er sich mit einer Umarmung und einem Winken.
-5. Er fliegt dauerhaft davon.
+## 7. Angriffsanimationen der Tiere
 
-Danach benötigt der Spieler einen neuen Respawnkanister für einen weiteren Respawn.
+Das Ende der Angriffsanimationen wirkt zu abrupt. Beim finalen Schlag werden Frames übersprungen. Verfeinere die Animationen, sodass der letzte Schlag vollständig und flüssig wirkt.
 
-## 3. Sounds im Herbstbiom
+## 8. Priorität und Ablauf des Respawns
 
-Füge im Herbstbiom zusätzliche Geräusche für Laubblätter hinzu. Berücksichtige diese insbesondere bei den Schrittsounds, damit das Laufen auf Laub hörbar ist.
+Wenn der Spieler ein Respawn-Item bei sich trägt, soll er zuerst direkt am Ort seines Todes respawnen. Ein bereits platziertes Respawn-Item wird erst verwendet, wenn der Spieler kein Item bei sich trägt.
 
-## 4. Atmungskanister im Debug-Menü
+Beim Respawn vor Ort hilft das Item dem Spieler beim Aufstehen und beatmet ihn mit CO2, ähnlich wie die Atmungskanister.
 
-Erweitere das Debug-Menü um eine Einstellung für die Häufigkeit der Atmungskanister.
+Beim Transport durch ein platziertes Respawn-Item wird der Spieler ebenfalls mit CO2 beatmet. Die Umarmung und die Verabschiedung bleiben erhalten.
 
-## 5. Dialogtexte im Debug-Menü
+## 9. Charaktereditor
 
-Ermögliche es, sämtliche Dialogtexte direkt im Debug-Menü zu bearbeiten. Dazu gehören:
+Der Charaktereditor soll zu Beginn jedes Mal einen anderen Charakter zufällig zusammenstellen.
 
-- Der Text für „Restart Game“
-- Die Dialoge zwischen dem Spieler und dem Inuit
-- Sämtliche Feedback-Dialoge
-- Alle weiteren Dialog- und Anzeigetexte
+## 10. Schwebendes Speicherterminal
 
-## 6. Neue Tiere und Anpassungen der Tierwelt
+Füge am Flugzeugwrack ein halb kaputtes Terminal hinzu, an dem die Spielsession gespeichert werden kann. An anderen Orten soll das Speichern nicht möglich sein. Der Spieler kann beliebig oft speichern.
 
-### Herbstbiom
+### Darstellung
 
-Füge einen Braunbären hinzu, der chromfarbene Schuhe trägt.
+- Das Terminal schwebt in der Luft, schwankt leicht und neigt sich etwas.
+- Es besitzt einen Rahmen. Das holografische Display wird leicht vor dem Rahmen projiziert.
+- Aus dem beschädigten Terminal springen Funken. Es funktioniert noch so weit, dass der letzte Speicherzeitpunkt ablesbar ist.
+- Der holografische Text zeigt stets den Zeitpunkt der letzten Speicherung an. Die Projektion ist sattgrün, das Datum weiß.
+- Verwende eine futuristische digitale Schriftart.
 
-### Winterbiom
+### Datum und Uhrzeit
 
-Der Eisbär trägt chromfarbene Schlagringe mit Flammeneffekten.
+Das Datumsformat und die Zeitzone sollen sich nach den Einstellungen des Betriebssystems des Spielers richten. Zeige das vollständige Datum und die Uhrzeit einschließlich Nanosekunden an.
 
-### Wüstenbiom
+### Speicherknopf
 
-Füge neue Wespen mit Düsenantrieb hinzu, die winzige Raketen abschießen können.
+Der neongrüne Speicherknopf schwebt am Terminal und schwankt leicht. Er sieht wie ein „E“ aus und zeigt damit an, dass der Spieler ihn mit der Taste `E` betätigen und speichern kann.
 
-### Debug-Menü
+## Debug-Menü
 
-Alle Werte der neuen und angepassten Tiere sollen wie bei den übrigen Tieren jederzeit im Debug-Menü konfigurierbar sein.
+Alle neuen Punkte und ihre Werte sollen jederzeit im Debug-Menü konfigurierbar sein.
