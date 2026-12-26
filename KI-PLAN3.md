@@ -18,7 +18,7 @@ Beim Respawn vor Ort hilft das Item der Figur beim Aufstehen und beatmet sie mit
 
 Auch beim Transport durch ein platziertes Item wird die Figur mit CO2 beatmet. Die Umarmung und die Verabschiedung bleiben erhalten.
 
-Nach einem Respawn durch ein Item hat die Figur wieder 100 CO2.
+Nach einem Respawn durch ein Item hat die Figur wieder die maximal mögliche CO2-Menge ihres aktuellen Levels.
 
 ## Atem- und Todesgeräusche
 
