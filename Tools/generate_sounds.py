@@ -6,7 +6,7 @@
     Option --out ORDNER                             anderer Zielordner
 
 Jeder Klang hat einen festen Zufallsstart aus seinem Namen, das Ergebnis ist also immer gleich.
-Format: 22050 Hz, 16 Bit, mono. Namen: bed<Biom>_day / bed<Biom>_night sind nahtlose Schleifen,
+Format: 22050 Hz (Laubschritte 44100 Hz), 16 Bit, mono. Namen: bed<Biom>_day / bed<Biom>_night sind nahtlose Schleifen,
 Biome wie im Spiel: 0 Dschungel, 1 Herbst, 2 Wueste, 3 Schnee, 4 Wasser.
 """
 import array
@@ -21,6 +21,7 @@ import wave
 import zlib
 
 SR = 22050
+LEAF_SR = 44100  # Laubschritte: Ihre Risse sind so kurz, dass die halbe Rate sie dumpf macht
 TAU = 2 * math.pi
 LOOP = 26.0  # Laenge der Schleifen in Sekunden
 BLEND = 3.0  # Ueberblendung am Schleifenpunkt in Sekunden
@@ -894,7 +895,7 @@ def daybreak(r):
 
 
 def crunch(dur, r, rate, env, low=700, high=6200, tau=(0.0012, 0.006)):
-    """Trockene Blaetter brechen: viele kleine Knackser, dazu das Schleifen der Blattflaechen."""
+    """Dichter Knisterteppich fuer Blaetterfall und huschende Tiere. Fuer Schritte zu gleichmaessig, dort gilt tread."""
     n = int(dur * SR)
     level = curve(env, n)
     out = grains(n, r, rate, low, high, tau, level)
@@ -903,45 +904,141 @@ def crunch(dur, r, rate, env, low=700, high=6200, tau=(0.0012, 0.006)):
     return add(out, mul(svf(noise(n, r), r.uniform(2300, 3300), 0.7, "bp"), level), 0.3)
 
 
+def leaf(r, bright, cracks, rub):
+    """
+    Ein trockenes Blatt wird bewegt: Es knickt in einer kurzen Folge von Rissen und reibt stockend an seinen Nachbarn.
+    Beides regt dieselben breiten, stark gedaempften Eigenschwingungen an, deshalb klingt jedes Blatt anders.
+    bright verschiebt die Eigenschwingungen, cracks ist die mittlere Zahl der Risse, rub die Staerke des Reibens.
+    """
+    span = r.uniform(0.015, 0.075)
+    n = int((span + 0.012) * SR)
+    push = [0.0] * n
+    # Risse: wenige laute, viele leise (Potenzgesetz wie bei knitterndem Papier), jeder nur Bruchteile einer Millisekunde
+    t = 0.0
+    while t < span and cracks > 0:
+        power = min(1.0, 0.07 * (1 - r.random()) ** -0.95)
+        fall = math.exp(-1 / (r.uniform(0.00008, 0.0004 + 0.0007 * power) * SR))
+        level = power * r.choice((-1, 1))
+        for i in range(int(t * SR), min(n, int((t + 0.005) * SR))):
+            push[i] += level * r.uniform(0.1, 1)
+            level *= -fall if r.random() < 0.4 else fall
+        t += r.expovariate(cracks / span)
+    # Reiben: Die Blattflaeche haftet und rutscht im Wechsel, das ergibt lauter kurze Zischer statt eines Rauschens
+    t = 0.0
+    while t < span and rub > 0:
+        width = r.uniform(0.0007, 0.004)
+        level = rub * r.random() ** 2.5 * math.sin(math.pi * min(1, (t + 0.002) / span))
+        first, count = int(t * SR), int(width * SR)
+        for i in range(first, min(n, first + count)):
+            push[i] += level * math.sin(math.pi * (i - first) / count) * r.uniform(-1, 1)
+        t += width * r.uniform(0.4, 1.6)
+    out = mul(svf(push, 3800, 0.6, "hp"), 0.12)
+    f, gain = bright * 1000 * 2.5 ** r.random(), 1.0
+    while f < 11000:
+        add(out, svf(push, f, r.uniform(1.0, 2.4), "bp"), gain)
+        f *= r.uniform(1.45, 2.1)
+        gain *= r.uniform(0.55, 0.9)
+    return out
+
+
+def tread(dur, r, phases):
+    """
+    Ein Tritt ins Laub, zusammengesetzt aus einzelnen Blaettern. Jede Phase ist
+    (Beginn, Ende, Blaetter, Lautstaerke, Helligkeit, Risse je Blatt, Reiben).
+    Die Blaetter bewegen sich in unregelmaessigen Schueben, weil sie aneinander haengen und zusammen nachgeben.
+    """
+    out = [0.0] * int(dur * SR)
+    for start, end, count, gain, bright, cracks, rub in phases:
+        shoves = [(0.0, 1.0)]  # Der erste Schub sitzt am Anfang der Phase, damit der Tritt nicht verspaetet klingt
+        for _ in range(max(1, round(count / 7))):
+            shoves.append((r.random(), r.uniform(0.35, 1)))
+        for _ in range(round(count * r.uniform(0.8, 1.2))):
+            # Die meisten Blaetter folgen einem Schub, einige rascheln fuer sich und fuellen die Pausen
+            place, force = r.choice(shoves) if r.random() < 0.72 else (r.random(), 0.45)
+            at = start + (end - start) * place + r.expovariate(1 / 0.011)
+            level = gain * force * r.uniform(0.25, 1) * min(1, max(0.0, (dur - at) / 0.12))
+            add(out, leaf(r, bright * r.uniform(0.85, 1.2), cracks, rub), level, at)
+    return svf(out, 10000, 0.6)  # duenne Blaetter strahlen die hoechsten Lagen kaum ab
+
+
+def thud(r, dur, f):
+    """Der weiche Waldboden unter dem Laub: tonloser, dumpfer Druck."""
+    n = int(dur * SR)
+    return mul(svf(svf(noise(n, r), f, 0.6), f, 0.6), curve([(0, 0), (0.008, 1), (dur, 0)], n))
+
+
+def settle(x, fade, level=0.17):
+    """
+    Bringt alle Laubschritte auf dieselbe Lautheit, gemessen am lautesten Abschnitt von 50 ms ohne den Bodendruck.
+    Nur einzelne sehr laute Risse werden abgerundet. Staerkeres Begrenzen macht aus dem Knistern wieder ein Rauschen.
+    """
+    x = svf(x, 28, 0.7, "hp")
+    k = SR // 20
+    energy = [v * v for v in svf(x, 500, 0.7, "hp")]
+    loudest = max(sum(energy[i : i + k]) for i in range(0, len(x) - k, k // 4))
+    x = [v * level / math.sqrt(loudest / k) for v in x]
+    x = [v if abs(v) < 0.5 else math.copysign(0.5 + 0.42 * math.tanh((abs(v) - 0.5) / 0.42), v) for v in x]
+    edge = int(0.001 * SR)
+    for i in range(edge):
+        x[i] *= i / edge
+    edge = int(fade * SR)
+    for i in range(edge):
+        x[-1 - i] *= i / edge
+    return x
+
+
 def leaf_walk(r):
-    """Gehen: Ferse drueckt das Laub zusammen, dann rollt der Ballen ab."""
-    toe = r.uniform(0.1, 0.135)
-    out = [0.0] * int(0.38 * SR)
-    add(out, crunch(0.17, r, 2600, [(0, 0), (0.012, 1), (0.06, 0.5), (0.17, 0)]), 1)
-    add(out, crunch(0.24, r, 2300, [(0, 0), (0.03, 0.9), (0.1, 0.4), (0.24, 0)], 900, 7000), r.uniform(0.65, 0.85), toe)
-    add(out, knock([r.uniform(88, 112), 205], 0.022, r, 0.1), 0.5)
-    return finish(out, 0.85, 0.02, 2.2)
+    """Gehen: Ferse drueckt das Laub zusammen, der Fuss rollt ab, beim Abheben rascheln die oberen Blaetter nach."""
+    toe, lift = r.uniform(0.09, 0.13), r.uniform(0.2, 0.25)
+    out = tread(0.54, r, [
+        (0, 0.05, 20, 1.0, 0.9, 6, 0.6),
+        (0, 0.1, 11, 1.0, 0.45, 5, 0.6),
+        (toe - 0.05, toe + 0.09, 26, r.uniform(0.5, 0.8), 1.0, 5, 0.7),
+        (lift, lift + 0.12, 22, r.uniform(0.4, 0.6), 1.45, 2, 0.9),
+        (lift + 0.08, 0.46, r.uniform(6, 11), 0.2, 1.6, 1, 0.6),
+    ])
+    add(out, thud(r, 0.07, 170), 0.5)
+    return settle(out, 0.02)
 
 
 def leaf_run(r):
-    """Rennen: harter Auftritt, danach wirbeln Blaetter hinter dem Fuss auf."""
-    out = [0.0] * int(0.4 * SR)
-    add(out, crunch(0.15, r, 4200, [(0, 0), (0.006, 1), (0.05, 0.6), (0.15, 0)], 600, 5600), 1.15)
-    add(out, crunch(0.33, r, 1500, [(0, 0), (0.05, 0.75), (0.14, 0.4), (0.33, 0)], 1800, 7600, (0.0008, 0.003)), 0.75, 0.06)
-    add(out, burst(0.26, r, 1300, 3400, 0.9, [(0, 0), (0.07, 1), (0.26, 0)]), 0.3, 0.05)
-    add(out, knock([r.uniform(74, 92), 168], 0.03, r, 0.15), 0.95)
-    return finish(out, 0.92, 0.02, 2.6)
+    """Rennen: kurzer harter Auftritt, danach reisst der Fuss Blaetter mit und wirbelt sie auf."""
+    lift = r.uniform(0.085, 0.115)
+    out = tread(0.46, r, [
+        (0, 0.04, 30, 1.0, 0.85, 7, 0.6),
+        (0, 0.07, 16, 1.0, 0.45, 6, 0.6),
+        (lift - 0.03, lift + 0.1, 36, r.uniform(0.5, 0.75), 1.3, 3, 1.0),
+        (lift + 0.08, 0.38, r.uniform(11, 17), 0.25, 1.6, 1, 0.7),
+    ])
+    add(out, thud(r, 0.08, 150), 0.9)
+    return settle(out, 0.02)
 
 
 def leaf_sneak(r):
-    """Schleichen: Der Fuss senkt sich langsam, nur einzelne Blaetter knistern."""
-    out = crunch(0.56, r, 620, [(0, 0), (0.14, 0.8), (0.3, 1), (0.42, 0.35), (0.56, 0)], 1300, 5200, (0.0008, 0.003))
-    add(out, burst(0.5, r, 1500, 2300, 0.8, [(0, 0), (0.22, 1), (0.5, 0)]), 0.16)
-    return finish(out, 0.6, 0.03, 1.6)
+    """Schleichen: Der Fuss senkt sich langsam, einzelne Blaetter geben nacheinander nach."""
+    out = tread(0.62, r, [
+        (0, 0.2, 14, 0.5, 1.0, 4, 0.7),
+        (0.12, 0.33, 16, 0.8, 0.8, 5, 0.6),
+        (0.32, 0.5, 12, 0.3, 1.45, 2, 0.8),
+    ])
+    return settle(out, 0.03)
 
 
 def leaf_land(r):
     """Landen nach einem Sprung: Haufen gibt nach, Blaetter fliegen auf und rieseln zurueck."""
-    out = [0.0] * int(1.15 * SR)
-    add(out, crunch(0.3, r, 5200, [(0, 0), (0.008, 1), (0.09, 0.65), (0.3, 0)], 500, 5600, (0.0015, 0.008)), 1.2)
-    add(out, knock([r.uniform(62, 74), 134, 260], 0.045, r, 0.2), 1.3)
-    add(out, burst(0.55, r, 900, 3200, 0.8, [(0, 0), (0.12, 1), (0.55, 0)]), 0.4, 0.04)
-    add(out, grains(int(0.95 * SR), r, 620, 1900, 7000, (0.0008, 0.003), curve([(0, 0.2), (0.25, 0.8), (0.95, 0)], int(0.95 * SR))), 0.7, 0.18)
-    return finish(out, 0.92, 0.04, 2.4)
+    out = tread(1.2, r, [
+        (0, 0.06, 45, 1.0, 0.8, 8, 0.6),
+        (0, 0.12, 22, 1.0, 0.45, 7, 0.5),
+        (0.07, 0.3, 60, 0.5, 1.2, 3, 1.0),
+        (0.25, 0.65, 34, 0.25, 1.5, 2, 0.8),
+        (0.5, 1.1, 24, 0.14, 1.7, 1, 0.6),
+    ])
+    add(out, thud(r, 0.14, 130), 1.6)
+    return settle(out, 0.04, 0.21)
 
 
-# Mehrere Fassungen je Gangart, die Ziffer im Namen gibt jeder einen eigenen Zufallsstart
-LEAF_STEPS = {}
+# Mehrere Fassungen je Gangart, der Name gibt jeder einen eigenen Zufallsstart
+LEAF_STEPS = {"leafstep": leaf_walk, "leaves": leaf_walk}
 for _name, _make, _count in (("leafWalk", leaf_walk, 5), ("leafRun", leaf_run, 5), ("leafSneak", leaf_sneak, 4), ("leafLand", leaf_land, 2)):
     for _k in range(_count):
         LEAF_STEPS[_name + str(_k)] = _make
@@ -1165,12 +1262,18 @@ SOUNDS = [
 
 
 def write(job):
+    global SR
     name, folder = job
-    make = LEAF_STEPS.get(name) or globals()[name]
-    x = make(random.Random(zlib.crc32(name.encode())))
+    make, rate = LEAF_STEPS.get(name) or globals()[name], SR
+    try:  # Alle Bausteine rechnen mit SR, deshalb fuer Laubschritte so lange umschalten
+        SR = LEAF_SR if name in LEAF_STEPS else rate
+        x = make(random.Random(zlib.crc32(name.encode())))
+        used = SR
+    finally:
+        SR = rate
     data = array.array("h", (max(-32767, min(32767, round(v * 32767))) for v in x))
     with wave.open(os.path.join(folder, name + ".wav"), "wb") as w:
-        w.setparams((1, 2, SR, len(data), "NONE", ""))
+        w.setparams((1, 2, used, len(data), "NONE", ""))
         w.writeframes(data.tobytes())
     return name
 

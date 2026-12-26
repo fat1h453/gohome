@@ -4,54 +4,60 @@ using UnityEngine;
 // Schleichen und Landen, jeweils in mehreren Fassungen aus Tools/generate_sounds.py.
 public sealed partial class Fernlicht
 {
-    /// <summary>Fassungen eines Geräuschs. Dieselbe ist nie zweimal hintereinander zu hören.</summary>
+    /// <summary>Fassungen eines Geräuschs, alle gleich laut. Die beiden zuletzt gehörten kommen nicht gleich wieder.</summary>
     class SoundSet
     {
-        readonly (string id, float volume)[] sounds;
+        readonly float volume;
+        readonly string[] ids;
         int last = -1;
+        int beforeLast = -1;
 
-        public SoundSet(params (string id, float volume)[] sounds)
+        public SoundSet(float volume, params string[] ids)
         {
-            this.sounds = sounds;
+            this.volume = volume;
+            this.ids = ids;
         }
 
         public (string id, float volume) Next()
         {
-            // Aus allen Fassungen außer der letzten wählen
-            int pick = Random.Range(0, last < 0 ? sounds.Length : sounds.Length - 1);
-            if (last >= 0 && pick >= last)
-                pick++;
+            int pick;
+            do pick = Random.Range(0, ids.Length);
+            while (pick == last || (ids.Length > 3 && pick == beforeLast));
+            beforeLast = last;
             last = pick;
-            return sounds[pick];
+            return (ids[pick], volume);
         }
     }
 
-    // Lautstärken nach Messung gegen die Herbstschleife (A-bewertet, 1,5 bis 7 kHz): Gehen 8 dB und Rennen 10 dB
-    // darüber, Schleichen 7 dB unter dem Gehen. Früher lag ein Schritt gleichauf mit der Schleife und ging darin unter.
+    // Die Klänge sind je Gangart gleich laut ausgesteuert. Lautstärken nach Messung (A-bewertet, lauteste 50 ms):
+    // Gehen 3 bis 5 dB über den Schneeschritten, Rennen 2 dB lauter, Schleichen 7 dB leiser als Gehen.
     readonly SoundSet leafWalk = new SoundSet(
-        ("leafWalk0", .39f),
-        ("leafWalk1", .46f),
-        ("leafWalk2", .44f),
-        ("leafWalk3", .43f),
-        ("leafWalk4", .4f),
-        ("leafstep", .68f), // die beiden älteren Aufnahmen sind leiser ausgesteuert
-        ("leaves", .6f)
+        .73f,
+        "leafWalk0",
+        "leafWalk1",
+        "leafWalk2",
+        "leafWalk3",
+        "leafWalk4",
+        "leafstep",
+        "leaves"
     );
     readonly SoundSet leafRun = new SoundSet(
-        ("leafRun0", .48f),
-        ("leafRun1", .51f),
-        ("leafRun2", .5f),
-        ("leafRun3", .54f),
-        ("leafRun4", .55f)
+        .9f,
+        "leafRun0",
+        "leafRun1",
+        "leafRun2",
+        "leafRun3",
+        "leafRun4"
     );
     readonly SoundSet leafSneak = new SoundSet(
-        ("leafSneak0", .24f),
-        ("leafSneak1", .28f),
-        ("leafSneak2", .26f),
-        ("leafSneak3", .25f)
+        .32f,
+        "leafSneak0",
+        "leafSneak1",
+        "leafSneak2",
+        "leafSneak3"
     );
-    readonly SoundSet leafLand = new SoundSet(("leafLand0", .7f), ("leafLand1", .67f));
-    int leafStir = 5; // Laufschritte, bis hinter der Figur wieder Laub aufwirbelt
+    readonly SoundSet leafLand = new SoundSet(.95f, "leafLand0", "leafLand1");
+    int leafStir = 3; // Laufschritte, bis hinter der Figur wieder Laub nachrieselt
 
     /// <summary>Schrittgeräusch passend zu Untergrund und Gangart.</summary>
     void StepSound()
@@ -80,8 +86,10 @@ public sealed partial class Fernlicht
         Sound(id, volume * Random.Range(.88f, 1.08f));
         if (!running || --leafStir > 0)
             return;
-        leafStir = Random.Range(6, 11);
-        SoundAt("leafswirl", .4f, x - Sin(dir) * 1.5f, y + .3f, z - Cos(dir) * 1.5f);
+        // Einzelne aufgewirbelte Blätter fallen zurück. Der Windstoß "leafswirl" passt hier nicht: Er dauert drei
+        // Sekunden, lag beim Rennen also fast durchgehend als Rauschen über den Schritten.
+        leafStir = Random.Range(2, 5);
+        SoundAt(leafSneak.Next().id, .35f, x - Sin(dir) * 1.5f, y + .1f, z - Cos(dir) * 1.5f);
     }
 
     /// <summary>Geräusch beim Aufkommen nach Sprung oder Fall.</summary>
