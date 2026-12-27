@@ -113,6 +113,8 @@ public sealed partial class Fernlicht
         public float nightDamage = 1.55f; // Schadensfaktor bei Nacht
         public float nightHp = 1f; // Lebensfaktor bei Nacht
         public float respawn; // eigene Sekunden bis zur Wiederkehr, 0 = allgemeine Zeit der Seite Wildlife
+        public float dropDay = -1; // eigene Drop-Wahrscheinlichkeit des Seesterns am Tag (%), -1 = Seite Respawn Item
+        public float dropNight = -1; // dasselbe bei Nacht
         public float glow = 1; // Faktor auf den Abstand, ab dem Augen und Leuchtmuster leuchten
         public float defaultDamage; // Vorgabe für den Reset
         public float defaultHp; // Vorgabe für den Reset

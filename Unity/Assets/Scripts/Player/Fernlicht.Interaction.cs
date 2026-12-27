@@ -140,14 +140,14 @@ public sealed partial class Fernlicht
         OfferStar();
     }
 
-    /// <summary>Baut den Greifhaken aus Seil und Stachel zusammen.</summary>
+    /// <summary>Baut den Greifhaken aus Seil und Stachel zusammen. Das Bild dazu zeigt Fernlicht.Fusion.cs.</summary>
     void Assemble()
     {
         ropes = 3;
         ropeDropped = false;
         Advance(Mathf.Max(stage, StageGrapple));
         Sound("rope", .65f);
-        Speak(2);
+        StartFusion("rope", "sting", "grapple", () => Speak(2));
     }
 
     /// <summary>Führt die angebotene Aktion aus.</summary>

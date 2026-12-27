@@ -209,6 +209,7 @@ Der Hinweis "Made with Unity" ist in `ProjectSettings.asset` abgeschaltet (`m_Sh
 - `FernEnding.Run` macht Bilder vom Questschluss, `FernGear.Run` von der Ausrüstung (Zielordner `FERN_OUT`). Ihre Regeln laufen in `FernCheck` mit.
 - Weitere Arten friedlich machen: `Peaceful(e)`.
 - `Island.shader`: `_Indoors` und `_Room` nehmen im Iglu das Tageslicht weg.
+- **Kombinieren:** `StartFusion(modell1, modell2, gegenstand, danach)` zeigt nur die Vorführung, der neue Gegenstand gehört der Figur schon vorher. Eine weitere Kombination braucht eine Zeile in `DrawFusionResult`, `StowPlace` und `DrawStow`. Test: Debug > Gear, "Test combining".
 ## Farbe des Rucksacks
 
 Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTint`. `_GaugeYellow` schaltet HP-Kugel (x) und Brustanzeige (y) auf festes Gelb. Regler auf der Debug-Seite Character.
@@ -225,8 +226,9 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 ## Pausemenü und Oberfläche
 
 - Ab Escape gilt `StatePaused`, die Spieluhr steht. Die Fahrt ins Display läuft in echter Zeit über `menuRide`.
+- "Quit Game" läuft über `quitting` und `farewell`: Die Fahrt läuft rückwärts, dann übernehmen `PoseSleep`, `LayFigure` und `FarewellCamera`. `QuitNow` beendet das Programm. Kann sich die Figur nicht hinlegen (`CanLieDown`), endet das Spiel sofort.
 - Menüfarben nur über `theme`, nie fest im Code. Die Farbtöne stehen auf der Debug-Seite Menus.
-- `FernMenu.Check` läuft in `FernCheck.Run` mit. `FernMenu.Run` macht Bilder der Fahrt (`FERN_OUT`, mit `FERN_MENU` nur einzelne Szenen).
+- `FernMenu.Check` läuft in `FernCheck.Run` mit. `FernMenu.Run` macht Bilder der Fahrt (`FERN_OUT`, mit `FERN_MENU` nur einzelne Szenen, `sleep` zeigt das Schlafenlegen).
 - Das Display baut `Blender/build_menu_device.py`, die Menüklänge `Tools/generate_sounds.py`.
 ## Android
 
@@ -242,5 +244,6 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 - Das Ritter-Universum liegt bei `RealmX` in derselben Szene. `RealmPoint(x)` sagt, ob ein Punkt dazugehört. `H`, `Zone` und `Edge` fragen es zuerst ab, die Insel selbst bleibt unverändert. Der Aufbau läuft nach `Layout` ohne `Rand`.
 - Der Drache ist ein Ablauf aus Zuständen (`DragonComes` bis `DragonRests`). Solange `DragonHolds` gilt, steuert er Figur und Kamera, Kampf und Klima ruhen.
 - `RealmLife` ersetzt dort Tiere und Klima.
-- `FernGear.CheckSagaAlone` prüft Eisbanane, Jeti, Antenne, Flug, Rückweg und Elfen in rund 15 Sekunden (`Editor/FernSaga.cs`), der gleiche Test läuft in `FernCheck.Run` mit. Bilder: `FernGear.Run` mit `FERN_ONLY`, zum Beispiel `dragon,flight,castle,hall,folk,elves,icearms,antenna`.
+- Solange der Königstintenfisch die Eisbanane anbietet, zeigt `bananaGiver` auf ihn und `TickGift` hält den Ablauf der Niederlage an.
+- `FernGear.CheckSagaAlone` prüft Kombinieren, Eisbanane, Jeti, Antenne, Flug, Rückweg und Elfen in rund 15 Sekunden (`Editor/FernSaga.cs`), der gleiche Test läuft in `FernCheck.Run` mit. Bilder: `FernGear.Run` mit `FERN_ONLY`, zum Beispiel `fusion,gift,dragon,flight,castle,hall,folk,elves,icearms,antenna`.
 - `FernBlows.CheckAlone` prüft nur die Tierangriffe und den Neubau einer Welt, `FernBlows.Repeat` misst eine Art mehrmals.

@@ -77,7 +77,7 @@ public sealed partial class Fernlicht
                     beeRespawn = BeeRespawnTime();
                     DropBee();
                     flee = 0;
-                    MaybeDropStar(beeX, beeY, beeZ);
+                    MaybeDropStar(animalTunings[0], NightLevel() >= .5f, beeX, beeY, beeZ);
                 }
                 snowballFlying = false;
                 return;
@@ -120,7 +120,7 @@ public sealed partial class Fernlicht
                 StartRespawn(target);
                 target.wind = 0;
                 target.recovery = 0;
-                MaybeDropStar(center.x, center.y, center.z);
+                MaybeDropStar(target, center.y);
             }
             Burst(center.x, center.y, center.z, "flake", 12, .13f);
             snowballFlying = false;
@@ -279,8 +279,7 @@ public sealed partial class Fernlicht
         enemy.recovery = 0;
         Sound(enemy.id, .45f);
         Burst(fxBeam, fyBeam, fzBeam, "light", 22, .14f);
-        if (enemy.kind != KindFish)
-            MaybeDropStar(fxBeam, fyBeam, fzBeam);
+        MaybeDropStar(enemy, fyBeam);
         if (enemy.kind == KindFish)
         {
             fishIndex = found;

@@ -281,15 +281,4 @@ public sealed partial class Fernlicht
         optionTop += 48;
         return value;
     }
-
-    /// <summary>Speichert die Einstellungen und beendet das Spiel.</summary>
-    void QuitGame()
-    {
-        SaveMix();
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
-    }
 }

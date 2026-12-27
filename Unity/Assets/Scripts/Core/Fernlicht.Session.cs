@@ -46,6 +46,7 @@ public sealed partial class Fernlicht
         public bool bananaOwned;
         public bool bananaDropped;
         public Vector3 bananaDrop;
+        public bool bananaGift; // der Königstintenfisch kniet damit
         public bool apeIce;
         public bool antennaOwned;
         public bool antennaDropped;
@@ -108,6 +109,7 @@ public sealed partial class Fernlicht
             bananaOwned = bananaOwned || apeEating >= 0 && !apeIce,
             bananaDropped = bananaDropped,
             bananaDrop = bananaDrop,
+            bananaGift = bananaDropped && bananaGiver != null,
             apeIce = apeIce,
             antennaOwned = antennaOwned,
             antennaDropped = antennaDropped,
@@ -201,6 +203,7 @@ public sealed partial class Fernlicht
         }
         petAt = PetPlace();
         RestoreAnimals(data.animals);
+        RestoreGift(data.bananaGift);
         Nearby();
     }
 

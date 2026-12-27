@@ -240,7 +240,7 @@ public sealed partial class Fernlicht
                 continue;
             if (e.health <= 0)
             {
-                if (e.respawn < 0)
+                if (e.respawn < 0 || TickGift(e, dt))
                     continue;
                 if (e.death > 0)
                     TickDefeated(i, e, dt);

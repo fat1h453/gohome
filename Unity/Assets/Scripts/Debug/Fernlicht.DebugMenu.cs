@@ -194,6 +194,12 @@ public sealed partial class Fernlicht
             case PageQuest:
                 DrawQuestTools();
                 break;
+            case PageGear:
+                DrawGrid(
+                    ("Test combining", fuseItem != null, TestFusion),
+                    ("King squid kneels", bananaGiver != null, TestGift)
+                );
+                break;
             case PageActions:
                 DrawActionTools();
                 break;
@@ -400,12 +406,38 @@ public sealed partial class Fernlicht
     /// <summary>Lässt einen Seestern vor der Figur fallen, als wäre dort ein Feind besiegt worden.</summary>
     void DropStarHere()
     {
-        if (starOwned || starDropped)
+        if (!starOwned && !starDropped)
+            DropStar(x + Sin(yaw) * 5, y + .5f, z + Cos(yaw) * 5);
+    }
+
+    /// <summary>Zeigt Seil + Stachel = Greifhaken, ohne den Fortschritt zu ändern.</summary>
+    void TestFusion()
+    {
+        CloseTools();
+        StartFusion("rope", "sting", "grapple", null);
+    }
+
+    /// <summary>Holt den Königstintenfisch besiegt vor die Figur, er bietet die Eisbanane an.</summary>
+    void TestGift()
+    {
+        CloseTools();
+        bananaOwned = bananaDropped = apeIce = false;
+        foreach (Animal e in creatures)
+        {
+            if (e.kind != KindSquid)
+                continue;
+            e.x = x + Sin(yaw) * 5;
+            e.z = z + Cos(yaw) * 5;
+            e.y = H(e.x, e.z);
+            e.dir = yaw + 3.1415927f;
+            e.health = 0;
+            e.night.shown = 1;
+            CalmDown(e);
+            StartRespawn(e);
+            e.looted = true;
+            DropBanana(e);
             return;
-        float before = cfg.starChance;
-        cfg.starChance = 101;
-        MaybeDropStar(x + Sin(yaw) * 5, y + .5f, z + Cos(yaw) * 5);
-        cfg.starChance = before;
+        }
     }
 
     /// <summary>Schließt das Menü und lässt die Figur mit einem getragenen Kanister sterben.</summary>

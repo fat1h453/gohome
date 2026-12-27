@@ -56,7 +56,7 @@ public sealed partial class Fernlicht
             SetAnimalGlow(e.id);
             Pose p = PoseOf(e, 0, 0, nightLevel);
             ApplyMood(e, ref p);
-            if (e.health <= 0)
+            if (e.health <= 0 && e != bananaGiver)
                 PoseFear(e, ref p);
             BurrowView view = done > 0 ? BeginBurrow(e, done) : default;
             const float sink = 0;

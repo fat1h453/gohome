@@ -22,23 +22,35 @@ public static class FernStar
     {
         game = world;
         void Expect(bool ok, string text) => expect(ok, "Seestern: " + text);
-        object cfg = Get("cfg");
+        object cfg = Get("cfg"),
+            bee = ((Array)Get("animalTunings")).GetValue(0);
         PlayerPrefs.DeleteKey("fernlicht.respawnStar");
         Set("state", 1);
         Set("invul", 9999f);
         Put(cfg, "starChance", 0f);
         for (int i = 0; i < 300; i++)
-            Call("MaybeDropStar", 3f, 1f, 3f);
+            Call("MaybeDropStar", bee, false, 3f, 1f, 3f);
         Expect(!(bool)Get("starDropped"), "fällt trotz Wahrscheinlichkeit 0");
         Put(cfg, "starChance", 25f);
         int drops = 0;
         for (int i = 0; i < 4000; i++)
         {
-            Call("MaybeDropStar", 3f, 1f, 3f);
+            Call("MaybeDropStar", bee, false, 3f, 1f, 3f);
             drops += (bool)Get("starDropped") ? 1 : 0;
             Set("starDropped", false);
         }
         Expect(drops > 850 && drops < 1150, "25 % ergeben " + drops + " von 4000");
+
+        // Nacht getrennt vom Tag, der Wert der Tierart geht vor, 0 heißt nie, -1 heißt allgemeiner Wert
+        Put(cfg, "starChanceNight", 80f);
+        float Chance(bool night) => (float)Call("StarChance", bee, night);
+        Expect(Chance(false) == 25 && Chance(true) == 80, "Tag und Nacht sind nicht getrennt");
+        Put(bee, "dropDay", 0f);
+        Put(bee, "dropNight", 55f);
+        Expect(Chance(false) == 0 && Chance(true) == 55, "der Wert der Tierart gilt nicht");
+        Put(bee, "dropDay", -1f);
+        Put(bee, "dropNight", -1f);
+        Expect(Chance(false) == 25 && Chance(true) == 80, "-1 gilt nicht als allgemeiner Wert");
 
         // Ein echter Sieg mit dem Schneeball
         Put(cfg, "starChance", 100f);
@@ -57,7 +69,7 @@ public static class FernStar
         for (int i = 0; i < 90 * 60 && !(bool)Get("starOwned"); i++)
             Tick();
         Expect((bool)Get("starOwned"), "kommt nicht bei der Figur an");
-        Call("MaybeDropStar", 3f, 1f, 3f);
+        Call("MaybeDropStar", bee, false, 3f, 1f, 3f);
         Expect(!(bool)Get("starDropped"), "zweiter fällt, obwohl die Figur schon einen hat");
         Expect((bool)Get("StarKept"), "gehört nicht zum Spielstand");
 
@@ -65,7 +77,7 @@ public static class FernStar
         Call("PlaceStar");
         Expect((bool)Get("starPlaced") && !(bool)Get("starOwned"), "lässt sich nicht platzieren");
         Vector3 first = (Vector3)Get("starAt");
-        Call("MaybeDropStar", 3f, 1f, 3f);
+        Call("MaybeDropStar", bee, false, 3f, 1f, 3f);
         Expect((bool)Get("starDropped"), "nach dem Platzieren fällt kein neuer");
         for (int i = 0; i < 900 && !(bool)Get("starOwned"); i++)
             Tick();
@@ -118,7 +130,10 @@ public static class FernStar
         Expect(Vector3.Distance(here, spot) < .3f, "setzt bei " + here + " ab statt " + spot);
         Expect(highest > spot.y + 4, "trägt die Figur nicht durch die Luft");
         float share = (float)Get("life") / (float)Get("maxLife") * 100;
-        Expect(Mathf.Abs(share - (float)Of(cfg, "starLife")) < 1, "Transport: Leben " + share + " %");
+        Expect(
+            Mathf.Abs(share - (float)Of(cfg, "starLife")) < 1,
+            "Transport: Leben " + share + " %"
+        );
         Expect(!(bool)Get("starPlaced"), "bleibt nach der Rettung stehen");
         Expect(!(bool)Get("StarKept"), "ist nach der Rettung noch da");
         Kill();
@@ -167,14 +182,23 @@ public static class FernStar
         Expect((int)Get("action") != take, "Aufheben: trägt danach zwei");
         Set("starOwned", false);
         Call("Nearby");
-        Expect((int)Get("action") == take, "Aufheben: kein Hinweis, sondern Aktion " + Get("action"));
+        Expect(
+            (int)Get("action") == take,
+            "Aufheben: kein Hinweis, sondern Aktion " + Get("action")
+        );
         Call("Interact");
-        Expect((bool)Get("starOwned") && !(bool)Get("starPlaced"), "Aufheben: liegt nicht wieder am Rucksack");
+        Expect(
+            (bool)Get("starOwned") && !(bool)Get("starPlaced"),
+            "Aufheben: liegt nicht wieder am Rucksack"
+        );
         Expect((float)Call("StarHumLevel") == 0, "Propeller: nach dem Aufheben noch zu hören");
         for (int i = 0; i < 90; i++)
             Tick();
         Expect((float)Get("petShrink") == 0, "Aufheben: bleibt groß");
-        Expect(Vector3.Distance((Vector3)Get("petAt"), (Vector3)Call("PetPlace")) < .5f, "Aufheben: folgt nicht");
+        Expect(
+            Vector3.Distance((Vector3)Get("petAt"), (Vector3)Call("PetPlace")) < .5f,
+            "Aufheben: folgt nicht"
+        );
         Call("PlaceStar");
         Expect((bool)Get("starPlaced"), "Aufheben: lässt sich danach nicht neu platzieren");
         Set("starPlaced", false);
@@ -199,8 +223,14 @@ public static class FernStar
             for (int i = 0; i < 400; i++)
                 Call("Sim", Step);
             Expect((int)Get("state") == 7, "Tod: endet in Zustand " + Get("state"));
-            Expect((bool)Get("loadingSave") == saved, saved ? "Tod: lädt den Spielstand nicht" : "Tod: kein Todesmenü");
-            Expect(!saved || (float)Get("loadFade") > (float)Of(cfg, "deathLoadTime"), "Tod: Abblenden endet nicht");
+            Expect(
+                (bool)Get("loadingSave") == saved,
+                saved ? "Tod: lädt den Spielstand nicht" : "Tod: kein Todesmenü"
+            );
+            Expect(
+                !saved || (float)Get("loadFade") > (float)Of(cfg, "deathLoadTime"),
+                "Tod: Abblenden endet nicht"
+            );
         }
         Put(cfg, "deathLoads", 0f);
         Set("sessionStored", true);
@@ -254,21 +284,36 @@ public static class FernStar
         Call("Pause");
         for (int i = 0; i < 90; i++)
             Call("Sim", Step);
-        Expect((int)Get("state") == 2 && (float)Get("rescueTime") == held, "vor Ort: Pause hält die Szene nicht an");
+        Expect(
+            (int)Get("state") == 2 && (float)Get("rescueTime") == held,
+            "vor Ort: Pause hält die Szene nicht an"
+        );
         Call("Pause");
         Expect((int)Get("state") == 9, "vor Ort: Szene geht nach der Pause nicht weiter");
         Expect((bool)Get("StarKept"), "vor Ort: der platzierte ist nicht gesichert");
         Follow("vor Ort", goal, Expect);
-        Expect(Vector3.Distance(Here(), before) < .1f, "vor Ort: Figur steht bei " + Here() + " statt " + before);
-        Expect((bool)Get("starPlaced") && (Vector3)Get("starAt") == placed, "vor Ort: der platzierte ist weg");
-        Expect((float)Get("heat") < 1 && (float)Get("water") > 99, "vor Ort: Hitze oder Durst bleiben");
+        Expect(
+            Vector3.Distance(Here(), before) < .1f,
+            "vor Ort: Figur steht bei " + Here() + " statt " + before
+        );
+        Expect(
+            (bool)Get("starPlaced") && (Vector3)Get("starAt") == placed,
+            "vor Ort: der platzierte ist weg"
+        );
+        Expect(
+            (float)Get("heat") < 1 && (float)Get("water") > 99,
+            "vor Ort: Hitze oder Durst bleiben"
+        );
         if (beast != null)
         {
             float gap = Vector2.Distance(
                 new Vector2((float)Of(beast, "x"), (float)Of(beast, "z")),
                 new Vector2(-20, -30)
             );
-            Expect(gap > 5 && !(bool)Of(beast, "angry"), "vor Ort: Tier steht noch " + gap + " m entfernt");
+            Expect(
+                gap > 5 && !(bool)Of(beast, "angry"),
+                "vor Ort: Tier steht noch " + gap + " m entfernt"
+            );
         }
         else
             Expect(false, "vor Ort: kein Tier zum Prüfen");
@@ -276,7 +321,10 @@ public static class FernStar
         Kill();
         Expect(!(bool)Get("rescueHere"), "zweiter Tod verwendet nicht den platzierten");
         Follow("danach", goal, Expect);
-        Expect(Vector3.Distance(Here(), spot) < .3f && !(bool)Get("starPlaced"), "danach: falscher Platz");
+        Expect(
+            Vector3.Distance(Here(), spot) < .3f && !(bool)Get("starPlaced"),
+            "danach: falscher Platz"
+        );
         Kill();
         Expect((int)Get("state") == 8, "dritter Tod führt nicht zur Todessequenz");
 
@@ -285,7 +333,10 @@ public static class FernStar
         Set("y", (float)Get("y") + 1.5f);
         Set("grounded", false);
         Revive("im Sprung", goal, Expect);
-        Expect(Mathf.Abs((float)Get("y") - (float)Call("H", -20f, -30f)) < .02f, "im Sprung: landet nicht");
+        Expect(
+            Mathf.Abs((float)Get("y") - (float)Call("H", -20f, -30f)) < .02f,
+            "im Sprung: landet nicht"
+        );
 
         // Zwischen zwei Greifhaken-Stationen in der Luft
         for (int i = 0; i < 5; i += 2)
@@ -303,8 +354,15 @@ public static class FernStar
             string name = "am Seil " + i;
             Revive(name, goal, Expect);
             object near = part > .5f ? b : a;
-            var dock = new Vector3((float)Of(near, "x"), (float)Of(near, "y"), (float)Of(near, "z"));
-            Expect(Vector3.Distance(Here(), dock) < .4f, name + ": steht bei " + Here() + " statt " + dock);
+            var dock = new Vector3(
+                (float)Of(near, "x"),
+                (float)Of(near, "y"),
+                (float)Of(near, "z")
+            );
+            Expect(
+                Vector3.Distance(Here(), dock) < .4f,
+                name + ": steht bei " + Here() + " statt " + dock
+            );
             Expect((int)Get("peak") == (part > .5f ? i + 1 : i), name + ": falsche Station");
         }
         Set("peak", 0);
@@ -349,13 +407,19 @@ public static class FernStar
             }
             Vector3 end = Here();
             Expect(end.y > -1.46f, name + ": steht zu tief, " + end.y);
-            Expect((bool)Call("Standable", end.x, end.y, end.z), name + ": steht in einem Hindernis");
+            Expect(
+                (bool)Call("Standable", end.x, end.y, end.z),
+                name + ": steht in einem Hindernis"
+            );
             Expect(
                 Vector2.Distance(new Vector2(a, c), new Vector2(end.x, end.z)) < 26,
                 name + ": nächster Platz ist zu weit weg"
             );
         }
-        Expect(seen.Count == 5 && deep > 0, "Orte: nicht alle Biome oder kein tiefes Wasser geprüft");
+        Expect(
+            seen.Count == 5 && deep > 0,
+            "Orte: nicht alle Biome oder kein tiefes Wasser geprüft"
+        );
 
         // Schneebiom ohne Anzug: Während der Schutzzeit kostet das Klima kein Leben
         bool coat = (bool)Get("coat");
@@ -365,17 +429,22 @@ public static class FernStar
         float life = (float)Get("life");
         for (int i = 0; i < 90 * ((float)Of(cfg, "starShield") - .2f); i++)
             Call("Sim", Step);
-        Expect((float)Get("life") >= life - .01f, "im Schnee: Schutz hält nicht, Leben " + Get("life"));
+        Expect(
+            (float)Get("life") >= life - .01f,
+            "im Schnee: Schutz hält nicht, Leben " + Get("life")
+        );
         for (int i = 0; i < 90 * 2; i++)
             Call("Sim", Step);
-        Expect((float)Get("life") < life && (int)Get("state") == 1, "im Schnee: Schutz endet nicht");
+        Expect(
+            (float)Get("life") < life && (int)Get("state") == 1,
+            "im Schnee: Schutz endet nicht"
+        );
         Set("coat", coat);
         Set("life", 100f);
         Debug.Log("FernStar: Hilfe am Todesort geprüft, " + deep + " Orte in tiefem Wasser");
     }
 
-    static Vector3 Here() =>
-        new Vector3((float)Get("x"), (float)Get("y"), (float)Get("z"));
+    static Vector3 Here() => new Vector3((float)Get("x"), (float)Get("y"), (float)Get("z"));
 
     static void Revive(string name, float goal, Action<bool, string> expect)
     {
@@ -416,10 +485,16 @@ public static class FernStar
         expect((bool)Get("grounded"), name + ": steht nicht auf dem Boden");
         expect(jump < 1.3f, name + ": Figur springt um " + jump + " m in einem Schritt");
         expect(leap < 1.6f, name + ": Helfer springt um " + leap + " m in einem Schritt");
-        expect(!falls && gain < 1.5f && rising > 3, name + ": Leben steigt nicht stetig, " + gain + " in " + rising + " s");
+        expect(
+            !falls && gain < 1.5f && rising > 3,
+            name + ": Leben steigt nicht stetig, " + gain + " in " + rising + " s"
+        );
         float share = life / (float)Get("maxLife") * 100;
         expect(Mathf.Abs(share - goal) < 1, name + ": Leben " + share + " % statt " + goal);
-        expect((float)Get("invul") >= (float)Of(Get("cfg"), "starShield") - .1f, name + ": kein Schutz danach");
+        expect(
+            (float)Get("invul") >= (float)Of(Get("cfg"), "starShield") - .1f,
+            name + ": kein Schutz danach"
+        );
     }
 
     static void Kill()
@@ -522,7 +597,10 @@ public static class FernStar
             Sequence(target, "star_revival", 36);
             // Hüfttief im Teich
             float side = 0;
-            while (side < 13 && (float)Call("H", (float)Get("poolX") + side, (float)Get("poolZ")) < -1.4f)
+            while (
+                side < 13
+                && (float)Call("H", (float)Get("poolX") + side, (float)Get("poolZ")) < -1.4f
+            )
                 side += .1f;
             Stand((float)Get("poolX") + side, (float)Get("poolZ"));
             Set("starOwned", true);
@@ -544,7 +622,8 @@ public static class FernStar
     {
         Kill();
         float end =
-            (float)Get("BreathTo") + ((bool)Get("rescueCarry") ? 2.3f + 2.1f : (float)Of(Get("cfg"), "starHelpWave"));
+            (float)Get("BreathTo")
+            + ((bool)Get("rescueCarry") ? 2.3f + 2.1f : (float)Of(Get("cfg"), "starHelpWave"));
         var strip = new List<Color[]>();
         float next = 0,
             part = .125f;
@@ -598,8 +677,14 @@ public static class FernStar
     {
         var meshes = (IDictionary)Get("meshes");
         float tip = ((Mesh)meshes["starBody"]).bounds.max.y;
-        if (!meshes.Contains("starLed") || !meshes.Contains("starLedGlass") || Mathf.Abs(tip - .746f) > .02f)
-            Debug.LogError("FernStar: LED fehlt oder sitzt nicht auf der Stange, Spitze bei " + tip);
+        if (
+            !meshes.Contains("starLed")
+            || !meshes.Contains("starLedGlass")
+            || Mathf.Abs(tip - .746f) > .02f
+        )
+            Debug.LogError(
+                "FernStar: LED fehlt oder sitzt nicht auf der Stange, Spitze bei " + tip
+            );
         var strip = new List<Color[]>();
         foreach (float light in new[] { 1f, 0f })
         {
@@ -670,8 +755,7 @@ public static class FernStar
         // Umwege über Eigenschaften, HelperAt liefert einen Verweis und lässt sich nicht direkt lesen
         if (name == "HelperAt")
             return Get((bool)Get("rescueHere") ? "petAt" : "starAt");
-        PropertyInfo property =
-            target.GetType().GetProperty(name, Any)
+        PropertyInfo property = target.GetType().GetProperty(name, Any)
             ?? throw new Exception("Feld " + name + " gibt es nicht");
         return property.GetValue(target);
     }

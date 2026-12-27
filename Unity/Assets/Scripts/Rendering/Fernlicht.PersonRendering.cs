@@ -100,7 +100,8 @@ public sealed partial class Fernlicht
     void DrawCarried()
     {
         float swing = Sin(stepPhase) * striding + 6 * landing.at;
-        int stored = Stowing("rope") ? 0 : ropes; // fliegt noch, siehe Player/Fernlicht.Stow.cs
+        // Fliegt noch oder entsteht gerade, siehe Player/Fernlicht.Stow.cs und Fernlicht.Fusion.cs
+        int stored = Stowing("rope") || Fusing("grapple") ? 0 : ropes;
         if (stored >= 3)
         {
             Put("rope", -.271f, .069f, -.187f, 0, 1.47f, .22f, .246f, .246f, .246f, true);

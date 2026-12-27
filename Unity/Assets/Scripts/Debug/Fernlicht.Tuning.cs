@@ -76,6 +76,13 @@ public sealed partial class Fernlicht
         public float menuHoldHeight = .42f; // Höhe der Scheibe über der Hüfte (m)
         public float menuHoldTilt = 32; // Neigung zum Gesicht (Grad)
         public float menuFov = 50; // Bildwinkel vor der Scheibe
+        public float noticeTime = 5.5f; // Dauer des Hinweises nach dem Intro (s), 0 = aus
+        public float noticeSize = 34.0f; // Schriftgröße des Hinweises
+        public float quitSleep = 1.0f; // beim Beenden legt sich die Figur schlafen (1 = ja)
+        public float quitLieTime = 3.0f; // so lange legt sie sich hin (s)
+        public float quitSleepTime = 3.2f; // so lange schläft sie (s)
+        public float quitFadeTime = 1.2f; // Abblenden danach (s)
+        public float quitVolume = 0.7f; // Lautstärke des Schnarchens
         public float dangerGlow = 0; // Gefahrenhinweis auch ohne Rucksack-Upgrade zeigen
         public float nightLight = 1; // Helligkeit der Nacht
 
@@ -333,7 +340,8 @@ public sealed partial class Fernlicht
         public float rollScale = 0.46f; // Kameraneigung beim Drehen
         public float kickScale = 0.105f; // Kamerabewegung beim Wurf
         public float commentBubbles = 0.0f; // kurze Kommentare der Figur auch als Sprechblase zeigen (1 = ja)
-        public float starChance = 12.0f; // Wahrscheinlichkeit für einen Seestern je besiegtem Feind (%)
+        public float starChance = 12.0f; // Wahrscheinlichkeit für einen Seestern je besiegtem Feind am Tag (%)
+        public float starChanceNight = 12.0f; // dasselbe für Gegner bei Nacht und Nachttiere (%)
         public float starCarrySize = 0.3f; // Größe am Rucksack (m)
         public float starPlacedSize = 1.25f; // Größe im platzierten Zustand (m)
         public float starSense = 16.0f; // ab hier bemerkt er die Spielfigur und hält an (m)
@@ -398,6 +406,9 @@ public sealed partial class Fernlicht
         public float keyThrowUp = 4.4f; // Rückstoß vom Knopf nach oben (m/s)
         public float armSize = 0.74f; // Roboterarm: Größe
         public float thumbTime = 2.8f; // Roboterarm: so lange zeigt er den Daumen (s)
+        public float thumbGlow = 1.0f; // Roboterarm: Leuchten der Hand dabei, 0 = aus
+        public float thumbGlowSize = 1.0f; // Roboterarm: Größe des Scheins
+        public float thumbGlowHue = 50.0f; // Roboterarm: Farbe des Leuchtens (Grad), 50 = gelb
         public float gloveSwapTime = 0.9f; // Dauer beim Wechsel zwischen Fäusten und Handschuh (s)
         public float starFall = 4.0f; // aus dieser Höhe fällt die Figur noch zu Boden, sonst wird sie getragen (m)
 
@@ -405,6 +416,12 @@ public sealed partial class Fernlicht
         public float ropeChance = 100.0f; // Wahrscheinlichkeit, dass der Affe mit dem Seil es verliert (%)
         public float ropeCertain = 4; // spätestens dieser Affe hat eins, 0 = keine Garantie
         public float grappleGround = 1; // so viele Hügel sind vom Wüstenboden aus erreichbar, von unten gezählt
+        public float fuseTime = 5.6f; // Kombinieren: Dauer bis zum fertigen Gegenstand (s), 0 = ohne Vorführung
+        public float fuseSize = 0.3f; // Kombinieren: Größe der Gegenstände (Anteil der Bildhöhe)
+        public float fuseDistance = 1.5f; // Kombinieren: Abstand zur Kamera (m)
+        public float fuseSpins = 9.0f; // Kombinieren: Umdrehungen bis zum Atom
+        public float fuseAtom = 0.36f; // Kombinieren: Radius des fertigen Atoms (Anteil der Bildhöhe)
+        public float fuseVolume = 0.8f; // Kombinieren: Lautstärke
         public float hookTime = 0.32f; // so lange fliegt der Haken, bevor das Seil die Figur zieht (s)
         public float ropeWaveHeight = 0.42f; // Ausschlag der Welle im Seil (m)
         public float ropeWaveLength = 6.5f; // Abstand zweier Wellenberge (m)
@@ -455,6 +472,9 @@ public sealed partial class Fernlicht
         public float apeGuard = 15.0f; // Begleiter: bekämpft Angreifer bis zu diesem Abstand zur Figur (m)
         public float apePower = 3.0f; // Begleiter: Schaden je Hieb
         public float apeEatNear = 3.4f; // so nah nimmt er die Eisbanane (m)
+        public float bananaReach = 2.8f; // so nah übernimmt die Figur die Eisbanane vom knienden Tintenfisch (m)
+        public float squidKneelTime = 1.3f; // so lange geht er auf die Knie (s)
+        public float squidLeaveTime = 1.3f; // so lange bleibt er nach der Übergabe, bevor er sich eingräbt (s)
         public float apeIceSize = 1.16f; // Größe mit den Eisarmen
         public float apeIcePower = 2.5f; // Schaden mit den Eisarmen
         public float yetiBeatsApe = 3; // nach so vielen Schlägen des Jetis ist er ohne Eisarme besiegt

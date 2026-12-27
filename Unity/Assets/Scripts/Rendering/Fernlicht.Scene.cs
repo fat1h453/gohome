@@ -84,6 +84,7 @@ public sealed partial class Fernlicht
         }
         CameraPose();
         RideCamera(aspect);
+        FarewellCamera();
         viewWidth = Mathf.Tan(fov * .5f * Mathf.Deg2Rad) * aspect;
         UpdateScreenEffects(aspect);
         Illuminate();
@@ -106,6 +107,7 @@ public sealed partial class Fernlicht
         )
         {
             Person(x, y, z, dir, coat ? 1 : 0, false);
+            DrawSleepLetters();
             DrawStow();
             DrawStarSky();
             DrawGrapple();
@@ -138,6 +140,7 @@ public sealed partial class Fernlicht
                     Obj(f.id, f.x, f.y, f.z, clock, f.size * Sat(f.ttl * 3));
             }
         }
+        DrawFusion(aspect);
         BubblePose(aspect);
         ProjectKey(aspect);
         state = paused;

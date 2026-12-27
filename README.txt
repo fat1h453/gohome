@@ -21,7 +21,7 @@ To edit, open Unity in Unity Hub and load Assets/Scenes/Lumen.unity. Geometry an
 Saving (Windows version)
 
 Your progress is saved only at the floating terminal beside the crashed plane. Jump onto the green button on the broken robot arm in front of it, as often as you like. It bounces you back to the ground. The display shows the date and time of the last save in the format and time zone of your system.
-There is no autosave. Quitting or restarting without saving loses everything since the last save: quest, equipment, skills and respawn item. Restart Game keeps the last save until you save again, and the next launch resumes it.
+There is no autosave, a message after the intro reminds you of it. Quit Game in the pause menu: the explorer puts the backpack on, lies down and falls asleep, then the game closes (any key skips this). The next launch loads the last save. Quitting or restarting without saving loses everything since the last save: quest, equipment, skills and respawn item. Restart Game keeps the last save until you save again, and the next launch resumes it.
 Volumes, keys, HUD layout and texts are settings and are kept without the terminal.
 
 World generation
@@ -60,7 +60,7 @@ Animals are never killed. A defeated one runs away, turns into a drill and digs 
 
 Respawn item
 
-Defeated enemies sometimes drop a yellow letter R with one eye and two propellers. It follows you like a pet. Press R (R3 on a controller) to place it, the compass shows where it is.
+Defeated enemies sometimes drop a yellow letter R with one eye and two propellers. The chance by day and at night is set on the debug page Respawn Item, or per animal on the page Animals. It follows you like a pet. Press R (R3 on a controller) to place it, the compass shows where it is.
 If you die while carrying one, it helps you up on the spot and lets you breathe CO2. If you carry none but have placed one, that one carries you back to its place. Either way it says goodbye and flies away for good. You can only carry one, and placing a new one replaces the old one. The key can be changed under Options > Controls, all values are on the debug page Respawn Item.
 Save at the terminal to keep it. A placed item stands in the same place after loading.
 
@@ -82,7 +82,8 @@ In menus: D-pad or left stick select, left and right change sliders, A confirm, 
 On Steam Deck, add Game-Build/Fernlicht.exe as a non-Steam game, force a Proton version in its compatibility settings and choose a gamepad controller layout.
 After you bring the fish, the Inuit invites you into the igloo and the story continues in the jungle. Jump boots: hold jump to charge a higher leap. Press E at the gorilla to let it follow you or stay.
 Items are picked up by touching them. Mouse wheel, 1 and 2 switch between fists and snow glove, Options > Controls changes the keys.
-The king squid drops an ice banana. Your gorilla eats it, grows two ice arms and can then beat the yeti, which drops a new antenna. Wear it and wait: something will come for you. Press E at the dragon to fly home.
+Rope and stinger combine into the grapple in front of your eyes.
+The defeated king squid kneels and offers you an ice banana, walk up to it to take it. Your gorilla eats it, grows two ice arms and can then beat the yeti, which drops a new antenna. Wear it and wait: something will come for you. Press E at the dragon to fly home.
 With the winter suit, four elves with two fireplaces keep you warm in the snow.
 
 Android

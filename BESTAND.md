@@ -402,3 +402,12 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - **Antenne:** fällt vom Jeti und ersetzt die kaputte. Nach 2 bis 7 Minuten holt der Erddrache die Figur (`Player/Fernlicht.Antenna.cs`, `Creatures/Fernlicht.Dragon.cs`).
 - **Ritter-Universum:** eigene Gegend weit außerhalb der Insel (`RealmX`) mit Holzburg, Echsen, Büffeln, Füchsen, Fuchskönig und Pfauenkönigin (`World/Fernlicht.KnightRealm.cs`, `Creatures/Fernlicht.Knights.cs`, `Fernlicht.KnightRendering.cs`). Der wartende Drache bringt die Figur mit E zurück.
 - **Elfen:** vier Elfen tragen mit dem Winteranzug zwei Kamine mit Feuerelefanten neben der Figur (`Creatures/Fernlicht.Elves.cs`).
+
+## 25. KI-PLAN vom 27.12.2026 (Commit `da5aa53`)
+
+- **Übergabe der Eisbanane:** Der besiegte Königstintenfisch kniet nieder, legt das Zepter ab und hält die Banane mit zwei Armen hin. Bei Annäherung bekommt die Figur sie von selbst, danach bohrt er sich ein. Erst dann läuft seine Zeit bis zur Wiederkehr (`Creatures/Fernlicht.BananaGift.cs`). Kniet er beim Speichern, kniet er auch nach dem Laden.
+- **Drop-Wahrscheinlichkeit:** Seite Respawn Item mit getrennten Werten für Tag und Nacht, Seite Animals mit eigenen Werten je Tier. -1 heißt allgemeiner Wert, 0 heißt nie (`StarChance` in `Player/Fernlicht.RespawnStar.cs`).
+- **Hinweis nach dem Intro:** Text `intro.notice`, Dauer und Schriftgröße auf der Seite Menus (`UI/Fernlicht.Intro.cs`).
+- **Quit Game:** Rucksack anziehen, hinlegen, einschlafen, abblenden, Ende (`UI/Fernlicht.Farewell.cs`). Dafür gibt es ein fünftes Gesicht mit geschlossenen Augen (`face04`, `face14`).
+- **Kombinieren:** Seil und Stachel verschmelzen groß vor der Kamera zu einem Atom, daraus springt der Greifhaken (`Player/Fernlicht.Fusion.cs`).
+- **Roboterarm:** Die Hand leuchtet gelb, solange sie den Daumen zeigt.

@@ -34,6 +34,8 @@ public static class FernMenu
         CheckHologram();
         CheckModels();
         CheckRide();
+        CheckNotice();
+        CheckQuit();
     }
 
     static void Expect(bool ok, string text) => report(ok, "Menü: " + text);
@@ -351,6 +353,71 @@ public static class FernMenu
     }
 
     /// <summary>Öffnen, Schließen, Umkehren und die Fälle ohne Fahrt.</summary>
+    static void CheckQuit()
+    {
+        // Aus dem offenen Menü: erst Rucksack anziehen, dann schlafen, dann Ende
+        Stand();
+        Call("Toggle");
+        Settle();
+        Call("QuitGame");
+        Expect((bool)Get("quitting") && (int)Get("rideWay") == -1, "der Rucksack bleibt ab");
+        Expect(!(bool)Get("quitSent"), "das Spiel endet sofort");
+        Settle();
+        Expect(State == Paused && !Riding, "nach dem Anziehen läuft das Spiel weiter");
+        Expect((float)Get("farewell") >= 0, "die Figur legt sich nicht hin");
+        int frames = 0;
+        for (; frames < 3000 && !(bool)Get("quitSent"); frames++)
+            Call("TickFarewell", Frame);
+        object cfg = Get("cfg");
+        float seconds =
+            (float)Of(cfg, "quitLieTime")
+            + (float)Of(cfg, "quitSleepTime")
+            + (float)Of(cfg, "quitFadeTime");
+        Expect(Mathf.Abs(frames * Frame - seconds) < .1f, $"Schlafen dauert {frames * Frame} s");
+        void Again()
+        {
+            Set("quitting", false);
+            Set("quitSent", false);
+            Set("farewell", -1f);
+            Set("state", Playing);
+        }
+        // Ohne Schlaf und dort, wo sich die Figur nicht hinlegen kann, endet das Spiel gleich
+        Again();
+        Stand();
+        Put(cfg, "quitSleep", 0f);
+        Call("SwitchPause");
+        Call("QuitGame");
+        Expect((bool)Get("quitSent"), "quitSleep 0 schaltet den Schlaf nicht ab");
+        Put(cfg, "quitSleep", 1f);
+        Again();
+        Stand();
+        Set("grounded", false);
+        Call("SwitchPause");
+        Call("QuitGame");
+        Expect((bool)Get("quitSent"), "in der Luft lässt sich das Spiel nicht beenden");
+        Again();
+        Set("grounded", true);
+        Stand();
+    }
+
+    /// <summary>Der Hinweis folgt auf das Intro und entfällt ohne Text oder Dauer.</summary>
+    static void CheckNotice()
+    {
+        object cfg = Get("cfg");
+        bool Running() => (bool)typeof(Fernlicht).GetProperty("IntroRunning", Any).GetValue(game);
+        float seconds = (float)Of(cfg, "noticeTime"),
+            before = (float)Get("introTime");
+        Set("introTime", 3.5f);
+        Expect(Running(), "nach dem Intro fehlt der Hinweis");
+        Set("introTime", 3.4f + seconds + .1f);
+        Expect(!Running(), "der Hinweis endet nicht");
+        Put(cfg, "noticeTime", 0f);
+        Set("introTime", 3.5f);
+        Expect(!Running(), "noticeTime 0 schaltet den Hinweis nicht ab");
+        Put(cfg, "noticeTime", seconds);
+        Set("introTime", before);
+    }
+
     static void CheckRide()
     {
         object cfg = Get("cfg");
@@ -584,12 +651,50 @@ public static class FernMenu
             Set("crouch", 0f);
             Film("mild", 1280, 800, 6, -14, .6f, 1, () => Set("mild", true));
             Set("mild", false);
+            Sleep("day", 6, -14, .6f, 1, false);
+            Sleep("night_suit", 0, -100, .6f, 0, true);
         }
         finally
         {
             Set("uiTestSize", Vector2Int.zero);
             restore();
         }
+    }
+
+    /// <summary>Beenden aus dem offenen Menü: Rucksack anziehen, umdrehen, hinlegen, schlafen, abblenden.</summary>
+    static void Sleep(string name, float px, float pz, float yaw, float light, bool suit)
+    {
+        Set("coat", suit);
+        Set("daylight", light);
+        Set("farewell", -1f);
+        Set("quitting", false);
+        Set("quitSent", false);
+        Film("sleep_" + name, 1280, 800, px, pz, yaw, suit ? 3 : 1, () => Set("daylight", light));
+        if (!Directory.Exists(target) || State != Playing)
+            return;
+        Call("Toggle");
+        for (int i = 0; i < 300 && (int)Get("rideWay") != 0; i++)
+        {
+            Call("TickMenuRide", Frame);
+            Render();
+        }
+        Call("QuitGame");
+        var strip = new List<Color32[]>();
+        for (int i = 0; i < 900 && !(bool)Get("quitSent"); i++)
+        {
+            Call("TickMenuRide", Frame);
+            Call("TickFarewell", Frame);
+            Color32[] picture = Render(i % 26 == 13 ? $"sleep_{name}_q{i / 26:00}" : null);
+            if (picture != null)
+                strip.Add(picture);
+        }
+        Sheet(Path.Combine(target, "_quit_" + name + ".png"), strip);
+        Set("farewell", -1f);
+        Set("quitting", false);
+        Set("quitSent", false);
+        Set("state", Playing);
+        Set("coat", false);
+        Set("daylight", 1f);
     }
 
     /// <summary>Eine Szene: im Spiel einschwingen, öffnen, schließen und dabei Bilder machen.</summary>

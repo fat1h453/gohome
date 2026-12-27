@@ -22,6 +22,8 @@ public sealed partial class Fernlicht
         "face13",
     };
 
+    static readonly string[] SleepingFaces = { "face04", "face14" };
+
     int faceStage = FaceHealthy; // aktueller Ausdruck
 
     /// <summary>Stufe zu einem Lebensanteil. Bei vertauschten Schwellen gewinnt der schlimmere Ausdruck.</summary>
@@ -36,7 +38,11 @@ public sealed partial class Fernlicht
     {
         if (cfg.facePreview > .5f)
         {
-            faceStage = Mathf.Clamp(Mathf.RoundToInt(cfg.facePreview) - 1, FaceHealthy, FaceCritical);
+            faceStage = Mathf.Clamp(
+                Mathf.RoundToInt(cfg.facePreview) - 1,
+                FaceHealthy,
+                FaceCritical
+            );
             return;
         }
         if (characterEditorOpen)
@@ -51,5 +57,9 @@ public sealed partial class Fernlicht
         faceStage = now > faceStage ? now : Mathf.Min(faceStage, relaxed);
     }
 
-    string FaceModel() => FaceModels[characterGender * 4 + faceStage];
+    /// <summary>Beim Schlafenlegen fallen die Augen zu, siehe UI/Fernlicht.Farewell.cs.</summary>
+    string FaceModel() =>
+        SleepPart(.6f, .62f) > .5f
+            ? SleepingFaces[characterGender]
+            : FaceModels[characterGender * 4 + faceStage];
 }
