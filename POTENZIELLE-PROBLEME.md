@@ -120,3 +120,4 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-76** Kombinieren, Übergabe und Schlafenlegen sind auf Bildern und automatisch geprüft, nicht in Echtzeit angesehen. Die Klänge `fuseWhirl` und `fusePop` sind nur gemessen.
 - **P-77** Steht beim Kombinieren etwas dicht vor der Kamera, kann es die Gegenstände kurz verdecken.
 - **P-78** Alt+F4 oder das Schließen des Fensters beendet das Spiel ohne Schlafenlegen.
+- **P-79** Spurts der Eidechsen, Flug der Elfen und Freude im Vorbeilaufen sind mit Messwerten und Bildern geprüft, nicht in Echtzeit. Wirken die Eidechsen zu hektisch, "Lizards: jerkiness" auf der Seite Wildlife senken.

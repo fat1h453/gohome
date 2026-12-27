@@ -479,6 +479,30 @@ public sealed partial class Fernlicht
         public float apeIcePower = 2.5f; // Schaden mit den Eisarmen
         public float yetiBeatsApe = 3; // nach so vielen Schlägen des Jetis ist er ohne Eisarme besiegt
 
+        // Freunde freuen sich im Vorbeilaufen, siehe Fernlicht.PassingJoy.cs
+        public float passJoy = 1; // an (1) oder aus (0)
+        public float passRadius = 7; // ab hier bemerken sie die Figur (m)
+        public float passBirds = 9; // dasselbe für die Papageien, waagerecht gemessen (m)
+        public float passTime = 3.6f; // Dauer der Freude (s)
+        public float passBeat = 1.1f; // Dauer einer Geste (s)
+        public float passPause = 1.5f; // kürzeste Pause bis zur nächsten Freude (s)
+        public float passVolume = 1;
+        public float passNight = 0; // 1 = auch nachts, dann wachen sie dafür auf
+
+        // Ruckartige Eidechsen, siehe Fernlicht.LizardDarts.cs
+        public float lizardJerk = 1; // 0 = gleichmäßig wie die anderen Tiere, 1 = ganz ruckartig
+        public float lizardDash = 3.2f; // Tempo der Spurts beim Umherstreifen
+        public float lizardDashTime = .3f; // Dauer eines Spurts (s)
+        public float lizardPause = .75f; // Starre zwischen zwei Spurts (s)
+        public float lizardHuntPause = .16f; // dasselbe bei der Verfolgung (s)
+        public float lizardZigzag = .95f; // größter Richtungswechsel je Spurt (rad)
+        public float lizardTurn = 6; // Drehtempo im Spurt
+
+        // Schneeball-Handschuh an der Hose, wenn ihn die Figur nicht trägt
+        public float gloveHangSize = .82f; // Größe, 0 = unsichtbar
+        public float gloveHangSide = .235f; // Abstand von der Körpermitte nach rechts (m)
+        public float gloveHangHeight = .1f; // Höhe über der Hüfte (m)
+
         // Neue Antenne und Erddrache
         public float antennaBlink = .7f; // Blinktakt der LED (je Sekunde)
         public float antennaPingEvery = 7; // Zeit zwischen zwei Funktönen (s)
@@ -509,7 +533,14 @@ public sealed partial class Fernlicht
 
         // Elfen im Winterbiom
         public float elves = 1; // Begleitung an (1) oder aus (0)
-        public float elfDistance = 2; // Abstand der Feuerstellen zur Figur (m)
+        public float elfDistance = 1.7f; // seitlicher Abstand der Kamine zur Figur (m)
+        public float elfBehind = 1.5f; // so weit fliegen sie hinter ihr (m)
+        public float elfHeight = .95f; // Flughöhe der Elfen über dem Boden (m)
+        public float elfSpeed = 7; // Tempo beim Aufholen (m/s)
+        public float elfSway = .1f; // Auf und Ab beim Schweben (m)
+        public float elfWingBeat = 7; // Flügelschläge je Sekunde
+        public float elfWingSize = 1; // Größe der Feenflügel
+        public float elfDust = 1; // Feenstaub hinter ihnen, 0 = keiner
         public float elfWarmth = 1.2f; // so viel Leben gibt die Wärme je Sekunde
         public float elfVolume = 1;
         public float apeRest = 0.9f; // Begleiter: Pause zwischen zwei Hieben (s)

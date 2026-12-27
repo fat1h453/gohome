@@ -165,7 +165,10 @@ public sealed partial class Fernlicht
         }
         // Zwei Lichtbalken laufen durch das Bild, wie bei einem abgefilmten Bildschirm
         Fill(At(0, Mathf.Repeat(t * 46, StatsHeight - 2), 360, 2), HoloTone(.82f, 1, .3f));
-        Fill(At(0, Mathf.Repeat(-t * 71, StatsHeight - 24), 360, 24), HoloTone(.7f, 1, .05f * cfg.holoScan));
+        Fill(
+            At(0, Mathf.Repeat(-t * 71, StatsHeight - 24), 360, 24),
+            HoloTone(.7f, 1, .05f * cfg.holoScan)
+        );
         if (holoTearShift != 0)
             Fill(At(0, holoTearTop, 360, 1.5f), HoloTone(.3f, 1, .5f));
 
@@ -235,24 +238,38 @@ public sealed partial class Fernlicht
     /// <summary>Zeilen des Dämpfungssprungs: Höhe, Stufe und Fortschritt.</summary>
     void DrawBoostStats(Color text)
     {
-        StatsLine(243);
-        Write(At(14, 247, 210, 28), Txt("stats.jump", BoostHeight()), 20, text);
-        Write(
-            At(246, 247, 100, 28),
-            Txt("stats.level", boostSkillLevel, boostSkillMaxLevel),
-            20,
-            text,
-            TextAnchor.MiddleRight
-        );
-        float need = BoostSkillRequirement();
         bool full = boostSkillLevel >= boostSkillMaxLevel;
-        StatsBar(281, full ? 1 : Sat(boostSkillProgress / need), BoostColor);
-        Write(
-            At(14, 293, 332, 26),
+        float need = BoostSkillRequirement();
+        DrawSkillRows(
+            243,
+            Txt("stats.jump", BoostHeight()),
+            Txt("stats.level", boostSkillLevel, boostSkillMaxLevel),
             full ? Txt("stats.maxBoost") : Txt("stats.nextBoost", need - boostSkillProgress),
-            19,
+            full ? 1 : Sat(boostSkillProgress / need),
+            BoostColor,
             text
         );
+    }
+
+    /// <summary>
+    /// Block einer Fertigkeit ab der Höhe top: Name und Stufe, Balken, nächste Stufe. Jede weitere Kategorie nimmt
+    /// diese Zeilen und bekommt damit von selbst die digitale Schrift.
+    /// </summary>
+    void DrawSkillRows(
+        float top,
+        string name,
+        string level,
+        string next,
+        float part,
+        Color bar,
+        Color text
+    )
+    {
+        StatsLine(top);
+        WriteDigital(HoloAt(14, top + 4, 230, 28), name, 20, text);
+        WriteDigital(HoloAt(246, top + 4, 100, 28), level, 20, text, TextAnchor.MiddleRight);
+        StatsBar(top + 38, part, bar);
+        WriteDigital(HoloAt(14, top + 50, 332, 26), next, 19, text);
     }
 
     /// <summary>Trennlinie im Hologramm.</summary>
@@ -269,5 +286,6 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Figurensymbol im Hologramm.</summary>
-    void StatsIcon(Texture2D icon, float left, float top) => Picture(HoloAt(left, top, 26, 26), icon);
+    void StatsIcon(Texture2D icon, float left, float top) =>
+        Picture(HoloAt(left, top, 26, 26), icon);
 }

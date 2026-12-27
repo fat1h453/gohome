@@ -51,3 +51,5 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-45 | Wann taucht der Königstintenfisch nach der Übergabe wieder auf? | Nach seiner Respawn-Zeit, aber nur nachts, er ist ein Nachttier. Läuft sie am Tag ab, kommt er in der nächsten Nacht. |
 | R-46 | Was macht der Königstintenfisch, wenn die Eisbanane nicht mehr gebraucht wird? | Er flieht und bohrt sich ein wie jedes andere Tier. |
 | R-47 | Kann die Figur beim Kombinieren verletzt werden? | Nein, die Gegenstände verdecken die Sicht. Bewegen kann sie sich weiter. |
+| R-48 | Freuen sich die Dschungeltiere auch nachts? | Nein, sie schlafen dann weiter, wie es ein früherer Plan verlangt. Der Schalter "Passing by: wakes them at night" auf der Seite Jungle ändert das. Ein Gorilla, der gerade folgt, freut sich nicht ständig neu. |
+| R-49 | Gilt "ruckartig" nur für die Eidechsen im Dschungel? | Nein, auch für die Echsenritter in der Burg. |

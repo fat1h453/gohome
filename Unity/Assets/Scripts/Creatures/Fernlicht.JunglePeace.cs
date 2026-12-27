@@ -80,7 +80,8 @@ public sealed partial class Fernlicht
         foreach (Animal e in creatures)
         {
             e.mood = default;
-            e.arrived = false;
+            e.arrived = e.gladSeen = false;
+            e.glad = e.gladRest = 0;
         }
         ResetBoulder();
         ResetCompanion();
@@ -266,9 +267,12 @@ public sealed partial class Fernlicht
                 SnoreNow(e, distance);
             return true;
         }
+        bool glad = MayRejoice(e) && Rejoices(e, distance, cfg.passRadius, dt);
+        if (glad && MonkeyAloft(e))
+            e.glad += dt; // erst herunterklettern, dann jubeln
         if (
             MonkeyAloft(e)
-            && (BoulderScene || jungleScene != SceneNone || JungleSleeps)
+            && (glad || BoulderScene || jungleScene != SceneNone || JungleSleeps)
             && MonkeyPlay(index, e, dt, true)
         )
             return true; // kommt erst vom Baum herunter
@@ -285,6 +289,8 @@ public sealed partial class Fernlicht
                 TickHelper(index, e, ref goal, dt);
             else if (jungleScene != SceneNone)
                 TickJoy(index, e, ref goal, dt);
+            else if (glad)
+                TickGlad(e, ref goal, dt);
             else if (e.kind == KindGorilla && Dist(e.x - e.ox, e.z - e.oz) > 5)
                 GoHome(index, e, dt);
             else if (distance > Max(57, cfg.seeAnimals))
@@ -310,9 +316,23 @@ public sealed partial class Fernlicht
     )
     {
         Species species = SpeciesOf(e);
+        float quick = 1.4f;
+        if (e.kind == KindLizard && LizardsJerk)
+        {
+            bool haste = speed > species.stroll * cfg.patrol + .1f;
+            if (!Darts(ref e.dart, haste, dt))
+            {
+                ShowSteps(e, 0, dt);
+                return 0;
+            }
+            speed = DashSpeed(speed, haste);
+            quick *= Lerp(1, cfg.lizardTurn, cfg.lizardJerk);
+            if (haste)
+                Swerve(e, Dist(tx - e.x, tz - e.z), ref tx, ref tz);
+        }
         e.dir +=
             Delta(Atan2(tx - e.x, tz - e.z) - e.dir)
-            * Min(1, dt * cfg.turnRate * species.turn * 1.4f);
+            * Min(1, dt * cfg.turnRate * species.turn * quick);
         Vector2 apart = KeepApart(index, species);
         float a = e.x + (Sin(e.dir) * speed + apart.x) * dt,
             c = e.z + (Cos(e.dir) * speed + apart.y) * dt;
@@ -363,6 +383,8 @@ public sealed partial class Fernlicht
         float t = clock + e.phase;
         if (distance < 4.5f)
             FaceFriend(e, x, z, dt);
+        else if (e.kind == KindLizard && LizardsJerk)
+            DartAbout(index, e, dt);
         else if (Sin(t * .937f) > .4f)
             FaceFriend(e, e.x + Sin(e.dir), e.z + Cos(e.dir), dt);
         else
@@ -424,6 +446,11 @@ public sealed partial class Fernlicht
     static readonly int[] monkeyJoy = { JoyHop, JoyWave, JoyFlip, JoyBow, JoyHop };
     static readonly int[] lizardJoy = { JoyUp, JoyBow, JoySpin, JoyUp, JoyHop };
 
+    static int[] JoyList(Animal e) =>
+        e.kind == KindGorilla ? gorillaJoy
+        : e.kind == KindMonkey ? monkeyJoy
+        : lizardJoy;
+
     /// <summary>Dank und Begrüßung: herbeilaufen, im Halbkreis vor der Figur aufstellen und Gesten zeigen.</summary>
     void TickJoy(int index, Animal e, ref Mood goal, float dt)
     {
@@ -458,10 +485,7 @@ public sealed partial class Fernlicht
         }
         FaceFriend(e, x, z, dt);
         e.moodClock += dt;
-        int[] list =
-            e.kind == KindGorilla ? gorillaJoy
-            : e.kind == KindMonkey ? monkeyJoy
-            : lizardJoy;
+        int[] list = JoyList(e);
         float beat = e.moodClock / Max(.5f, cfg.joyBeat);
         ShowJoy(list[Whole(beat) % list.Length], beat - Whole(beat), ref goal);
     }
@@ -625,6 +649,7 @@ public sealed partial class Fernlicht
     /// </summary>
     void BirdMood(int i, Animal bird)
     {
+        GladFlight(i, bird);
         if (birdJoy > 0)
         {
             float part = Curve(birdJoy),

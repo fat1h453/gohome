@@ -445,7 +445,15 @@ public sealed partial class Fernlicht
             0,
             .055f,
             .38f,
-            .55f * p.mood.sleep + .4f * Sin(p.time * 1.1f) * p.still * (1 - p.angry) - .1f * wave,
+            .55f * p.mood.sleep
+                + Lerp(
+                    .4f * Sin(p.time * 1.1f),
+                    .75f * Snappy(p.time * 1.7f, 3) * (1 - p.mood.sleep),
+                    cfg.lizardJerk
+                )
+                    * p.still
+                    * (1 - p.angry)
+                - .1f * wave,
             .5f * up
                 - .1f * p.strike
                 + .1f * Sq(Max(0, Sin(p.time * 2.4f))) * p.still

@@ -18,7 +18,7 @@ Das Spiel besteht aus einer einzigen Unity-Komponente, `Fernlicht`. Sie ist als 
 | `Core` | Spielzustand, Konstanten, Datentypen, Mathematik, Speichern, laufender Zustand im Spielstand (`Session`), Zeitpunkt der Speicherung (`SaveTime`) |
 | `World` | Weltgenerierung, Weltdaten, Kollision, Klima und Wetter, Gewitter (`Storm`), Häufigkeit der Atmungskanister (`Stations`), Speicherterminal (`Terminal`) mit Knopf (`SaveButton`), Hindernisse der Bäume (`TreeHulls`), Ritter-Universum (`KnightRealm`) |
 | `Player` | Bewegung, Interaktion, Gesundheit, Kampf, Aussehen, Gesichtsausdruck (`Expression`), Kleidung (`Outfit`), Animation, Respawnkanister (`RespawnStar`, `Revival`), Aufheben (`Stow`), Waffenwechsel (`WeaponSwitch`), Antenne (`Antenna`) |
-| `Creatures` | Tiere, Inuit und ihre Darstellung; Ablauf der Schläge (`Blows`), Wespen und Raketen (`Wasps`), Chromteile und Feuer der Bären (`BearGear`), Ansatzpunkte (`Mounts`), Wiederkehr (`Respawn`), Lianen (`Vines`), Eisbanane, Drache, Ritter und Elfen |
+| `Creatures` | Tiere, Inuit und ihre Darstellung; Ablauf der Schläge (`Blows`), Wespen und Raketen (`Wasps`), Chromteile und Feuer der Bären (`BearGear`), Ansatzpunkte (`Mounts`), Wiederkehr (`Respawn`), Lianen (`Vines`), Eidechsen (`LizardDarts`), Freude im Vorbeilaufen (`PassingJoy`), Eisbanane, Drache, Ritter und Elfen |
 | `Rendering` | Bildaufbau, Kamera, Figuren, Partikel, Leuchtdistanzen (`Glow`), einfache Grafik für Tablets (`Quality`), Darstellung des Terminals (`TerminalRendering`) und des Roboterarms (`RobotArm`), Lichtsignale am Himmel (`StarSky`) |
 | `Audio` | Klänge und Mischung, Schritte je Untergrund (`Footsteps`) |
 | `UI` | Alle Texte (`Texts`), Introscreen, Optionen, Kompass, Sprechblasen, Hologramm, Schrift des Terminals (`HoloFont`), Figureneditor, Menünavigation |
@@ -245,5 +245,6 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 - Der Drache ist ein Ablauf aus Zuständen (`DragonComes` bis `DragonRests`). Solange `DragonHolds` gilt, steuert er Figur und Kamera, Kampf und Klima ruhen.
 - `RealmLife` ersetzt dort Tiere und Klima.
 - Solange der Königstintenfisch die Eisbanane anbietet, zeigt `bananaGiver` auf ihn und `TickGift` hält den Ablauf der Niederlage an.
-- `FernGear.CheckSagaAlone` prüft Kombinieren, Eisbanane, Jeti, Antenne, Flug, Rückweg und Elfen in rund 15 Sekunden (`Editor/FernSaga.cs`), der gleiche Test läuft in `FernCheck.Run` mit. Bilder: `FernGear.Run` mit `FERN_ONLY`, zum Beispiel `fusion,gift,dragon,flight,castle,hall,folk,elves,icearms,antenna`.
+- `FernGear.CheckSagaAlone` prüft Kombinieren, Eisbanane, Jeti, Antenne, Flug, Rückweg und Elfen in rund 15 Sekunden (`Editor/FernSaga.cs`), der gleiche Test läuft in `FernCheck.Run` mit. Bilder: `FernGear.Run` mit `FERN_ONLY`, zum Beispiel `fusion,gift,dragon,flight,castle,hall,folk,elves,icearms,antenna,friends,hip`. Eidechsen, Freude im Vorbeilaufen und stumme Antenne prüft `Editor/FernFriends.cs`, es läuft darin mit.
+- **Elfen:** `cart.at` ist die Höhe ihrer Füße in der Luft, nicht der Boden. Feenflügel: `elfWing` aus `build_saga_models.py`.
 - `FernBlows.CheckAlone` prüft nur die Tierangriffe und den Neubau einer Welt, `FernBlows.Repeat` misst eine Art mehrmals.

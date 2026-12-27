@@ -42,6 +42,7 @@ public sealed partial class Fernlicht
         public Vector2[] way = System.Array.Empty<Vector2>();
         public float phase; // eigener Takt, damit nicht alle gleich atmen
         public Vector3 heart; // Mitte des Übungskampfs
+        public Dart dart; // Takt der Eidechsen, siehe Fernlicht.LizardDarts.cs
     }
 
     readonly List<Folk> knightFolk = new List<Folk>();
@@ -255,11 +256,25 @@ public sealed partial class Fernlicht
             heading = Atan2(x - f.at.x, z - f.at.z);
         else if (f.role == RoleGuard || f.role == RoleThrone && (f.stop == 1 || f.stop == 4))
             heading = 0;
+        // Eidechsen huschen in Spurts von Punkt zu Punkt und erstarren dazwischen, Wachen schauen sich ruckartig um
+        float quick = 1;
+        if (f.kind == FolkLizard && LizardsJerk)
+        {
+            bool runs = Darts(ref f.dart, speed > 0, dt);
+            if (speed > 0)
+            {
+                heading += .5f * f.dart.swerve * cfg.lizardJerk;
+                speed = runs ? DashSpeed(speed, true) : speed * (1 - cfg.lizardJerk);
+            }
+            else if (!polite)
+                heading += .6f * Snappy(clock * .8f, knightFolk.IndexOf(f)) * cfg.lizardJerk;
+            quick = Lerp(1, cfg.lizardTurn, cfg.lizardJerk);
+        }
         // Vor dem Thron setzen und später wieder aufstehen
         bool sit = f.role == RoleThrone && f.stop == 1 && f.wait > .9f;
         f.seat = Mathf.MoveTowards(f.seat, sit ? 1 : 0, dt * 1.1f);
-        f.dir += Delta(heading - f.dir) * Sat(dt * 3);
-        f.pace = Lerp(f.pace, speed, dt * 5);
+        f.dir += Delta(heading - f.dir) * Sat(dt * 3 * quick);
+        f.pace = Lerp(f.pace, speed, dt * 5 * quick);
         if (f.pace < .01f)
             return;
         f.at += new Vector3(Sin(f.dir), 0, Cos(f.dir)) * (f.pace * dt);
@@ -284,14 +299,21 @@ public sealed partial class Fernlicht
     void Spar(Folk f, float dt)
     {
         float t = SparTime(f, out int beat),
-            turn = f.phase + .8f * Sin(clock * .37f + f.phase) * 2.2f + clock * .22f,
+            // Seitenwechsel im Kampf: je Schlagwechsel ein schneller Satz, dazwischen stehen sie fest
+            turn =
+                f.phase
+                + Lerp(
+                    .8f * Sin(clock * .37f + f.phase) * 2.2f + clock * .22f,
+                    .75f * Snappy(clock / SparBeat + f.phase, 11 + Whole(f.phase), 4),
+                    cfg.lizardJerk
+                ),
             push = .32f * Sin((clock / SparBeat + f.phase) * 1.0471976f);
         float side = f.index == 0 ? 1 : -1,
             gap = .98f + .1f * Cos(t * 6.2831853f);
         Vector3 along = new Vector3(Sin(turn), 0, Cos(turn)),
             goal = f.heart + along * (side * gap + push);
         f.pace = Lerp(f.pace, Dist(goal.x - f.at.x, goal.z - f.at.z) / dt, dt * 6);
-        f.walked += Min(f.pace, 2.4f) * dt;
+        f.walked += Min(f.pace, 4) * dt;
         f.at.x = goal.x;
         f.at.z = goal.z;
         f.dir = Atan2(-along.x * side, -along.z * side);

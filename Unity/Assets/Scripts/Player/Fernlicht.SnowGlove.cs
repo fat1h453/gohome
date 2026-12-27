@@ -47,6 +47,34 @@ public sealed partial class Fernlicht
         arm.spread.Aim(.13f, 1);
     }
 
+    /// <summary>
+    /// Wer den Handschuh besitzt, aber nicht trägt, hat ihn rechts seitlich an der Hose hängen, die Finger nach unten.
+    /// Beim Umziehen verschwindet er dort, sobald ihn die Hand hat. Bezugspunkt ist der Oberkörper.
+    /// </summary>
+    void DrawHangingGlove(float swing)
+    {
+        if (!laser || GloveWorn && gesture != GestureGlove || cfg.gloveHangSize <= .01f)
+            return;
+        float shown = 1;
+        if (gesture == GestureGlove || gesture == GestureUnglove)
+            shown = 1 - Curve(Sat(5 * GlovePulled(gestureClock / gestureSeconds[gesture])));
+        shown *= cfg.gloveHangSize;
+        if (shown < .05f)
+            return;
+        // Die Hose hängt gerade, auch wenn sich der Oberkörper neigt
+        Matrix4x4 torso = parent;
+        parent =
+            torso
+            * Matrix4x4.TRS(
+                new Vector3(cfg.gloveHangSide, cfg.gloveHangHeight, -.02f),
+                Rotation(1.35f, -torsoLean.at * .8f, 0),
+                Vector3.one
+            )
+            * Matrix4x4.Rotate(Rotation(0, .1f * swing, .06f + .05f * swing));
+        Put("kitGlove", 0, .02f, 0, 0, 0, 0, shown, shown, shown, true);
+        parent = torso;
+    }
+
     /// <summary>Zeichnet den Handschuh am Unterarm und den Ball darüber. hand ist die Handmitte aus DrawArm.</summary>
     void DrawGlove(Vector3 hand)
     {

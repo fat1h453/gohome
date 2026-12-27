@@ -123,6 +123,7 @@ public sealed partial class Fernlicht
         else if (stored != 0)
             Put("rope", -.237f, .091f, -.21f, 0, 1.47f, .22f, .33f, .33f, .33f, true);
         DrawBananaOnPack(swing);
+        DrawHangingGlove(swing);
         if (rod && !Stowing("rod"))
             DrawRod();
         if (!HasGrapple && stinger)

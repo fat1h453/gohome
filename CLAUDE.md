@@ -15,6 +15,7 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 
 ## Stand (27.12.2026)
 
+- Umgesetzt: `KI-PLAN.md` vom Commit `0cabaaa` (27.12.2026). Neu darin: Handschuh an der Hose, stumme Antenne im Ritter-Universum, digitale Schrift für den Jump Boost, ruckartige Eidechsen, fliegende Elfen, Freude der Dschungeltiere im Vorbeilaufen.
 - Umgesetzt: alle 6 Punkte aus dem `KI-PLAN.md` vom Commit `da5aa53` (27.12.2026): Übergabe der Eisbanane, Drop-Wahrscheinlichkeit nach Tag, Nacht und Tierart, Hinweis nach dem Intro, Schlafenlegen bei "Quit Game", Animation beim Kombinieren, leuchtende Roboterhand.
 - Umgesetzt: alle 32 Punkte aus dem `KI-PLAN.md` vom Commit `8b0bc38` (27.12.2026): voller Spielstand mit festem Seed, Wiederkehr je Tier, Baumkollision, Lianen, Aufheben durch Berühren, Bildrand, Seite Breathing Canisters, Speicherknopf mit Roboterarm, Winterkleidung, Elfen, Waffenwechsel, Eisbanane, Antenne, Erddrache und Ritter-Universum. Jeder Wert ist im Debug-Menü einstellbar. `Game-Build/` ist auf diesem Stand. Die APK liegt auf Wunsch des Nutzers nicht mehr im Repository.
 - Umgesetzt: alle 10 Punkte aus dem `KI-PLAN.md` vom Commit `74418bf` samt Debug-Werten (Wasserbiom, Respawnkanister als R, leere Texte, Gesichtsausdrücke, Kleidung, Leuchtdistanzen, Tierangriffe, Respawn-Ablauf, Zufallsfigur im Editor, Speicherterminal), davor die Pläne bis Commit `e56320f`. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.

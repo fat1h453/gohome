@@ -221,7 +221,7 @@ public sealed partial class Fernlicht
                 break;
             case PageElves:
                 ToolNote(
-                    "Four elves carry two fireplaces next to you in the winter biome, as soon as you wear the winter suit."
+                    "Four elves fly behind you in the winter biome, two on your left and two on your right. Each pair carries a fireplace. They come as soon as you wear the winter suit."
                 );
                 DrawGrid(("Winter biome with suit", elvesOut, WarpToElves));
                 break;
@@ -331,7 +331,7 @@ public sealed partial class Fernlicht
             ),
             ("Ice arms", apeIce, () => apeIce = !apeIce)
         );
-        ToolNote("Dialogue lines: page Texts, group Igloo. Lights: page Glow.");
+        ToolNote("Passing by: every friend rejoices each time you come within reach. Dialogue lines: page Texts, group Igloo. Lights: page Glow.");
     }
 
     void WarpToEnding(int step)

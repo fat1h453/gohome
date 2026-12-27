@@ -374,11 +374,14 @@ public sealed partial class Fernlicht
                 }
             }
             speed *= (1 + cfg.nightRush * nightLevel) * (e.angry ? cfg.chase : cfg.patrol);
-            if (!e.angry && !shooed && Sin(t * .937f) > .69f)
+            float turnRate = cfg.turnRate * species.turn;
+            if (e.kind == KindLizard && LizardsJerk && !shooed)
+                DartHunter(e, dis, ref tx, ref tz, ref speed, ref turnRate, dt);
+            else if (!e.angry && !shooed && Sin(t * .937f) > .69f)
                 speed = 0;
             if (e.flash > 0)
                 speed = -2.9f;
-            e.dir += Delta(Atan2(tx - e.x, tz - e.z) - e.dir) * dt * cfg.turnRate * species.turn;
+            e.dir += Delta(Atan2(tx - e.x, tz - e.z) - e.dir) * Min(1, dt * turnRate);
             float oldX = e.x,
                 oldZ = e.z;
             float walkDir = e.kind == KindCrab ? Atan2(tx - e.x, tz - e.z) : e.dir;

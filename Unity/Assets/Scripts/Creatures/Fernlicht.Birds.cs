@@ -106,6 +106,7 @@ public sealed partial class Fernlicht
             // Unverletzte Vögel folgen einer Änderung im Debug-Menü sofort
             bird.health = bird.health >= bird.life ? most : Min(bird.health, most);
             bird.life = most;
+            TickGladBird(bird, dt);
             if (i != diver)
                 BirdOrbit(i, bird);
         }

@@ -1,7 +1,8 @@
 using UnityEngine;
 
-// Vier Elfen begleiten die Figur, sobald sie mit der Winterkleidung ins Winterbiom kommt. Je zwei tragen links und rechts
-// von ihr eine Feuerstelle, in jeder sitzt ein kleiner Feuerelefant und wärmt sie. Regler: Debug-Seite Climate.
+// Vier Elfen begleiten die Figur, sobald sie mit der Winterkleidung ins Winterbiom kommt. Sie fliegen mit Feenflügeln, je
+// zwei halten gemeinsam einen Kamin und folgen ihr links und rechts. In jedem Kamin sitzt ein kleiner Feuerelefant und
+// wärmt sie. Regler: Debug-Seite Elves.
 // Modelle: Blender/build_saga_models.py, Funktion elves.
 public sealed partial class Fernlicht
 {
@@ -9,11 +10,12 @@ public sealed partial class Fernlicht
     class ElfCart
     {
         public int side; // -1 = links, 1 = rechts
-        public Vector3 at; // Boden unter der Feuerstelle
+        public Vector3 at; // Füße der Elfen, schwebt über dem Boden
         public Vector3 before;
         public float dir;
         public float pace;
-        public float stride;
+        public float stride; // Takt der baumelnden Beine
+        public float bank; // Schräglage in der Kurve
     }
 
     readonly ElfCart[] elfCarts =
@@ -24,6 +26,7 @@ public sealed partial class Fernlicht
     bool elvesOut; // sie sind bei der Figur
     float elvesLeaving = 99; // Sekunden, seit sie umgekehrt sind, 99 = nicht da
     float elfWarmth; // Wärme der Feuerstellen an der Figur, 0 bis 1
+    float elfHeading; // Richtung, hinter der sie herfliegen, folgt der Figur träge
     float elfGiggleTimer;
     float hearthTimer;
 
@@ -49,12 +52,13 @@ public sealed partial class Fernlicht
             elvesOut = true;
             elvesLeaving = 0;
             elfGiggleTimer = 1.2f;
-            // Sie kommen von hinten angelaufen
+            elfHeading = yaw;
+            // Sie kommen von hinten herangeflogen
             foreach (ElfCart cart in elfCarts)
             {
                 float a = x - Sin(yaw) * 15 + Cos(yaw) * 2.6f * cart.side,
                     c = z - Cos(yaw) * 15 - Sin(yaw) * 2.6f * cart.side;
-                cart.at = cart.before = new Vector3(a, H(a, c), c);
+                cart.at = cart.before = new Vector3(a, H(a, c) + 4.5f, c);
                 cart.dir = yaw;
                 cart.pace = 0;
             }
@@ -68,6 +72,7 @@ public sealed partial class Fernlicht
             elvesLeaving += dt;
         bool shown = ElvesShown;
         float near = 0;
+        elfHeading += Delta(dir - elfHeading) * Sat(dt * 2.6f);
         if (shown)
             foreach (ElfCart cart in elfCarts)
             {
@@ -100,19 +105,24 @@ public sealed partial class Fernlicht
     void MoveCart(ElfCart cart, float dt)
     {
         cart.before = cart.at;
-        float heading = walkRate > .4f ? dir : cart.dir,
-            gap = cfg.elfDistance;
+        float ahead = Sin(elfHeading),
+            along = Cos(elfHeading);
+        // Hinter der Figur, das eine Paar links, das andere rechts
         Vector3 goal = new Vector3(
-            x + Cos(heading) * gap * cart.side + Sin(heading) * .5f,
+            x + along * cfg.elfDistance * cart.side - ahead * cfg.elfBehind,
             0,
-            z - Sin(heading) * gap * cart.side + Cos(heading) * .5f
+            z - ahead * cfg.elfDistance * cart.side - along * cfg.elfBehind
         );
+        float high = cfg.elfHeight;
         if (!elvesOut)
-            // Fertig: Sie laufen davon und verschwinden hinter dem Schneetreiben
+        {
+            // Fertig: Sie steigen auf und verschwinden hinter dem Schneetreiben
             goal =
                 cart.at
                 + new Vector3(Sin(yaw + 3 + cart.side * .6f), 0, Cos(yaw + 3 + cart.side * .6f))
                     * 9;
+            high += 3 + 2 * elvesLeaving;
+        }
         else if (InIgloo(goal.x, goal.z, 2.2f) || InIgloo(x, z, 1))
         {
             // Vor dem Iglu warten sie neben dem Eingang
@@ -121,16 +131,24 @@ public sealed partial class Fernlicht
         Vector3 way = goal - cart.at;
         way.y = 0;
         float far = way.magnitude,
-            speed = Mathf.Clamp(far * 2.4f, 0, Max(6.5f, walkRate + 2.5f));
+            speed = Mathf.Clamp(far * 2.4f, 0, Max(cfg.elfSpeed, walkRate + 2.5f));
         if (far < .12f)
             speed = 0;
-        cart.pace = Lerp(cart.pace, speed, dt * 7);
+        cart.pace = Lerp(cart.pace, speed, dt * 5);
         if (far > .01f)
             cart.at += way / far * Min(far, cart.pace * dt);
-        cart.at.y = Lerp(cart.at.y, Max(H(cart.at.x, cart.at.z), -.95f), dt * 14);
-        cart.stride += cart.pace * dt * 5.2f;
-        float wanted = cart.pace > .5f ? Atan2(way.x, way.z) : dir;
-        cart.dir += Delta(wanted - cart.dir) * Sat(dt * 5);
+        // Über Hügel und Hindernisse hinweg, und mit der Figur in die Höhe, wenn sie springt
+        float floor = Max(Max(H(cart.at.x, cart.at.z), -.95f), y - .4f);
+        cart.at.y = Lerp(
+            cart.at.y,
+            floor + high + cfg.elfSway * Sin(clock * 2.1f + cart.side * 1.3f),
+            dt * 4.5f
+        );
+        cart.stride += (1.2f + cart.pace) * dt * 2.2f;
+        float wanted = cart.pace > .8f ? Atan2(way.x, way.z) : elfHeading,
+            turn = Delta(wanted - cart.dir) * Sat(dt * 4);
+        cart.dir += turn;
+        cart.bank = Lerp(cart.bank, Mathf.Clamp(-turn / dt * .16f, -.35f, .35f), dt * 5);
         if (Dist(cart.at.x - x, cart.at.z - z) > 45)
             elvesLeaving = 99;
         if (elvesLeaving > 90 && elvesOut) // nach einem Ortswechsel gleich nachkommen
@@ -149,12 +167,15 @@ public sealed partial class Fernlicht
             if (!InView(at.x, at.z, 3))
                 continue;
             float moving = Sat(cart.pace * .5f),
-                bob = .025f * Abs(Sin(cart.stride)) * moving,
-                sway = .025f * Sin(cart.stride) * moving,
+                bob = .02f * Sin(clock * 3.3f + cart.side),
                 size = Max(.01f, fadeOut);
-            Matrix4x4 cartPose = Matrix4x4.TRS(at, Rotation(cart.dir, 0, sway), Vector3.one * size);
+            Matrix4x4 cartPose = Matrix4x4.TRS(
+                at,
+                Rotation(cart.dir, .13f * moving, cart.bank),
+                Vector3.one * size
+            );
             const float hearth = .8f, // Größe der Feuerstelle
-                raised = .3f; // Traghöhe
+                raised = .12f; // Traghöhe über den Füßen
             Matrix4x4 frame =
                 cartPose
                 * Matrix4x4.TRS(
@@ -166,7 +187,10 @@ public sealed partial class Fernlicht
             Put("elfHearth", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             DrawEmberElephant(frame, cart.side);
             for (int end = -1; end <= 1; end += 2)
-                DrawElf(cartPose, end, cart, bob, (raised + .36f * hearth + bob));
+            {
+                DrawElf(cartPose, end, cart, raised + .36f * hearth + bob);
+                DrawFairyDust(cartPose, end, cart, size);
+            }
         }
         EndBright();
         foreach (ElfCart cart in elfCarts)
@@ -195,22 +219,25 @@ public sealed partial class Fernlicht
         }
     }
 
-    /// <summary>Ein Elf. end: 1 = vorderer Träger, -1 = hinterer. grip ist die Höhe der Tragestangen.</summary>
-    void DrawElf(Matrix4x4 cartPose, int end, ElfCart cart, float bob, float grip)
+    /// <summary>Ein fliegender Elf. end: 1 = vorderer Träger, -1 = hinterer. grip ist die Höhe der Tragestangen.</summary>
+    void DrawElf(Matrix4x4 cartPose, int end, ElfCart cart, float grip)
     {
         const float size = 1.25f;
         float phase = cart.stride + (end > 0 ? 0 : 1.6f),
-            moving = Sat(cart.pace * .5f),
+            moving = Sat(cart.pace * .35f),
             still = 1 - moving;
+        // Im Flug liegt er schräg in der Luft
         Matrix4x4 stand =
             cartPose
             * Matrix4x4.TRS(
-                new Vector3(0, .34f * size + .02f * Abs(Sin(phase)) * moving, 1.02f * end),
-                Rotation(0, .08f * moving, .05f * Sin(phase) * moving),
+                new Vector3(0, .34f * size + .025f * Sin(clock * 3.3f + end), 1.02f * end),
+                Rotation(0, .1f + .34f * moving, .04f * Sin(phase)),
                 Vector3.one * size
             );
         parent = stand;
         Put("elfBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        DrawFairyWings(end + cart.side * 2);
+        parent = stand;
         // Neugieriger Blick: mal zur Figur, mal zum Partner, der Hut wippt mit
         float look =
             (.55f * Sin(clock * .7f + end + cart.side) + .35f * -cart.side) * (.4f + .6f * still);
@@ -229,8 +256,9 @@ public sealed partial class Fernlicht
         );
         for (int s = -1; s <= 1; s += 2)
         {
-            float leg = .62f * Sin(phase + (s > 0 ? 0 : 3.1415927f)) * moving;
-            Put("elfLeg", .062f * s, .0f, 0, .1f * s, -leg, 0, 1, 1, 1, true);
+            // Die Beine baumeln und wehen im Flug nach hinten
+            float leg = .16f * Sin(phase + (s > 0 ? 0 : 1.9f)) - .12f - .42f * moving;
+            Put("elfLeg", .062f * s, 0, 0, .1f * s, -leg, 0, 1, 1, 1, true);
             // Beide Hände an den Stangen
             Vector3 shoulder = new Vector3(.115f * s, .23f, 0),
                 hand = stand.inverse.MultiplyPoint3x4(
@@ -247,6 +275,51 @@ public sealed partial class Fernlicht
                 );
             Put("elfArm", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             parent = before;
+        }
+    }
+
+    /// <summary>Zwei Feenflügel am Rücken, sie schlagen schnell und schimmern. Bezugspunkt ist der Rumpf.</summary>
+    void DrawFairyWings(int number)
+    {
+        Matrix4x4 body = parent;
+        float beat = Sin(clock * cfg.elfWingBeat * 6.2831853f + number * 1.7f);
+        for (int s = -1; s <= 1; s += 2)
+        {
+            parent =
+                body
+                * Matrix4x4.TRS(
+                    new Vector3(.028f * s, .19f, -.1f),
+                    Rotation(s * (.5f + .62f * beat), -.12f, 0),
+                    new Vector3(s, 1, 1) * cfg.elfWingSize
+                );
+            Put("elfWing", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        }
+        parent = body;
+    }
+
+    /// <summary>Feenstaub: Funken, die hinter einem Elf zurückbleiben und herabsinken.</summary>
+    void DrawFairyDust(Matrix4x4 cartPose, int end, ElfCart cart, float size)
+    {
+        if (cfg.elfDust <= .01f)
+            return;
+        for (int i = 0; i < 5; i++)
+        {
+            float t = Mathf.Repeat(clock * .55f + i * .2f + end * .13f, 1);
+            Vector3 spot = cartPose.MultiplyPoint3x4(
+                new Vector3(
+                    .22f * Sin(i * 2.4f + clock),
+                    .55f - .7f * t * t,
+                    1.02f * end - .2f - (.25f + .5f * Sat(cart.pace * .3f)) * t
+                )
+            );
+            Obj(
+                "kitGlowSpark",
+                spot.x,
+                spot.y,
+                spot.z,
+                clock * 3 + i,
+                .028f * cfg.elfDust * size * Sin(t * 3.1415927f)
+            );
         }
     }
 

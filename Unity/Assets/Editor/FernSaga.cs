@@ -47,6 +47,7 @@ public static partial class FernGear
             CheckBanana(expect);
             CheckAntennaAndDragon(expect, seed);
             CheckElves(expect);
+            CheckFriends(expect);
             UnityEngine.Object.DestroyImmediate(game.gameObject);
         }
     }
@@ -400,7 +401,20 @@ public static partial class FernGear
                 new Vector2(at.x, at.z),
                 new Vector2((float)Get("x"), (float)Get("z"))
             );
-            expect(far < 3, $"eine Feuerstelle steht {far:0.0} m entfernt");
+            expect(far < 3, $"ein Kamin fliegt {far:0.0} m entfernt");
+            // Das linke Paar links, das rechte rechts, beide hinter der Figur und in der Luft
+            float heading = (float)Get("dir"),
+                a = at.x - (float)Get("x"),
+                c = at.z - (float)Get("z"),
+                right = a * Mathf.Cos(heading) - c * Mathf.Sin(heading),
+                front = a * Mathf.Sin(heading) + c * Mathf.Cos(heading);
+            expect(
+                right * (int)Of(cart, "side") > 1,
+                $"ein Kamin ist auf der falschen Seite: {right:0.0} m"
+            );
+            expect(front < -.8f, $"ein Kamin fliegt nicht hinterher: {front:0.0} m");
+            float high = at.y - (float)Call("H", at.x, at.z);
+            expect(high > .5f, $"die Elfen fliegen nur {high:0.0} m hoch");
         }
         expect((float)Get("elfWarmth") > .8f, "der Feuerelefant wärmt nicht");
         Set("coat", false);

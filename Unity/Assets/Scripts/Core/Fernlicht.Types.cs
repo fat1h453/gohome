@@ -55,6 +55,11 @@ public sealed partial class Fernlicht
         public float slot; // Platz im Halbkreis vor der Figur (rad)
         public float moodClock; // Zeit in der Folge der Gesten
         public bool arrived; // steht an seinem Platz
+        public float glad; // Rest der Freude über die vorbeilaufende Figur (s), siehe Fernlicht.PassingJoy.cs
+        public float gladSpan;
+        public float gladRest; // Pause bis zur nächsten Freude
+        public bool gladSeen; // hat die Figur bemerkt und sich schon gefreut
+        public Dart dart; // Takt der Eidechsen, siehe Fernlicht.LizardDarts.cs
         public bool rising; // bohrt sich gerade nach oben, siehe Fernlicht.Burrow.cs
         public float swerve; // Ausweichwinkel auf der Flucht (rad), Fisch: Stelle seiner Bahn beim Auftauchen
 

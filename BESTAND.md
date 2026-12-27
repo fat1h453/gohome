@@ -411,3 +411,14 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - **Quit Game:** Rucksack anziehen, hinlegen, einschlafen, abblenden, Ende (`UI/Fernlicht.Farewell.cs`). Dafür gibt es ein fünftes Gesicht mit geschlossenen Augen (`face04`, `face14`).
 - **Kombinieren:** Seil und Stachel verschmelzen groß vor der Kamera zu einem Atom, daraus springt der Greifhaken (`Player/Fernlicht.Fusion.cs`).
 - **Roboterarm:** Die Hand leuchtet gelb, solange sie den Daumen zeigt.
+
+## 26. KI-PLAN vom 27.12.2026 (Commit `0cabaaa`)
+
+Neu gegenüber Abschnitt 25, alles andere aus dem Plan war schon umgesetzt:
+
+- **Handschuh an der Hose:** Wer ihn besitzt, aber nicht trägt, hat ihn rechts seitlich an der Hose hängen (`DrawHangingGlove` in `Player/Fernlicht.SnowGlove.cs`, Regler auf der Seite Gear).
+- **Antenne:** Im Ritter-Universum sendet sie nichts: kein Funkton, kein Himmelslicht, keine LED, keine Wellen (`AntennaSends`).
+- **Vtistics:** Auch der Jump Boost steht in der digitalen Schrift. Jede weitere Fertigkeit nimmt `DrawSkillRows` und bekommt sie damit von selbst.
+- **Eidechsen:** kurze Spurts, völlige Starre und schnelle Richtungswechsel, im Dschungel und bei den Rittern (`Creatures/Fernlicht.LizardDarts.cs`, Regler auf der Seite Wildlife). Bei der Verfolgung bleibt das Durchschnittstempo gleich.
+- **Elfen:** fliegen mit Feenflügeln, je zwei halten einen Kamin, ein Paar links und eines rechts hinter der Figur (`Creatures/Fernlicht.Elves.cs`, Regler auf der Seite Elves).
+- **Freude im Vorbeilaufen:** Jedes befreundete Dschungeltier freut sich jedes Mal, wenn die Figur in seinen Radius kommt. Papageien drehen eine Runde um sie (`Creatures/Fernlicht.PassingJoy.cs`, Regler "Passing by" auf der Seite Jungle).

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Neue Antenne: Der Jeti verliert sie, wenn der Gorilla mit den Eisarmen ihn besiegt. Aufgehoben ersetzt sie die kaputte
-// Antenne am Rucksack. Ihre LED blinkt immer, sendet Funkwellen aus und schickt Lichtsignale in den Himmel. Nach einigen
+// Antenne am Rucksack. Ihre LED blinkt überall außer im Ritter-Universum, sendet Funkwellen aus und schickt Lichtsignale in den Himmel. Nach einigen
 // Minuten hört das der Erddrache, siehe Creatures/Fernlicht.Dragon.cs. Regler: Debug-Seite "Antenna and Dragon".
 public sealed partial class Fernlicht
 {
@@ -51,7 +51,10 @@ public sealed partial class Fernlicht
     /// <summary>Die neue Antenne sitzt am Rucksack.</summary>
     bool AntennaWorn => antennaOwned && !Stowing("antenna");
 
-    /// <summary>Helligkeit der LED: zwei kurze Blitze, dann eine Pause. Sie blinkt immer.</summary>
+    /// <summary>Sie sendet. Im Ritter-Universum bleibt sie still: kein Funkton, kein Licht, keine Wellen.</summary>
+    bool AntennaSends => AntennaWorn && !InRealm;
+
+    /// <summary>Helligkeit der LED: zwei kurze Blitze, dann eine Pause.</summary>
     float BeaconLight()
     {
         float beat = Mathf.Repeat(clock * cfg.antennaBlink, 1);
@@ -64,7 +67,7 @@ public sealed partial class Fernlicht
     {
         if (antennaDropped && Touches(antennaDrop, antennaDropClock))
             TakeAntenna();
-        if (!AntennaWorn || state != StatePlaying)
+        if (!AntennaSends || state != StatePlaying)
             return;
         beaconPing -= dt;
         if (beaconPing <= 0)
@@ -79,7 +82,7 @@ public sealed partial class Fernlicht
             beaconSky = cfg.antennaSkyEvery;
             SendSkySpark(beaconAt, cfg.starSkyHeight * 1.2f, "kitGlowBeacon", cfg.antennaSkySize);
         }
-        if (realmVisited && cfg.dragonAgain < .5f || DragonBusy || InRealm)
+        if (realmVisited && cfg.dragonAgain < .5f || DragonBusy)
             return;
         if (dragonWait < 0)
             dragonWait =
@@ -112,9 +115,11 @@ public sealed partial class Fernlicht
                 Vector3.one
             );
         Put("kitMastNew", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-        float light = BeaconLight(),
-            size = .015f + .010f * light;
-        Put("kitGlowBeacon", 0, BeaconHeight, 0, 0, 0, 0, size, size, size, true);
+        if (AntennaSends)
+        {
+            float size = .015f + .010f * BeaconLight();
+            Put("kitGlowBeacon", 0, BeaconHeight, 0, 0, 0, 0, size, size, size, true);
+        }
         beaconAt = parent.MultiplyPoint3x4(new Vector3(0, BeaconHeight, 0));
         parent = pack;
     }
@@ -137,7 +142,7 @@ public sealed partial class Fernlicht
             Obj("kitGlowBeacon", tip.x, tip.y, tip.z, turn, .03f + .03f * BeaconLight());
             LootGlow(antennaDrop, at + Vector3.up * .5f, "light");
         }
-        if (!AntennaWorn || characterEditorOpen || cfg.antennaWave <= .01f)
+        if (!AntennaSends || characterEditorOpen || cfg.antennaWave <= .01f)
             return;
         for (int i = 0; i < 4; i++)
         {
