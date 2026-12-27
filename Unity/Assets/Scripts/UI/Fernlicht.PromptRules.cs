@@ -8,10 +8,10 @@ public sealed partial class Fernlicht
     bool HintShown(int choice) =>
         choice switch
         {
-            ActionFling or ActionFollow => cfg.hintPlayer,
+            ActionFollow => cfg.hintPlayer,
             ActionTalk or ActionDeliverFish => cfg.hintInuit,
             ActionSit or ActionNextLine => cfg.hintIgloo,
-            ActionCatchBee or ActionChest or ActionFish or ActionTakeRod => cfg.hintFinds,
+            ActionCatchBee or ActionChest or ActionTakeRod => cfg.hintFinds,
             ActionTakeStar => cfg.hintStar,
             ActionDragon => cfg.hintDragon,
             ActionStation => cfg.hintStation,
@@ -24,10 +24,10 @@ public sealed partial class Fernlicht
     {
         (string group, string field, string label)[] rows =
         {
-            (TextPlayer, nameof(Tuning.hintPlayer), "Show key: gorilla and boulder"),
+            (TextPlayer, nameof(Tuning.hintPlayer), "Show key: gorilla follows"),
             (TextInuit, nameof(Tuning.hintInuit), "Show key: talk to the Inuit"),
             (TextIgloo, nameof(Tuning.hintIgloo), "Show key: chair and dialogue"),
-            (TextFeedback, nameof(Tuning.hintFinds), "Show key: chest, rod, fish, bee"),
+            (TextFeedback, nameof(Tuning.hintFinds), "Show key: chest, rod, bee"),
             (TextStar, nameof(Tuning.hintStar), "Show key: pick up the item"),
             (TextTerminal, nameof(Tuning.hintTerminal), "Show hint: save button"),
             (TextStation, nameof(Tuning.hintStation), "Show key: breathing canister"),

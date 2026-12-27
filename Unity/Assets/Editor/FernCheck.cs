@@ -207,10 +207,39 @@ public static class FernCheck
         Expect((bool)Get(game, "rod"), "Quest: Angel lässt sich nicht aufheben");
 
         object fish = ((IList)Get(game, "creatures"))[14];
-        Set(game, "x", Get(fish, "x"));
-        Set(game, "z", Get(fish, "z"));
-        Act(game, 14);
-        Expect((int)Get(game, "stage") == 10, "Quest: Fisch lässt sich nicht fangen");
+        float fishX = (float)Get(fish, "x"),
+            fishZ = (float)Get(fish, "z"),
+            range = (float)Get(Get(game, "cfg"), "fishing");
+        // Der trockenste Platz in Reichweite
+        Vector3 shore = Vector3.down * 99;
+        for (float away = 1.5f; away < range - .4f; away += .4f)
+        for (float turn = 0; turn < 6.2f; turn += .3f)
+        {
+            float a = fishX + away * Mathf.Sin(turn),
+                c = fishZ + away * Mathf.Cos(turn),
+                floor = (float)Call(game, "H", a, c);
+            if (floor > shore.y)
+                shore = new Vector3(a, floor, c);
+        }
+        StandAt(game, shore.x, shore.y, shore.z);
+        Set(game, "grounded", true);
+        for (int i = 0; i < 90; i++)
+            Call(game, "Sim", 1f / 90);
+        // Die Angel ist ein Handgegenstand: ausrüsten und mit der Angriffstaste auswerfen
+        Set(game, "rodInHand", true);
+        Expect((int)Get(game, "action") != 14, "Quest: am Fisch erscheint ein Hinweis");
+        for (int cast = 0; cast < 4 && (int)Get(game, "stage") == 9; cast++)
+        {
+            Set(game, "tap", true);
+            Call(game, "Sim", 1f / 90);
+            Set(game, "tap", false);
+            for (int i = 0; i < 90 * 3; i++)
+                Call(game, "Sim", 1f / 90);
+        }
+        Expect(
+            (int)Get(game, "stage") == 10,
+            $"Quest: Fisch lässt sich nicht fangen, Ufer {shore}, am Boden {Get(game, "grounded")}, Geste {Get(game, "gesture")}, Fische {Call(game, "FishInReach", 0f)}"
+        );
 
         Call(game, "Revive", 13);
         ThrowAt(game, gorilla);

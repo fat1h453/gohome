@@ -137,6 +137,8 @@ public sealed partial class Fernlicht
             return false;
         if (id == "pulse")
             return !coat;
+        if (id == "resident")
+            return !inuitJailed;
         if (id == "boulder")
             return BoulderDown;
         if (id == TreeHull)

@@ -158,23 +158,21 @@ public sealed partial class Fernlicht
         );
     }
 
-    /// <summary>Bietet an, den Felsen mit der Angel wegzuschleudern.</summary>
-    void OfferFling()
+    /// <summary>Steht die Figur so am Felsen, dass die Angel ihn erreicht? Ausgelöst wird mit der Angriffstaste.</summary>
+    bool BoulderInReach()
     {
         if (!BoulderScene || Flinging || !rod || !grounded)
-            return;
+            return false;
         Vector3 at = BoulderRest();
-        if (D(at.x, at.z) > cfg.flingReach || Abs(y - H(at.x, at.z)) > 2.5f)
-            return;
-        action = ActionFling;
-        promptX = at.x;
-        promptY = at.y + cfg.boulderSize + .35f;
-        promptZ = at.z;
+        return D(at.x, at.z) <= cfg.flingReach && Abs(y - H(at.x, at.z)) <= 2.5f;
     }
 
     void StartFling()
     {
         flingClock = 0;
+        rodInHand = true;
+        castRun = -1;
+        KeepPortraitOutfit();
         gesture = GestureNone;
         jump = shoot = tap = aim = sneak = false;
     }

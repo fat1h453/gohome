@@ -146,7 +146,20 @@ public static partial class FernGear
     {
         bool owned = (bool)Get("antennaOwned");
         Set("antennaOwned", true);
+        bool visited = (bool)Get("realmVisited");
+        object act = Get("dragonAct");
+        Set("realmVisited", false);
+        Set("dragonAct", 0);
         expect((bool)Property("AntennaSends"), "die Antenne sendet zu Hause nicht");
+        Set("dragonAct", typeof(Fernlicht).GetField("DragonGrabs", Any).GetRawConstantValue());
+        expect(
+            !(bool)Property("AntennaSends"),
+            "die Antenne sendet noch, wenn der Drache zugreift"
+        );
+        Set("dragonAct", 0);
+        Set("realmVisited", true);
+        expect(!(bool)Property("AntennaSends"), "die Antenne sendet nach der Reise wieder");
+        Set("realmVisited", false);
         float x = (float)Get("x"),
             z = (float)Get("z");
         Set("x", 4000f);
@@ -154,6 +167,8 @@ public static partial class FernGear
         Set("x", x);
         Set("z", z);
         Set("antennaOwned", owned);
+        Set("realmVisited", visited);
+        Set("dragonAct", act);
     }
 
     // ---------------------------------------------------------------- Bilder

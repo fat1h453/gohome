@@ -81,6 +81,8 @@ def owl():
         head.torus(c + Vector((0, 0, 0.035)), (s * 0.25, 0, 1), 0.118, 0.024, COPPER, 14, 5)
         head.ball(c + Vector((0, 0, 0.03)), (0.108, 0.108, 0.075), HOT, 11, 7)
         head.ball(c + Vector((-s * 0.012, -0.006, 0.095)), (0.030, 0.058, 0.022), DARK, 7, 5)
+        head.lids(c + Vector((0, 0, 0.030)), 0.092, (s * 0.12, 0, 1), dark, False, open_=34, socket=False)
+        head.ball(c + Vector((s * 0.02, -0.165, 0.065)), (0.085, 0.060, 0.060), light, 9, 6)
         # Braue: schraeg nach innen gezogen
         head.loft(
             [
@@ -95,6 +97,8 @@ def owl():
         head.spike((s * 0.25, 0.44, 0.13), (s * 0.36, 0.69, 0.03), 0.055, breast, light, 4, 0.5)
     # Hakenschnabel, offen
     head.loft([((0, 0.175, 0.33), 0.055, 0.050, BRASS), ((0, 0.140, 0.435), 0.042, 0.045, BRASS), ((0, 0.060, 0.475), 0.022, 0.024, BRASS), ((0, -0.015, 0.445), 0.004, 0.004, DARK)], 7)
+    head.pair((0.026, 0.162, 0.400), (0.024, 0.022, 0.034), mix(BRASS, WHITE, 0.25))
+    head.pair((0.030, 0.165, 0.424), (0.009, 0.008, 0.012), DARK, 5, 4)
     head.loft([((0, 0.085, 0.335), 0.038, 0.020, orange), ((0, 0.045, 0.405), 0.020, 0.012, orange)], 6)
 
     wing = Model("owlWing")  # rechter Fluegel, zeigt nach +x, Vorderkante +z
@@ -205,6 +209,12 @@ def snail():
     head.ball((0, 0.10, 0.20), (0.34, 0.31, 0.36), lambda d: belly if d.y < -0.35 else (spots if d.y > 0.78 else skin), 12, 8)
     # Maul: dunkler Schlund mit Raspelzaehnen
     head.ball((0, -0.03, 0.44), (0.25, 0.15, 0.13), DARK, 11, 6)
+    # Wulstige Lippen, Backen und Stirnfalten
+    head.tube([(0.265 * math.cos(TAU * k / 18), -0.03 + 0.165 * math.sin(TAU * k / 18), 0.505 - 0.42 * (0.265 * math.cos(TAU * k / 18)) ** 2 * 4) for k in range(19)], 0.034, mix(skin, spots, 0.35), 7)
+    head.pair((0.255, 0.065, 0.375), (0.085, 0.075, 0.075), mix(skin, WHITE, 0.10))
+    head.pair((0.060, 0.120, 0.548), (0.020, 0.014, 0.014), DARK, 6, 4)
+    for k in range(2):
+        head.tube([(-0.16, 0.295 + 0.045 * k, 0.410 - 0.055 * k), (0, 0.325 + 0.045 * k, 0.428 - 0.055 * k), (0.16, 0.295 + 0.045 * k, 0.410 - 0.055 * k)], [0.008, 0.018, 0.008], deep, 6)
     for k in range(7):
         x = (k - 3) * 0.070
         head.spike((x, 0.095 - abs(x) * 0.18, 0.505 - abs(x) * 0.25), (x * 0.95, -0.015, 0.575 - abs(x) * 0.25), 0.036, WHITE, WHITE, 4)
@@ -305,6 +315,12 @@ def yeti():
     for s in SIDES:
         head.ball((s * 0.125, 0.190, 0.365), (0.062, 0.045, 0.040), HOT, 9, 6)
         head.ball((s * 0.112, 0.186, 0.400), (0.017, 0.030, 0.015), DARK, 6, 4)
+        head.lids((s * 0.125, 0.190, 0.362), 0.047, (s * 0.25, 0, 1), mix(skin, WHITE, 0.10), False, wide=1.25)
+        # Wangenknochen, Nasenflügel und Falten bis zum Maul
+        head.ball((s * 0.165, 0.095, 0.335), (0.075, 0.048, 0.055), mix(skin, WHITE, 0.14), 9, 6)
+        head.ball((s * 0.046, 0.130, 0.425), (0.034, 0.030, 0.030), mix(skin, DARK, 0.32), 7, 5)
+        head.ball((s * 0.036, 0.122, 0.452), (0.013, 0.012, 0.010), (0.02, 0.02, 0.03), 5, 4)
+        head.tube([(s * 0.070, 0.115, 0.415), (s * 0.120, 0.050, 0.392), (s * 0.128, -0.010, 0.362)], [0.007, 0.013, 0.006], mix(skin, DARK, 0.5), 5)
         # Hoerner mit Kupferringen
         head.loft([((s * 0.27, 0.36, 0.0), 0.085, 0.085, skin), ((s * 0.46, 0.45, 0.02), 0.070, 0.070, skin), ((s * 0.57, 0.62, 0.07), 0.045, 0.045, ice), ((s * 0.54, 0.80, 0.13), 0.006, 0.006, ice)], 8)
         head.torus((s * 0.36, 0.405, 0.01), (s * 0.9, 0.45, 0), 0.082, 0.020, COPPER, 10, 4)

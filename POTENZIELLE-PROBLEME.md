@@ -128,3 +128,6 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-84** Gorillaplanet und Rückflug sind mit Messwerten und Einzelbildern geprüft, nicht in Echtzeit. Die 7 neuen Klänge sind nicht nach Gehör geprüft.
 - **P-85** Das Gemälde besteht aus rund 31.000 Dreiecken, dazu kommen Tempel und Insel mit rund 24.000. Auf dem Steam Deck ungemessen.
 - **P-86** Das wartende UFO wird nicht gespeichert. Nach dem Laden beginnt das Spiel wie immer am letzten Speicherknopf.
+- **P-87** Eiszelle, Kugelfisch-Fahrt und Kraftmoment des Gorillas sind mit Einzelbildern geprüft, nicht in Echtzeit.
+- **P-88** Die plastischen Gesichter haben mehr Dreiecke. Auf Steam Deck und Android ungemessen.
+- **P-89** Angeln ohne Hinweis: Wer den Fisch nicht von allein mit der Angriffstaste fängt, kommt in der Quest nicht weiter. Der Plan will das so.

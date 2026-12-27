@@ -33,6 +33,7 @@ public sealed partial class Fernlicht
         PageSea,
         PageShip,
         PageApes,
+        PagePrison,
         PageElves,
         PageRespawn,
         PageTexts,
@@ -241,6 +242,9 @@ public sealed partial class Fernlicht
             case PageApes:
                 DrawStoryTools();
                 break;
+            case PagePrison:
+                DrawPrisonTools();
+                break;
             case PageElves:
                 ToolNote(
                     "Four elves fly behind you in the winter biome, two on your left and two on your right. Each pair carries a fireplace. They come as soon as you wear the winter suit."
@@ -300,11 +304,34 @@ public sealed partial class Fernlicht
             ("Snowball glove", laser, () => GrantDebugItems(2)),
             ("Grapple", grapple, () => GrantDebugItems(3)),
             ("Jump boots", boots, () => GrantDebugItems(5)),
+            ("Fish", stage == StageFish, GrantFish),
+            ("Rope", ropes > 0, () => ropes = ropes > 0 ? 0 : 3),
+            ("Bee sting", stinger, () => stinger = !stinger),
+            ("Respawn item", starOwned, () =>
+            {
+                if (starOwned)
+                    starOwned = false;
+                else
+                    GiveStar();
+            }),
+            ("Ice banana", bananaOwned, () => bananaOwned = !bananaOwned),
+            ("Antenna", antennaOwned, () =>
+            {
+                antennaOwned = !antennaOwned;
+                dragonWait = -1;
+            }),
             ("Drop rope here", ropeDropped, DropRopeHere),
             ("All gear", coat && rod && laser && grapple && boots, () => GrantDebugItems(4)),
         };
         ToolNote("Gear");
         DrawGrid(buttons);
+        ToolNote("Biome bosses (turns to night)");
+        DrawGrid(
+            ("Autumn: owl", false, () => WarpToBoss(KindOwl)),
+            ("Jungle: giant snail", false, () => WarpToBoss(KindSnail)),
+            ("Water: king squid", false, () => WarpToBoss(KindSquid)),
+            ("Winter: yeti", false, () => WarpToBoss(KindYeti))
+        );
         ToolNote("Travel to");
         DrawGrid(
             ("Wreck", false, () => WarpTo(0, 0, 0)),
@@ -351,7 +378,18 @@ public sealed partial class Fernlicht
             ("Drop ice banana", bananaDropped, () =>
                 DropHere(ref bananaDropped, ref bananaFrom, ref bananaDrop, ref bananaDropClock)
             ),
-            ("Ice arms", apeIce, () => apeIce = !apeIce)
+            ("Ice arms", apeIce, () => apeIce = !apeIce),
+            ("Eat ice banana", apeEating >= 0, () =>
+            {
+                CloseTools();
+                WarpToEnding(EndingFreed);
+                apeIce = false;
+                apeEating = -1;
+                apeIceGrown = 0;
+                bananaOwned = true;
+                if (Ape() is Animal ape)
+                    WarpTo(ape.x + Sin(ape.dir) * 3, ape.z + Cos(ape.dir) * 3, 0);
+            })
         );
         ToolNote(
             "Passing by: every friend rejoices each time you come within reach. Dialogue lines: page Texts, group Igloo. Lights: page Glow."
@@ -712,6 +750,48 @@ public sealed partial class Fernlicht
         flee = 0;
         beeX = hiveX;
         beeZ = hiveZ;
+    }
+
+    /// <summary>Gibt den Fisch für den Inuit oder nimmt ihn wieder. Ohne Angel und Handschuh nähme er ihn nicht an.</summary>
+    void GrantFish()
+    {
+        if (stage == StageFish)
+        {
+            stage = StageRod;
+            return;
+        }
+        coat = rod = laser = true;
+        ending = EndingNone;
+        stage = StageFish;
+        Nearby();
+    }
+
+    /// <summary>Lässt das Nachttier des Bioms sofort erscheinen und stellt die Figur in seine Nähe.</summary>
+    void WarpToBoss(int kind)
+    {
+        Animal boss = creatures.Find(e => e.kind == kind && e.night != null);
+        if (boss == null)
+            return;
+        cfg.nightCreatures = 1;
+        if (dayMode != 0)
+            dayMode = 2;
+        dayPhase = .5f;
+        daylight = DaylightAt(.5f);
+        if (!boss.night.here || boss.health <= 0)
+            RiseFromGround(boss);
+        boss.night.shown = 1;
+        // Freier Platz mit Blick auf das Tier
+        float way = 0;
+        for (int i = 0; i < 16; i++)
+        {
+            way = i * .3927f;
+            float a = boss.x + 11 * Sin(way),
+                c = boss.z + 11 * Cos(way);
+            if (Edge(a, c) < -3 && Abs(H(a, c) - boss.y) < 2 && Zone(a, c) == Zone(boss.x, boss.z))
+                break;
+        }
+        WarpTo(boss.x + 11 * Sin(way), boss.z + 11 * Cos(way), 0);
+        yaw = dir = way + 3.1415927f;
     }
 
     /// <summary>Gibt Ausrüstung zum Testen oder nimmt sie wieder weg.</summary>

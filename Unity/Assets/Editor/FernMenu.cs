@@ -518,7 +518,7 @@ public static class FernMenu
 
         Direct("in der Luft", () => Set("grounded", false));
         Direct("am Seil", () => Set("grapple", .5f));
-        Direct("beim Angeln", () => Set("rodHold", 1f));
+        Direct("beim Angeln", () => Set("castRun", .5f));
         Direct("mit abgeschalteter Fahrt", () => Put(cfg, "menuRide", 0f));
         Put(cfg, "menuRide", 1f);
         Direct("mit der Kamera an der Wand", () => Set("cameraReach", .16f));
@@ -569,6 +569,7 @@ public static class FernMenu
         Set("grounded", true);
         Set("grapple", 0f);
         Set("rodHold", 0f);
+        Set("castRun", -1f);
         Set("cameraReach", 1f);
         Set("dialog", 0);
         for (float turn = 0; turn < 6.2f; turn += .3f)

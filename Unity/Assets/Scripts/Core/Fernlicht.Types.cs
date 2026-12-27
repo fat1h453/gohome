@@ -60,6 +60,7 @@ public sealed partial class Fernlicht
         public float gladRest; // Pause bis zur nächsten Freude
         public bool gladSeen; // hat die Figur bemerkt und sich schon gefreut
         public Dart dart; // Takt der Eidechsen, siehe Fernlicht.LizardDarts.cs
+        public float hunt; // Rest der Jagd nach einem Angriff (s), siehe Fernlicht.Pursuit.cs
         public bool rising; // bohrt sich gerade nach oben, siehe Fernlicht.Burrow.cs
         public float swerve; // Ausweichwinkel auf der Flucht (rad), Fisch: Stelle seiner Bahn beim Auftauchen
 

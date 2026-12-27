@@ -33,3 +33,4 @@
 - **V-24 (optional)** Den Drachen später mit einem Ruf selbst holen können.
 - **V-25 (optional)** Beim Laden eines Spielstands wacht die Figur auf und steht auf, passend zum Schlafenlegen beim Beenden.
 - **V-26 (optional)** Das UFO nach dem Heimflug behalten und mit ihm später Gorillaplanet oder Burg wieder besuchen.
+- **V-27 (optional)** Fortsetzung der Diamantsuche: Fundort des Diamanten, Befreiung des Inuit, Rückkehr ins Iglu.

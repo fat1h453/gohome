@@ -4,9 +4,17 @@ using UnityEngine;
 // Fernlicht.Footwork.cs und Fernlicht.Gestures.cs, hier wird nur gezeichnet.
 public sealed partial class Fernlicht
 {
+#if UNITY_EDITOR
+    bool hideFigure;
+#endif
+
     /// <summary>Zeichnet Spielfigur oder Inuit samt Haltung, Kleidung und Rucksackgerät.</summary>
     void Person(float a, float h, float c, float face, int suit, bool npc)
     {
+#if UNITY_EDITOR
+        if (hideFigure && !npc) // Hintergrund des Gemäldes, siehe FernEnding.ShowPainting
+            return;
+#endif
         renderingPlayer = !npc;
         if (npc)
             DrawInuit(a, h, c, face);
@@ -178,30 +186,27 @@ public sealed partial class Fernlicht
             Vector3 joint = new Vector3(.277f * s, .43f, 0) + Bone(.297f, arm, side);
             Part("fore2", joint.x, joint.y, joint.z, arm + elbow, side);
             if (s == 1 && (hostSeat <= .5f || inuitRides)) // im Iglu lehnt sie an der Wand
-                DrawInuitWeapon(joint, arm + elbow, aiming);
+                DrawInuitWeapon(joint, arm + elbow, side, aiming);
         }
     }
 
     /// <summary>Waffe in der rechten Hand des Inuit samt Mündungsfeuer.</summary>
-    void DrawInuitWeapon(Vector3 elbow, float foreArm, float aiming)
+    void DrawInuitWeapon(Vector3 elbow, float foreArm, float side, float aiming)
     {
-        float up = elbow.y - .259f * Cos(foreArm),
-            front = elbow.z - .259f * Sin(foreArm),
-            aim = Lerp(.93f, guardPitch, aiming) - inuitBeamTimer * .33f;
+        const float size = 1.35f;
+        // Die Mitte des Griffs liegt in der Faust, egal wohin der Arm zeigt
+        Vector3 fist = elbow + Bone(.285f, foreArm, side),
+            grip = new Vector3(0, -.12f, -.035f) * size;
+        Quaternion turn = Rotation(
+            0,
+            Lerp(.93f, guardPitch, aiming) - inuitBeamTimer * .33f,
+            side * (1 - aiming)
+        );
+        Vector3 at = fist - turn * grip,
+            muzzle = at + turn * (new Vector3(0, .031f, .53f) * size);
+        Vector3 angles = turn.eulerAngles * Mathf.Deg2Rad;
         if (inuitBeamTimer > .1f)
-            Put(
-                "light",
-                elbow.x,
-                up + .147f - .64f * Sin(aim),
-                front + .64f * Cos(aim),
-                0,
-                pitch,
-                0,
-                .108f,
-                .108f,
-                .237f,
-                true
-            );
-        Put("gun2", elbow.x, up + .105f, front + .105f, 0, aim, 0, 1.35f, 1.35f, 1.35f, true);
+            Put("light", muzzle.x, muzzle.y, muzzle.z, 0, pitch, 0, .108f, .108f, .237f, true);
+        Put("gun2", at.x, at.y, at.z, angles.y, angles.x, angles.z, size, size, size, true);
     }
 }

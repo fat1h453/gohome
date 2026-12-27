@@ -37,7 +37,7 @@ public sealed partial class Fernlicht
     // Angeln
     float rodHold = 0; // 0 = Angel auf dem Rücken, 1 = in den Händen
     float rodClock = 0; // Sekunden seit dem Auswerfen
-    float rodPatience = 0; // so lange steht die Figur schon ruhig am Fisch
+    float rodBusy = 0; // 1 = beide Hände sind beim Auswerfen und Einholen, 0 = eine Hand trägt sie
     float reelClock = 9; // Sekunden seit dem Anbiss
     bool rodCasting = false; // Schnur ist ausgeworfen
     Vector3 floatSpot; // Schwimmer im Wasser
@@ -293,7 +293,7 @@ public sealed partial class Fernlicht
             return false;
         if (gesture != GestureNone)
             return t < .5f;
-        if (rodHold < .4f)
+        if (rodHold < .4f || !Flinging && !rodCasting)
             return false;
         target =
             Flinging ? BoulderRest() + Vector3.up * Min(boulderHeight, 60)
@@ -303,17 +303,17 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Angeln: Steht die Figur ruhig bei einem Fisch, nimmt sie die Rute, wirft aus und wartet. Mit dem Fang holt sie
-    /// die Schnur ein. Das Spiel kennt nur den Fang selbst (catchTime), alles andere hier ist Darstellung.
+    /// Haltung beim Angeln: Eine Hand trägt die ausgerüstete Rute, beim Auswerfen und Einholen helfen beide. Den Ablauf
+    /// führt Fernlicht.Fishing.cs, hier entsteht nur die Darstellung.
     /// </summary>
     void UpdateFishing(float dt, bool jumped)
     {
         reelClock += dt;
         if (Flinging)
         {
-            rodHold = Mathf.MoveTowards(rodHold, flingClock > FlingEnd - 1 ? 0 : 1, dt / .3f);
+            rodHold = Mathf.MoveTowards(rodHold, 1, dt / .3f);
+            rodBusy = Mathf.MoveTowards(rodBusy, 1, dt / .3f);
             rodCasting = false;
-            rodPatience = -1;
             return;
         }
         if (!jumped && catchTime > bodyCatch)
@@ -322,65 +322,38 @@ public sealed partial class Fernlicht
             rodCasting = true;
             floatSpot = new Vector3(fx, fy, fz);
         }
-        bool calm =
-            rod
-            && state == StatePlaying
-            && FishClose()
-            && grounded
-            && walkRate < .3f
-            && poseAlert <= .3f
-            && flinch <= 0
-            && gesture == GestureNone
-            && dialog == 0;
-        rodPatience = calm ? rodPatience + dt : 0;
+        bool reeling = reelClock < 1.3f && state == StatePlaying && grapple <= 0,
+            ready =
+                RodWorn
+                && grapple <= 0
+                && !rideActive
+                && !Visiting
+                && !Carried
+                && !Swimming
+                && gesture != GestureGlove
+                && gesture != GestureUnglove;
         if (jumped)
         {
-            rodHold = rodPatience = 0;
+            rodHold = ready ? 1 : 0;
+            rodBusy = 0;
             reelClock = 9;
             rodCasting = false;
             return;
         }
-        bool reeling = reelClock < 1.3f && state == StatePlaying && grapple <= 0;
-        bool fishing = rodPatience > .35f || reeling;
-        rodHold = Mathf.MoveTowards(rodHold, fishing ? 1 : 0, dt / (reeling ? .12f : .38f));
-        if (fishing && !rodCasting && rodHold >= 1)
+        rodHold = Mathf.MoveTowards(
+            rodHold,
+            ready || reeling ? 1 : 0,
+            dt / (reeling ? .12f : .38f)
+        );
+        rodBusy = Mathf.MoveTowards(rodBusy, Casting || reeling ? 1 : 0, dt / .2f);
+        if (Casting)
         {
             rodCasting = true;
-            rodClock = 0;
-            floatSpot = FloatPlace();
+            rodClock = castRun;
+            floatSpot = castAt;
         }
-        else if (rodCasting)
-        {
-            rodClock += dt;
-            if (!reeling)
-                floatSpot = Vector3.Lerp(floatSpot, FloatPlace(), Ease(.5f, dt));
-        }
-        bool landed = reelClock > .82f && reelClock < 1.3f;
-        if (!fishing || landed)
+        else if (!reeling || reelClock > .82f)
             rodCasting = false;
-        if (landed)
-            rodPatience = -1.5f; // nach dem Fang erst einmal die Angel wegstecken
-    }
-
-    /// <summary>Ein Fisch ist in Wurfweite. Etwas größer als die Reichweite des Fangs, weil Fische im Kreis schwimmen.</summary>
-    bool FishClose()
-    {
-        if (stage >= StageFish && action != ActionFish && !rodCasting)
-            return false;
-        int fish = NearestFish();
-        return fish >= 0
-            && D(creatures[fish].x, creatures[fish].z) < (rodCasting ? 5.5f : 4.2f)
-            && Abs(creatures[fish].y - y) < 3;
-    }
-
-    /// <summary>Platz des Schwimmers: beim Fisch, aber mindestens zwei Meter vor den Füßen.</summary>
-    Vector3 FloatPlace()
-    {
-        Animal fish = creatures[NearestFish()];
-        float turn =
-                bodyFace + Mathf.Clamp(Delta(Atan2(fish.x - x, fish.z - z) - bodyFace), -.7f, .7f),
-            far = Mathf.Clamp(D(fish.x, fish.z), 2.2f, 4.5f);
-        return new Vector3(x + Sin(turn) * far, -.93f, z + Cos(turn) * far);
     }
 
     /// <summary>Neigung der Rute im Moment, 0 = senkrecht.</summary>
@@ -417,10 +390,10 @@ public sealed partial class Fernlicht
         float hold = Curve(rodHold),
             reel = reelClock < 1.3f ? Sat((1.3f - reelClock) * 3) : 0,
             lean = RodPitch();
-        torsoLean.Aim(.04f + .1f * lean - .12f * reel, hold);
-        torsoTwist.Aim(-.12f + .1f * lean, hold * .7f);
+        torsoLean.Aim(.04f + .1f * lean - .12f * reel, hold * rodBusy);
+        torsoTwist.Aim(-.12f + .1f * lean, hold * .7f * rodBusy);
         hipFront.goal -= .05f * reel;
-        hipHeight.goal -= .035f * hold + .03f * reel;
+        hipHeight.goal -= (.035f * hold + .03f * reel) * rodBusy;
         RodPlace(out Vector3 place, out Quaternion turn);
         ReachLocal(1, place + turn * new Vector3(0, -.6f, 0), Sat(rodHold * 3));
         // Die linke Hand kurbelt beim Einholen an der Rolle
@@ -430,7 +403,7 @@ public sealed partial class Fernlicht
             -.45f + .035f * Cos(crank) * reel,
             .02f
         );
-        ReachLocal(-1, place + turn * wheel, Sat(rodHold * 2.5f - 1.5f));
+        ReachLocal(-1, place + turn * wheel, Sat(rodHold * 2.5f - 1.5f) * rodBusy);
     }
 
     /// <summary>Fisch auf dem Weg vom Wasser zur Figur, gleiche Bahn wie in Fauna.</summary>

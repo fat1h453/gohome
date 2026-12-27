@@ -155,13 +155,13 @@ public sealed partial class Fernlicht
             "say.boulder",
             TextPlayer,
             "Gorilla under the boulder",
-            "He is stuck under that boulder! My fishing rod might lift it."
+            "He is stuck under that boulder! I have to get it off him somehow."
         ),
         (
             "say.needRod",
             TextPlayer,
             "Boulder, without the rod",
-            "That boulder is too heavy. I need my fishing rod."
+            "That boulder is far too heavy for my hands."
         ),
         ("say.thanks", TextPlayer, "Animals say thank you", "They are thanking me! All of them!"),
         ("say.greeting", TextPlayer, "Animals say hello", "Hello, my friends!"),
@@ -393,20 +393,81 @@ public sealed partial class Fernlicht
         ("feedback.net", TextFeedback, "Caught in the harpoon net", "Hey! Let me out of this net!"),
         ("feedback.warp", TextFeedback, "UFO speeds up", "Why is everything getting so faaast?"),
         ("feedback.pole", TextFeedback, "Tied to the X-pole", "They tied me to a spinning X?!"),
-        ("feedback.sacrifice", TextFeedback, "Gorillas raise their harpoons", "Wait, wait! I'm no sacrifice!"),
-        ("feedback.kingStops", TextFeedback, "Gorilla king stops the sacrifice", "STOP! Harpoons down! I know this human."),
-        ("feedback.kingLeads", TextFeedback, "Gorilla king leads the way", "Come with me, all of you. I must show you something."),
-        ("feedback.kingWaits", TextFeedback, "Gorilla king waits in the hall", "Come closer, human. Look at this."),
-        ("feedback.portrait", TextFeedback, "Gorilla king shows the portrait", "Our brother under the giant rock. And who hurled it away?"),
-        ("feedback.legend", TextFeedback, "Gorillas recognise the player", "It is YOU! The legend with the fishing rod!"),
+        (
+            "feedback.sacrifice",
+            TextFeedback,
+            "Gorillas raise their harpoons",
+            "Wait, wait! I'm no sacrifice!"
+        ),
+        (
+            "feedback.kingStops",
+            TextFeedback,
+            "Gorilla king stops the sacrifice",
+            "STOP! Harpoons down! I know this human."
+        ),
+        (
+            "feedback.kingLeads",
+            TextFeedback,
+            "Gorilla king leads the way",
+            "Come with me, all of you. I must show you something."
+        ),
+        (
+            "feedback.kingWaits",
+            TextFeedback,
+            "Gorilla king waits in the hall",
+            "Come closer, human. Look at this."
+        ),
+        (
+            "feedback.portrait",
+            TextFeedback,
+            "Gorilla king shows the portrait",
+            "Our brother under the giant rock. And who hurled it away?"
+        ),
+        (
+            "feedback.legend",
+            TextFeedback,
+            "Gorillas recognise the player",
+            "It is YOU! The legend with the fishing rod!"
+        ),
         ("feedback.bowing", TextFeedback, "Gorillas bow", "I'm... a legend here?"),
-        ("feedback.ufoKey", TextFeedback, "Gorilla king hands over the UFO", "The UFO is yours, legend. It flies wherever you wish."),
-        ("feedback.dome", TextFeedback, "UFO dome is open", "The glass dome is open at the top. I can jump right in!"),
+        (
+            "feedback.ufoKey",
+            TextFeedback,
+            "Gorilla king hands over the UFO",
+            "The UFO is yours, legend. It flies wherever you wish."
+        ),
+        (
+            "feedback.dome",
+            TextFeedback,
+            "UFO dome is open",
+            "The glass dome is open at the top. I can jump right in!"
+        ),
         ("feedback.toCastle", TextFeedback, "UFO takes off", "Up, up and away!"),
-        ("feedback.castleAgain", TextFeedback, "Back at the wooden castle", "The wooden castle! I'm back."),
-        ("feedback.parked", TextFeedback, "UFO waits at the castle", "The UFO is still here. One jump and it takes me home."),
+        (
+            "feedback.jailed",
+            TextFeedback,
+            "Inuit in the ice cell",
+            "The Inuit! What are they doing to him?!"
+        ),
+        (
+            "feedback.castleAgain",
+            TextFeedback,
+            "Back at the wooden castle",
+            "The wooden castle! I'm back."
+        ),
+        (
+            "feedback.parked",
+            TextFeedback,
+            "UFO waits at the castle",
+            "The UFO is still here. One jump and it takes me home."
+        ),
         ("feedback.toHome", TextFeedback, "UFO takes off for home", "Take me home, little UFO!"),
-        ("feedback.homeAgain", TextFeedback, "Back on the island", "Home island, sweet home island!"),
+        (
+            "feedback.homeAgain",
+            TextFeedback,
+            "Back on the island",
+            "Home island, sweet home island!"
+        ),
         ("feedback.dragon", TextFeedback, "Dragon arrives", "Is that... a dragon in armor?"),
         (
             "feedback.realm",
@@ -477,7 +538,6 @@ public sealed partial class Fernlicht
         ("prompt.pad", TextHud, "Use prompt: controller", "X"),
         ("prompt.sit", TextHud, "Use prompt: chair", "Sit down"),
         ("prompt.next", TextHud, "Use prompt: next line", "Next"),
-        ("prompt.fling", TextHud, "Use prompt: boulder", "Hook the boulder"),
         ("prompt.dragon", TextHud, "Dragon: fly home", "Fly home"),
         ("prompt.follow", TextHud, "Use prompt: gorilla", "Follow me"),
         ("prompt.stay", TextHud, "Use prompt: gorilla follows", "Go home"),
@@ -565,6 +625,7 @@ public sealed partial class Fernlicht
         ("options.respawnKey", TextOptions, "Respawn item key", "Respawn item key"),
         ("options.fistKey", TextOptions, "Fists key", "Fists key"),
         ("options.gloveKey", TextOptions, "Snowball glove key", "Snow glove key"),
+        ("options.rodKey", TextOptions, "Fishing rod key", "Rod key"),
         ("options.wheelSwap", TextOptions, "Mouse wheel switches", "Wheel switches"),
         ("options.sprintToggle", TextOptions, "Sprint toggle", "Sprint Toggle"),
         ("options.crouchToggle", TextOptions, "Crouch toggle", "Crouch Toggle"),

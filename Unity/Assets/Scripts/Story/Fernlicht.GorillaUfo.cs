@@ -177,6 +177,9 @@ public sealed partial class Fernlicht
         return glass;
     }
 
+    /// <summary>Die Figur ist an Bord des fliegenden UFOs.</summary>
+    bool AboardUfo => story >= StoryNet && story <= StoryLanding || story == StoryRide;
+
     /// <summary>UFO samt Besatzung. home = es steht auf dem Gorillaplaneten, dann ist niemand an Bord.</summary>
     void DrawUfoAt(Vector3 at, float turn, bool home)
     {

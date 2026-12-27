@@ -332,6 +332,7 @@ public sealed partial class Fernlicht
             }
             bool shooed = Shoo(e, dis, ref tx, ref tz, ref speed);
             e.recovery = Max(0, e.recovery - dt);
+            bool hunts = Hunts(e, dis, dt);
             if (e.wind > 0)
             {
                 e.wind -= dt;
@@ -379,6 +380,8 @@ public sealed partial class Fernlicht
                 DartHunter(e, dis, ref tx, ref tz, ref speed, ref turnRate, dt);
             else if (!e.angry && !shooed && Sin(t * .937f) > .69f)
                 speed = 0;
+            if (hunts && !shooed)
+                CatchUp(e, species, dis, ref tx, ref tz, ref speed, ref turnRate);
             if (e.flash > 0)
                 speed = -2.9f;
             e.dir += Delta(Atan2(tx - e.x, tz - e.z) - e.dir) * Min(1, dt * turnRate);

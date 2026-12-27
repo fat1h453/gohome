@@ -16,7 +16,7 @@ public sealed partial class Fernlicht
     float snoreAge = 99; // Zeit seit dem letzten Schnarchen
 
     /// <summary>Steht an seinem Platz und ist ansprechbar.</summary>
-    bool InuitHome => !inuitBedtime && !HostAway;
+    bool InuitHome => !inuitJailed && !inuitBedtime && !HostAway;
 
     /// <summary>Mitte der Tür am Boden.</summary>
     Vector3 IglooDoor => new Vector3(nx - 3, H(nx - 3, nz - 1.65f), nz - 1.65f);
@@ -49,6 +49,8 @@ public sealed partial class Fernlicht
                 || ending == EndingInvited && cfg.inuitLocked < .5f
             )
         )
+            night = false;
+        if (inuitJailed) // sein Iglu steht leer und offen
             night = false;
         inuitBedtime = night;
         // Wer gerade erst ankommt, sieht den fertigen Zustand
@@ -88,7 +90,7 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet den Inuit, wo er gerade ist, und die Tür des Iglus.</summary>
     void DrawInuitCamp()
     {
-        if (inuitDoor < .95f)
+        if (inuitDoor < .95f && !inuitJailed)
         {
             Vector3 host = HostAt();
             Person(host.x, host.y, host.z, guardYaw, 2, true);

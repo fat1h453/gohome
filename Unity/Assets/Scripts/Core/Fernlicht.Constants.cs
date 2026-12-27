@@ -65,13 +65,11 @@ public sealed partial class Fernlicht
     const int ActionStation = 11;
     const int ActionChest = 12;
     const int ActionGrappleReturn = 13; // Rückweg aus dem Wüstental auf eine Plattform
-    const int ActionFish = 14;
     const int ActionTakeRod = 15;
     const int ActionSave = 16; // Speicherknopf am Terminal, siehe World/Fernlicht.Terminal.cs
     const int ActionTakeBoots = 17; // früher Sprungstiefel aufheben, geht jetzt von selbst
     const int ActionSit = 18; // auf den freien Stuhl im Iglu setzen
     const int ActionNextLine = 19; // im Gespräch weiterblättern
-    const int ActionFling = 20; // den Riesenfelsen mit der Angel wegschleudern
     const int ActionFollow = 21; // Gorilla: Folgen ein und aus
     const int ActionTakeStar = 22; // platzierten Respawnkanister wieder aufheben
     const int ActionDragon = 23; // mit dem Erddrachen nach Hause fliegen

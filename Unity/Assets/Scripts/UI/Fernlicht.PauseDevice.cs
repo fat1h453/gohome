@@ -60,7 +60,8 @@ public sealed partial class Fernlicht
             || !grounded
             || grapple > 0
             || Fallen
-            || rodHold > .3f
+            || Casting
+            || catchTime > 0
             || cfg.distance * cameraReach < 1.1f
         )
             return false;

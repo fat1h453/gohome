@@ -15,11 +15,16 @@ public sealed partial class Fernlicht
     Vector3 snowballPosition; // Position des Schneeballs
     Vector3 snowballVelocity; // Geschwindigkeit des Schneeballs
 
-    /// <summary>Löst einen Angriff aus: Faustschlag oder, mit Handschuh, Schneeball.</summary>
+    /// <summary>Löst einen Angriff aus: Faustschlag, mit Handschuh Schneeball, mit Angel Auswerfen.</summary>
     void Combat()
     {
         if (Carried || Swimming || attack > 0 || grapple > 0 || BoostBlocksAttack || SwappingHands)
             return;
+        if (RodWorn)
+        {
+            CastRod();
+            return;
+        }
         if (GloveWorn)
         {
             ThrowSnowball();
@@ -51,6 +56,10 @@ public sealed partial class Fernlicht
         kick = .12f / attackSpeed;
         SnowThrown();
     }
+
+    /// <summary>Schaden des Schneeballs. Tiere aus dem Winterbiom macht er nichts aus.</summary>
+    float SnowballDamage(int home) =>
+        cfg.snowballPower * (home == BiomeSnow ? cfg.snowballWinter : 1);
 
     /// <summary>Bewegt den Schneeball und prüft Treffer.</summary>
     void TickSnowball(float dt)
@@ -108,9 +117,17 @@ public sealed partial class Fernlicht
                 snowballFlying = false;
                 return;
             }
-            target.health -= cfg.snowballPower;
-            target.flash = .219f;
+            float damage = SnowballDamage(SpeciesOf(target).biome);
             target.angry = true;
+            if (damage <= 0) // Wintertiere kennen Schnee: Der Ball zerplatzt nur
+            {
+                Sound("hit", .2f);
+                Burst(center.x, center.y, center.z, "flake", 16, .1f);
+                snowballFlying = false;
+                return;
+            }
+            target.health -= damage;
+            target.flash = .219f;
             hit = .157f;
             Sound("hit", .457f);
             if (target.health <= 0)

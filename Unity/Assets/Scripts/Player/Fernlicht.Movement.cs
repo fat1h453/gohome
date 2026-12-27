@@ -227,7 +227,7 @@ public sealed partial class Fernlicht
         grounded = true;
         invul = 4;
         EndVisit();
-        flingClock = -1;
+        flingClock = castRun = -1;
         biome = Zone(x, z);
         Nearby();
     }

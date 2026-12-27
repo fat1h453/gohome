@@ -43,6 +43,7 @@ public sealed partial class Fernlicht
         public bool nightAnnounced;
         public bool hologram;
         public bool gloveOn = true;
+        public bool rodInHand;
         public bool bananaOwned;
         public bool bananaDropped;
         public Vector3 bananaDrop;
@@ -53,6 +54,8 @@ public sealed partial class Fernlicht
         public Vector3 antennaDrop;
         public float dragonWait = -1;
         public bool realmVisited;
+        public bool inuitJailed; // Diamantsuche: Der Inuit sitzt in der Eiszelle
+        public int portraitOutfit = -1; // Kleidung beim Schleudern des Felsens, siehe Fernlicht.Portrait.cs
         public bool beePresent = true;
         public float beeHealth = 1;
         public float beeRespawn;
@@ -106,6 +109,7 @@ public sealed partial class Fernlicht
             nightAnnounced = nightAnnounced,
             hologram = skillStatsOpen,
             gloveOn = gloveOn,
+            rodInHand = rodInHand,
             bananaOwned = bananaOwned || apeEating >= 0 && !apeIce,
             bananaDropped = bananaDropped,
             bananaDrop = bananaDrop,
@@ -116,6 +120,8 @@ public sealed partial class Fernlicht
             antennaDrop = antennaDrop,
             dragonWait = dragonWait,
             realmVisited = realmVisited,
+            inuitJailed = inuitJailed,
+            portraitOutfit = portraitOutfit,
             beePresent = beePresent,
             beeHealth = beeHealth,
             beeRespawn = beeRespawn,
@@ -173,6 +179,9 @@ public sealed partial class Fernlicht
         biome = Zone(x, z);
         skillStatsOpen = data.hologram;
         gloveOn = data.gloveOn;
+        rodInHand = data.rodInHand;
+        inuitJailed = data.inuitJailed;
+        portraitOutfit = data.portraitOutfit;
         bananaOwned = data.bananaOwned;
         bananaDropped = data.bananaDropped;
         bananaDrop = bananaFrom = data.bananaDrop;

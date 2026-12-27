@@ -116,6 +116,24 @@ def clipped(outline, limit):
     return result
 
 
+def socket(head, cx, cy, side, width):
+    """Schatten der Augenhoehle, innen zur Nase hin am tiefsten."""
+    glow(head, cx - side * 0.006, cy + 0.006, width * 1.38, 0.050, (196, 168, 172))
+    glow(head, cx - side * width * 0.92, cy + 0.012, 0.017, 0.030, (164, 132, 140))
+
+
+def relief(head, g, mouth_low):
+    """Wangenknochen, Nasolabialfalte, Philtrum und Kinn geben dem Gesicht Tiefe, in jedem Ausdruck gleich."""
+    for side in (-1, 1):
+        head.dome(oval(side * 0.121, -0.047, 0.043, 0.025, 18, side * 0.42), 0.0, 0.0125 if g else 0.0145, (250, 242, 238, SKIN))
+        glow(head, side * 0.128, -0.088, 0.034, 0.022, (206, 184, 186), side * 0.5)
+        head.curve((side * 0.040, -0.052), (side * 0.068, -0.066), (side * 0.076, -0.098), 0.003, 0.0085, 0.002, 0.0060, (212, 178, 172, SKIN), 7)
+        head.stroke([(side * 0.0075, -0.066), (side * 0.0085, -0.082)], [0.006, 0.004], 0.0052, (250, 242, 238, SKIN))
+    chin = min(mouth_low - 0.022, -0.136)
+    head.dome(oval(0, chin, 0.036 if g else 0.045, 0.017, 18), 0.0, 0.0100 if g else 0.0125, (250, 242, 238, SKIN))
+    glow(head, 0, mouth_low - 0.004, 0.030, 0.007, (206, 180, 178))
+
+
 def eye(head, g, side, top, bottom, look=(0, 0), droop=0.0, shut=1.0):
     """Auge. top/bottom = Oeffnung nach oben und unten, droop senkt den aeusseren Winkel, shut kappt oben (Lid)."""
     cx, cy, width = side * EYE_X, EYE_Y, 0.044
@@ -126,48 +144,59 @@ def eye(head, g, side, top, bottom, look=(0, 0), droop=0.0, shut=1.0):
         y = min(y, top * shut)
         y -= droop * (x * side + width) / (2 * width)
         outline.append((cx + x, cy + y))
-    head.dome(outline, 0.003, 0.006, WHITE)
+    # Augenhoehle und gewoelbter Augapfel: Lider, Iris und Pupille liegen darauf und werfen eigene Schatten
+    socket(head, cx, cy, side, width)
+    head.dome(outline, 0.004, 0.0125, WHITE)
     ix, iy = cx + look[0], cy + look[1]
-    head.dome(clipped(oval(ix, iy, 0.0235, 0.0265), outline), 0.0072, 0.0086, IRIS[g], foot=False)
-    head.dome(clipped(oval(ix, iy, 0.0125, 0.0150, 12), outline), 0.0096, 0.0102, PUPIL, foot=False)
-    head.dome(clipped(oval(ix - 0.008, iy + 0.010, 0.0056, 0.0062, 8), outline), 0.0110, 0.0114, (255, 255, 255), foot=False)
+    head.dome(clipped(oval(ix, iy, 0.0235, 0.0265), outline), 0.0122, 0.0146, IRIS[g], foot=False)
+    head.dome(clipped(oval(ix, iy - 0.004, 0.0170, 0.0165, 14), outline), 0.0143, 0.0152, tuple(min(255, round(c * 1.45)) for c in IRIS[g]), foot=False)
+    head.dome(clipped(oval(ix, iy, 0.0125, 0.0150, 12), outline), 0.0154, 0.0160, PUPIL, foot=False)
+    head.dome(clipped(oval(ix - 0.008, iy + 0.010, 0.0056, 0.0062, 8), outline), 0.0168, 0.0174, (255, 255, 255), foot=False)
     # Oberlid mit Wimpernkante, dazu eine Hautfalte darueber
     upper = sorted((p for p in outline[0:11]), key=lambda p: p[0])
     n = len(upper)
-    head.stroke(upper, [0.004 + 0.008 * math.sin(math.pi * (i + 0.5) / n) + (0.003 if g else 0) for i in range(n)], 0.0125, LASH)
+    head.stroke(upper, [0.004 + 0.008 * math.sin(math.pi * (i + 0.5) / n) + (0.003 if g else 0) for i in range(n)], 0.0205, LASH, 0.004)
     lid = [(x + (x - cx) * 0.05, y + 0.011 + 0.004 * math.sin(math.pi * i / (n - 1))) for i, (x, y) in enumerate(upper)]
-    head.stroke(lid, [0.003 + 0.011 * math.sin(math.pi * (i + 0.3) / n) for i in range(n)], 0.0105, (226, 214, 212, SKIN))
+    head.stroke(lid, [0.005 + 0.017 * math.sin(math.pi * (i + 0.3) / n) for i in range(n)], 0.0190, (232, 218, 214, SKIN))
     under = sorted((outline[i % 20] for i in range(11, 20)), key=lambda p: p[0])
     m = len(under)
-    head.stroke(under, [0.002 + 0.0035 * math.sin(math.pi * i / (m - 1)) for i in range(m)], 0.0085, (176, 132, 126, SKIN))
+    head.stroke(under, [0.003 + 0.0050 * math.sin(math.pi * i / (m - 1)) for i in range(m)], 0.0150, (196, 156, 148, SKIN), 0.003)
+    bag = [(x + (x - cx) * 0.04, y - 0.0095) for x, y in under]
+    head.stroke(bag, [0.002 + 0.010 * math.sin(math.pi * i / (m - 1)) for i in range(m)], 0.0080, (226, 206, 202, SKIN))
     if g:  # Geschwungener Wimpernbogen am aeusseren Winkel
         outer = upper[-1] if side > 0 else upper[0]
         for lift, length in ((0.0, 0.020), (0.008, 0.015)):
             start = (outer[0] - side * lift * 0.9, outer[1] + lift * 0.5)
-            head.curve(start, (start[0] + side * length * 0.6, start[1] + 0.001), (start[0] + side * length, start[1] + 0.013), 0.0075, 0.0060, 0.0012, 0.0110, LASH, 5)
+            head.curve(start, (start[0] + side * length * 0.6, start[1] + 0.001), (start[0] + side * length, start[1] + 0.013), 0.0075, 0.0060, 0.0012, 0.0185, LASH, 5)
     return outline
 
 
 def closed_eye(head, g, side):
     """Geschlossenes Auge: gewoelbtes Lid in Hautfarbe, darunter die Wimpernkante als weicher Bogen."""
     cx, cy, width = side * EYE_X, EYE_Y, 0.046
-    head.dome(oval(cx, cy + 0.002, width, 0.024, 18), 0.003, 0.0075, (236, 222, 218, SKIN))
+    socket(head, cx, cy, side, width)
+    head.dome(oval(cx, cy + 0.002, width, 0.026, 18), 0.004, 0.0165, (236, 222, 218, SKIN))
     steps = 9
     path = [(cx - width + 2 * width * i / (steps - 1), cy - 0.004 - 0.018 * math.sin(math.pi * i / (steps - 1))) for i in range(steps)]
-    head.stroke(path, [0.004 + (0.009 if g else 0.007) * math.sin(math.pi * (i + 0.3) / steps) for i in range(steps)], 0.0125, LASH)
+    head.stroke(path, [0.004 + (0.009 if g else 0.007) * math.sin(math.pi * (i + 0.3) / steps) for i in range(steps)], 0.0170, LASH)
     if g:
         for k in (0, 1, 2):  # Wimpern am aeusseren Rand
             x = cx + side * width * (0.55 + 0.22 * k)
             y = cy - 0.016 + 0.006 * k
-            head.stroke([(x, y), (x + side * 0.010, y - 0.011)], [0.0042, 0.0020], 0.0120, LASH)
+            head.stroke([(x, y), (x + side * 0.010, y - 0.011)], [0.0042, 0.0020], 0.0160, LASH)
 
 
 def brow(head, g, side, inner, middle, outer):
-    """Braue aus drei Hoehen: innen, Mitte, aussen."""
+    """Braue aus drei Hoehen: innen, Mitte, aussen. Darunter liegt ein Wulst aus Haut."""
     thick = 0.013 if g else 0.021
+    ridge = 0.026 if g else 0.034
+    head.curve(
+        (side * 0.022, inner - 0.006), (side * 0.088, middle * 2 - (inner + outer) / 2 - 0.004), (side * 0.146, outer - 0.006),
+        ridge * 0.6, ridge * 1.3, ridge * 0.35, 0.0115 if g else 0.0140, (242, 234, 232, SKIN), 10,
+    )
     head.curve(
         (side * 0.034, inner), (side * 0.088, middle * 2 - (inner + outer) / 2), (side * 0.138, outer),
-        thick * 0.8, thick * 1.5, thick * 0.3, 0.013, BROW, 9,
+        thick * 0.8, thick * 1.5, thick * 0.3, 0.0205, BROW, 9,
     )
 
 
@@ -235,7 +264,10 @@ def lips(head, g, a, b, c, thick):
     """Geschlossener Mund, bei der Frau mit farbigen Lippen."""
     if g:
         head.curve((a[0] * 0.86, a[1] + 0.001), (b[0], b[1] + 0.004), (c[0] * 0.86, c[1] + 0.001), 0.006, 0.026, 0.006, 0.0070, (226, 126, 122, SKIN), 9)
-    head.curve(a, b, c, 0.004, thick, 0.004, 0.0095, LINE, 10)
+    # Unterlippe woelbt sich unter der Mundlinie vor
+    under = 0.011 + thick * 0.4
+    head.curve((a[0] * 0.70, a[1] - 0.010), (b[0], b[1] - 0.012), (c[0] * 0.70, c[1] - 0.010), 0.004, under * 1.7, 0.004, 0.0120, (232, 150, 144, SKIN) if g else (232, 196, 188, SKIN), 9)
+    head.curve(a, b, c, 0.004, thick, 0.004, 0.0125, LINE, 10)
 
 
 def face(g, stage):
@@ -313,6 +345,7 @@ def face(g, stage):
         for x, y, size in ((-0.152, 0.058, 0.0125), (0.158, 0.020, 0.0110), (-0.030, 0.118, 0.0100), (0.142, -0.105 + 0.02, 0.0085)):
             drop(head, x, y, size)
         low = -0.146
+    relief(head, g, low)
     if g == 0:
         stubble(head, low)
     return s

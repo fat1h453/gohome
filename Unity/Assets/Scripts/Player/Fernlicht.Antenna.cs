@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Neue Antenne: Der Jeti verliert sie, wenn der Gorilla mit den Eisarmen ihn besiegt. Aufgehoben ersetzt sie die kaputte
-// Antenne am Rucksack. Ihre LED blinkt überall außer im Ritter-Universum, sendet Funkwellen aus und schickt Lichtsignale in den Himmel. Nach einigen
+// Antenne am Rucksack. Ihre LED blinkt, bis der Drache die Figur abholt, sendet Funkwellen aus und schickt Lichtsignale in den Himmel. Nach einigen
 // Minuten hört das der Erddrache, siehe Creatures/Fernlicht.Dragon.cs. Regler: Debug-Seite "Antenna and Dragon".
 public sealed partial class Fernlicht
 {
@@ -51,8 +51,15 @@ public sealed partial class Fernlicht
     /// <summary>Die neue Antenne sitzt am Rucksack.</summary>
     bool AntennaWorn => antennaOwned && !Stowing("antenna");
 
-    /// <summary>Sie sendet. Im Ritter-Universum bleibt sie still: kein Funkton, kein Licht, keine Wellen.</summary>
-    bool AntennaSends => AntennaWorn && !InRealm;
+    /// <summary>
+    /// Sie sendet: Funkton, Licht und Wellen. Sobald der Drache die Figur abholt, verstummt sie, auch nach der Rückkehr.
+    /// Nur wenn er laut Debug-Menü wiederkommen soll, sendet sie zu Hause erneut.
+    /// </summary>
+    bool AntennaSends =>
+        AntennaWorn
+        && !InRealm
+        && dragonAct < DragonGrabs
+        && (!realmVisited || cfg.dragonAgain >= .5f);
 
     /// <summary>Helligkeit der LED: zwei kurze Blitze, dann eine Pause.</summary>
     float BeaconLight()

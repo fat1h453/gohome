@@ -57,7 +57,12 @@ public sealed partial class Fernlicht
     {
         if (bananaDropped && bananaGiver == null && Touches(bananaDrop, bananaDropClock))
             TakeBanana();
-        apeIceGrown = Mathf.MoveTowards(apeIceGrown, apeIce ? 1 : 0, dt / IceGrowSeconds);
+        // Beim Kraftmoment schießen sie heraus, siehe Fernlicht.ApePower.cs
+        apeIceGrown = Mathf.MoveTowards(
+            apeIceGrown,
+            apeIce ? 1 : 0,
+            dt / (apeEating >= 0 ? .22f : IceGrowSeconds)
+        );
         Animal ape = Ape();
         if (ape == null)
             return;
@@ -95,17 +100,7 @@ public sealed partial class Fernlicht
             if (before < at && apeEating >= at)
                 Burst(mouth.x, mouth.y, mouth.z, "kitGlowFlake", 7, .05f);
         }
-        if (apeEating < EatSeconds)
-            return;
-        apeEating = -1;
-        apeIce = true;
-        SoundAt("iceGrow", 1, ape.x, ape.y + 1.4f, ape.z);
-        JungleSound("gorillaHappy", 1, ape.x, ape.y + 1.2f, ape.z);
-        Burst(ape.x, ape.y + 1.5f, ape.z, "kitGlowFlake", 30, .12f);
-        SnowSplash(new Vector3(ape.x, ape.y + 1.6f, ape.z), Vector3.up);
-        ape.mood.up = .8f;
-        shake = Max(shake, .1f);
-        Remark("feedback.apeIce", 3.6f);
+        TickApePower(ape, before);
     }
 
     static Vector3 ApeMouth(Animal ape) =>
@@ -177,6 +172,8 @@ public sealed partial class Fernlicht
             LootGlow(bananaDrop, at + Vector3.up * .2f, "kitGlowFlake");
         }
         Animal ape = apeEating >= 0 ? Ape() : null;
+        if (ape != null)
+            DrawIceBurst(ape);
         if (ape == null || apeEating > EatFlight + 1.1f)
             return;
         float t = Curve(Sat(apeEating / EatFlight)),
@@ -219,7 +216,7 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Die beiden zusätzlichen Arme aus Eis sitzen unter den Schultern und schlagen versetzt mit zu.</summary>
-    void DrawIceArms(Pose p, Matrix4x4 trunk, float raise, float rear)
+    void DrawIceArms(Pose p, Matrix4x4 trunk, float raise, float rear, ApePower power)
     {
         float grown = Curve(apeIceGrown);
         if (grown < .02f)
@@ -242,6 +239,20 @@ public sealed partial class Fernlicht
                 trunk.MultiplyPoint3x4(new Vector3(.7f * s, -.75f, .1f)),
                 p.fallen
             );
+            if (power.on)
+            {
+                // Muskelpose: Die Eisarme spannen sich vor dem Bauch, die Fäuste gegeneinander
+                Vector3 flex = trunk.MultiplyPoint3x4(
+                    new Vector3((.3f + .015f * Sin(clock * 31)) * s, -.02f, 1.02f)
+                );
+                hand = Vector3.Lerp(hand, flex, power.flex);
+                // Beim Hervorschießen schnellen sie weit zur Seite und federn zurück
+                hand = Vector3.Lerp(
+                    hand,
+                    trunk.MultiplyPoint3x4(new Vector3(1.95f * s, .55f, .3f)),
+                    power.burst
+                );
+            }
             // Beim Wachsen schieben sie sich aus dem Körper
             hand = Vector3.Lerp(shoulder + (hand - shoulder) * .15f, hand, grown);
             Matrix4x4 before = parent;

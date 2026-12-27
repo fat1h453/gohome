@@ -228,7 +228,9 @@ public sealed partial class Fernlicht : MonoBehaviour
                 if (delay <= 0)
                     Impact(0);
             }
-            if ((shoot || tap) && conversation < .18f && !Visiting && !Flinging)
+            TickCast(dt);
+            // Die Angel wirft je Tastendruck einmal aus, sonst angelte sie beim Halten von selbst
+            if ((RodWorn ? tap : shoot || tap) && conversation < .18f && !Visiting && !Flinging)
                 Combat();
             injury = Lerp(injury, Sat((95 - life) / 76), dt * 4);
             crouch = Lerp(crouch, sneak ? 1 : 0, dt * 11);
@@ -426,6 +428,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "SagaModels",
                 "RealmModels",
                 "StoryModels",
+                "ActModels",
             }
         )
         {
@@ -469,6 +472,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         if (weatherMesh)
             Destroy(weatherMesh);
         ReleaseStorm();
+        ReleasePortrait();
         foreach (WeatherLayer layer in weatherLayers)
             if (layer.material)
                 Destroy(layer.material);

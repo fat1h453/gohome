@@ -273,6 +273,11 @@ public sealed partial class Fernlicht
     {
         if (story == StoryFlight)
             return;
+        if (InGullet)
+        {
+            DrawPuffer();
+            return;
+        }
         if (seaFloor == null)
             BuildSeaFloor();
         Obj("seaFloor", RealmX, 0, SeaZ, 0, 1);

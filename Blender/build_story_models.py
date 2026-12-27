@@ -206,7 +206,8 @@ def puffer():
         for k in range(seg):
             quad = [at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)]
             body.face(quad if i else quad[1:], paint(sum(quad, Vector()) / 4))
-    lathe(body, (0, 0, 0.854), (0, 0, 1), [(0, 0.52, (0.95, 0.5, 0.5)), (-0.25, 0.46, (0.8, 0.3, 0.38)), (-0.7, 0.36, (0.45, 0.12, 0.25)), (-1.2, 0.0, (0.1, 0.02, 0.08))], 22)
+    maw = Model("pufferMaw")  # geschlossener Schlund; bei der Kamerafahrt tritt pufferGullet aus build_act_models.py an seine Stelle
+    lathe(maw, (0, 0, 0.854), (0, 0, 1), [(0, 0.52, (0.95, 0.5, 0.5)), (-0.25, 0.46, (0.8, 0.3, 0.38)), (-0.7, 0.36, (0.45, 0.12, 0.25)), (-1.2, 0.0, (0.1, 0.02, 0.08))], 22)
     for k in range(90):
         b, a = math.acos(1 - 1.72 * (k + 0.5) / 90 - 0.27), 2.39996 * k
         d = Vector((math.sin(b) * math.cos(a), math.sin(b) * math.sin(a), math.cos(b)))

@@ -81,7 +81,7 @@ In the character editor: drag the explorer with the mouse, or use the arrow keys
 In menus: D-pad or left stick select, left and right change sliders, A confirm, X reset a debug value, LB and RB change page, B back.
 On Steam Deck, add Game-Build/Fernlicht.exe as a non-Steam game, force a Proton version in its compatibility settings and choose a gamepad controller layout.
 After you bring the fish, the Inuit invites you into the igloo and the story continues in the jungle. Jump boots: hold jump to charge a higher leap. Press E at the gorilla to let it follow you or stay.
-Items are picked up by touching them. Mouse wheel, 1 and 2 switch between fists and snow glove, Options > Controls changes the keys.
+Items are picked up by touching them. Mouse wheel, 1 and 2 switch between fists, snow glove and fishing rod, Options > Controls changes the keys.
 Rope and stinger combine into the grapple in front of your eyes.
 The defeated king squid kneels and offers you an ice banana, walk up to it to take it. Your gorilla eats it, grows two ice arms and can then beat the yeti, which drops a new antenna. Wear it and wait: something will come for you. Press E at the dragon to fly home.
 Attack the king or queen in the wooden castle and a long journey begins: a dragon duel, a water planet, a pirate ship and the planet of the gorillas. In the water, forward and backward are throttle, left and right the rudder, jump rises and sneak dives. The gorillas' UFO is open at the top, jump in to fly.

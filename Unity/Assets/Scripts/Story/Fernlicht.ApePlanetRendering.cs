@@ -151,9 +151,7 @@ public sealed partial class Fernlicht
         Put("apeCape", 0, .5f, -.46f, 0, .2f + .04f * Sin(clock * 2), 0, 1.2f, .78f, 1, true);
     }
 
-    MaterialPropertyBlock portraitBlock;
-
-    /// <summary>Rahmen aus goldenen Bananen und das Gemälde. Haut und Haare darin haben die Farben der Spielfigur.</summary>
+    /// <summary>Rahmen aus goldenen Bananen und das Gemälde. Gemalt wird es in Fernlicht.Portrait.cs.</summary>
     void DrawPortrait(Vector3 planet)
     {
         Vector3 at = planet + PortraitSpot;
@@ -162,14 +160,7 @@ public sealed partial class Fernlicht
         Matrix4x4 wall = Matrix4x4.TRS(at, Quaternion.Euler(0, 180, 0), Vector3.one);
         parent = wall;
         Part("bananaFrame", 0, 0, 0, 0, 0);
-        if (meshes.TryGetValue("portrait", out Mesh picture))
-        {
-            // Im Licht der Strahler leuchtet das Bild in seinen eigenen Farben
-            portraitBlock ??= ReefBlock(.8f);
-            float shine = 1 + .72f * portraitLight;
-            portraitBlock.SetVector("_CharacterTint", new Vector4(1.06f, 1, .82f) * shine);
-            Graphics.DrawMesh(picture, wall, materials[12], 0, viewCamera, 0, portraitBlock);
-        }
+        DrawPicture(wall, cfg.portraitLight * (.82f + .22f * portraitLight));
         float lit = .25f + .75f * portraitLight;
         for (int i = -1; i <= 1; i++)
             DrawGlow(

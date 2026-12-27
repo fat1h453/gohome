@@ -49,6 +49,8 @@ public static partial class FernGear
             CheckElves(expect);
             CheckFriends(expect);
             CheckJourney(expect);
+            if (seed == 42)
+                CheckActs(expect);
             UnityEngine.Object.DestroyImmediate(game.gameObject);
         }
     }

@@ -61,3 +61,7 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-55 | Wie kommt die Figur von der Burg nach Hause, wenn der Burgdrache ertrunken ist? | Mit dem UFO. Es wartet vor der Burg, ein Sprung in die Kuppel fliegt zum Wrack. Mehr Handlung gibt es dort noch nicht. |
 | R-56 | Prüft das UFO den Zugang? | Auf dem Gorillaplaneten startet es erst nach der Übergabe, danach immer. |
 | R-57 | Welche Gorillas stehen am Tempel? | Dieselben wie auf dem UFO, mit Piratenhut und Harpune. |
+| R-58 | Womit besiegt die Figur Wintertiere, wenn Schneebälle nicht mehr wirken? | Wölfe, Huskys und Eisbären gar nicht selbst, nur Inuit und Gorilla helfen. Regler `snowballWinter`: Anteil des Schadens, 0 bis 1. |
+| R-59 | Endet auch der dritte Kugelfisch ohne Schwarzbild? | Nein. Der frühere Plan verlangt dort die Bewusstlosigkeit vor dem Piratenschiff. |
+| R-60 | Bleibt der Inuit bis zum Fund des Diamanten weg? | Ja. Zu Hause ist er so lange nicht anzutreffen, sein Iglu steht leer. Den Diamanten gibt es noch nicht. |
+| R-61 | Wie weit folgen Fuchs und Eidechse? | Bis 32 m Abstand, 8 s lang ab dem letzten Angriff und nur in ihrem Biom. Alles einstellbar. |

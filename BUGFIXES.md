@@ -274,3 +274,17 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Reproduktion:** Debug-Seite Pirate Ship, "Captured on the UFO": Nur das Gestell der Kuppel war zu sehen.
 - **Ursache:** Der Shader für den Schein liest die Helligkeit aus den UV-Koordinaten, das Modell hatte keine.
 - **Lösung:** `DomeGlass` setzt sie beim ersten Zeichnen, mit Lichtstreifen und hellerem Rand oben.
+
+## B-38 Das Ölgemälde flackerte
+
+- **Ursache:** Tausende Pinselstriche lagen als Flächen fast in derselben Ebene übereinander.
+- **Lösung:** Das Bild wird einmal in eine Textur gemalt und als eine einzige Fläche gezeigt (`Fernlicht.Portrait.cs`).
+
+## B-39 Verdrehte Beine im UFO und bei den königlichen Füchsen
+
+- **Ursache:** Im UFO liefen die Schritte der Figur mit der Fluggeschwindigkeit weiter. Bei den sitzenden Füchsen kippte die Beugerichtung der Knie, sobald der Oberschenkel nach vorne zeigte.
+- **Lösung:** Im UFO steht die Figur auf dem Boden der Kuppel. Die Füchse sitzen an der Lehne, die Füße auf einem Schemel, Umhang und Schweif sind im Sitzen gekürzt.
+
+## B-40 Die Laserwaffe des Inuit hing in der Luft
+
+- **Lösung:** `DrawInuitWeapon` setzt den Griff in die Hand, im Stand und beim Zielen.

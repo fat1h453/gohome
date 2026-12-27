@@ -259,7 +259,7 @@ public sealed partial class Fernlicht
             );
             if ((snowballPosition + delta * along - centre).sqrMagnitude > .5f * .5f)
                 continue;
-            bird.health -= cfg.snowballPower;
+            bird.health -= SnowballDamage(biome);
             hit = .157f;
             Sound("hit", .457f);
             Burst(bird.x, bird.y, bird.z, "flake", 12, .1f);
@@ -344,7 +344,9 @@ public sealed partial class Fernlicht
                 EndBurrow(bird, view);
             if (i != diver)
                 continue;
-            AnimalEyes(.05f, .2f, .05f, Max(Sat((.58f - daylight) / .3f) * .8f, Sat(cfg.threat)));
+            float dark = NightLevel(); // rot nur bei Nacht
+            if (dark > .03f)
+                AnimalEyes(.05f, .2f, .05f, Max(.8f * dark, Sat(cfg.threat) * Sat(dark * 6)));
             WarningSign(bird);
         }
     }

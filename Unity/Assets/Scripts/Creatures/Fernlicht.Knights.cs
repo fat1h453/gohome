@@ -16,7 +16,11 @@ public sealed partial class Fernlicht
         RoleSpar = 1, // übt zu zweit
         RoleRange = 2, // Büffel am Schießstand
         RoleGuard = 3, // steht Wache
-        RoleThrone = 4; // sitzt auf dem Thron und zeigt sich ab und zu dem Hof
+        RoleThrone = 4, // sitzt auf dem Thron und zeigt sich ab und zu dem Hof
+        RoleTorch = 5; // Büffel mit dem Feuerbaum an der Eiszelle, siehe Story/Fernlicht.InuitCell.cs
+    const float ThroneStand = 4.6f, // hier stehen König und Königin vor dem Thron (m vor der Mitte der Halle)
+        ThroneBack = .72f, // so weit setzt sich der Körper von dort nach hinten
+        StoolTop = .34f; // Höhe des Fußschemels vor dem Thron
     const float DrillSeconds = 9, // ein Durchgang am Schießstand
         SparBeat = .92f; // Zeit je Schlagwechsel
     const int RangeCount = 3,
@@ -38,6 +42,7 @@ public sealed partial class Fernlicht
         public float notice; // wie sehr die Figur gerade beachtet wird, 0 bis 1
         public float wait; // Rest der Pause an einem Punkt
         public float seat; // 1 = sitzt auf dem Thron
+        public float gaze; // geglättete Blickrichtung des Kopfs zur Figur (rad)
         public int stop; // nächster Punkt des Wegs
         public Vector2[] way = System.Array.Empty<Vector2>();
         public float phase; // eigener Takt, damit nicht alle gleich atmen
@@ -137,10 +142,11 @@ public sealed partial class Fernlicht
         {
             new[]
             {
-                P(-3, KeepZ + 4.5f),
-                P(-3, KeepZ - .6f),
-                P(-6, KeepZ - 1),
-                P(-6.2f, KeepZ + 4),
+                // Steht dort die Eiszelle, bleibt der Adel auf Abstand
+                P(-3, KeepZ + 5.6f),
+                P(-3, KeepZ + (inuitJailed ? 3.6f : -.6f)),
+                P(-6, KeepZ + (inuitJailed ? 3.5f : -1)),
+                P(-6.2f, KeepZ + 5),
             },
             new[]
             {
@@ -173,9 +179,9 @@ public sealed partial class Fernlicht
                 i == 0 ? FolkKing : FolkQueen,
                 RoleThrone,
                 side,
-                KeepZ - 5.35f,
+                KeepZ - ThroneStand,
                 0,
-                P(side, KeepZ - 5.35f),
+                P(side, KeepZ - ThroneStand),
                 P(side, KeepZ - 3.4f),
                 P(side, KeepZ + 6),
                 P(side * 1.2f, 5),
@@ -183,8 +189,11 @@ public sealed partial class Fernlicht
                 P(side, KeepZ - 3.6f)
             );
             f.seat = 1;
+            f.stop = 1;
             f.wait = 24;
         }
+        if (inuitJailed)
+            Add(FolkBuffalo, RoleTorch, TorchSpot.x, TorchSpot.z, 1.5707963f);
     }
 
     void TickKnights(float dt)
@@ -203,6 +212,9 @@ public sealed partial class Fernlicht
                 dt * 1.6f
             );
             f.settle = Max(0, f.settle - dt * 1.4f);
+            // Geht die Figur hinter ihm vorbei, schaut er nach vorne, statt den Kopf von einer Schulter zur anderen zu reißen
+            float side = Delta(Atan2(x - f.at.x, z - f.at.z) - f.dir);
+            f.gaze = Lerp(f.gaze, Abs(side) > 2 ? 0 : Mathf.Clamp(side, -1.1f, 1.1f), dt * 5);
             if (Wrathful(f))
                 TickWrathful(f, dt);
             else if (f.counter != CounterNone)
@@ -223,6 +235,9 @@ public sealed partial class Fernlicht
                     case RoleRange:
                         ShootTargets(f);
                         break;
+                    case RoleTorch:
+                        AimFireTree(f, dt);
+                        break;
                     default:
                         Stroll(f, dt, near);
                         break;
@@ -230,6 +245,7 @@ public sealed partial class Fernlicht
             f.at.y = Lerp(f.at.y, H(f.at.x, f.at.z), dt * 14);
             KeepApart(f, near);
         }
+        TickPrison(dt);
         if (!realmGreeted && z < KeepZ + 6 && Abs(x - RealmX) < 7 && !Carried)
         {
             realmGreeted = true;
@@ -245,6 +261,8 @@ public sealed partial class Fernlicht
             speed = 0;
         bool polite = f.notice > .5f && f.role != RoleThrone;
         f.wait -= dt;
+        if (inuitJailed && f.role == RoleThrone && f.stop == 1)
+            f.wait = Max(f.wait, 5); // das Königspaar bleibt bei der Folter sitzen
         if (f.way.Length > 0 && f.wait <= 0 && !polite && f.seat < .02f)
         {
             Vector2 goal = f.way[f.stop];
@@ -294,8 +312,13 @@ public sealed partial class Fernlicht
             quick = Lerp(1, cfg.lizardTurn, cfg.lizardJerk);
         }
         // Vor dem Thron setzen und später wieder aufstehen
-        bool sit = f.role == RoleThrone && f.stop == 1 && f.wait > .9f;
-        f.seat = Mathf.MoveTowards(f.seat, sit ? 1 : 0, dt * 1.1f);
+        // Erst ganz zum Saal drehen, sonst säße er schräg in der Lehne
+        bool sit =
+            f.role == RoleThrone
+            && f.stop == 1
+            && f.wait > .9f
+            && (f.seat > 0 || Abs(Delta(f.dir)) < .12f && f.pace < .05f);
+        f.seat = Mathf.MoveTowards(f.seat, sit ? 1 : 0, dt * .9f);
         f.dir += Delta(heading - f.dir) * Sat(dt * 3 * quick);
         f.pace = Lerp(f.pace, speed, dt * 5 * quick);
         if (f.pace < .01f)

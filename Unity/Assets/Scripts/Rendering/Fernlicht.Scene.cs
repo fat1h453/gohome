@@ -5,6 +5,10 @@ using UnityEngine;
 public sealed partial class Fernlicht
 {
     Camera viewCamera; // Spielkamera
+
+    /// <summary>Höhe des Leuchtfeuers auf dem Funkmast.</summary>
+    float MastLight => mastY + 12.45f + Max(0, cfg.mastRise);
+
     float viewWidth = 1; // halbe Bildbreite in 1 m Entfernung
     readonly Vector4[] pools = new Vector4[8]; // Lichtquellen für den Shader
     RenderTexture shadowMap; // Schattenbild der Sonne
@@ -199,6 +203,8 @@ public sealed partial class Fernlicht
                 );
                 renderingCanister = drawingStation = false;
             }
+            else if (t.id == "relay") // steht auf dem hohen Fuß, siehe unten
+                Put("relay", t.x, t.y + Max(0, cfg.mastRise), t.z, t.a, 0, 0, 1, 1, 1, false);
             else
                 AddToBatch(t, Sqrt(dx * dx + dz * dz));
         }
@@ -231,18 +237,16 @@ public sealed partial class Fernlicht
             Obj("chest", boxX, H(boxX, boxZ) - .06f, boxZ, .81f, 1);
         if (D(nx, nz) < cfg.seePeople)
             DrawInuitCamp();
+        if (
+            cfg.mastRise > .05f
+            && Dist(mastX - cx, mastZ - cz) < Reach(cfg.seeProps, LiteProps) + 40
+        )
+            Put("relayFoot", mastX, mastY, mastZ, 0, 0, 0, 1, cfg.mastRise / 6, 1, false);
         float flashBeacon = Sq(Sq(Max(0, Cos(clock * 4.25f)))),
             mastGlow = Glow(cfg.glowMast, mastX, mastZ);
-        Obj("light", mastX, mastY + 12.45f, mastZ, 0, (.47f + flashBeacon * .61f) * mastGlow);
+        Obj("light", mastX, MastLight, mastZ, 0, (.47f + flashBeacon * .61f) * mastGlow);
         if (flashBeacon > .1f)
-            Obj(
-                "ring",
-                mastX,
-                mastY + 12.45f,
-                mastZ,
-                clock,
-                (.62f + flashBeacon * 1.48f) * mastGlow
-            );
+            Obj("ring", mastX, MastLight, mastZ, clock, (.62f + flashBeacon * 1.48f) * mastGlow);
         for (int j = 0; j < 20; j++)
         {
             float phase = j * 2.39f + clock * .67f;
@@ -342,7 +346,7 @@ public sealed partial class Fernlicht
             mat.SetVector("_Contact", new Vector4(x, state == StatePlaying ? y : -100, z, 0));
             mat.SetVector(Centre, shadowCentre);
             mat.SetFloat("_Phase", clock);
-            mat.SetVector("station", new Vector4(mastX, mastY + 12.45f, mastZ, 1));
+            mat.SetVector("station", new Vector4(mastX, MastLight, mastZ, 1));
             mat.SetFloat("_FogScale", ViewFog);
             mat.SetFloat("_EyeRange", cfg.seeEyes);
             mat.SetVector("_Mood", new Vector4(leaf, dust, snow, tide));

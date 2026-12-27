@@ -93,7 +93,8 @@ public sealed partial class Fernlicht
         bodyGait = gait;
         staggerX = Lerp(staggerX, 0, Ease(3.5f, dt));
         staggerZ = Lerp(staggerZ, 0, Ease(3.5f, dt));
-        if (jumped || characterEditorOpen || advance > 3)
+        // Im UFO steht die Figur auf einem Boden, der mit ihr fliegt: Die Füße bleiben immer unter der Hüfte
+        if (jumped || characterEditorOpen || advance > 3 || AboardUfo)
         {
             PlaceFeet(h, speed);
             return;
@@ -545,7 +546,7 @@ public sealed partial class Fernlicht
         hipTurn.Snap();
         stepPhase = Mathf.Repeat(gait, 6.2831853f);
         feetFace = bodyFace;
-        bool walking = speed > .35f && !characterEditorOpen && state == StatePlaying;
+        bool walking = speed > .35f && !characterEditorOpen && !AboardUfo && state == StatePlaying;
         float seconds = StepSeconds(speed);
         wasWalking = walking;
         wasAirborne = false;

@@ -138,9 +138,13 @@ public sealed partial class Fernlicht
                 PlaceStar();
                 continue;
             }
-            if (laser && touch.phase == TouchPhase.Began && TouchHit(touch, MobileButtonRect(10)))
+            if (
+                (laser || rod)
+                && touch.phase == TouchPhase.Began
+                && TouchHit(touch, MobileButtonRect(10))
+            )
             {
-                WearGlove(!gloveOn);
+                NextItem(1, true);
                 continue;
             }
             if (TouchHit(touch, MobileButtonRect(0)))
@@ -236,8 +240,8 @@ public sealed partial class Fernlicht
             DrawMobileControl(MobileButtonRect(8), Txt("touch.stats"), skillStatsOpen);
             if (starOwned)
                 DrawMobileControl(MobileButtonRect(9), Txt("touch.star"));
-            if (laser)
-                DrawMobileControl(MobileButtonRect(10), Txt("touch.weapon"), gloveOn);
+            if (laser || rod)
+                DrawMobileControl(MobileButtonRect(10), Txt("touch.weapon"), HeldNow > 0);
         }
         uiAlpha = 1;
         DrawMobileControl(

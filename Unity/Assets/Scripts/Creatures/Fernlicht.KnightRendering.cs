@@ -63,6 +63,9 @@ public sealed partial class Fernlicht
             : .012f,
             sway = .025f * Sin(cycle * 6.2831853f) * moving,
             seat = Curve(f.seat);
+        // Hinsetzen und Aufstehen: Der Körper beugt sich vor und gleitet zwischen Stand und Sitz nach hinten
+        lean += .55f * Sin(seat * 3.1415927f);
+        at -= new Vector3(Sin(dir), 0, Cos(dir)) * (ThroneBack * seat);
         if (f.kind == FolkBuffalo)
             lean += .09f; // mächtiger Nacken, der Kopf hängt etwas vor
         CounterBody(f, ref jump, ref flip, ref lean);
@@ -78,7 +81,7 @@ public sealed partial class Fernlicht
                 * Matrix4x4.Translate(Vector3.down * .95f);
         float pelvisY = Lerp(
             FolkHip + .03f - drop + .012f * Cos(cycle * 12.566371f) * moving,
-            .74f / size,
+            .85f / size,
             seat
         );
         Matrix4x4 pelvis =
@@ -101,10 +104,11 @@ public sealed partial class Fernlicht
 
         // Kopf: Er bleibt aufrecht und wendet sich der Figur zu
         float look =
-                Mathf.Clamp(Delta(Atan2(x - at.x, z - at.z) - dir), -1.1f, 1.1f) * Curve(f.notice)
+                f.gaze * Curve(f.notice)
                 + .3f * Sin(t * .5f) * (1 - f.notice) * (sparring || f.role == RoleRange ? 0 : 1),
             nod = -lean - bow * .3f - .06f + .03f * Sin(t * 1.1f);
         CounterHead(f, ref look, ref nod);
+        PrisonHead(f, ref look, ref nod);
         Piece(
             name + "Head",
             pelvis
@@ -118,7 +122,7 @@ public sealed partial class Fernlicht
         for (int s = -1; s <= 1; s += 2)
         {
             Vector3 hip = pelvis.MultiplyPoint3x4(new Vector3(.13f * s * folkBulk, -.04f, 0)),
-                foot = FolkFoot(f, s, cycle, moving, seat);
+                foot = FolkFoot(f, s, cycle, moving, seat, size);
             foot = ground.MultiplyPoint3x4(foot);
             if (jump <= 0 && seat < .5f)
                 foot.y += H(foot.x, foot.z) - at.y;
@@ -136,6 +140,8 @@ public sealed partial class Fernlicht
             );
         }
         DrawFolkArms(f, name, pelvis, cycle, moving, seat, size);
+        if (f.role == RoleTorch && f.counter == CounterNone)
+            DrawFireTree(pelvis, size);
         switch (f.kind)
         {
             case FolkLizard:
@@ -147,13 +153,14 @@ public sealed partial class Fernlicht
                     name + "Tail",
                     pelvis
                         * Matrix4x4.TRS(
-                            new Vector3(0, -.02f, -.13f),
+                            new Vector3(-.16f * seat, -.02f + .05f * seat, -.13f + .06f * seat),
+                            // Im Sitzen liegt er neben ihm auf der Armlehne, statt durch den Thron zu ragen
                             Rotation(
-                                .22f * Sin(t * 1.7f),
-                                .25f + .06f * Sin(t * 2.3f) + .9f * seat,
+                                .22f * Sin(t * 1.7f) * (1 - .8f * seat) + 1.25f * seat,
+                                .25f + .06f * Sin(t * 2.3f) - .32f * seat,
                                 0
                             ),
-                            Vector3.one
+                            Vector3.one * (1 - .5f * seat)
                         )
                 );
                 if (f.kind == FolkKing)
@@ -179,7 +186,7 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Fußpunkt in der Ebene des Bodens. Im Stand bleibt er liegen, das andere Bein schwingt vor.</summary>
-    Vector3 FolkFoot(Folk f, int side, float cycle, float moving, float seat)
+    Vector3 FolkFoot(Folk f, int side, float cycle, float moving, float seat, float size)
     {
         bool sparring = f.role == RoleSpar;
         float p = Mathf.Repeat(cycle + (side > 0 ? 0 : .5f), 1),
@@ -200,14 +207,16 @@ public sealed partial class Fernlicht
             : .115f,
             rest = sparring ? .17f * side : 0;
         return Vector3.Lerp(
-            new Vector3(
-                wide * side,
-                lift * moving,
-                Lerp(rest, z, sparring ? Min(moving, .55f) : moving)
-            ),
-            new Vector3(.15f * side, 0, .42f),
-            seat
-        );
+                new Vector3(
+                    wide * side,
+                    lift * moving,
+                    Lerp(rest, z, sparring ? Min(moving, .55f) : moving)
+                ),
+                // Im Sitzen ruhen die Füße auf dem Schemel
+                new Vector3(.13f * side, StoolTop / size, .45f / size),
+                seat
+            )
+            + Vector3.up * (.12f * Sin(seat * 3.1415927f)); // Schritt auf den Schemel
     }
 
     /// <summary>Ein Arm oder Bein aus zwei Teilen. pole zeigt zum Knick, front ist die Vorderseite der Modelle.</summary>
@@ -235,7 +244,9 @@ public sealed partial class Fernlicht
         Matrix4x4 Segment(string id, Vector3 from, Vector3 to)
         {
             Vector3 up = (from - to).normalized,
-                face = front - up * Vector3.Dot(front, up);
+                // Beim Sitzen liegt der Oberschenkel waagerecht: Vorne ist dann die Kniescheibe, sonst stünde er verdreht
+                toward = Vector3.Dot(pole, front) > .9f ? bend : front,
+                face = toward - up * Vector3.Dot(toward, up);
             if (face.sqrMagnitude < .0004f)
                 face = -bend;
             parent = Matrix4x4.TRS(
@@ -328,6 +339,8 @@ public sealed partial class Fernlicht
             CounterHands(f, s, ref hand, ref point, ref drawn);
             if (Wrathful(f))
                 WrathHands(f, s, ref hand, ref point);
+            else
+                PrisonHands(f, s, pelvis, size, ref hand);
             Vector3 shoulder = pelvis.MultiplyPoint3x4(new Vector3(.27f * s * folkBulk, .5f, 0)),
                 tip = pelvis.MultiplyPoint3x4(hand),
                 back = pelvis.MultiplyVector(new Vector3(.5f * s, -.35f, -1));
@@ -347,6 +360,7 @@ public sealed partial class Fernlicht
                 s,
                 size
             );
+            DrawPointing(f, s, shoulder, tip, size);
             Vector3 aim = pelvis.MultiplyVector(point).normalized;
             if (f.kind == FolkLizard)
                 DrawSword(
@@ -578,7 +592,7 @@ public sealed partial class Fernlicht
                 * Matrix4x4.TRS(
                     new Vector3(.125f * side, .53f, -.13f + .02f * Abs(side)),
                     Rotation(-.16f * side, blow, .035f * side),
-                    new Vector3(1, 1 - .42f * seat, 1)
+                    new Vector3(1, 1 - .6f * seat, 1)
                 );
             Put("kingCape", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }

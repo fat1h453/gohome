@@ -19,7 +19,6 @@ public static class FernEnding
     const int ActionDeliver = 9,
         ActionSit = 18,
         ActionNext = 19,
-        ActionFling = 20,
         ActionFollow = 21;
     const int KindLizard = 7,
         KindMonkey = 8,
@@ -249,17 +248,21 @@ public static class FernEnding
     {
         Vector3 rock = Rock();
         float turn = TrapTurn;
-        Set("rod", false);
         Stand(rock.x + 5 * Mathf.Sin(turn), rock.z + 5 * Mathf.Cos(turn));
-        Call("Nearby");
-        Expect((int)Get("action") != ActionFling, "der Felsen lässt sich ohne Angel schleudern");
-        Set("rod", true);
-        Call("Nearby");
-        Expect(
-            (int)Get("action") == ActionFling,
-            "der Felsen wird nicht angeboten, Aktion " + Get("action")
-        );
-        Call("Interact");
+        bool Flings(bool owned, bool held)
+        {
+            Set("rod", owned);
+            Set("rodInHand", held);
+            Set("tap", true);
+            Call("Sim", Step);
+            Set("attack", 0f);
+            return (float)Get("flingClock") >= 0;
+        }
+        Expect(!Flings(false, true), "der Felsen lässt sich ohne Angel schleudern");
+        Expect(!Flings(true, false), "der Felsen fliegt, obwohl die Angel auf dem Rücken hängt");
+        Expect((int)Get("action") == 0, "am Felsen erscheint ein Hinweis, Aktion " + Get("action"));
+        Expect(Flings(true, true), "Angriff mit der Angel schleudert den Felsen nicht");
+        Expect((int)Get("portraitOutfit") >= 0, "die Kleidung für das Gemälde ist nicht vermerkt");
         float highest = 0;
         for (int i = 0; i < 90 * 8; i++)
         {
@@ -305,9 +308,8 @@ public static class FernEnding
         {
             Expect((bool)Get("bootsDropped"), "die Stiefel gibt es nicht geschenkt");
             var gift = (Vector3)Get("bootsDrop");
-            Stand(gift.x + .6f, gift.z);
-            Call("Nearby");
-            Call("Interact");
+            Stand(gift.x, gift.z);
+            Play(3); // aufgehoben wird durch Berühren, danach fliegen sie in den Rucksack
             Expect((bool)Get("boots"), "die geschenkten Stiefel lassen sich nicht aufheben");
             // Liegen gelassen und neu geladen: Es gibt sie beim nächsten Treffen wieder
             Set("boots", false);
@@ -447,7 +449,7 @@ public static class FernEnding
             {
                 Warp(rock.x + 11 * Mathf.Sin(turn + side), rock.z + 11 * Mathf.Cos(turn + side));
                 Walk(rock.x, rock.z, 4);
-                ways += (int)Get("action") == ActionFling ? 1 : 0;
+                ways += (bool)Call("BoulderInReach") ? 1 : 0;
             }
             Expect(ways >= 2, $"Seed {seed}: der Felsen ist nur von {ways} Seiten zu erreichen");
             UnityEngine.Object.DestroyImmediate(world.gameObject);
@@ -668,8 +670,8 @@ public static class FernEnding
         Vector3 rock = AtBoulder(6);
         Set("coat", false);
         Draw(4);
-        Call("Nearby");
-        Call("Interact");
+        Set("rodInHand", true);
+        Call("CastRod");
         Set("screenEffects", 0f);
         while ((float)Get("boulderHeight") < 2.3f)
             Draw(Step);
@@ -679,6 +681,8 @@ public static class FernEnding
         float side = TrapTurn - 1.2f;
         spyFrom = middle + new Vector3(7.4f * Mathf.Sin(side), -.5f, 7.4f * Mathf.Cos(side));
         spyTo = middle;
+        Debug.Log($"FernEnding: Gemälde bei flingClock {(float)Get("flingClock"):0.000}");
+        Set("hideFigure", true); // die Figur malt das Spiel selbst, siehe Fernlicht.Portrait.cs
         var materials = (Material[])Get("materials");
         var all = new Color[3 * PaintingWidth * PaintingHeight];
         // Haut und Haare in Weiß: Ihre Farbe kommt erst im Spiel von der eigenen Figur
@@ -715,6 +719,7 @@ public static class FernEnding
             Path.Combine(Environment.GetEnvironmentVariable("FERN_OUT"), "portrait.png"),
             sheet.EncodeToPNG()
         );
+        Set("hideFigure", false);
         strip.Add(Pixels(CellWidth, CellHeight));
     }
 

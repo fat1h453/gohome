@@ -272,7 +272,7 @@ public sealed partial class Fernlicht
             bodyU = walkRate * Sin(face);
             bodyW = walkRate * Cos(face);
             flinch = 0;
-            punchClock = attack > 0 && !GloveWorn ? .47f - attack * attackSpeed : 9;
+            punchClock = attack > 0 && !GloveWorn && !RodWorn ? .47f - attack * attackSpeed : 9;
             throwClock = GloveWorn && attack > 0 ? 1 / Max(.1f, cfg.snowballFireRate) - attack : 9;
         }
         else

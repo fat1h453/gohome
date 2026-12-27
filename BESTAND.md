@@ -445,3 +445,16 @@ Der Code liegt in `Scripts/Story`, die Modelle baut `Blender/build_story_models.
 - **Ausstellungsraum:** Der König geht voran und wartet, wenn die Figur zurückbleibt. Am Ende der Halle hängt das Gemälde im Rahmen aus goldenen Bananen: Die Figur schleudert mit der Angel den Felsen vom Gorilla. Haut und Haare darin haben die Farben der eigenen Figur.
 - **Verbeugung:** Alle zeigen auf die Figur und verbeugen sich, der König übergibt den Zugang zum UFO.
 - **Rückflug:** Ein Sprung in die offene Kuppel startet das UFO, es landet vor der Holzburg und bleibt dort stehen (`Homeward`). Ein zweiter Sprung hinein bringt die Figur nach Hause.
+
+## 30. KI-PLAN vom 27.12.2026 (Commit `37bb8b6`): Gesichter, Angeln von Hand, Eiszelle
+
+- **Angel:** Handgegenstand wie Fäuste und Handschuh (Mausrad, Tasten 1 und 2). Die Angriffstaste wirft aus, ein Fisch in Reichweite beißt an, am Riesenfelsen schleudert derselbe Wurf den Felsen. Es gibt absichtlich keinen Hinweis (`Player/Fernlicht.Fishing.cs`).
+- **Tiere:** Augen leuchten nur nachts rot. Schneebälle schaden Wintertieren nicht (`snowballWinter`). Fuchs und Eidechsen holen eine weglaufende Figur nach einem Angriff ein (`Creatures/Fernlicht.Pursuit.cs`).
+- **Gesichter:** Augenhöhlen, Lider, Brauen, Lippen, Nüstern und Wangen für Tiere und Figur (`Blender/face_sculpt.py`, `Blender/player_faces.py`).
+- **Gorilla:** Kraftmoment nach der Eisbanane mit Sprung, Brüllen, Trommeln, herausschießenden Eisarmen und Muskelpose (`Creatures/Fernlicht.ApePower.cs`).
+- **Winterbiom:** Elfen sind so klein wie Feen, die Kamine behalten ihre Größe. Der Funkmast des Inuit ist 9 m höher, seine Waffe liegt in der Hand.
+- **Antenne:** schweigt ab dem Moment, in dem der Drache zugreift.
+- **Kugelfische:** Kamerafahrt durch Maul und Schlund ins nächste Becken, ohne Schwarzbild. Nur der dritte Kugelfisch endet weiter mit der Bewusstlosigkeit.
+- **Gemälde:** Die Figur darauf wird im Spiel gemalt und trägt die Kleidung vom Wurf (`Story/Fernlicht.Portrait.cs`, `portraitOutfit` im Spielstand).
+- **Akt der Diamantsuche:** Nach dem Rückflug mit dem UFO hängt der Inuit kopfüber in einer holografischen Eiszelle in der Holzburg. Ein Büffel heizt sie mit einem Feuerbaum auf, der König zeigt darauf, die Königin auf ein Banner "Inuitkopf = Diamant" (`Story/Fernlicht.InuitCell.cs`, Seite Diamond Quest). Hier endet die Geschichte vorerst.
+- **Debug:** Knöpfe für jeden Questgegenstand samt Fisch, Reise zu Eule, Riesenschnecke, Königstintenfisch und Jeti.

@@ -50,6 +50,8 @@ public sealed partial class Fernlicht
     void LoadSession(bool resume)
     {
         gloveOn = true;
+        rodInHand = inuitJailed = false;
+        portraitOutfit = -1;
         ResetBanana();
         ResetAntenna();
         ResetDragon();

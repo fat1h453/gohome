@@ -33,7 +33,6 @@ public sealed partial class Fernlicht
         if (
             choice != ActionGrapple
             && choice != ActionChest
-            && choice != ActionFish
             && choice != ActionTakeRod
             && choice != ActionTalk
             && choice != ActionDeliverFish
@@ -74,9 +73,6 @@ public sealed partial class Fernlicht
             }
             return;
         }
-        OfferFling();
-        if (action == ActionFling)
-            return;
         if (CanCatch() && D(beeX, beeZ) < 2.24f)
         {
             action = ActionCatchBee;
@@ -105,19 +101,8 @@ public sealed partial class Fernlicht
             if (action == ActionTakeRod)
                 return;
         }
-        if (rod)
-        {
-            int fish = NearestFish();
-            if (fish >= 0 && D(creatures[fish].x, creatures[fish].z) < cfg.fishing)
-            {
-                Animal target = creatures[fish];
-                Offer(ActionFish, target.x, target.y + .72f, target.z);
-                if (action == ActionFish)
-                    return;
-            }
-        }
         OfferChair();
-        if (dialog == 0 && action != ActionSit && !inuitBedtime) // nachts schläft er im Iglu
+        if (dialog == 0 && action != ActionSit && !inuitBedtime && !inuitJailed) // nachts schläft er im Iglu
         {
             Vector3 host = HostAt();
             Offer(
@@ -160,9 +145,6 @@ public sealed partial class Fernlicht
                 return;
             case ActionNextLine:
                 NextVisitLine();
-                return;
-            case ActionFling:
-                StartFling();
                 return;
             case ActionDragon:
                 RideHome();
@@ -210,10 +192,6 @@ public sealed partial class Fernlicht
             Feedback(Txt("feedback.suit"), 2.1f, true);
             Sound("take", .72f);
             Advance(Mathf.Max(stage, StageSuit));
-        }
-        else if (action == ActionFish)
-        {
-            FishWithRod();
         }
         else if (action == ActionTakeRod)
         {
@@ -269,15 +247,13 @@ public sealed partial class Fernlicht
         return best;
     }
 
-    /// <summary>Fängt den nächsten Fisch mit der Angel.</summary>
-    void FishWithRod()
+    /// <summary>Fängt den nächsten Fisch mit der Angel. extra: so weit darf er seit dem Auswerfen geschwommen sein.</summary>
+    void FishWithRod(float extra)
     {
-        int index = NearestFish();
+        int index = FishInReach(extra);
         if (index < 0)
             return;
         Animal fish = creatures[index];
-        if (D(fish.x, fish.z) > cfg.fishing)
-            return;
         fish.health = 0;
         fish.death = 0;
         StartRespawn(fish);

@@ -174,8 +174,8 @@ public sealed partial class Fernlicht
                 Rotation(cart.dir, .13f * moving, cart.bank),
                 Vector3.one * size
             );
-            const float hearth = .8f, // Größe der Feuerstelle
-                raised = .12f; // Traghöhe über den Füßen
+            const float raised = .12f; // Traghöhe über dem Boden der Gruppe
+            float hearth = cfg.elfHearth;
             Matrix4x4 frame =
                 cartPose
                 * Matrix4x4.TRS(
@@ -188,14 +188,15 @@ public sealed partial class Fernlicht
             DrawEmberElephant(frame, cart.side);
             for (int end = -1; end <= 1; end += 2)
             {
-                DrawElf(cartPose, end, cart, raised + .36f * hearth + bob);
-                DrawFairyDust(cartPose, end, cart, size);
+                float grip = raised + .36f * hearth + bob;
+                DrawElf(cartPose, end, cart, grip);
+                DrawFairyDust(cartPose, end, cart, size, ElfFlight(grip));
             }
         }
         EndBright();
         foreach (ElfCart cart in elfCarts)
         {
-            Vector3 fire = cart.at + Vector3.up * .72f;
+            Vector3 fire = cart.at + Vector3.up * (.9f * cfg.elfHearth);
             DrawGlow(
                 fire,
                 2.6f * fadeOut,
@@ -219,10 +220,19 @@ public sealed partial class Fernlicht
         }
     }
 
+    /// <summary>0 = klein wie eine Fee, der Kamin hängt an Schnüren. 1 = groß genug, um die Stangen selbst zu fassen.</summary>
+    float ElfTall => Sat((cfg.elfSize - .6f) * 2);
+
+    /// <summary>Höhe des Beckens. Kleine Elfen fliegen über den Stangen, große stehen dazwischen.</summary>
+    float ElfFlight(float grip) =>
+        Lerp(grip + .3f + .3f * cfg.elfSize, .34f * cfg.elfSize, ElfTall);
+
     /// <summary>Ein fliegender Elf. end: 1 = vorderer Träger, -1 = hinterer. grip ist die Höhe der Tragestangen.</summary>
     void DrawElf(Matrix4x4 cartPose, int end, ElfCart cart, float grip)
     {
-        const float size = 1.25f;
+        float size = Max(.05f, cfg.elfSize),
+            tall = ElfTall,
+            wide = cfg.elfHearth / .8f; // die Stangen wachsen mit dem Kamin
         float phase = cart.stride + (end > 0 ? 0 : 1.6f),
             moving = Sat(cart.pace * .35f),
             still = 1 - moving;
@@ -230,7 +240,11 @@ public sealed partial class Fernlicht
         Matrix4x4 stand =
             cartPose
             * Matrix4x4.TRS(
-                new Vector3(0, .34f * size + .025f * Sin(clock * 3.3f + end), 1.02f * end),
+                new Vector3(
+                    0,
+                    ElfFlight(grip) + .025f * Sin(clock * 3.3f + end),
+                    Lerp(.84f, 1.02f, tall) * end * wide
+                ),
                 Rotation(0, .1f + .34f * moving, .04f * Sin(phase)),
                 Vector3.one * size
             );
@@ -262,20 +276,41 @@ public sealed partial class Fernlicht
             // Beide Hände an den Stangen
             Vector3 shoulder = new Vector3(.115f * s, .23f, 0),
                 hand = stand.inverse.MultiplyPoint3x4(
-                    cartPose.MultiplyPoint3x4(new Vector3(.376f * s, grip, .8f * end))
+                    cartPose.MultiplyPoint3x4(new Vector3(.376f * s * wide, grip, .8f * end * wide))
                 );
             Matrix4x4 before = parent;
             Vector3 way = hand - shoulder;
+            float reach = Lerp(Min(.26f, way.magnitude), way.magnitude, tall);
+            if (tall < 1) // Schnur von der Hand zur Stange
+                Strand("actCord", shoulder + way.normalized * reach * .96f, hand, .016f);
             parent =
                 before
                 * Matrix4x4.TRS(
                     shoulder,
                     Quaternion.FromToRotation(Vector3.down, way),
-                    new Vector3(1, way.magnitude / .26f, 1)
+                    new Vector3(1, reach / .26f, 1)
                 );
             Put("elfArm", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             parent = before;
         }
+    }
+
+    /// <summary>Gerades Band zwischen zwei Punkten im aktuellen Bezugssystem. Das Modell ist 1 lang nach -y.</summary>
+    void Strand(string id, Vector3 from, Vector3 to, float wide)
+    {
+        Vector3 way = to - from;
+        if (way.sqrMagnitude < .000001f)
+            return;
+        Matrix4x4 before = parent;
+        parent =
+            before
+            * Matrix4x4.TRS(
+                from,
+                Quaternion.FromToRotation(Vector3.down, way),
+                new Vector3(wide, way.magnitude, wide)
+            );
+        Put(id, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        parent = before;
     }
 
     /// <summary>Zwei Feenflügel am Rücken, sie schlagen schnell und schimmern. Bezugspunkt ist der Rumpf.</summary>
@@ -298,7 +333,7 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Feenstaub: Funken, die hinter einem Elf zurückbleiben und herabsinken.</summary>
-    void DrawFairyDust(Matrix4x4 cartPose, int end, ElfCart cart, float size)
+    void DrawFairyDust(Matrix4x4 cartPose, int end, ElfCart cart, float size, float height)
     {
         if (cfg.elfDust <= .01f)
             return;
@@ -307,8 +342,8 @@ public sealed partial class Fernlicht
             float t = Mathf.Repeat(clock * .55f + i * .2f + end * .13f, 1);
             Vector3 spot = cartPose.MultiplyPoint3x4(
                 new Vector3(
-                    .22f * Sin(i * 2.4f + clock),
-                    .55f - .7f * t * t,
+                    .22f * cfg.elfSize * Sin(i * 2.4f + clock),
+                    height + .1f * cfg.elfSize - .6f * t * t,
                     1.02f * end - .2f - (.25f + .5f * Sat(cart.pace * .3f)) * t
                 )
             );

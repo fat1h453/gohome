@@ -391,7 +391,7 @@ public sealed partial class Fernlicht
         Place("igloo", nx - 3, H(nx - 3, nz - 7), nz - 7, 1, 0, 3.94f);
         Place("wood", nx - 3, H(nx - 3, nz - 2.45f), nz - 2.45f, .86f, 0, 0);
         Place("relay", mastX, mastY, mastZ, 1, 0, 0);
-        Box("relay", mastX, mastY - .25f, mastZ, 1.47f, 12.9f, 1.47f, 0);
+        Box("relay", mastX, mastY - .25f, mastZ, 1.47f, 12.9f + 60, 1.47f, 0); // der Mast ist einstellbar hoch
         for (int i = -1; i <= 1; i += 2)
         {
             float a = nx - 3 + i * 1.95f,

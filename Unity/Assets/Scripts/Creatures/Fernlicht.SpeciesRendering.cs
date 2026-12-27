@@ -961,7 +961,7 @@ public sealed partial class Fernlicht
                     .051f,
                     true
                 );
-        // Im Angriff ziehen sich finstere Brauen über die Augen, und sie glühen rot, auch am Tag
+        // Im Angriff ziehen sich finstere Brauen über die Augen. Rot glühen sie nur nachts.
         float fury = Sat(p.angry * cfg.threat);
         float wide = Mathf.Clamp(offset * .72f, .038f, .1f); // Augen und Kopf sind je Art verschieden groß
         if (fury > .05f)
@@ -979,7 +979,7 @@ public sealed partial class Fernlicht
                     wide * fury,
                     true
                 );
-        float glow = Max(p.night, fury) * (1 - p.fallen);
+        float glow = Max(p.night, fury * Sat(p.night * 6)) * (1 - p.fallen);
         if (glow > .03f)
             AnimalEyes(height, forward, offset, glow);
     }

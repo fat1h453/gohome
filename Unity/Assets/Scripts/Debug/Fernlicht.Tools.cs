@@ -69,7 +69,8 @@ public sealed partial class Fernlicht
         PageDuel = "Dragon Duel",
         PageSea = "Water Planet",
         PageShip = "Pirate Ship",
-        PageApes = "Gorilla Planet";
+        PageApes = "Gorilla Planet",
+        PagePrison = "Diamond Quest";
 
     Tool[] tools;
 
@@ -620,6 +621,18 @@ public sealed partial class Fernlicht
                 10
             ),
             Cfg(PageJungle, nameof(Tuning.apeIceSize), "Gorilla: size with ice arms", "x", 1, 1.6f),
+            Cfg(PageJungle, nameof(Tuning.apeShowSpeed), "Power-up: speed", "x", .2f, 3),
+            Cfg(PageJungle, nameof(Tuning.apeShowLeap), "Power-up: jump", "m", 0, 10),
+            Cfg(PageJungle, nameof(Tuning.apeFlexTime), "Power-up: muscle pose", "s", .5f, 10),
+            Cfg(
+                PageJungle,
+                nameof(Tuning.apeIceShards),
+                "Power-up: ice chunks",
+                "",
+                0,
+                80,
+                whole: true
+            ),
             Cfg(
                 PageJungle,
                 nameof(Tuning.apeIcePower),
@@ -787,6 +800,8 @@ public sealed partial class Fernlicht
             Cfg(PageSea, nameof(Tuning.fishSize), "Fish size", "x", .3f, 3),
             Cfg(PageSea, nameof(Tuning.eelShock), "Eel damage", "", 0, 40),
             Cfg(PageSea, nameof(Tuning.pufferReach), "Pufferfish opens within", "m", 8, 45),
+            Cfg(PageSea, nameof(Tuning.gulpIn), "Pufferfish: into the mouth", "s", 1.2f, 6),
+            Cfg(PageSea, nameof(Tuning.gulpOut), "Pufferfish: through the throat", "s", .6f, 6),
             Cfg(
                 PageSea,
                 nameof(Tuning.pufferRounds),
@@ -841,6 +856,29 @@ public sealed partial class Fernlicht
             Cfg(PageApes, nameof(Tuning.apeKingSize), "King: size", "x", .7f, 2),
             Cfg(PageApes, nameof(Tuning.apeWalk), "Gorillas: walking speed", "m/s", 1, 7),
             Cfg(PageApes, nameof(Tuning.ufoRide), "Flight with the UFO", "s", 1.5f, 20),
+            Cfg(PageApes, nameof(Tuning.portraitLight), "Painting: brightness", "x", .2f, 2),
+            Cfg(
+                PageApes,
+                nameof(Tuning.portraitBrush),
+                "Painting: brush on your figure",
+                "px",
+                1,
+                6,
+                whole: true
+            ),
+            Cfg(PagePrison, nameof(Tuning.cellSize), "Ice cell: size", "x", .4f, 2),
+            Cfg(PagePrison, nameof(Tuning.cellHeight), "Ice cell: floats at", "m", .3f, 4),
+            Cfg(PagePrison, nameof(Tuning.cellSway), "Ice cell: bobbing", "m", 0, .6f),
+            Cfg(PagePrison, nameof(Tuning.cellSpin), "Ice cell: rotation", "rad/s", -2, 2),
+            Cfg(PagePrison, nameof(Tuning.cellGlow), "Ice cell: opacity", "", .1f, 1),
+            Cfg(PagePrison, nameof(Tuning.cellFrost), "Ice cell: frost", "x", 0, 3),
+            Cfg(PagePrison, nameof(Tuning.cellAgony), "Inuit: suffering", "x", 0, 2),
+            Cfg(PagePrison, nameof(Tuning.torchFlame), "Fire tree: flames", "x", 0, 2.5f),
+            Cfg(PagePrison, nameof(Tuning.torchTree), "Fire tree: size", "x", .5f, 1.8f),
+            Cfg(PagePrison, nameof(Tuning.torchTime), "Fire tree: burst", "s", 1, 30),
+            Cfg(PagePrison, nameof(Tuning.torchPause), "Fire tree: pause", "s", 0, 20),
+            Cfg(PagePrison, nameof(Tuning.bannerSize), "Banner: size", "x", .4f, 2),
+            Cfg(PagePrison, nameof(Tuning.bannerSway), "Banner: movement", "x", 0, 3),
             Cfg(
                 PageElves,
                 nameof(Tuning.elves),
@@ -850,6 +888,8 @@ public sealed partial class Fernlicht
                 1,
                 whole: true
             ),
+            Cfg(PageElves, nameof(Tuning.elfSize), "Elves: size", "x", .1f, 2),
+            Cfg(PageElves, nameof(Tuning.elfHearth), "Fireplace: size", "x", .3f, 2),
             Cfg(PageElves, nameof(Tuning.elfDistance), "Fly beside you at", "m", .8f, 6),
             Cfg(PageElves, nameof(Tuning.elfBehind), "Fly behind you at", "m", -2, 6),
             Cfg(PageElves, nameof(Tuning.elfHeight), "Flight height", "m", .1f, 4),
@@ -889,6 +929,7 @@ public sealed partial class Fernlicht
                 4,
                 2.5f
             ),
+            Cfg(PageCombat, nameof(Tuning.snowballWinter), "Snowball vs winter animals", "x", 0, 2),
             Cfg(PageCombat, nameof(Tuning.snowballFireRate), "Snowballs per second", "/s", .5f, 10),
             Cfg(PageCombat, nameof(Tuning.snowballSpeed), "Snowball flight speed", "m/s", 5, 80),
             Cfg(PageCombat, nameof(Tuning.beamRange), "Snowball range", "m", 5, 100),
@@ -938,6 +979,23 @@ public sealed partial class Fernlicht
             Cfg(PageGuard, nameof(Tuning.inuitSnoreText), "Snoring text visible up to", "m", 0, 50),
             Cfg(PageWildlife, nameof(Tuning.lizardJerk), "Lizards: jerkiness", "", 0, 1),
             Cfg(PageWildlife, nameof(Tuning.lizardDash), "Lizards: dash speed", "x", 1, 8),
+            Cfg(
+                PageWildlife,
+                nameof(Tuning.huntTime),
+                "Fox, lizards: chase after attack",
+                "s",
+                0,
+                30
+            ),
+            Cfg(
+                PageWildlife,
+                nameof(Tuning.huntGain),
+                "Fox, lizards: faster than you by",
+                "m/s",
+                0,
+                10
+            ),
+            Cfg(PageWildlife, nameof(Tuning.huntRange), "Fox, lizards: give up beyond", "m", 8, 60),
             Cfg(PageWildlife, nameof(Tuning.lizardDashTime), "Lizards: dash time", "s", .05f, 2),
             Cfg(PageWildlife, nameof(Tuning.lizardPause), "Lizards: freeze time", "s", 0, 4),
             Cfg(
@@ -1105,6 +1163,7 @@ public sealed partial class Fernlicht
             Cfg(PageWildlife, nameof(Tuning.hearing), "Bee hearing", "x", 0, 2),
             Cfg(PageWildlife, nameof(Tuning.escapeTime), "Bee escape time", "s", 1, 15),
             Cfg(PageWildlife, nameof(Tuning.fishing), "Fishing reach", "m", 2, 14),
+            Cfg(PageWildlife, nameof(Tuning.biteTime), "Fish bites after", "s", 1.1f, 8),
             Cfg(
                 PageCanisters,
                 nameof(Tuning.canisterJungle),
@@ -1259,6 +1318,7 @@ public sealed partial class Fernlicht
             Cfg(PageGlow, nameof(Tuning.glowApe), "Fruit at the gorilla's place", "m", 5, 150),
             Cfg(PageGlow, nameof(Tuning.glowIgloo), "Igloo", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowMast), "Radio mast beacon", "m", 5, 2000),
+            Cfg(PageGuard, nameof(Tuning.mastRise), "Radio mast: extra height", "m", 0, 40),
             Cfg(PageGlow, nameof(Tuning.glowHive), "Beehive and sparks", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowWreck), "Crashed spaceship", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowDock), "Grapple stations and line", "m", 5, 500),

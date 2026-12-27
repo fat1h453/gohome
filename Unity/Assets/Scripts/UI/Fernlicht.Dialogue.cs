@@ -358,7 +358,6 @@ public sealed partial class Fernlicht
         {
             ActionSit => Txt("prompt.sit"),
             ActionNextLine => Txt("prompt.next"),
-            ActionFling => Txt("prompt.fling"),
             ActionFollow => Txt(apeFollows ? "prompt.stay" : "prompt.follow"),
             ActionDragon => Txt("prompt.dragon"),
             _ => "",

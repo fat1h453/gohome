@@ -194,6 +194,8 @@ public sealed partial class Fernlicht
                 KeyName(fistKey)
                     + " / "
                     + KeyName(gloveKey)
+                    + " / "
+                    + KeyName(rodKey)
                     + (wheelSwap ? " / " + Txt("controls.weapon.wheel") : ""),
                 Txt("controls.weapon.pad"),
             },

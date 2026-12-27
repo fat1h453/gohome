@@ -34,6 +34,7 @@ public sealed partial class Fernlicht
         public float glowRuinStone = GlowFar; // Schriftzeichen
         public float glowIgloo = GlowFar;
         public float glowMast = 1000; // rotes Leuchtfeuer, weist den Weg über die ganze Karte
+        public float mastRise = 9; // so viel höher als früher (12.9 m) ragt der Funkmast des Inuit (m)
         public float glowHive = GlowFar; // Waben und kreisende Funken
         public float glowWreck = GlowFar;
         public float glowDock = GlowFar; // Greifhaken-Stationen und das Seil des Hakens
@@ -141,6 +142,7 @@ public sealed partial class Fernlicht
         public float grace = 0.91f; // Unverwundbarkeit nach einem Treffer in Sekunden
         public float laserPower = 3.0f; // Schaden der früheren Strahlenwaffe
         public float snowballPower = 3.0f; // Schaden des Schneeballs
+        public float snowballWinter = 0; // Anteil davon bei Tieren aus dem Winterbiom, 0 = kein Schaden
         public float snowballSpeed = 26.0f; // Fluggeschwindigkeit des Schneeballs (m/s)
         public float snowballFireRate = 3.0f; // Würfe pro Sekunde
         public float animalDamage = 1.0f; // Faktor für Schaden durch Tiere
@@ -206,6 +208,7 @@ public sealed partial class Fernlicht
         public float hearing = 1.0f; // Gehör der Biene
         public float escapeTime = 5.4f; // Fluchtdauer der Biene
         public float fishing = 5.4f; // Reichweite der Angel
+        public float biteTime = 1.6f; // vom Auswerfen bis zum Anbiss (s)
         public float waspHeight = 1.9f; // Flughöhe der Wespen über dem Boden (m)
         public float waspDistance = 7.0f; // Abstand, den die Wespen zur Spielfigur halten (m)
         public float waspSalvo = 2; // Raketen je Angriff
@@ -476,6 +479,10 @@ public sealed partial class Fernlicht
         public float squidKneelTime = 1.3f; // so lange geht er auf die Knie (s)
         public float squidLeaveTime = 1.3f; // so lange bleibt er nach der Übergabe, bevor er sich eingräbt (s)
         public float apeIceSize = 1.16f; // Größe mit den Eisarmen
+        public float apeShowSpeed = 1; // Kraftmoment nach der Eisbanane: Tempo
+        public float apeShowLeap = 3.4f; // so hoch springt er dabei (m)
+        public float apeFlexTime = 2.8f; // Dauer der Muskelpose (s)
+        public float apeIceShards = 34; // Eisbrocken, die mit den Armen herausschießen
         public float apeIcePower = 2.5f; // Schaden mit den Eisarmen
         public float yetiBeatsApe = 3; // nach so vielen Schlägen des Jetis ist er ohne Eisarme besiegt
 
@@ -492,6 +499,9 @@ public sealed partial class Fernlicht
         // Ruckartige Eidechsen, siehe Fernlicht.LizardDarts.cs
         public float lizardJerk = 1; // 0 = gleichmäßig wie die anderen Tiere, 1 = ganz ruckartig
         public float lizardDash = 3.2f; // Tempo der Spurts beim Umherstreifen
+        public float huntTime = 8; // Fuchs und Eidechsen: so lange holen sie nach einem Angriff auf (s)
+        public float huntGain = 3.4f; // so viel schneller als die laufende Figur sind sie dabei (m/s)
+        public float huntRange = 32; // weiter entfernt geben sie auf (m)
         public float lizardDashTime = .3f; // Dauer eines Spurts (s)
         public float lizardPause = .75f; // Starre zwischen zwei Spurts (s)
         public float lizardHuntPause = .16f; // dasselbe bei der Verfolgung (s)
@@ -575,6 +585,8 @@ public sealed partial class Fernlicht
         public float eelShock = 4; // Schaden eines Aals
         public float pufferReach = 22; // Kugelfisch öffnet das Maul (m)
         public float pufferRounds = 3; // so viele verschlucken die Figur
+        public float gulpIn = 2.4f; // Sog und Kamerafahrt bis in den Schlund (s)
+        public float gulpOut = 1.6f; // Fahrt durch den Schlund bis ins nächste Becken (s)
 
         // Piratenschiff und UFO
         public float shipSpeed = 42; // Sterne ziehen vorbei (m/s)
@@ -609,9 +621,28 @@ public sealed partial class Fernlicht
         public float apeKingSize = 1.25f;
         public float apeWalk = 2.7f; // Tempo der Gorillas (m/s)
         public float ufoRide = 4.5f; // Flug mit dem UFO bis zum Lichtblitz (s)
+        public float portraitLight = 1; // Helligkeit des Gemäldes
+        public float portraitBrush = 2; // Pinselstärke der Figur darauf (Bildpunkte)
+
+        // Eiszelle des Inuit in der Holzburg, siehe Story/Fernlicht.InuitCell.cs
+        public float cellSize = 1; // Größe der Zelle
+        public float cellHeight = 1.5f; // so hoch schwebt sie über dem Boden (m)
+        public float cellSway = .09f; // Auf und Ab (m)
+        public float cellSpin = .16f; // Drehung (rad/s)
+        public float cellGlow = .32f; // Deckkraft des Hologramms
+        public float cellFrost = 1; // Eiskristalle und Kältenebel
+        public float cellAgony = 1; // wie sehr sich der Inuit windet
+        public float torchFlame = 1; // Stärke des Feuerstrahls
+        public float torchTree = 1; // Größe des Feuerbaums
+        public float torchPause = 3; // Pause, bis der König wieder auf die Zelle zeigt (s)
+        public float torchTime = 5; // so lange feuert der Büffel danach (s)
+        public float bannerSize = 1; // Banner über dem Thron der Königin
+        public float bannerSway = 1;
 
         // Elfen im Winterbiom
         public float elves = 1; // Begleitung an (1) oder aus (0)
+        public float elfSize = .4f; // Größe der Elfen, .4 = klein wie Feen, 1.25 = wie früher
+        public float elfHearth = .8f; // Größe der Kamine
         public float elfDistance = 1.7f; // seitlicher Abstand der Kamine zur Figur (m)
         public float elfBehind = 1.5f; // so weit fliegen sie hinter ihr (m)
         public float elfHeight = .95f; // Flughöhe der Elfen über dem Boden (m)

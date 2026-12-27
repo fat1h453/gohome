@@ -187,6 +187,7 @@ Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in
 | `build_player_gear.py` | `PlayerModels.bytes` | Rückengerät und Ausrüstung; bindet `player_clothes.py` und `player_cloth.py` (Kleidung), `player_faces.py` (Gesichter) und `player_shapes.py` (Grundformen) ein |
 | `build_saga_models.py` | `SagaModels.bytes` | Eisbanane, Eisarme, Antenne, Erddrache, Elfen, Kamin, Feuerelefant |
 | `build_story_models.py` | `StoryModels.bytes` | Alles hinter der Burg: Eiskristalle, Riff, Kugelfisch, Schiff, Koalas, UFO |
+| `build_act_models.py` | `ActModels.bytes` | Eiszelle, Feuerbaum, Banner, Mastfuß, Schemel, Schlund des Kugelfischs |
 | `build_realm_models.py` | `RealmModels.bytes` | Holzburg, Ritter, Adel, Königspaar, Waffen, Fahnen |
 
 Kollision, Weltdaten und Kamera sind auf Drehpunkt, Stammradius und Durchgänge der ursprünglichen Modelle abgestimmt. Neue Fassungen müssen diese Maße einhalten.
@@ -260,5 +261,7 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 - Der Meeresboden, die Riffhänge und die Korallen entstehen aus `SeaNodes` und `SeaLinks`. Eine neue Rinne braucht nur dort einen Eintrag.
 - `ApeAct` gibt Gorillas der Handlung eine Haltung vor (aufrecht, Hände an festen Punkten), das Tier im Dschungel bleibt unberührt.
 - Feste Streuwerte liefert `Scatter`, nie `Rand`, damit sich nichts zwischen zwei Bildern ändert.
-- Gemälde im Gorillatempel: Vorlage neu aufnehmen mit `FERN_ONLY=painting` und `FernEnding.Run`, die entstandene `portrait.png` nach `Blender/` kopieren, dann `build_story_models.py`. Es setzt daraus Pinselstriche. Striche auf Haut und Haar tragen dieselbe Kennung wie die Figur und bekommen im Spiel deren Farben.
+- Gemälde im Gorillatempel: `Blender/portrait.png` zeigt die Szene **ohne** Figur. Neu aufnehmen mit `FERN_ONLY=painting` und `FernEnding.Run`, die Datei nach `Blender/` kopieren, dann `build_story_models.py`. Die Figur malt `Story/Fernlicht.Portrait.cs` im Spiel dazu, in der Kleidung vom Wurf. `Freeze` und `Thaw` sichern dabei den Zustand der Figur.
 - Im Tempel hält `TempleLimit` die Kamera aus dem Mauerwerk. Wer Maße in `ape_temple` ändert, muss `ApesEdge` und `TempleSolid` anpassen.
+- `Blender/face_sculpt.py` baut Lider, Augenhöhlen und Brauen von selbst an jedes `eye()`. Wer ein Tier ergänzt, ruft dazu `snout`, `nostrils`, `pair` und `crease` auf.
+- `FernGear.CheckActsAlone` prüft Verfolgung, Schneebälle, Handgegenstände, Bossreise, Eiszelle und Gemälde in rund 20 Sekunden (`Editor/FernActs.cs`). Bilder: `FernGear.Run` mit `FERN_ONLY`, zum Beispiel `inuit,foxes,heads,prison,power,gulp`.

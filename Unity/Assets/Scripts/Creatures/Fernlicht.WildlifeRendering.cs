@@ -83,10 +83,23 @@ public sealed partial class Fernlicht
             Sq(Max(0, Sin(p.time * .7f))) * Sat(1 - p.pace * 3) * (1 - p.angry) * (1 - p.fallen);
         // Freund oder unter dem Felsen, siehe Fernlicht.JunglePeace.cs. Liegend stützt nur noch der Boden den Rumpf.
         Mood mood = p.mood;
+        ApePower power = PowerOf(e);
+        if (power.on)
+        {
+            act.upright = Max(act.upright, Max(power.flex, .55f * power.air));
+            rear = Max(rear, Max(power.drum, .5f * power.air));
+            raise = Max(raise, Curve(Sat(power.air * 1.6f)));
+            p.held = 1;
+            drum = Max(drum, power.drum);
+            crouch = Max(crouch, .9f * power.charge);
+            p.pace = 0;
+        }
         float prone = Curve(mood.prone),
             effort = mood.effort * prone,
             shiver = effort * Sin(clock * 43);
         Stand(e, p, .46f * p.strike - .14f * rear, .5f, sink, ApeSize);
+        if (power.air > 0)
+            parent *= Matrix4x4.Translate(Vector3.up * (cfg.apeShowLeap * power.air));
         Matrix4x4 ground = parent;
         Matrix4x4 trunk = Tilted(
             Lerp(
@@ -115,7 +128,9 @@ public sealed partial class Fernlicht
                 -.04f - .27f * effort,
                 prone
             ),
-            .07f * Sin(p.step) * p.pace + .07f * drum * Sin(clock * 24),
+            .07f * Sin(p.step) * p.pace
+                + .07f * drum * Sin(clock * 24)
+                + .025f * (power.charge + .5f * power.flex) * Sin(clock * 47),
             new Vector3(0, -.3f, -.4f)
         );
         for (int s = -1; s <= 1; s += 2)
@@ -178,6 +193,20 @@ public sealed partial class Fernlicht
                 s > 0 ? act.rightAt : act.leftAt,
                 s > 0 ? act.right : act.left
             );
+            if (power.on)
+            {
+                // In der Luft beide Fäuste nach oben, zum Schluss der doppelte Bizeps
+                hand = Vector3.Lerp(
+                    hand,
+                    trunk.MultiplyPoint3x4(new Vector3(.95f * s, 1.02f, -.02f)),
+                    power.flex
+                );
+                hand = Vector3.Lerp(
+                    hand,
+                    trunk.MultiplyPoint3x4(new Vector3(.4f * s, -.28f, .95f)),
+                    power.charge * (1 - power.drum)
+                );
+            }
             float claw = Max(0, Sin(p.time * 3.1f + (s > 0 ? 0 : 3.14159f))) * (1 - effort);
             hand = Vector3.Lerp(
                 hand,
@@ -195,16 +224,25 @@ public sealed partial class Fernlicht
                 hand,
                 .656f,
                 .8f,
-                trunk.MultiplyVector(new Vector3(.9f * s, .1f - .9f * rear, -.6f)),
+                trunk.MultiplyVector(
+                    Vector3.Lerp(
+                        new Vector3(.9f * s, .1f - .9f * rear, -.6f),
+                        new Vector3(1.4f * s, -.35f, .05f),
+                        power.flex
+                    )
+                ),
                 Vector3.zero,
                 s,
                 false
             );
         }
-        DrawIceArms(p, trunk, raise, rear);
+        DrawIceArms(p, trunk, raise, rear, power);
         parent = apeTrunk = ground * trunk;
         // Mit den Eisarmen ist er auch breiter gebaut
-        float muscle = 1 + .1f * Curve(apeIceGrown);
+        float muscle =
+            1
+            + .1f * Curve(apeIceGrown)
+            + (.05f + .02f * Sin(clock * 11)) * Max(power.flex, .6f * power.charge);
         Put("silverback", 0, 0, 0, 0, 0, 0, muscle, 1 + .04f * (muscle - 1) * 10, muscle, true);
         Matrix4x4 body = Joint(
             "apeFace",
@@ -215,6 +253,7 @@ public sealed partial class Fernlicht
             .3f * sniff
                 + .5f * rear
                 - .5f * raise
+                + .2f * power.charge
                 - .06f * Sin(p.step * 2) * p.pace
                 + .12f * p.strike
                 + .35f * mood.bow
@@ -236,6 +275,7 @@ public sealed partial class Fernlicht
                 + .3f * p.recoil
                 + .22f * p.fallen * (1 - .7f * mood.sleep)
                 + .38f * effort
+                + .5f * power.roar
                 + .02f * Sin(p.time * 2),
             0
         );

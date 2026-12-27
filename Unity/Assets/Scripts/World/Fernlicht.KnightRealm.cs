@@ -214,7 +214,10 @@ public sealed partial class Fernlicht
         Place("woodGate", 0, 0, CourtHalf);
         Place("woodKeep", 0, 0, KeepZ);
         for (int s = -1; s <= 1; s += 2)
+        {
             Place("woodThrone", .8f * s, .84f, KeepZ - 5.5f);
+            Place("royalStool", .8f * s, .84f, KeepZ - 4.88f);
+        }
         for (int i = 0; i < RealmBarrels.Length; i++)
             Place("woodBarrel", RealmBarrels[i].x, 0, RealmBarrels[i].y, i);
         for (int i = 0; i < RealmTrees.Length; i++)
@@ -260,6 +263,7 @@ public sealed partial class Fernlicht
             );
         }
         DrawKnights();
+        DrawPrison();
     }
 
     void DrawTorch(float a, float c)

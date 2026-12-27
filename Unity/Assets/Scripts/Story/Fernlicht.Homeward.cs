@@ -61,6 +61,7 @@ public sealed partial class Fernlicht
             rideAt = new Vector3(RealmX + parkSpot.x, parkSpot.y, parkSpot.z);
             rideLands = true;
             storyTime = 0;
+            JailInuit();
             PopulateRealm();
             dragonAct = DragonNone; // er liegt auf dem Grund des Wasserplaneten
             dragonWait = -1;
