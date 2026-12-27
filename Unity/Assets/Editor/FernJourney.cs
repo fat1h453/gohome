@@ -44,6 +44,8 @@ public static partial class FernGear
         CheckCounters(expect);
         CheckRoyalWrath(expect);
         CheckFlightToSea(expect);
+        CheckPuffers(expect);
+        CheckPirates(expect);
         Call("JumpToRealm");
         Set("boots", false);
         Set("laser", false);
@@ -172,19 +174,182 @@ public static partial class FernGear
         expect(beats >= 6, $"der Kampf hat nur {beats} Schlagwechsel");
         expect(Until(9, () => (int)Get("story") == 5), "die Figur beginnt nicht zu schwimmen");
         Debug.Log($"FernJourney: Flug zum Wasserplaneten {spent:0} s, {beats} Schlagwechsel");
+        // Steuerung wie ein Boot: Gas, Ruder, Ausgleiten
+        Set("boots", true);
         float z = (float)Get("z");
-        Set("yaw", 0f);
-        Until(
-            6,
-            () =>
-            {
-                Set("yaw", 0f);
-                return false;
-            },
-            1
-        );
-        expect((float)Get("z") > z + 8, "die Figur kommt schwimmend nicht voran");
+        Steer(0, 1, 4);
+        float fast = (float)Get("boatSpeed");
+        expect((float)Get("z") > z + 10, "die Figur kommt schwimmend nicht voran");
         expect((float)Get("y") > .5f && (float)Get("y") < 9, "die Figur schwimmt nicht im Wasser");
+        expect((float)Get("springRate") > .5f, "die Federn drehen sich nicht");
+        Steer(1, 1, .8f);
+        expect((float)Get("dir") > .25f, "das Ruder dreht die Figur nicht");
+        Steer(0, 0, 1);
+        expect(
+            (float)Get("boatSpeed") > 1 && (float)Get("boatSpeed") < fast,
+            "die Figur gleitet ohne Gas nicht aus"
+        );
+    }
+
+    /// <summary>Hält Ruder und Gas für einige Sekunden.</summary>
+    static void Steer(float rudder, float gas, float seconds)
+    {
+        for (int i = 0; i < seconds * 90; i++)
+        {
+            Set("invul", 9f);
+            Call(
+                "InputFrame",
+                rudder,
+                gas,
+                0f,
+                0f,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            );
+            Call("Sim", Step);
+        }
+    }
+
+    /// <summary>Fährt die Rinnen ab. Nach drei Kugelfischen wird es schwarz, dann beginnt das Piratenschiff.</summary>
+    static void CheckPuffers(Action<bool, string> expect)
+    {
+        Vector2[] route =
+        {
+            new Vector2(0, 36),
+            new Vector2(25, 58),
+            new Vector2(-2, 88),
+            new Vector2(22, 114),
+            new Vector2(10, 142),
+            new Vector2(-17, 164),
+            new Vector2(4, 196),
+            new Vector2(4, 240),
+        };
+        for (int round = 0; round < 3; round++)
+        {
+            int next = 0;
+            float spent = 0;
+            expect((int)Get("seaRound") == round, $"Runde {round} beginnt nicht");
+            while (spent < 90 && (int)Get("story") == 5)
+            {
+                float a = (float)Get("x") - 4000,
+                    c = (float)Get("z") - 1700;
+                if (next < route.Length - 1 && (route[next] - new Vector2(a, c)).magnitude < 5)
+                    next++;
+                float wanted = Mathf.Atan2(route[next].x - a, route[next].y - c),
+                    off = Mathf.DeltaAngle((float)Get("dir") * 57.29578f, wanted * 57.29578f);
+                Steer(Mathf.Clamp(off / 20, -1, 1), Mathf.Abs(off) > 50 ? .3f : 1, .1f);
+                spent += .1f;
+            }
+            expect(
+                (int)Get("story") == 6,
+                $"Kugelfisch {round + 1} saugt die Figur nicht ein, sie steht bei {(float)Get("x") - 4000:0}, {(float)Get("z") - 1700:0}"
+            );
+            Debug.Log($"FernJourney: Kugelfisch {round + 1} nach {spent:0} s");
+            Until(5, () => (int)Get("story") != 6);
+        }
+        expect(
+            (float)Get("storyBlack") > .99f,
+            "das Bild wird nach dem letzten Kugelfisch nicht schwarz"
+        );
+        expect(Until(5, () => (int)Get("story") == 8), "die Figur wacht nicht auf dem Schiff auf");
+    }
+
+    static void CheckPirates(Action<bool, string> expect)
+    {
+        expect(Until(9, () => (int)Get("story") == 9), "die Figur steht nicht auf");
+        Set("laser", false);
+        var crew = (Array)Get("crew");
+        expect(crew.Length == 6, "die Mannschaft fehlt");
+        // Nichts tun: Die Koalas müssen treffen, dürfen aber nicht von selbst verschwinden
+        float least = 100;
+        for (int i = 0; i < 90 * 8; i++)
+        {
+            Set("invul", Mathf.Min((float)Get("invul"), .3f));
+            Call("InputFrame", 0f, 0f, 0f, 0f, false, false, false, false, false, false, false);
+            Call("Sim", Step);
+            least = Mathf.Min(least, (float)Get("life"));
+            if (least < 60)
+                Set("life", 100f);
+        }
+        expect(least < 100, "die Koalas treffen nie");
+        expect((int)Property("CrewLeft") == 6, "Koalas gehen ohne Treffer über Bord");
+        expect(!(bool)Property("ShipBurns"), "das Schiff brennt zu früh");
+        float spent = 0;
+        while ((int)Property("CrewLeft") > 0 && spent < 120)
+        {
+            var me = new Vector3((float)Get("x") - 4000, 0, (float)Get("z") - 3200);
+            object target = null;
+            float best = 99;
+            foreach (object k in crew)
+            {
+                float far = ((Vector3)Of(k, "at") - me).magnitude;
+                if ((bool)Of(k, "over") || far > best)
+                    continue;
+                best = far;
+                target = k;
+            }
+            Vector3 way = (Vector3)Of(target, "at") - me;
+            Set("yaw", Mathf.Atan2(way.x, way.z));
+            Set("life", 100f);
+            Set("invul", 9f);
+            bool hit = best < 2.2f && (float)Get("delay") <= 0;
+            Call(
+                "InputFrame",
+                0f,
+                best > 1.6f ? 1f : 0f,
+                0f,
+                0f,
+                false,
+                false,
+                false,
+                false,
+                hit,
+                hit,
+                false
+            );
+            Call("Sim", Step);
+            spent += Step;
+        }
+        expect((int)Property("CrewLeft") == 0, "die Fäuste schlagen nicht alle Koalas über Bord");
+        Debug.Log($"FernJourney: Schiff geräumt nach {spent:0} s");
+        expect(Until(2, () => (bool)Property("ShipBurns")), "das Schiff fängt kein Feuer");
+        for (int i = 0; i < 90 * 14 && (int)Get("story") == 9; i++)
+        {
+            // Um den Mast herum zur rechten Reling
+            Set("yaw", 1.57f + (Mathf.Abs((float)Get("z") - 3201.5f) < 1.2f ? .8f : 0));
+            Set("invul", 9f);
+            bool rail = (float)Get("x") > 4002.6f;
+            Call(
+                "InputFrame",
+                0f,
+                1f,
+                0f,
+                0f,
+                false,
+                false,
+                rail && (bool)Get("grounded"),
+                false,
+                false,
+                false,
+                false
+            );
+            Call("Sim", Step);
+        }
+        expect((int)Get("story") == 10, "der Sprung zum UFO gelingt nicht");
+        expect(Until(4, () => (int)Get("story") == 11), "die Figur landet nicht im Netz");
+        expect(Until(8, () => (int)Get("story") == 12), "das UFO fliegt nicht los");
+        float flash = 0;
+        expect(Until(12, () =>
+            {
+                flash = Mathf.Max(flash, (float)Get("flashWhite"));
+                return (int)Get("story") != 12;
+            }), "das UFO kommt nicht an");
+        expect(Mathf.Max(flash, (float)Get("flashWhite")) > .8f, "bei der Ankunft blitzt es nicht");
     }
 
     // ---------------------------------------------------------------- Bilder
@@ -197,7 +362,11 @@ public static partial class FernGear
             object f = Person(kind, kind == 0 ? 1 : 0);
             var at = (Vector3)Of(f, "at");
             float dir = (float)Of(f, "dir") + 1.2f;
-            InCastle(at.x - 4000 + 1.8f * Mathf.Sin(dir), at.z + 1.8f * Mathf.Cos(dir), dir + 3.14f);
+            InCastle(
+                at.x - 4000 + 1.8f * Mathf.Sin(dir),
+                at.z + 1.8f * Mathf.Cos(dir),
+                dir + 3.14f
+            );
             Play(3);
             Portrait(f, .5f, 3.4f);
             Call("StrikeFolk", f, at + Vector3.up);
@@ -264,6 +433,96 @@ public static partial class FernGear
             Until(4, () => false, 1);
             Play(20);
             Snap(i * .9f, .1f, 4);
+        }
+    }
+
+    static void ShowReef()
+    {
+        Set("boots", true);
+        if ((int)Get("story") != 5)
+        {
+            Call("JumpToStory", 4);
+            Set("storyTime", 7.3f);
+            Until(.3f, () => false);
+        }
+        foreach (
+            Vector4 v in new[]
+            {
+                new Vector4(0, 12, 0, 0),
+                new Vector4(0, 36, 0, .7f),
+                new Vector4(24, 60, -.8f, -.5f),
+                new Vector4(-2, 88, 0, 0),
+                new Vector4(-33, 101, -.4f, 0),
+                new Vector4(10, 140, 0, 2.6f),
+                new Vector4(4, 192, 0, 0),
+            }
+        )
+        {
+            Set("x", 4000 + v.x);
+            Set("z", 1700 + v.y);
+            Set("dir", v.z);
+            Set("yaw", v.z);
+            Set("boatSpeed", 6f);
+            Steer(0, 1, .4f);
+            Play(3);
+            Snap(v.w, .1f, v.w == 0 ? 6 : 3.4f);
+        }
+        Steer(0, 1, 1.4f);
+        for (int i = 0; i < 7; i++)
+        {
+            Play(38);
+            strip.Add(Pixels(CellWidth, CellHeight));
+        }
+    }
+
+    static void ShowPirates()
+    {
+        if (Environment.GetEnvironmentVariable("FERN_ONLY") == "hat")
+        {
+            Call("JumpToStory", 8);
+            Play(500);
+            foreach (float side in new[] { 1.2f, 2.9f })
+                Eye(9.3f, 2.4f, 3200 + side, 11.8f, 1.7f, 3203.9f);
+            return;
+        }
+        Call("JumpToStory", 8);
+        foreach (int wait in new[] { 60, 150, 150 })
+        {
+            Play(wait);
+            strip.Add(Pixels(CellWidth, CellHeight));
+        }
+        Set("invul", 9f);
+        Play(180);
+        Snap(0, .15f, 5);
+        Snap(1.5f, .2f, 9);
+        Snap(3.1f, .15f, 6);
+        Eye(2, 1.6f, 3194 + 5, 0, 1, 3200);
+        var crew = (Array)Get("crew");
+        object koala = crew.GetValue(0);
+        var at = (Vector3)Of(koala, "at");
+        float turn = (float)Of(koala, "dir");
+        Eye(
+            at.x + 1.9f * Mathf.Sin(turn + .5f),
+            1.2f,
+            3200 + at.z + 1.9f * Mathf.Cos(turn + .5f),
+            at.x,
+            .8f,
+            3200 + at.z
+        );
+        Eye(1.4f, 1.6f, 3192.4f, 0, 1.2f, 3189.6f);
+        Eye(9, 3.2f, 3198, 14, 1, 3201);
+        Eye(24, 9, 3228, 3, 1, 3199);
+        Eye(9.3f, 2.4f, 3202.6f, 11.8f, 1.5f, 3203.9f);
+        Call("ClearCrew");
+        Play(40);
+        Snap(.4f, .2f, 8);
+        Play(600);
+        Snap(-.6f, .2f, 8);
+        Call("JumpToStory", 11);
+        foreach (int wait in new[] { 30, 40, 60, 240, 260, 160, 80 })
+        {
+            Play(wait);
+            strip.Add(Pixels(CellWidth, CellHeight));
         }
     }
 }

@@ -2386,9 +2386,155 @@ def bubble(r):  # ein paar Luftblasen
     return finish(out, 0.5)
 
 
+def springHum(r):  # Federn als Schiffsschraube, 0.8 s, ueberlappt sich selbst
+    n = int(0.8 * SR)
+    out = [0.0] * n
+    for i in range(n):
+        t = i / SR
+        fade = math.sin(math.pi * i / n)
+        out[i] = fade * (math.sin(TAU * 62 * t) + 0.5 * math.sin(TAU * 124 * t + 0.6 * math.sin(TAU * 12 * t))) * (0.7 + 0.3 * math.sin(TAU * 12 * t))
+    add(out, burst(0.8, r, 500, 420, 0.4, [(0, 0), (0.4, 1), (0.8, 0)]), 0.35)
+    return finish(out, 0.5)
+
+
+def eelZap(r):  # Stromschlag
+    out = [0.0] * int(0.6 * SR)
+    for k in range(7):
+        add(out, burst(0.05, r, 4200, 1600, 0.5, [(0, 1), (0.05, 0)]), 0.8, 0.055 * k + r.uniform(0, 0.02))
+    add(out, [math.sin(TAU * 100 * i / SR) * abs(math.sin(TAU * 50 * i / SR)) ** 0.3 * (1 - i / (0.45 * SR)) for i in range(int(0.45 * SR))], 0.5)
+    return finish(out, 0.6, limit=1.5)
+
+
+def pufferGape(r):  # das Maul geht auf: tiefes Knarren und Gurgeln
+    out = [0.0] * int(1.8 * SR)
+    add(out, growl(r, 34, 0.3, 1.5), 1.0)
+    add(out, voice(1.4, [(0, 60), (1.4, 105)], [(240, 420, 3, 1), (520, 800, 4, 0.5)], [(0, 0), (0.4, 1), (1.4, 0)], r, 0.3, 0.8, (7, 0.1), 1.4), 0.8)
+    return finish(reverb(out, 0.4, tail=0.3), 0.72, limit=1.5)
+
+
+def pufferSuck(r):  # Sog, der immer hoeher und lauter wird und abreisst
+    out = [0.0] * int(2.7 * SR)
+    add(out, burst(2.4, r, 220, 1700, 0.35, [(0, 0), (2.2, 1), (2.4, 0)]), 1.2)
+    add(out, voice(2.3, [(0, 70), (2.3, 210)], [(300, 900, 3, 1)], [(0, 0), (2.1, 1), (2.3, 0)], r, 0.5, 0.5, (9, 0.1), 1.3), 0.7)
+    add(out, knock([70, 130], 0.12, r, 0.3), 1.0, 2.36)
+    return finish(out, 0.78, limit=1.5)
+
+
+def faint(r):  # Ohnmacht: alles sackt nach unten weg
+    n = int(2.6 * SR)
+    out = [0.0] * n
+    for f in (220, 277, 330):
+        phase = 0.0
+        for i in range(n):
+            t = i / SR
+            phase += TAU * f * math.exp(-0.55 * t) / SR
+            out[i] += math.sin(phase + 0.5 * math.sin(TAU * 3 * t)) * math.exp(-1.0 * t) * min(1, t / 0.05)
+    return finish(reverb(out, 0.5, 0.86, tail=0.4), 0.55)
+
+
+def shipCreak(r):  # Holz knarrt im Fahrtwind
+    out = [0.0] * int(2.2 * SR)
+    for k in range(3):
+        add(out, growl(r, 74 + 22 * k, 0.15, 0.6), 0.6, 0.55 * k)
+    add(out, burst(2.0, r, 380, 620, 0.5, [(0, 0), (1, 1), (2, 0)]), 0.4)
+    return finish(reverb(out, 0.3, tail=0.2), 0.5, limit=1.4)
+
+
+def koalaCry(r):  # kurzer Kampfschrei
+    out = [0.0] * int(0.7 * SR)
+    add(out, voice(0.45, [(0, 210), (0.12, 330), (0.45, 190)], [(700, 560, 3, 1), (1500, 1300, 4, 0.6)], [(0, 0), (0.05, 1), (0.45, 0)], r, 0.5, 0.6, (24, 0.08), 1.5), 1.0)
+    return finish(reverb(out, 0.2, tail=0.15), 0.62, limit=1.5)
+
+
+def koalaYelp(r):  # getroffen
+    out = [0.0] * int(0.5 * SR)
+    add(out, voice(0.3, [(0, 380), (0.06, 620), (0.3, 300)], [(900, 700, 3, 1), (2100, 1700, 4, 0.5)], [(0, 0), (0.02, 1), (0.3, 0)], r, 0.3, 0.3, (18, 0.05), 1.3), 1.0)
+    return finish(reverb(out, 0.2, tail=0.12), 0.62, limit=1.4)
+
+
+def koalaFall(r):  # ueber Bord: der Schrei wird tiefer und leiser
+    out = [0.0] * int(2.2 * SR)
+    add(out, voice(1.7, [(0, 560), (0.2, 640), (1.7, 150)], [(900, 420, 3, 1), (2000, 900, 4, 0.5)], [(0, 0), (0.05, 1), (0.7, 0.6), (1.7, 0)], r, 0.3, 0.3, (8, 0.06), 1.3), 1.0)
+    return finish(reverb(out, 0.4, tail=0.3), 0.62, limit=1.4)
+
+
+def captainRattle(r):  # Bambus klappert
+    out = [0.0] * int(0.7 * SR)
+    for k in range(6):
+        add(out, knock([420 + 60 * (k % 3), 980, 1700], 0.03, r, 0.2), 0.8, 0.07 * k)
+    return finish(reverb(out, 0.2, tail=0.12), 0.6)
+
+
+def cannonShot(r):
+    out = [0.0] * int(1.4 * SR)
+    add(out, knock([44, 78, 150], 0.2, r, 0.6), 1.2)
+    add(out, burst(0.5, r, 2400, 200, 0.4, [(0, 1), (0.5, 0)]), 1.0)
+    return finish(reverb(out, 0.35, tail=0.3), 0.8, limit=1.8)
+
+
+def harpoonShot(r):  # Gasdruck und surrendes Seil
+    out = [0.0] * int(0.9 * SR)
+    add(out, knock([120, 260], 0.05, r, 0.5), 1.0)
+    add(out, burst(0.18, r, 3800, 900, 0.5, [(0, 1), (0.18, 0)]), 0.9)
+    add(out, burst(0.6, r, 1500, 2600, 3.0, [(0, 0), (0.1, 1), (0.6, 0)]), 0.6, 0.05)
+    return finish(reverb(out, 0.2, tail=0.15), 0.7, limit=1.5)
+
+
+def harpoonHit(r):  # schlaegt ins Holz ein
+    out = [0.0] * int(0.6 * SR)
+    add(out, knock([150, 310, 720], 0.06, r, 0.6), 1.0)
+    add(out, bell([1250, 2210], 0.12, r, 0.001), 0.3, 0.01)
+    return finish(reverb(out, 0.2, tail=0.15), 0.66, limit=1.5)
+
+
+def ufoHit(r):  # Kugel auf Blech
+    out = [0.0] * int(1.2 * SR)
+    add(out, bell([210, 337, 561, 890], 0.35, r, 0.003, 0.002), 1.0)
+    add(out, knock([90, 180], 0.06, r, 0.5), 0.8)
+    return finish(reverb(out, 0.3, tail=0.2), 0.66, limit=1.4)
+
+
+def netThrow(r):  # Netz faellt ueber die Figur und zieht sich zu
+    out = [0.0] * int(0.9 * SR)
+    add(out, burst(0.35, r, 700, 2200, 0.7, [(0, 0), (0.2, 1), (0.35, 0)]), 0.9)
+    for k in range(8):
+        add(out, knock([900 + 90 * k, 1700], 0.02, r, 0.4), 0.4, 0.3 + 0.04 * k)
+    return finish(reverb(out, 0.2, tail=0.15), 0.64)
+
+
+def fireBurst(r):  # das Schiff faengt Feuer
+    out = [0.0] * int(2.0 * SR)
+    add(out, burst(1.8, r, 260, 700, 0.35, [(0, 0), (0.1, 1), (0.6, 0.6), (1.8, 0)]), 1.2)
+    for k in range(22):
+        add(out, burst(0.03, r, 3200, 1500, 0.8, [(0, 1), (0.03, 0)]), 0.5, r.uniform(0.1, 1.7))
+    return finish(reverb(out, 0.25, tail=0.2), 0.78, limit=1.6)
+
+
+def warpRise(r):  # Antrieb laeuft hoch, 6 s
+    n = int(6.0 * SR)
+    out = [0.0] * n
+    phase = 0.0
+    for i in range(n):
+        t = i / n
+        phase += TAU * (50 * 2 ** (4.2 * t * t)) / SR
+        out[i] = (math.sin(phase) + 0.5 * math.sin(1.5 * phase) + 0.35 * math.sin(2.01 * phase)) * (0.15 + 0.85 * t * t) * min(1, (1 - t) * 60)
+    add(out, burst(5.9, r, 300, 3200, 0.4, [(0, 0), (5.7, 1), (5.9, 0)]), 0.8)
+    return finish(out, 0.72, limit=1.5)
+
+
+def warpJump(r):  # Knall der Ankunft
+    out = [0.0] * int(2.6 * SR)
+    add(out, knock([32, 57, 110], 0.5, r, 0.4), 1.2)
+    add(out, burst(1.6, r, 5200, 300, 0.4, [(0, 1), (0.2, 0.5), (1.6, 0)]), 0.9)
+    add(out, bell([523, 784, 1175, 1760], 0.7, r, 0.003, 0.003), 0.3, 0.04)
+    return finish(reverb(out, 0.5, 0.86, tail=0.5), 0.86, limit=1.8)
+
+
 STORY_SOUNDS = [
     featherShot, featherBind, royalMagic, royalToss, foxSlap, dragonCry, dragonGrowl, iceRoar, dragonClaw, iceShards,
-    dragonDrown, bigSplash, cloudRush, bubble,
+    dragonDrown, bigSplash, cloudRush, bubble, springHum, eelZap, pufferGape, pufferSuck, faint, shipCreak, koalaCry,
+    koalaYelp, koalaFall, captainRattle, cannonShot, harpoonShot, harpoonHit, ufoHit, netThrow, fireBurst, warpRise,
+    warpJump,
 ]  # fmt: skip
 
 

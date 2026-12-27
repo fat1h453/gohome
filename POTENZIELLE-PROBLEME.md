@@ -123,3 +123,5 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-79** Spurts der Eidechsen, Flug der Elfen und Freude im Vorbeilaufen sind mit Messwerten und Bildern geprüft, nicht in Echtzeit. Wirken die Eidechsen zu hektisch, "Lizards: jerkiness" auf der Seite Wildlife senken.
 - **P-80** Drachenkampf und Schwimmen sind mit Messwerten und Einzelbildern geprüft, nicht in Echtzeit. Die 14 neuen Klänge sind nicht nach Gehör geprüft.
 - **P-81** Die Reise hinter der Burg wird nicht gespeichert. Wer unterwegs stirbt oder lädt, beginnt wieder beim letzten Speicherknopf.
+- **P-82** Das Fahrgefühl beim Schwimmen ist nur automatisch gefahren. Fühlt es sich zu träge oder zu rutschig an: "Rudder", "Grip in turns" und "Throttle" auf der Seite Water Planet.
+- **P-83** Das Riff zeichnet bis zu rund 200 Modelle je Bild, auf dem Steam Deck ungemessen. Hilft "Reef visible within".

@@ -431,3 +431,10 @@ Der Code liegt in `Scripts/Story`, die Modelle baut `Blender/build_story_models.
 - **König und Königin:** Pfauenfedern fesseln, der Stab wirft die Figur hoch, am höchsten Punkt greift der Drache zu (`RoyalWrath`).
 - **Drachenflug:** fünf andersfarbige Drachen mit eigenen Effekten, bunte Wolken, dann der Eisdrache mit dem Inuit im Sattel (`SkyDuel`, `DrakeStyles`, Seite Dragon Duel).
 - **Wasserplanet:** Aufschlag, beide Drachen versinken und ertrinken, die Figur schwimmt (`WaterPlanet`, `Swimming`, Seite Water Planet).
+## 28. KI-PLAN3 vom 27.12.2026 (Commit `0cabaaa`): Wasserplanet und Piratenschiffe
+
+- **Schwimmen:** Die Federn der Sprungstiefel drehen sich als Antrieb. Gas, Ruder, Ausgleiten und Abdrift wie bei einem Boot, Springen steigt, Ducken sinkt (`Swimming`).
+- **Rinnen:** Abzweigungen zwischen Korallen, Aalen und leuchtenden Fischschwärmen. Bildschirme zeigen mit Pfeilen den Weg, ein Kreuz warnt vor der Sackgasse (`Reef`).
+- **Kugelfisch:** öffnet das Maul und saugt die Figur ein. Innen liegt dasselbe Gewässer. Nach dem dritten Fisch wird das Bild schwarz (`PufferFish`).
+- **Piratenschiff:** Erwachen mit Blinzeln und schwankender Kamera, sechs Koalas mit Säbelarmen und Holzbeinen, Kapitän aus Bambus mit Kanonenhand (`PirateShip`, `KoalaCrew`, Seite Pirate Ship). Jeder Treffer stößt zurück, über die Reling oder nach drei Treffern gehen sie über Bord.
+- **UFO:** drei Gorillas mit Piratenhut und Harpune. Ist die Mannschaft weg, brennt das Schiff. Ein Sprung über die rechte Reling trägt zum UFO, dort fällt das Netz, danach Zeitsprung und Blitz (`GorillaUfo`).

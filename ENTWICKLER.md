@@ -186,7 +186,7 @@ Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in
 | `build_structures.py` | `StructureModels.bytes` | Iglu, Ruine, Dock, Wabe, Funkmast, Flugzeug, Shuttle, Werkzeuge, Inuit, Speicherterminal (`term*`) |
 | `build_player_gear.py` | `PlayerModels.bytes` | Rückengerät und Ausrüstung; bindet `player_clothes.py` und `player_cloth.py` (Kleidung), `player_faces.py` (Gesichter) und `player_shapes.py` (Grundformen) ein |
 | `build_saga_models.py` | `SagaModels.bytes` | Eisbanane, Eisarme, Antenne, Erddrache, Elfen, Kamin, Feuerelefant |
-| `build_story_models.py` | `StoryModels.bytes` | Alles hinter der Burg: Eiskristalle, Sattel, Wasserplanet |
+| `build_story_models.py` | `StoryModels.bytes` | Alles hinter der Burg: Eiskristalle, Riff, Kugelfisch, Schiff, Koalas, UFO |
 | `build_realm_models.py` | `RealmModels.bytes` | Holzburg, Ritter, Adel, Königspaar, Waffen, Fahnen |
 
 Kollision, Weltdaten und Kamera sind auf Drehpunkt, Stammradius und Durchgänge der ursprünglichen Modelle abgestimmt. Neue Fassungen müssen diese Maße einhalten.
@@ -257,3 +257,6 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 - `StoryHolds` heißt: Der Ablauf bewegt die Figur. `Swimming` heißt: Der Spieler schwimmt, `Swim` ersetzt `Travel`.
 - Drachen beschreibt die Klasse `Drake`. Neue Farbe: Eintrag in `DrakeStyles` und `DrakeGlow`, Effekt in `DrawDrakeEffects`. Umgefärbte Modelle müssen in `Repainted` stehen, sonst sind ihre Farben zur Laufzeit nicht lesbar.
 - Zum Ausprobieren haben die Debug-Seiten Castle Fight, Dragon Duel und Water Planet Knöpfe zum Hinspringen.
+- Der Meeresboden, die Riffhänge und die Korallen entstehen aus `SeaNodes` und `SeaLinks`. Eine neue Rinne braucht nur dort einen Eintrag.
+- `ApeAct` gibt Gorillas der Handlung eine Haltung vor (aufrecht, Hände an festen Punkten), das Tier im Dschungel bleibt unberührt.
+- Feste Streuwerte liefert `Scatter`, nie `Rand`, damit sich nichts zwischen zwei Bildern ändert.

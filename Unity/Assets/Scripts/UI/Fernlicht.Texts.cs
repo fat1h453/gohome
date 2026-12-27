@@ -350,9 +350,48 @@ public sealed partial class Fernlicht
         (
             "feedback.drowned",
             TextFeedback,
-            "Dragons sink",
-            "Both dragons... they're gone. I have to swim."
+            "Dragons drown",
+            "Both dragons are gone... and where is the Inuit?"
         ),
+        (
+            "feedback.springs",
+            TextFeedback,
+            "Springs start to spin",
+            "My boot springs are spinning! I steer like a boat now."
+        ),
+        (
+            "feedback.swimming",
+            TextFeedback,
+            "Swimming without jump boots",
+            "No springs, so I have to paddle."
+        ),
+        (
+            "feedback.puffer",
+            TextFeedback,
+            "Giant pufferfish opens its mouth",
+            "That is one big pufferfish. Wait... it's pulling me in!"
+        ),
+        ("feedback.pufferAgain", TextFeedback, "Next pufferfish", "Oh no. Not another one!"),
+        (
+            "feedback.insidePuffer",
+            TextFeedback,
+            "Inside the pufferfish",
+            "I'm inside the fish... and it's the same water?!"
+        ),
+        (
+            "feedback.pirates",
+            TextFeedback,
+            "Awake on the pirate ship",
+            "Ugh, my head... Koala pirates?! I have to knock them overboard!"
+        ),
+        (
+            "feedback.shipBurns",
+            TextFeedback,
+            "Ship burns",
+            "The ship is burning! I have to jump over to the UFO!"
+        ),
+        ("feedback.net", TextFeedback, "Caught in the harpoon net", "Hey! Let me out of this net!"),
+        ("feedback.warp", TextFeedback, "UFO speeds up", "Why is everything getting so faaast?"),
         ("feedback.dragon", TextFeedback, "Dragon arrives", "Is that... a dragon in armor?"),
         (
             "feedback.realm",

@@ -28,6 +28,8 @@ public sealed partial class Fernlicht
         float n = Max(1, Dist(a, b));
         moveX = (a * Cos(yaw) + b * Sin(yaw)) / n;
         moveZ = (b * Cos(yaw) - a * Sin(yaw)) / n;
+        rudder = a;
+        throttle = b;
         sneak = low;
         fast = run && !low;
         shoot = fire;

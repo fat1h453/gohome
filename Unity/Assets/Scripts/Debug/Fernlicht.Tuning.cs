@@ -561,6 +561,44 @@ public sealed partial class Fernlicht
         public float swimSpeed = 3.2f; // Schwimmtempo ohne Federn (m/s)
         public float seaLight = .62f; // Helligkeit unter Wasser
         public float seaFog = .9f; // Trübung
+        public float boatSpeed = 8.5f; // Tempo mit drehenden Federn (m/s)
+        public float boatSprint = 1.5f; // mit Sprint
+        public float boatAccel = 4.5f; // Gas (m/s²)
+        public float boatDrag = 1.7f; // Ausgleiten ohne Gas (m/s²)
+        public float boatRudder = 1.15f; // Ruder (1/s)
+        public float boatGrip = 1.9f; // je kleiner, desto weiter treibt sie in Kurven
+        public float boatCamera = 1.6f; // Kamera folgt dem Bug
+        public float springSpin = 3; // Umdrehungen der Federn (1/s)
+        public float reefSee = 46; // Sichtweite von Korallen und Tieren (m)
+        public float reefGlow = 1; // Leuchten
+        public float fishSize = 1;
+        public float eelShock = 4; // Schaden eines Aals
+        public float pufferReach = 22; // Kugelfisch öffnet das Maul (m)
+        public float pufferRounds = 3; // so viele verschlucken die Figur
+
+        // Piratenschiff und UFO
+        public float shipSpeed = 42; // Sterne ziehen vorbei (m/s)
+        public float shipLight = .3f; // Helligkeit an Deck
+        public float shipFog = .12f;
+        public float nebulaGlow = 1; // Farbnebel der Galaxis
+        public float dazeTime = 9; // Benommenheit (s)
+        public float koalaCount = 6;
+        public float koalaHits = 3; // Treffer, bis einer über Bord geht
+        public float koalaSize = 1;
+        public float koalaPace = 2.4f; // Tempo (m/s)
+        public float koalaRest = 1.6f; // Pause zwischen zwei Hieben (s)
+        public float koalaDamage = 7;
+        public float koalaPush = 7; // Rückstoß je Faustschlag (m/s)
+        public float koalaSnowPush = 1.35f; // Schneeball im Vergleich dazu
+        public float captainSize = 1;
+        public float captainPause = 3.2f; // Zeit je Schuss (s)
+        public float captainBall = 9; // Tempo der Kugel auf die Figur (m/s)
+        public float captainDamage = 8;
+        public float gorillaPause = 2.2f; // Zeit je Harpune (s)
+        public float fireGrace = 14; // so lange verletzt der Brand nicht (s)
+        public float fireDamage = 3; // danach je Treffer
+        public float warpTime = 6; // Flug zum Gorillaplaneten (s)
+        public float warpSpeed = 900; // Höchsttempo (m/s)
 
         // Elfen im Winterbiom
         public float elves = 1; // Begleitung an (1) oder aus (0)

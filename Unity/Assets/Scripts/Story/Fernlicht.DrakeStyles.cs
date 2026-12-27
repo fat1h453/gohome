@@ -71,6 +71,8 @@ public sealed partial class Fernlicht
     static bool Repainted(string id) =>
         id == "lizBlade"
         || id == "cloud"
+        || id.StartsWith("seaCoral", System.StringComparison.Ordinal)
+        || id.StartsWith("seaFish", System.StringComparison.Ordinal)
         || id.StartsWith("drake", System.StringComparison.Ordinal);
 
     /// <summary>Modellnamen eines Drachen in seiner Farbe.</summary>
@@ -119,13 +121,13 @@ public sealed partial class Fernlicht
         var turn = Rotation(d.dir, d.pitch, 0);
         for (int i = 0; i < count; i++)
         {
-            float t = Mathf.Repeat(i * .618f + clock * (.5f + .3f * Jitter(i)), 1);
+            float t = Mathf.Repeat(i * .618f + clock * (.5f + .3f * Scatter(i)), 1);
             Vector3 at =
                 d.at
                 + turn
                     * new Vector3(
-                        (Jitter(i + 40) * 2 - 1) * wide * (.4f + t),
-                        (Jitter(i + 80) * 2 - 1) * wide * .5f - t,
+                        (Scatter(i + 40) * 2 - 1) * wide * (.4f + t),
+                        (Scatter(i + 80) * 2 - 1) * wide * .5f - t,
                         1 - t * length
                     )
                     * d.size;
@@ -145,9 +147,9 @@ public sealed partial class Fernlicht
             Vector3 at =
                 Vector3.Lerp(from, to, t)
                 + new Vector3(
-                    Jitter(beat + i) - .5f,
-                    Jitter(beat + i + 50) - .5f,
-                    Jitter(beat + i + 90) - .5f
+                    Scatter(beat + i) - .5f,
+                    Scatter(beat + i + 50) - .5f,
+                    Scatter(beat + i + 90) - .5f
                 ) * off;
             DrawGlow(at, size, 1.5f, tint);
         }

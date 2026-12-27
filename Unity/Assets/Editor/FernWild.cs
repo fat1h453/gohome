@@ -169,6 +169,9 @@ public static class FernWild
         {
             monkey = all[round % all.Count];
             Fresh(monkey);
+            // Im ersten Schritt nach dem Zurücksetzen schiebt die Kollision ihn vom Baum an seinem Heimatplatz weg
+            Put(monkey, "playPause", 1f);
+            Run(Step);
             Put(monkey, "playPause", 0f);
             Vector3 before = At(monkey);
             for (float t = 0; t < 50; t += Step)

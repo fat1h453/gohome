@@ -261,3 +261,10 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Reproduktion:** `FernCheck.Run` mehrmals starten. In einem von zwölf Durchgängen mit verschiedenen Zufallswerten kam "nachts schläft nicht: monkey". Der Stand davor zeigt dasselbe.
 - **Ursache:** Steht ein Affe bei Nachtbeginn rund 40 bis 50 m von seinem Schlafbaum entfernt, bricht er den Weg nach 30 s ab und geht nach einer Pause noch einmal los. Der Test wartete nur 45 s.
 - **Lösung:** `FernEnding.CheckSleep` wartet bis zu 100 s. Das Verhalten der Affen ist unverändert.
+
+## B-36 `FernCheck` meldet manchmal springende oder zu früh fröhliche Affen
+
+- **Reproduktion:** Die Affenprüfung mit 14 verschiedenen Zufallswerten. In zwei Läufen kam "springt beim Klettern", immer im ersten Schritt.
+- **Ursache:** Der Test setzt den Affen auf seinen Heimatplatz zurück. Steht dort ein Baum dicht daneben, schiebt ihn die Kollision im ersten Schritt weg, und der Test zählte das als Klettern. Beim Vorbeilaufen konnte der Affe in den drei Sekunden selbst in den Radius laufen.
+- **Lösung:** `FernWild` misst erst nach diesem Schritt, `FernFriends` prüft den Abstand im Moment der Freude. Die Grenzwerte und das Verhalten der Affen sind unverändert.
+- **Offen:** In einem der 14 Läufe griff ein Affe vom Baum aus nicht an ("greift vom Baum aus nicht an"). Nicht weiter untersucht.

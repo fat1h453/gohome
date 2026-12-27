@@ -23,6 +23,7 @@ public sealed partial class Fernlicht
         new Vector3(31, 168, 6),
         new Vector3(4, 196, 9),
         new Vector3(4, 214, 9),
+        new Vector3(4, 236, 12),
     };
 
     // Verbindungen. Nach links am Knoten 4 geht es in eine Sackgasse, alle anderen Abzweigungen führen wieder zusammen
@@ -41,6 +42,7 @@ public sealed partial class Fernlicht
         new Vector2Int(8, 10),
         new Vector2Int(9, 10),
         new Vector2Int(10, 11),
+        new Vector2Int(11, 12),
     };
 
     Mesh seaFloor;
@@ -56,7 +58,10 @@ public sealed partial class Fernlicht
                 to = SeaNodes[link.y];
             Vector2 way = to - from;
             float t = Mathf.Clamp01(Vector2.Dot(at - (Vector2)from, way) / way.sqrMagnitude);
-            best = Min(best, Vector2.Distance(at, (Vector2)from + way * t) - Mathf.Lerp(from.z, to.z, t));
+            best = Min(
+                best,
+                Vector2.Distance(at, (Vector2)from + way * t) - Mathf.Lerp(from.z, to.z, t)
+            );
         }
         return best;
     }
@@ -92,6 +97,8 @@ public sealed partial class Fernlicht
         storyVeil = new Color(.75f, .95f, 1, .9f);
         StartStory(StorySink);
         ResetSwim();
+        seaRound = 0;
+        pufferOpen = 0;
         Bubbles(new Vector3(x, y, z), 40, 3);
     }
 
@@ -121,7 +128,8 @@ public sealed partial class Fernlicht
             cy = Min(cy, SeaTop - .8f);
     }
 
-    const float SinkSeconds = 5; // so lange sieht die Figur den Drachen nach
+    const float SinkSeconds = 7.4f, // so lange sieht die Figur den Drachen nach
+        SinkTurns = 5; // dann dreht sie sich zur Rinne, die Federn laufen an
 
     void TickWaterPlanet(float dt)
     {
@@ -135,20 +143,32 @@ public sealed partial class Fernlicht
         if (drownTime > DrownSeconds)
             dragonAct = DragonNone;
         if (story != StorySink)
+        {
+            TickEels(dt);
+            TickPuffer(dt);
             return;
+        }
         if (storyTime - dt < 1.1f && storyTime >= 1.1f)
             Sound("dragonDrown", cfg.dragonVolume);
         // Die Figur sinkt aus den Krallen und schaut den Drachen nach
         y = Lerp(SeaTop - 3.6f, SwimHeight(x, z), Curve(Sat(storyTime / 2.6f)));
         camY = y;
-        yaw += Delta(3.05f - yaw) * Sat(dt * 1.3f);
+        bool leaves = storyTime > SinkTurns;
+        yaw += Delta((leaves ? 0 : 3.05f) - yaw) * Sat(dt * (leaves ? 1.9f : 1.3f));
         dir = yaw;
-        pitch = Lerp(pitch, .32f, dt);
+        if (leaves)
+            TurnSprings(dt, .8f);
+        if (leaves && storyTime - dt <= SinkTurns)
+        {
+            Sound(boots ? "bootSpring" : "bubble", .7f);
+            Remark("feedback.drowned", 3.4f);
+        }
+        pitch = Lerp(pitch, leaves ? .14f : .32f, dt);
         if (storyTime < SinkSeconds)
             return;
         StartStory(StorySwim);
-        yaw = dir = 3.05f;
-        Remark("feedback.drowned", 3.4f);
+        yaw = dir = 0;
+        Remark(boots ? "feedback.springs" : "feedback.swimming", 4);
     }
 
     // ---------------------------------------------------------------- die ertrinkenden Drachen
@@ -259,6 +279,8 @@ public sealed partial class Fernlicht
         // Wasserspiegel von unten, dasselbe Material wie das Meer zu Hause
         Put("seaRoof", RealmX, SeaTop, SeaZ + 100, 0, 0, 0, 1, 1, 1, false);
         DrawSunShafts();
+        DrawReef();
+        DrawPuffer();
     }
 
     /// <summary>Lichtbündel, die von der Oberfläche herabfallen und langsam wandern.</summary>

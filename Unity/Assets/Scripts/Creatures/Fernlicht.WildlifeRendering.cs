@@ -71,6 +71,7 @@ public sealed partial class Fernlicht
     void DrawGorilla(Animal e, Pose p, float sink)
     {
         // Mit Sprungstiefeln steht er hinten höher und stützt sich weiter auf die Fäuste
+        ApeAct act = apeAct; // Haltung aus der Reise hinter der Burg, sonst leer
         float lift = PoseLeap(e, ref p, out float crouch),
             worn = lift > 0 ? 1 : 0,
             flying = e.health > 0 && e.leapSpan > 0 ? 1 : 0;
@@ -93,6 +94,7 @@ public sealed partial class Fernlicht
                     + .05f * Abs(Sin(p.step)) * p.pace
                     + .016f * Sin(p.time * 1.9f) * (1 - p.fallen)
                     + .1f * rear
+                    + .08f * act.upright
                     - .13f * p.strike
                     + .8f * lift
                     - .26f * crouch
@@ -108,7 +110,8 @@ public sealed partial class Fernlicht
                     + .06f * Sin(p.step * 2) * p.pace
                     + .1f * sniff
                     + .5f * mood.bow
-                    - .16f * p.recoil,
+                    - .16f * p.recoil
+                    - .62f * act.upright,
                 -.04f - .27f * effort,
                 prone
             ),
@@ -170,6 +173,11 @@ public sealed partial class Fernlicht
                     new Vector3(1.05f + .3f * Sin(clock * 8), 2.2f, .5f),
                     mood.wave
                 );
+            hand = Vector3.Lerp(
+                hand,
+                s > 0 ? act.rightAt : act.leftAt,
+                s > 0 ? act.right : act.left
+            );
             float claw = Max(0, Sin(p.time * 3.1f + (s > 0 ? 0 : 3.14159f))) * (1 - effort);
             hand = Vector3.Lerp(
                 hand,
@@ -194,7 +202,7 @@ public sealed partial class Fernlicht
             );
         }
         DrawIceArms(p, trunk, raise, rear);
-        parent = ground * trunk;
+        parent = apeTrunk = ground * trunk;
         // Mit den Eisarmen ist er auch breiter gebaut
         float muscle = 1 + .1f * Curve(apeIceGrown);
         Put("silverback", 0, 0, 0, 0, 0, 0, muscle, 1 + .04f * (muscle - 1) * 10, muscle, true);
@@ -210,10 +218,12 @@ public sealed partial class Fernlicht
                 - .06f * Sin(p.step * 2) * p.pace
                 + .12f * p.strike
                 + .35f * mood.bow
+                + .5f * act.upright
                 + prone * (.18f - .75f * effort + .05f * shiver)
                 + .3f * p.fallen,
             -.05f * Sin(p.step) * p.pace + .12f * prone * Sin(p.time * 1.3f)
         );
+        apeHead = parent;
         Part(
             "apeJaw",
             0,

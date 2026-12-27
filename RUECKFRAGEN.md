@@ -55,3 +55,6 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-49 | Gilt "ruckartig" nur für die Eidechsen im Dschungel? | Nein, auch für die Echsenritter in der Burg. |
 | R-50 | Kann der Angriff auf König oder Königin die Figur töten? | Nein. Federn und Wurf kosten einstellbar Leben, lassen aber immer einen Rest, sonst käme der Drachenflug nie. Gegenangriffe der anderen können töten. |
 | R-51 | Wer handelt, wenn nur einer der beiden angegriffen wird? | Beide: Die Königin fesselt, der König wirft. |
+| R-52 | Wie viele Kugelfische sind es insgesamt? | Drei: der erste, einer im Inneren und einer in der Wiederholung. Einstellbar. |
+| R-53 | Was gilt ohne Sprungstiefel auf dem Wasserplaneten? | Gleiche Steuerung mit Armzügen und weniger Tempo, damit die Reise nie hängen bleibt. |
+| R-54 | Muss auch der Kapitän über Bord? | Nein, laut Plan nur die Koalas. Ein Treffer verdirbt ihm den nächsten Schuss. |

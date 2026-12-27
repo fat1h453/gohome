@@ -83,6 +83,7 @@ public sealed partial class Fernlicht
         }
         VisitCamera();
         DiveCamera();
+        DazeCamera();
         FlingCamera();
 #if UNITY_EDITOR
         if (cameraProbe != null)

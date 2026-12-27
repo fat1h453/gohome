@@ -401,8 +401,11 @@ public sealed partial class Fernlicht
         const float sole = -.118f; // Unterseite des Stiefelmodells
         float under = at.y + sole * size.y;
         Put("kitBootLow", at.x, at.y, at.z, 0, 0, 0, size.x, size.y, size.z, true);
-        Put("kitSpring", at.x, under, at.z, 0, 0, 0, size.x, spring, size.z, true);
-        Put("kitPlate", at.x, under - spring, at.z, 0, 0, 0, size.x, size.y, size.z, true);
+        // Auf dem Wasserplaneten drehen sich die Federn als Antrieb
+        float turn = SpringDrive ? springTurn : 0;
+        spring *= 1 + .8f * springRate;
+        Put("kitSpring", at.x, under, at.z, turn, 0, 0, size.x, spring, size.z, true);
+        Put("kitPlate", at.x, under - spring, at.z, turn, 0, 0, size.x, size.y, size.z, true);
     }
 
     /// <summary>Ein einzelner Stiefel, der in der Welt liegt.</summary>

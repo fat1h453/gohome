@@ -103,13 +103,13 @@ public sealed partial class Fernlicht
             // Jede dritte liegt auf der Flugbahn, die anderen daneben
             float along = PathLength * (.03f + .86f * i / SkyClouds),
                 turn = i * 2.4f,
-                far = i % 3 == 0 ? 3 : 16 + 26 * Jitter(i);
+                far = i % 3 == 0 ? 3 : 16 + 26 * Scatter(i);
             Vector3 at = PathPoint(along);
             skyClouds[i] = new Vector4(
                 at.x + Sin(turn) * far,
                 at.y + Cos(turn) * far * .6f - 2,
                 at.z,
-                i % 3 == 0 ? 1.3f + .5f * Jitter(i + 5) : 2 + 2.4f * Jitter(i + 5)
+                i % 3 == 0 ? 1.3f + .5f * Scatter(i + 5) : 2 + 2.4f * Scatter(i + 5)
             );
             cloudGone[i] = false;
         }
@@ -406,12 +406,12 @@ public sealed partial class Fernlicht
             float t = Mathf.Repeat(i * .618f + clock * 2.4f, 1);
             Vector3 at =
                 Vector3.Lerp(mouth, target, t)
-                + new Vector3(Jitter(i) - .5f, Jitter(i + 30) - .5f, Jitter(i + 60) - .5f)
+                + new Vector3(Scatter(i) - .5f, Scatter(i + 30) - .5f, Scatter(i + 60) - .5f)
                     * (2.4f * t);
             parent = Matrix4x4.TRS(
                 at,
                 Quaternion.LookRotation(target - mouth) * Quaternion.Euler(90, 0, 200 * t + i),
-                Vector3.one * (.5f * open * (.6f + Jitter(i + 9)))
+                Vector3.one * (.5f * open * (.6f + Scatter(i + 9)))
             );
             Put("iceShard", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }

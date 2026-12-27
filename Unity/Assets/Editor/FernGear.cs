@@ -891,6 +891,9 @@ public static partial class FernGear
             Scene("royal", ShowRoyalWrath);
             Scene("skyDuel", ShowSkyDuel);
             Scene("sinking", ShowSinking);
+            Scene("reef", ShowReef);
+            Scene("pirates", ShowPirates);
+            Scene("hat", ShowPirates);
             Scene("dragon", ShowDragon);
             Scene("flight", ShowFlight);
             Scene("castle", ShowCastle);
