@@ -94,7 +94,7 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 | `FernPerf.Run` | Zeit je Bild mit alten und neuen Sichtweiten. |
 | `FernPhone.Run` | Volle gegen einfache Grafik (Android) und Dauer der Simulation, unter einer Minute. |
 | `FernStar.Run` | Bilder vom Respawnkanister, Zielordner `FERN_OUT`. |
-| `FernGear.CheckSagaAlone` | Eisbanane, Jeti, Antenne, Drachenflug, Ritter-Universum, Elfen in 15 s. Bilder: `FernGear.Run`. |
+| `FernGear.CheckSagaAlone` | Kombinieren, Eisbanane, Jeti, Antenne, Drachenflug, Ritter-Universum, Elfen in 15 s. Bilder: `FernGear.Run`. |
 | `FernBlows.CheckAlone` | Nur Tierangriffe und Neubau der Welt. |
 | `FernReload.Run` | Laden nach dem Tod, ohne `-quit` starten. |
 | `FernBuild.Windows` | Baut `Game-Build/Fernlicht.exe`, zusätzlich `-buildTarget Win64` angeben. |
