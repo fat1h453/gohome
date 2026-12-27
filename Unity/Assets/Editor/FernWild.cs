@@ -92,7 +92,10 @@ public static class FernWild
             Beat(e, 6);
             float gap = Away(e);
             Run(1.3f);
-            expect(Away(e) > gap + .8f, $"{id}: flieht nicht, {gap:0.0} auf {Away(e):0.0} m, {home} jetzt {At(e)} Rand {Call("Edge", home.x, home.z)} swerve {Of(e, "swerve")}");
+            expect(
+                Away(e) > gap + .8f,
+                $"{id}: flieht nicht, {gap:0.0} auf {Away(e):0.0} m, {home} jetzt {At(e)} Rand {Call("Edge", home.x, home.z)} swerve {Of(e, "swerve")}"
+            );
             expect((float)Call("BurrowOf", e) < .2f, id + ": gräbt sich schon auf der Flucht ein");
             Run(1.95f);
             expect((float)Call("BurrowOf", e) >= 1, id + ": ist nach der Niederlage noch da");
@@ -108,7 +111,10 @@ public static class FernWild
             }
             expect((float)Of(e, "health") > 0, id + ": kehrt nicht zurück");
             expect(smooth, id + ": erscheint ruckartig");
-            expect((int)Call("Zone", Of(e, "x"), Of(e, "z")) == zone, id + ": erscheint im falschen Biom");
+            expect(
+                (int)Call("Zone", Of(e, "x"), Of(e, "z")) == zone,
+                id + ": erscheint im falschen Biom"
+            );
             if (id != "fish" && id != "shark")
                 expect((At(e) - left).magnitude > 3, id + ": erscheint, wo es verschwand");
         }
@@ -125,12 +131,18 @@ public static class FernWild
         Call("ReviveAll");
         Run(.1f);
         foreach (object e in crabs)
-            expect((float)Call("BurrowOf", e) >= 1, "Krabbe: wartet sichtbar außerhalb des Wasserbioms");
+            expect(
+                (float)Call("BurrowOf", e) >= 1,
+                "Krabbe: wartet sichtbar außerhalb des Wasserbioms"
+            );
         Vector2 shore = Middle(4);
         Stand(shore.x, shore.y);
         Run(Step);
         foreach (object e in crabs)
-            expect((float)Call("BurrowOf", e) > .9f, "Krabbe: steht beim Betreten des Bioms plötzlich da");
+            expect(
+                (float)Call("BurrowOf", e) > .9f,
+                "Krabbe: steht beim Betreten des Bioms plötzlich da"
+            );
         Run(6);
         int up = 0;
         foreach (object e in crabs)
@@ -178,8 +190,14 @@ public static class FernWild
         }
         for (int play = 1; play <= 7; play++)
             expect(seen.Contains(play), "Affe: Abschnitt " + play + " kommt nie vor");
-        expect(jump < 14 * Step, $"Affe: springt beim Klettern {jump:0.00} m in einem Schritt, {jumpAt}");
-        expect(deepest < .35f, $"Affe: gerät beim Klettern {deepest:0.00} m unter den Boden, {deepAt}");
+        expect(
+            jump < 14 * Step,
+            $"Affe: springt beim Klettern {jump:0.00} m in einem Schritt, {jumpAt}"
+        );
+        expect(
+            deepest < .35f,
+            $"Affe: gerät beim Klettern {deepest:0.00} m unter den Boden, {deepAt}"
+        );
         Put(Get("cfg"), "monkeySwing", .65f);
         // Vom Baum aus greift er an, sobald die Figur in seine Nähe kommt
         Fresh(monkey);
@@ -246,7 +264,10 @@ public static class FernWild
         expect(!(bool)Get("ropeDropped"), "Seil: ein Affe ohne Seil lässt eins fallen");
         Beat(carrier, 60);
         Run(Step * 2);
-        expect((bool)Get("ropeDropped") && Get("ropeCarrier") == null, "Seil: der Affe mit dem Seil verliert es nicht");
+        expect(
+            (bool)Get("ropeDropped") && Get("ropeCarrier") == null,
+            "Seil: der Affe mit dem Seil verliert es nicht"
+        );
         Set("ropeDropped", false);
     }
 
@@ -292,6 +313,8 @@ public static class FernWild
             }
             if (Wanted("monkey_climb"))
                 ShowMonkey(target);
+            if (Wanted("monkey_vine"))
+                ShowVine(target);
             if (Wanted("parrot_perch"))
                 ShowParrots(target);
             if (Wanted("loot"))
@@ -325,6 +348,48 @@ public static class FernWild
             Run((int)Of(monkey, "play") == 5 ? .12f : .3f);
         }
         FernBlows.WriteStrip(Path.Combine(target, "monkey_climb.png"), strip);
+    }
+
+    /// <summary>Nah am Affen: an der Liane und kopfüber schlafend.</summary>
+    static void ShowVine(string target)
+    {
+        object monkey = Find("monkey");
+        Put(Get("cfg"), "monkeySwing", 1f);
+        Put(Get("cfg"), "monkeyHang", .3f);
+        Fresh(monkey);
+        Put(monkey, "playPause", 0f);
+        Vector3 home = At(monkey);
+        Stand(Mathf.Clamp(home.x + 24, -50, 50), Mathf.Clamp(home.z + 24, -50, 50));
+        for (int i = 0; i < 9000 && (int)Of(monkey, "play") != 5; i++)
+            Run(Step);
+        var strip = new List<Color[]>();
+        for (int i = 0; i < 16; i++)
+        {
+            strip.Add(Shoot(monkey, i < 8 ? 3 : 4.5f, (float)Of(monkey, "dir") + 1.57f));
+            Run(.09f);
+        }
+        Set("ending", 3);
+        Set("dayMode", 2);
+        Fresh(monkey);
+        Put(monkey, "playPause", 0f);
+        for (int i = 0; i < 9000; i++)
+        {
+            Set("daylight", 0f);
+            Run(Step);
+            if ((float)Of(Of(monkey, "mood"), "sleep") > .95f && (int)Of(monkey, "play") == 4)
+                break;
+        }
+        for (int i = 0; i < 8; i++)
+        {
+            strip.Add(Shoot(monkey, 2.2f, (float)Of(monkey, "dir") + i * .8f));
+            for (int k = 0; k < 40; k++)
+            {
+                Set("daylight", 0f);
+                Run(Step);
+            }
+        }
+        Set("dayMode", 1);
+        FernBlows.WriteStrip(Path.Combine(target, "monkey_vine.png"), strip);
     }
 
     static void ShowParrots(string target)
@@ -384,7 +449,15 @@ public static class FernWild
                 object look = Of(e, "look");
                 Put(look, "angry", angry);
                 Put(e, "look", look);
-                strip.Add(Shoot(e, id == "gorilla" || id == "bear" || id == "brownBear" || id == "fireDino" ? 4.2f : 2.4f, (float)Of(e, "dir") + .45f));
+                strip.Add(
+                    Shoot(
+                        e,
+                        id == "gorilla" || id == "bear" || id == "brownBear" || id == "fireDino"
+                            ? 4.2f
+                            : 2.4f,
+                        (float)Of(e, "dir") + .45f
+                    )
+                );
             }
         }
         FernBlows.WriteStrip(Path.Combine(target, "angry.png"), strip);
@@ -413,8 +486,19 @@ public static class FernWild
         foreach (object land in (IList)Get("lands"))
             Call("Obj", Of(land, "id"), 0f, 0f, 0f, Of(land, "a"), 1f);
         foreach (object thing in (IList)Get("props"))
-            if (Mathf.Abs((float)Of(thing, "x") - middle.x) < 14 && Mathf.Abs((float)Of(thing, "z") - middle.z) < 14)
-                Call("Obj", Of(thing, "id"), Of(thing, "x"), Of(thing, "y"), Of(thing, "z"), Of(thing, "a"), Of(thing, "s"));
+            if (
+                Mathf.Abs((float)Of(thing, "x") - middle.x) < 14
+                && Mathf.Abs((float)Of(thing, "z") - middle.z) < 14
+            )
+                Call(
+                    "Obj",
+                    Of(thing, "id"),
+                    Of(thing, "x"),
+                    Of(thing, "y"),
+                    Of(thing, "z"),
+                    Of(thing, "a"),
+                    Of(thing, "s")
+                );
         Call("Fauna");
         var camera = (Camera)Get("viewCamera");
         var screen = new RenderTexture(FernBlows.Wide, FernBlows.High, 24);
@@ -482,16 +566,24 @@ public static class FernWild
         {
             float a = UnityEngine.Random.Range(-170f, 170f),
                 c = UnityEngine.Random.Range(-170f, 170f);
-            if ((int)Call("Zone", a, c) == zone && (float)Call("Edge", a, c) < -25 && (float)Call("H", a, c) > .3f)
+            if (
+                (int)Call("Zone", a, c) == zone
+                && (float)Call("Edge", a, c) < -25
+                && (float)Call("H", a, c) > .3f
+            )
                 return new Vector2(a, c);
         }
         throw new Exception("Kein Platz in Biom " + zone);
     }
 
     static float Away(object e) =>
-        new Vector2((float)Of(e, "x") - (float)Get("x"), (float)Of(e, "z") - (float)Get("z")).magnitude;
+        new Vector2(
+            (float)Of(e, "x") - (float)Get("x"),
+            (float)Of(e, "z") - (float)Get("z")
+        ).magnitude;
 
-    static Vector3 At(object e) => new Vector3((float)Of(e, "x"), (float)Of(e, "y"), (float)Of(e, "z"));
+    static Vector3 At(object e) =>
+        new Vector3((float)Of(e, "x"), (float)Of(e, "y"), (float)Of(e, "z"));
 
     static object Find(string id)
     {
@@ -502,11 +594,13 @@ public static class FernWild
     }
 
     static FieldInfo Field(object target, string name) =>
-        target.GetType().GetField(name, Any) ?? throw new Exception("Feld " + name + " gibt es nicht");
+        target.GetType().GetField(name, Any)
+        ?? throw new Exception("Feld " + name + " gibt es nicht");
 
     static object Of(object target, string name) => Field(target, name).GetValue(target);
 
-    static void Put(object target, string name, object value) => Field(target, name).SetValue(target, value);
+    static void Put(object target, string name, object value) =>
+        Field(target, name).SetValue(target, value);
 
     static object Get(string name) => Of(game, name);
 

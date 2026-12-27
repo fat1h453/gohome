@@ -14,6 +14,7 @@ public sealed partial class Fernlicht
     Material[] materials; // 0 Standard, 1 Himmel, 2 Meer, 3 Pflanzen, 4/9/11 HP-Anzeige, 5 Leuchtfeuer, 6 Nachttiere, 7 Tieraugen, 8/12/13 Figur, 10 Heilstation, 14 Schneeball, 15 Chrom, 16 Seestern
     Matrix4x4 parent; // Bezugspunkt für zusammengesetzte Modelle
 #if UNITY_EDITOR
+    static Vector3[] cameraProbe; // freie Kamera für Bilder: Ort und Blickpunkt, siehe Editor/FernSaga.cs
     static System.Action<string, Matrix4x4> drawProbe; // Messung der Tierbewegungen, siehe Editor/FernBlows.cs
 #endif
     Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>(); // Modelle aus Lumen.bytes nach Name
@@ -88,16 +89,76 @@ public sealed partial class Fernlicht
         Illuminate();
         View(cx, cy, cz, ang, pan, roll, fov);
         Obj("sky", cx, cy, cz, 0, 1);
+        if (InRealm)
+            DrawRealm();
+        else
+            DrawHomeland();
+        DrawDragon();
+        DrawElves();
+        Weather();
+        if (
+            state == StateEditor
+            || state == StatePlaying
+            || state == StatePaused
+            || state == StateDead
+            || state == StateDying
+            || state == StateRescue
+        )
+        {
+            Person(x, y, z, dir, coat ? 1 : 0, false);
+            DrawStow();
+            DrawStarSky();
+            DrawGrapple();
+            DrawSnowball();
+            if (inuitBeamTimer > 0 && D(nx, nz) < cfg.seePeople)
+                Beam(
+                    guardMuzzle.x,
+                    guardMuzzle.y,
+                    guardMuzzle.z,
+                    inuitBeamX,
+                    inuitBeamY,
+                    inuitBeamZ,
+                    .027f
+                );
+        }
+        for (int i = 0; i < motes.Count; i++)
+        {
+            Particle f = motes[i];
+            if (f.ttl > 0)
+            {
+                if (f.id == "breath")
+                    DrawBreath(f);
+                else if (f.id == "airBubble")
+                {
+                    renderingCanister = true;
+                    Obj("light", f.x, f.y, f.z, clock * 1.7f, f.size * Sat(f.ttl * 2.7f));
+                    renderingCanister = false;
+                }
+                else
+                    Obj(f.id, f.x, f.y, f.z, clock, f.size * Sat(f.ttl * 3));
+            }
+        }
+        BubblePose(aspect);
+        ProjectKey(aspect);
+        state = paused;
+    }
+
+    /// <summary>Alles aus der eigentlichen Welt: Gelände, Pflanzen, Bauten und Tiere.</summary>
+    void DrawHomeland()
+    {
         Obj("sea", 0, -1, 0, 0, 1);
         for (int i = 0; i < lands.Count; i++)
         {
             Thing p = lands[i];
-            if (Ahead(p.x, p.z) > -32 && Dist(p.x - cx, p.z - cz) < Reach(cfg.seeLand, LiteLand))
+            if (
+                Ahead(p.x, p.z) > -32
+                && Dist(p.x - cx, p.z - cz) < Reach(cfg.seeLand, LiteLand) * (1 + dragonView)
+            )
                 Obj(p.id, 0, 0, 0, p.a, 1);
         }
         float grassSight = Reach(cfg.seeGrass, LiteGrass),
             skySight = Reach(cfg.seeSky, LiteSky),
-            propSight = Reach(cfg.seeProps, LiteProps);
+            propSight = Reach(cfg.seeProps, LiteProps) * (1 + .8f * dragonView); // beim Flug mit dem Drachen weiter
         for (int i = 0; i < props.Count; i++)
         {
             Thing t = props[i];
@@ -109,7 +170,7 @@ public sealed partial class Fernlicht
                     : (
                         t.id == "cloud" || t.id == "peak"
                             ? skySight
-                            : (t.id == "wood" ? fireViewDistance : propSight)
+                            : (t.id == "wood" ? StationSight : propSight)
                     );
             if (dx * dx + dz * dz > range * range)
                 continue;
@@ -117,7 +178,7 @@ public sealed partial class Fernlicht
                 continue;
             if (t.id == "wood")
             {
-                renderingCanister = true;
+                renderingCanister = drawingStation = true;
                 Put(
                     "jug",
                     t.x,
@@ -131,7 +192,7 @@ public sealed partial class Fernlicht
                     1.36f * t.s,
                     false
                 );
-                renderingCanister = false;
+                renderingCanister = drawingStation = false;
             }
             else
                 AddToBatch(t, Sqrt(dx * dx + dz * dz));
@@ -141,11 +202,19 @@ public sealed partial class Fernlicht
         for (int i = 0; i < fires.Count; i++)
         {
             Thing p = fires[i];
-            if (Dist(p.x - cx, p.z - cz) < fireViewDistance)
+            if (Dist(p.x - cx, p.z - cz) < StationSight)
             {
-                renderingCanister = true;
-                Obj("ring", p.x, p.y + .92f, p.z, clock * .31f, (.16f + .035f * Sin(clock * 2.8f)) * Glow(cfg.glowStation, p.x, p.z));
-                renderingCanister = false;
+                renderingCanister = drawingStation = true;
+                Obj(
+                    "ring",
+                    p.x,
+                    p.y + .92f,
+                    p.z,
+                    clock * .31f,
+                    (.16f + .035f * Sin(clock * 2.8f)) * Glow(cfg.glowStation, p.x, p.z)
+                );
+                DrawStationHalo(p);
+                renderingCanister = drawingStation = false;
             }
         }
         for (int i = 0; i <= peaks.Count; i++)
@@ -189,50 +258,6 @@ public sealed partial class Fernlicht
         DrawTerminal();
         DrawIglooRoom();
         DrawBoulder();
-        Weather();
-        if (
-            state == StateEditor
-            || state == StatePlaying
-            || state == StatePaused
-            || state == StateDead
-            || state == StateDying
-            || state == StateRescue
-        )
-        {
-            Person(x, y, z, dir, coat ? 1 : 0, false);
-            DrawGrapple();
-            DrawSnowball();
-            if (inuitBeamTimer > 0 && D(nx, nz) < cfg.seePeople)
-                Beam(
-                    guardMuzzle.x,
-                    guardMuzzle.y,
-                    guardMuzzle.z,
-                    inuitBeamX,
-                    inuitBeamY,
-                    inuitBeamZ,
-                    .027f
-                );
-        }
-        for (int i = 0; i < motes.Count; i++)
-        {
-            Particle f = motes[i];
-            if (f.ttl > 0)
-            {
-                if (f.id == "breath")
-                    DrawBreath(f);
-                else if (f.id == "airBubble")
-                {
-                    renderingCanister = true;
-                    Obj("light", f.x, f.y, f.z, clock * 1.7f, f.size * Sat(f.ttl * 2.7f));
-                    renderingCanister = false;
-                }
-                else
-                    Obj(f.id, f.x, f.y, f.z, clock, f.size * Sat(f.ttl * 3));
-            }
-        }
-        BubblePose(aspect);
-        ProjectKey(aspect);
-        state = paused;
     }
 
     /// <summary>Lädt alle Modelle aus Lumen.bytes. Aufbau je Modell: Name (16 Zeichen), Anzahl Punkte, Anzahl Indizes, Punkte mit Farbe, Indizes.</summary>
@@ -278,7 +303,7 @@ public sealed partial class Fernlicht
                 mesh.RecalculateBounds();
 
                 SplitHarness(id, positions, colors, triangles);
-                mesh.UploadMeshData(!id.StartsWith("land"));
+                mesh.UploadMeshData(!id.StartsWith("land") && id != "lizBlade"); // die Klinge wird umgefärbt
                 meshes[id] = mesh;
             }
         }
@@ -313,7 +338,7 @@ public sealed partial class Fernlicht
             mat.SetVector(Centre, shadowCentre);
             mat.SetFloat("_Phase", clock);
             mat.SetVector("station", new Vector4(mastX, mastY + 12.45f, mastZ, 1));
-            mat.SetFloat("_FogScale", cfg.fog);
+            mat.SetFloat("_FogScale", ViewFog);
             mat.SetFloat("_EyeRange", cfg.seeEyes);
             mat.SetVector("_Mood", new Vector4(leaf, dust, snow, tide));
         }
@@ -387,14 +412,7 @@ public sealed partial class Fernlicht
         else if (trait.star)
             mat = materials[16];
         else
-            mat = materials[
-                id == "exo"
-                    ? 4
-                    : (
-                        creatureRendering ? creatureMaterial
-                        : trait.plain
-                    )
-            ];
+            mat = materials[id == "exo" ? 4 : (creatureRendering ? creatureMaterial : trait.plain)];
         var matrix = Matrix4x4.TRS(
             new Vector3(a, b, c),
             Rotation(heading, tilt, roll),
@@ -417,7 +435,8 @@ public sealed partial class Fernlicht
             && (
                 trait.land
                 || trait.shadow
-                    && Dist(matrix.m03 - cx, matrix.m23 - cz) < Reach(cfg.seeShadow, LiteShadow) + 10
+                    && Dist(matrix.m03 - cx, matrix.m23 - cz)
+                        < Reach(cfg.seeShadow, LiteShadow) + 10
             )
         )
         {

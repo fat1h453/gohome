@@ -10,13 +10,14 @@ public sealed partial class Fernlicht
     const int GesturePick = 1; // vom Boden aufheben und einstecken
     const int GestureSuit = 2; // Schneeanzug schließen
     const int GestureGlove = 3; // Handschuh überziehen
+    const int GestureUnglove = 8; // Handschuh ausziehen, dieselbe Bewegung rückwärts
     const int GestureBreathe = 4; // Ventil der Heilstation öffnen und durchatmen
     const int GestureGreet = 5; // dem Inuit winken
     const int GestureSnatch = 6; // Biene mit beiden Händen fangen
     const int GestureGive = 7; // Fisch überreichen
 
     // Dauer je Geste in Sekunden
-    static readonly float[] gestureSeconds = { 0, 1.15f, 1.9f, 2.2f, 2.8f, 1.3f, .8f, 1.7f };
+    static readonly float[] gestureSeconds = { 0, 1.15f, 1.9f, 2.2f, 2.8f, 1.3f, .8f, 1.7f, .9f };
 
     int gesture = GestureNone;
     float gestureClock = 0; // Sekunden seit Beginn der Geste
@@ -26,12 +27,10 @@ public sealed partial class Fernlicht
     // Spielwerte des letzten Bildes
     float bodyHand = 0;
     float bodyCatch = 0;
-    int bodyRopes = 0;
     int bodyDialog = 0;
     int bodyEnding = 0;
     bool bodyCoat = false;
     bool bodyRod = false;
-    bool bodyBoots = false;
     bool bodyGlove = false;
     bool bodyStinger = false;
 
@@ -91,17 +90,18 @@ public sealed partial class Fernlicht
                 bodyY,
                 bodyZ + Cos(bodyFace) * .6f
             );
-            // Kommt der Stachel zum Seil dazu, gehört die Bewegung der Biene, siehe unten
-            if (ropes > bodyRopes && bodyRopes == 0)
-                StartGesture(GesturePick, ropeDrop + Vector3.up * .3f, "rope");
-            else if (boots && !bodyBoots)
-                StartGesture(GesturePick, bootsDrop + Vector3.up * .2f, null);
-            else if (coat && !bodyCoat)
+            // Seil und Stiefel kommen von selbst, siehe Player/Fernlicht.Stow.cs
+            if (coat && !bodyCoat)
                 StartGesture(GestureSuit, hands, null);
             else if (rod && !bodyRod)
                 StartGesture(GesturePick, new Vector3(dropX, dropY + .2f, dropZ), null);
-            else if (laser && !bodyGlove)
-                StartGesture(GestureGlove, hands, null);
+            else if (GloveWorn != bodyGlove && laser)
+            {
+                // Beim ersten Mal in Ruhe, danach so schnell wie eingestellt
+                gestureSeconds[GestureGlove] = SwappingHands ? cfg.gloveSwapTime : 2.2f;
+                gestureSeconds[GestureUnglove] = cfg.gloveSwapTime;
+                StartGesture(GloveWorn ? GestureGlove : GestureUnglove, hands, null);
+            }
             else if (stinger && !bodyStinger)
                 StartGesture(GestureSnatch, new Vector3(beeX, beeY, beeZ), null);
             else if (ending == EndingInvited && bodyEnding == EndingNone)
@@ -121,15 +121,17 @@ public sealed partial class Fernlicht
         UpdateFishing(dt, jumped);
         bodyHand = hand;
         bodyCatch = catchTime;
-        bodyRopes = ropes;
         bodyDialog = dialog;
         bodyEnding = ending;
         bodyCoat = coat;
         bodyRod = rod;
-        bodyBoots = boots;
-        bodyGlove = laser;
+        bodyGlove = GloveWorn;
         bodyStinger = stinger;
     }
+
+    /// <summary>Wie weit der Handschuh über die Hand gezogen ist, 0 bis 1.</summary>
+    float GlovePulled(float t) =>
+        gesture == GestureUnglove ? 1 - Track(glovePullTrack, t) : Track(glovePullTrack, t);
 
     void StartGesture(int kind, Vector3 spot, string item)
     {
@@ -201,9 +203,10 @@ public sealed partial class Fernlicht
                 break;
             }
             case GestureGlove:
+            case GestureUnglove:
             {
                 float raise = Track(gloveRaiseTrack, t),
-                    pull = Track(glovePullTrack, t),
+                    pull = GlovePulled(t),
                     other = Track(gloveOtherTrack, t),
                     fist = Track(gloveFistTrack, t);
                 var palm = new Vector3(.13f, Lerp(.27f, .36f, fist), Lerp(.42f, .37f, fist));
@@ -281,7 +284,7 @@ public sealed partial class Fernlicht
     {
         target = gestureSpot;
         float t = gesture == GestureNone ? 1 : gestureClock / gestureSeconds[gesture];
-        if (gesture == GestureGlove)
+        if (gesture == GestureGlove || gesture == GestureUnglove)
         {
             target = torsoMatrix.MultiplyPoint3x4(new Vector3(.13f, .3f, .6f));
             return t < .85f;

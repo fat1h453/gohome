@@ -86,6 +86,10 @@ public sealed partial class Fernlicht
         e.mood.hang = e.mood.grip = e.mood.cling = 0;
     }
 
+    /// <summary>Nachts schlafen die Affen kopfüber auf ihrem Ast statt am Boden.</summary>
+    bool SleepsAloft(Animal e) =>
+        e.kind == KindMonkey && cfg.monkeyBed > .5f && JungleSleeps && Peaceful(e);
+
     void NextPlay(Animal e, int play)
     {
         e.play = play;
@@ -103,9 +107,10 @@ public sealed partial class Fernlicht
         if (e.play == PlayNone)
         {
             e.playPause -= dt;
-            if (leave || cfg.monkeyPlay <= 0 || e.playPause > 0)
+            bool bed = SleepsAloft(e);
+            if (leave || !bed && cfg.monkeyPlay <= 0 || e.playPause > (bed ? 3 : 0))
                 return false;
-            e.playTree = NearTree(e.ox, e.oz, 0, 13, null);
+            e.playTree = NearTree(e.ox, e.oz, 0, bed ? 26 : 13, null);
             if (e.playTree == null)
             {
                 e.playPause = 8;
@@ -121,7 +126,6 @@ public sealed partial class Fernlicht
         }
         if (leave && e.play != PlayDrop)
             NextPlay(e, PlayDrop);
-        e.playVine += dt;
         Thing tree = e.playTree;
         Species species = SpeciesOf(e);
         switch (e.play)
@@ -135,7 +139,7 @@ public sealed partial class Fernlicht
                     e.playUp = 0;
                     NextPlay(e, PlayClimb);
                 }
-                else if (e.playTime > 14)
+                else if (e.playTime > (SleepsAloft(e) ? 30 : 14))
                     StopPlay(e);
                 break;
             case PlayClimb:
@@ -153,9 +157,12 @@ public sealed partial class Fernlicht
                 break;
             case PlayHang:
                 GoHanging(e, tree, 1, dt);
-                if (e.playTime < e.playSpan)
-                    break;
-                e.playNext = Random.value < cfg.monkeySwing ? NearTree(tree.x, tree.z, 4.5f, 13, tree) : null;
+                if (e.playTime < e.playSpan || SleepsAloft(e) || e.mood.sleep > .1f)
+                    break; // schläft oder wacht gerade erst auf
+                e.playNext =
+                    Random.value < cfg.monkeySwing
+                        ? NearTree(tree.x, tree.z, 4.5f, 13, tree)
+                        : null;
                 NextPlay(e, e.playNext == null ? PlayBack : PlaySwing);
                 if (e.play == PlaySwing && !StartSwing(e))
                     NextPlay(e, PlayBack);
@@ -191,11 +198,13 @@ public sealed partial class Fernlicht
                 Burst(e.x, e.y + .1f, e.z, "coal", 6, .06f);
                 break;
         }
-        e.slope = Lerp(e.slope, 0, dt * 8);
+        if (e.play != PlaySwing)
+            e.slope = Lerp(e.slope, 0, dt * 8);
         return e.play != PlayNone;
     }
 
-    static void Ease(ref float value, float goal, float step) => value = Mathf.MoveTowards(value, goal, step);
+    static void Ease(ref float value, float goal, float step) =>
+        value = Mathf.MoveTowards(value, goal, step);
 
     /// <summary>Hält sich am Stamm fest und klettert zur Höhe goal. Dabei kommt er auf die Seite des Astes.</summary>
     void Cling(Animal e, Thing tree, float goal, float dt)
@@ -229,7 +238,10 @@ public sealed partial class Fernlicht
         Vector3 goal = Vector3.Lerp(trunk, hang, part);
         goal += Vector3.up * (.25f * Sin(part * 3.14159f));
         // Nach einem kurzen Aufstieg ist er noch nicht auf der Seite des Astes
-        PlaceMonkey(e, e.play == PlayOut ? Vector3.Lerp(e.playFrom, goal, Curve(Sat(e.playTime / .7f))) : goal);
+        PlaceMonkey(
+            e,
+            e.play == PlayOut ? Vector3.Lerp(e.playFrom, goal, Curve(Sat(e.playTime / .7f))) : goal
+        );
         e.playUp = up;
         e.playTurn = turn;
         float face = Lerp(turn + 3.14159f, turn + 1.5708f, part);
@@ -247,11 +259,15 @@ public sealed partial class Fernlicht
     {
         Thing goal = e.playNext;
         Vector3 from = OnBranch(e.playTree, 1.05f);
-        from.y -= .85f; // Höhe der Hände
+        from.y += MonkeyGrip.y - 1.32f; // dort sind die Hände, wenn er vom Ast an die Liane wechselt
         float turn = Atan2(from.x - goal.x, from.z - goal.z),
             up = 2.1f * goal.s,
             gap = TrunkRadius(goal, up) + .3f;
-        var to = new Vector3(goal.x + Sin(turn) * gap, goal.y + up + 1.35f, goal.z + Cos(turn) * gap);
+        var to = new Vector3(
+            goal.x + Sin(turn) * gap,
+            goal.y + up + MonkeyGrip.y,
+            goal.z + Cos(turn) * gap
+        );
         e.playFrom = from;
         e.playTo = to;
         float half = Max(1, Dist(to.x - from.x, to.z - from.z) * .5f);
@@ -266,14 +282,14 @@ public sealed partial class Fernlicht
             for (float phase = -.8f; phase < .85f && clear; phase += .2f)
             {
                 Vector3 hands = SwingHands(e, phase);
-                clear = hands.y - 1.35f > H(hands.x, hands.z) + .1f;
+                clear = hands.y - MonkeyGrip.y > H(hands.x, hands.z) + .1f;
             }
             if (!clear)
                 e.playRope *= 1.25f;
         }
         if (!clear)
             return false;
-        e.playVine = 0;
+        HangVine(e);
         SoundAt("vine", .35f, from.x, from.y, from.z);
         return true;
     }
@@ -282,41 +298,53 @@ public sealed partial class Fernlicht
     Vector3 SwingHands(Animal e, float phase)
     {
         Vector3 hands = VineEnd(e, phase);
-        hands.y += Lerp(e.playFrom.y - VineEnd(e, -1).y, e.playTo.y - VineEnd(e, 1).y, phase * .5f + .5f);
+        hands.y += Lerp(
+            e.playFrom.y - VineEnd(e, -1).y,
+            e.playTo.y - VineEnd(e, 1).y,
+            phase * .5f + .5f
+        );
         return hands;
     }
 
-    /// <summary>Winkel der Liane von -1 (Abflug) bis 1 (Ankunft), danach pendelt sie leer aus.</summary>
-    static float SwingPhase(float time) =>
-        time < SwingReach ? -1
-        : time < SwingReach + SwingSeconds ? -Cos((time - SwingReach) / SwingSeconds * 3.14159f)
-        : Cos((time - SwingReach - SwingSeconds) * 1.65f) * Mathf.Exp(-(time - SwingReach - SwingSeconds) * .5f);
+    /// <summary>Winkel des Affen an der Liane von -1 (Abflug) bis 1 (Ankunft).</summary>
+    float SwingPhase(float time) => -Cos(Sat((time - SwingReach) / SwingSeconds) * 3.14159f);
 
-    /// <summary>Ende der Liane in der Welt.</summary>
+    /// <summary>Größter Ausschlag der Liane zur Seite.</summary>
+    float SwingWidest(Animal e)
+    {
+        float half = Max(1, Dist(e.playTo.x - e.playFrom.x, e.playTo.z - e.playFrom.z) * .5f);
+        return Mathf.Asin(Min(.95f, half / e.playRope));
+    }
+
+    /// <summary>Griff an der Liane in der Welt. Unten im Bogen dehnt sie sich unter seinem Gewicht.</summary>
     Vector3 VineEnd(Animal e, float phase)
     {
         Vector3 way = e.playTo - e.playFrom;
-        float half = Max(1, Dist(way.x, way.z) * .5f),
-            widest = Mathf.Asin(Min(.95f, half / e.playRope)),
-            angle = widest * phase;
+        float angle = SwingWidest(e) * phase,
+            length = e.playRope * (1 + cfg.vineStretch * (1 - phase * phase));
         way.y = 0;
-        return e.playPivot + way.normalized * (e.playRope * Sin(angle)) + Vector3.down * (e.playRope * Cos(angle));
+        return e.playPivot
+            + way.normalized * (length * Sin(angle))
+            + Vector3.down * (length * Cos(angle));
     }
 
     void Swing(Animal e, float dt)
     {
         float phase = SwingPhase(e.playTime),
             reach = Curve(Sat(e.playTime / SwingReach));
-        Vector3 goal = SwingHands(e, phase) + Vector3.down * 1.35f;
         Vector3 hang = OnBranch(e.playTree, 1.05f);
         hang.y -= 1.32f;
-        PlaceMonkey(e, Vector3.Lerp(hang, goal, reach));
         e.mood.hang = 1 - reach;
         e.mood.grip = reach;
         e.mood.cling = 0;
         Vector3 way = e.playTo - e.playFrom;
         e.dir += Delta(Atan2(way.x, way.z) - e.dir) * Min(1, dt * 7);
-        e.slope = -.75f * phase * reach;
+        // Der Körper hängt in Richtung der Liane und kommt im Schwung etwas hinterher
+        float lag = Sin(Sat((e.playTime - SwingReach) / SwingSeconds) * 3.14159f);
+        e.slope = (-SwingWidest(e) * phase - .22f * lag) * reach;
+        // Die Füße folgen aus dem Griff, so liegen die Hände immer genau auf der Liane
+        Vector3 goal = SwingHands(e, phase) - Rotation(e.dir, e.slope, 0) * MonkeyGrip;
+        PlaceMonkey(e, Vector3.Lerp(hang, goal, reach));
         e.stride += dt * 3;
         if (e.playTime < SwingReach + SwingSeconds)
             return;
@@ -350,7 +378,13 @@ public sealed partial class Fernlicht
         foreach (Thing t in trees)
         {
             float gap = Dist(t.x - a, t.z - c);
-            if (t == from || gap < near || gap > far || TreeTaken(t) || from != null && Blocked(from, t))
+            if (
+                t == from
+                || gap < near
+                || gap > far
+                || TreeTaken(t)
+                || from != null && Blocked(from, t)
+            )
                 continue;
             count++;
             if (Random.Range(0, count) == 0)
@@ -363,7 +397,11 @@ public sealed partial class Fernlicht
     bool TreeTaken(Thing tree)
     {
         foreach (Animal other in creatures)
-            if (other.play != PlayNone && other.health > 0 && (other.playTree == tree || other.playNext == tree))
+            if (
+                other.play != PlayNone
+                && other.health > 0
+                && (other.playTree == tree || other.playNext == tree)
+            )
                 return true;
         for (int i = 0; i < perchTree.Length; i++)
             if (perchTree[i] == tree && PerchPart(i) > 0)
@@ -384,32 +422,6 @@ public sealed partial class Fernlicht
                 return true;
         }
         return false;
-    }
-
-    /// <summary>Lianen, an denen gerade ein Affe schwingt oder die danach auspendeln und sich hochziehen.</summary>
-    void DrawVines()
-    {
-        const float fade = 3.2f;
-        foreach (Animal e in creatures)
-        {
-            if (e.kind != KindMonkey || e.playRope <= 0)
-                continue;
-            float time = e.playVine,
-                over = time - SwingReach - SwingSeconds;
-            if (over > fade || e.play == PlayNone && over < 0 || D(e.playPivot.x, e.playPivot.z) > BranchSight)
-                continue;
-            Vector3 end = e.play == PlaySwing ? SwingHands(e, SwingPhase(time)) : VineEnd(e, SwingPhase(time));
-            float length = Curve(Sat(time / SwingReach)) * (1 - Curve(Sat(over / fade)));
-            Vector3 way = (end - e.playPivot) * (1.12f * length);
-            if (way.magnitude < .05f)
-                continue;
-            parent = Matrix4x4.TRS(
-                e.playPivot,
-                Quaternion.FromToRotation(Vector3.down, way),
-                new Vector3(.035f, way.magnitude, .035f)
-            );
-            Put("kitVine", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-        }
     }
 
     // ---------------------------------------------------------------- Papageien
@@ -441,7 +453,8 @@ public sealed partial class Fernlicht
             return;
         Vector3 seat = OnBranch(perchTree[i], .75f + .5f * (i % 2));
         // Sitzend schaut er sich ab und zu um
-        float look = BranchAngle(perchTree[i]) + 1.5708f + .8f * Curve(Sat(Sin(clock * .5f + i * 2) * 3));
+        float look =
+            BranchAngle(perchTree[i]) + 1.5708f + .8f * Curve(Sat(Sin(clock * .5f + i * 2) * 3));
         BlendBird(bird, seat + Vector3.up * (.21f * perchTree[i].s), look, part);
     }
 }

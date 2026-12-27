@@ -34,6 +34,105 @@ Shader "Fernlicht/BiomeLens" {
     float inside=smoothstep(size,size*.55,d);
     return float3(-f*inside*.12,inside*smoothstep(size*.5,0.0,length(f+float2(size*.3,-size*.35))));
    }
+   // ---- Flacher, gemalter Bildrand: Blaetter, Duenen, Eiszapfen oder Wellen wie aus Papier geschnitten ----
+   float4 _Rim;     // Staerke in Herbst, Wueste, Schnee, Wasser
+   float4 _RimMore; // Staerke im Dschungel, Tiefe des Rands, Bewegung, im Spiel
+   float4 over(float4 a,float4 b){return float4(lerp(a.rgb,b.rgb,b.a),a.a+b.a*(1.0-a.a));}
+   float ink(float d){return smoothstep(0.0,.0022,d);} // weiche Kante eines Abstands
+   // Blaetterreihe. along laeuft am Rand entlang, deep geht ins Bild. lobes macht Ahorn aus Farn
+   float4 leaves(float along,float deep,float seed,float size,float wide,float lobes,float3 dark,float3 light){
+    float4 sum=0; float cell=size*.62,c0=floor(along/cell),time=_Phase*_RimMore.z;
+    for(int n=-1;n<=1;n++){
+     float c=c0+n; float2 h=hash2(float2(c,seed));
+     float turn=(h.y-.5)*1.3+.10*sin(time*(.7+h.x)+c*2.1),sn=sin(turn),cs=cos(turn);
+     float2 p=float2(along-(c+.5+(h.x-.5)*.6)*cell,deep+size*.12); p=float2(p.x*cs-p.y*sn,p.x*sn+p.y*cs);
+     float len=size*(.55+.65*h.x),k=saturate(p.y/len);
+     float w=len*wide*sin(3.1416*pow(k,.72))*(1.0-lobes*.42*(.5+.5*cos(k*23.0)));
+     float a=ink(w-abs(p.x))*step(.001,k)*step(k,.999);
+     float3 c1=lerp(dark,light,.25+.6*h.y)*(p.x>0.0?1.12:.90);
+     c1=lerp(c1,light*1.18,ink(.0016-abs(p.x))*.8);
+     sum=over(sum,float4(c1,a));
+    }
+    return sum;
+   }
+   // Alles, was an einem Rand waechst. side: 0 unten, 1 oben, 2 links, 3 rechts
+   float4 rim(float along,float deep,float side,float jungle){
+    float size=_RimMore.y,time=_Phase*_RimMore.z; float4 sum=0;
+    if(deep>size*1.5)return sum;
+    float seed=side*17.0+3.0;
+    if(jungle*_RimMore.x>.02){
+     float4 f=leaves(along+.05,deep,seed,size*1.25,.17,0.0,float3(.02,.13,.07),float3(.07,.30,.13));
+#ifndef FERN_LITE
+     f=over(f,leaves(along,deep+size*.22,seed+5.0,size*1.1,.23,0.0,float3(.05,.26,.10),float3(.26,.58,.20)));
+#endif
+     sum=over(sum,f*float4(1,1,1,jungle*_RimMore.x));
+    }
+    if(_Biome.x*_Rim.x>.02){
+     float4 f=leaves(along+.03,deep,seed+1.0,size*1.05,.34,1.0,float3(.36,.10,.04),float3(.72,.25,.06));
+#ifndef FERN_LITE
+     f=over(f,leaves(along,deep+size*.3,seed+7.0,size,.36,1.0,float3(.70,.28,.05),float3(.98,.68,.16)));
+#endif
+     sum=over(sum,f*float4(1,1,1,_Biome.x*_Rim.x));
+    }
+    if(_Biome.y*_Rim.y>.02){
+     float4 f=0;
+     if(side<.5){ // Duenen
+      float a=size*(.62+.26*sin(along*3.1+.6+.05*time)+.10*sin(along*7.3)),b=size*(.36+.20*sin(along*4.3+2.4-.07*time)+.08*sin(along*9.1));
+      f=over(f,float4(lerp(float3(.72,.42,.17),float3(.86,.55,.25),saturate(deep/size)),ink(a-deep)));
+      f=over(f,float4(float3(.95,.69,.34)-.10*step(frac((deep-b)*62.0),.22),ink(b-deep)));
+     }else{ // Sandschlieren im Wind
+      for(int n=0;n<3;n++){
+       float line_=size*(.16+.27*n)+size*.12*sin(along*(6.0+n)+time*(1.1+.3*n)+n*2.0);
+       float dash=smoothstep(.15,.5,sin(along*(4.0+n)-time*1.7+n*4.0));
+       f=over(f,float4(1.0,.80,.47,ink(size*.028*dash-abs(deep-line_))*.75));
+      }
+     }
+     sum=over(sum,f*float4(1,1,1,_Biome.y*_Rim.y));
+    }
+    if(_Biome.z*_Rim.z>.02){
+     float4 f=0;
+     if(side<.5){ // Schneewehen
+      float a=size*(.55+.20*sin(along*3.7+1.0)+.08*sin(along*8.9)),b=size*(.30+.16*sin(along*5.1+3.0));
+      f=over(f,float4(.66,.82,.95,ink(a-deep)));f=over(f,float4(.95,.98,1.0,ink(b-deep)));
+     }else if(side<1.5){ // Eiszapfen
+      float cell=size*.34,c=floor(along/cell); float2 h=hash2(float2(c,seed)); float x=abs(frac(along/cell)-.5)*2.0;
+      float len=size*(.30+.95*h.x*h.x);
+      float a=len*(1.0-pow(x,.8))+size*.10-deep;
+      f=over(f,float4(lerp(float3(.62,.84,.98),float3(.93,.98,1.0),step(frac(along/cell),.45)),ink(a)));
+     }else{ // Schneesterne sinken herab
+      float cell=size*.95,s=along+time*.022; float2 g=float2(floor(s/cell),0.0); float2 h=hash2(g+seed);
+      float2 p=float2(frac(s/cell)-.5,deep/cell-.18-.5*h.x)*cell;
+      float turn=time*.3*(h.y-.5)+h.x*6.0,r=length(p),t=atan2(p.y,p.x)+turn; t=abs(frac(t/1.0472)-.5)*1.0472;
+      float2 q=float2(cos(t),sin(t))*r; float big=size*(.17+.14*h.y);
+      float arm=min(size*.016-abs(q.y),big-q.x);
+      float twig=min(size*.012-abs(q.y-(q.x-big*.55)*.9),min(big*.86-q.x,q.x-big*.55));
+      f=over(f,float4(.93,.98,1.0,ink(max(arm,twig))));
+     }
+     sum=over(sum,f*float4(1,1,1,_Biome.z*_Rim.z));
+    }
+    if(_Biome.w*_Rim.w>.02){
+     float4 f=0;
+     if(side<.5){ // zwei Wellen
+      float a=size*(.60+.13*abs(sin(along*9.0+time*.5))*-1.0+.10*sin(along*2.0)),b=size*(.36-.13*abs(sin(along*7.0-time*.7)));
+      f=over(f,float4(lerp(float3(.12,.45,.60),float3(.72,.93,.96),step(a-deep,size*.05)),ink(a-deep)));
+      f=over(f,float4(lerp(float3(.07,.32,.50),float3(.55,.86,.93),step(b-deep,size*.05)),ink(b-deep)));
+     }else if(side<1.5){ // haengende Tropfen
+      float cell=size*.42,c=floor(along/cell); float2 h=hash2(float2(c,seed)); float len=size*(.18+.5*h.x*(.8+.2*sin(time*(.8+h.y)+c)));
+      float2 p=float2((frac(along/cell)-.5)*cell,deep-len); float ball=size*(.08+.06*h.y)-length(p),neck=min(size*.035*(1.2-deep/max(len,.001)),len-deep);
+      f=over(f,float4(.42,.80,.90,ink(max(ball,max(neck,size*.07-deep)))));
+      f=over(f,float4(.90,.98,1.0,ink(size*.022-length(p+size*.03))));
+     }else{ // Blasen steigen
+      for(int n=0;n<2;n++){
+       float cell=size*(.62+.2*n),s=along-time*(.03+.02*n); float2 h=hash2(float2(floor(s/cell),seed+n));
+       float2 p=float2((frac(s/cell)-.5)*cell,deep-size*(.15+.7*h.x)-size*.05*sin(time+h.y*6.0)); float r=size*(.07+.10*h.y),d=length(p);
+       f=over(f,float4(.56,.86,.95,ink(r-d)*.30));f=over(f,float4(.80,.96,1.0,ink(size*.014-abs(d-r))));
+       f=over(f,float4(1,1,1,ink(r*.2-length(p-r*.42))));
+      }
+     }
+     sum=over(sum,f*float4(1,1,1,_Biome.w*_Rim.w));
+    }
+    return sum;
+   }
    fixed4 frag(v2f_img i):SV_Target{
     float2 uv=i.uv, q=uv-.5; q.x*=min(_Aspect,2.0)/1.6;
     float edge=smoothstep(.34,.86,length(q)*1.28);   // 0 in der Mitte, 1 in den Ecken
@@ -89,6 +188,15 @@ Shader "Fernlicht/BiomeLens" {
     // Nachts Schatten leicht anheben, damit Wege und Tiere erkennbar bleiben
     c+=(1.0-_Light.x)*(1.0-smoothstep(0.0,.22,dot(c,float3(.3,.59,.11))))*float3(.012,.02,.036)*_NightLight;
     c*=1.0+.22*(1.0-_Light.x);
+    // Gemalter Rand: erst die beiden Seiten, darueber oben und unten
+    if(_RimMore.w*s>.01){
+     float2 at=i.uv*float2(_Aspect,1.0);
+     float deepX=min(at.x,_Aspect-at.x),deepY=min(i.uv.y,1.0-i.uv.y);
+     float4 paper=0;
+     if(deepX<_RimMore.y*1.5)paper=rim(at.y,deepX,at.x<_Aspect*.5?2.0:3.0,jungle);
+     if(deepY<_RimMore.y*1.5)paper=over(paper,rim(at.x,deepY,i.uv.y<.5?0.0:1.0,jungle));
+     c=lerp(c,paper.rgb*(.30+.70*_Light.x),paper.a*s*.94);
+    }
     // Verletzung: ruhiger Puls am Rand. Bleibt auch bei abgeschalteten Effekten schwach sichtbar.
     float hurt=_Body.z*edge*(.62+.16*sin(_Phase*2.6))*max(s,.4);
     c=lerp(c,c*float3(.9,.42,.36)+float3(.16,.01,.01),hurt*.65);

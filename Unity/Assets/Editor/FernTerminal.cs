@@ -100,27 +100,44 @@ public static class FernTerminal
             farthest = Mathf.Max(farthest, wreck);
             Expect(trouble < .25f, $"Seed {seed}: Platz ist nicht frei ({trouble:0.00})");
             float slope = Mathf.Abs((float)Call("H", a, c) - (float)Call("H", 0f, 0f));
-            Expect(slope < .6f, $"Seed {seed}: steht {slope:0.00} m höher oder tiefer als der Start");
+            Expect(
+                slope < .6f,
+                $"Seed {seed}: steht {slope:0.00} m höher oder tiefer als der Start"
+            );
             Expect(wreck < 10, $"Seed {seed}: steht {wreck:0.0} m vom Wrack entfernt");
 
             // Vom Startpunkt geradeaus hingehen, die Figur muss vor dem Terminal ankommen
             Set("state", 1);
             Set("dayMode", 1);
             Call("Spawn");
-            bool offered = false;
-            for (int step = 0; step < 90 * 8 && !offered; step++)
+            // Der Knopf speichert in PlayerPrefs, deshalb hier nur bis kurz davor gehen
+            bool reached = false;
+            for (int step = 0; step < 90 * 8 && !reached; step++)
             {
-                var key = (Vector3)((Matrix4x4)Call("KeyPose")).GetColumn(3);
-                Set("yaw", Mathf.Atan2(key.x - (float)Get("x"), key.z - (float)Get("z")));
+                AimAtKey();
                 Set("invul", 9f);
                 Call("InputFrame", 0f, 1f, 0f, 0f, false, false, false, false, false, false, false);
                 Call("Sim", Step);
-                offered = (int)Get("action") == SaveAction;
+                object key = Get("keyHull");
+                reached =
+                    Vector2.Distance(
+                        new Vector2((float)Of(key, "x"), (float)Of(key, "z")),
+                        new Vector2((float)Get("x"), (float)Get("z"))
+                    ) < 1.1f;
             }
-            Expect(offered, $"Seed {seed}: vom Startpunkt nicht zu erreichen");
+            Expect(reached, $"Seed {seed}: vom Startpunkt nicht zu erreichen");
+            for (int step = 0; step < 90; step++)
+            {
+                AimAtKey();
+                Call("InputFrame", 0f, 1f, 0f, 0f, false, false, false, false, false, false, false);
+                Call("Sim", Step);
+            }
+            Expect((float)Get("terminalSaved") > 5, $"Seed {seed}: der Knopf löst ohne Sprung aus");
             UnityEngine.Object.DestroyImmediate(world.gameObject);
         }
-        Debug.Log($"FernTerminal: 24 Welten, größte Störung {worst:0.00}, höchstens {farthest:0.0} m vom Wrack");
+        Debug.Log(
+            $"FernTerminal: 24 Welten, größte Störung {worst:0.00}, höchstens {farthest:0.0} m vom Wrack"
+        );
     }
 
     /// <summary>Der echte Ablauf mit Awake: spielen, speichern, laden, neues Spiel.</summary>
@@ -146,7 +163,6 @@ public static class FernTerminal
                 (float)Of(spot, "z") + Mathf.Cos(angle) * far,
                 0
             );
-            Expect((int)Get("action") != SaveAction, $"in {far:0} m Entfernung wird Speichern angeboten");
             Use();
         }
         Expect(Snapshot() == empty, "Taste E speichert auch fern vom Terminal");
@@ -173,9 +189,15 @@ public static class FernTerminal
         SaveHere();
         string first = Snapshot();
         foreach (string key in progress)
-            Expect(key == "fernlicht.wild" || PlayerPrefs.HasKey(key), key + " fehlt nach dem Speichern");
+            Expect(
+                key == "fernlicht.wild" || PlayerPrefs.HasKey(key),
+                key + " fehlt nach dem Speichern"
+            );
         DateTime moment = ((DateTime?)Get("savedAt")).Value;
-        Expect(Math.Abs((DateTime.UtcNow - moment).TotalSeconds) < 5, "falscher Zeitpunkt " + moment);
+        Expect(
+            Math.Abs((DateTime.UtcNow - moment).TotalSeconds) < 5,
+            "falscher Zeitpunkt " + moment
+        );
 
         // Danach weiterspielen: Der Spielstand bleibt, wie er ist
         Play("mit Spielstand", first);
@@ -190,14 +212,20 @@ public static class FernTerminal
         Expect(Snapshot() == first, "Laden schreibt den Spielstand");
         string[] rows = Rows();
         var described = ((string, string, string))Call("DescribeMoment", moment, false);
-        Expect(rows[1] == described.Item1 && rows[2] == described.Item2, "Anzeige zeigt " + rows[1] + " " + rows[2]);
+        Expect(
+            rows[1] == described.Item1 && rows[2] == described.Item2,
+            "Anzeige zeigt " + rows[1] + " " + rows[2]
+        );
 
         // Beliebig oft, jedes Mal mit neuem Zeitpunkt
         for (int i = 0; i < 3; i++)
         {
             string before = PlayerPrefs.GetString("fernlicht.savedAt");
             SaveHere();
-            Expect(PlayerPrefs.GetString("fernlicht.savedAt") != before, "Speichern geht nur einmal");
+            Expect(
+                PlayerPrefs.GetString("fernlicht.savedAt") != before,
+                "Speichern geht nur einmal"
+            );
         }
         string last = Snapshot();
 
@@ -221,14 +249,20 @@ public static class FernTerminal
         Call("SetCharacterAppearance");
         Play("neues Spiel", last);
         Start();
-        Expect(Progress() == wanted, $"nach einem ungespeicherten neuen Spiel geladen {Progress()} statt {wanted}");
+        Expect(
+            Progress() == wanted,
+            $"nach einem ungespeicherten neuen Spiel geladen {Progress()} statt {wanted}"
+        );
         Expect(Snapshot() == last, "ungespeichertes neues Spiel verändert den Spielstand");
         Restart();
         Start();
         SaveHere();
         Expect(Snapshot() != last, "neues Spiel lässt sich nicht speichern");
         Start();
-        Expect((int)Get("state") == 1 && (int)Get("hpSkillLevel") == 1, "gespeichertes neues Spiel lädt nicht");
+        Expect(
+            (int)Get("state") == 1 && (int)Get("hpSkillLevel") == 1,
+            "gespeichertes neues Spiel lädt nicht"
+        );
 
         // Alle Questschritte überstehen Speichern und Laden
         foreach (int stage in new[] { 0, 1, 3, 7, 8, 9, 10 })
@@ -264,7 +298,10 @@ public static class FernTerminal
             Expect(Progress() == sent, $"Schluss {ending}: geladen {Progress()} statt {sent}");
             // Die neue Welt eines laufenden Spiels behält ihn ebenfalls
             Call("RebuildWorld", 42);
-            Expect(Progress() == sent, $"Schluss {ending}: nach neuer Welt {Progress()} statt {sent}");
+            Expect(
+                Progress() == sent,
+                $"Schluss {ending}: nach neuer Welt {Progress()} statt {sent}"
+            );
         }
         string finished = Snapshot();
         Restart();
@@ -285,7 +322,10 @@ public static class FernTerminal
             string before = Snapshot();
             Start();
             Expect(
-                (int)Get("state") == 1 && (int)Get("stage") == 7 && (bool)Get("coat") && (int)Get("hpSkillLevel") == 5,
+                (int)Get("state") == 1
+                    && (int)Get("stage") == 7
+                    && (bool)Get("coat")
+                    && (int)Get("hpSkillLevel") == 5,
                 key + ": alter Spielstand lädt nicht: " + Progress()
             );
             Expect(Snapshot() == before, key + ": alter Spielstand wird beim Laden verändert");
@@ -298,7 +338,8 @@ public static class FernTerminal
     /// <summary>Alles, was bisher automatisch gespeichert hat. Danach muss der Spielstand unverändert sein.</summary>
     static void Play(string name, string before)
     {
-        void Same(string what) => Expect(Snapshot() == before, $"{name}: {what} schreibt Fortschritt");
+        void Same(string what) =>
+            Expect(Snapshot() == before, $"{name}: {what} schreibt Fortschritt");
         Call("BeginFromCharacterEditor");
         for (int i = 0; i < 90 * 7; i++)
             Call("Sim", Step);
@@ -394,7 +435,13 @@ public static class FernTerminal
         var hour = TimeSpan.FromHours(1);
         void Region(string region, string date, string time)
         {
-            var got = ((string date, string time, string zone))Call("DescribeMoment", moment, false, region, hour);
+            var got = ((string date, string time, string zone))Call(
+                "DescribeMoment",
+                moment,
+                false,
+                region,
+                hour
+            );
             Expect(
                 got.date == date && got.time == time && got.zone == "UTC+01:00",
                 $"{region}: {got.date} | {got.time} | {got.zone}"
@@ -412,13 +459,21 @@ public static class FernTerminal
         {
             foreach (bool words in new[] { false, true })
             {
-                var got = ((string date, string time, string zone))
-                    Call("DescribeMoment", moment, words, culture.Name, hour);
+                var got = ((string date, string time, string zone))Call(
+                    "DescribeMoment",
+                    moment,
+                    words,
+                    culture.Name,
+                    hour
+                );
                 Expect(
                     (bool)Call("HoloCovers", got.date) && (bool)Call("HoloCovers", got.time),
                     $"{culture.Name}: Zeichen fehlen in {got.date} {got.time}"
                 );
-                Expect(got.time.Contains("123456700"), $"{culture.Name}: Nanosekunden fehlen in {got.time}");
+                Expect(
+                    got.time.Contains("123456700"),
+                    $"{culture.Name}: Nanosekunden fehlen in {got.time}"
+                );
                 Expect(got.date.Length >= 8, $"{culture.Name}: unvollständiges Datum {got.date}");
             }
             regions++;
@@ -450,11 +505,18 @@ public static class FernTerminal
             fine |= ((DateTime)Call("PreciseNow")).Ticks % 10000 != 0;
         Expect(fine, "Uhr liefert nur Millisekunden");
 #if UNITY_EDITOR_WIN
-        using (var user = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Control Panel\International"))
+        using (
+            var user = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                @"Control Panel\International"
+            )
+        )
         {
             string wanted = user?.GetValue("sShortDate") as string,
                 got = (string)Call("RegionValue", null, 0x1Fu);
-            Expect(wanted == null || wanted == got, $"Datumsformat {got} statt {wanted} aus Windows");
+            Expect(
+                wanted == null || wanted == got,
+                $"Datumsformat {got} statt {wanted} aus Windows"
+            );
             var now = ((string, string, string))Call("DescribeMoment", DateTime.UtcNow, false);
             Debug.Log(
                 $"FernTerminal: {regions} Regionen, Windows {wanted}, CurrentCulture {CultureInfo.CurrentCulture.Name}, jetzt {now}"
@@ -480,7 +542,8 @@ public static class FernTerminal
         {
             Call("RestartGame");
         }
-        catch (TargetInvocationException problem) when (problem.InnerException is InvalidOperationException) { }
+        catch (TargetInvocationException problem)
+            when (problem.InnerException is InvalidOperationException) { }
     }
 
     /// <summary>Stellt die Figur ans Terminal und drückt E.</summary>
@@ -492,16 +555,58 @@ public static class FernTerminal
         Set("dialog", 0);
         Set("grapple", 0f);
         Call("GoToTerminal");
-        for (int i = 0; i < 90 * 3 && (int)Get("action") != SaveAction; i++)
+        // Hingehen und kurz vor dem Knopf springen
+        Set("terminalSaved", 99f);
+        for (int i = 0; i < 90 * 4 && (float)Get("terminalSaved") > 1; i++)
         {
+            object key = Get("keyHull");
+            float gap = Vector2.Distance(
+                new Vector2((float)Of(key, "x"), (float)Of(key, "z")),
+                new Vector2((float)Get("x"), (float)Get("z"))
+            );
+            AimAtKey();
             Set("invul", 9f);
-            Call("InputFrame", 0f, .5f, 0f, 0f, false, false, false, false, false, false, false);
+            Call(
+                "InputFrame",
+                0f,
+                gap > .25f ? 1f : 0f,
+                0f,
+                0f,
+                false,
+                false,
+                gap < 1.6f,
+                false,
+                false,
+                false,
+                false
+            );
             Call("Sim", Step);
         }
-        Expect((int)Get("action") == SaveAction, "vor dem Terminal wird Speichern nicht angeboten");
-        Use();
-        Expect((float)Get("terminalSaved") < .1f, "Taste E am Terminal wirkt nicht");
-        Expect((int)Get("action") == SaveAction, "nach dem Speichern lässt sich nicht gleich noch einmal speichern");
+        Expect((float)Get("terminalSaved") < .1f, "ein Sprung auf den Knopf speichert nicht");
+        for (int i = 0; i < 90 * 2; i++)
+        {
+            Set("invul", 9f);
+            Call("InputFrame", 0f, 0f, 0f, 0f, false, false, false, false, false, false, false);
+            Call("Sim", Step);
+        }
+        object hull = Get("keyHull");
+        Expect(
+            (bool)Get("grounded") && (float)Get("y") < (float)Of(hull, "top") - .4f,
+            "der Knopf wirft die Figur nicht auf den Boden zurück"
+        );
+        Expect((float)Get("terminalSaved") > 1.5f, "die Figur ist mehrmals auf dem Knopf gelandet");
+    }
+
+    static void AimAtKey()
+    {
+        object key = Get("keyHull");
+        Set(
+            "yaw",
+            Mathf.Atan2(
+                (float)Of(key, "x") - (float)Get("x"),
+                (float)Of(key, "z") - (float)Get("z")
+            )
+        );
     }
 
     static void Use()
@@ -556,16 +661,16 @@ public static class FernTerminal
     static string Snapshot() =>
         string.Join(
             "|",
-            Array.ConvertAll(
-                progress,
-                key =>
-                    !PlayerPrefs.HasKey(key)
-                        ? "-"
-                        : PlayerPrefs.GetInt(key, int.MinValue)
-                            + "/"
-                            + PlayerPrefs.GetFloat(key, float.MinValue).ToString("R", CultureInfo.InvariantCulture)
-                            + "/"
-                            + PlayerPrefs.GetString(key, "")
+            Array.ConvertAll(progress, key =>
+                !PlayerPrefs.HasKey(key)
+                    ? "-"
+                    : PlayerPrefs.GetInt(key, int.MinValue)
+                        + "/"
+                        + PlayerPrefs
+                            .GetFloat(key, float.MinValue)
+                            .ToString("R", CultureInfo.InvariantCulture)
+                        + "/"
+                        + PlayerPrefs.GetString(key, "")
             )
         );
 
@@ -607,7 +712,20 @@ public static class FernTerminal
                     SaveHere();
                     for (int i = 0; i < 30; i++) // noch einen Schritt näher
                     {
-                        Call("InputFrame", 0f, .5f, 0f, 0f, false, false, false, false, false, false, false);
+                        Call(
+                            "InputFrame",
+                            0f,
+                            .5f,
+                            0f,
+                            0f,
+                            false,
+                            false,
+                            false,
+                            false,
+                            false,
+                            false,
+                            false
+                        );
                         Call("Sim", Step);
                     }
                     Set("moveX", 0f);
@@ -641,9 +759,19 @@ public static class FernTerminal
     {
         Call("GoToTerminal");
         Call("DrawScene", 1.6f);
-        var draw = (Action)Delegate.CreateDelegate(typeof(Action), game, typeof(Fernlicht).GetMethod("DrawTerminal", Any));
-        var tick = (Action<float>)
-            Delegate.CreateDelegate(typeof(Action<float>), game, typeof(Fernlicht).GetMethod("TickTerminal", Any));
+        var draw = (Action)
+            Delegate.CreateDelegate(
+                typeof(Action),
+                game,
+                typeof(Fernlicht).GetMethod("DrawTerminal", Any)
+            );
+        var tick =
+            (Action<float>)
+                Delegate.CreateDelegate(
+                    typeof(Action<float>),
+                    game,
+                    typeof(Fernlicht).GetMethod("TickTerminal", Any)
+                );
         const int frames = 3000;
         for (int i = 0; i < 60; i++)
             draw();
@@ -662,7 +790,14 @@ public static class FernTerminal
     }
 
     /// <summary>Ein Bild nach einigen Schritten. gap = Abstand der Kamera vor dem Bildschirm, own = Kamera des Spiels.</summary>
-    static void Shot(string folder, string name, int steps, float gap, bool own = false, float side = 0)
+    static void Shot(
+        string folder,
+        string name,
+        int steps,
+        float gap,
+        bool own = false,
+        float side = 0
+    )
     {
         if (!own)
             Call("WarpTo", 0f, -9f, 0); // nicht im Bild
@@ -687,9 +822,15 @@ public static class FernTerminal
         {
             object spot = Get("terminal");
             float turn = (float)Of(spot, "a") + side;
-            var middle = new Vector3((float)Of(spot, "x"), (float)Of(spot, "y") + 1.95f, (float)Of(spot, "z"));
+            var middle = new Vector3(
+                (float)Of(spot, "x"),
+                (float)Of(spot, "y") + 1.95f,
+                (float)Of(spot, "z")
+            );
             camera.transform.position =
-                middle - new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * gap * 1.0f + Vector3.up * .1f;
+                middle
+                - new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * gap * 1.0f
+                + Vector3.up * .1f;
             camera.transform.LookAt(middle);
             camera.fieldOfView = 56;
         }
@@ -705,15 +846,16 @@ public static class FernTerminal
     }
 
     static object Of(object target, string name) =>
-        (target.GetType().GetField(name, Any) ?? throw new Exception("Feld " + name + " gibt es nicht")).GetValue(
-            target
-        );
+        (
+            target.GetType().GetField(name, Any)
+            ?? throw new Exception("Feld " + name + " gibt es nicht")
+        ).GetValue(target);
 
     static void Put(object target, string name, object value) =>
-        (target.GetType().GetField(name, Any) ?? throw new Exception("Feld " + name + " gibt es nicht")).SetValue(
-            target,
-            value
-        );
+        (
+            target.GetType().GetField(name, Any)
+            ?? throw new Exception("Feld " + name + " gibt es nicht")
+        ).SetValue(target, value);
 
     static object Get(string name) => Of(game, name);
 

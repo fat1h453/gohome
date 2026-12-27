@@ -27,10 +27,24 @@ public sealed partial class Fernlicht
         if (!lensMaterial)
             return;
         bool inGame = state == StatePlaying || Fallen || state == StateRescue && !rescueCarry;
-        lensMaterial.SetFloat("_Strength", characterEditorOpen ? 0 : screenEffects);
+        lensMaterial.SetFloat(
+            "_Strength",
+            characterEditorOpen ? 0
+                : InRealm ? screenEffects * cfg.realmRim
+                : screenEffects
+        );
         lensMaterial.SetFloat("_Phase", clock);
         lensMaterial.SetFloat("_Aspect", aspect);
         lensMaterial.SetVector("_Biome", new Vector4(leaf, dust, snow, tide));
+        // Flacher, gemalter Rand je Biom
+        lensMaterial.SetVector(
+            "_Rim",
+            new Vector4(cfg.rimAutumn, cfg.rimDesert, cfg.rimSnow, cfg.rimWater)
+        );
+        lensMaterial.SetVector(
+            "_RimMore",
+            new Vector4(cfg.rimJungle, cfg.rimSize, cfg.rimMotion, inGame ? 1 : 0)
+        );
         lensMaterial.SetVector(
             "_Body",
             new Vector4(
@@ -51,8 +65,7 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Stärke des Gefahrenhinweises. Ohne Upgrade ist er aus, im Debug-Menü lässt er sich einschalten.</summary>
-    float DangerGlow() =>
-        glowUpgrade || cfg.dangerGlow > .5f ? threatLevel * cfg.threatHint : 0;
+    float DangerGlow() => glowUpgrade || cfg.dangerGlow > .5f ? threatLevel * cfg.threatHint : 0;
 
     /// <summary>
     /// Sucht das gefährlichste Tier in der Nähe. Der Bildrand leuchtet auf dessen Seite,

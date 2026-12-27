@@ -61,7 +61,7 @@ public sealed partial class Fernlicht
         DrawCarried();
     }
 
-    /// <summary>Kopf mit Frisur und Kopfbedeckung.</summary>
+    /// <summary>Kopf mit Frisur, im Schneeanzug mit Kapuze.</summary>
     void DrawHead(int suit)
     {
         // Eine Drehung zur Seite soll waagerecht bleiben, auch wenn der Oberkörper geneigt ist
@@ -73,15 +73,11 @@ public sealed partial class Fernlicht
         {
             Head("polarHood");
             if (characterHairStyle != 3)
-                Head("locksCold" + characterGender);
+                Head("locksHood" + characterHairStyle); // dieselbe Frisur, passend für die Kapuze
             return;
         }
         if (characterHairStyle != 3)
-            Head("locks" + characterHairStyle + (characterHeadwear % 2));
-        if (characterHeadwear % 2 == 1)
-            Head("trailCap");
-        if (characterHeadwear >= 2)
-            Head("phones");
+            Head("locks" + characterHairStyle + "0");
     }
 
     /// <summary>Zeichnet einen Arm und liefert die Mitte der Hand im Koordinatensystem des Oberkörpers.</summary>
@@ -104,12 +100,7 @@ public sealed partial class Fernlicht
     void DrawCarried()
     {
         float swing = Sin(stepPhase) * striding + 6 * landing.at;
-        // Ein Seil, das gerade aufgehoben wird, ist noch in der Hand
-        bool stowing =
-            gesture == GesturePick
-            && gestureItem != null
-            && gestureClock < .84f * gestureSeconds[gesture];
-        int stored = stowing ? 0 : ropes;
+        int stored = Stowing("rope") ? 0 : ropes; // fliegt noch, siehe Player/Fernlicht.Stow.cs
         if (stored >= 3)
         {
             Put("rope", -.271f, .069f, -.187f, 0, 1.47f, .22f, .246f, .246f, .246f, true);
@@ -130,7 +121,8 @@ public sealed partial class Fernlicht
         }
         else if (stored != 0)
             Put("rope", -.237f, .091f, -.21f, 0, 1.47f, .22f, .33f, .33f, .33f, true);
-        if (rod)
+        DrawBananaOnPack(swing);
+        if (rod && !Stowing("rod"))
             DrawRod();
         if (!HasGrapple && stinger)
             Part("sting", .246f, .027f, -.161f, .27f, .119f);
@@ -173,7 +165,9 @@ public sealed partial class Fernlicht
                 elbow -= .67f * speaking;
             }
             // Im Sitzen liegen die Hände auf den Knien, im Gehen schwingen sie mit
-            arm += .4f * hostPace * Sin(hostStride) * s - .62f * hostSeat * (s == 1 ? 1 - speaking : 1);
+            arm +=
+                .4f * hostPace * Sin(hostStride) * s
+                - .62f * hostSeat * (s == 1 ? 1 - speaking : 1);
             elbow -= .6f * hostSeat * (s == 1 ? 1 - speaking : 1);
             arm = Lerp(arm, (s == 1 ? -1.03f : -.89f) + guardPitch, aiming) + recoil;
             elbow = Lerp(elbow, s == 1 ? -.53f : -.74f, aiming);

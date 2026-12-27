@@ -104,6 +104,7 @@ public sealed partial class Fernlicht
         TextIgloo = "Igloo",
         TextFeedback = "Feedback",
         TextStar = "Respawn item",
+        TextStation = "Breathing canisters",
         TextTerminal = "Terminal",
         TextHud = "HUD",
         TextStats = "V-tistics",
@@ -123,6 +124,7 @@ public sealed partial class Fernlicht
         TextIgloo,
         TextFeedback,
         TextStar,
+        TextStation,
         TextTerminal,
         TextHud,
         TextStats,
@@ -155,14 +157,29 @@ public sealed partial class Fernlicht
             "Gorilla under the boulder",
             "He is stuck under that boulder! My fishing rod might lift it."
         ),
-        ("say.needRod", TextPlayer, "Boulder, without the rod", "That boulder is too heavy. I need my fishing rod."),
+        (
+            "say.needRod",
+            TextPlayer,
+            "Boulder, without the rod",
+            "That boulder is too heavy. I need my fishing rod."
+        ),
         ("say.thanks", TextPlayer, "Animals say thank you", "They are thanking me! All of them!"),
         ("say.greeting", TextPlayer, "Animals say hello", "Hello, my friends!"),
-        ("feedback.follow", TextPlayer, "Gorilla follows", "Come along, big one! Press {0} again to send him home."),
-        ("feedback.stay", TextPlayer, "Gorilla goes home", "Go home to your banana tree. I will find you there."),
+        (
+            "feedback.follow",
+            TextPlayer,
+            "Gorilla follows",
+            "Come along, big one! Press {0} again to send him home."
+        ),
+        (
+            "feedback.stay",
+            TextPlayer,
+            "Gorilla goes home",
+            "Go home to your banana tree. I will find you there."
+        ),
         (
             "feedback.air",
-            TextPlayer,
+            TextStation,
             "At a breathing station",
             "The air is filtered here. I can breathe again."
         ),
@@ -180,26 +197,81 @@ public sealed partial class Fernlicht
             "I need a fish for my soup. Here, take this snowball glove. Maybe it will help."
         ),
         ("inuit.waiting", TextInuit, "Still waiting", "I still need a fish for my soup."),
-        ("inuit.thanks", TextInuit, "Gets the fish", "What a fish! Come inside, soup for two. I'll go ahead."),
-        ("inuit.invite", TextInuit, "Waits in the igloo", "Take the empty chair. The soup is getting cold!"),
-        ("inuit.reminder", TextInuit, "After the talk", "The jungle needs you. Take your fishing rod with you!"),
-        ("inuit.friend", TextInuit, "After the rescue", "The howling has stopped. You did well, my friend."),
+        (
+            "inuit.thanks",
+            TextInuit,
+            "Gets the fish",
+            "What a fish! Come inside, soup for two. I'll go ahead."
+        ),
+        (
+            "inuit.invite",
+            TextInuit,
+            "Waits in the igloo",
+            "Take the empty chair. The soup is getting cold!"
+        ),
+        (
+            "inuit.reminder",
+            TextInuit,
+            "After the talk",
+            "The jungle needs you. Take your fishing rod with you!"
+        ),
+        (
+            "inuit.friend",
+            TextInuit,
+            "After the rescue",
+            "The howling has stopped. You did well, my friend."
+        ),
         ("inuit.sleep", TextInuit, "Asleep in the igloo", "zZzZzZz"),
         ("inuit.fish", TextInuit, "Soup (unused)", "I need a fish for my soup."),
         // Gespräch im Iglu, abwechselnd Inuit und Spielfigur. Eine leere Zeile entfällt.
-        ("visit.1", TextIgloo, "1  Inuit", "Sit down! Six legs, that chair. Four always wobble on ice."),
-        ("visit.2", TextIgloo, "2  Player", "It is so warm in here. And that soup smells wonderful."),
+        (
+            "visit.1",
+            TextIgloo,
+            "1  Inuit",
+            "Sit down! Six legs, that chair. Four always wobble on ice."
+        ),
+        (
+            "visit.2",
+            TextIgloo,
+            "2  Player",
+            "It is so warm in here. And that soup smells wonderful."
+        ),
         ("visit.3", TextIgloo, "3  Inuit", "That is your fish. Eat, you earned half of it."),
         ("visit.4", TextIgloo, "4  Player", "Thank you. I just want to find my way home."),
-        ("visit.5", TextIgloo, "5  Inuit", "Listen first. Last night my radio crackled. No voice. Only howling, from the jungle."),
+        (
+            "visit.5",
+            TextIgloo,
+            "5  Inuit",
+            "Listen first. Last night my radio crackled. No voice. Only howling, from the jungle."
+        ),
         ("visit.6", TextIgloo, "6  Player", "The jungle? That is where I crashed."),
-        ("visit.7", TextIgloo, "7  Inuit", "Then the ground shook. My soup jumped right out of its bowl."),
+        (
+            "visit.7",
+            TextIgloo,
+            "7  Inuit",
+            "Then the ground shook. My soup jumped right out of its bowl."
+        ),
         ("visit.8", TextIgloo, "8  Player", "What can shake the ground from so far away?"),
-        ("visit.9", TextIgloo, "9  Inuit", "Something fell. Something big and round. And then the big one cried out. He never cries."),
+        (
+            "visit.9",
+            TextIgloo,
+            "9  Inuit",
+            "Something fell. Something big and round. And then the big one cried out. He never cries."
+        ),
         ("visit.10", TextIgloo, "10  Player", "The gorilla? He threw me across half the jungle."),
-        ("visit.11", TextIgloo, "11  Inuit", "Now he is afraid. And all the monkeys are calling for help."),
+        (
+            "visit.11",
+            TextIgloo,
+            "11  Inuit",
+            "Now he is afraid. And all the monkeys are calling for help."
+        ),
         ("visit.12", TextIgloo, "12  Player", "Then I have to go back."),
-        ("visit.13", TextIgloo, "13  Inuit", "Take your fishing rod. A good rod lifts more than fish."),
+        (
+            "visit.13",
+            TextIgloo,
+            "13  Inuit",
+            "Take your fishing rod. A good rod lifts more than fish."
+        ),
         // Kommentare, die bisher nur als Stimme zu hören sind
         ("feedback.pain", TextFeedback, "Hit (voice)", "Ouch! That hurts!"),
         ("feedback.cold", TextFeedback, "Freezing (voice)", "I'm freezing!"),
@@ -213,6 +285,51 @@ public sealed partial class Fernlicht
         ),
         ("feedback.dawn", TextFeedback, "Morning (voice)", "The sun is back. That feels better."),
         ("feedback.rope", TextFeedback, "Rope found (voice)", "This will come in handy."),
+        (
+            "feedback.squid",
+            TextFeedback,
+            "King squid defeated",
+            "A frozen banana? The gorilla would love that."
+        ),
+        ("feedback.banana", TextFeedback, "Ice banana taken", "I'll bring it to the gorilla."),
+        (
+            "feedback.bananaEarly",
+            TextFeedback,
+            "Ice banana taken, gorilla not free yet",
+            "I'll keep it for the gorilla."
+        ),
+        (
+            "feedback.apeIce",
+            TextFeedback,
+            "Gorilla ate the ice banana",
+            "Four arms! Now he can take on the yeti."
+        ),
+        (
+            "feedback.apeBeaten",
+            TextFeedback,
+            "Gorilla lost against the yeti",
+            "The yeti is too strong for him. He needs more power."
+        ),
+        ("feedback.yeti", TextFeedback, "Yeti defeated", "He dropped an antenna. In one piece!"),
+        (
+            "feedback.antenna",
+            TextFeedback,
+            "New antenna attached",
+            "It's sending! Maybe someone out there hears me."
+        ),
+        ("feedback.dragon", TextFeedback, "Dragon arrives", "Is that... a dragon in armor?"),
+        (
+            "feedback.realm",
+            TextFeedback,
+            "Arrival in the knight universe",
+            "A castle. And foxes. This is not home."
+        ),
+        (
+            "feedback.king",
+            TextFeedback,
+            "In front of the king and queen",
+            "Your Majesties! I just want to go home."
+        ),
         ("feedback.monkey", TextFeedback, "Monkey loot (voice)", "That monkey had a rope!"),
         (
             "feedback.boots",
@@ -248,7 +365,7 @@ public sealed partial class Fernlicht
         ("terminal.saved", TextTerminal, "Display: just saved", "SESSION SAVED"),
         ("terminal.never", TextTerminal, "Display: nothing saved", "NO SAVE YET"),
         ("terminal.unknown", TextTerminal, "Display: save without a time", "TIME UNKNOWN"),
-        ("terminal.hint", TextTerminal, "Display: hint, {0} = button", "PRESS {0} TO SAVE"),
+        ("terminal.hint", TextTerminal, "Display: hint", "JUMP ON THE BUTTON TO SAVE"),
         ("terminal.done", TextTerminal, "Player after saving", "Saved. I can carry on from here."),
         // Anzeigen im Spiel
         ("intro.title", TextHud, "Intro screen", "Made with fantasy by FT <3"),
@@ -265,6 +382,7 @@ public sealed partial class Fernlicht
         ("prompt.sit", TextHud, "Use prompt: chair", "Sit down"),
         ("prompt.next", TextHud, "Use prompt: next line", "Next"),
         ("prompt.fling", TextHud, "Use prompt: boulder", "Hook the boulder"),
+        ("prompt.dragon", TextHud, "Dragon: fly home", "Fly home"),
         ("prompt.follow", TextHud, "Use prompt: gorilla", "Follow me"),
         ("prompt.stay", TextHud, "Use prompt: gorilla follows", "Go home"),
         ("time.day", TextHud, "Clock: day", "day"),
@@ -349,6 +467,9 @@ public sealed partial class Fernlicht
         ("options.invert", TextOptions, "Invert look", "Invert vertical look"),
         ("options.statsKey", TextOptions, "Hologram key", "V-tistics key"),
         ("options.respawnKey", TextOptions, "Respawn item key", "Respawn item key"),
+        ("options.fistKey", TextOptions, "Fists key", "Fists key"),
+        ("options.gloveKey", TextOptions, "Snowball glove key", "Snow glove key"),
+        ("options.wheelSwap", TextOptions, "Mouse wheel switches", "Wheel switches"),
         ("options.sprintToggle", TextOptions, "Sprint toggle", "Sprint Toggle"),
         ("options.crouchToggle", TextOptions, "Crouch toggle", "Crouch Toggle"),
         ("options.resolution", TextOptions, "Resolution", "Resolution"),
@@ -359,7 +480,12 @@ public sealed partial class Fernlicht
         ("options.fps", TextOptions, "Frame rate", "{0} FPS"),
         ("options.unlimited", TextOptions, "No frame rate limit", "Unlimited"),
         ("options.lite", TextOptions, "Simple graphics", "Simple graphics"),
-        ("options.liteNote", TextOptions, "Note: simple graphics", "Simple graphics and a lower resolution run faster and keep the device cooler."),
+        (
+            "options.liteNote",
+            TextOptions,
+            "Note: simple graphics",
+            "Simple graphics and a lower resolution run faster and keep the device cooler."
+        ),
         ("options.sync", TextOptions, "Vertical sync", "Vertical sync"),
         (
             "options.syncOn",
@@ -402,6 +528,9 @@ public sealed partial class Fernlicht
         ("controls.stats", TextControls, "Hologram", "V-tistics"),
         ("controls.stats.pad", TextControls, "Hologram: controller", "Y"),
         ("controls.respawn", TextControls, "Respawn item", "Place respawn item"),
+        ("controls.weapon", TextControls, "Fists or glove", "Fists / snow glove"),
+        ("controls.weapon.wheel", TextControls, "Fists or glove: mouse", "Mouse wheel"),
+        ("controls.weapon.pad", TextControls, "Fists or glove: controller", "D-pad left / right"),
         ("controls.respawn.pad", TextControls, "Respawn item: controller", "R3"),
         // Figureneditor
         ("look.title", TextLook, "Title", "EXPLORER"),
@@ -417,11 +546,6 @@ public sealed partial class Fernlicht
         ("look.bun", TextLook, "Hair 5", "Bun"),
         ("look.braid", TextLook, "Hair 6", "Braid"),
         ("look.hairColor", TextLook, "Hair color", "Hair color"),
-        ("look.headwear", TextLook, "Headwear", "Headwear"),
-        ("look.none", TextLook, "Headwear 1", "None"),
-        ("look.cap", TextLook, "Headwear 2", "Cap"),
-        ("look.headset", TextLook, "Headwear 3", "Headset"),
-        ("look.both", TextLook, "Headwear 4", "Both"),
         ("look.pack", TextLook, "Backpack color", "Backpack color"),
         ("look.portrait", TextLook, "Show portrait", "Portrait"),
         ("look.fullBody", TextLook, "Show full body", "Full body"),
@@ -436,8 +560,18 @@ public sealed partial class Fernlicht
         ),
         ("hint.pause.keys", TextHints, "Pause: keyboard", "Esc  back to the game"),
         ("hint.result.pad", TextHints, "End: controller", "D-pad  select      A  confirm"),
-        ("hint.look.pad", TextHints, "Character: controller", "D-pad  select    A  confirm    Right stick  rotate"),
-        ("hint.look.keys", TextHints, "Character: mouse", "Drag the explorer or use the arrow keys to rotate"),
+        (
+            "hint.look.pad",
+            TextHints,
+            "Character: controller",
+            "D-pad  select    A  confirm    Right stick  rotate"
+        ),
+        (
+            "hint.look.keys",
+            TextHints,
+            "Character: mouse",
+            "Drag the explorer or use the arrow keys to rotate"
+        ),
         (
             "hint.hud.pad",
             TextHints,
@@ -457,6 +591,7 @@ public sealed partial class Fernlicht
         ("touch.use", TextTouch, "Use", "USE"),
         ("touch.sneak", TextTouch, "Sneak", "SNEAK"),
         ("touch.run", TextTouch, "Run", "RUN"),
+        ("touch.weapon", TextTouch, "Fists or glove", "SWAP"),
         ("touch.star", TextTouch, "Respawn item", "R"),
         ("touch.stats", TextTouch, "Hologram", "STATS"),
         ("touch.pause", TextTouch, "Pause", "PAUSE"),

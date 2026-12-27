@@ -42,6 +42,8 @@ public sealed partial class Fernlicht
     /// <summary>Bestimmt die Himmelsrichtung eines Punktes: 0 Mitte, 1 Norden, 2 Osten, 3 Süden, 4 Westen.</summary>
     int Side(float a, float c)
     {
+        if (RealmPoint(a))
+            return 0;
         if (Max(Abs(a), Abs(c)) <= 65)
             return 0;
         if (Abs(a) > Abs(c))
@@ -80,6 +82,8 @@ public sealed partial class Fernlicht
     /// <summary>Rechnet einen Weltpunkt zurück in die ungedrehte Wüste (X). Ab 87 beginnt das Plateau hinter der Schlucht.</summary>
     float DX(float a, float c)
     {
+        if (RealmPoint(a))
+            return 0;
         return RX(2, a, -c);
     }
 
@@ -92,12 +96,16 @@ public sealed partial class Fernlicht
     /// <summary>Abstand zum Rand der Insel. Negativ bedeutet innerhalb.</summary>
     float Edge(float a, float c)
     {
+        if (RealmPoint(a))
+            return RealmEdge(a, c);
         return Min(Dist(a, c), Dist(Max(Abs(a), Abs(c)) - 130, Min(Abs(a), Abs(c)))) - 76;
     }
 
     /// <summary>Geländehöhe an einem Weltpunkt, einschließlich Teichen, Schlucht und Wüstenplateaus.</summary>
     float H(float wx, float wz)
     {
+        if (RealmPoint(wx))
+            return RealmGround(wx, wz);
         int k = Zone(wx, wz);
         float a = RX(k, wx, -wz),
             c = RZ(k, -wx, wz);
@@ -557,6 +565,8 @@ public sealed partial class Fernlicht
         HideDesertCanisters();
         PlaceIglooRoom();
         PlaceBoulder();
+        PlaceTreeHulls();
+        PlaceRealm();
         ResetStations();
         ClearHazards();
         ResetWorld(0);
@@ -571,6 +581,7 @@ public sealed partial class Fernlicht
     /// <summary>Setzt den Seed (0 = zufällig) und würfelt die Welt aus. Vermeidet zweimal hintereinander dieselbe Biom-Anordnung.</summary>
     void Roll(int requested)
     {
+        iglooLevel = false; // sonst verschiebt das Plateau der vorigen Welt das neue Iglu, trotz gleichem Seed
         int previous = LastLayout();
         do
         {
@@ -648,7 +659,7 @@ public sealed partial class Fernlicht
         if (stage >= StageFish)
         {
             creatures[14].health = 0;
-            creatures[14].respawn = cfg.respawnTime;
+            StartRespawn(creatures[14]);
         }
         life = hp;
         water = hydration;

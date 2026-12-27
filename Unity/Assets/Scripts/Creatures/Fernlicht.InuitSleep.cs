@@ -37,18 +37,26 @@ public sealed partial class Fernlicht
         bool night =
             cfg.inuitSleeps > .5f
             && nightLevel >= Max(.02f, cfg.inuitSleepFrom - (inuitBedtime ? .2f : 0));
-        // Er lässt niemanden mitten im Gespräch stehen, und wer zur Suppe eingeladen ist, findet die Tür offen
+        // Er lässt niemanden mitten im Gespräch stehen. Eine Einladung zur Suppe gilt nachts nicht, wenn die Tür
+        // verriegelt ist, dann wartet er am Morgen wieder.
         if (
             night
             && !inuitBedtime
-            && (dialog != 0 || feedbackTimer > 0 && speaker == 1 || Visiting || ending == EndingInvited)
+            && (
+                dialog != 0
+                || feedbackTimer > 0 && speaker == 1
+                || Visiting
+                || ending == EndingInvited && cfg.inuitLocked < .5f
+            )
         )
             night = false;
         inuitBedtime = night;
         // Wer gerade erst ankommt, sieht den fertigen Zustand
         bool far = fade > .9f || D(nx, nz) > 60;
-        // Den Weg an seinen Tisch und zurück geht er wie beim Besuch, siehe TickHost. Die Tür schließt niemanden ein.
-        float shut = inuitBedtime && hostSeat >= 1 && !InsideIgloo() ? 1 : 0;
+        // Den Weg an seinen Tisch und zurück geht er wie beim Besuch, siehe TickHost. Die Tür schließt niemanden ein, aber
+        // einmal zu, bleibt sie bis zum Morgen verriegelt: Auch wer davorsteht, öffnet sie nicht.
+        bool locked = cfg.inuitLocked > .5f && inuitDoor >= 1 && !InIglooRoom();
+        float shut = inuitBedtime && hostSeat >= 1 && (locked || !InsideIgloo()) ? 1 : 0;
         if (inuitDoor != shut)
         {
             if (!far && (inuitDoor == 0 || inuitDoor == 1))
@@ -71,9 +79,11 @@ public sealed partial class Fernlicht
             SoundAt("snore", cfg.inuitSnore, nx - 3, H(nx, nz) + 1.2f, nz - 1.5f);
     }
 
+    /// <summary>Steht die Figur im Raum hinter der Tür?</summary>
+    bool InIglooRoom() => Dist(x - nx + 3, z - nz + 7) < 3.9f;
+
     /// <summary>Steht die Figur im Iglu oder in der Türöffnung?</summary>
-    bool InsideIgloo() =>
-        Dist(x - nx + 3, z - nz + 7) < 3.9f || Abs(x - nx + 3) < 1.25f && z < nz - 1 && z > nz - 7;
+    bool InsideIgloo() => InIglooRoom() || Abs(x - nx + 3) < 1.25f && z < nz - 1 && z > nz - 7;
 
     /// <summary>Zeichnet den Inuit, wo er gerade ist, und die Tür des Iglus.</summary>
     void DrawInuitCamp()
@@ -86,7 +96,19 @@ public sealed partial class Fernlicht
         if (inuitDoor <= 0)
             return;
         Vector3 door = IglooDoor;
-        Put(IglooDoorId, door.x, door.y - 2.35f * (1 - Curve(inuitDoor)), door.z, 0, 0, 0, 1, 1, 1, false);
+        Put(
+            IglooDoorId,
+            door.x,
+            door.y - 2.35f * (1 - Curve(inuitDoor)),
+            door.z,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            false
+        );
     }
 
     /// <summary>"zZzZzZz" über dem Eingang, schwillt mit jedem Schnarchen an.</summary>

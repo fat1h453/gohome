@@ -79,7 +79,7 @@ Gerendert wird je Objekt mit `Graphics.DrawMesh` in `Put`. Die Spiellogik nutzt 
 
 - `ropes`: 1 Seil A, 2 Seil B, 3 beide. Ab 3 ist der Haken nutzbar.
 - `peak`: aktueller Anker, 0 Tor, 1-5 Felsvorsprünge.
-- `action`: 1/2 Seil, 3 Stachel, 7 reden, 9 Fisch abgeben, 10 Haken zum Nachbaranker, 11 Heilstation, 12 Truhe, 13 Haken aus der Wüste, 14 angeln, 15 Angel aufheben, 16 am Terminal speichern.
+- `action`: 1/2 Seil, 3 Stachel, 7 reden, 9 Fisch abgeben, 10 Haken zum Nachbaranker, 11 Heilstation, 12 Truhe, 13 Haken aus der Wüste, 14 angeln, 15 Angel aufheben, 23 Drache im Ritter-Universum. Gegenstände werden seit dem KI-Plan vom 27.12.2026 durch Berühren aufgehoben, gespeichert wird mit einem Sprung auf den Knopf am Terminal.
 - `coat`, `rod`, `laser`, `stinger`: Anzug, Angel, Schneeballhandschuh, Stachel. `laser` ist ein alter Name.
 - `speaker`: 0 Spieler, 1 Inuit, 2 Funk, 3 Respawnkanister.
 - `dayMode`: 0 automatisch, 1 Tag, 2 Nacht.
@@ -91,7 +91,7 @@ Gerendert wird je Objekt mit `Graphics.DrawMesh` in `Put`. Die Spiellogik nutzt 
 - Reihenfolge: `Roll` → `Shuffle` (Regionen, Gorilla, Teich, Bienenstock, Seile, Inuit, Truhe) → `Layout` (Wasserteich, Anker, Tiere) → `ReadLand` (Boden, Props) → `Sites` → `BuildHulls`.
 - **Der Seed bestimmt die Welt nur, solange Reihenfolge und Anzahl aller `Rand`-Aufrufe gleich bleiben.** Schon ein zusätzliches `Prop` verändert alles Nachfolgende.
 - `RebuildWorld` (Debug-Menü) baut neu auf und behält Quest, Ausrüstung, Leben, Wasser und Hitze.
-- Seeds werden nicht gespeichert. Jeder Programmstart erzeugt eine neue Welt.
+- Der Seed steht im Spielstand. Laden stellt dieselbe Welt wieder her, ein neues Spiel würfelt eine neue.
 
 ### Rotation der Außenregionen
 
@@ -241,7 +241,7 @@ Die frühere Unterbrechung ab dem Gorilla ist behoben, siehe B-01 in [BUGFIXES.m
 
 - Fortschritt wird nur am Terminal beim Flugzeugwrack gespeichert (`SaveSession`), nie automatisch.
 - `RestartGame` beginnt ein neues Spiel, der Spielstand bleibt bis zum nächsten Speichern liegen. Debug-Werte bleiben.
-- Der Todesbildschirm bietet nur Neustart oder Beenden. Wer dort beendet, behält den letzten Spielstand.
+- Nach dem Tod lädt der letzte Spielstand. `fernlicht.session` enthält Seed, Ort, Uhrzeit, HP, Tiere und liegende Gegenstände (`Core/Fernlicht.Session.cs`).
 
 ## 10. Audio
 
@@ -290,7 +290,7 @@ Touch-Steuerung ist nur auf Mobilgeräten aktiv (`Application.isMobilePlatform`)
 
 ## 16. Build
 
-- `FernBuild.Windows` baut nach `Game-Build/Fernlicht.exe`, `FernBuild.AndroidApk` nach `Android/Fernlicht.apk`.
+- `FernBuild.Windows` baut nach `Game-Build/Fernlicht.exe`, `FernBuild.AndroidApk` nach `Android-Game-Build/Fernlicht.apk` (nicht in Git).
 - `Unity-Start.cmd` baut nur, wenn noch kein Build vorhanden ist, und startet ihn dann.
 - Ein Headless-Build des unveränderten Stands mit 6000.3.10f1 war laut Auftrag erfolgreich, mit einer Shader-Warnung in `Island.shader`.
 - `_android_build/` enthält eine identische Kopie von `Fernlicht.cs`. `Unity-Android-Build.log` zeigt einen Abbruch mit Code 1 auf einem anderen Rechner.
@@ -329,9 +329,9 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 
 **Respawnkanister:** knallgelbes R mit einem Auge in der oberen Öffnung, fällt mit 12 % Wahrscheinlichkeit von besiegten Gegnern, höchstens einer im Besitz. Platzieren mit R, Markierung im Kompass. Stirbt die Figur, hilft zuerst der getragene am Todesort beim Aufstehen; nur ohne ihn trägt der platzierte sie zu seinem Platz. Beide beatmen sie mit CO2 auf 60 % Leben, danach gelten 6 s Schutz, und fliegen für immer davon. Code: `Player/Fernlicht.RespawnStar.cs`, `Player/Fernlicht.Revival.cs`.
 
-**Speicherterminal:** schwebt halb kaputt am Flugzeugwrack, der einzige Ort zum Speichern (E). Die Projektion zeigt den Zeitpunkt der letzten Speicherung im Format und in der Zeitzone des Systems, mit neun Nachkommastellen. Code: `World/Fernlicht.Terminal.cs`, `Rendering/Fernlicht.TerminalRendering.cs`, `Core/Fernlicht.SaveTime.cs`, `UI/Fernlicht.HoloFont.cs`.
+**Speicherterminal:** schwebt halb kaputt am Flugzeugwrack, der einzige Ort zum Speichern (Sprung auf den Knopf am Roboterarm, `World/Fernlicht.SaveButton.cs`, `Rendering/Fernlicht.RobotArm.cs`). Die Projektion zeigt den Zeitpunkt der letzten Speicherung im Format und in der Zeitzone des Systems, mit neun Nachkommastellen. Code: `World/Fernlicht.Terminal.cs`, `Rendering/Fernlicht.TerminalRendering.cs`, `Core/Fernlicht.SaveTime.cs`, `UI/Fernlicht.HoloFont.cs`.
 
-**Figur:** vier Gesichtsausdrücke je Geschlecht (Wechsel unter 75, 45 und 20 % der HP), zerrissene Startkleidung mit kaputten Gürtel-LEDs, geknickter Antenne und totem Bedienfeld am linken Unterarm, eckige CO2-Anzeige auf der Brust, Winteranzug in Weiß und Blau. Der Editor beginnt jedes Mal mit einer zufälligen Figur. Code: `Player/Fernlicht.Expression.cs`, `Player/Fernlicht.Outfit.cs`, `RandomizeLook`.
+**Figur:** vier Gesichtsausdrücke je Geschlecht (Wechsel unter 75, 45 und 20 % der HP), zerrissene Startkleidung mit kaputten Gürtel-LEDs, geknickter Antenne und totem Bedienfeld am linken Unterarm, eckige CO2-Anzeige auf der Brust, Winterkleidung aus weiß-blauer Jacke mit Fellkapuze, blauer Plusterhose und braunen Stiefeln. Der Editor beginnt jedes Mal mit einer zufälligen Figur. Code: `Player/Fernlicht.Expression.cs`, `Player/Fernlicht.Outfit.cs`, `RandomizeLook`.
 
 **Wasserbiom:** strömender Regen in zwei Schichten mit Aufschlägen am Boden, Gewitter alle 5 bis 13 s mit sichtbaren Blitzen, die die Umgebung aufhellen. Code: `World/Fernlicht.Storm.cs`.
 
@@ -339,7 +339,7 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 
 **Leuchtdistanzen:** je Objektart ein Regler, 39 auf der Debug-Seite Glow, dazu je Tierart auf der Seite Animals. Code: `Rendering/Fernlicht.Glow.cs`.
 
-**Atmungskanister:** Häufigkeit 0 bis 3x auf der Debug-Seite Climate, bei 1x stehen je nach Seed 10 oder 11 in der Welt. Zusätzliche stehen nie in der Wüste. Code: `World/Fernlicht.Stations.cs`.
+**Atmungskanister:** eigene Debug-Seite Breathing Canisters mit Häufigkeit je Biom (0 bis 3x) und Leuchtdistanz. Bei 1x stehen je nach Seed 10 oder 11 in der Welt, in der Wüste von Haus aus keine. Code: `World/Fernlicht.Stations.cs`.
 
 **Klänge:** eigene Schritte und Landungen auf Laub im Herbst, dazu Rascheln und Blätterfall. Jeder Schritt besteht aus vielen einzeln knickenden und reibenden Blättern, nicht aus Rauschen (`Audio/Fernlicht.Footsteps.cs`). Die Umgebungsschleifen heißen jetzt `bed*_day` und `bed*_night`.
 
@@ -376,7 +376,7 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - **Affen** klettern, hängen kopfüber am Schwanz und schwingen an Lianen zum nächsten Baum. **Papageien** sitzen zwischen den Runden auf Ästen (`Creatures/Fernlicht.TreeLife.cs`).
 - **Krabben:** Die acht Krabben des Hinterhalts warten im Boden und graben sich nacheinander aus. Die drei übrigen leben sichtbar an ihrem Platz.
 - **Beute:** Seil und Stiefel sieht man schon am lebenden Tier. Das Seil trägt nur ein Affe (`ropeCarrier`). Gefallene Beute schwebt, dreht sich, schwankt und leuchtet (`Hover`, `LootGlow`).
-- **Nachttiere:** Eule mit Gummifüßen (Herbst), Riesenschnecke auf Reifen (Dschungel, bleibt immer feindlich), Jeti auf dem Schwebebrett (Schnee), Königstintenfisch (Wasser). Dateien: `NightCreatures`, `NightCreatureRendering`, `SquidBubbles`.
+- **Nachttiere:** Eule mit Gummifüßen und Helicarrier-Propellern (Herbst, fliegt), Riesenschnecke auf Panzerketten (Dschungel, bleibt immer feindlich), Jeti auf dem Schwebebrett (Schnee), Königstintenfisch (Wasser). Dateien: `NightCreatures`, `NightCreatureRendering`, `SquidBubbles`.
 - **Inuit:** Nachts schläft er bei geschlossener Tür, zu hören ist Schnarchen, dazu steht dort "zZzZzZz" (`InuitSleep`).
 ## 23. KI-PLAN5: Oberfläche und Optionen
 
@@ -387,3 +387,18 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - **Danger Glow:** aus, bis es das Rucksack-Upgrade gibt. Zum Testen `dangerGlow`.
 - **Nacht:** Helligkeit über `nightLight`.
 - **Vtistics:** eigene Digitalschrift, Flackern wie eine Projektion, eigene Klänge beim Öffnen und Schließen (`UI/Fernlicht.DigitalFont.cs`, `UI/Fernlicht.Projection.cs`).
+## 24. KI-PLAN vom 27.12.2026 (Commit `8b0bc38`)
+
+- **Spielstand:** Der ganze Zustand samt Seed wird am Terminal gespeichert, der Kompass bleibt nach dem Laden gleich (`Core/Fernlicht.Session.cs`). Debug-Werte liegen getrennt davon.
+- **Wiederkehr der Tiere:** allgemeine Zeit auf der Seite Wildlife, je Tier eine eigene auf der Seite Animals (`Creatures/Fernlicht.Respawn.cs`).
+- **Aufheben:** durch Berühren, der Gegenstand fliegt an seinen Platz am Rucksack (`Player/Fernlicht.Stow.cs`).
+- **Fäuste oder Handschuh:** Mausrad, Tasten 1 und 2, am Controller das Steuerkreuz (`Player/Fernlicht.WeaponSwitch.cs`).
+- **Affen:** schwingende Lianen (`Creatures/Fernlicht.Vines.cs`), sie schlafen kopfüber im Baum.
+- **Bäume:** Stämme haben Hindernisse (`World/Fernlicht.TreeHulls.cs`).
+- **Bildrand:** je Biom ein gezeichneter Rand (`Resources/BiomeLens.shader`).
+- **Tastenhinweise:** je Kategorie abschaltbar auf der Seite Texts (`UI/Fernlicht.PromptRules.cs`).
+- **Respawnkanister:** schickt Lichtfunken in den Himmel, dort breiten sich Kreise aus (`Rendering/Fernlicht.StarSky.cs`).
+- **Eisbanane:** fällt vom Königstintenfisch, hängt unten am Rucksack. Der befreundete Gorilla frisst sie und bekommt zwei Eisarme. Nur so besiegt er den Jeti (`Creatures/Fernlicht.IceBanana.cs`).
+- **Antenne:** fällt vom Jeti und ersetzt die kaputte. Nach 2 bis 7 Minuten holt der Erddrache die Figur (`Player/Fernlicht.Antenna.cs`, `Creatures/Fernlicht.Dragon.cs`).
+- **Ritter-Universum:** eigene Gegend weit außerhalb der Insel (`RealmX`) mit Holzburg, Echsen, Büffeln, Füchsen, Fuchskönig und Pfauenkönigin (`World/Fernlicht.KnightRealm.cs`, `Creatures/Fernlicht.Knights.cs`, `Fernlicht.KnightRendering.cs`). Der wartende Drache bringt die Figur mit E zurück.
+- **Elfen:** vier Elfen tragen mit dem Winteranzug zwei Kamine mit Feuerelefanten neben der Figur (`Creatures/Fernlicht.Elves.cs`).

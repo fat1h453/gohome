@@ -1,4 +1,5 @@
-"""Kleidung der Spielfigur: zerrissener Raumanzug (suit 0) und weiss-blauer Winteranzug (suit 1).
+"""Kleidung der Spielfigur: zerrissener Raumanzug (suit 0) und Winterkleidung (suit 1): weiss-blaue Steppjacke mit
+Pelzkapuze, blaue Steppdaunenhose, braune Winterstiefel. Anzeige am Arm und LEDs am Guertel sind bei beiden gleich.
 
 Wird von build_player_gear.py aufgerufen. Der Koerper selbst (Hals, Rumpf, Arme, Knie) stammt unveraendert aus
 Lumen.bytes, der neue Stoff liegt ueber diesen Formen (siehe cloth.py). Damit bleiben Koerperbau, Gelenke und die
@@ -54,7 +55,14 @@ STEEL = (138, 146, 152)
 IRON = (40, 42, 54)
 SOOT = (20, 21, 28)
 
-# Winteranzug
+# Winterkleidung
+PUFF = (44, 96, 190)  # Daunenhose
+PUFF_DARK = (26, 60, 134)
+FUR = (236, 222, 200)
+FUR_TIP = (252, 246, 236)
+FUR_DARK = (196, 170, 138)
+HIDE = (126, 78, 44)  # Stiefelleder
+HIDE_DARK = (82, 48, 30)
 WHITE = (222, 229, 238)
 FROST = (186, 203, 222)
 BLUE = (30, 92, 196)
@@ -488,10 +496,32 @@ def puff(base, height, amount, start=0.0):
 
 
 def bellows(shape, wrap, low, high, count, off, tones):
-    """Faltenbalg an einem Gelenk."""
+    """Weiche Falten an einem Gelenk."""
     size = (high - low) / count
     for i in range(count):
         loop(shape, wrap, low + (i + 0.5) * size, off, size * 0.62, tones[i % len(tones)], 18, 6)
+
+
+def tufts(shape, spots, length, width, seed, sides=4):
+    """Pelz aus kleinen Buescheln. spots = [(Punkt, Richtung nach aussen), ...]"""
+    rng = random.Random(seed)
+    for spot, out in spots:
+        spot, out = Vector(spot), Vector(out).normalized()
+        way = (out + Vector([rng.uniform(-0.45, 0.45) for _ in range(3)])).normalized()
+        long = length * rng.uniform(0.75, 1.25)
+        tone = rng.choice((FUR, FUR, FUR_TIP, FUR_DARK))
+        shape.lathe(tuple(spot), tuple(way), [(-0.004, width), (long * 0.45, width * 0.72), (long, 0.0012)], tone, sides, caps=False)
+
+
+def fur_band(shape, wrap, y, off, thick, seed, count=26, length=0.030):
+    """Pelzbesatz rund um eine Form: Wulst mit zwei Reihen Bueschel."""
+    loop(shape, wrap, y, off, thick, FUR_DARK, 18, 6)
+    spots = []
+    for row, lift in enumerate((-0.55, 0.45)):
+        for i in range(count):
+            a = 2 * PI * (i + 0.5 * row) / count
+            spots.append((wrap.at(a, y + thick * lift, off + thick * 0.35), (math.sin(a), 0.55 * lift, math.cos(a))))
+    tufts(shape, spots, length, thick * 0.62, seed)
 
 
 def winter_body(g):
@@ -506,32 +536,33 @@ def winter_jacket(g):
     pieces, body = winter_body(g)
     s = Shape("jacket%d1" % g)
     add_piece(s, pieces[0])
-    add_piece(s, pieces[1], NAVY)  # Hose am Becken
+    add_piece(s, pieces[1], PUFF)  # Hose am Becken
     r = body.radius
-    side = lambda sign: [(sign * PI / 2 + x / r, y) for x, y in ((-0.034, 0.05), (0.034, 0.05), (0.052, 0.60), (-0.052, 0.60))]
-    yoke = [(-PI, 0.440), (-1.0, 0.440), (-0.42, 0.395), (0.42, 0.395), (1.0, 0.440), (PI, 0.440), (PI, 0.60), (-PI, 0.60)]
-    trim = [(x, y - 0.016 if y < 0.5 else y) for x, y in yoke]
-    regions = [(trim, SILVER), (yoke, BLUE), (side(-1), BLUE), (side(1), BLUE)]
+    side = lambda sign: [(sign * PI / 2 + x / r, y) for x, y in ((-0.040, 0.05), (0.040, 0.05), (0.058, 0.60), (-0.058, 0.60))]
+    yoke = [(-PI, 0.400), (PI, 0.400), (PI, 0.60), (-PI, 0.60)]
+    # Untere Haelfte weiss, Schulterpasse und Seiten blau
+    regions = [(yoke, BLUE), (side(-1), BLUE), (side(1), BLUE)]
     cloth(s, body, band(0.070, 0.548), WHITE, (), regions, WINTER_PUFF, 0.008, FROST, FROST, 0.038)
-    # Nahtwuelste zwischen den Steppringen
-    for y in (0.190, 0.295):
+    for y in (0.190, 0.295):  # Steppnaehte
         loop(s, body, y, 0.006, 0.0045, SKY, 24, 5)
-    # Breiter Reissverschluss mit silbernen Zaehnen
-    ribbon(s, body, [(0, 0.400), (0, 0.085)], 0.034, NAVY, 0.025, 0.012)
-    stitches(s, body, [(0, 0.395), (0, 0.090)], SILVER, 0.026, 0.014, 0.018, 0.0030, False)
-    # Seitlich zwei Anschluesse wie bei den fruehen Raumanzuegen
-    for sign, tone in ((-1, BLUE), (1, SILVER)):
-        spot = body.front(sign * 0.072, 0.185, 0.018)
-        axis = (sign * 0.25, 0, 1)
-        s.lathe(tuple(spot), axis, [(-0.010, 0.030), (0.008, 0.030), (0.012, 0.025), (0.012, 0.020)], SILVER, 14)
-        s.lathe(tuple(spot), axis, [(0.006, 0.020), (0.018, 0.018), (0.020, 0.010), (0.020, 0.001)], tone if tone != SILVER else NAVY, 12)
-    a, b = body.front(-0.072, 0.185, 0.040), body.at(-1.75, 0.150, 0.026)
-    s.tube(arc(tuple(a), tuple(Vector((-0.215, 0.100, 0.265))), tuple(b), 10), 0.0105, SKY, 7)
+    # Blende mit Knebelknoepfen ueber dem Reissverschluss
+    ribbon(s, body, [(0, 0.470), (0, 0.085)], 0.052, WHITE, 0.024, 0.012)
+    stitches(s, body, [(-0.020 / r, 0.465), (-0.020 / r, 0.090)], SKY, 0.037, 0.010, 0.020, 0.0024, False)
+    for y in (0.125, 0.215):
+        spot = body.front(0.0, y, 0.044)
+        s.tube([tuple(spot + Vector((-0.024, 0, 0))), tuple(spot + Vector((0.024, 0, 0)))], 0.0080, HIDE, 7)
+        s.tube([tuple(spot + Vector((-0.040, 0, -0.006))), tuple(spot + Vector((0.040, 0, -0.006)))], 0.0034, HIDE_DARK, 5)
+    for sign in (-1, 1):  # schraege Taschen mit Pelzkante
+        cloth(s, body, patch_outline(sign * 0.62, 0.150, 0.085, 0.095, r, sign * 0.12), FROST, off=0.026, thick=0.010, lining=SILVER, step=0.035)
+        a, b = body.at(sign * 0.62 - 0.036 / r, 0.196, 0.036), body.at(sign * 0.62 + 0.036 / r, 0.196, 0.036)
+        tufts(s, [(a.lerp(b, i / 7), (math.sin(sign * 0.62), 0.7, math.cos(sign * 0.62))) for i in range(8)], 0.020, 0.010, 40 + sign)
 
-    # Kragenring fuer den Helm
-    for y, radius, thick, tone in ((0.548, 0.196, 0.020, WHITE), (0.574, 0.186, 0.014, BLUE), (0.594, 0.178, 0.011, SILVER)):
+    # Hochgeschlagener, gepolsterter Kragen, auf dem die Pelzkapuze liegt
+    for y, radius, thick, tone in ((0.548, 0.192, 0.026, BLUE), (0.580, 0.182, 0.021, WHITE)):
         ring = [(radius * 1.05 * math.sin(t), y, 0.004 + radius * 0.92 * math.cos(t)) for t in (2 * PI * i / 24 for i in range(24))]
         s.hoop(ring, (0, 1, 0), thick, tone, 8)
+    # Pelz am Jackensaum
+    fur_band(s, body, 0.066, 0.016, 0.017, 50 + g, 30)
     belt(s, body, WHITE, BLUE, 0.016)
     return s
 
@@ -541,32 +572,31 @@ def winter_upper(g, left):
     pieces = original("newupper%d1" % g)
     arm = Wrap(pieces[:1])
     add_piece(s, pieces[0], FROST)
-    regions = [(band(0.020, 0.1), BLUE), (band(0.008, 0.020), SILVER), (band(-0.130, -0.112), BLUE), (band(-0.160, -0.142), BLUE)]
-    cloth(s, arm, band(-0.255, 0.088), WHITE, (), regions, lambda a, y: 0.006 + 0.009 * abs(math.sin(PI * (y - 0.01) / 0.10)) ** 0.7, 0.006, FROST, FROST, 0.036)
-    bellows(s, arm, -0.340, -0.245, 4, 0.003, (NAVY, BLUE))
-    if left:
-        rocket_badge(s, arm, -PI / 2, -0.055, 0.018, NAVY, SILVER, SKY)
+    regions = [(band(-0.020, 0.1), BLUE)]
+    cloth(s, arm, band(-0.255, 0.088), WHITE, (), regions, lambda a, y: 0.006 + 0.012 * abs(math.sin(PI * (y - 0.01) / 0.088)) ** 0.7, 0.006, FROST, FROST, 0.036)
+    bellows(s, arm, -0.340, -0.245, 3, 0.004, (WHITE, FROST))
+    if left:  # aufgenaehter Stern statt eines Raketenabzeichens
+        spot, out = arm.at(-PI / 2, -0.090, 0.018), Vector((-1, 0, 0))
+        for k in range(3):
+            t = PI * k / 3
+            d = Vector((0, math.cos(t), math.sin(t))) * 0.030
+            s.tube([tuple(spot - d + out * 0.004), tuple(spot + d + out * 0.004)], 0.0036, SKY, 5)
     return s
 
 
 def winter_fore(g, left):
     s = Shape("newfore%d1%s" % (g, "L" if left else ""))
     sleeve, _, hand, thumb = original("newfore%d1" % g)
-    add_piece(s, sleeve, NAVY)
-    add_piece(s, hand, BLUE)
-    add_piece(s, thumb, BLUE)
+    add_piece(s, sleeve, FROST)
+    add_piece(s, hand, HIDE)
+    add_piece(s, thumb, HIDE)
     arm, glove = Wrap([sleeve]), Wrap([hand])
-    cloth(s, arm, band(-0.225, -0.015), WHITE, (), [(band(-0.205, -0.187), BLUE)], lambda a, y: 0.006 + 0.008 * abs(math.sin(PI * (y + 0.015) / 0.105)) ** 0.7, 0.006, FROST, FROST, 0.036)
-    bellows(s, arm, -0.012, 0.050, 2, 0.002, (NAVY, BLUE))
-    # Handgelenkring, Stulpe und helle Handrueckenplatte
-    loop(s, arm, -0.232, 0.006, 0.0135, SILVER, 18, 6)
-    loop(s, arm, -0.254, 0.002, 0.010, NAVY, 18, 6)
+    cloth(s, arm, band(-0.225, -0.015), WHITE, (), (), lambda a, y: 0.006 + 0.012 * abs(math.sin(PI * (y + 0.015) / 0.088)) ** 0.7, 0.006, FROST, FROST, 0.036)
+    bellows(s, arm, -0.012, 0.050, 2, 0.003, (WHITE, FROST))
+    # Pelzbuendchen, darunter Lederhandschuhe mit Naht
+    fur_band(s, arm, -0.240, 0.006, 0.015, 60 + g + 2 * left, 20, 0.024)
     outward = -PI / 2 if left else PI / 2
-    cloth(s, glove, patch_outline(outward, -0.312, 0.080, 0.070, glove.radius), WHITE, off=0.010, thick=0.009, lining=NAVY, step=0.03)
-    for k in range(3):
-        a = glove.at(outward - 0.30 + 0.30 * k, -0.292, 0.012)
-        b = glove.at(outward - 0.30 + 0.30 * k, -0.332, 0.012)
-        s.tube([tuple(a), tuple(b)], 0.0032, SKY, 5)
+    stitches(s, glove, patch_outline(outward, -0.312, 0.070, 0.055, glove.radius), FUR, 0.004, 0.008, 0.014, 0.0020)
     if left:
         arm_panel(s, arm, WHITE, BLUE, 0.024, NAVY)
     return s
@@ -577,31 +607,41 @@ def winter_thigh(g, left):
     pieces = original("newthigh%d1" % g)
     leg = Wrap(pieces[:1])
     r = leg.radius
-    add_piece(s, pieces[0], NAVY)
-    outward = -PI / 2 if left else PI / 2
-    stripe = [(outward + x / r, y) for x, y in ((-0.030, -0.6), (0.030, -0.6), (0.030, 0.2), (-0.030, 0.2))]
-    cloth(s, leg, band(-0.345, 0.112), WHITE, (), [(stripe, BLUE), (band(-0.300, -0.282), BLUE)], lambda a, y: 0.006 + 0.010 * abs(math.sin(PI * (y + 0.345) / 0.115)) ** 0.7, 0.006, FROST, FROST, 0.042)
-    bellows(s, leg, -0.440, -0.345, 3, 0.001, (NAVY, BLUE))
-    # Kartentasche mit Klappe
-    front = -0.55 if left else 0.55
-    cloth(s, leg, patch_outline(front, -0.135, 0.090, 0.100, r), FROST, off=0.026, thick=0.013, lining=SILVER, step=0.035)
-    cloth(s, leg, patch_outline(front, -0.095, 0.096, 0.034, r), BLUE, off=0.031, thick=0.006, step=0.035)
+    add_piece(s, pieces[0], PUFF_DARK)
+    # Dicke Daunenkammern
+    cloth(s, leg, band(-0.345, 0.112), PUFF, (), (), lambda a, y: 0.006 + 0.017 * abs(math.sin(PI * (y + 0.345) / 0.0914)) ** 0.6, 0.006, PUFF_DARK, PUFF_DARK, 0.034)
+    for k in range(1, 5):
+        loop(s, leg, -0.345 + 0.0914 * k, 0.007, 0.0035, PUFF_DARK, 20, 5)
+    bellows(s, leg, -0.440, -0.345, 2, 0.006, (PUFF, PUFF))
+    front = -0.75 if left else 0.75
+    cloth(s, leg, patch_outline(front, -0.120, 0.085, 0.090, r), PUFF_DARK, off=0.026, thick=0.008, lining=NAVY, step=0.035)
     return s
+
+
+def winter_calf(s, g):
+    """Hosenbein vom Knie bis zum Stiefelrand."""
+    pieces = [p for p in original("newshin%d1" % g) if max(q[2] for q in p[0]) < 0.15]
+    leg = Wrap(pieces[:1])
+    add_piece(s, pieces[0], PUFF_DARK)
+    bellows(s, leg, -0.035, 0.050, 2, 0.006, (PUFF, PUFF))
+    cloth(s, leg, band(-0.225, -0.030), PUFF, (), (), lambda a, y: 0.006 + 0.016 * abs(math.sin(PI * (y + 0.030) / 0.0975)) ** 0.6, 0.006, PUFF_DARK, PUFF_DARK, 0.034)
+    loop(s, leg, -0.1275, 0.007, 0.0035, PUFF_DARK, 20, 5)
+    return leg
 
 
 def winter_shin(g, left):
     s = Shape("newshin%d1%s" % (g, "L" if left else ""))
-    pieces = [p for p in original("newshin%d1" % g) if max(q[2] for q in p[0]) < 0.15]
-    leg = Wrap(pieces[:1])
-    add_piece(s, pieces[0], NAVY)
-    bellows(s, leg, -0.035, 0.050, 3, 0.000, (NAVY, BLUE))
-    cloth(s, leg, band(-0.215, -0.035), WHITE, (), (), lambda a, y: 0.006 + 0.008 * abs(math.sin(PI * (y + 0.035) / 0.090)) ** 0.7, 0.006, FROST, FROST, 0.038)
-    # Knieplatte
-    cloth(s, leg, patch_outline(0, -0.010, 0.120, 0.105, leg.radius, 0, 0.35), WHITE, (), [(patch_outline(0, -0.010, 0.070, 0.058, leg.radius, 0, 0.35), BLUE)], 0.020, 0.012, SILVER, SILVER, 0.03)
-    # Hoher Stiefelschaft mit silbernem Verschlussring
-    cloth(s, leg, band(-0.375, -0.205), WHITE, (), [(band(-0.292, -0.262), BLUE)], 0.014, 0.010, NAVY, SILVER, 0.04)
-    loop(s, leg, -0.207, 0.014, 0.0120, SILVER, 18, 6)
-    loop(s, leg, -0.345, 0.010, 0.010, SKY, 18, 6)
+    leg = winter_calf(s, g)
+    # Brauner Stiefelschaft mit Pelzrand und Schnuerung
+    cloth(s, leg, band(-0.375, -0.215), HIDE, (), [(band(-0.375, -0.345), HIDE_DARK)], 0.016, 0.010, HIDE_DARK, HIDE_DARK, 0.04)
+    fur_band(s, leg, -0.215, 0.018, 0.019, 70 + g + 2 * left, 24, 0.030)
+    for k in range(3):
+        y = -0.262 - 0.032 * k
+        for sign in (-1, 1):
+            a, b = leg.at(sign * 0.30, y, 0.028), leg.at(-sign * 0.30, y - 0.026, 0.028)
+            m = leg.at(0, y - 0.013, 0.031)
+            s.tube([tuple(a), tuple(m), tuple(b)], 0.0040, FUR, 5)
+            s.lathe(tuple(a), (math.sin(sign * 0.30), 0, math.cos(sign * 0.30)), [(-0.004, 0.007), (0.003, 0.007), (0.004, 0.003)], BRASS, 7)
     return s
 
 
@@ -609,114 +649,110 @@ def winter_foot(g, left):
     s = Shape("newfoot%d1%s" % (g, "L" if left else ""))
     pieces = [moved(p, ANKLE) for p in original("newshin%d1" % g) if max(q[2] for q in p[0]) >= 0.15]
     upper, sole = pieces[0], pieces[1]
-    add_piece(s, upper, WHITE)
-    add_piece(s, sole, lambda p: SOLE if p[1] < -0.045 else BLUE)
+    add_piece(s, upper, HIDE)
+    add_piece(s, sole, lambda p: HIDE_DARK if p[1] < -0.045 else (214, 184, 140))
     boot = Wrap([upper], (0.0, 0.04))
-    # Blaue Zehen- und Fersenkappe, silberne Naht
-    for middle, reach in ((0.0, 0.95), (PI, 0.80)):
-        cap = [(middle - reach, -0.05), (middle + reach, -0.05), (middle + reach * 0.8, 0.012), (middle + reach * 0.35, 0.042), (middle - reach * 0.35, 0.042), (middle - reach * 0.8, 0.012)]
-        if middle:
-            for sign in (-1, 1):
-                half = [(sign * PI, -0.05), (sign * (PI - reach), -0.05), (sign * (PI - reach * 0.8), 0.012), (sign * (PI - reach * 0.35), 0.042), (sign * PI, 0.042)]
-                cloth(s, boot, half, BLUE, off=0.007, thick=0.008, lining=NAVY, edge=SILVER, step=0.03)
-        else:
-            cloth(s, boot, cap, BLUE, off=0.007, thick=0.008, lining=NAVY, edge=SILVER, step=0.03)
-    for z in (0.070, 0.115):
-        row = [_across(boot, z, -1.3 + 2.6 * i / 12) for i in range(13)]
-        s.rings([[tuple(p + Vector((0, 0, d))) for d in (-0.011, 0.011)] + [tuple(p * 0.97 + Vector((0, 0, d))) for d in (0.011, -0.011)] for p in row], NAVY)
-        spot = row[6]
-        plate(s, spot - Vector((0, 0.003, 0)), (1, 0, 0), (0, 0.55, -0.83), (0.034, 0.026), 0.009, SILVER, 0.003)
+    # Dunkle Zehenkappe mit Naht, Schnuerung ueber dem Spann
+    cap = [(-0.95, -0.05), (0.95, -0.05), (0.76, 0.012), (0.33, 0.036), (-0.33, 0.036), (-0.76, 0.012)]
+    cloth(s, boot, cap, HIDE_DARK, off=0.005, thick=0.006, lining=HIDE_DARK, edge=HIDE_DARK, step=0.03)
+    stitches(s, boot, cap[2:], FUR, 0.012, 0.008, 0.014, 0.0020, False)
+    for z in (0.060, 0.090, 0.120):
+        for sign in (-1, 1):
+            row = [_across(boot, z + (0.022 * i / 6 if sign > 0 else 0.022 - 0.022 * i / 6), -0.55 + 1.1 * i / 6) for i in range(7)]
+            s.tube([tuple(p + Vector((0, 0.003, 0))) for p in row], 0.0040, FUR, 5)
     return s
 
 
+def bare_shin(g, suit, left):
+    """Unterschenkel ohne Stiefelschaft: Darueber sitzen die Sprungstiefel, siehe Player/Fernlicht.JumpBoots.cs."""
+    s = Shape("bareshin%d%d%s" % (g, suit, "L" if left else ""))
+    if suit:
+        leg = winter_calf(s, g)
+        cloth(s, leg, band(-0.345, -0.225), PUFF_DARK, off=0.004, thick=0.004, step=0.045)
+        return s
+    pieces = [p for p in original("newshin%d0" % g) if max(q[2] for q in p[0]) < 0.15]
+    add_piece(s, pieces[0])
+    leg = Wrap(pieces[:3])
+    r = leg.radius
+    add_piece(s, moved(pieces[1], 0.0, (0.93, 1, 0.93)), FLESH)
+    outward = -PI / 2 if left else PI / 2
+    outline = hem(-0.200, -0.030 if left else -0.060, 0.034, 10, 35 + g + 3 * left, upper=0.050)
+    stripe = [(outward + x / r, y) for x, y in ((-0.020, -0.6), (0.020, -0.6), (0.020, 0.2), (-0.020, 0.2))]
+    cloth(s, leg, outline, PANTS, (), [(stripe, MUSTARD)], 0.010, 0.006, (74, 34, 24), FRAY, 0.04)
+    # Dicke Socke bis in den Stiefel
+    cloth(s, leg, band(-0.345, -0.165), CREAM, (), [(band(-0.205, -0.190), TEAL)], 0.004, 0.005, FRAY, FRAY, 0.045)
+    return s
+
+
+# Kapuze: Form als Funktion von Winkel um die Blickachse (0 = oben) und Tiefe (0 = Oeffnung, 1 = Hinterkopf)
+HOOD_Y, HOOD_FRONT, HOOD_DEPTH, HOOD_WIDE, HOOD_TALL = 0.030, 0.128, 0.520, 0.318, 0.366
+
+
+def hood_reach(t):
+    bend = t * PI / 2
+    return (0.93 + 0.07 * math.sin(min(1, t * 2.2) * PI / 2)) * (math.cos(bend) ** 0.62 if t < 1 else 0)
+
+
+def hood_shell(a, t, off=0.0):
+    bend = t * PI / 2
+    radius, low = hood_reach(t), 1.0 if math.cos(a) > 0 else 0.90
+    z = HOOD_FRONT - HOOD_DEPTH * (math.sin(bend) ** 1.15)
+    return Vector(((HOOD_WIDE + off) * radius * math.sin(a), HOOD_Y + (HOOD_TALL + off) * low * radius * math.cos(a), z - off * math.sin(bend)))
+
+
 def winter_hood():
-    """Helmhaube: weisse Schale mit blauem Kamm, silberner Rahmen, hochgeklapptes Visier, Funkscheiben an den Ohren."""
+    """Weite Kapuze aus gestepptem Stoff mit dickem Pelzkranz. Sie sitzt hinter der Stirn, davor sieht man die Haare."""
     s = Shape("polarHood")
-    cy, front, depth = 0.034, 0.205, 0.585
-
-    def shell(a, t, off=0.0):
-        """a: Winkel um die Blickachse (0 = oben), t: 0 = Oeffnung, 1 = Hinterkopf."""
-        bend = t * PI / 2 * 1.0
-        swell = 0.93 + 0.07 * math.sin(min(1, t * 2.2) * PI / 2)
-        radius = swell * (math.cos(bend) ** 0.62 if t < 1 else 0)
-        z = front - depth * (math.sin(bend) ** 1.15)
-        low = 1.0 if math.cos(a) > 0 else 0.93
-        x, y = (0.308 + off) * radius * math.sin(a), cy + (0.352 + off) * low * radius * math.cos(a)
-        return Vector((x, y, z - off * math.sin(bend)))
-
-    around, along = 40, 11
-    ts = [0, 0.07, 0.16, 0.27, 0.39, 0.51, 0.63, 0.75, 0.86, 0.95, 1.0]
-    # Angehobener blauer Kamm von der Stirn bis in den Nacken, je ein Streifen links und rechts
-    tone = lambda a: BLUE if abs(math.sin(a)) < 0.13 and math.cos(a) > 0 else (SKY if 0.2 < abs(math.sin(a)) < 0.27 and math.cos(a) > 0 else WHITE)
-    angles = sorted({2 * PI * i / around for i in range(around)} | {k + e for k in (0,) for e in (0.128, 2 * PI - 0.128, 0.205, 2 * PI - 0.205, 0.272, 2 * PI - 0.272)})
-    for i, a in enumerate(angles):
-        b = angles[(i + 1) % len(angles)] + (2 * PI if i == len(angles) - 1 else 0)
-        color = tone((a + b) / 2)
+    around, ts = 36, [0, 0.07, 0.16, 0.27, 0.39, 0.51, 0.63, 0.75, 0.86, 0.95, 1.0]
+    puffy = lambda a, t: 0.012 * abs(math.sin(PI * t * 4)) ** 0.7
+    for i in range(around):
+        a, b = 2 * PI * i / around, 2 * PI * (i + 1) / around
         for t0, t1 in zip(ts, ts[1:]):
-            raised = 0.012 if color == BLUE else 0
-            quad = [shell(a, t0, raised), shell(b, t0, raised), shell(b, t1, raised), shell(a, t1, raised)]
+            quad = [hood_shell(a, t0, puffy(a, t0)), hood_shell(b, t0, puffy(b, t0)), hood_shell(b, t1, puffy(b, t1)), hood_shell(a, t1, puffy(a, t1))]
+            color = BLUE if t0 >= 0.39 else WHITE
             if t1 == 1.0:
                 s.add([tuple(p) for p in quad[:3]], [(0, 1, 2)], color)
             else:
                 s.add([tuple(p) for p in quad], [(0, 1, 2, 3)], color)
-        if color == BLUE:  # Flanken des Kamms
-            for edge in (k for k in (a, b) if 0.1 < k % (2 * PI) < 2 * PI - 0.1):
-                line = [shell(edge, t) for t in ts] + [shell(edge, t, 0.012) for t in reversed(ts)]
-                n = len(ts)
-                s.add([tuple(p) for p in line], [(k, k + 1, 2 * n - 2 - k, 2 * n - 1 - k) for k in range(n - 1)], NAVY)
-    # Innenseite, dunkel, als ein durchgehendes Netz ohne Spalten
-    lining = [[tuple(shell(a, min(t, 0.985)) * 0.955 + Vector((0, 0.0015, 0.004))) for a in angles] for t in ts]
+    angles = [2 * PI * i / around for i in range(around)]
+    lining = [[tuple(hood_shell(a, min(t, 0.985)) * 0.965 + Vector((0, 0.0015, 0.004))) for a in angles] for t in ts]
     s.rings(lining, NAVY, caps=False)
-    s.add(lining[-1], [tuple(range(len(angles)))], NAVY)
-    # Rahmen der Oeffnung: Silber aussen, blaue Dichtung, weisses Futter innen
-    ring = lambda sx, sy, z: [(sx * math.sin(t), cy - 0.004 + sy * (math.cos(t) if math.cos(t) > 0 else 0.93 * math.cos(t)), z) for t in (2 * PI * i / 36 for i in range(36))]
-    s.hoop(ring(0.292, 0.334, front + 0.004), (0, 0, 1), 0.022, SILVER, 8)
-    s.hoop(ring(0.279, 0.318, front + 0.022), (0, 0, 1), 0.012, BLUE, 7)
-    # Futterwulst mit blauen Naehten
-    s.hoop(ring(0.262, 0.300, front + 0.006), (0, 0, 1), 0.026, FROST, 10)
-    s.hoop(ring(0.244, 0.281, front + 0.012), (0, 0, 1), 0.014, WHITE, 8)
-    for i in range(18):
-        t = 2 * PI * (i + 0.5) / 18
-        c = math.cos(t) if math.cos(t) > 0 else 0.93 * math.cos(t)
-        a, b = ((x * math.sin(t), cy - 0.004 + y * c, front + z) for x, y, z in ((0.284, 0.323, 0.018), (0.244, 0.281, 0.027)))
-        s.tube([tuple(a), tuple((a[k] + b[k]) / 2 + (0.012 if k == 2 else 0) for k in range(3)), tuple(b)], 0.0036, SKY, 4)
-    for i in range(8):
-        t = 2 * PI * (i + 0.5) / 8
-        c = math.cos(t)
-        s.lathe((0.297 * math.sin(t), cy - 0.004 + 0.340 * (c if c > 0 else 0.93 * c), front + 0.018), (0, 0, 1), [(0, 0.010), (0.006, 0.010), (0.009, 0.006)], NAVY, 6)
-    # Hochgeklapptes, blau getoentes Visier
-    rows, steps = [], 14
-    for t, off in ((0.015, 0.030), (0.10, 0.036), (0.20, 0.036), (0.29, 0.030)):
-        rows.append([shell(-0.98 + 1.96 * i / steps, t, off) for i in range(steps + 1)])
-    for r0, r1, color in zip(rows, rows[1:], ((44, 112, 214), (72, 150, 236), (44, 112, 214))):
-        for i in range(steps):
-            shade = (156, 206, 250) if i in (3, 4) else color
-            s.add([tuple(r0[i]), tuple(r0[i + 1]), tuple(r1[i + 1]), tuple(r1[i])], [(0, 1, 2, 3)], shade)
-    border = rows[0] + [row[-1] for row in rows[1:-1]] + rows[-1][::-1] + [row[0] for row in rows[-2:0:-1]]
-    s.tube([tuple(p) for p in border] + [tuple(border[0])], 0.0085, SILVER, 6)
-    # Ohrscheiben mit Antennen wie an alten Strahlenpistolen
+    s.add(lining[-1], [tuple(range(around))], NAVY)
+    # Pelzkranz: Wulst und drei Reihen Bueschel, die nach aussen und nach vorne stehen
+    ring = lambda k, z: [(HOOD_WIDE * k * math.sin(t), HOOD_Y + HOOD_TALL * k * (math.cos(t) if math.cos(t) > 0 else 0.90 * math.cos(t)), z) for t in angles]
+    s.hoop(ring(0.925, HOOD_FRONT + 0.006), (0, 0, 1), 0.030, FUR_DARK, 9)
+    spots = []
+    for row, (out, ahead, k) in enumerate(((1.0, 0.15, 0.965), (0.65, 0.85, 0.935), (-0.15, 1.0, 0.880))):
+        for i in range(46):
+            t = 2 * PI * (i + 0.33 * row) / 46
+            c = math.cos(t) if math.cos(t) > 0 else 0.90 * math.cos(t)
+            spots.append(((HOOD_WIDE * k * math.sin(t), HOOD_Y + HOOD_TALL * k * c, HOOD_FRONT + 0.008 + 0.016 * row), (out * math.sin(t), out * c, ahead)))
+    tufts(s, spots, 0.062, 0.019, 80)
+    # Kordeln mit Knebeln
     for side in (-1, 1):
-        x = side * 0.284
-        axis = (side, 0, 0)
-        s.lathe((x, 0.010, -0.080), axis, [(0, 0.092), (0.018, 0.092), (0.026, 0.080)], SILVER, 20)
-        s.lathe((x + side * 0.020, 0.010, -0.080), axis, [(0, 0.070), (0.010, 0.066), (0.014, 0.050)], BLUE, 18)
-        s.lathe((x + side * 0.030, 0.010, -0.080), axis, [(0, 0.040), (0.008, 0.036), (0.014, 0.022), (0.018, 0.004)], WHITE, 14)
-        s.tube([(x + side * 0.014, 0.075, -0.100), (x + side * 0.018, 0.215, -0.135)], 0.0055, SILVER, 6)
-        for k, size in enumerate((0.017, 0.013, 0.010)):
-            t = 0.35 + 0.2 * k
-            s.torus((x + side * (0.014 + 0.004 * t), 0.075 + 0.14 * t, -0.100 - 0.035 * t), (0, 1, -0.25), size, 0.0035, SKY, 10, 5)
-        s.lathe((x + side * 0.018, 0.208, -0.134), (0, 1, -0.25), [(0, 0.004), (0.008, 0.013), (0.017, 0.014), (0.026, 0.004)], BLUE, 10)
-        # Kinnriemen
-        s.tube(arc((side * 0.262, -0.120, 0.170), (side * 0.262, -0.215, 0.215), (side * 0.190, -0.262, 0.228), 5), 0.0095, NAVY, 6)
-    # Halsbalg, der sich mit dem Kopf bewegt
-    for y, rx, rz, z, thick, color in (
-        (-0.178, 0.212, 0.176, 0.050, 0.026, WHITE),
-        (-0.212, 0.232, 0.190, 0.052, 0.028, BLUE),
-        (-0.250, 0.238, 0.196, 0.052, 0.028, WHITE),
-        (-0.288, 0.226, 0.186, 0.044, 0.026, BLUE),
-    ):
-        # Vorne tiefer, damit der Mund frei bleibt
+        s.tube(arc((side * 0.190, -0.235, 0.175), (side * 0.165, -0.300, 0.205), (side * 0.115, -0.345, 0.200), 5), 0.0048, HIDE_DARK, 5)
+        s.lathe((side * 0.115, -0.340, 0.200), (0, -1, 0), [(0, 0.007), (0.010, 0.011), (0.034, 0.011), (0.042, 0.005)], HIDE, 8)
+    # Weicher Schal, der sich mit dem Kopf bewegt
+    for y, rx, rz, z, thick, color in ((-0.196, 0.214, 0.178, 0.030, 0.034, FROST), (-0.246, 0.234, 0.192, 0.036, 0.036, BLUE), (-0.292, 0.224, 0.184, 0.032, 0.030, WHITE)):
         s.hoop([(rx * math.sin(t), y - 0.022 * max(0, math.cos(t)), z + rz * math.cos(t)) for t in (2 * PI * i / 26 for i in range(26))], (0, 1, 0), thick, color, 8)
+    return s
+
+
+def hood_hair(style):
+    """Die gewaehlte Frisur unter der Kapuze: dasselbe Modell, nur so weit eingedrueckt, dass nichts durch den Stoff ragt."""
+    s = Shape("locksHood%d" % style)
+    for points, faces, colors in original("locks%d0" % style):
+        fitted = []
+        for x, y, z in points:
+            deep = min(0.97, max(0.0, (HOOD_FRONT - z) / HOOD_DEPTH))
+            t = math.asin(deep ** (1 / 1.15)) * 2 / PI
+            room = hood_reach(t) * (0.93 if z < HOOD_FRONT - 0.03 else 0.86)
+            low = 1.0 if y > HOOD_Y else 0.90
+            size = math.hypot(x / HOOD_WIDE, (y - HOOD_Y) / (HOOD_TALL * low))
+            if size > room:
+                x, y = x * room / size, HOOD_Y + (y - HOOD_Y) * room / size
+            fitted.append((x, y, max(z, HOOD_FRONT - HOOD_DEPTH * 0.965)))
+        add_piece(s, (fitted, faces, colors))
     return s
 
 
@@ -755,7 +791,10 @@ def build():
             shapes += [f(g, left) for f in (winter_upper, winter_fore, winter_thigh, winter_shin, winter_foot)]
         arm = Wrap(original("newupper%d1" % g)[:1])
         shapes.append(winter_rip("sleeve%d" % g, arm, 0.012, [(2.3, -0.085, 0.075, 0.110, 5, 0.4), (0.7, -0.190, 0.055, 0.070, 6, -0.3)]))
+        for left in (False, True):
+            shapes += [bare_shin(g, suit, left) for suit in (0, 1)]
     shapes.append(winter_hood())
+    shapes += [hood_hair(style) for style in (0, 1, 2, 4, 5)]  # 3 ist die Glatze
     _, body = winter_body(0)
     shapes.append(winter_rip("tear10", body, WINTER_PUFF, [(1.02, 0.235, 0.095, 0.120, 11, 0.5), (2.02, 0.150, 0.110, 0.080, 12, 0.2)]))
     shapes.append(winter_rip("tear11", body, WINTER_PUFF, [(-0.95, 0.260, 0.100, 0.130, 13, -0.4), (-2.05, 0.140, 0.120, 0.090, 14, -0.3)]))

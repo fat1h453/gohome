@@ -96,7 +96,7 @@ public sealed partial class Fernlicht
                     TickDefeated(i, bird, dt);
                 bird.life = most;
                 if (!TickRise(bird, dt))
-                    bird.respawn -= dt * Mathf.Lerp(1, cfg.nightRespawn, nightLevel);
+                    CountRespawn(bird, nightLevel, dt);
                 if (bird.health <= 0)
                     continue;
                 bird.climb = 1;
@@ -155,7 +155,8 @@ public sealed partial class Fernlicht
             post.y = Max(post.y, H(post.x, post.z) + 1.9f);
             // Weich aus der Kreisbahn lösen, statt in einem Bild quer über den Platz zu springen
             float span = Mathf.Max(.2f, bird.windSpan),
-                fastest = Max(3.2f * cfg.birdSpeed, 34 / span) * Curve(Sat((1 - bird.wind / span) * 4));
+                fastest =
+                    Max(3.2f * cfg.birdSpeed, 34 / span) * Curve(Sat((1 - bird.wind / span) * 4));
             at += Vector3.ClampMagnitude(
                 (post - at) * (1 - Mathf.Exp(-dt * 7 / span)),
                 fastest * dt
@@ -265,7 +266,7 @@ public sealed partial class Fernlicht
             {
                 bird.health = 0;
                 bird.death = BirdFall;
-                bird.respawn = Max(cfg.respawnTime, BirdFall);
+                StartRespawn(bird);
                 MaybeDropStar(bird.x, bird.y, bird.z);
             }
             if (i == diver && bird.health <= 0)
@@ -325,7 +326,19 @@ public sealed partial class Fernlicht
                 Put(model + "Wing", .083f * side, .027f, 0, 0, 0, side * flap, side, 1, 1, true);
             if (birdSleep > .8f)
                 for (int side = -1; side <= 1; side += 2)
-                    Put("kitLidPeach", .085f * side, .155f, .265f, 0, 0, 0, .032f, .032f, .032f, true);
+                    Put(
+                        "kitLidPeach",
+                        .085f * side,
+                        .155f,
+                        .265f,
+                        0,
+                        0,
+                        0,
+                        .032f,
+                        .032f,
+                        .032f,
+                        true
+                    );
             if (done > 0)
                 EndBurrow(bird, view);
             if (i != diver)

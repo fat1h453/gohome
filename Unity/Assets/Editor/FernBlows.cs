@@ -80,7 +80,8 @@ public static class FernBlows
     // Flammen, Zeichen und schwirrende Flügel springen mit Absicht
     static readonly HashSet<string> ignored = new HashSet<string>
     {
-        "kitBrow", "flame",
+        "kitBrow",
+        "flame",
         "ember",
         "flake",
         "coal",
@@ -141,6 +142,54 @@ public static class FernBlows
         Debug.Log("FernBlows: fertig");
     }
 
+    /// <summary>Nur diese Prüfung, ohne den Rest von FernCheck.</summary>
+    public static void CheckAlone()
+    {
+        Action restore = FernCheck.BackupSave();
+        var bad = new List<string>();
+        try
+        {
+            Check(
+                (ok, message) =>
+                {
+                    if (!ok)
+                        bad.Add(message);
+                }
+            );
+        }
+        finally
+        {
+            restore();
+        }
+        Debug.Log("FernBlows: " + (bad.Count == 0 ? "alles in Ordnung" : string.Join(" | ", bad)));
+    }
+
+    /// <summary>Misst denselben Schlag mehrmals: FERN_ANIMALS = Art. Zeigt, wie stark das Ergebnis schwankt.</summary>
+    public static void Repeat()
+    {
+        string id = Environment.GetEnvironmentVariable("FERN_ANIMALS");
+        Action restore = FernCheck.BackupSave();
+        try
+        {
+            for (int world = 0; world < 6; world++)
+            {
+                Open();
+                var line = new StringBuilder();
+                for (int i = 0; i < 2; i++)
+                {
+                    Result r = Attack(id, Ending.Hit, 360);
+                    line.Append(FormattableString.Invariant($" {r.share * 100:0}%/{r.peak:0.00}"));
+                }
+                Debug.Log("FernBlows: " + id + line);
+                Close();
+            }
+        }
+        finally
+        {
+            restore();
+        }
+    }
+
     const float Fastest = 60; // schneller bewegt sich kein Körperteil, darüber ist es ein Sprung (m/s)
 
     /// <summary>
@@ -152,6 +201,19 @@ public static class FernBlows
         Open();
         try
         {
+            // Im laufenden Spiel neu gebaut entsteht dieselbe Welt wie beim Start, egal welche vorher da war
+            string world = FernCheck.Fingerprint(game);
+            for (int other = 1; other <= 6; other++)
+            {
+                UnityEngine.Object.DestroyImmediate((GameObject)Get("worldRoot"));
+                Call("RebuildWorld", other * 977);
+                UnityEngine.Object.DestroyImmediate((GameObject)Get("worldRoot"));
+                Call("RebuildWorld", 42);
+                expect(
+                    FernCheck.Fingerprint(game) == world,
+                    $"Seed 42 nach Seed {other * 977} ergibt eine andere Welt"
+                );
+            }
             foreach (string id in Attackers)
             foreach (Ending ending in new[] { Ending.Hit, Ending.Kill })
             {
@@ -167,7 +229,8 @@ public static class FernBlows
                 if (ending == Ending.Hit && id != "wasp" && id != "bird" && id != "bee")
                     expect(
                         r.share > .5f && r.peak < .25f,
-                        where + $"beim Schaden erst {r.share * 100:0} % zu sehen, Spitze nach {r.peak:0.00} s"
+                        where
+                            + $"beim Schaden erst {r.share * 100:0} % zu sehen, Spitze nach {r.peak:0.00} s"
                     );
             }
         }
@@ -275,7 +338,10 @@ public static class FernBlows
                     if (bite < 0)
                     {
                         Set("x", Mathf.MoveTowards((float)Get("x"), (float)Get("beeX"), .034f));
-                        Set("z", Mathf.MoveTowards((float)Get("z"), (float)Get("beeZ") + .6f, .034f));
+                        Set(
+                            "z",
+                            Mathf.MoveTowards((float)Get("z"), (float)Get("beeZ") + .6f, .034f)
+                        );
                     }
                     if (bite < 0 && (float)Get("beeAttackCooldown") > 1.5f)
                     {
@@ -371,7 +437,10 @@ public static class FernBlows
                 most = 0;
             foreach (var part in now)
             {
-                far = Mathf.Max(far, Vector3.Dot(part.Value[0] - (bird ? at : Vector3.zero), ahead));
+                far = Mathf.Max(
+                    far,
+                    Vector3.Dot(part.Value[0] - (bird ? at : Vector3.zero), ahead)
+                );
                 if (!before.TryGetValue(part.Key, out Vector3[] old))
                     continue;
                 for (int i = 0; i < 4; i++)
@@ -403,7 +472,11 @@ public static class FernBlows
         if (biteFrame >= 0)
         {
             float low = result.reach;
-            for (int i = Mathf.Max(0, biteFrame - Mathf.RoundToInt(.35f * rate)); i <= biteFrame; i++)
+            for (
+                int i = Mathf.Max(0, biteFrame - Mathf.RoundToInt(.35f * rate));
+                i <= biteFrame;
+                i++
+            )
                 low = Mathf.Min(low, reaches[i]);
             result.share = (reaches[biteFrame] - low) / Mathf.Max(.001f, result.reach - low);
             int last = Mathf.Min(moves.Count - 1, biteFrame + Mathf.RoundToInt(.3f * rate));
@@ -503,13 +576,15 @@ public static class FernBlows
     {
         var player = new Vector3((float)Get("x"), (float)Get("y"), (float)Get("z"));
         Vector3 root =
-            id == "bee" ? new Vector3((float)Get("beeX"), (float)Get("beeY") - 1, (float)Get("beeZ"))
+            id == "bee"
+                ? new Vector3((float)Get("beeX"), (float)Get("beeY") - 1, (float)Get("beeZ"))
             : animal == null || id == "bird" ? player + new Vector3(-1.5f, 0, 0)
             : new Vector3((float)Of(animal, "x"), (float)Of(animal, "y"), (float)Of(animal, "z"));
         Vector3 way = player - root;
         way.y = 0;
         way.Normalize();
-        float wide = id == "bear" || id == "brownBear" || id == "gorilla" || id == "fireDino" ? 7.2f
+        float wide =
+            id == "bear" || id == "brownBear" || id == "gorilla" || id == "fireDino" ? 7.2f
             : id == "bird" ? 8f
             : 5.4f;
         var side = new Vector3(way.z, 0, -way.x);
@@ -554,7 +629,13 @@ public static class FernBlows
         int rows = (strip.Count + columns - 1) / columns;
         var sheet = new Texture2D(columns * Wide, rows * High, TextureFormat.RGB24, false);
         for (int i = 0; i < strip.Count; i++)
-            sheet.SetPixels(i % columns * Wide, (rows - 1 - i / columns) * High, Wide, High, strip[i]);
+            sheet.SetPixels(
+                i % columns * Wide,
+                (rows - 1 - i / columns) * High,
+                Wide,
+                High,
+                strip[i]
+            );
         File.WriteAllBytes(file, sheet.EncodeToPNG());
         UnityEngine.Object.DestroyImmediate(sheet);
     }
@@ -581,8 +662,7 @@ public static class FernBlows
     {
         string key = target.GetType().Name + "." + name;
         if (!fields.TryGetValue(key, out FieldInfo field))
-            fields[key] = field =
-                target.GetType().GetField(name, Any)
+            fields[key] = field = target.GetType().GetField(name, Any)
                 ?? throw new Exception("Feld " + key + " gibt es nicht");
         return field.GetValue(target);
     }

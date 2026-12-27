@@ -49,7 +49,7 @@ public sealed partial class Fernlicht
         dust = Lerp(dust, biome == BiomeDesert ? 1 : 0, dt * 1.35f);
         snow = Lerp(snow, biome == BiomeSnow ? 1 : 0, dt * 1.35f);
         tide = Lerp(tide, biome == BiomeWater ? 1 : 0, dt * 1.35f);
-        if (biome == BiomeDesert)
+        if (biome == BiomeDesert && !DragonHolds)
         {
             water = Max(0, water - dt * cfg.thirst * (fast ? 2.45f : 1.55f));
             heat = Min(100, heat + dt * cfg.heating);
@@ -60,9 +60,10 @@ public sealed partial class Fernlicht
             water = Min(100, water + cfg.hydration * dt);
         }
         if (
-            guardTime <= 0 // frisch gerettet, siehe Player/Fernlicht.Revival.cs
+            !DragonHolds // hoch über den Biomen hält ihn der Drache warm
+            && guardTime <= 0 // frisch gerettet, siehe Player/Fernlicht.Revival.cs
             && biome != BiomeWater
-            && (nearestFire < 0 || biome == BiomeDesert || biome == BiomeSnow && !coat)
+            && (nearestFire < 0 || biome == BiomeSnow && !coat)
         )
         {
             float rate =
@@ -74,7 +75,7 @@ public sealed partial class Fernlicht
                             : (
                                 biome == BiomeDesert
                                     ? cfg.desert + heat * .018f
-                                    : (coat ? cfg.insulated : cfg.frost)
+                                    : (coat ? cfg.insulated * (1 - elfWarmth) : cfg.frost)
                             )
                     );
             life -= dt * rate * cfg.exposure;
@@ -100,7 +101,7 @@ public sealed partial class Fernlicht
                 Feedback(Txt(biome == BiomeSnow ? "feedback.cold" : "feedback.hot"), 2.4f, true);
             reactionTime = biome == BiomeSnow && coat ? Rand(10, 18) : Rand(3.4f, 5.3f);
         }
-        bool atFire = nearestFire >= 0 && biome != BiomeDesert && (biome != BiomeSnow || coat);
+        bool atFire = nearestFire >= 0 && (biome != BiomeSnow || coat);
         if (atFire && life < maxLife - 1 && (!wasAtFire || fireComforted))
         {
             fireComforted = false;

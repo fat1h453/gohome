@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Speicherterminal am Flugzeugwrack: Platz, Hindernis, Bedienung und Funken. Nur hier wird die Spielsession
-// gespeichert (SaveSession), so oft man möchte. Gezeichnet wird es in Rendering/Fernlicht.TerminalRendering.cs,
+// Speicherterminal am Flugzeugwrack: Platz, Hindernis und Funken. Nur hier wird die Spielsession gespeichert,
+// so oft man möchte: über den Knopf aus World/Fernlicht.SaveButton.cs. Gezeichnet wird es in Rendering/Fernlicht.TerminalRendering.cs,
 // Datum und Uhrzeit kommen aus Core/Fernlicht.SaveTime.cs.
 public sealed partial class Fernlicht
 {
@@ -12,14 +12,14 @@ public sealed partial class Fernlicht
     const float TerminalHalf = 1.25f, // halbe Breite des Rahmens bei Größe 1, passend zu Blender
         TerminalLow = .97f, // Unterkante unter der Mitte
         TerminalHigh = .85f; // Oberkante über der Mitte
-    const float PressSeconds = .42f, // der Knopf federt ein und wieder aus
-        ScrambleSeconds = .5f, // Ziffern springen auf die neue Zeit
+    const float ScrambleSeconds = .5f, // Ziffern springen auf die neue Zeit
         SavedSeconds = 2.2f; // so lange bestätigt die Anzeige
 
     Thing terminal; // Platz am Boden, a ist die Drehung
     Thing terminalHull; // sein Hindernis in solids
     readonly List<Thing> nearTerminal = new List<Thing>(); // Pflanzen und Felsen um den gewünschten Platz
     BoxCollider terminalBody; // sein Kollisionskörper
+    Vector4 keyAt; // dasselbe für Knopf und Arm
     Vector4 terminalAt; // Einstellwerte, für die Platz und Hindernis zuletzt berechnet wurden
     float terminalSaved = 99; // Sekunden seit der letzten Speicherung an diesem Terminal
     float sparkTimer = 1.5f; // Zeit bis zum nächsten Funkenschlag
@@ -45,6 +45,7 @@ public sealed partial class Fernlicht
         Box("terminal", 0, 0, 0, 1, 1, 1, 0);
         terminalHull = solids[solids.Count - 1];
         terminalBody = null;
+        PlaceKey();
         MoveTerminal();
     }
 
@@ -66,7 +67,13 @@ public sealed partial class Fernlicht
         // Nur was in der Nähe steht, kann stören
         nearTerminal.Clear();
         foreach (Thing p in props)
-            if (Abs(p.x - wantX) < 9 && Abs(p.z - wantZ) < 9 && p.id[0] != 'g' && p.id != "cloud" && p.id != "peak")
+            if (
+                Abs(p.x - wantX) < 9
+                && Abs(p.z - wantZ) < 9
+                && p.id[0] != 'g'
+                && p.id != "cloud"
+                && p.id != "peak"
+            )
                 nearTerminal.Add(p);
         float best = 1e9f;
         for (int ring = 0; ring <= 8; ring++)
@@ -97,6 +104,8 @@ public sealed partial class Fernlicht
         o.rz = .24f * cfg.termSize;
         o.r = Dist(o.rx, o.rz);
         gridStale = true;
+        keyAt = KeySettings();
+        MoveKey();
         if (!terminalBody)
             return;
         terminalBody.transform.SetPositionAndRotation(
@@ -117,17 +126,29 @@ public sealed partial class Fernlicht
         float ahead = Max(.1f, away),
             frontX = -a / ahead,
             frontZ = -c / ahead; // zum Startpunkt
-        // Drei Kreise über die Breite des Rahmens und zwei davor
-        for (int i = 0; i < 5; i++)
+        // Drei Kreise über die Breite des Rahmens, zwei davor und zwei unter den Enden des Roboterarms
+        for (int i = 0; i < 7; i++)
         {
-            float side = i < 3 ? (i - 1) * .82f : 0,
-                front = i < 3 ? 0 : (i - 2) * 1.05f,
-                room = i < 3 ? .5f : .7f;
+            float side = i < 3 ? (i - 1) * .82f
+                : i < 5 ? 0
+                : (i * 2 - 11) * .8f,
+                front = i < 3 ? 0
+                : i < 5 ? (i - 2) * 1.05f
+                : 1.2f,
+                room = i < 3 ? .5f
+                : i < 5 ? .7f
+                : .4f;
             float px = a - frontZ * side + frontX * front,
                 pz = c + frontX * side + frontZ * front;
             foreach (Thing o in solids)
             {
-                if (o == terminalHull || Abs(px - o.x) > o.r + room || Abs(pz - o.z) > o.r + room)
+                // Bäume zählen unten über nearTerminal, ihr Stamm nicht doppelt
+                if (
+                    o.id == terminalHull.id
+                    || o.id == TreeHull
+                    || Abs(px - o.x) > o.r + room
+                    || Abs(pz - o.z) > o.r + room
+                )
                     continue;
                 float ax = (px - o.x) * o.ca - (pz - o.z) * o.sa,
                     az = (px - o.x) * o.sa + (pz - o.z) * o.ca;
@@ -163,7 +184,9 @@ public sealed partial class Fernlicht
             wobble = cfg.termWobble * Mathf.Deg2Rad;
         var place = new Vector3(
             terminal.x + .4f * sway * Sin(t * .53f + 2),
-            terminal.y + cfg.termHeight + sway * (.7f * Sin(t * 1.07f) + .3f * Sin(t * 1.9f + 1.3f)),
+            terminal.y
+                + cfg.termHeight
+                + sway * (.7f * Sin(t * 1.07f) + .3f * Sin(t * 1.9f + 1.3f)),
             terminal.z + .4f * sway * Sin(t * .61f)
         );
         float kick = Curve(sparkFlash) * wobble * .25f; // ein Funkenschlag lässt es zucken
@@ -178,76 +201,13 @@ public sealed partial class Fernlicht
         );
     }
 
-    /// <summary>Lage des Knopfs. Er schwebt eigenständig vor dem Rahmen.</summary>
-    Matrix4x4 KeyPose()
-    {
-        float t = clock * cfg.termSpeed,
-            sway = cfg.termKeySway,
-            press = KeyPress();
-        Vector3 rest = TerminalPose()
-            .MultiplyPoint3x4(new Vector3(cfg.termKeySide, cfg.termKeyHeight, -cfg.termKeyFront));
-        rest +=
-            new Vector3(.35f * Sin(t * 1.13f + 4), Sin(t * 1.61f + .7f), .35f * Sin(t * .9f)) * sway;
-        rest += new Vector3(Sin(terminal.a), 0, Cos(terminal.a)) * (.13f * press); // zum Rahmen hin
-        return Matrix4x4.TRS(
-            rest,
-            Rotation(
-                terminal.a + 1.7f * sway * Sin(t * .77f),
-                -.10f + 1.2f * sway * Sin(t * 1.27f + 1),
-                1.5f * sway * Sin(t * 1.03f + 2)
-            ),
-            Vector3.one * (cfg.termKeySize / .4f * (1 - .16f * press))
-        );
-    }
-
-    /// <summary>Wie weit der Knopf eingedrückt ist, 0 bis 1.</summary>
-    float KeyPress() =>
-        terminalSaved >= PressSeconds
-            ? 0
-            : Sat(terminalSaved * 14) * (1 - Curve(Sat(terminalSaved / PressSeconds * 1.3f - .3f)));
-
-    /// <summary>Bietet das Speichern an, wenn nichts anderes in Reichweite ist oder der Knopf näher liegt.</summary>
-    void OfferTerminal()
-    {
-        if (state != StatePlaying || terminal == null)
-            return;
-        Vector3 key = KeyPose().GetColumn(3);
-        float away = D(key.x, key.z);
-        // Der gedrückte Knopf weicht zurück und darf dabei nicht aus der Reichweite rutschen
-        float reach = cfg.termReach + (terminalSaved < PressSeconds ? .3f : 0);
-        if (away > reach || Abs(terminal.y - y) > 2.5f)
-            return;
-        if (action != ActionNone && (action != ActionStation || D(promptX, promptZ) < away))
-            return;
-        // Von hinten steht der Rahmen im Weg
-        if (Segment(x, y + 1.33f, z, key.x - x, key.y - y - 1.33f, key.z - z, .013f, false) < .874f)
-            return;
-        action = ActionSave;
-        promptX = key.x;
-        promptY = key.y + cfg.termKeySize * .5f + .22f;
-        promptZ = key.z;
-    }
-
-    /// <summary>Speichert die Spielsession. Aufgerufen nur aus Interact, wenn die Figur am Terminal steht.</summary>
-    void UseTerminal()
-    {
-        dir = Atan2(promptX - x, promptZ - z);
-        SaveSession();
-        terminalSaved = 0;
-        holoShown = -1; // die Anzeige sofort neu schreiben
-        Vector3 key = KeyPose().GetColumn(3);
-        SoundAt("termSave", 1.1f * cfg.termVolume, key.x, key.y, key.z);
-        SparkBurst(6);
-        Feedback(Txt("terminal.done"), 2.2f, false, true);
-        speaker = 0;
-    }
-
     /// <summary>Funken und Anzeigezeiten, ein Simulationsschritt.</summary>
     void TickTerminal(float dt)
     {
         if (terminal == null)
             return;
         terminalSaved = Min(99, terminalSaved + dt);
+        TickRobotArm();
         sparkFlash = Max(0, sparkFlash - dt * 6);
         sparkTimer -= dt * cfg.termSparks / 60;
         if (sparkTimer <= 0)
@@ -285,13 +245,17 @@ public sealed partial class Fernlicht
     void SparkBurst(int count)
     {
         Matrix4x4 pose = TerminalPose();
-        // Drei von fünf aus der Bruchstelle, sonst aus den beiden losen Kabeln
-        int source = Whole(Rand(0, 4.999f));
+        // Drei von sieben aus der Bruchstelle, sonst aus den losen Kabeln und der abgerissenen Schulter des Arms
+        int source = Whole(Rand(0, 6.999f));
         Vector3 from =
             source < 3 ? new Vector3(Rand(.72f, 1.05f), Rand(.25f, .62f), -.08f)
             : source == 3 ? CableEnd(0)
             : CableEnd(2);
         sparkAt = pose.MultiplyPoint3x4(from);
+        if (source > 4)
+            sparkAt =
+                KeySpot((-1.15f - ArmKeyAt) * cfg.armSize)
+                + Vector3.up * (ArmAxis + Rand(-.1f, .1f) * cfg.armSize);
         sparkFlash = 1;
         Vector3 outward = pose.MultiplyVector(
             source < 3 ? new Vector3(.7f, .55f, -.7f) : new Vector3(0, -.3f, -.5f)
@@ -314,7 +278,11 @@ public sealed partial class Fernlicht
     {
         ToolNote(
             savedAt == null
-                ? (sessionStored ? "Saved with an older version, time unknown." : "Nothing saved yet.")
+                ? (
+                    sessionStored
+                        ? "Saved with an older version, time unknown."
+                        : "Nothing saved yet."
+                )
                 : "Last save (UTC): " + StampOf(savedAt.Value)
         );
         DrawGrid(
@@ -323,13 +291,15 @@ public sealed partial class Fernlicht
             ("Preview saving", false, () => terminalSaved = 0)
         );
         // Der Hinweis hält Abstand zum ersten Regler, sonst springt das Steuerkreuz von der mittleren Schaltfläche dorthin
-        ToolNote("Saving works only at the terminal itself. Trees and rocks can shift its place a little.");
+        ToolNote(
+            "Saving works only by landing on the button. Trees and rocks can shift its place a little."
+        );
     }
 
     /// <summary>Stellt die Figur vor das Terminal, mit Blick darauf.</summary>
     void GoToTerminal()
     {
-        float gap = 2.3f + cfg.termSize * .4f;
+        float gap = cfg.keyGap + 1.5f;
         WarpTo(terminal.x - Sin(terminal.a) * gap, terminal.z - Cos(terminal.a) * gap, 0);
         yaw = dir = terminal.a;
         pitch = .12f;

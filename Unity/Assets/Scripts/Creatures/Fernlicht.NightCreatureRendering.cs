@@ -27,8 +27,8 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Höhe des Warnzeichens über einem Nachttier.</summary>
-    static float NightSignHeight(Animal e) =>
-        e.kind == KindOwl ? 2.45f
+    float NightSignHeight(Animal e) =>
+        e.kind == KindOwl ? 2.45f + OwlHeight(e)
         : e.kind == KindSnail ? 3.1f
         : e.kind == KindYeti ? 3.35f
         : 3.05f;
@@ -58,7 +58,15 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Stellt ein Nachttier auf den Boden: wie Stand, dazu Schräglage in der Kurve.</summary>
-    void NightStand(Animal e, Pose p, float lift, float halfWidth, float lean, float sink, float size)
+    void NightStand(
+        Animal e,
+        Pose p,
+        float lift,
+        float halfWidth,
+        float lean,
+        float sink,
+        float size
+    )
     {
         float rattle = e.night.shown < 1 ? .05f * Sin(clock * 43) : 0;
         Root(
@@ -104,32 +112,32 @@ public sealed partial class Fernlicht
         float pull = n.phase == NightWindup ? Curve(Sat(windup * 1.5f)) : 0;
         bool kicking = n.phase == NightStrike || n.phase == NightReturn;
         float kick = kicking ? Sat(n.reach / 1.2f) : 0;
-        float air = HopAir(n.hop) * n.hopSize;
-        float squat = n.hop < .3f ? Sin(n.hop / .3f * 3.14159f) * n.hopSize : 0;
-        // Die Gummifüße kleben beim Absprung einen Moment am Boden, die Beine werden lang
-        float late = n.hop < .42f ? 0 : Sin((n.hop - .42f) / .58f * 3.14159f) * n.hopSize;
+        float air = Sat(n.hopSize) * (1 - p.fallen), // 1 = auf Flughöhe
+            drift = Sat(n.speed.magnitude / 4) * (1 - pull) * (1 - kick);
         NightStand(e, p, 0, .4f, 0, sink, .95f);
         Matrix4x4 ground = parent;
         float height =
-            1.08f
-            + .95f * air
-            - .22f * squat
+            1.22f
+            + OwlHeight(e) / .95f * (1 - p.fallen)
             - .16f * pull
-            + .1f * kick
-            + .02f * Sin(p.time * 2.4f) * p.still
-            - .35f * p.fallen;
+            + .05f * Sin(clock * 2.1f) * (1 - p.fallen)
+            - .49f * p.fallen;
         float back = -.28f * pull + .1f * kick;
-        float tilt = -.42f * pull - .34f * kick + .22f * air - .25f * p.recoil;
+        // Zum Vorwärtsfliegen kippt sie wie ein Hubschrauber nach vorne
+        float tilt = -.42f * pull - .34f * kick + .34f * drift - .25f * p.recoil;
         Matrix4x4 trunk = Matrix4x4.TRS(
             new Vector3(0, height, back),
-            Rotation(0, tilt, .05f * Sin(p.time * 1.7f) * p.still),
+            Rotation(0, tilt, n.lean + .05f * Sin(clock * 1.7f)),
             Vector3.one
         );
         for (int s = -1; s <= 1; s += 2)
         {
             Vector3 hip = trunk.MultiplyPoint3x4(new Vector3(.19f * s, -.45f, .03f));
-            var ankle = new Vector3(.23f * s, .16f + .8f * late, .06f - .12f * air);
-            float footTilt = .55f * late;
+            // Die Gummibeine baumeln im Flug, am Boden stehen sie
+            Vector3 hang =
+                hip + new Vector3(.04f * s, -.62f, -.34f * drift + .06f * Sin(clock * 2.6f + s));
+            var ankle = Vector3.Lerp(new Vector3(.23f * s, .16f, .06f), hang, Sat(air * 4));
+            float footTilt = (.5f + .5f * drift) * Sat(air * 4);
             Vector3 bow = Vector3.zero;
             if (s == (int)n.side && pull > 0)
             {
@@ -148,11 +156,9 @@ public sealed partial class Fernlicht
                 );
                 footTilt = -1.5f * kick;
                 if (n.phase == NightReturn)
-                    bow = new Vector3(
-                        .16f * Sin(n.time * 46),
-                        -.22f * Cos(n.time * 38),
-                        0
-                    ) * Min(1, reach * .6f);
+                    bow =
+                        new Vector3(.16f * Sin(n.time * 46), -.22f * Cos(n.time * 38), 0)
+                        * Min(1, reach * .6f);
             }
             RubberLeg(hip, ankle, bow);
             Put("owlFoot", ankle.x, ankle.y, ankle.z, .16f * s, footTilt, 0, s, 1, 1, true);
@@ -160,21 +166,12 @@ public sealed partial class Fernlicht
         parent = ground * trunk;
         Put("owlBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         Matrix4x4 body = parent;
-        // Flügel: gefaltet an den Seiten, beim Springen und Angreifen weit offen
-        float open = Max(Max(air, squat * .5f), Max(pull, kick * .8f));
-        float flap = .5f * Sin(n.hop * 12.566f) * air + .1f * Sin(clock * 13) * pull;
+        // Vier Hubpropeller tragen sie. Benachbarte drehen gegeneinander, besiegt laufen sie aus
+        Put("owlFrame", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        float whirl = clock * 31 * (1 - .92f * p.fallen);
         for (int s = -1; s <= 1; s += 2)
-        {
-            parent =
-                body
-                * Matrix4x4.TRS(
-                    new Vector3(.36f * s, .2f, 0),
-                    Quaternion.Euler(0, 0, s * Lerp(-76, 24 + flap * 57, open))
-                        * Quaternion.Euler(Lerp(-68, -14, open), 0, 0),
-                    new Vector3(s, 1, 1)
-                );
-            Put("owlWing", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-        }
+        for (int end = -1; end <= 1; end += 2)
+            Put("owlBlade", .78f * s, .2f, .52f * end, whirl * s * end + s, 0, 0, 1, 1, 1, true);
         parent = body;
         // Eulen drehen ruckartig den Kopf, beim Angriff starrt sie geradeaus
         float glance = Sin(Mathf.Floor(p.time * .8f) * 2.4f) * 1.1f * (1 - p.angry) * p.still;
@@ -185,7 +182,8 @@ public sealed partial class Fernlicht
             .04f,
             glance,
             -tilt * .8f + .1f * p.angry + .5f * p.fallen,
-            .28f * Sin(p.time * 1.3f) * p.still * (1 - pull) + .12f * Sin(clock * 38) * pull * windup
+            .28f * Sin(p.time * 1.3f) * p.still * (1 - pull)
+                + .12f * Sin(clock * 38) * pull * windup
         );
         Eyes(p, .215f, .41f, .165f);
         parent = body;
@@ -221,22 +219,14 @@ public sealed partial class Fernlicht
         // Ein Stoß hebt die Schnecke kurz an: Sie rollt über das Hindernis
         float bump = .22f * Sin(Sat(n.jolt * 2.5f) * 3.14159f);
         for (int s = -1; s <= 1; s += 2)
-        for (int end = -1; end <= 1; end += 2)
-            Put(
-                "snailWheel",
-                .82f * s,
-                .5f + (end > 0 ? bump : .4f * bump) + .012f * Sin(clock * 61 + s + end) * buzz,
-                .72f * end,
-                end > 0 ? n.steer : 0,
-                n.spin,
-                0,
+            DrawTrack(
                 s,
-                1,
-                1,
-                true
+                s < 0 ? n.tread.x : n.tread.y,
+                .4f * bump + .012f * Sin(clock * 61 + s) * buzz
             );
         // Der Aufbau federt: Heck runter beim Gasgeben, Schräglage im Drift
-        float nose = -.09f * windup - .05f * charge + .14f * hit + .015f * Sin(p.step * .8f) * p.pace;
+        float nose =
+            -.09f * windup - .05f * charge + .14f * hit + .015f * Sin(p.step * .8f) * p.pace;
         parent =
             ground
             * Matrix4x4.TRS(
@@ -258,7 +248,11 @@ public sealed partial class Fernlicht
             .46f,
             1.22f - .14f * windup + .1f * charge,
             n.steer * .8f + .3f * Sin(p.time * .8f) * p.still * (1 - p.angry),
-            .2f * windup - .08f * charge + .4f * hit + .1f * Sin(p.time * 1.4f) * p.still + .6f * p.fallen,
+            .2f * windup
+                - .08f * charge
+                + .4f * hit
+                + .1f * Sin(p.time * 1.4f) * p.still
+                + .6f * p.fallen,
             -n.lean
         );
         Matrix4x4 head = parent;
@@ -271,7 +265,11 @@ public sealed partial class Fernlicht
                 .34f,
                 .16f,
                 .12f * s,
-                .5f * windup - .55f * charge * Sat(n.speed.magnitude / 9) + sway + .9f * p.fallen + .5f * hit,
+                .5f * windup
+                    - .55f * charge * Sat(n.speed.magnitude / 9)
+                    + sway
+                    + .9f * p.fallen
+                    + .5f * hit,
                 (-.26f - .1f * p.angry) * s + .5f * sway
             );
             if (p.night * (1 - p.fallen) > .03f)
@@ -280,6 +278,62 @@ public sealed partial class Fernlicht
         }
         parent = body;
     }
+
+    const float TrackRadius = .4f, // Halbmesser der Kette an den Umlenkrollen, Maße passend zu Blender
+        TrackHalf = .86f, // Abstand der Umlenkrollen von der Mitte
+        TrackSide = .84f; // Abstand der Ketten von der Mitte
+    const int TrackLinks = 26;
+
+    /// <summary>Kettenlaufwerk einer Seite. run ist der gelaufene Weg der Kette in Metern.</summary>
+    void DrawTrack(int side, float run, float lift)
+    {
+        const float line = 2 * TrackHalf,
+            bend = 3.1415927f * TrackRadius,
+            around = 2 * (line + bend);
+        float middle = TrackRadius + .075f + lift;
+        Put("snailRig", TrackSide * side, middle, 0, 0, 0, 0, side, 1, 1, true);
+        for (int end = -1; end <= 1; end += 2)
+            Put(
+                "snailGear",
+                TrackSide * side,
+                middle,
+                TrackHalf * end,
+                0,
+                run / TrackRadius,
+                0,
+                side,
+                1,
+                1,
+                true
+            );
+        // Die Glieder laufen unten nach hinten und oben nach vorne, solange die Schnecke vorwärts fährt
+        for (int i = 0; i < TrackLinks; i++)
+        {
+            float at = Mathf.Repeat(run + i * around / TrackLinks, around),
+                y,
+                z,
+                tilt;
+            if (at < line) // oben nach vorne
+                (y, z, tilt) = (TrackRadius, at - TrackHalf, 0);
+            else if (at < line + bend)
+            {
+                tilt = (at - line) / TrackRadius;
+                (y, z) = (TrackRadius * Cos(tilt), TrackHalf + TrackRadius * Sin(tilt));
+            }
+            else if (at < 2 * line + bend) // unten nach hinten
+                (y, z, tilt) = (-TrackRadius, TrackHalf - (at - line - bend), 3.1415927f);
+            else
+            {
+                tilt = 3.1415927f + (at - 2 * line - bend) / TrackRadius;
+                (y, z) = (TrackRadius * Cos(tilt), -TrackHalf + TrackRadius * Sin(tilt));
+            }
+            Put("snailLink", TrackSide * side, middle + y, z, 0, tilt, 0, 1, 1, 1, true);
+        }
+    }
+
+    /// <summary>Höhe der Eule über ihrem Platz am Boden.</summary>
+    float OwlHeight(Animal e) =>
+        e.kind == KindOwl ? cfg.owlFly * e.night.hopSize * e.night.shown : 0;
 
     // ------------------------------------------------------------------ Jeti
 
@@ -316,7 +370,8 @@ public sealed partial class Fernlicht
             Vector3 knee = hips * new Vector3(.5f * s, 0, 1);
             Reach("yetiThigh", "yetiShin", hip, foot, .46f, .44f, knee, knee, s, false);
         }
-        float bend = .16f + .1f * p.pace - .3f * raise + .16f * strike - .22f * laugh - .25f * p.recoil;
+        float bend =
+            .16f + .1f * p.pace - .3f * raise + .16f * strike - .22f * laugh - .25f * p.recoil;
         parent =
             ground
             * Matrix4x4.TRS(
@@ -358,11 +413,9 @@ public sealed partial class Fernlicht
             );
             // Sägehand: Die Pranke dreht sich um ihre eigene Achse, darüber liegt ein gezackter Lichtring
             float saw = Sat((Abs(n.spinRate) - 3) / 16);
-            Vector3 axis = Vector3.Lerp(
-                -way.normalized,
-                new Vector3(.75f * s, .55f, .3f),
-                Max(saw, fight)
-            ).normalized;
+            Vector3 axis = Vector3
+                .Lerp(-way.normalized, new Vector3(.75f * s, .55f, .3f), Max(saw, fight))
+                .normalized;
             Matrix4x4 blade =
                 body
                 * Matrix4x4.TRS(
@@ -389,7 +442,8 @@ public sealed partial class Fernlicht
             -bend * .8f - .1f * raise - .4f * laugh + .12f * giggle + .5f * p.fallen,
             .1f * Sin(p.time * 1.1f) * (1 - fight)
         );
-        float bite = .1f + .1f * p.angry + .5f * raise + .42f * strike + .55f * giggle + .3f * p.fallen;
+        float bite =
+            .1f + .1f * p.angry + .5f * raise + .42f * strike + .55f * giggle + .3f * p.fallen;
         Part("yetiJaw", 0, .02f, .15f, bite, 0);
         Eyes(p, .19f, .41f, .125f);
         parent = body;
@@ -464,7 +518,11 @@ public sealed partial class Fernlicht
         Matrix4x4 ground = parent;
         // Gummiweich: gestaucht beim Ducken, gestreckt beim Absprung
         float tall =
-            1 - .2f * squat + .12f * rising * air + .025f * Sin(p.time * 2.2f) * p.still + .06f * raise;
+            1
+            - .2f * squat
+            + .12f * rising * air
+            + .025f * Sin(p.time * 2.2f) * p.still
+            + .06f * raise;
         float bell = .5f - .2f * squat + .06f * raise;
         float bow = .16f * air - .12f * raise - .3f * p.recoil;
         for (int k = 0; k < 7; k++)
@@ -512,8 +570,7 @@ public sealed partial class Fernlicht
         Vector3 grip = Vector3.Lerp(calm, wand - lean * .94f, raise);
         Vector3 up = Vector3.Slerp(new Vector3(.16f, 1, .06f).normalized, lean, raise);
         parent =
-            ground
-            * Matrix4x4.TRS(grip, Quaternion.FromToRotation(Vector3.up, up), Vector3.one);
+            ground * Matrix4x4.TRS(grip, Quaternion.FromToRotation(Vector3.up, up), Vector3.one);
         Put("squidScepter", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         parent = ground;
         var shoulder = new Vector3(.33f, bell + .32f, .16f);
@@ -528,7 +585,9 @@ public sealed partial class Fernlicht
                 * Rotation(
                     .28f * Sin(p.time * .9f) * p.still * (1 - p.angry) * (1 - raise),
                     -.1f * raise + .16f * squat - .12f * rising,
-                    .06f * Sin(p.time * 1.8f + .8f) + .12f * sweep + .16f * p.recoil * Sin(clock * 50)
+                    .06f * Sin(p.time * 1.8f + .8f)
+                        + .12f * sweep
+                        + .16f * p.recoil * Sin(clock * 50)
                 ),
             Vector3.one * size
         );

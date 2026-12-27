@@ -139,7 +139,7 @@ public sealed partial class Fernlicht
         holoBlock.SetFloat("_Power", power);
         holoBlock.SetFloat("_Phase", clock);
         holoBlock.SetFloat("_Flicker", flashes ? cfg.termFlicker : 0);
-        holoBlock.SetFloat("_FogScale", cfg.fog);
+        holoBlock.SetFloat("_FogScale", ViewFog);
         holoBlock.SetFloat("_Press", press);
         holoBlock.SetColor("_Tint", tint);
         holoBlock.SetVector("_Size", new Vector4(ScreenWidth, ScreenHeight, 0, 0));
@@ -176,6 +176,11 @@ public sealed partial class Fernlicht
             return;
         if (terminalAt != TerminalSettings(cfg))
             MoveTerminal();
+        else if (keyAt != KeySettings())
+        {
+            keyAt = KeySettings();
+            MoveKey();
+        }
         float away = Dist(terminal.x - cx, terminal.z - cz);
         if (away > cfg.termSee || !InView(terminal.x, terminal.z, 4))
             return;
@@ -203,7 +208,7 @@ public sealed partial class Fernlicht
             );
         }
         DrawHologram(pose, away);
-        DrawKey(away);
+        DrawRobotArm(away);
         DrawSparks(away);
     }
 
@@ -349,7 +354,7 @@ public sealed partial class Fernlicht
             {
                 holoRows[0] = Txt("terminal.last");
                 holoRows[1] = Txt(sessionStored ? "terminal.unknown" : "terminal.never");
-                holoRows[2] = Txt("terminal.hint", Txt(usingPad ? "prompt.pad" : "prompt.key"));
+                holoRows[2] = cfg.hintTerminal > .5f ? Txt("terminal.hint") : "";
                 holoRows[3] = "";
             }
         }
@@ -361,7 +366,12 @@ public sealed partial class Fernlicht
         var white = new Color32(255, 255, 255, 255);
         ScreenLine(holoRows[0], .43f, .072f, green);
         ScreenLine(Scrambled(holoRows[1], scrambling), .03f, .185f, white);
-        ScreenLine(Scrambled(holoRows[2], scrambling), -.27f, holoTimed ? .125f : .075f, holoTimed ? white : green);
+        ScreenLine(
+            Scrambled(holoRows[2], scrambling),
+            -.27f,
+            holoTimed ? .125f : .075f,
+            holoTimed ? white : green
+        );
         ScreenLine(holoRows[3], -.50f, .066f, green);
         holoWords.Clear();
         holoWords.SetVertices(holoPoints);
@@ -387,38 +397,14 @@ public sealed partial class Fernlicht
         if (!active || string.IsNullOrEmpty(text))
             return text;
         char[] letters = text.ToCharArray();
-        for (int i = (int)(letters.Length * terminalSaved / ScrambleSeconds); i < letters.Length; i++)
+        for (
+            int i = (int)(letters.Length * terminalSaved / ScrambleSeconds);
+            i < letters.Length;
+            i++
+        )
             if (char.IsDigit(letters[i]))
                 letters[i] = (char)('0' + UnityEngine.Random.Range(0, 10));
         return new string(letters);
-    }
-
-    /// <summary>Neongrünes "E", heller, sobald man es drücken kann.</summary>
-    void DrawKey(float away)
-    {
-        float glow = TerminalGlow(away),
-            press = KeyPress();
-        bool ready = action == ActionSave;
-        float pulse = ready ? .22f + .16f * Sin(clock * 5) : 0;
-        Matrix4x4 pose = KeyPose();
-        DrawHolo(
-            HoloButton,
-            meshes["termKey"],
-            pose,
-            glow * cfg.termKeyBright * (1 + pulse),
-            Color.white,
-            press
-        );
-        if (glow < .004f)
-            return;
-        Vector3 at = pose.GetColumn(3);
-        Vector3 back = (at - viewCamera.transform.position).normalized * .12f;
-        DrawGlow(
-            at + back,
-            cfg.termKeySize * (2.6f + press * 1.4f),
-            glow * cfg.termKeyBright * (.42f + pulse + press * .8f),
-            new Color(.18f, 1, .08f)
-        );
     }
 
     /// <summary>Funken als kurze Lichtstriche in Flugrichtung, dazu das Aufblitzen am Ursprung.</summary>

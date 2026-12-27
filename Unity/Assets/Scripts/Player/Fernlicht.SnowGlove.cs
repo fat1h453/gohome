@@ -11,7 +11,13 @@ public sealed partial class Fernlicht
     float snowTrail = 0; // Zeit bis zur nächsten Flocke hinter dem Ball
 
     /// <summary>Handschuh am rechten Arm ist in Gebrauch.</summary>
-    bool GloveReady() => laser && conversation < .18f && state == StatePlaying && grapple <= 0 && !Visiting && !Flinging;
+    bool GloveReady() =>
+        GloveWorn
+        && conversation < .18f
+        && state == StatePlaying
+        && grapple <= 0
+        && !Visiting
+        && !Flinging;
 
     /// <summary>Legt das Material für Modelle an, die auch im Schatten und nachts hell bleiben.</summary>
     void AddQuestMaterial()
@@ -44,8 +50,8 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet den Handschuh am Unterarm und den Ball darüber. hand ist die Handmitte aus DrawArm.</summary>
     void DrawGlove(Vector3 hand)
     {
-        bool putting = gesture == GestureGlove;
-        float pulled = putting ? Track(glovePullTrack, gestureClock / gestureSeconds[gesture]) : 1;
+        bool putting = gesture == GestureGlove || gesture == GestureUnglove;
+        float pulled = putting ? GlovePulled(gestureClock / gestureSeconds[gesture]) : 1;
         if (!laser || !GloveReady() && !putting || pulled < .1f)
             return;
         Arm arm = arms[1];
@@ -69,7 +75,10 @@ public sealed partial class Fernlicht
             true
         );
         // Nach einem Wurf wächst der nächste Ball nach
-        float ready = Curve(Sat((throwClock - .22f) * 3.5f)) * Curve(Sat(pulled * 3 - 2)) * (rideActive ? 1 - RidePart(0, .2f) : 1),
+        float ready =
+                Curve(Sat((throwClock - .22f) * 3.5f))
+                * Curve(Sat(pulled * 3 - 2))
+                * (rideActive ? 1 - RidePart(0, .2f) : 1),
             size = SnowballRadius * ready;
         if (size < .01f || rodHold > .3f)
             return;

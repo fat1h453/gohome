@@ -30,6 +30,7 @@ public sealed partial class Fernlicht
         new Color(0.8078f, 0.8549f, 0.8941f),
         new Color(0.2118f, 0.5451f, 0.8196f),
     };
+
     // Lack des Rückenteils, der Wert gilt für das Modell mit der Grundfarbe 232
     static readonly Color[] PackColors =
     {
@@ -50,7 +51,6 @@ public sealed partial class Fernlicht
         "Blue",
     };
     static readonly string[] HairStyleNames = { "Short", "Long", "Curly", "Bald" };
-    static readonly string[] HeadwearNames = { "None", "Cyclops visor", "One-ear headset" };
 
     /// <summary>Wählt die Farbe des Anzugs und speichert sie.</summary>
     void SetCharacterPalette(int index)
@@ -70,7 +70,7 @@ public sealed partial class Fernlicht
     }
 
     const string LastLookKey = "fernlicht.lastLook"; // zuletzt gezeigte Figur, bleibt beim Neustart erhalten
-    const int LookTraits = 6; // Merkmale der Figur (Geschlecht, Haut, Frisur, Haarfarbe, Kopfbedeckung, Rückenteil)
+    const int LookTraits = 6; // Merkmale (Geschlecht, Haut, Frisur, Haarfarbe, frühere Kopfbedeckung = 0, Rückenteil)
     static readonly System.Random lookDice = new System.Random(System.Guid.NewGuid().GetHashCode());
 
     /// <summary>
@@ -87,7 +87,7 @@ public sealed partial class Fernlicht
             SkinToneColors.Length,
             hairNames.Length,
             HairToneColors.Length,
-            headwearNames.Length,
+            1,
             PackColors.Length,
         };
         int last = PlayerPrefs.GetInt(LastLookKey, -1);
@@ -132,7 +132,7 @@ public sealed partial class Fernlicht
     {
         characterGender = Mathf.Clamp(characterGender, 0, 1);
         characterHairStyle = Mathf.Clamp(characterHairStyle, 0, 5);
-        characterHeadwear = Mathf.Clamp(characterHeadwear, 0, 3);
+        characterHeadwear = 0; // Kopfbedeckungen gibt es nicht mehr, der Platz im Spielstand bleibt
         characterSkinTone = Mathf.Clamp(characterSkinTone, 0, SkinToneColors.Length - 1);
         characterPack = Mathf.Clamp(characterPack, 0, PackColors.Length - 1);
         characterHairTone = Mathf.Clamp(characterHairTone, 0, HairToneColors.Length - 1);
@@ -160,7 +160,10 @@ public sealed partial class Fernlicht
     void ApplyPackColor()
     {
         int fixedColor = Mathf.RoundToInt(cfg.packColor);
-        Color tone = PackColors[fixedColor > 0 ? Mathf.Min(fixedColor, PackColors.Length) - 1 : characterPack] * cfg.packShade;
+        Color tone =
+            PackColors[
+                fixedColor > 0 ? Mathf.Min(fixedColor, PackColors.Length) - 1 : characterPack
+            ] * cfg.packShade;
         tone.a = 1;
         foreach (int index in new[] { 4, 9, 11, 12 })
             if (materials[index] != null)

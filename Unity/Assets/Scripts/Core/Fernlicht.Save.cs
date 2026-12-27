@@ -3,7 +3,8 @@ using UnityEngine;
 // Spielstand, Fortschritt und Zurücksetzen.
 //
 // Zwei Arten von gespeicherten Werten:
-// - Spielfortschritt (Quest, Ausrüstung, Fertigkeiten, Respawnkanister, Aussehen der Figur dieses Spielstands) schreibt
+// - Spielfortschritt (Quest, Ausrüstung, Fertigkeiten, Respawnkanister, Aussehen der Figur dieses Spielstands und der
+//   Augenblick mit Welt, Ort, HP, Tageszeit und Tieren, siehe Core/Fernlicht.Session.cs) schreibt
 //   nur SaveSession, und die ruft nur das Terminal am Wrack auf (World/Fernlicht.Terminal.cs).
 // - Einstellungen (Lautstärke, Oberfläche, Tasten, Texte, Debug-Werte, zuletzt gewähltes Aussehen) speichert ihr
 //   Menü sofort.
@@ -32,14 +33,12 @@ public sealed partial class Fernlicht
         PlayerPrefs.SetFloat("fernlicht.hpSkillProgress", hpSkillProgress);
         PlayerPrefs.SetInt("fernlicht.sprintSkillLevel", sprintSkillLevel);
         PlayerPrefs.SetFloat("fernlicht.sprintSkillProgress", sprintSkillProgress);
-        stored +=
-            (coat ? 64000 : 0)
-            + (rod ? 256000 : 0)
-            + (laser ? 512000 : 0);
+        stored += (coat ? 64000 : 0) + (rod ? 256000 : 0) + (laser ? 512000 : 0);
         SaveBoots();
         SaveEnding();
         SaveStar();
         SaveLook();
+        StoreMoment();
         savedAt = PreciseNow();
         PlayerPrefs.SetString(SavedAtKey, StampOf(savedAt.Value));
         Store(stored);
@@ -50,6 +49,10 @@ public sealed partial class Fernlicht
     /// <summary>Liest den Spielstand oder beginnt ohne ihn. Der gespeicherte bleibt in beiden Fällen unverändert.</summary>
     void LoadSession(bool resume)
     {
+        gloveOn = true;
+        ResetBanana();
+        ResetAntenna();
+        ResetDragon();
         hpSkillLevel = sprintSkillLevel = 1;
         hpSkillProgress = sprintSkillProgress = 0;
         LoadBoots(resume);
@@ -222,7 +225,7 @@ public sealed partial class Fernlicht
         if (stage >= StageFish)
         {
             creatures[14].health = 0;
-            creatures[14].respawn = cfg.respawnTime;
+            StartRespawn(creatures[14]);
         }
         for (int i = 0; i < motes.Count; i++)
             motes[i].ttl = 0;

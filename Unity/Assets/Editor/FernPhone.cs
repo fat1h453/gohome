@@ -41,11 +41,29 @@ public static class FernPhone
             var tiny = new RenderTexture(64, 40, 24);
             var large = new RenderTexture(3840, 2400, 24);
             const float million = (3840 * 2400 - 64 * 40) / 1e6f;
-            string[] shares = { "", "leaf", "dust", "snow", "tide" };
-            for (int biome = 0; biome < 5; biome++)
+            string[] shares =  { "", "leaf", "dust", "snow", "tide" },
+                extra =  { "Drachenflug", "Ritterburg" };
+            for (int biome = 0; biome < 7; biome++)
             {
-                GoTo(biome);
-                if (biome > 0)
+                if (biome < 5)
+                    GoTo(biome);
+                else if (biome == 5)
+                {
+                    // Hoch über der Insel, dort ist am meisten zu sehen
+                    GoTo(0);
+                    Set("invul", 999f);
+                    Call("CallDragon");
+                    for (int i = 0; i < 1300; i++)
+                        Call("Sim", 1f / 90);
+                }
+                else
+                {
+                    Call("ResetDragon");
+                    Call("JumpToRealm");
+                    for (int i = 0; i < 90; i++)
+                        Call("Sim", 1f / 90);
+                }
+                if (biome > 0 && biome < 5)
                     Set(shares[biome], 1f);
                 var scene = new double[2]; // Aufbau eines Bildes ohne Grafikkarte
                 var small = new double[2]; // ganzes Bild, fast ohne Bildpunkte
@@ -66,24 +84,45 @@ public static class FernPhone
                     full[lite] += b / (Rounds - 1);
                     memory[lite] += bytes / (Rounds - 1);
                 }
-                if (biome > 0)
+                if (biome > 0 && biome < 5)
                     Set(shares[biome], 0f);
                 for (int lite = 0; lite < 2; lite++)
                     Debug.Log(
-                        $"FernPhone: Biom {biome} {(lite == 1 ? "einfach" : "voll   ")}  Aufbau {scene[lite]:0.00} ms"
+                        $"FernPhone: {(biome < 5 ? "Biom " + biome : extra[biome - 5])} {(lite == 1 ? "einfach" : "voll   ")}  Aufbau {scene[lite]:0.00} ms"
                             + $"  Bild ohne Pixel {small[lite]:0.00} ms"
                             + $"  je Million Pixel {(full[lite] - small[lite]) / million:0.000} ms"
                             + $"  Speicher {memory[lite] / 1024:0.0} KB"
                     );
             }
+            Call("ResetDragon");
             GoTo(0);
             Set("invul", 999f);
             var watch = Stopwatch.StartNew();
             const int steps = 450;
             for (int i = 0; i < steps; i++)
                 Call("Sim", 1f / 90);
-            Debug.Log($"FernPhone: Simulation {watch.Elapsed.TotalMilliseconds / steps:0.000} ms je Schritt (90 je Sekunde)");
-            foreach (string part in new[] { "TickWeather", "TickMotes", "TickTerminal", "PassTime", "Travel", "Swarm", "TickBeeLook", "Nearby", "Climate", "Wildlife", "SenseThreat", "TickStar", "TickHost", "RememberStep" })
+            Debug.Log(
+                $"FernPhone: Simulation {watch.Elapsed.TotalMilliseconds / steps:0.000} ms je Schritt (90 je Sekunde)"
+            );
+            foreach (
+                string part in new[]
+                {
+                    "TickWeather",
+                    "TickMotes",
+                    "TickTerminal",
+                    "PassTime",
+                    "Travel",
+                    "Swarm",
+                    "TickBeeLook",
+                    "Nearby",
+                    "Climate",
+                    "Wildlife",
+                    "SenseThreat",
+                    "TickStar",
+                    "TickHost",
+                    "RememberStep",
+                }
+            )
             {
                 bool bare = part == "Nearby" || part == "RememberStep";
                 watch.Restart();
@@ -92,7 +131,9 @@ public static class FernPhone
                         Call(part);
                     else
                         Call(part, 1f / 90);
-                Debug.Log($"FernPhone:   {part} {watch.Elapsed.TotalMilliseconds / 90:0.000} ms je Schritt");
+                Debug.Log(
+                    $"FernPhone:   {part} {watch.Elapsed.TotalMilliseconds / 90:0.000} ms je Schritt"
+                );
             }
             UnityEngine.Object.DestroyImmediate(tiny);
             UnityEngine.Object.DestroyImmediate(large);

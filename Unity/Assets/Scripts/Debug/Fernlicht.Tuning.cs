@@ -25,7 +25,7 @@ public sealed partial class Fernlicht
         public float seeLamps = 35; // Lichtschein von Lampen, ab der Figur
 
         // Abstand zur Figur, ab dem etwas zu leuchten beginnt (m), Debug-Seite Glow, siehe Rendering/Fernlicht.Glow.cs
-        public float glowStation = 2000; // Licht, Ring und Leuchtfarben der Atmungskanister
+        public float glowStation = 120; // Licht, Ring, Leuchtfarben und Schein der Atmungskanister
         public float glowBloom = 35; // Lichtschein der Leuchtblüten
         public float glowRuin = 35; // Lichtschein der Ruinen
         public float glowApe = 26; // Früchte am Gorillaplatz
@@ -121,7 +121,7 @@ public sealed partial class Fernlicht
         public float packHoverSpeed = 1;
         public float packColor = 0; // 0 = Farbe aus dem Figureneditor, sonst eine feste
         public float packShade = 1; // Helligkeit der Farbe
-        public float orbYellow = 1; // HP-Kugel am Rücken immer gelb (0 = Farbe nach Gesundheit)
+        public float orbYellow = 0; // HP-Kugel am Rücken immer gelb (0 = Farbe nach Gesundheit)
         public float chestYellow = 0; // dasselbe für die eckige Anzeige auf der Brust
         public float lookDrag = 1; // Drehen der Figur im Editor: Maus und Pfeiltasten
         public float antennaWobble = 1; // Wackeln der geknickten Antenne
@@ -214,10 +214,13 @@ public sealed partial class Fernlicht
         public float owlKickLength = 5.2f; // so weit streckt die Eule ihr Gummibein (m)
         public float owlKickTime = 0.16f; // so schnell schießt das Bein heraus (s)
         public float owlPush = 6.0f; // Stoß durch den Tritt (m/s)
+        public float owlFly = 1.5f; // Flughöhe der Eule über dem Boden (m)
+        public float snailTurn = 1.1f; // so schnell dreht sich die Schnecke auf der Stelle (Bogenmaß/s)
+        public float snailPivot = 0.8f; // ab dieser Abweichung dreht sie erst, bevor sie anfährt (Bogenmaß)
         public float snailCharge = 11.0f; // Tempo der Riesenschnecke beim Überrollen (m/s)
         public float snailChargeTime = 1.4f; // Dauer des Anlaufs (s)
         public float snailSteer = 0.5f; // so stark lenkt sie dabei nach (Bogenmaß/s)
-        public float snailGrip = 1.0f; // Haftung der Reifen in Kurven, kleiner = mehr Drift
+        public float snailGrip = 1.0f; // Haftung der Ketten, kleiner = mehr Drift
         public float snailDrift = 5.0f; // Drehung beim Handbremsendrift (Bogenmaß/s)
         public float yetiCharge = 8.5f; // Tempo des Jetis mit den Sägehänden (m/s)
         public float yetiChargeTime = 1.3f; // Dauer dieser Fahrt (s)
@@ -238,7 +241,59 @@ public sealed partial class Fernlicht
         public float bearFlameSize = 1.0f; // Größe der Flammen an den Schlagringen
         public float bearKnuckleSize = 1.0f; // Größe der Schlagringe
         public float brownShoeSize = 1.0f; // Größe der Schuhe des Braunbären
-        public float canisterRate = 1.0f; // Häufigkeit der Atmungskanister, 1 = Welt des Seeds
+
+        // Atmungskanister, Seite Breathing Canisters. 1 = Welt des Seeds, in der Wüste gibt es von sich aus keine
+        public float canisterJungle = 1;
+        public float canisterAutumn = 1;
+        public float canisterDesert = 0;
+        public float canisterSnow = 1;
+        public float canisterWater = 1;
+        public float canisterClear = .75f; // so stark durchdringt das Leuchten den Nebel
+        public float canisterHalo = 1; // Größe des Scheins aus der Ferne
+        public float treeSolid = 1; // Baumstämme sind Hindernisse
+
+        // Aufheben, Seite Gear
+        public float pickupReach = 1.15f; // so nah berührt die Figur ein Fundstück (m)
+        public float stowTime = .75f; // Flug an den Platz am Rückengerät (s), 0 = sofort
+
+        // Hinweis auf die Taste je Kategorie, Seite Texts, siehe UI/Fernlicht.PromptRules.cs
+        public float hintPlayer = 1;
+        public float hintInuit = 1;
+        public float hintIgloo = 1;
+        public float hintFinds = 1;
+        public float hintStar = 1;
+        public float hintTerminal = 1;
+        public float hintStation = 1;
+        public float hintGrapple = 1;
+
+        public float vineLoose = .75f; // wie locker eine Liane schwingt, 0 = träge
+        public float vineSlack = .035f; // Durchhang zwischen Ast und Händen
+        public float vineStretch = .05f; // Dehnung unter dem Gewicht des Affen
+        public float monkeyBed = 1; // Affen schlafen kopfüber im Baum
+        public float sleepMotion = 1; // Atmen, Umdrehen und Träumen im Schlaf
+
+        // Lichtfunken des Respawnkanisters, siehe Rendering/Fernlicht.StarSky.cs
+        public float starSkyEvery = 3.2f;
+        public float starSkyHeight = 34;
+        public float starSkySpeed = 15;
+        public float starSkySize = 13;
+        public float starSkyLast = 13;
+        public float starSkyCarried = 0;
+
+        // Zweidimensionaler Bildrand je Biom, siehe Resources/BiomeLens.shader
+        public float rimJungle = 1;
+        public float rimAutumn = 1;
+        public float rimDesert = 1;
+        public float rimSnow = 1;
+        public float rimWater = 1;
+        public float rimSize = .1f; // Tiefe des Rands als Anteil der Bildhöhe
+        public float rimMotion = 1;
+
+        public float gazeFriends = 0; // Kopf dreht sich auch zu verbündeten Tieren
+        public float inuitLocked = 1; // nachts öffnet nichts die Tür des Iglus
+        public float boulderFrom = 7; // Uhrzeit, zu der der Felsen auf dem Gorilla liegt
+        public float boulderTo = 18;
+        public float apeLeapBare = 1.8f; // Sprunghöhe des Gorillas ohne Stiefel (m), 0 = springt nur mit
         public float exposure = 1.0f; // Faktor für alle Klimaschäden
         public float jungle = 0.18f; // Lebensverlust pro Sekunde im Dschungel
         public float autumn = 0.58f; // Lebensverlust pro Sekunde im Herbst
@@ -332,13 +387,18 @@ public sealed partial class Fernlicht
         public float termSparkSize = 1.0f; // Größe der Funken
         public float termSparkSee = 45.0f; // Sichtweite der Funken (m)
         public float termVolume = 1.0f; // Lautstärke von Funken und Speichern
-        public float termKeySize = 0.4f; // Speicherknopf: Höhe des E (m)
-        public float termKeySide = 0.86f; // Speicherknopf: Platz rechts der Bildschirmmitte (m)
-        public float termKeyHeight = -1.06f; // Speicherknopf: Platz über der Bildschirmmitte (m)
-        public float termKeyFront = 0.42f; // Speicherknopf: Platz vor dem Rahmen (m)
-        public float termKeySway = 0.035f; // Speicherknopf: wie stark er schwankt (m)
-        public float termKeyBright = 1.0f; // Speicherknopf: Helligkeit
-        public float termReach = 2.4f; // Speicherknopf: bedienbar bis zu diesem Abstand (m)
+        public float keyTop = 0.86f; // Speicherknopf: Höhe der Oberseite über dem Boden (m)
+        public float keyWide = 0.74f; // Speicherknopf: Durchmesser (m)
+        public float keyHover = 0.06f; // Speicherknopf: Luft zwischen Knopf und Roboterarm (m)
+        public float keyGap = 1.35f; // Speicherknopf: Platz vor dem Rahmen (m)
+        public float keySide = 0.0f; // Speicherknopf: Platz rechts der Bildschirmmitte (m)
+        public float keySway = 0.02f; // Speicherknopf: wie stark er schwebt (m)
+        public float keyBright = 1.0f; // Speicherknopf: Helligkeit
+        public float keyThrow = 3.4f; // Rückstoß vom Knopf nach hinten (m/s)
+        public float keyThrowUp = 4.4f; // Rückstoß vom Knopf nach oben (m/s)
+        public float armSize = 0.74f; // Roboterarm: Größe
+        public float thumbTime = 2.8f; // Roboterarm: so lange zeigt er den Daumen (s)
+        public float gloveSwapTime = 0.9f; // Dauer beim Wechsel zwischen Fäusten und Handschuh (s)
         public float starFall = 4.0f; // aus dieser Höhe fällt die Figur noch zu Boden, sonst wird sie getragen (m)
 
         // Greifhaken und Beute, Debug-Seite Gear
@@ -394,6 +454,44 @@ public sealed partial class Fernlicht
         public float apeTalk = 3.0f; // Begleiter: E wirkt bis zu diesem Abstand (m)
         public float apeGuard = 15.0f; // Begleiter: bekämpft Angreifer bis zu diesem Abstand zur Figur (m)
         public float apePower = 3.0f; // Begleiter: Schaden je Hieb
+        public float apeEatNear = 3.4f; // so nah nimmt er die Eisbanane (m)
+        public float apeIceSize = 1.16f; // Größe mit den Eisarmen
+        public float apeIcePower = 2.5f; // Schaden mit den Eisarmen
+        public float yetiBeatsApe = 3; // nach so vielen Schlägen des Jetis ist er ohne Eisarme besiegt
+
+        // Neue Antenne und Erddrache
+        public float antennaBlink = .7f; // Blinktakt der LED (je Sekunde)
+        public float antennaPingEvery = 7; // Zeit zwischen zwei Funktönen (s)
+        public float antennaVolume = 1;
+        public float antennaWave = .6f; // Größe der Funkwellen
+        public float antennaSkyEvery = 9; // Zeit zwischen zwei Lichtsignalen am Himmel (s), 0 = keine
+        public float antennaSkySize = 1.1f;
+        public float dragonWaitMin = 2; // so viele Minuten nach dem Aufheben kommt er frühestens
+        public float dragonWaitMax = 7; // und spätestens
+        public float dragonAgain = 0; // 1 = kommt auch nach dem ersten Besuch wieder
+        public float dragonComeTime = 5.5f; // Dauer des Anflugs (s)
+        public float dragonSpeed = 30; // Reisetempo (m/s)
+        public float dragonHeight = 54; // Flughöhe über den Biomen (m)
+        public float dragonSize = 1;
+        public float dragonCamera = 12.5f; // Kameraabstand beim Flug (m)
+        public float dragonFog = .1f; // Nebel beim Flug (Anteil)
+        public float dragonVolume = 1;
+        public float hintDragon = 1; // Tastenhinweis am wartenden Drachen
+
+        // Ritter-Universum
+        public float swordColorSpeed = .28f; // Farbdurchläufe der Schwerter je Sekunde
+        public float folkPace = 1; // Gehtempo der Burgbewohner
+        public float folkNotice = 4.5f; // ab hier beachten sie die Figur (m)
+        public float kingRest = 40; // so lange sitzt das Königspaar zwischen zwei Rundgängen (s)
+        public float realmVolume = 1;
+        public float realmGold = .8f; // goldenes Licht, 0 = Farben wie im Dschungel
+        public float realmRim = 0; // Bildrand mit Blättern, 0 = ohne
+
+        // Elfen im Winterbiom
+        public float elves = 1; // Begleitung an (1) oder aus (0)
+        public float elfDistance = 2; // Abstand der Feuerstellen zur Figur (m)
+        public float elfWarmth = 1.2f; // so viel Leben gibt die Wärme je Sekunde
+        public float elfVolume = 1;
         public float apeRest = 0.9f; // Begleiter: Pause zwischen zwei Hieben (s)
         public float apeWade = -1.45f; // Begleiter: so tief watet er höchstens (Höhe, Wasser liegt bei -1)
     }
@@ -416,7 +514,15 @@ public sealed partial class Fernlicht
             PlayerPrefs.Save();
         }
         AdoptLampRange();
+        AdoptCanisterRate();
         // Frühere Vorgaben wurden mitgespeichert und gelten nicht als eigene Einstellung
+        // Früher war die HP-Kugel immer gelb. Der gespeicherte Wert würde die neuen Farben überdecken
+        if (PlayerPrefs.GetInt("fernlicht.orbYellowReset", 0) == 0)
+        {
+            foreach (string space in new[] { "solstice.cfg.", "aurora.cfg." })
+                PlayerPrefs.DeleteKey(space + "orbYellow");
+            PlayerPrefs.SetInt("fernlicht.orbYellowReset", 1);
+        }
         ReplaceOldDefault("hpSkillBaseSeconds", 20f, 50f);
         ReplaceOldDefault("sprintSkillSpeedMultiplier", 1.15f, 1.1f);
 

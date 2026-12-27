@@ -67,7 +67,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 
 ## Werkzeuge und Repository
 
-- **P-29** `Unity-Start.cmd` startet einen vorhandenen Build auch nach Codeänderungen. Vor Tests neu bauen. Aktuell ist `Game-Build/` älter als der Code: Terminal, neue Kleidung und R-Kanister fehlen dort noch.
+- **P-29** `Unity-Start.cmd` startet einen vorhandenen Build auch nach Codeänderungen. Vor Tests neu bauen. Am 27.12.2026 neu gebaut.
 - **P-30** Erledigt: `Unity-Build.log` steht in `.gitignore`. Der Build in `/Game-Build/` liegt auf Wunsch im Repository.
 - **P-31** `build_run_cycle.py` und `build_scuba_canister.py` sind für Blender 4.3 geschrieben und könnten mit 5.3.1 scheitern. `bake_motion.py` wurde im Arbeitsverzeichnis bereits auf 5.x angepasst; ob das Ergebnis der bisherigen `RunCycle.csv` entspricht, ist hier nicht geprüft.
 - **P-32** `bake_motion.py`, `build_run_cycle.py` und `build_scuba_canister.py` schreiben auch in `Fernlicht.html`. Diese Datei soll unverändert bleiben, also vor dem Ausführen anpassen.
@@ -88,7 +88,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-39** Zwei Lizenzfragen bleiben beim Herausgeber: die Umsatzgrenze von Unity Personal (siehe ENTWICKLER.md) und die Nutzungsrechte an Schriften, falls eine mitgeliefert wird (V-06).
 - **P-45** Auch die 33 neuen Klänge (Laubschritte, Seestern, Bär, Wespe, Raketen) sind nur gemessen, nicht angehört. Die Laubschritte wurden auf Wunsch neu erzeugt, weil sie nicht nach Blättern klangen, die neue Fassung muss noch jemand anhören. Klingt sie zu sehr nach Knistern oder Feuer, in `leaf_walk` und `leaf_run` (`Tools/generate_sounds.py`) die Risse je Blatt senken und das Reiben erhöhen.
 - **P-46** Drop-Chance (12 %), Raketen, Feuerschaden und Leben der neuen Tiere sind geschätzt, nicht gespielt.
-- **P-47** Zusätzliche Atmungskanister (Häufigkeit über 1) stehen nie in der Wüste, weil sie dort nicht heilen.
+- **P-47** Atmungskanister in der Wüste gibt es nur, wenn man ihren Regler auf der Seite Breathing Canisters hochstellt.
 - **P-48** `Feedback(..., dialogue: true)` richtet die Sprechblase am Inuit statt an der Figur aus, zum Beispiel bei "A snow suit!". Bestand schon vorher.
 - **P-49** Die Presets Cozy, Standard, Hard und das eigene Preset enthalten keine geänderten Texte.
 - **P-50** Die größeren Sichtweiten kosten auf dem Entwicklungsrechner 0,3 bis 1 ms je Bild (`FernPerf`). Auf dem Steam Deck ist das nicht gemessen. Läuft es dort zu langsam, auf der Debug-Seite Distance zuerst "Trees, rocks, plants up to" und "Detailed models up to" senken.
@@ -100,7 +100,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-56** Gesichter, Schläge der Tiere, Rettung am Todesort und das schwebende Terminal sind nur gemessen und auf Bildern geprüft, nicht in Echtzeit angesehen.
 - **P-57** Kleine Schönheitsfehler: Beim Losfliegen mit dem Respawnkanister bleiben die ersten CO2-Blasen kurz zurück. Krabbe und Käfer klappen beim Tod die Beine schnell weg (war schon so). Der Kompass zeigt den Kanister noch als Stern.
 - **P-58** Hohe Boost-Stufen der Sprungstiefel können über Baumstämme tragen.
-- **P-59** Beute, die noch am Boden liegt, steht nicht im Spielstand.
+- **P-59** Erledigt: Liegende Beute (Seil, Stiefel, Eisbanane, Antenne) steht im Spielstand.
 - **P-60** Der Gorilla als Begleiter kann im Kampf die Figur verdecken. Sein Kampf ist nur gegen einen Wolf geprüft.
 - **P-61** Die neue Stimme der Figur ist nur gemessen, nicht nach Gehör geprüft.
 - **P-62** Propeller, Atemgerät und Würgen sind nur gemessen, nicht nach Gehör geprüft.
@@ -112,3 +112,8 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-68** Die Menügeräusche und die Klänge des Vtistics-Menüs sind nur gemessen, nicht nach Gehör geprüft.
 - **P-69** Die APK lief auf einem Tablet zu langsam (B-25). Die schnellere Fassung ist dort noch nicht gemessen, auch Speicher, Erwärmung und Größe der Touch-Tasten sind ungeprüft.
 - **P-70** Einfache Grafik: Der Schatten reicht nur 26 m weit und wird in jedem zweiten Bild erneuert. Bei wenigen Bildern je Sekunde können Schatten bewegter Tiere leicht nachlaufen.
+- **P-71** Die Klänge zu Drache, Rittern, Elfen, Eisbanane, Antenne, Speicherknopf, Panzerketten, Propellern und Bohren sind nur gemessen, nicht nach Gehör geprüft.
+- **P-72** Drachenflug und Burg sind auf Bildern und mit Messwerten geprüft, nicht in Echtzeit und nicht auf dem Steam Deck. Auf dem Entwicklungsrechner kostet beides weniger Zeit je Bild als der Dschungel (`FernPhone`). Läuft der Flug dort zu langsam, "Flight: fog" auf der Seite Antenna / Dragon erhöhen.
+- **P-73** Der Kampf zwischen Gorilla und Jeti ist rechnerisch geprüft (mit Eisarmen gewinnt er, ohne verliert er). Ob er sich spannend anfühlt, ist offen.
+- **P-74** Fällt die Antenne oder die Eisbanane an eine unzugängliche Stelle, hilft nur die Debug-Seite Antenna / Dragon.
+- **P-75** Der Wechsel zwischen Fäusten und Handschuh liegt am Controller auf dem Steuerkreuz (links, rechts), mit einem echten Controller aber ungeprüft.

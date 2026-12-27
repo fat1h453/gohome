@@ -1588,57 +1588,115 @@ def jungleSnore(r):  # tiefer Schlaf: einatmen mit leisem Rasseln, lang ausatmen
     return finish(reverb(svf(out, 1300, 0.7), 0.2, tail=0.2), 0.5, 0.03, 1.2)
 
 
-def burrowEarth(r):  # einbohren in Dschungelboden: Motor, Erde wird geworfen, Wurzeln knacken, dann dumpf und weg
-    dur = 2.6
+def drill(r, up, soil):
+    """
+    Bohrmaschine im Boden eines Bioms. Getriebe und Motor sind auf allen Boeden gleich, soil beschreibt das Material:
+    low bis high Hz und rate der Koerner, grit und hiss die Menge, hard die Haerte (Schlagwerk und Last), lid die
+    Helligkeit an der Oberflaeche. up = False: Motor laeuft hoch, der Bohrer greift, quaelt sich und verschwindet dumpf
+    in der Tiefe. up = True: kommt aus der Tiefe naeher, bricht durch, dreht frei und laeuft aus.
+    """
+    low, high, rate, grit, hiss, hard, lid, extra = soil
+    dur = 2.3 if up else 2.5
     n = int(dur * SR)
-    env = curve([(0, 0), (0.25, 0.8), (1.6, 1), (2.2, 0.5), (dur, 0)], n)
-    close = curve([(0, 2600), (1.2, 1700), (dur, 260)], n)
-    out = mul(grains(n, r, 420, 260, 2100, (0.002, 0.008), env), 1.0)
-    rate, phase = curve([(0, 9), (0.8, 24), (dur, 15)], n), 0.0
+    if up:  # Drehzahl, Last und Lautstaerke ueber die Zeit
+        speed = curve([(0, 62), (0.9, 74), (1.35, 60), (1.5, 128), (1.8, 118), (dur, 24)], n)
+        load = curve([(0, 0.8), (1.3, 1), (1.48, 0.12), (dur, 0)], n)
+        level = curve([(0, 0), (0.25, 0.45), (1.3, 0.9), (1.5, 1), (1.85, 0.7), (dur, 0)], n)
+        close = curve([(0, 420), (0.8, 900), (1.35, 2300), (1.5, 9800), (dur, 8000)], n)
+    else:
+        speed = curve([(0, 14), (0.32, 124), (0.45, 118), (0.62, 66), (1.7, 76), (dur, 50)], n)
+        load = curve([(0, 0), (0.42, 0.05), (0.62, 1), (1.9, 0.9), (dur, 0.5)], n)
+        level = curve([(0, 0), (0.08, 0.7), (0.6, 1), (1.7, 0.85), (2.2, 0.4), (dur, 0)], n)
+        close = curve([(0, 9800), (0.6, lid), (1.5, lid * 0.4), (dur, 340)], n)
+    wobble = wander(n, r, 0.05, 0.93, 1.05)
+    out, chatter = [0.0] * n, [0.0] * n
+    motor = gear = hammer = 0.0
     for i in range(n):
-        phase += TAU * rate[i] / SR
-        body = math.sin(phase * 4 + 1.4 * math.sin(phase * 2))
-        out[i] += (0.5 * body + 0.35 * math.tanh(3 * math.sin(phase))) * env[i] * 0.6
-    add(out, mul(svf(noise(n, r), 330, 0.9, "bp"), env), 0.8)
-    for at in (0.35, 0.8, 1.15, 1.7):
-        add(out, knock([300 * r.uniform(0.8, 1.3), 760, 1500], 0.012, r, 0.9), 0.4, at)
-    return finish(reverb(svf(out, close, 0.7), 0.15, tail=0.2), 0.75, 0.03, 1.5)
+        turn = speed[i] * (1 + (wobble[i] - 1) * load[i]) / SR
+        motor = (motor + turn) % 1  # Kollektormotor: raue Saege
+        gear = (gear + turn * 13) % 1  # Zahnraeder: das typische Jaulen
+        hammer = (hammer + turn * 0.42) % 1  # der Bohrkopf rattert im Boden
+        blow = math.exp(-hammer * 7)
+        chatter[i] = blow * load[i]
+        whine = math.sin(TAU * gear) + 0.45 * math.sin(2 * TAU * gear + 0.6) + 0.25 * (1 - 2 * gear)
+        out[i] = (
+            (1 - 2 * motor) * (0.30 + 0.22 * load[i])
+            + 0.16 * math.sin(4 * TAU * motor)
+            + whine * (0.30 - 0.13 * load[i])
+            + 1.1 * hard * blow * load[i] * math.sin(TAU * hammer * 5)
+        ) * level[i]
+    # Der Boden bricht im Takt des Bohrkopfs
+    dig = [level[i] * (0.18 * load[i] + 1.3 * chatter[i]) for i in range(n)]
+    add(out, grains(n, r, rate, low, high, (0.0012, 0.006), dig), grit)
+    add(out, mul(svf(noise(n, r), (low * high) ** 0.5, 0.8, "bp"), dig), hiss)
+    add(out, mul(svf(noise(n, r), 190, 1.1, "lp"), dig), 1.6 * hard)
+    out = svf(out, close, 0.8)
+    if up:  # Durchbruch: Schlag, dann regnet das Material herab
+        add(out, knock([78, 160, 350], 0.05, r, 0.7), 0.9, 1.38)
+        fall = curve([(0, 0), (1.4, 0), (1.46, 1), (dur, 0)], n)
+        add(out, grains(n, r, rate * 0.5, low, high, (0.002, 0.008), fall), grit * 0.8)
+    if extra:
+        extra(out, r, up)
+    return finish(reverb(out, 0.12, tail=0.15), 0.78, 0.02, 1.7)
 
 
-def drilling(r, low, high, rate, grit, growl, lid, hiss=0.0, bubbles=0):
-    """Bohren im Boden eines Bioms: Motor, dazu das Material (Koernung low bis high Hz), zum Schluss dumpf und weg."""
-    dur = 2.1
-    n = int(dur * SR)
-    env = curve([(0, 0), (0.18, 0.85), (1.3, 1), (1.75, 0.5), (dur, 0)], n)
-    close = curve([(0, lid), (1.0, lid * 0.75), (dur, 300)], n)
-    out = mul(grains(n, r, rate, low, high, (0.0015, 0.006), env), grit)
-    speed, phase = curve([(0, 11), (0.7, 27), (dur, 17)], n), 0.0
-    for i in range(n):
-        phase += TAU * speed[i] / SR
-        whine = math.sin(phase * 9 + 0.8 * math.sin(phase * 3))
-        out[i] += (0.5 * math.sin(phase * 4 + 1.4 * math.sin(phase * 2)) + 0.14 * whine) * env[i] * growl
-    if hiss:
-        add(out, mul(svf(noise(n, r), curve([(0, high * 0.5), (dur, low)], n), 0.8, "bp"), env), hiss)
-    for _ in range(bubbles):
+def roots(out, r, up):  # Wurzeln reissen
+    for at in (0.75, 1.02, 1.5, 1.78) if not up else (0.3, 0.75, 1.1, 1.4):
+        add(out, knock([300 * r.uniform(0.8, 1.3), 760, 1500], 0.014, r, 0.9), 0.5, at)
+
+
+def mud(out, r, up):  # Blasen steigen auf, Schlamm schmatzt
+    for _ in range(26):
         f = r.uniform(180, 520)
-        add(out, chirpy(r, [(f, f * r.uniform(1.6, 2.4))], r.uniform(0.05, 0.1), 0.01), 0.4, r.uniform(0.1, 1.6))
-    return finish(reverb(svf(out, close, 0.7), 0.15, tail=0.2), 0.72, 0.03, 1.5)
+        add(out, chirpy(r, [(f, f * r.uniform(1.6, 2.4))], r.uniform(0.05, 0.1), 0.01), 0.4, r.uniform(0.5, 2.0))
 
 
-def burrowLeaves(r):  # Herbst: trockenes Laub raschelt und fliegt, darunter der Motor
-    return drilling(r, 1800, 7600, 1300, 1.0, 0.42, 7800, 0.35)
+#         low, high, rate, grit, hiss, hard, lid, Zusatz
+EARTH = (260, 2100, 460, 1.0, 0.7, 0.75, 4200, roots)
+LEAVES = (1700, 7600, 1200, 1.0, 0.5, 0.45, 7600, None)
+SAND = (2400, 9000, 2600, 0.6, 1.1, 0.25, 7000, None)
+SNOW = (600, 3200, 620, 1.2, 0.5, 0.55, 3200, None)
+MUD = (260, 1500, 260, 0.8, 0.6, 0.4, 2600, mud)
 
 
-def burrowSand(r):  # Wueste: feiner Sand rieselt und zischt
-    return drilling(r, 2600, 9000, 2400, 0.55, 0.40, 6500, 0.75)
+def burrowEarth(r):
+    return drill(r, False, EARTH)
 
 
-def burrowSnow(r):  # Schnee: dumpf, knirschend, gedaempfter Motor
-    return drilling(r, 700, 2600, 520, 1.25, 0.34, 2400, 0.15)
+def burrowLeaves(r):
+    return drill(r, False, LEAVES)
 
 
-def burrowWater(r):  # Wasser: Schlamm schmatzt, Blasen steigen auf
-    return drilling(r, 300, 1500, 260, 0.8, 0.45, 1700, 0.3, 22)
+def burrowSand(r):
+    return drill(r, False, SAND)
+
+
+def burrowSnow(r):
+    return drill(r, False, SNOW)
+
+
+def burrowWater(r):
+    return drill(r, False, MUD)
+
+
+def riseEarth(r):
+    return drill(r, True, EARTH)
+
+
+def riseLeaves(r):
+    return drill(r, True, LEAVES)
+
+
+def riseSand(r):
+    return drill(r, True, SAND)
+
+
+def riseSnow(r):
+    return drill(r, True, SNOW)
+
+
+def riseWater(r):
+    return drill(r, True, MUD)
 
 
 def apeStrike(r):  # der Gorilla verteidigt seinen Freund: kurzer Kampflaut und ein satter Hieb
@@ -1817,6 +1875,7 @@ SOUNDS = [
     hookSnap, snowThrow, snowBurst, bootPress, bootSpring, bootAir, bootLand, bootCharge,
     boulderRub, rodCreak, rodFling, skyPing, gorillaPlea, gorillaHappy, monkeyHappy, lizardHappy, parrotHappy,
     jungleSnore, burrowEarth, burrowLeaves, burrowSand, burrowSnow, burrowWater, apeStrike,
+    riseEarth, riseLeaves, riseSand, riseSnow, riseWater,
     breath, heal, ouch, pain0, pain1, panting, shiver, cold, jump, respirator, choke, starHum,
     menuOpen, menuClose, holoOpen, holoClose,
 ]
@@ -2042,6 +2101,163 @@ NIGHT_SOUNDS = [
 ]  # fmt: skip
 
 
+# ---------------------------------------------------------------- Speicherknopf, Antenne, Drache und Ritter
+
+
+def keySpring(r):  # Sprungfeder unter dem Kissen: dumpfer Druck, dann ein federndes, abklingendes "Boing"
+    out = [0.0] * int(1.0 * SR)
+    add(out, knock([92, 185], 0.05, r, 0.2), 0.8)
+    n = int(0.85 * SR)
+    phase = 0.0
+    for i in range(n):
+        t = i / SR
+        f = (165 + 240 * min(1, t / 0.12)) * (1 + 0.16 * math.sin(TAU * 21 * t) * math.exp(-3.2 * t))
+        phase += TAU * f / SR
+        level = min(1, t / 0.006) * math.exp(-5.2 * t)
+        out[i + int(0.03 * SR)] += (math.sin(phase) + 0.45 * math.sin(2.01 * phase + 0.6) + 0.25 * math.sin(3.97 * phase)) * level * 0.7
+    add(out, bell([1890, 3140], 0.09, r, 0.002), 0.16, 0.03)
+    return finish(reverb(out, 0.18, tail=0.15), 0.78, limit=1.4)
+
+
+def rotorHum(r):  # vier Hubpropeller: tiefes, schnell pulsierendes Brummen, blendet weich ein und aus
+    dur = 1.15
+    n = int(dur * SR)
+    out, phase = [0.0] * n, 0.0
+    air = svf(noise(n, r), 620, 0.8, "bp")
+    env = curve([(0, 0), (0.18, 1), (0.95, 1), (dur, 0)], n)
+    for i in range(n):
+        t = i / SR
+        phase += TAU * 88 / SR
+        chop = 0.5 + 0.5 * math.sin(TAU * 23 * t)
+        out[i] = (0.55 * math.sin(phase) + 0.3 * math.sin(2.02 * phase) + 0.9 * air[i] * chop) * env[i] * (0.65 + 0.35 * chop)
+    return finish(out, 0.55, fade=0.03)
+
+
+def trackClank(r):  # Panzerkette: drei schwere Glieder schlagen auf, darunter mahlt der Boden
+    out = [0.0] * int(0.62 * SR)
+    for k, at in enumerate((0.0, 0.17, 0.35)):
+        add(out, knock([118 + 9 * k, 262, 655, 1480], 0.028, r, 0.7), 0.85 - 0.12 * k, at + r.uniform(0, 0.012))
+    n = int(0.6 * SR)
+    add(out, grains(n, r, 520, 300, 2100, (0.002, 0.008), curve([(0, 0.4), (0.1, 1), (0.6, 0)], n)), 0.55)
+    return finish(reverb(out, 0.1, tail=0.08), 0.68, limit=1.4)
+
+
+def antennaPing(r):  # Funksignal der Antenne: zwei klare Toene, die im Raum verhallen
+    out = [0.0] * int(1.3 * SR)
+    for at, f in ((0.0, 988), (0.16, 1480)):
+        add(out, bell([f, f * 2.003, f * 3.01], 0.22, r, 0.004, 0.003), 0.5, at)
+    add(out, chirpy(r, [(2100, 2900), (2500, 3300)], 0.09, 0.05), 0.18, 0.34)
+    return finish(reverb(out, 0.5, 0.84, tail=0.5), 0.6)
+
+
+def dragonRoar(r):  # riesiger Erddrache: tiefes Grollen, darueber ein aufreissender Schrei, Erde bebt nach
+    out = [0.0] * int(3.4 * SR)
+    add(out, growl(r, 41, 0.6, 2.5), 1)
+    add(out, voice(2.1, [(0, 96), (0.35, 205), (1.2, 168), (2.1, 72)], [(420, 330, 3, 1), (1050, 760, 4, 0.6), (2300, 1700, 5, 0.25)], [(0, 0), (0.12, 1), (1.3, 0.8), (2.1, 0)], r, 0.55, 0.85, (13, 0.05), 1.8), 0.95, 0.15)
+    add(out, burst(2.0, r, 1500, 380, 0.6, [(0, 0), (0.25, 1), (2.0, 0)]), 0.4, 0.2)
+    return finish(reverb(out, 0.5, 0.86, tail=0.6), 0.82, limit=1.7)
+
+
+def dragonWing(r):  # ein Fluegelschlag: schwerer Luftzug und das Klatschen der Haut
+    out = [0.0] * int(0.95 * SR)
+    add(out, burst(0.7, r, 160, 520, 0.6, [(0, 0), (0.2, 1), (0.42, 0.5), (0.7, 0)]), 1.3)
+    add(out, knock([58, 96], 0.07, r, 0.12), 0.7, 0.2)
+    return finish(reverb(out, 0.15, tail=0.1), 0.72, limit=1.4)
+
+
+def dragonGrab(r):  # Krallen aus Horn und Eisen schliessen sich
+    out = [0.0] * int(0.7 * SR)
+    for k in range(4):
+        add(out, knock([210 + 40 * k, 720 + 90 * k, 1650], 0.03, r, 0.8), 0.7, 0.035 * k)
+    add(out, bell([1240, 2070, 3350], 0.12, r, 0.001), 0.25, 0.05)
+    return finish(reverb(out, 0.2, tail=0.15), 0.75, limit=1.4)
+
+
+def swordSwing(r):  # Lichtklinge: Luftzug und singender, wandernder Ton
+    out = [0.0] * int(0.7 * SR)
+    add(out, burst(0.24, r, 900, 4200, 1.1, [(0, 0), (0.1, 1), (0.24, 0)]), 0.9)
+    n = int(0.6 * SR)
+    phase = 0.0
+    for i in range(n):
+        t = i / SR
+        phase += TAU * (330 + 90 * math.sin(TAU * 3.1 * t)) / SR
+        out[i] += (math.sin(phase) + 0.5 * math.sin(phase * 1.503)) * math.exp(-5 * t) * min(1, t / 0.03) * 0.4
+    return finish(reverb(out, 0.25, tail=0.15), 0.6)
+
+
+def swordClash(r):  # zwei Klingen treffen sich
+    out = [0.0] * int(0.9 * SR)
+    add(out, bell([1170, 1890, 2740, 4210], 0.2, r, 0.0008, 0.004), 0.7)
+    add(out, knock([390, 940], 0.02, r, 1.0), 0.6)
+    return finish(reverb(out, 0.3, tail=0.25), 0.62)
+
+
+def sixShooter(r):  # Revolver der Bueffel: trockener Knall mit Nachhall ueber der Ebene
+    out = [0.0] * int(1.3 * SR)
+    add(out, burst(0.05, r, 4200, 900, 0.5, [(0, 1), (0.012, 0.7), (0.05, 0)]), 1.6)
+    add(out, burst(0.34, r, 700, 160, 0.6, [(0, 0), (0.004, 1), (0.1, 0.4), (0.34, 0)]), 1.2)
+    add(out, knock([74, 150], 0.05, r, 0.2), 0.8)
+    return finish(reverb(out, 0.42, 0.82, tail=0.45), 0.78, limit=1.9)
+
+
+def fanfare(r):  # Empfang am Hof: drei Naturtrompeten, kurz und feierlich
+    out = [0.0] * int(3.6 * SR)
+    for at, dur, chord in ((0.0, 0.2, (392,)), (0.24, 0.2, (392,)), (0.48, 0.5, (392, 523)), (1.02, 0.24, (440, 523)), (1.3, 0.24, (494, 587)), (1.58, 1.25, (523, 659, 784))):
+        n = int(dur * SR)
+        for f in chord:
+            phase = r.random() * TAU
+            for i in range(n):
+                t = i / SR
+                phase += TAU * f * (1 + 0.004 * math.sin(TAU * 5.4 * t) * min(1, t * 3)) / SR
+                swell = min(1, t / 0.035) * min(1, (dur - t) / 0.09)
+                bright = 0.35 + 0.65 * swell
+                out[int(at * SR) + i] += sum(math.sin(phase * k) * bright ** (k - 1) / k ** 1.1 for k in range(1, 7)) * swell * 0.24
+    return finish(reverb(out, 0.42, 0.84, tail=0.5), 0.7, limit=1.2)
+
+
+def iceMunch(r):  # der Gorilla beisst dreimal in die Eisbanane und schluckt
+    out = [0.0] * int(1.7 * SR)
+    for k in range(3):
+        n = int(0.22 * SR)
+        add(out, grains(n, r, 1500, 1900, 7200, (0.001, 0.004), curve([(0, 1), (0.06, 0.6), (0.22, 0)], n)), 0.8, 0.36 * k)
+        add(out, knock([180, 420, 1300], 0.02, r, 0.8), 0.6, 0.36 * k)
+    add(out, voice(0.3, [(0, 120), (0.3, 72)], [(340, 260, 5, 1)], [(0, 0), (0.08, 1), (0.3, 0)], r, 0.3), 0.7, 1.2)
+    return finish(reverb(out, 0.12, tail=0.1), 0.72, limit=1.4)
+
+
+def iceGrow(r):  # Eis schiesst aus den Schultern: Knistern, das zu einem hellen Klang waechst
+    out = [0.0] * int(1.9 * SR)
+    n = int(1.2 * SR)
+    add(out, grains(n, r, 900, 1600, 8200, (0.001, 0.006), curve([(0, 0.2), (0.7, 1), (1.2, 0)], n)), 0.8)
+    add(out, burst(1.0, r, 500, 3800, 1.4, [(0, 0), (0.8, 1), (1.0, 0)]), 0.5)
+    add(out, bell([1046, 1568, 2093, 3136], 0.3, r, 0.02, 0.004), 0.5, 0.82)
+    return finish(reverb(out, 0.4, tail=0.35), 0.75, limit=1.4)
+
+
+def elfGiggle(r):  # helles, kurzes Kichern der Elfen
+    out = [0.0] * int(0.95 * SR)
+    for k in range(5):
+        f = 760 * 1.07 ** (k % 3) * r.uniform(0.97, 1.03)
+        add(out, voice(0.09, [(0, f * 1.1), (0.09, f * 0.92)], [(1100, 1000, 5, 1), (2900, 2700, 6, 0.5)], [(0, 0), (0.015, 1), (0.09, 0)], r, 0.3), 0.8 - 0.09 * k, 0.12 * k)
+    return finish(reverb(out, 0.3, tail=0.2), 0.55)
+
+
+def hearthFire(r):  # Kaminfeuer: weiches Rauschen mit knackenden Scheiten
+    dur = 2.2
+    n = int(dur * SR)
+    out = mul(svf(noise(n, r), 420, 0.6), curve([(0, 0), (0.4, 1), (1.7, 1), (dur, 0)], n))
+    out = [v * 0.35 for v in out]
+    for _ in range(13):
+        add(out, knock([r.uniform(500, 900), r.uniform(1500, 2800)], 0.008, r, 1.0), r.uniform(0.15, 0.6), r.uniform(0.15, dur - 0.3))
+    return finish(out, 0.5, fade=0.03)
+
+
+SAGA_SOUNDS = [
+    keySpring, rotorHum, trackClank, antennaPing, dragonRoar, dragonWing, dragonGrab, swordSwing, swordClash, sixShooter,
+    fanfare, iceMunch, iceGrow, elfGiggle, hearthFire,
+]  # fmt: skip
+
+
 # ---------------------------------------------------------------- Dateien und Messung
 
 
@@ -2106,7 +2322,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS] + list(LEAF_STEPS)
+        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

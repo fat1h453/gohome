@@ -29,6 +29,17 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 | B-21 | Tiere überspringen den letzten Schlag ihres Angriffs | mittel | behoben, automatisch geprüft und mit `FernBlows` gemessen |
 | B-22 | Leerer Text zeigt ein leeres Popup | niedrig | behoben, automatisch geprüft |
 | B-23 | Regen bleibt beim Tod in der Luft stehen | niedrig | behoben |
+| B-24 | Flammen am Wrack sind nachts grün | niedrig | behoben |
+| B-25 | Android-Version ruckelt und ist kaum spielbar | hoch | behoben, auf einem Tablet noch nicht gemessen |
+| B-26 | Kompass zeigt nach dem Laden andere Werte | hoch | behoben, automatisch geprüft |
+| B-27 | "Load Last Save" öffnet das Pausemenü | mittel | behoben, automatisch geprüft |
+| B-28 | Affe hängt neben seiner Liane | mittel | behoben, auf Bildern geprüft |
+| B-29 | Leuchtdistanz der Atmungskanister ohne Wirkung | mittel | behoben, auf Bildern geprüft |
+| B-30 | Sprungstiefel sitzen beim Laufen und Ducken versetzt | mittel | behoben, auf Bildern geprüft |
+| B-31 | Inuit schießt nur auf drei Wölfe | mittel | behoben, automatisch geprüft |
+| B-32 | "Zzz" ist spiegelverkehrt | niedrig | behoben, auf Bildern geprüft |
+| B-33 | Iglutür lässt sich nachts öffnen | mittel | behoben, automatisch geprüft |
+| B-34 | Gleicher Seed ergibt im laufenden Spiel ein anderes Iglu | mittel | behoben, automatisch geprüft |
 
 ## B-01 Gorilla lässt keine Angel fallen
 
@@ -200,3 +211,46 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Ursache:** Das Spiel zeichnete in voller Auflösung des Tablets mit der Grafik für den PC, und die Auflösung ließ sich dort nicht ändern. Dazu verglich sich jedes Tier 90-mal je Sekunde mit allen Hindernissen der Welt.
 - **Lösung:** Einfache Grafik und 720 Zeilen auf Mobilgeräten, bei Bedarf automatisch weniger (`Rendering/Fernlicht.Quality.cs`), Suchraster für Hindernisse (`World/Fernlicht.SolidGrid.cs`), weniger Textvergleiche beim Zeichnen.
 - **Gemessen auf dem PC (`FernPhone`):** je Bildpunkt 39 bis 60 % weniger Zeit, dazu bei einem Tablet mit 2560x1600 nur noch ein Fünftel der Bildpunkte. Ein Simulationsschritt dauert 0,4 statt rund 0,9 ms, das hilft auch dem PC. Auf einem Tablet selbst ist nichts gemessen.
+
+## B-26 Kompass zeigt nach dem Laden andere Werte
+
+- **Reproduktion:** Am Terminal speichern, das Spiel neu starten.
+- **Ursache:** Jeder Start würfelte eine neue Welt, dabei tauschen die Außenregionen ihre Himmelsrichtungen.
+- **Lösung:** Der Seed und der ganze Zustand stehen im Spielstand (`Core/Fernlicht.Session.cs`).
+
+## B-27 "Load Last Save" öffnet das Pausemenü
+
+- **Ursache:** Ein geladenes Spiel begann im Zustand "pausiert".
+- **Lösung:** Nach dem Laden aus dem Todesbildschirm läuft das Spiel sofort weiter.
+
+## B-28 Affe hängt neben seiner Liane
+
+- **Lösung:** Beide Hände greifen dieselbe Liane. Sie ist jetzt eine Kette aus Gliedern mit Gewicht, schwingt nach und dehnt sich (`Creatures/Fernlicht.Vines.cs`).
+
+## B-29 Leuchtdistanz der Atmungskanister ohne Wirkung
+
+- **Ursache:** Der Nebel und die feste Zeichenweite schluckten das Licht lange vor der eingestellten Entfernung. Das war das vermutete Kameralimit.
+- **Lösung:** Zeichenweite und Schein folgen dem Regler, das Leuchten durchdringt den Nebel (`canisterClear`).
+
+## B-30 Sprungstiefel sitzen beim Laufen und Ducken versetzt
+
+- **Lösung:** Der Schaft dreht sich mit dem Schienbein, der Schuh mit dem Fuß. Die alten Schuhe werden nicht mehr mitgezeichnet.
+
+## B-31 Inuit schießt nur auf drei Wölfe
+
+- **Ursache:** Die Wache prüfte nur die Tiernummern 7 bis 9.
+- **Lösung:** Sie prüft jedes feindliche Tier des Schneebioms in Reichweite. Ausgenommen ist der Jeti (R-39).
+
+## B-32 "Zzz" ist spiegelverkehrt
+
+- **Lösung:** Die Vorderseite der Buchstaben zeigt zur Kamera.
+
+## B-33 Iglutür lässt sich nachts öffnen
+
+- **Lösung:** Nachts gibt es an der Tür keine Aktion (`inuitLocked`).
+
+## B-34 Gleicher Seed ergibt im laufenden Spiel ein anderes Iglu
+
+- **Reproduktion:** Debug > World, denselben Seed mehrmals mit "Apply seed" bauen.
+- **Ursache:** Beim Neubau galt noch der eingeebnete Boden des vorigen Iglus, während der neue Platz gesucht wurde.
+- **Lösung:** `Roll` schaltet ihn zuerst ab. `FernBlows.Check` baut die Welt sechsmal neu und vergleicht.

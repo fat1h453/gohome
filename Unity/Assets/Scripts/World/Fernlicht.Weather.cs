@@ -351,7 +351,7 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet die Wetterschichten rund um die Kamera, je Schicht ein Zeichenaufruf.</summary>
     void Weather()
     {
-        if (state == StateCrash || !weatherMesh)
+        if (state == StateCrash || !weatherMesh || InRealm)
             return;
         DrawBolt();
         foreach (WeatherLayer layer in weatherLayers)

@@ -18,14 +18,14 @@ public sealed partial class Fernlicht
     /// <summary>Löst einen Angriff aus: Faustschlag oder, mit Handschuh, Schneeball.</summary>
     void Combat()
     {
-        if (attack > 0 || grapple > 0 || BoostBlocksAttack)
+        if (DragonHolds || attack > 0 || grapple > 0 || BoostBlocksAttack || SwappingHands)
             return;
-        if (laser)
+        if (GloveWorn)
         {
             ThrowSnowball();
             return;
         }
-        int tier = laser ? 2 : 0;
+        int tier = 0; // Fäuste
         attack = (tier == 0 ? .47f : (tier == 1 ? .35f : .245f)) / attackSpeed;
         kick = .116f / attackSpeed;
         dir = yaw;
@@ -74,7 +74,7 @@ public sealed partial class Fernlicht
                 {
                     beeHealth = 0;
                     beePresent = false;
-                    beeRespawn = Max(cfg.respawnTime, 3.24f);
+                    beeRespawn = BeeRespawnTime();
                     DropBee();
                     flee = 0;
                     MaybeDropStar(beeX, beeY, beeZ);
@@ -117,7 +117,7 @@ public sealed partial class Fernlicht
             {
                 target.health = 0;
                 target.death = 3.24f;
-                target.respawn = Max(cfg.respawnTime, 3.24f);
+                StartRespawn(target);
                 target.wind = 0;
                 target.recovery = 0;
                 MaybeDropStar(center.x, center.y, center.z);
@@ -194,7 +194,7 @@ public sealed partial class Fernlicht
             if (
                 e.health <= 0
                 || e.kind == KindFish
-                || (e.kind == KindGorilla && !laser)
+                || (e.kind == KindGorilla && !GloveWorn)
                 || Peaceful(e)
             )
                 continue;
@@ -246,7 +246,10 @@ public sealed partial class Fernlicht
         fxBeam = enemy.x;
         fyBeam = enemy.y + SpeciesOf(enemy).centre;
         fzBeam = enemy.z;
-        if ((enemy.kind == KindGorilla || enemy.kind == KindCrab) && (!laser || tier != 2))
+        if ((enemy.kind == KindGorilla || enemy.kind == KindCrab) && (!GloveWorn || tier != 2))
+            return;
+        // Den Jeti besiegt nur der Gorilla mit den Eisarmen
+        if (LaughAtSnowball(enemy))
             return;
         if (tier == 0 && !SpeciesOf(enemy).punchable)
         {
@@ -271,7 +274,7 @@ public sealed partial class Fernlicht
         if (enemy.health > 0)
             return;
         enemy.death = 3.24f;
-        enemy.respawn = cfg.respawnTime;
+        StartRespawn(enemy);
         enemy.wind = 0;
         enemy.recovery = 0;
         Sound(enemy.id, .45f);

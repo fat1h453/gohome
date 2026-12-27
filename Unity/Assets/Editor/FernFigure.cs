@@ -50,7 +50,10 @@ public static class FernFigure
         {
             Set("life", share * (float)Get("maxLife"));
             Call("UpdateFace");
-            Expect((int)Get("faceStage") == want, when + ": Stufe " + Get("faceStage") + " statt " + want);
+            Expect(
+                (int)Get("faceStage") == want,
+                when + ": Stufe " + Get("faceStage") + " statt " + want
+            );
         }
 
         // Jede Kombination hat alle Teile
@@ -71,9 +74,20 @@ public static class FernFigure
                 "SleeveModels",
             }
         )
-            foreach (string id in (string[])Get(list))
-                Expect(meshes.Contains(id), "Modell " + id + " fehlt");
-        foreach (string id in new[] { "chestCO2", "newGearMast", "newGearHover", "polarHood", "tear10", "tear11", "tear12" })
+        foreach (string id in (string[])Get(list))
+            Expect(meshes.Contains(id), "Modell " + id + " fehlt");
+        foreach (
+            string id in new[]
+            {
+                "chestCO2",
+                "newGearMast",
+                "newGearHover",
+                "polarHood",
+                "tear10",
+                "tear11",
+                "tear12",
+            }
+        )
             Expect(meshes.Contains(id), "Modell " + id + " fehlt");
 
         // LEDs: drei tot, die übrigen flackern unregelmäßig
@@ -111,7 +125,10 @@ public static class FernFigure
         Expect(Mathf.Abs((float)Get("turnAngle") - 1) < .001f, "Figur dreht sich nicht");
         Put(cfg, "lookDrag", 2f);
         Call("TurnFigure", -1f);
-        Expect(Mathf.Abs((float)Get("turnAngle") - (2 * Mathf.PI - 1)) < .001f, "Drehtempo wirkt nicht");
+        Expect(
+            Mathf.Abs((float)Get("turnAngle") - (2 * Mathf.PI - 1)) < .001f,
+            "Drehtempo wirkt nicht"
+        );
         Put(cfg, "lookDrag", 1f);
 
         // Zufällige Figur: nie zweimal hintereinander fast dieselbe, alle Möglichkeiten kommen vor
@@ -137,9 +154,15 @@ public static class FernFigure
                 before[i] = value;
                 seen.Add(traits[i] + value);
             }
-            Expect(round == 0 || different >= 3, "nur " + different + " Merkmale anders als zuletzt");
+            Expect(
+                round == 0 || different >= 3,
+                "nur " + different + " Merkmale anders als zuletzt"
+            );
         }
-        Expect(seen.Count == 2 + 6 + 6 + 6 + 4 + 6, "Zufall nutzt nur " + seen.Count + " von 30 Möglichkeiten");
+        Expect(
+            seen.Count == 2 + 6 + 6 + 6 + 1 + 6,
+            "Zufall nutzt " + seen.Count + " statt 27 Möglichkeiten"
+        );
         Put(cfg, "randomLook", 0f);
         Call("RandomizeLook");
         for (int i = 0; i < traits.Length; i++)
@@ -291,11 +314,30 @@ public static class FernFigure
             {
                 for (float t = 0; t < seconds; t += 1f / 60)
                 {
-                    Call("InputFrame", side, 0f, 0f, 0f, run, false, false, false, false, false, false);
+                    Call(
+                        "InputFrame",
+                        side,
+                        0f,
+                        0f,
+                        0f,
+                        run,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false
+                    );
                     Set("life", 70f);
                     Set("invul", 9f);
                     Call("Tick", 1f / 60);
-                    Call("UpdateBody", (float)Get("x"), (float)Get("y"), (float)Get("z"), (float)Get("dir"));
+                    Call(
+                        "UpdateBody",
+                        (float)Get("x"),
+                        (float)Get("y"),
+                        (float)Get("z"),
+                        (float)Get("dir")
+                    );
                     Call("SolveLegs", (float)Get("y"));
                 }
             }
@@ -351,7 +393,11 @@ public static class FernFigure
             Vector3 at =
                 stand
                 + Quaternion.Euler(0, heading * Mathf.Rad2Deg, 0) * focus
-                + new Vector3(Mathf.Sin(look) * flat, distance * Mathf.Sin(tilt), Mathf.Cos(look) * flat);
+                + new Vector3(
+                    Mathf.Sin(look) * flat,
+                    distance * Mathf.Sin(tilt),
+                    Mathf.Cos(look) * flat
+                );
             Call("Illuminate");
             Call("View", at.x, at.y, at.z, look + Mathf.PI, tilt, 0f, 38f);
             Call("Obj", "sky", at.x, at.y, at.z, 0f, 1f);
@@ -384,13 +430,15 @@ public static class FernFigure
     }
 
     static FieldInfo Field(object target, string name) =>
-        target.GetType().GetField(name, Any) ?? throw new Exception("Feld " + name + " gibt es nicht");
+        target.GetType().GetField(name, Any)
+        ?? throw new Exception("Feld " + name + " gibt es nicht");
 
     static object Get(string field) => Field(game, field).GetValue(game);
 
     static void Set(string field, object value) => Field(game, field).SetValue(game, value);
 
-    static void Put(object target, string field, float value) => Field(target, field).SetValue(target, value);
+    static void Put(object target, string field, float value) =>
+        Field(target, field).SetValue(target, value);
 
     static object Call(string method, params object[] args)
     {

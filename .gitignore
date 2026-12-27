@@ -6,7 +6,6 @@
 **/[Ll]ogs/
 **/[Uu]ser[Ss]ettings/
 *.apk
-!/Android-Game-Build/Fernlicht.apk
 *.aab
 
 # Lokale Logs. Der fertige Build in Game-Build/ gehört ins Repository, damit man das Spiel direkt starten kann.

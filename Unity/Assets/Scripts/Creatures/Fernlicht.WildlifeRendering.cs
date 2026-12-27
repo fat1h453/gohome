@@ -85,7 +85,7 @@ public sealed partial class Fernlicht
         float prone = Curve(mood.prone),
             effort = mood.effort * prone,
             shiver = effort * Sin(clock * 43);
-        Stand(e, p, .46f * p.strike - .14f * rear, .5f, sink, 1);
+        Stand(e, p, .46f * p.strike - .14f * rear, .5f, sink, ApeSize);
         Matrix4x4 ground = parent;
         Matrix4x4 trunk = Tilted(
             Lerp(
@@ -159,13 +159,25 @@ public sealed partial class Fernlicht
                 p.fallen
             );
             // Verbeugung mit einer Faust am Boden, Winken, und im Liegen krallen sich die Hände vor ihm in die Erde
-            hand = Vector3.Lerp(hand, new Vector3(.5f * s, s > 0 ? .06f : .62f, s > 0 ? 1.05f : .55f), mood.bow);
+            hand = Vector3.Lerp(
+                hand,
+                new Vector3(.5f * s, s > 0 ? .06f : .62f, s > 0 ? 1.05f : .55f),
+                mood.bow
+            );
             if (s > 0)
-                hand = Vector3.Lerp(hand, new Vector3(1.05f + .3f * Sin(clock * 8), 2.2f, .5f), mood.wave);
+                hand = Vector3.Lerp(
+                    hand,
+                    new Vector3(1.05f + .3f * Sin(clock * 8), 2.2f, .5f),
+                    mood.wave
+                );
             float claw = Max(0, Sin(p.time * 3.1f + (s > 0 ? 0 : 3.14159f))) * (1 - effort);
             hand = Vector3.Lerp(
                 hand,
-                new Vector3(.66f * s, .05f + .14f * claw, 1.3f - .34f * effort + .2f * claw + .02f * shiver),
+                new Vector3(
+                    .66f * s,
+                    .05f + .14f * claw,
+                    1.3f - .34f * effort + .2f * claw + .02f * shiver
+                ),
                 prone
             );
             Reach(
@@ -181,8 +193,11 @@ public sealed partial class Fernlicht
                 false
             );
         }
+        DrawIceArms(p, trunk, raise, rear);
         parent = ground * trunk;
-        Put("silverback", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        // Mit den Eisarmen ist er auch breiter gebaut
+        float muscle = 1 + .1f * Curve(apeIceGrown);
+        Put("silverback", 0, 0, 0, 0, 0, 0, muscle, 1 + .04f * (muscle - 1) * 10, muscle, true);
         Matrix4x4 body = Joint(
             "apeFace",
             0,

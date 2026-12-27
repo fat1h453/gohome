@@ -119,7 +119,10 @@ public static class FernMenu
         Set("sprintToggle", false);
         Set("crouchToggle", false);
         Call("LoadInterface");
-        Expect((bool)Get("sprintToggle") && (bool)Get("crouchToggle"), "Umschalter: speichert nicht");
+        Expect(
+            (bool)Get("sprintToggle") && (bool)Get("crouchToggle"),
+            "Umschalter: speichert nicht"
+        );
         Start(false, false);
         Call("SaveInterface");
     }
@@ -151,23 +154,33 @@ public static class FernMenu
         var deck = new Vector2Int(1280, 800);
         var desk = new Vector2Int(2560, 1440);
         Resolution Mode(int w, int h) => new Resolution { width = w, height = h };
-        var modes = (List<Vector2Int>)
-            Call(
-                "UsableModes",
-                new[]
-                {
-                    Mode(2560, 1440),
-                    Mode(640, 480),
-                    Mode(1280, 720),
-                    Mode(1920, 1080),
-                    Mode(1280, 720),
-                    Mode(1280, 800),
-                },
-                desk
-            );
-        Expect(modes.Count == 4 && modes[0] == new Vector2Int(1280, 720), "Auflösungen: doppelt, zu klein oder unsortiert");
-        Expect((Vector2Int)Call("StandardMode", modes, desk, false) == desk, "Vorgabe ist nicht der Bildschirm");
-        Expect((Vector2Int)Call("StandardMode", modes, desk, true) == deck, "Steam Deck: Vorgabe ist nicht 1280x800");
+        var modes =
+            (List<Vector2Int>)
+                Call(
+                    "UsableModes",
+                    new[]
+                    {
+                        Mode(2560, 1440),
+                        Mode(640, 480),
+                        Mode(1280, 720),
+                        Mode(1920, 1080),
+                        Mode(1280, 720),
+                        Mode(1280, 800),
+                    },
+                    desk
+                );
+        Expect(
+            modes.Count == 4 && modes[0] == new Vector2Int(1280, 720),
+            "Auflösungen: doppelt, zu klein oder unsortiert"
+        );
+        Expect(
+            (Vector2Int)Call("StandardMode", modes, desk, false) == desk,
+            "Vorgabe ist nicht der Bildschirm"
+        );
+        Expect(
+            (Vector2Int)Call("StandardMode", modes, desk, true) == deck,
+            "Steam Deck: Vorgabe ist nicht 1280x800"
+        );
         var none = (List<Vector2Int>)Call("UsableModes", new Resolution[0], desk);
         Expect(none.Count == 1 && none[0] == desk, "ohne Liste vom System fehlt der Bildschirm");
         int before = QualitySettings.vSyncCount;
@@ -210,7 +223,10 @@ public static class FernMenu
                 modes[modes.Count - 1].y == Mathf.Min(native.x, native.y),
                 what + "volle Auflösung fehlt"
             );
-            Expect(first.y == Mathf.Min(720, Mathf.Min(native.x, native.y)), what + "Vorgabe ist " + first);
+            Expect(
+                first.y == Mathf.Min(720, Mathf.Min(native.x, native.y)),
+                what + "Vorgabe ist " + first
+            );
             foreach (Vector2Int mode in modes)
                 Expect(
                     mode.x > mode.y && Mathf.Abs(mode.x / (float)mode.y - shape) < .01f,
@@ -266,12 +282,26 @@ public static class FernMenu
     static void CheckHologram()
     {
         foreach (string key in new[] { "stats.title", "stats.version", "stats.air" })
-            Expect((bool)Call("DigitalKnows", Txt(key)), key + ": Digitalschrift kennt nicht alle Zeichen");
-        foreach (string key in new[] { "stats.speed", "stats.boost", "stats.nextSprint", "stats.nextHealth" })
+            Expect(
+                (bool)Call("DigitalKnows", Txt(key)),
+                key + ": Digitalschrift kennt nicht alle Zeichen"
+            );
+        foreach (
+            string key in new[]
+            {
+                "stats.speed",
+                "stats.boost",
+                "stats.nextSprint",
+                "stats.nextHealth",
+            }
+        )
             Expect((bool)Call("DigitalKnows", Txt(key, 12.5f)), key + ": Zeichen fehlen");
         foreach (string key in new[] { "stats.level", "stats.life" })
             Expect((bool)Call("DigitalKnows", Txt(key, 7, 10)), key + ": Zeichen fehlen");
-        Expect(!(bool)Call("DigitalKnows", "漢"), "fremde Zeichen fallen nicht auf die normale Schrift zurück");
+        Expect(
+            !(bool)Call("DigitalKnows", "漢"),
+            "fremde Zeichen fallen nicht auf die normale Schrift zurück"
+        );
         float low = 9,
             high = 0,
             turns = 0,
@@ -312,7 +342,9 @@ public static class FernMenu
             uint all = meshes["harness" + suit].GetIndexCount(0),
                 pack = meshes["pack" + suit].GetIndexCount(0),
                 strap = meshes["strap" + suit].GetIndexCount(0);
-            Debug.Log($"FernMenu: harness{suit} {all / 3} Dreiecke, Gerät {pack / 3}, Gurte {strap / 3}");
+            Debug.Log(
+                $"FernMenu: harness{suit} {all / 3} Dreiecke, Gerät {pack / 3}, Gurte {strap / 3}"
+            );
             Expect(pack + strap == all, "Rückengerät: Dreiecke gehen beim Teilen verloren");
             Expect(pack > all / 3, "Rückengerät: abnehmbarer Teil ist zu klein");
         }
@@ -327,7 +359,10 @@ public static class FernMenu
         float clock = (float)Get("clock");
 
         Call("Toggle");
-        Expect(State == Paused && Riding, "Escape startet die Fahrt nicht oder hält das Spiel nicht an");
+        Expect(
+            State == Paused && Riding,
+            "Escape startet die Fahrt nicht oder hält das Spiel nicht an"
+        );
         float open = Settle();
         Expect(Mathf.Abs(open - .9f) < .06f, "Öffnen dauert " + open + " s");
         Expect(State == Paused && Riding && (float)Get("menuRide") == 1, "Fahrt kommt nicht an");
@@ -354,7 +389,10 @@ public static class FernMenu
         Ticks(5);
         Call("Toggle");
         Settle();
-        Expect(State == Paused && (float)Get("menuRide") == 1, "Umkehren beim Schließen öffnet nicht");
+        Expect(
+            State == Paused && (float)Get("menuRide") == 1,
+            "Umkehren beim Schließen öffnet nicht"
+        );
         Call("Toggle");
         Settle();
         var random = new System.Random(7);
@@ -383,7 +421,10 @@ public static class FernMenu
         Expect((float)Call("RidePart", 0f, 1f) == 0, "Debug-Menü zeigt nicht das Spiel");
         Call("CloseTools");
         Settle();
-        Expect(State == Paused && (float)Get("menuRide") == 1, "Fahrt geht nach dem Debug-Menü nicht weiter");
+        Expect(
+            State == Paused && (float)Get("menuRide") == 1,
+            "Fahrt geht nach dem Debug-Menü nicht weiter"
+        );
         Set("state", Playing); // zum Beispiel neue Welt aus dem Debug-Menü
         Ticks(1);
         Expect(!Riding, "Fahrt überlebt das Ende der Pause");
@@ -415,27 +456,24 @@ public static class FernMenu
         Put(cfg, "menuRide", 1f);
         Direct("mit der Kamera an der Wand", () => Set("cameraReach", .16f));
         Direct("bei der Rettung", () => Set("state", Rescue), Rescue);
-        Direct(
-            "vor einem Hindernis",
-            () =>
+        Direct("vor einem Hindernis", () =>
+        {
+            // Vor dem ersten freistehenden Hindernis stehen und es ansehen
+            foreach (object solid in (IList)Get("solids"))
             {
-                // Vor dem ersten freistehenden Hindernis stehen und es ansehen
-                foreach (object solid in (IList)Get("solids"))
-                {
-                    float sx = (float)Of(solid, "x"),
-                        sz = (float)Of(solid, "z"),
-                        gap = Mathf.Max((float)Of(solid, "rx"), (float)Of(solid, "rz")) + .5f;
-                    float ground = (float)Call("H", sx, sz - gap);
-                    if ((float)Of(solid, "y") > ground + .5f || (float)Of(solid, "top") < ground + 2)
-                        continue;
-                    Set("x", sx);
-                    Set("z", sz - gap);
-                    Set("y", ground);
-                    Set("yaw", 0f);
-                    return;
-                }
+                float sx = (float)Of(solid, "x"),
+                    sz = (float)Of(solid, "z"),
+                    gap = Mathf.Max((float)Of(solid, "rx"), (float)Of(solid, "rz")) + .5f;
+                float ground = (float)Call("H", sx, sz - gap);
+                if ((float)Of(solid, "y") > ground + .5f || (float)Of(solid, "top") < ground + 2)
+                    continue;
+                Set("x", sx);
+                Set("z", sz - gap);
+                Set("y", ground);
+                Set("yaw", 0f);
+                return;
             }
-        );
+        });
         Set("state", Playing);
     }
 
@@ -495,7 +533,10 @@ public static class FernMenu
         foreach (MethodInfo m in typeof(Fernlicht).GetMethods(Any))
             if (m.Name == "Txt" && m.GetParameters().Length == (values.Length == 0 ? 1 : 2))
                 return (string)
-                    m.Invoke(game, values.Length == 0 ? new object[] { key } : new object[] { key, values });
+                    m.Invoke(
+                        game,
+                        values.Length == 0 ? new object[] { key } : new object[] { key, values }
+                    );
         throw new Exception("Txt gibt es nicht");
     }
 
@@ -521,46 +562,26 @@ public static class FernMenu
             UnityEngine.Object.DestroyImmediate((GameObject)Get("worldRoot"));
             Call("RebuildWorld", 42);
             Film("day", 1280, 800, 6, -14, .6f, 1, () => { });
-            Film(
-                "towards_camera",
-                1280,
-                800,
-                6,
-                -14,
-                .6f,
-                1,
-                () =>
-                {
-                    Set("dir", .6f + 3.1f);
-                    Set("u", 4 * Mathf.Sin(3.7f));
-                    Set("w", 4 * Mathf.Cos(3.7f));
-                    Set("walkRate", 4f);
-                }
-            );
-            Film(
-                "suit_night_glove",
-                1280,
-                800,
-                0,
-                -100,
-                .6f,
-                3,
-                () =>
-                {
-                    Set("coat", true);
-                    Set("laser", true);
-                    Set("daylight", 0f);
-                }
-            );
+            Film("towards_camera", 1280, 800, 6, -14, .6f, 1, () =>
+            {
+                Set("dir", .6f + 3.1f);
+                Set("u", 4 * Mathf.Sin(3.7f));
+                Set("w", 4 * Mathf.Cos(3.7f));
+                Set("walkRate", 4f);
+            });
+            Film("suit_night_glove", 1280, 800, 0, -100, .6f, 3, () =>
+            {
+                Set("coat", true);
+                Set("laser", true);
+                Set("daylight", 0f);
+            });
             Set("coat", false);
             Set("laser", false);
             Film("wide", 1920, 1080, 0, 105, 2.4f, 1, () =>
             {
                 Set("crouch", 1f);
-                Set("characterHeadwear", 1);
             });
             Set("crouch", 0f);
-            Set("characterHeadwear", 0);
             Film("mild", 1280, 800, 6, -14, .6f, 1, () => Set("mild", true));
             Set("mild", false);
         }
@@ -572,7 +593,16 @@ public static class FernMenu
     }
 
     /// <summary>Eine Szene: im Spiel einschwingen, öffnen, schließen und dabei Bilder machen.</summary>
-    static void Film(string name, int w, int h, float px, float pz, float yaw, int biome, Action arrange)
+    static void Film(
+        string name,
+        int w,
+        int h,
+        float px,
+        float pz,
+        float yaw,
+        int biome,
+        Action arrange
+    )
     {
         string only = Environment.GetEnvironmentVariable("FERN_MENU");
         if (!string.IsNullOrEmpty(only) && !name.Contains(only))
@@ -583,7 +613,10 @@ public static class FernMenu
         Set("state", Playing);
         Set("dayMode", 1);
         Set("daylight", 1f);
-        int zone = biome == 3 ? 3 : pz > 50 ? 1 : 0;
+        int zone =
+            biome == 3 ? 3
+            : pz > 50 ? 1
+            : 0;
         float ax = (float)Call("RX", zone, px, pz),
             az = (float)Call("RZ", zone, px, pz);
         // Nächste Lichtung, damit keine Pflanze vor der Kamera steht
@@ -647,12 +680,12 @@ public static class FernMenu
     static bool Clear(float a, float c)
     {
         foreach (string list in new[] { "props", "decor" })
-            foreach (object thing in (IList)Get(list))
-                if (
-                    !(list == "props" && ((string)Of(thing, "id")).StartsWith("g"))
-                    && new Vector2((float)Of(thing, "x") - a, (float)Of(thing, "z") - c).magnitude < 4
-                )
-                    return false;
+        foreach (object thing in (IList)Get(list))
+            if (
+                !(list == "props" && ((string)Of(thing, "id")).StartsWith("g"))
+                && new Vector2((float)Of(thing, "x") - a, (float)Of(thing, "z") - c).magnitude < 4
+            )
+                return false;
         return true;
     }
 

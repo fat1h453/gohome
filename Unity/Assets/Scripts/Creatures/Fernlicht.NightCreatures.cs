@@ -35,13 +35,14 @@ public sealed partial class Fernlicht
         public float reach; // Eule: ausgestreckte Länge des Beins (m)
         public float hop; // Eule und Tintenfisch: Ablauf eines Sprungs 0 bis 1
         public float hopRate; // Sprünge je Sekunde
-        public float hopSize; // Höhe der Sprünge 0 bis 1, geglättet
-        public float spin; // Reifen oder Sägehände: Drehwinkel
+        public float hopSize; // Höhe der Sprünge, bei der Eule der Flughöhe, 0 bis 1, geglättet
+        public float spin; // Sägehände: Drehwinkel
         public float spinRate; // Drehtempo (Bogenmaß/s)
         public float lean; // Schräglage in der Kurve
-        public float steer; // Einschlag der Vorderreifen
+        public Vector2 tread; // Schnecke: gelaufener Weg der linken und rechten Kette (m)
+        public float steer; // Schnecke: Blick in die Kurve; Eule: letzte Blickrichtung
         public float smoke; // Zeit bis zur nächsten Staubwolke
-        public float whirr; // Zeit bis zum nächsten Sägegeräusch
+        public float whirr; // Zeit bis zum nächsten Geräusch von Säge, Propeller oder Kette
         public float jolt; // Restzeit eines Stoßes: Aufprall oder Überrollen
         public float laugh; // Jeti: Restzeit des Lachens
         public int sent; // Tintenfisch: Blasen dieses Angriffs
@@ -150,7 +151,7 @@ public sealed partial class Fernlicht
         n.shown = 0;
         n.goalTime = 0;
         CalmDown(e);
-        DrillSound(e);
+        DrillSound(e, true);
     }
 
     /// <summary>Der Morgen kommt: Das Tier zieht sich in den Boden zurück.</summary>
@@ -158,7 +159,7 @@ public sealed partial class Fernlicht
     {
         e.angry = false;
         CalmDown(e);
-        DrillSound(e);
+        DrillSound(e, false);
     }
 
     /// <summary>Besiegt, wird einmal aufgerufen. Bild und Wiederkehr laufen danach wie bei allen Tieren.</summary>
@@ -399,7 +400,7 @@ public sealed partial class Fernlicht
         return wished < .001f ? 1 : travel / wished;
     }
 
-    // ------------------------------------------------------------------ Eule: federt heran und tritt mit Gummibeinen
+    // ------------------------------------------------------------------ Eule: fliegt mit vier Hubpropellern und tritt mit Gummibeinen
 
     void OwlLife(
         int index,
@@ -483,7 +484,6 @@ public sealed partial class Fernlicht
                     e.timer <= 0
                     && dis < Min(species.strike, cfg.owlKickLength - .3f)
                     && dis > .8f
-                    && n.hop < .25f
                     && grapple <= 0
                     && NightSees(e)
                 )
@@ -500,10 +500,9 @@ public sealed partial class Fernlicht
             }
             float far = Dist(tx - e.x, tz - e.z);
             float wished = (e.angry ? species.speed : species.stroll) * rush * Sat(far - .3f);
-            // Am Boden sammelt sie Kraft, in der Luft macht sie Strecke
-            float air = HopAir(n.hop);
-            speed =
-                new Vector2(tx - e.x, tz - e.z) / Max(.01f, far) * wished * (air > 0 ? 1.4f : .15f);
+            // Die Propeller tragen sie gleichmäßig, sie beschleunigt und bremst weich
+            var wanted = new Vector2(tx - e.x, tz - e.z) / Max(.01f, far) * wished;
+            speed = Vector2.Lerp(n.speed, wanted, dt * 3.2f);
             if (e.flash > 0)
                 speed = new Vector2(e.x - x, e.z - z).normalized * 2.9f;
             TurnTo(
@@ -512,13 +511,25 @@ public sealed partial class Fernlicht
                 species.turn * cfg.turnRate,
                 dt
             );
-            TickHop(e, wished > .3f, e.angry ? 1.75f : 1.25f, "owlHop", dt);
         }
-        if (n.phase != NightCalm)
+        float oldDir = n.steer;
+        n.steer = e.dir;
+        n.speed = speed;
+        // Zum Tritt sinkt sie auf Beinhöhe herab, sonst hält sie ihre Flughöhe
+        n.hopSize = Lerp(
+            n.hopSize,
+            n.phase != NightCalm ? 0
+                : e.angry && dis < 5 ? .55f
+                : 1,
+            dt * 2.6f
+        );
+        n.lean = Lerp(n.lean, Mathf.Clamp(-Delta(e.dir - oldDir) / dt * .16f, -.4f, .4f), dt * 4);
+        n.whirr -= dt;
+        if (n.whirr <= 0)
         {
-            n.hop = 0;
-            n.hopRate = 0;
-            n.hopSize = Lerp(n.hopSize, 0, dt * 9);
+            n.whirr = .92f;
+            if (D(e.x, e.z) < 34)
+                SoundAt("rotorHum", e.angry ? .5f : .38f, e.x, e.y + OwlHeight(e), e.z);
         }
         NightMove(index, e, species, speed, dt);
     }
@@ -542,7 +553,7 @@ public sealed partial class Fernlicht
         GroundPuff(e, 4, .06f);
     }
 
-    // ------------------------------------------------------------------ Riesenschnecke: driftet und überrollt
+    // ------------------------------------------------------------------ Riesenschnecke: fährt auf Ketten wie ein Panzer, driftet und überrollt
 
     void SnailLife(
         int index,
@@ -562,7 +573,7 @@ public sealed partial class Fernlicht
         float oldDir = e.dir;
         if (n.phase == NightWindup)
         {
-            // Bremse getreten, Reifen drehen durch
+            // Bremse getreten, die Ketten drehen durch
             pull = 7;
             grip = 8;
             n.spinRate = Lerp(n.spinRate, 46, dt * 4);
@@ -621,19 +632,30 @@ public sealed partial class Fernlicht
                 BeginWindup(e, species, nightLevel);
                 return;
             }
-            // In engen Kurven Gas weg, die Vorderräder schlagen ein
-            push *= 1 - .45f * Sat(off - .5f);
-            TurnTo(e, bearing, species.turn * cfg.turnRate * Sat(n.speed.magnitude / 1.4f + .25f), dt);
-            grip = cfg.snailGrip * 2.2f;
+            // Wie ein Panzer: erst auf der Stelle drehen, die Ketten laufen gegeneinander, dann geradeaus anfahren
+            push *= Sat((cfg.snailPivot - off) / Max(.1f, cfg.snailPivot * .6f));
+            TurnTo(e, bearing, cfg.snailTurn * cfg.turnRate, dt);
+            pull = 1.7f;
+            grip = cfg.snailGrip * 9; // Ketten rutschen nicht zur Seite
             if (e.flash > 0)
                 push *= .3f;
         }
         Drive(index, e, species, push, pull, grip, dt, out float moved);
         float along = Vector2.Dot(n.speed, new Vector2(Sin(e.dir), Cos(e.dir)));
-        if (n.phase != NightWindup)
-            n.spinRate = Lerp(n.spinRate, along / .44f, dt * 9);
-        n.spin = Mathf.Repeat(n.spin + n.spinRate * dt, 6.2831853f);
         float turned = Delta(e.dir - oldDir) / dt;
+        if (n.phase != NightWindup)
+            n.spinRate = Lerp(n.spinRate, along / TrackRadius, dt * 9);
+        // Beim Drehen läuft die äußere Kette schneller als die innere
+        float twist = n.phase == NightWindup ? 0 : turned * TrackSide * .88f;
+        n.tread +=
+            new Vector2(n.spinRate * TrackRadius + twist, n.spinRate * TrackRadius - twist) * dt;
+        n.whirr -= dt * (Abs(along) + Abs(twist) + .15f * Abs(n.spinRate));
+        if (n.whirr <= 0)
+        {
+            n.whirr = 1.5f; // je anderthalb Meter Kette ein Rasseln
+            if (D(e.x, e.z) < 34)
+                SoundAt("trackClank", .42f, e.x, e.y + .3f, e.z);
+        }
         float slide = n.speed.x * Cos(e.dir) - n.speed.y * Sin(e.dir); // Rutschen nach rechts
         n.steer = Lerp(
             n.steer,
@@ -645,13 +667,7 @@ public sealed partial class Fernlicht
         {
             float ahead = (x - e.x) * way.x + (z - e.z) * way.y,
                 beside = Abs((x - e.x) * way.y - (z - e.z) * way.x);
-            if (
-                !n.landed
-                && ahead > -1.5f
-                && ahead < 1.75f
-                && beside < .95f
-                && Abs(y - e.y) < 1.5f
-            )
+            if (!n.landed && ahead > -1.5f && ahead < 1.75f && beside < .95f && Abs(y - e.y) < 1.5f)
             {
                 NightHit(e, nightLevel, way, 4.5f);
                 n.jolt = .4f;
@@ -848,8 +864,8 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Anschluss für den Schneeball: Er schadet dem Jeti nicht, der Jeti lacht darüber. Wird noch nicht aufgerufen,
-    /// das gehört zum Gorilla als Begleiter (siehe KI-PLAN.md). Aufruf in TickSnowball vor dem Abzug der Lebenspunkte.
+    /// Anschluss für den Schneeball: Er schadet dem Jeti nicht, der Jeti lacht darüber. Dasselbe tut er über
+    /// die Hiebe des Gorillas, solange der noch keine Eisarme hat (Creatures/Fernlicht.IceBanana.cs).
     /// </summary>
     bool LaughAtSnowball(Animal e)
     {

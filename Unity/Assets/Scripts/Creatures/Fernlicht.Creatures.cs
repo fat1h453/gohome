@@ -246,7 +246,7 @@ public sealed partial class Fernlicht
                     TickDefeated(i, e, dt);
                 if (CrabWaits(e) || e.night == null && TickRise(e, dt))
                     continue;
-                e.respawn -= dt * Mathf.Lerp(1, cfg.nightRespawn, nightLevel);
+                CountRespawn(e, nightLevel, dt);
                 if (e.respawn <= 0)
                     Wake(e);
                 continue;

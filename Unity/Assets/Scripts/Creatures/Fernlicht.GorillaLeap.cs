@@ -51,20 +51,21 @@ public sealed partial class Fernlicht
             return true;
         }
         if (
-            !WearsBoots(e)
+            !WearsBoots(e) && cfg.apeLeapBare <= 0
             || !e.angry
             || cfg.apeLeap < .5f
             || e.leapPause > 0
             || e.wind > 0
             || e.flash > 0
             || distance < cfg.apeLeapNear
-            || distance > cfg.apeLeapFar
+            || distance > cfg.apeLeapFar * (WearsBoots(e) ? 1 : .6f)
             || !LeapTarget(e, distance, out _)
         )
             return false;
         e.leapWarn = e.leapWarnSpan = Max(.05f, cfg.apeLeapWarning);
         e.alert = Max(e.alert, e.leapWarn + .2f); // Warnzeichen über dem Kopf
-        SoundAt("bootCharge", .75f, e.x, e.y + .5f, e.z);
+        if (WearsBoots(e))
+            SoundAt("bootCharge", .75f, e.x, e.y + .5f, e.z);
         return true;
     }
 
@@ -102,14 +103,23 @@ public sealed partial class Fernlicht
         }
         e.leapFrom = new Vector3(e.x, e.y, e.z);
         e.leapTo = target;
-        e.leapHeight = cfg.apeLeapHeight * Lerp(.6f, 1, distance / Max(1, cfg.apeLeapFar));
+        e.leapHeight = ApeLeapHeight(e) * Lerp(.6f, 1, distance / Max(1, cfg.apeLeapFar));
         e.leapSpan = Max(.35f, (target - e.leapFrom).magnitude / Max(1, cfg.apeLeapSpeed));
         e.leapTime = 0;
         e.dir = Atan2(target.x - e.x, target.z - e.z);
-        SoundAt("bootSpring", .9f, e.x, e.y + .5f, e.z);
         SoundAt("gorillaAtk", .5f, e.x, e.y + 1, e.z);
-        DampingBlast(LeapGround(e), 22, 1.5f);
+        if (WearsBoots(e))
+        {
+            SoundAt("bootSpring", .9f, e.x, e.y + .5f, e.z);
+            DampingBlast(LeapGround(e), 22, 1.5f);
+        }
+        else
+            Burst(e.x, e.y + .1f, e.z, "ember", 9, .08f);
     }
+
+    /// <summary>Mit den Stiefeln springt er immer höher als ohne, auch wenn die Regler anders stehen.</summary>
+    float ApeLeapHeight(Animal e) =>
+        WearsBoots(e) ? Max(cfg.apeLeapHeight, cfg.apeLeapBare * 1.2f) : cfg.apeLeapBare;
 
     Vector3 LeapGround(Animal e) => new Vector3(e.x, H(e.x, e.z) + .08f, e.z);
 
@@ -122,9 +132,17 @@ public sealed partial class Fernlicht
         e.recovery = .33f;
         e.timer = Max(e.timer, .9f);
         e.y = H(e.x, e.z);
-        SoundAt("bootLand", 1, e.x, e.y + .3f, e.z);
         SoundAt("fall", .5f, e.x, e.y + .3f, e.z);
-        DampingBlast(LeapGround(e), 26, 1.7f);
+        if (WearsBoots(e))
+        {
+            SoundAt("bootLand", 1, e.x, e.y + .3f, e.z);
+            DampingBlast(LeapGround(e), 26, 1.7f);
+        }
+        else
+        {
+            SoundAt("thump", .9f, e.x, e.y + .3f, e.z);
+            Burst(e.x, e.y + .1f, e.z, "ember", 16, .1f);
+        }
         float away = D(e.x, e.z);
         if (away < 16)
             shake = Max(shake, .2f * (1 - away / 16));
@@ -188,8 +206,7 @@ public sealed partial class Fernlicht
         creatureRendering = false;
         // Zehen hängen, solange der Fuß in der Luft ist
         parent =
-            before
-            * Matrix4x4.TRS(foot, Rotation(0, Sat(foot.y * 1.7f) * .6f, 0), Vector3.one);
+            before * Matrix4x4.TRS(foot, Rotation(0, Sat(foot.y * 1.7f) * .6f, 0), Vector3.one);
         BootParts(
             new Vector3(0, .08f * ApeBootSize, .02f),
             new Vector3(ApeBootWidth, ApeBootSize, ApeBootSize),

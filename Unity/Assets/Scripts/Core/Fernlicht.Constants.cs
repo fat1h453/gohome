@@ -56,7 +56,7 @@ public sealed partial class Fernlicht
 
     // Angebotene Aktion (action)
     const int ActionNone = 0;
-    const int ActionRopeA = 1; // Seil aufheben, das ein Affe fallen ließ
+    const int ActionRopeA = 1; // früher Seil aufheben, geht jetzt von selbst, siehe Player/Fernlicht.Stow.cs
     const int ActionRopeB = 2; // früher das zweite Seil, nicht mehr vergeben
     const int ActionCatchBee = 3;
     const int ActionTalk = 7;
@@ -68,10 +68,11 @@ public sealed partial class Fernlicht
     const int ActionFish = 14;
     const int ActionTakeRod = 15;
     const int ActionSave = 16; // Speicherknopf am Terminal, siehe World/Fernlicht.Terminal.cs
-    const int ActionTakeBoots = 17; // Sprungstiefel des Gorillas
+    const int ActionTakeBoots = 17; // früher Sprungstiefel aufheben, geht jetzt von selbst
     const int ActionSit = 18; // auf den freien Stuhl im Iglu setzen
     const int ActionNextLine = 19; // im Gespräch weiterblättern
     const int ActionFling = 20; // den Riesenfelsen mit der Angel wegschleudern
     const int ActionFollow = 21; // Gorilla: Folgen ein und aus
     const int ActionTakeStar = 22; // platzierten Respawnkanister wieder aufheben
+    const int ActionDragon = 23; // mit dem Erddrachen nach Hause fliegen
 }

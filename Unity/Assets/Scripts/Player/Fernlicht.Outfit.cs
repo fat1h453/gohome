@@ -19,8 +19,9 @@ public sealed partial class Fernlicht
         ThighModels = Outfit("newthigh"),
         ShinModels = Outfit("newshin"),
         FootModels = Outfit("newfoot"),
-        HarnessModels = { "harness0", "harness1" },
-        SleeveModels = { "sleeve0", "sleeve1" };
+        BareShinModels = Outfit("bareshin"), // ohne Schaft, für die Sprungstiefel
+        HarnessModels =  { "harness0", "harness1" },
+        SleeveModels =  { "sleeve0", "sleeve1" };
 
     /// <summary>Platz in den Listen oben. side: -1 = links, 1 = rechts.</summary>
     static int Look(int look, int side) => side < 0 ? look + 4 : look;

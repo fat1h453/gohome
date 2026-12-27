@@ -109,6 +109,16 @@ public sealed partial class Fernlicht
         return true;
     }
 
+    /// <summary>Satz der Figur zur Geschichte. Er ist immer als Sprechblase zu sehen, nicht nur zu hören.</summary>
+    void Remark(string key, float duration)
+    {
+        if (Feedback(Txt(key), duration, true))
+        {
+            showFeedbackText = true;
+            feedbackText = Txt(key);
+        }
+    }
+
     /// <summary>Zeigt einen Satz aus spokenLines als Sprechblase.</summary>
     void Speak(int number)
     {
@@ -169,7 +179,7 @@ public sealed partial class Fernlicht
     void ProjectKey(float aspect)
     {
         showKey = false;
-        if (action == ActionNone || state != StatePlaying || grapple > 0)
+        if (action == ActionNone || state != StatePlaying || grapple > 0 || !HintShown(action))
             return;
         float ahead = Ahead(promptX, promptZ);
         float side = (promptX - cx) * Cos(ang) - (promptZ - cz) * Sin(ang);
@@ -344,6 +354,7 @@ public sealed partial class Fernlicht
             ActionNextLine => Txt("prompt.next"),
             ActionFling => Txt("prompt.fling"),
             ActionFollow => Txt(apeFollows ? "prompt.stay" : "prompt.follow"),
+            ActionDragon => Txt("prompt.dragon"),
             _ => "",
         };
 
@@ -357,7 +368,12 @@ public sealed partial class Fernlicht
         writer.wordWrap = false;
         writing.text = label;
         float width = writer.CalcSize(writing).x + 26 * uiScale;
-        var plate = new Rect(spot.xMax + 6 * uiScale, spot.y + 7 * uiScale, width, spot.height - 14 * uiScale);
+        var plate = new Rect(
+            spot.xMax + 6 * uiScale,
+            spot.y + 7 * uiScale,
+            width,
+            spot.height - 14 * uiScale
+        );
         DrawPlate(plate, platePanel, .9f);
         Write(plate, label, 19, Cream, TextAnchor.MiddleCenter, true);
     }

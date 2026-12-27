@@ -22,10 +22,12 @@
 - **V-13** Umgesetzt: Sprechblasen sind Text. Alle Texte stehen in `UI/Fernlicht.Texts.cs` und sind im Debug-Menü änderbar.
 - **V-14** Umgesetzt: Tierlaute kommen räumlich aus der Richtung des Tiers.
 - **V-15** Teilweise umgesetzt: Ein getragener oder platzierter Respawnkanister rettet die Figur ohne Verlust. Offen (optional): Ohne Kanister nach dem Tod an der Absturzstelle mit Verlust eines Teils des Fortschritts weiterspielen, statt alles zu löschen.
-- **V-16 (optional)** Knopf "Load last save" auf dem Todesbildschirm und im Pausemenü. Heute lädt nur ein Neustart des Programms den letzten Spielstand vom Terminal (R-14).
+- **V-16 (optional)** Knopf "Load last save" auf dem Todesbildschirm und im Pausemenü. Nach dem Tod umgesetzt (R-14), offen ist das Pausemenü.
 - **V-17 (optional)** Hinweis vor "Quit Game" und "Restart Game", wenn seit dem letzten Speichern Fortschritt dazugekommen ist.
 - **V-18 (optional)** Den Begleiter im Kampf halb durchsichtig zeichnen, wenn er zwischen Kamera und Figur steht.
 - **V-19 (optional)** Auch die Farbe der Stiefel im Figureneditor wählbar machen.
 - **V-20 (optional)** V-16 ist zum Teil erledigt: Nach dem Tod lädt der letzte Spielstand. Ein Knopf dafür im Pausenmenü fehlt noch.
 - **V-21 (optional)** Für die spätere Freundschaft: Ein besiegtes Tier könnte beim Auftauchen vorsichtig schauen, statt sofort wieder anzugreifen. `BurrowOf` und `PoseFear` sind dafür vorbereitet.
 - **V-22 (optional)** Rucksack-Upgrade als Fund oder Questbelohnung, das den Danger Glow einschaltet.
+- **V-23 (optional)** Aufgaben im Ritter-Universum, zum Beispiel ein Übungskampf mit den Echsen oder ein Zielschießen mit den Büffeln.
+- **V-24 (optional)** Den Drachen später mit einem Ruf selbst holen können.

@@ -39,6 +39,8 @@ public sealed partial class Fernlicht
             return new Rect(safe.x + 16, safe.y + 16, side, side * .62f);
         if (index == 9) // Seestern platzieren
             return new Rect(safe.x + side + 24, safe.y + 16, side, side * .62f);
+        if (index == 10) // Fäuste oder Handschuh
+            return new Rect(safe.x + side * 2 + 32, safe.y + 16, side, side * .62f);
         Rect pad = MobilePadRect();
         side *= Min(hudTouch.Size, 1.4f);
         int col = index % 3,
@@ -136,6 +138,11 @@ public sealed partial class Fernlicht
                 PlaceStar();
                 continue;
             }
+            if (laser && touch.phase == TouchPhase.Began && TouchHit(touch, MobileButtonRect(10)))
+            {
+                WearGlove(!gloveOn);
+                continue;
+            }
             if (TouchHit(touch, MobileButtonRect(0)))
             {
                 mobileFire = true;
@@ -229,6 +236,8 @@ public sealed partial class Fernlicht
             DrawMobileControl(MobileButtonRect(8), Txt("touch.stats"), skillStatsOpen);
             if (starOwned)
                 DrawMobileControl(MobileButtonRect(9), Txt("touch.star"));
+            if (laser)
+                DrawMobileControl(MobileButtonRect(10), Txt("touch.weapon"), gloveOn);
         }
         uiAlpha = 1;
         DrawMobileControl(

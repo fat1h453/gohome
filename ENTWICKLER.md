@@ -15,11 +15,11 @@ Das Spiel besteht aus einer einzigen Unity-Komponente, `Fernlicht`. Sie ist als 
 | Ordner | Inhalt |
 |---|---|
 | `Fernlicht.cs` | Start (`Awake`), Hauptschleife (`Update`, `Tick`, `Sim`), Pause und Neustart |
-| `Core` | Spielzustand, Konstanten, Datentypen, Mathematik, Speichern, Zeitpunkt der Speicherung (`SaveTime`) |
-| `World` | Weltgenerierung, Weltdaten, Kollision, Klima und Wetter, Gewitter (`Storm`), Häufigkeit der Atmungskanister (`Stations`), Speicherterminal (`Terminal`) |
-| `Player` | Bewegung, Interaktion, Gesundheit, Kampf, Aussehen, Gesichtsausdruck (`Expression`), Kleidung (`Outfit`), Animation, Respawnkanister (`RespawnStar`, `Revival`) |
-| `Creatures` | Tiere, Inuit und ihre Darstellung; Ablauf der Schläge (`Blows`), Wespen und Raketen (`Wasps`), Chromteile und Feuer der Bären (`BearGear`), Ansatzpunkte (`Mounts`) |
-| `Rendering` | Bildaufbau, Kamera, Figuren, Partikel, Leuchtdistanzen (`Glow`), einfache Grafik für Tablets (`Quality`), Darstellung des Terminals (`TerminalRendering`) |
+| `Core` | Spielzustand, Konstanten, Datentypen, Mathematik, Speichern, laufender Zustand im Spielstand (`Session`), Zeitpunkt der Speicherung (`SaveTime`) |
+| `World` | Weltgenerierung, Weltdaten, Kollision, Klima und Wetter, Gewitter (`Storm`), Häufigkeit der Atmungskanister (`Stations`), Speicherterminal (`Terminal`) mit Knopf (`SaveButton`), Hindernisse der Bäume (`TreeHulls`), Ritter-Universum (`KnightRealm`) |
+| `Player` | Bewegung, Interaktion, Gesundheit, Kampf, Aussehen, Gesichtsausdruck (`Expression`), Kleidung (`Outfit`), Animation, Respawnkanister (`RespawnStar`, `Revival`), Aufheben (`Stow`), Waffenwechsel (`WeaponSwitch`), Antenne (`Antenna`) |
+| `Creatures` | Tiere, Inuit und ihre Darstellung; Ablauf der Schläge (`Blows`), Wespen und Raketen (`Wasps`), Chromteile und Feuer der Bären (`BearGear`), Ansatzpunkte (`Mounts`), Wiederkehr (`Respawn`), Lianen (`Vines`), Eisbanane, Drache, Ritter und Elfen |
+| `Rendering` | Bildaufbau, Kamera, Figuren, Partikel, Leuchtdistanzen (`Glow`), einfache Grafik für Tablets (`Quality`), Darstellung des Terminals (`TerminalRendering`) und des Roboterarms (`RobotArm`), Lichtsignale am Himmel (`StarSky`) |
 | `Audio` | Klänge und Mischung, Schritte je Untergrund (`Footsteps`) |
 | `UI` | Alle Texte (`Texts`), Introscreen, Optionen, Kompass, Sprechblasen, Hologramm, Schrift des Terminals (`HoloFont`), Figureneditor, Menünavigation |
 | `Input` | Tastatur, Controller und Touch |
@@ -67,7 +67,7 @@ Er hat die Form eines R mit einem Auge in der oberen Öffnung; im Code und in de
 2. **Platziert** (`BeginRescue`): Er trägt sie zu seinem Platz, beatmet sie unterwegs, umarmt sie, winkt und fliegt davon.
 3. **Keiner:** Sterbeanimation und Todesbildschirm.
 
-Die Fälle 1 und 2 laufen in `StateRescue`. Am Terminal gespeichert, liegt ein platzierter Kanister beim nächsten Start wieder im Rucksack, weil jeder Start eine neue Welt erzeugt.
+Die Fälle 1 und 2 laufen in `StateRescue`. Am Terminal gespeichert, steht ein platzierter Kanister nach dem Laden wieder an seinem Platz.
 
 ## Leuchtdistanzen
 
@@ -75,16 +75,17 @@ Jede leuchtende Objektart hat einen Regler auf der Debug-Seite Glow, Tierarten a
 
 ## Speicherdaten
 
-Alles liegt in den Unity-PlayerPrefs. **Fortschritt schreibt nur `SaveSession()`** (`Core/Fernlicht.Save.cs`), ausgelöst am Terminal beim Wrack (`ActionSave`). Quest, Fertigkeiten oder Ausrüstung nirgends sonst speichern, `FernTerminal` prüft das. Lautstärken, Tasten, Anzeige, Texte, Debug-Werte und das zuletzt gewählte Aussehen gelten als Einstellungen und werden wie bisher gespeichert.
+Alles liegt in den Unity-PlayerPrefs. **Fortschritt schreibt nur `SaveSession()`** (`Core/Fernlicht.Save.cs`), ausgelöst durch die Landung auf dem Knopf am Terminal (`World/Fernlicht.SaveButton.cs`). Quest, Fertigkeiten oder Ausrüstung nirgends sonst speichern, `FernTerminal` prüft das. Lautstärken, Tasten, Anzeige, Texte, Debug-Werte und das zuletzt gewählte Aussehen gelten als Einstellungen und werden wie bisher gespeichert.
 
 "Restart Game" löscht den Spielstand nicht: Bis zum nächsten Speichern liegt der alte bereit und wird beim nächsten Programmstart geladen (`startFresh`).
 
 - `fernlicht.*`: Spielstand, Fertigkeiten, Aussehen, Lautstärken und Anzeigegrößen
 - `fernlicht.savedAt`: Zeitpunkt der letzten Speicherung in UTC, neun Nachkommastellen. Die Uhr zählt in Schritten von 100 ns, die letzten zwei sind deshalb immer 0.
+- `fernlicht.session`: Seed, Ort, HP, Uhrzeit, Tiere und liegende Gegenstände als JSON. Ein neuer Wert braucht ein Feld in `SessionData` und je eine Zeile in `StoreMoment` und `RestoreMoment`.
 - `fernlicht.savedLook`: Aussehen der Figur in diesem Spielstand
 - `fernlicht.respawnStar`: Respawnkanister, Teil des Spielstands; `fernlicht.respawnKey`: seine Taste
 - `fernlicht.text.*`: im Debug-Menü geänderte Texte
-- `nacht.*`: letzte sichere Position beim Speichern (wird derzeit nicht gelesen, man startet am Wrack)
+- `nacht.*`: letzte sichere Position beim Speichern (Altbestand, der Ort steht jetzt in `fernlicht.session`)
 - `solstice.*`: Einstellwerte aus dem Debug-Menü, gespeichert mit "Save"
 - `aurora.*`: ausdrücklich gespeichertes Preset
 
@@ -184,6 +185,8 @@ Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in
 | `build_plants.py` | `PlantModels.bytes` | Bäume, Farne, Gräser, Blüten, Wolken, Berge, samt Fernmodellen |
 | `build_structures.py` | `StructureModels.bytes` | Iglu, Ruine, Dock, Wabe, Funkmast, Flugzeug, Shuttle, Werkzeuge, Inuit, Speicherterminal (`term*`) |
 | `build_player_gear.py` | `PlayerModels.bytes` | Rückengerät und Ausrüstung; bindet `player_clothes.py` und `player_cloth.py` (Kleidung), `player_faces.py` (Gesichter) und `player_shapes.py` (Grundformen) ein |
+| `build_saga_models.py` | `SagaModels.bytes` | Eisbanane, Eisarme, Antenne, Erddrache, Elfen, Kamin, Feuerelefant |
+| `build_realm_models.py` | `RealmModels.bytes` | Holzburg, Ritter, Adel, Königspaar, Waffen, Fahnen |
 
 Kollision, Weltdaten und Kamera sind auf Drehpunkt, Stammradius und Durchgänge der ursprünglichen Modelle abgestimmt. Neue Fassungen müssen diese Maße einhalten.
 
@@ -227,10 +230,17 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 - Das Display baut `Blender/build_menu_device.py`, die Menüklänge `Tools/generate_sounds.py`.
 ## Android
 
-- `Unity-Android-Build.cmd` oder `FernBuild.AndroidApk` (mit `-buildTarget Android`) baut `Android-Game-Build/Fernlicht.apk` für ARM64 im Querformat. Dafür braucht Unity das Modul Android Build Support.
+- `Unity-Android-Build.cmd` oder `FernBuild.AndroidApk` (mit `-buildTarget Android`) baut `Android-Game-Build/Fernlicht.apk` für ARM64 im Querformat. Dafür braucht Unity das Modul Android Build Support. Die fertige APK liegt nicht in Git.
 - Bedienung über Touch-Tasten (`Input/Fernlicht.Input.cs`). USE steht für E: reden, greifen, aufheben. Sprinten und Schleichen rasten auf dem Handy von Haus aus ein.
 - **Einfache Grafik** (`Rendering/Fernlicht.Quality.cs`, in den Optionen "Simple graphics"): auf Mobilgeräten von Haus aus an, auf dem PC aus. Sie begrenzt Sichtweiten beim Zeichnen (`Reach`), ohne die Werte im Debug-Menü zu ändern, und schaltet in `Island.shader` und `BiomeLens.shader` das Schlüsselwort `FERN_LITE` ein. Kein `clip()` und kein `discard` in den `FERN_LITE`-Zweig von `Island.shader` schreiben: Schon ein unbenutztes bremst Tablet-Chips.
 - **Auflösung:** Mobilgeräte starten mit 720 Zeilen. Läuft das Spiel 5 s lang unter 26 Bildern je Sekunde, schaltet es selbst bis 540 herunter. Wählt der Spieler eine Auflösung, bleibt es dabei.
 - **Hindernisse:** `World/Fernlicht.SolidGrid.cs` sucht nur in der Nähe. Ein Hindernis nach dem Weltaufbau nur mit `MoveSolid` verschieben oder `gridStale` setzen. `FernCheck` vergleicht mit der ganzen Liste.
 - `FernPhone.Run` vergleicht volle und einfache Grafik auf dem PC. `FERN_SIMPLE=1` macht mit `FernShot` Bilder in einfacher Grafik.
 - `_android_build/` ist ein alter Stand und wird dafür nicht gebraucht.
+## Drache, Ritter-Universum und Elfen
+
+- Das Ritter-Universum liegt bei `RealmX` in derselben Szene. `RealmPoint(x)` sagt, ob ein Punkt dazugehört. `H`, `Zone` und `Edge` fragen es zuerst ab, die Insel selbst bleibt unverändert. Der Aufbau läuft nach `Layout` ohne `Rand`.
+- Der Drache ist ein Ablauf aus Zuständen (`DragonComes` bis `DragonRests`). Solange `DragonHolds` gilt, steuert er Figur und Kamera, Kampf und Klima ruhen.
+- `RealmLife` ersetzt dort Tiere und Klima.
+- `FernGear.CheckSagaAlone` prüft Eisbanane, Jeti, Antenne, Flug, Rückweg und Elfen in rund 15 Sekunden (`Editor/FernSaga.cs`), der gleiche Test läuft in `FernCheck.Run` mit. Bilder: `FernGear.Run` mit `FERN_ONLY`, zum Beispiel `dragon,flight,castle,hall,folk,elves,icearms,antenna`.
+- `FernBlows.CheckAlone` prüft nur die Tierangriffe und den Neubau einer Welt, `FernBlows.Repeat` misst eine Art mehrmals.

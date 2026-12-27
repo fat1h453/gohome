@@ -13,6 +13,7 @@ public sealed partial class Fernlicht
         PageWildlife,
         PageAnimals,
         PageGuard,
+        PageCanisters,
         PageClimate,
         PageWeather,
         PageDay,
@@ -25,6 +26,9 @@ public sealed partial class Fernlicht
         PageActions,
         PageGear,
         PageJungle,
+        PageAntenna,
+        PageKnights,
+        PageElves,
         PageRespawn,
         PageTexts,
         PageTerminal,
@@ -51,7 +55,12 @@ public sealed partial class Fernlicht
         FadePlates(debugAlpha);
         Write(At(150, 14, 640, 36), ToolStatus(), 18, theme.quiet);
 
-        int selected = MenuTabs(At(24, 62, 912, 80), toolPage, ToolPages, (ToolPages.Length + 1) / 2);
+        int selected = MenuTabs(
+            At(24, 60, 912, 111),
+            toolPage,
+            ToolPages,
+            (ToolPages.Length + 2) / 3
+        );
         if (selected != toolPage)
         {
             toolPage = selected;
@@ -60,7 +69,7 @@ public sealed partial class Fernlicht
         }
         string page = ToolPages[toolPage];
         toolsScroll = BeginMenuScroll(
-            At(24, 152, 912, page == PageHologram ? 206 : 388),
+            At(24, 178, 912, page == PageHologram ? 180 : 362),
             toolsScroll,
             new Rect(0, 0, 888 * uiScale, toolsHeight * uiScale)
         );
@@ -71,7 +80,11 @@ public sealed partial class Fernlicht
                 ? animalTunings[Mathf.Min(toolAnimal, animalTunings.Length - 1)]
                 : null;
         foreach (Tool tool in Tools())
-            if (tool.page == page && tool.animal == animal)
+            if (
+                tool.page == page
+                && tool.animal == animal
+                && (tool.group == null || tool.group == textGroups[textGroup])
+            )
                 DrawTool(tool);
         toolsHeight = settingRow + 6;
         EndMenuScroll();
@@ -161,14 +174,21 @@ public sealed partial class Fernlicht
                 break;
             case PageGlow:
                 ToolNote(
-                    "Distance from the character at which each thing starts to glow. Per animal: page Animals. Save terminal: page Terminal."
+                    "Distance from the character at which each thing starts to glow. Per animal: page Animals. Save terminal: page Terminal. Breathing canisters: their own page."
+                );
+                break;
+            case PageCanisters:
+                ToolNote(
+                    $"Now {fires.Count} canisters. 1 x is the world as generated. The desert has none by itself, there 1 x is an average biome."
                 );
                 break;
             case PageAudio:
                 ToolNote("Same volumes as in the options. Changes are saved at once.");
                 break;
             case PageSkills:
-                ToolNote("Hologram: page Hologram, its size and position: Options > HUD > V-tistics.");
+                ToolNote(
+                    "Hologram: page Hologram, its size and position: Options > HUD > V-tistics."
+                );
                 ToolNote("The two levels are progress: they are only stored at the save terminal.");
                 break;
             case PageQuest:
@@ -179,6 +199,25 @@ public sealed partial class Fernlicht
                 break;
             case PageJungle:
                 DrawJungleTools();
+                break;
+            case PageAntenna:
+                DrawAntennaTools();
+                break;
+            case PageKnights:
+                ToolNote(
+                    "Lizards and buffalos are the knights, foxes the nobles, a white fox and a peacock the royal couple."
+                );
+                DrawGrid(("Go to the castle", InRealm, JumpToRealm), ("Fly home", false, () =>
+                    {
+                        if (dragonAct == DragonRests)
+                            RideHome();
+                    }));
+                break;
+            case PageElves:
+                ToolNote(
+                    "Four elves carry two fireplaces next to you in the winter biome, as soon as you wear the winter suit."
+                );
+                DrawGrid(("Winter biome with suit", elvesOut, WarpToElves));
                 break;
             case PageRespawn:
                 DrawStarTools();
@@ -263,7 +302,13 @@ public sealed partial class Fernlicht
     /// <summary>Springt durch den Schluss: Einladung, Dialog, Felsen, Dank, Begrüßung und Begleiter.</summary>
     void DrawJungleTools()
     {
-        string[] steps = { "Fish not delivered", "Invited to the igloo", "Gorilla under the boulder", "Animals are friends" };
+        string[] steps =
+        {
+            "Fish not delivered",
+            "Invited to the igloo",
+            "Gorilla under the boulder",
+            "Animals are friends",
+        };
         ToolNote("Now: " + steps[ending] + (apeFollows ? ", gorilla follows" : ""));
         DrawGrid(
             ("Deliver fish", ending == EndingNone, () => WarpToEnding(EndingNone)),
@@ -273,7 +318,12 @@ public sealed partial class Fernlicht
             ("Fling boulder", Flinging, StartFlingTest),
             ("Thanks", jungleScene == SceneThanks, () => TestJungleScene(SceneThanks)),
             ("Greeting", jungleScene == SceneGreet, () => TestJungleScene(SceneGreet)),
-            ("Gorilla follows", apeFollows, FollowTest)
+            ("Gorilla follows", apeFollows, FollowTest),
+            ("Ice banana", bananaOwned, () => bananaOwned = !bananaOwned),
+            ("Drop ice banana", bananaDropped, () =>
+                DropHere(ref bananaDropped, ref bananaFrom, ref bananaDrop, ref bananaDropClock)
+            ),
+            ("Ice arms", apeIce, () => apeIce = !apeIce)
         );
         ToolNote("Dialogue lines: page Texts, group Igloo. Lights: page Glow.");
     }
@@ -288,6 +338,12 @@ public sealed partial class Fernlicht
         else
             WarpTo(apeX + 7 * Sin(TrapTurn), apeZ + 7 * Cos(TrapTurn), 0);
         yaw = dir = step <= EndingInvited ? 3.1415927f : TrapTurn + 3.1415927f;
+    }
+
+    void WarpToElves()
+    {
+        coat = true;
+        WarpTo(IglooX, IglooZ + 11, 0);
     }
 
     void StartFlingTest()
@@ -403,8 +459,8 @@ public sealed partial class Fernlicht
         Write(
             At(24, 552, 440, 38),
             changed == 0 ? "All values saved"
-                : changed == 1 ? "1 value changed temporarily"
-                : changed + " values changed temporarily",
+                : changed == 1 ? "1 value changed, saved on closing"
+                : changed + " values changed, saved on closing",
             20,
             changed == 0 ? theme.quiet : theme.edge,
             bold: changed > 0

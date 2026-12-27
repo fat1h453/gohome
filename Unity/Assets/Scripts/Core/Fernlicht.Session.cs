@@ -1,0 +1,234 @@
+using System;
+using UnityEngine;
+
+// Der laufende Zustand im Spielstand: Welt, Ort, Lebenspunkte, Tageszeit, Tiere und liegende Gegenstände.
+// Fortschritt und Ausrüstung stehen weiter in Core/Fernlicht.Save.cs. Ein neuer Wert braucht ein Feld in SessionData und
+// je eine Zeile in StoreMoment und RestoreMoment. Fehlt ein Feld in einem älteren Spielstand, gilt seine Vorbelegung.
+//
+// Der Seed gehört dazu, weil Himmelsrichtungen und Lage der Biome aus ihm entstehen: Nur mit derselben Karte zeigt der
+// Kompass nach dem Laden dieselben Werte.
+public sealed partial class Fernlicht
+{
+    const string SessionKey = "fernlicht.session";
+
+    [Serializable]
+    class AnimalMoment
+    {
+        public float x,
+            y,
+            z,
+            ox,
+            oz,
+            dir,
+            health,
+            respawn;
+        public bool looted;
+    }
+
+    [Serializable]
+    class SessionData
+    {
+        public int seed;
+        public Vector3 at; // Spielfigur
+        public float yaw;
+        public float pitch = .272f;
+        public float dir;
+        public float life = 30;
+        public float water = 100;
+        public float heat;
+        public float injury;
+        public float clock;
+        public float dayPhase;
+        public float daylight = 1;
+        public bool nightAnnounced;
+        public bool hologram;
+        public bool gloveOn = true;
+        public bool bananaOwned;
+        public bool bananaDropped;
+        public Vector3 bananaDrop;
+        public bool apeIce;
+        public bool antennaOwned;
+        public bool antennaDropped;
+        public Vector3 antennaDrop;
+        public float dragonWait = -1;
+        public bool realmVisited;
+        public bool beePresent = true;
+        public float beeHealth = 1;
+        public float beeRespawn;
+        public int emptyMonkeys;
+        public bool ropeDropped;
+        public Vector3 ropeDrop;
+        public bool bootsDropped;
+        public Vector3 bootsDrop;
+        public bool starPlaced;
+        public Vector3 starAt;
+        public float starYaw;
+        public float starTurn;
+        public AnimalMoment[] animals = Array.Empty<AnimalMoment>();
+    }
+
+    /// <summary>Seed der gespeicherten Welt oder 0, wenn der Spielstand ihn noch nicht kennt.</summary>
+    static int SavedSeed() => ReadSession()?.seed ?? 0;
+
+    static SessionData ReadSession()
+    {
+        string text = PlayerPrefs.GetString(SessionKey, "");
+        if (text == "")
+            return null;
+        try
+        {
+            return JsonUtility.FromJson<SessionData>(text);
+        }
+        catch (ArgumentException)
+        {
+            return null; // beschädigter Eintrag: Fortschritt und Ausrüstung bleiben trotzdem
+        }
+    }
+
+    /// <summary>Hält den Augenblick fest. Nur für SaveSession.</summary>
+    void StoreMoment()
+    {
+        var data = new SessionData
+        {
+            seed = worldSeed,
+            at = landingPlace ?? new Vector3(x, y, z), // nach dem Sprung auf den Speicherknopf der Platz davor
+            yaw = yaw,
+            pitch = pitch,
+            dir = dir,
+            life = life,
+            water = water,
+            heat = heat,
+            injury = injury,
+            clock = clock,
+            dayPhase = dayPhase,
+            daylight = daylight,
+            nightAnnounced = nightAnnounced,
+            hologram = skillStatsOpen,
+            gloveOn = gloveOn,
+            bananaOwned = bananaOwned || apeEating >= 0 && !apeIce,
+            bananaDropped = bananaDropped,
+            bananaDrop = bananaDrop,
+            apeIce = apeIce,
+            antennaOwned = antennaOwned,
+            antennaDropped = antennaDropped,
+            antennaDrop = antennaDrop,
+            dragonWait = dragonWait,
+            realmVisited = realmVisited,
+            beePresent = beePresent,
+            beeHealth = beeHealth,
+            beeRespawn = beeRespawn,
+            emptyMonkeys = emptyMonkeys,
+            ropeDropped = ropeDropped,
+            ropeDrop = ropeDrop,
+            bootsDropped = bootsDropped,
+            bootsDrop = bootsDrop,
+            starPlaced = starPlaced,
+            starAt = starAt,
+            starYaw = starYaw,
+            starTurn = starTurn,
+            animals = creatures
+                .ConvertAll(e => new AnimalMoment
+                {
+                    x = e.x,
+                    y = e.y,
+                    z = e.z,
+                    ox = e.ox,
+                    oz = e.oz,
+                    dir = e.dir,
+                    health = e.health,
+                    // Wer gerade flieht oder gräbt, ist nach dem Laden schon im Boden
+                    respawn = e.respawn,
+                    looted = e.looted,
+                })
+                .ToArray(),
+        };
+        PlayerPrefs.SetString(SessionKey, JsonUtility.ToJson(data));
+    }
+
+    /// <summary>
+    /// Stellt den gespeicherten Augenblick wieder her. Läuft nach ResetWorld und LoadTuning, weil beide Ort,
+    /// Lebenspunkte und Tiere auf den Anfang setzen.
+    /// </summary>
+    void RestoreMoment()
+    {
+        SessionData data = ReadSession();
+        if (data == null || data.seed != worldSeed)
+            return;
+        x = safeX = data.at.x;
+        z = safeZ = data.at.z;
+        y = camY = H(x, z);
+        yaw = safeYaw = data.yaw;
+        pitch = data.pitch;
+        dir = data.dir;
+        life = Mathf.Clamp(data.life, 1, maxLife);
+        water = data.water;
+        heat = data.heat;
+        injury = data.injury;
+        clock = bodyClock = lastCameraTime = data.clock;
+        dayPhase = data.dayPhase;
+        daylight = data.daylight;
+        nightAnnounced = data.nightAnnounced;
+        biome = Zone(x, z);
+        skillStatsOpen = data.hologram;
+        gloveOn = data.gloveOn;
+        bananaOwned = data.bananaOwned;
+        bananaDropped = data.bananaDropped;
+        bananaDrop = bananaFrom = data.bananaDrop;
+        apeIce = data.apeIce;
+        apeIceGrown = apeIce ? 1 : 0;
+        antennaOwned = data.antennaOwned;
+        antennaDropped = data.antennaDropped;
+        antennaDrop = antennaFrom = data.antennaDrop;
+        dragonWait = data.dragonWait;
+        realmVisited = data.realmVisited;
+        beePresent = data.beePresent;
+        beeHealth = data.beeHealth;
+        beeRespawn = data.beeRespawn;
+        beeBorn = clock - 99;
+        emptyMonkeys = data.emptyMonkeys;
+        ropeDropped = data.ropeDropped && ropes == 0;
+        ropeDrop = ropeFrom = data.ropeDrop;
+        bootsDropped = data.bootsDropped && !boots;
+        bootsDrop = bootsFrom = data.bootsDrop;
+        ropeDropClock = bootsDropClock = clock - 9;
+        if (data.starPlaced && starOwned)
+        {
+            starOwned = false;
+            starPlaced = true;
+            starAt = data.starAt;
+            starYaw = data.starYaw;
+            starTurn = data.starTurn;
+        }
+        petAt = PetPlace();
+        RestoreAnimals(data.animals);
+        Nearby();
+    }
+
+    void RestoreAnimals(AnimalMoment[] saved)
+    {
+        if (saved == null || saved.Length != creatures.Count)
+            return; // eine andere Version des Spiels kannte andere Tiere
+        for (int i = 0; i < saved.Length; i++)
+        {
+            Animal e = creatures[i];
+            AnimalMoment moment = saved[i];
+            e.x = moment.x;
+            e.y = moment.y;
+            e.z = moment.z;
+            e.ox = moment.ox;
+            e.oz = moment.oz;
+            e.dir = moment.dir;
+            e.health = Mathf.Min(moment.health, AnimalMaxHealth(e, NightLevel()));
+            e.respawn = moment.respawn;
+            e.looted = moment.looted;
+            if (e.night != null)
+            {
+                e.night.here = e.health > 0;
+                e.night.shown = e.health > 0 ? 1 : 0;
+            }
+            // Mitten im Klettern oder Fliegen gespeichert: am Boden weitermachen
+            if (e.health > 0 && e.kind != KindFish && e.kind != KindShark && e.kind != KindWasp)
+                e.y = H(e.x, e.z);
+        }
+    }
+}

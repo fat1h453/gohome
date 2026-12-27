@@ -35,8 +35,6 @@ public sealed partial class Fernlicht
             && choice != ActionChest
             && choice != ActionFish
             && choice != ActionTakeRod
-            && choice != ActionTakeBoots
-            && choice != ActionRopeA
             && choice != ActionTalk
             && choice != ActionDeliverFish
             && choice != ActionSit
@@ -57,8 +55,14 @@ public sealed partial class Fernlicht
         for (int i = 0; i < fires.Count; i++)
             if (D(fires[i].x, fires[i].z) < cfg.healArea)
                 nearestFire = i;
-        if (grapple > 0 || state != StatePlaying || Flinging)
+        if (grapple > 0 || state != StatePlaying || Flinging || DragonHolds)
             return;
+        if (InRealm)
+        {
+            OfferDragon();
+            OfferStar();
+            return;
+        }
         if (Visiting)
         {
             if (visitStep == VisitTalk)
@@ -112,16 +116,14 @@ public sealed partial class Fernlicht
                     return;
             }
         }
-        if (ropeDropped)
-            Offer(ActionRopeA, ropeDrop.x, ropeDrop.y + 1, ropeDrop.z);
-        if (bootsDropped)
-            Offer(ActionTakeBoots, bootsDrop.x, bootsDrop.y + .9f, bootsDrop.z);
         OfferChair();
         if (dialog == 0 && action != ActionSit && !inuitBedtime) // nachts schläft er im Iglu
         {
             Vector3 host = HostAt();
             Offer(
-                stage >= StageFish && ending == EndingNone && laser ? ActionDeliverFish : ActionTalk,
+                stage >= StageFish && ending == EndingNone && laser
+                    ? ActionDeliverFish
+                    : ActionTalk,
                 host.x,
                 host.y + HostHead + .72f,
                 host.z
@@ -135,7 +137,6 @@ public sealed partial class Fernlicht
         if (action == ActionNone)
             OfferGrapple();
         OfferFollow();
-        OfferTerminal();
         OfferStar();
     }
 
@@ -163,6 +164,9 @@ public sealed partial class Fernlicht
             case ActionFling:
                 StartFling();
                 return;
+            case ActionDragon:
+                RideHome();
+                return;
             case ActionFollow:
                 ToggleFollow();
                 return;
@@ -179,11 +183,6 @@ public sealed partial class Fernlicht
             Tether();
             return;
         }
-        if (action == ActionSave)
-        {
-            UseTerminal();
-            return;
-        }
         if (action == ActionTakeStar)
         {
             LiftStar();
@@ -194,25 +193,13 @@ public sealed partial class Fernlicht
             if (Feedback(Txt("feedback.air"), 2.2f, true, true))
                 speaker = 0;
         }
-        if (action == ActionRopeA)
-        {
-            ropes = 1;
-            ropeDropped = false;
-            Sound("take", .71f);
-            Feedback(Txt("feedback.rope"), 2.1f, true);
-            Burst(x, y + .4f, z, "ember", 12, .096f);
-            if (stinger)
-                Assemble();
-            else
-                Advance(Mathf.Max(stage, StageRopes));
-        }
-        else if (action == ActionCatchBee && CanCatch())
+        if (action == ActionCatchBee && CanCatch())
         {
             Burst(beeX, beeY, beeZ, "light", 19, .11f);
             Sound("hit", .65f);
             DropBee();
             beePresent = false;
-            beeRespawn = cfg.respawnTime;
+            beeRespawn = BeeRespawnTime();
             stinger = true;
             if (ropes > 0)
                 Assemble();
@@ -231,19 +218,11 @@ public sealed partial class Fernlicht
         else if (action == ActionTakeRod)
         {
             rod = true;
+            StartStow("rod", new Vector3(dropX, dropY + .4f, dropZ));
             Sound("take", .7f);
             Feedback(Txt("feedback.rod"), 2, true);
             // Ohne Handschuh bleibt der Questschritt stehen, sonst gälte er nach dem Laden als gefunden
             Advance(laser ? Mathf.Max(stage, StageRod) : stage);
-        }
-        else if (action == ActionTakeBoots)
-        {
-            boots = true;
-            bootsDropped = false;
-            Sound("take", .7f);
-            Sound("bootSpring", .5f);
-            Feedback(Txt("feedback.boots"), 3, true);
-            Advance(stage);
         }
         else if (action == ActionTalk)
         {
@@ -301,7 +280,7 @@ public sealed partial class Fernlicht
             return;
         fish.health = 0;
         fish.death = 0;
-        fish.respawn = cfg.respawnTime;
+        StartRespawn(fish);
         catchTime = .82f;
         fishIndex = index;
         fx = fish.x;

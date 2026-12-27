@@ -13,16 +13,17 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 5. Widerspricht der neue Plan dem Code oder dieser Datei, gilt der Plan. Ausnahme ist "Was nicht brechen darf": dann erst nachfragen.
 6. `KI-PLAN.md` selbst nicht ändern, sie gehört dem Nutzer.
 
-## Stand (26.12.2026)
+## Stand (27.12.2026)
 
+- Umgesetzt: alle 32 Punkte aus dem `KI-PLAN.md` vom Commit `8b0bc38` (27.12.2026): voller Spielstand mit festem Seed, Wiederkehr je Tier, Baumkollision, Lianen, Aufheben durch Berühren, Bildrand, Seite Breathing Canisters, Speicherknopf mit Roboterarm, Winterkleidung, Elfen, Waffenwechsel, Eisbanane, Antenne, Erddrache und Ritter-Universum. Jeder Wert ist im Debug-Menü einstellbar. `Game-Build/` ist auf diesem Stand. Die APK liegt auf Wunsch des Nutzers nicht mehr im Repository.
 - Umgesetzt: alle 10 Punkte aus dem `KI-PLAN.md` vom Commit `74418bf` samt Debug-Werten (Wasserbiom, Respawnkanister als R, leere Texte, Gesichtsausdrücke, Kleidung, Leuchtdistanzen, Tierangriffe, Respawn-Ablauf, Zufallsfigur im Editor, Speicherterminal), davor die Pläne bis Commit `e56320f`. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
 - Umgesetzt: `KI-PLAN.md` aus dem Commit `0f7ac7a` (Sprungstiefel, Greifhaken, Schneeballhandschuh, Absturzstelle, Iglu-Besuch, Gorilla-Rettung, friedlicher Dschungel, Begleiter).
 - Umgesetzt: `KI-PLAN2.md` aus dem Commit `0f7ac7a` (schwebender Rucksack mit wählbarer Farbe, Magenta-Stiefel, Figur mit Maus oder Finger drehen, geschlechtsneutrale Stimme).
 - Umgesetzt: `KI-PLAN3.md` aus dem Commit `0f7ac7a` (R-Symbol im Kompass, Blinklicht, Propellerklang, Aufheben mit E, Atemgerät, Laden des letzten Spielstands nach dem Tod).
 - Umgesetzt: `KI-PLAN4.md` aus dem Commit `0f7ac7a` (Drohhaltung, kletternde Affen, sitzende Papageien, schwebende Beute, Flucht und Bohrer statt Tod, vier Nachttiere, schlafender Inuit).
-- Umgesetzt: `KI-PLAN5.md` aus dem Commit `0f7ac7a` (Pausemenü auf dem Rückengerät, gelbe Menüs, Sprint und Crouch Toggle, Auflösung und FPS-Limit, Nachthelligkeit, digitales Vtistics-Menü, Menügeräusche). `Game-Build/` ist auf diesem Stand.
+- Umgesetzt: `KI-PLAN5.md` aus dem Commit `0f7ac7a` (Pausemenü auf dem Rückengerät, gelbe Menüs, Sprint und Crouch Toggle, Auflösung und FPS-Limit, Nachthelligkeit, digitales Vtistics-Menü, Menügeräusche).
 - Auf Wunsch des Nutzers: Android läuft flüssiger (einfache Grafik, 720 Zeilen, Suchraster für Hindernisse). Auf einem Tablet ist das noch nicht gemessen, siehe `ENTWICKLER.md`, Abschnitt Android.
-- Fortschritt schreibt nur noch `SaveSession` am Terminal beim Flugzeugwrack, keine andere Stelle.
+- Fortschritt schreibt nur noch `SaveSession`, ausgelöst durch die Landung auf dem Knopf am Terminal beim Flugzeugwrack, keine andere Stelle.
 - Auf Wunsch des Nutzers: Beine drehen sich beim Laufen direkt mit (vom Nutzer bestätigt, nicht wieder träge machen).
 - Alle Tiere, Pflanzen, Bauten und Questgegenstände sind neu gebaut, ebenso Gesichter, Kleidung und Ausrüstung der Spielfigur. Kopfform, Nase, Ohren und Haare sind unverändert.
 - Noch nie geprüft: Steam Deck, echter Controller, Klänge nach Gehör, Schwierigkeitswerte (auch Cozy und Hard), Bewegungen in Echtzeit. Offene Punkte: `POTENZIELLE-PROBLEME.md`.
@@ -58,6 +59,8 @@ Eine einzige Komponente, `Fernlicht`, als `partial class` unter `Unity/Assets/Sc
 | Modelle | `Blender/build_*.py` schreiben `Unity/Assets/Resources/*Models.bytes` |
 | Klänge | `Tools/generate_sounds.py` |
 | Texte im Spiel | `UI/Fernlicht.Texts.cs`, nie fest in den Code schreiben |
+| Spielstand: Seed, Ort, Tiere, Beute | `Core/Fernlicht.Session.cs` |
+| Eisbanane, Drache, Ritter, Elfen | `Creatures/` (`IceBanana`, `Dragon`, `Knights`, `KnightRendering`, `Elves`), `World/Fernlicht.KnightRealm.cs` |
 | Respawnkanister (Seestern) | `Player/Fernlicht.RespawnStar.cs`, `Rendering/Fernlicht.StarRendering.cs` |
 
 ## Was nicht brechen darf
@@ -89,6 +92,9 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 | `FernPerf.Run` | Zeit je Bild mit alten und neuen Sichtweiten. |
 | `FernPhone.Run` | Volle gegen einfache Grafik (Android) und Dauer der Simulation, unter einer Minute. |
 | `FernStar.Run` | Bilder vom Respawnkanister, Zielordner `FERN_OUT`. |
+| `FernGear.CheckSagaAlone` | Eisbanane, Jeti, Antenne, Drachenflug, Ritter-Universum, Elfen in 15 s. Bilder: `FernGear.Run`. |
+| `FernBlows.CheckAlone` | Nur Tierangriffe und Neubau der Welt. |
+| `FernReload.Run` | Laden nach dem Tod, ohne `-quit` starten. |
 | `FernBuild.Windows` | Baut `Game-Build/Fernlicht.exe`, zusätzlich `-buildTarget Win64` angeben. |
 
 - Alle Prüfungen (`Fern*`) **nie gleichzeitig** ausführen, auch nicht in Projektkopien: Sie teilen sich die PlayerPrefs des Editors.

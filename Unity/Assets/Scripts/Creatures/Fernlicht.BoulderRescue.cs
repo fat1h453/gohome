@@ -14,13 +14,51 @@ public sealed partial class Fernlicht
     // Neigung der Rute: ausholen, werfen, stemmen, hochreißen, nachfedern
     static readonly float[] flingTrack =
     {
-        0, .35f, .5f, -.8f, .74f, 1.2f, 1, .95f, 1.3f, .75f, 2.55f, .1f, 2.8f, -1.05f, 3.4f, -.7f, 4.4f, .3f,
+        0,
+        .35f,
+        .5f,
+        -.8f,
+        .74f,
+        1.2f,
+        1,
+        .95f,
+        1.3f,
+        .75f,
+        2.55f,
+        .1f,
+        2.8f,
+        -1.05f,
+        3.4f,
+        -.7f,
+        4.4f,
+        .3f,
     };
 
     // Biegung der Rute nach vorne (rad über die ganze Länge)
     static readonly float[] flingBendTrack =
     {
-        0, 0, .5f, -.35f, .74f, .3f, 1, 0, 1.4f, .8f, 2.55f, 2.1f, 2.72f, 1.5f, 2.85f, -.5f, 3, .35f, 3.2f, -.15f, 3.5f, 0,
+        0,
+        0,
+        .5f,
+        -.35f,
+        .74f,
+        .3f,
+        1,
+        0,
+        1.4f,
+        .8f,
+        2.55f,
+        2.1f,
+        2.72f,
+        1.5f,
+        2.85f,
+        -.5f,
+        3,
+        .35f,
+        3.2f,
+        -.15f,
+        3.5f,
+        0,
     };
 
     float flingClock = -1; // Sekunden seit Beginn, negativ = läuft nicht
@@ -32,7 +70,52 @@ public sealed partial class Fernlicht
     bool Flinging => flingClock >= 0;
 
     /// <summary>Der Felsen liegt auf dem Gorilla und ist ein Hindernis.</summary>
-    bool BoulderDown => ending == EndingTold && flingClock < FlingWhip;
+    bool BoulderDown => BoulderScene && flingClock < FlingWhip;
+
+    bool boulderTime = true; // die Szene ist gerade zu sehen
+    bool boulderHold; // Sprung aus dem Debug-Menü: zeigt sie zu jeder Zeit
+    float boulderWait; // Sekunden, die der Wechsel schon auf einen unbeobachteten Moment wartet
+
+    /// <summary>Der Gorilla liegt unter dem Felsen. Nur am Tag, das Zeitfenster steht auf der Debug-Seite Jungle.</summary>
+    bool BoulderScene => ending == EndingTold && (boulderTime || Flinging);
+
+    /// <summary>Uhrzeit in Stunden, Mittag ist dayPhase 0.</summary>
+    float HourNow => Mathf.Repeat(dayPhase + .5f, 1) * 24;
+
+    bool InBoulderHours =>
+        boulderHold
+        || (
+            dayMode != 0 ? dayMode == 1
+            : cfg.boulderFrom <= cfg.boulderTo
+                ? HourNow >= cfg.boulderFrom && HourNow < cfg.boulderTo
+            : HourNow >= cfg.boulderFrom || HourNow < cfg.boulderTo
+        );
+
+    /// <summary>
+    /// Beginnt oder beendet die Szene zu ihrer Uhrzeit. Der Felsen soll nicht vor den Augen der Figur erscheinen oder
+    /// verschwinden, höchstens nach einer halben Minute Warten.
+    /// </summary>
+    void TickBoulderHours(float dt)
+    {
+        if (ending != EndingTold)
+            boulderHold = false;
+        if (Flinging || boulderTime == InBoulderHours)
+        {
+            boulderWait = 0;
+            return;
+        }
+        boulderWait += dt;
+        Vector3 at = BoulderRest();
+        bool seen = D(at.x, at.z) < 60 && Ahead(at.x, at.z) > -3 && InView(at.x, at.z, 3);
+        if (ending == EndingTold && seen && boulderWait < 30)
+            return;
+        boulderTime = !boulderTime;
+        if (ending != EndingTold || D(at.x, at.z) > 60)
+            return;
+        for (int i = 0; i < 3; i++)
+            Burst(at.x, at.y - .5f + .5f * i, at.z, i == 1 ? "coal" : "ember", 16, .13f);
+        JungleSound("boulderRub", 1, at.x, at.y, at.z);
+    }
 
     const float TrapTurn = 3.74f; // Blickrichtung des Gorillas, von den Bananenstauden weg
 
@@ -50,6 +133,7 @@ public sealed partial class Fernlicht
         flingClock = -1;
         flingView = boulderHeight = skyFlash = 0;
         boulderSeen = false;
+        boulderTime = InBoulderHours;
         if (ending != EndingTold)
             return;
         for (int i = 0; i < creatures.Count; i++)
@@ -62,13 +146,22 @@ public sealed partial class Fernlicht
     {
         Vector3 at = BoulderRest();
         float width = cfg.boulderSize * 1.5f;
-        Box("boulder", at.x, at.y - cfg.boulderSize, at.z, width, cfg.boulderSize * 1.9f, width, TrapTurn);
+        Box(
+            "boulder",
+            at.x,
+            at.y - cfg.boulderSize,
+            at.z,
+            width,
+            cfg.boulderSize * 1.9f,
+            width,
+            TrapTurn
+        );
     }
 
     /// <summary>Bietet an, den Felsen mit der Angel wegzuschleudern.</summary>
     void OfferFling()
     {
-        if (ending != EndingTold || Flinging || !rod || !grounded)
+        if (!BoulderScene || Flinging || !rod || !grounded)
             return;
         Vector3 at = BoulderRest();
         if (D(at.x, at.z) > cfg.flingReach || Abs(y - H(at.x, at.z)) > 2.5f)
@@ -90,7 +183,8 @@ public sealed partial class Fernlicht
     void TickBoulder(float dt)
     {
         skyFlash = Max(0, skyFlash - dt);
-        if (ending != EndingTold || boulderSeen || Visiting || speechTimer > 0)
+        TickBoulderHours(dt);
+        if (!BoulderScene || boulderSeen || Visiting || speechTimer > 0)
             return;
         Vector3 at = BoulderRest();
         if (D(at.x, at.z) > 13)
@@ -235,7 +329,14 @@ public sealed partial class Fernlicht
             float away = ring + 1.7f;
             bool cheer = flingClock > FlingWhip + .3f;
             if (Dist(e.x - rock.x, e.z - rock.z) < away - .2f && !cheer)
-                WalkFriend(index, e, rock.x + Sin(turn) * (away + 1), rock.z + Cos(turn) * (away + 1), 3.4f, dt);
+                WalkFriend(
+                    index,
+                    e,
+                    rock.x + Sin(turn) * (away + 1),
+                    rock.z + Cos(turn) * (away + 1),
+                    3.4f,
+                    dt
+                );
             else
                 FaceFriend(e, rock.x, rock.z, dt);
             goal.up = goal.hop = cheer ? 1 : 0;
@@ -274,12 +375,29 @@ public sealed partial class Fernlicht
         if (skyFlash > 0)
         {
             float size = 5.5f * Sin(3.1415927f * Sat(skyFlash));
-            Vector3 sky = new Vector3(cx, cy, cz)
+            Vector3 sky =
+                new Vector3(cx, cy, cz)
                 + (at + Vector3.up * cfg.flingHeight - new Vector3(cx, cy, cz)).normalized * 200;
             Put("flake", sky.x, sky.y, sky.z, clock, 0, 0, size, size * 2.4f, size, false);
-            Put("flake", sky.x, sky.y, sky.z, clock, 0, 1.5707963f, size * .6f, size * 2.4f, size * .6f, false);
+            Put(
+                "flake",
+                sky.x,
+                sky.y,
+                sky.z,
+                clock,
+                0,
+                1.5707963f,
+                size * .6f,
+                size * 2.4f,
+                size * .6f,
+                false
+            );
         }
-        if (ending != EndingTold || boulderHeight > cfg.flingHeight || D(at.x, at.z) > cfg.seeProps && !Flinging)
+        if (
+            !BoulderScene
+            || boulderHeight > cfg.flingHeight
+            || D(at.x, at.z) > cfg.seeProps && !Flinging
+        )
             return;
         float work = Flinging && flingClock > FlingHook ? 1 : .35f + .65f * TrapEffort(),
             size0 = cfg.boulderSize,
@@ -359,8 +477,12 @@ public sealed partial class Fernlicht
     {
         if (!Flinging)
             return;
-        float strain = Curve(Sat((flingClock - FlingHook) * 2)) * (1 - Curve(Sat((flingClock - FlingWhip) * 6))),
-            whip = Sat((flingClock - FlingWhip + .1f) * 9) * (1 - Curve(Sat((flingClock - FlingWhip - .3f) * 1.6f)));
+        float strain =
+                Curve(Sat((flingClock - FlingHook) * 2))
+                * (1 - Curve(Sat((flingClock - FlingWhip) * 6))),
+            whip =
+                Sat((flingClock - FlingWhip + .1f) * 9)
+                * (1 - Curve(Sat((flingClock - FlingWhip - .3f) * 1.6f)));
         torsoLean.goal -= (.34f + .03f * Sin(clock * 37)) * strain + .3f * whip;
         hipFront.goal -= .16f * strain;
         hipHeight.goal -= .15f * strain - .03f * whip;

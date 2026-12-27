@@ -1,0 +1,171 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Aufheben ohne Taste: Wer einen fallengelassenen Gegenstand berührt, hat ihn. Er fliegt dann sichtbar an seinen Platz am
+// Rückengerät, erst dort hängt er wie gewohnt. Regler: Debug-Seite Gear.
+//
+// Ein neuer Gegenstand braucht eine Zeile in StowPlace, eine in DrawStow und den Aufruf StartStow beim Aufheben. Wer ihn am
+// Körper zeichnet, fragt vorher Stowing ab.
+public sealed partial class Fernlicht
+{
+    class StowFlight
+    {
+        public string item;
+        public Vector3 from;
+        public float time;
+    }
+
+    readonly List<StowFlight> stowFlights = new List<StowFlight>();
+
+    /// <summary>Der Gegenstand ist noch unterwegs zum Rückengerät.</summary>
+    bool Stowing(string item)
+    {
+        foreach (StowFlight flight in stowFlights)
+            if (flight.item == item)
+                return true;
+        return false;
+    }
+
+    void StartStow(string item, Vector3 from)
+    {
+        stowFlights.RemoveAll(flight => flight.item == item);
+        if (cfg.stowTime > .02f)
+            stowFlights.Add(new StowFlight { item = item, from = from });
+    }
+
+    /// <summary>Berührt die Figur einen Gegenstand, der nicht mehr fällt?</summary>
+    bool Touches(Vector3 at, float droppedAt) =>
+        state == StatePlaying
+        && clock - droppedAt > DropSeconds
+        && D(at.x, at.z) < cfg.pickupReach
+        && y < at.y + 2.2f
+        && y > at.y - 2;
+
+    /// <summary>Hebt berührte Beute auf und bewegt alles, was gerade zum Rückengerät fliegt.</summary>
+    void TickStow(float dt)
+    {
+        if (ropeDropped && Touches(ropeDrop, ropeDropClock))
+            TakeRope();
+        if (bootsDropped && Touches(bootsDrop, bootsDropClock))
+            TakeBoots();
+        for (int i = stowFlights.Count - 1; i >= 0; i--)
+        {
+            StowFlight flight = stowFlights[i];
+            flight.time += dt / Max(.02f, cfg.stowTime);
+            if (flight.time < 1)
+                continue;
+            stowFlights.RemoveAt(i);
+            Sound("take", .35f);
+            Vector3 at = StowPoint(flight.item);
+            Burst(at.x, at.y, at.z, "light", 7, .045f);
+        }
+    }
+
+    void TakeRope()
+    {
+        StartStow("rope", ropeDrop + Vector3.up * cfg.lootHeight);
+        ropes = 1;
+        ropeDropped = false;
+        Sound("take", .71f);
+        Feedback(Txt("feedback.rope"), 2.1f, true);
+        Burst(ropeDrop.x, ropeDrop.y + .4f, ropeDrop.z, "ember", 12, .096f);
+        if (stinger)
+            Assemble();
+        else
+            Advance(Mathf.Max(stage, StageRopes));
+    }
+
+    void TakeBoots()
+    {
+        StartStow("boots", bootsDrop + Vector3.up * cfg.lootHeight);
+        boots = true;
+        bootsDropped = false;
+        Sound("take", .7f);
+        Sound("bootSpring", .5f);
+        Feedback(Txt("feedback.boots"), 3, true);
+        Advance(stage);
+    }
+
+    /// <summary>Platz am Körper, relativ zum Oberkörper. Er passt zu DrawCarried.</summary>
+    static Vector3 StowPlace(string item) =>
+        item switch
+        {
+            "rope" => new Vector3(-.25f, .08f, -.2f),
+            "rod" => new Vector3(.25f, .42f, -.33f),
+            "boots" => new Vector3(0, -.72f, 0),
+            "banana" => new Vector3(.02f, -.1f, -.37f),
+            "antenna" => new Vector3(.09f, .75f, -.36f),
+            _ => new Vector3(0, .3f, -.4f),
+        };
+
+    Vector3 StowPoint(string item) => torsoMatrix.MultiplyPoint3x4(StowPlace(item));
+
+    /// <summary>Zeichnet die fliegenden Gegenstände auf einem Bogen, der sich um die Figur legt.</summary>
+    void DrawStow()
+    {
+        foreach (StowFlight flight in stowFlights)
+        {
+            float t = Curve(Sat(flight.time));
+            Vector3 goal = StowPoint(flight.item),
+                middle =
+                    (flight.from + goal) * .5f
+                    + Vector3.up * (1.1f + .25f * (goal - flight.from).magnitude),
+                at = Vector3.Lerp(
+                    Vector3.Lerp(flight.from, middle, t),
+                    Vector3.Lerp(middle, goal, t),
+                    t
+                );
+            float turn = dir + (1 - t) * 9;
+            switch (flight.item)
+            {
+                case "rope":
+                    Put("rope", at.x, at.y, at.z, turn, 1.2f * t, .2f, .45f, .45f, .45f, false);
+                    break;
+                case "rod":
+                    Put("fishingRod", at.x, at.y, at.z, turn, 1 - t, 0, 1, 1, 1, false);
+                    break;
+                case "banana":
+                    Put("iceBanana", at.x, at.y + .2f, at.z, turn, .5f, 0, .9f, .9f, .9f, false);
+                    break;
+                case "antenna":
+                    Put(
+                        "kitMastNew",
+                        at.x,
+                        at.y,
+                        at.z,
+                        turn,
+                        1.4f * (1 - t),
+                        0,
+                        2 - t,
+                        2 - t,
+                        2 - t,
+                        false
+                    );
+                    break;
+                case "boots":
+                    for (int side = -1; side <= 1; side += 2)
+                        DrawLooseBoot(
+                            at
+                                + new Vector3(
+                                    .13f * side * Cos(turn),
+                                    -.1f,
+                                    -.13f * side * Sin(turn)
+                                ),
+                            turn
+                        );
+                    break;
+            }
+            for (int i = 1; i < 5; i++)
+            {
+                // Lichtspur hinter dem Gegenstand
+                float p = Sat(t - .05f * i);
+                Vector3 trail = Vector3.Lerp(
+                    Vector3.Lerp(flight.from, middle, p),
+                    Vector3.Lerp(middle, goal, p),
+                    p
+                );
+                Obj("light", trail.x, trail.y, trail.z, turn + i, .05f - .008f * i);
+            }
+        }
+    }
+}

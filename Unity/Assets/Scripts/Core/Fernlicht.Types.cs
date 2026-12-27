@@ -66,7 +66,7 @@ public sealed partial class Fernlicht
         public float playUp; // Höhe am Stamm (m)
         public float playTurn; // Seite des Stamms (rad)
         public float playRope; // Länge der Liane (m)
-        public float playVine; // Zeit seit dem Griff zur Liane
+        public Vine vine; // Affe: seine Liane, siehe Fernlicht.Vines.cs
         public Thing playTree;
         public Thing playNext;
         public Vector3 playFrom;
@@ -112,6 +112,7 @@ public sealed partial class Fernlicht
         public float hp; // Lebenspunkte
         public float nightDamage = 1.55f; // Schadensfaktor bei Nacht
         public float nightHp = 1f; // Lebensfaktor bei Nacht
+        public float respawn; // eigene Sekunden bis zur Wiederkehr, 0 = allgemeine Zeit der Seite Wildlife
         public float glow = 1; // Faktor auf den Abstand, ab dem Augen und Leuchtmuster leuchten
         public float defaultDamage; // Vorgabe für den Reset
         public float defaultHp; // Vorgabe für den Reset

@@ -458,7 +458,9 @@ public sealed partial class Fernlicht
 
         foreach (Foot foot in feet)
         {
-            float toes = !kneeling ? 0 : 1.35f * (Rising ? Kneel(foot) : Curve(Sat((deathTimer - .4f) * 2.5f)));
+            float toes = !kneeling
+                ? 0
+                : 1.35f * (Rising ? Kneel(foot) : Curve(Sat((deathTimer - .4f) * 2.5f)));
             if (!foot.swinging)
             {
                 PivotFoot(foot, bodyFace, ref toes, dt);
@@ -682,8 +684,27 @@ public sealed partial class Fernlicht
         Root(foot.hip.x, foot.hip.y, foot.hip.z, heading, 0, 0, 1);
         Part(ThighModels[look], 0, 0, 0, foot.thigh, foot.spread);
         Vector3 knee = Bone(ThighLength, foot.thigh, foot.spread);
-        Part(ShinModels[look], knee.x, knee.y, knee.z, foot.shin, foot.spread);
+        // Die Sprungstiefel ersetzen die alten Schuhe ganz: Ihr Schaft folgt dem Schienbein, der Schuh dem Fuß
+        bool jumpers = WearingBoots;
+        Part(
+            (jumpers ? BareShinModels : ShinModels)[look],
+            knee.x,
+            knee.y,
+            knee.z,
+            foot.shin,
+            foot.spread
+        );
         Vector3 ankle = knee + Bone(ShinLength, foot.shin, foot.spread);
+        if (jumpers)
+        {
+            DrawBoot(
+                FootModels[look],
+                ankle,
+                Rotation(Delta(foot.yaw - heading), foot.pitch + foot.slope, 0),
+                Rotation(0, foot.shin, foot.spread)
+            );
+            return;
+        }
         Put(
             FootModels[look],
             ankle.x,
@@ -696,11 +717,6 @@ public sealed partial class Fernlicht
             1,
             1,
             true
-        );
-        DrawBoot(
-            FootModels[look],
-            ankle,
-            Rotation(Delta(foot.yaw - heading), foot.pitch + foot.slope, 0)
         );
     }
 

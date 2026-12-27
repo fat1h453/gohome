@@ -174,7 +174,11 @@ public sealed partial class Fernlicht
     bool FreeSpot(Animal e, float a, float c, bool anyBiome)
     {
         float h = H(a, c);
-        if (Edge(a, c) > -4 || h < (anyBiome ? -1.6f : -.9f) || !anyBiome && Zone(a, c) != BiomeJungle)
+        if (
+            Edge(a, c) > -4
+            || h < (anyBiome ? -1.6f : -.9f)
+            || !anyBiome && Zone(a, c) != BiomeJungle
+        )
             return false;
         Resolve(a, h, c, SpeciesOf(e).radius, 1.19f, false);
         return Dist(solvedX - a, solvedZ - c) < .05f && solvedFloor < h + .1f;
@@ -196,7 +200,11 @@ public sealed partial class Fernlicht
         joyPause = Max(0, joyPause - dt);
         bool here = biome == BiomeJungle;
         birdJoy = Mathf.MoveTowards(birdJoy, here && jungleScene != SceneNone ? 1 : 0, dt / 2.2f);
-        birdSleep = Mathf.MoveTowards(birdSleep, JunglePeace && here && JungleSleeps ? 1 : 0, dt / 3.5f);
+        birdSleep = Mathf.MoveTowards(
+            birdSleep,
+            JunglePeace && here && JungleSleeps ? 1 : 0,
+            dt / 3.5f
+        );
         if (!JunglePeace)
             return;
         TickBoulder(dt);
@@ -245,8 +253,22 @@ public sealed partial class Fernlicht
         e.recovery = Max(0, e.recovery - dt);
         var goal = new Mood();
         if (
+            SleepsAloft(e)
+            && distance <= Max(57, cfg.seeAnimals)
+            && !BoulderScene
+            && MonkeyPlay(index, e, dt)
+        )
+        {
+            // Kopfüber auf seinem Ast, siehe Fernlicht.TreeLife.cs
+            goal.sleep = e.play == PlayHang ? 1 : 0;
+            e.mood = Mood.Toward(e.mood, goal, dt);
+            if (e.play == PlayHang)
+                SnoreNow(e, distance);
+            return true;
+        }
+        if (
             MonkeyAloft(e)
-            && (ending == EndingTold || jungleScene != SceneNone || JungleSleeps)
+            && (BoulderScene || jungleScene != SceneNone || JungleSleeps)
             && MonkeyPlay(index, e, dt, true)
         )
             return true; // kommt erst vom Baum herunter
@@ -257,9 +279,9 @@ public sealed partial class Fernlicht
             e.wind = 0;
             if (e.leapSpan > 0)
                 TickHop(e, dt); // Der Begleiter wurde mitten im Sprung nach Hause geschickt
-            else if (ending == EndingTold && e.kind == KindGorilla)
+            else if (BoulderScene && e.kind == KindGorilla)
                 TickTrapped(e, ref goal);
-            else if (ending == EndingTold && e.kind == KindMonkey)
+            else if (BoulderScene && e.kind == KindMonkey)
                 TickHelper(index, e, ref goal, dt);
             else if (jungleScene != SceneNone)
                 TickJoy(index, e, ref goal, dt);
@@ -277,10 +299,20 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Läuft auf ein Ziel zu, um Hindernisse herum wie alle Tiere. Liefert die zurückgelegte Strecke.</summary>
-    float WalkFriend(int index, Animal e, float tx, float tz, float speed, float dt, bool anyBiome = false)
+    float WalkFriend(
+        int index,
+        Animal e,
+        float tx,
+        float tz,
+        float speed,
+        float dt,
+        bool anyBiome = false
+    )
     {
         Species species = SpeciesOf(e);
-        e.dir += Delta(Atan2(tx - e.x, tz - e.z) - e.dir) * Min(1, dt * cfg.turnRate * species.turn * 1.4f);
+        e.dir +=
+            Delta(Atan2(tx - e.x, tz - e.z) - e.dir)
+            * Min(1, dt * cfg.turnRate * species.turn * 1.4f);
         Vector2 apart = KeepApart(index, species);
         float a = e.x + (Sin(e.dir) * speed + apart.x) * dt,
             c = e.z + (Cos(e.dir) * speed + apart.y) * dt;
@@ -311,7 +343,11 @@ public sealed partial class Fernlicht
         e.stride += travel * cfg.animalCadence * SpeciesOf(e).step;
         float dx = .49f * Sin(e.dir),
             dz = .49f * Cos(e.dir);
-        e.slope = Lerp(e.slope, Mathf.Clamp(H(e.x - dx, e.z - dz) - H(e.x + dx, e.z + dz), -.42f, .42f), dt * 10);
+        e.slope = Lerp(
+            e.slope,
+            Mathf.Clamp(H(e.x - dx, e.z - dz) - H(e.x + dx, e.z + dz), -.42f, .42f),
+            dt * 10
+        );
     }
 
     /// <summary>Bleibt stehen und dreht sich zu einem Punkt.</summary>
@@ -361,6 +397,11 @@ public sealed partial class Fernlicht
         }
         ShowSteps(e, 0, dt);
         goal.sleep = 1;
+        SnoreNow(e, distance);
+    }
+
+    void SnoreNow(Animal e, float distance)
+    {
         if (e.voice > 0 || distance > 14)
             return;
         JungleSound("jungleSnore", e.kind == KindGorilla ? .55f : .28f, e.x, e.y + .5f, e.z);
@@ -475,7 +516,7 @@ public sealed partial class Fernlicht
         else
             p.charge = Max(p.charge, .9f * mood.up);
         if (e.kind != KindLizard)
-            p.fallen = Max(p.fallen, .96f * Curve(mood.sleep));
+            p.fallen = Max(p.fallen, .96f * Curve(mood.sleep) * (1 - mood.hang));
         if (mood.sleep > .5f)
             p.lid =
                 e.kind == KindGorilla ? "kitLidGray"
@@ -485,20 +526,52 @@ public sealed partial class Fernlicht
         p.pace = Max(p.pace, .38f * work);
         p.step += 5 * p.time * work;
         p.still *= 1 - Max(work, mood.sleep);
+        // Im Traum zucken ab und zu die Beine
+        float dream = mood.sleep * SleepDream(e);
+        p.pace = Max(p.pace, .3f * dream);
+        p.step += dream * 9 * clock;
     }
+
+    /// <summary>Atemzug im Schlaf von 0 bis 1: ruhig ein, kurze Pause, langsam aus.</summary>
+    float SleepBreath(Animal e)
+    {
+        float t = Loop(clock * .21f * cfg.sleepMotion + e.phase, 1);
+        return t < .36f ? Curve(t / .36f)
+            : t < .46f ? 1
+            : 1 - Curve(Sat((t - .46f) / .42f));
+    }
+
+    /// <summary>Kurze Traumphasen, in denen das Tier mit den Beinen zuckt.</summary>
+    float SleepDream(Animal e) =>
+        Sat(Sin(clock * .43f * cfg.sleepMotion + e.phase * 3) * 6 - 4.9f) * Sat(cfg.sleepMotion);
+
+    /// <summary>Alle paar Atemzüge dreht es sich ein wenig um.</summary>
+    float SleepTurn(Animal e) =>
+        (Curve(Sat(Sin(clock * .17f * cfg.sleepMotion + e.phase * 2) * 3 + .5f)) - .5f)
+        * Sat(cfg.sleepMotion);
 
     /// <summary>Hüpfen, Purzelbaum, Drehung und Atmung im Schlaf. Verändert den Bezugspunkt aus Stand.</summary>
     void MoodRoot(Animal e, Mood mood, float size)
     {
         if (mood.sleep > .5f)
             Snooze(e, mood.sleep, size);
-        float jump = Abs(Sin(clock * 6.2f + e.phase)) * .34f * mood.hop + .9f * Sin(mood.flip * .5f);
+        float jump =
+            Abs(Sin(clock * 6.2f + e.phase)) * .34f * mood.hop + .9f * Sin(mood.flip * .5f);
         float middle = .55f * size;
         if (mood.hang > 0) // kopfüber, schaukelt leicht am Schwanz
             parent =
                 parent
                 * Matrix4x4.Translate(Vector3.up * middle * 1.9f)
-                * Matrix4x4.Rotate(Rotation(0, 0, .13f * mood.hang * Sin(clock * 1.7f + e.phase)))
+                * Matrix4x4.Rotate(
+                    Rotation(
+                        0,
+                        0,
+                        .13f
+                            * mood.hang
+                            * (1 - .55f * mood.sleep)
+                            * Sin(clock * (1.7f - .8f * Curve(mood.sleep)) + e.phase)
+                    )
+                )
                 * Matrix4x4.Translate(Vector3.down * middle * .9f)
                 * Matrix4x4.Rotate(Rotation(0, 3.14159f * mood.hang, 0))
                 * Matrix4x4.Translate(Vector3.down * middle);
@@ -519,11 +592,16 @@ public sealed partial class Fernlicht
             return;
         bool creature = creatureRendering;
         creatureRendering = false;
-        float toward = Atan2(cx - e.x, cz - e.z);
+        float toward = Atan2(e.x - cx, e.z - cz); // Vorderseite zur Kamera, sonst stehen die Buchstaben verkehrt herum
         for (int i = 0; i < 3; i++)
         {
             float rise = Loop(clock * .27f + i * .333f + e.phase, 1),
-                big = (.16f + .2f * rise) * Sat(rise * 5) * Sat((1 - rise) * 4) * weight * Min(1.6f, size + .3f);
+                big =
+                    (.16f + .2f * rise)
+                    * Sat(rise * 5)
+                    * Sat((1 - rise) * 4)
+                    * weight
+                    * Min(1.6f, size + .3f);
             Put(
                 "kitSleepZ",
                 e.x + .5f * Sin(rise * 5 + e.phase) * .5f,
@@ -554,7 +632,11 @@ public sealed partial class Fernlicht
                 ring = 3.4f + .35f * (i % 3);
             BlendBird(
                 bird,
-                new Vector3(x + ring * Sin(turn), y + 2.7f + .4f * (i % 3) + .25f * Sin(clock * 2 + i), z + ring * Cos(turn)),
+                new Vector3(
+                    x + ring * Sin(turn),
+                    y + 2.7f + .4f * (i % 3) + .25f * Sin(clock * 2 + i),
+                    z + ring * Cos(turn)
+                ),
                 turn + 1.5707963f,
                 part
             );
@@ -565,7 +647,12 @@ public sealed partial class Fernlicht
             float turn = i * 1.9f,
                 a = apeX + (j - 1) * 3.76f + .34f * Sin(turn),
                 c = apeZ + (j == 1 ? 3.2f : 1.29f) + .34f * Cos(turn);
-            BlendBird(bird, new Vector3(a, H(a, c) + (j == 1 ? 3.4f : 2.6f), c), turn, Curve(birdSleep));
+            BlendBird(
+                bird,
+                new Vector3(a, H(a, c) + (j == 1 ? 3.4f : 2.6f), c),
+                turn,
+                Curve(birdSleep)
+            );
         }
     }
 

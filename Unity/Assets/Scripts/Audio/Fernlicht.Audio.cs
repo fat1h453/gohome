@@ -119,7 +119,10 @@ public sealed partial class Fernlicht
         "daybreak",
         // Waffen der Tiere, damit sie zum selben Regler gehören wie ihre Rufe
         "waspRocket",
-        "owlHop",
+        "rotorHum",
+        "trackClank",
+        "dragonRoar",
+        "dragonWing",
         "owlKick",
         "tireDrift",
         "sawHands",

@@ -173,7 +173,9 @@ public sealed partial class Fernlicht
             return;
         boostSkillProgress += 1;
         bool leveled = false;
-        while (boostSkillLevel < boostSkillMaxLevel && boostSkillProgress >= BoostSkillRequirement())
+        while (
+            boostSkillLevel < boostSkillMaxLevel && boostSkillProgress >= BoostSkillRequirement()
+        )
         {
             boostSkillProgress -= BoostSkillRequirement();
             boostSkillLevel++;
@@ -200,8 +202,12 @@ public sealed partial class Fernlicht
     void LoadBoots(bool resume)
     {
         boots = resume && PlayerPrefs.GetInt("fernlicht.jumpBoots", 0) == 1;
-        boostSkillLevel = resume ? Mathf.Clamp(PlayerPrefs.GetInt("fernlicht.boostSkillLevel", 1), 1, 30) : 1;
-        boostSkillProgress = resume ? Max(0, PlayerPrefs.GetFloat("fernlicht.boostSkillProgress", 0)) : 0;
+        boostSkillLevel = resume
+            ? Mathf.Clamp(PlayerPrefs.GetInt("fernlicht.boostSkillLevel", 1), 1, 30)
+            : 1;
+        boostSkillProgress = resume
+            ? Max(0, PlayerPrefs.GetFloat("fernlicht.boostSkillProgress", 0))
+            : 0;
     }
 
     // ---------------------------------------------------------------- Darstellung
@@ -278,7 +284,7 @@ public sealed partial class Fernlicht
         else
             for (; passed > 0; passed -= .004f)
                 bootSpring.Step(Min(passed, .004f), 1);
-        figureMoved = boots && !characterEditorOpen && !Fallen;
+        figureMoved = WearingBoots && !Fallen;
         if (!figureMoved)
             return;
         var foot = new Vector3(a, h, c);
@@ -341,17 +347,23 @@ public sealed partial class Fernlicht
         return true;
     }
 
+    /// <summary>Die Stiefel sitzen am Fuß. Bis sie dort angekommen sind, bleiben die alten Schuhe an.</summary>
+    bool WearingBoots => boots && !characterEditorOpen && !Stowing("boots");
+
     /// <summary>
-    /// Zieht einem Fuß den Sprungstiefel über. Der Stiefel richtet sich nach den Maßen des Fußmodells und passt
-    /// deshalb zu Stiefeln, Schneeanzug und jeder späteren Figur. ankle und turn gelten relativ zum Bezugspunkt.
+    /// Zeichnet den Sprungstiefel anstelle des Schuhs. Er richtet sich nach den Maßen des Fußmodells und passt deshalb zu
+    /// Raumanzug, Winterkleidung und jeder späteren Figur. Der Schuh dreht sich mit dem Fuß (turn), der Schaft mit dem
+    /// Schienbein (shin), so sitzt der Stiefel auch beim Laufen und Ducken am Bein. Alles gilt relativ zum Bezugspunkt.
     /// </summary>
-    void DrawBoot(string footModel, Vector3 ankle, Quaternion turn)
+    void DrawBoot(string footModel, Vector3 ankle, Quaternion turn, Quaternion shin)
     {
-        if (!boots || characterEditorOpen || !meshes.TryGetValue(footModel, out Mesh mesh))
+        if (!meshes.TryGetValue(footModel, out Mesh mesh))
             return;
         Matrix4x4 before = parent;
-        parent = before * Matrix4x4.TRS(ankle, turn, Vector3.one);
         FitBoot(mesh.bounds, out Vector3 at, out Vector3 size);
+        parent = before * Matrix4x4.TRS(ankle, shin, Vector3.one);
+        Put("kitBootTop", 0, at.y, .004f, 0, 0, 0, size.x, size.y, size.x, true);
+        parent = before * Matrix4x4.TRS(ankle, turn, Vector3.one);
         BootParts(at, size, SpringNow);
         parent = before;
     }
@@ -374,7 +386,7 @@ public sealed partial class Fernlicht
     {
         const float sole = -.118f; // Unterseite des Stiefelmodells
         float under = at.y + sole * size.y;
-        Put("kitBoot", at.x, at.y, at.z, 0, 0, 0, size.x, size.y, size.z, true);
+        Put("kitBootLow", at.x, at.y, at.z, 0, 0, 0, size.x, size.y, size.z, true);
         Put("kitSpring", at.x, under, at.z, 0, 0, 0, size.x, spring, size.z, true);
         Put("kitPlate", at.x, under - spring, at.z, 0, 0, 0, size.x, size.y, size.z, true);
     }
@@ -383,6 +395,7 @@ public sealed partial class Fernlicht
     void DrawLooseBoot(Vector3 at, float heading)
     {
         Root(at.x, at.y + .154f + SpringHeight, at.z, heading, 0, 0, 1);
+        Part("kitBootTop", 0, 0, 0, 0, 0);
         BootParts(Vector3.zero, Vector3.one, SpringHeight);
     }
 }

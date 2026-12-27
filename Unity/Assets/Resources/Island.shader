@@ -43,7 +43,7 @@ Shader "Fernlicht/Atmosphere" {
    #include "UnityCG.cginc"
    float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow, _DrillCut; float4 station;
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
-   float _NightLight, _Flash, _Downpour, _GlowRange, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
+   float _NightLight, _Flash, _Downpour, _GlowRange, _CanisterShow, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
 #ifdef FERN_LITE
  #define RAIN_LAYERS 1
@@ -276,6 +276,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   float lowMist=exp(-.292*max(pos.y,0.0))*(.81+.19*sin(pos.z*.33+pos.x*.24+_Phase*.126));
   float path=max(0.0,dep-5.0);
   float fog=1.0-exp(-path*(.012+.00091*path+.024*lowMist+.00127*_Mood.z*path)*(1.0+1.5*_Canister)*_FogScale);
+  if(_CanisterShow>0.0)fog=min(fog,1.0-_CanisterShow*glowNear); // Atmungskanister leuchten durch den Nebel
   canisterFog=fog*_Canister;
   float dune=sin(pos.x*3.1+pos.z*6.2+sin(pos.x*.86+pos.z*.56)*2.1);
   c+=_Mood.y*float3(.143,.086,.027)*smoothstep(.06,.68,col.r-col.b)*(.86+.31*dune);
@@ -325,7 +326,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     float hp=saturate(_Health);
     float rim=smoothstep(lerp(.80,.92,chest),lerp(.86,.97,chest),radial);
     float3 hpColor=hp<=_HealthRed?lerp(float3(.82,.035,.018),float3(1.0,.12,.025),saturate(hp/max(.01,_HealthRed))):(hp<_HealthYellow?lerp(float3(1.0,.12,.025),float3(1.0,.76,.045),saturate((hp-_HealthRed)/max(.01,_HealthYellow-_HealthRed))):lerp(float3(1.0,.76,.045),float3(.12,.88,.24),saturate((hp-_HealthYellow)/max(.01,1.0-_HealthYellow))));
-    // Die Kugel am Ruecken bleibt gelb, dort zeigt nur der Fuellstand die Gesundheit
+    // Farbe der Kugel am Ruecken: _GaugeYellow.x mischt auf Wunsch wieder festes Gelb bei
     hpColor=lerp(hpColor,float3(1.0,.76,.045),lerp(_GaugeYellow.x,_GaugeYellow.y,chest));
     // Gehaeuse: eigene Farben, nachts leicht selbstleuchtend, dazu Schein der Kugel
     c=c*1.1+col*(.06+.05*(1.0-_Daylight));

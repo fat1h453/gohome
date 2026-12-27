@@ -10,7 +10,7 @@ using UnityEngine;
 /// Ein Testspieler läuft und springt dabei mit der echten Bewegung (Travel). FernCheck.Run ruft Check auf.
 /// Bilder: -executeMethod FernGear.Run mit FERN_OUT = Zielordner.
 /// </summary>
-public static class FernGear
+public static partial class FernGear
 {
     const BindingFlags Any =
         BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
@@ -279,12 +279,11 @@ public static class FernGear
             for (float away = r; away < r + 3; away += .7f)
                 ground = Mathf.Max(
                     ground,
-                    (float)
-                        Call(
-                            "H",
-                            a + away * Mathf.Sin(turn * .5236f),
-                            c + away * Mathf.Cos(turn * .5236f)
-                        )
+                    (float)Call(
+                        "H",
+                        a + away * Mathf.Sin(turn * .5236f),
+                        c + away * Mathf.Cos(turn * .5236f)
+                    )
                 );
             (top - ground <= height ? found : left).Add(solid);
         }
@@ -298,10 +297,11 @@ public static class FernGear
             if (rise > height)
                 continue;
             float time = (push + Mathf.Sqrt(push * push - 2 * fall * rise)) / fall,
-                gap = new Vector2(
-                    (float)Of(from, "x") - (float)Of(to, "x"),
-                    (float)Of(from, "z") - (float)Of(to, "z")
-                ).magnitude;
+                gap =
+                    new Vector2(
+                        (float)Of(from, "x") - (float)Of(to, "x"),
+                        (float)Of(from, "z") - (float)Of(to, "z")
+                    ).magnitude;
             if (gap > (float)Of(from, "r") + (float)Of(to, "r") + sprint * time)
                 continue;
             found.Add(to);
@@ -338,12 +338,11 @@ public static class FernGear
             for (int turn = 0; turn < 12; turn++)
                 Expect(
                     top[i].y
-                        - (float)
-                            Call(
-                                "H",
-                                top[i].x + away * Mathf.Sin(turn * .5236f),
-                                top[i].z + away * Mathf.Cos(turn * .5236f)
-                            )
+                        - (float)Call(
+                            "H",
+                            top[i].x + away * Mathf.Sin(turn * .5236f),
+                            top[i].z + away * Mathf.Cos(turn * .5236f)
+                        )
                         > normal + .3f,
                     where + $"Stamm {i + 1} ist vom Boden ohne Stiefel erreichbar"
                 );
@@ -354,10 +353,11 @@ public static class FernGear
                 if (rise > push * push / (2 * fall))
                     continue;
                 float time = (push + Mathf.Sqrt(push * push - 2 * fall * rise)) / fall,
-                    gap = new Vector2(
-                        (float)Of(solid, "x") - top[i].x,
-                        (float)Of(solid, "z") - top[i].z
-                    ).magnitude;
+                    gap =
+                        new Vector2(
+                            (float)Of(solid, "x") - top[i].x,
+                            (float)Of(solid, "z") - top[i].z
+                        ).magnitude;
                 Expect(
                     gap > (float)Of(solid, "r") + sprint * time + 2.2f,
                     where + $"{id} dient als Treppe zu Stamm {i + 1}"
@@ -392,7 +392,12 @@ public static class FernGear
             }
             Expect(
                 all == boots,
-                where + (boots ? "Angel ist mit Stiefeln nicht erreichbar" : "Angel geht ohne Stiefel")
+                where
+                    + (
+                        boots
+                            ? "Angel ist mit Stiefeln nicht erreichbar"
+                            : "Angel geht ohne Stiefel"
+                    )
             );
             Call("Nearby");
             Expect((int)Get("action") == 15 == boots, where + "Angel wird falsch angeboten");
@@ -441,7 +446,11 @@ public static class FernGear
                 left |= !grounded;
                 // Erst steigen, dann hinüber
                 bool go = boosting && y > top.y - 1.4f || !boosting && tries > 3;
-                Drive(way.magnitude > .15f && go ? way.normalized : Vector2.zero, tries % 2 == 0, press);
+                Drive(
+                    way.magnitude > .15f && go ? way.normalized : Vector2.zero,
+                    tries % 2 == 0,
+                    press
+                );
                 if (grounded && left && !boosting && (float)Get("boostSquash") <= 0 && n > 200)
                     break;
             }
@@ -500,8 +509,7 @@ public static class FernGear
             Set("ropes", 0);
             Set("stage", 0);
             Set("stinger", stingFirst);
-            Set("action", 1);
-            Call("Interact");
+            Call("TakeRope");
             Expect(
                 (bool)Property("HasGrapple") == stingFirst,
                 "Seil: Greifhaken entsteht zur falschen Zeit"
@@ -667,7 +675,10 @@ public static class FernGear
         Call("LoadSession", true);
         Call("ResetWorld", code);
         Expect((bool)Get("boots"), "Sprungstiefel werden nicht gespeichert");
-        Expect((int)Get("boostSkillLevel") == 10, "Stufe des Dämpfungssprungs wird nicht gespeichert");
+        Expect(
+            (int)Get("boostSkillLevel") == 10,
+            "Stufe des Dämpfungssprungs wird nicht gespeichert"
+        );
         Call("LoadSession", false);
         Call("ResetWorld", 0);
         Expect(!(bool)Get("boots"), "neues Spiel beginnt mit Sprungstiefeln");
@@ -686,7 +697,16 @@ public static class FernGear
             glove = 512000,
             rodLying = 1024000;
         // Code, danach erwartet: Schritt, Seil (0, 1, 3), Stachel, Anzug, Handschuh, Angel
-        var cases = new (string name, int code, int stage, int ropes, bool sting, bool c, bool g, bool r)[]
+        var cases = new (
+            string name,
+            int code,
+            int stage,
+            int ropes,
+            bool sting,
+            bool c,
+            bool g,
+            bool r
+        )[]
         {
             ("Seil A", 1 + 1, 1, 1, false, false, false, false),
             ("Seil B", 1 + 2, 1, 1, false, false, false, false),
@@ -716,9 +736,8 @@ public static class FernGear
                     Call("ResetWorld", (int)Get("stored"));
                 }
                 string now =
-                    $"{Get("stage")} {Get("ropes")} {Get("stinger")} {Get("coat")} {Get("laser")} {Get("rod")}",
-                    wanted =
-                        $"{one.stage} {one.ropes} {one.sting} {one.c} {one.g} {one.r}";
+                        $"{Get("stage")} {Get("ropes")} {Get("stinger")} {Get("coat")} {Get("laser")} {Get("rod")}",
+                    wanted = $"{one.stage} {one.ropes} {one.sting} {one.c} {one.g} {one.r}";
                 Expect(now == wanted, $"Alter Spielstand {one.name}: {now} statt {wanted}");
                 Expect(
                     (float)Of(Creatures[13], "health") > 0,
@@ -746,7 +765,9 @@ public static class FernGear
                 Put(ape, field, 0f);
             Put(ape, "y", Call("H", 0f, 0f));
             Put(ape, "angry", true);
-            foreach (string field in new[] { "leapSpan", "leapWarn", "leapPause", "leapRest", "wind" })
+            foreach (
+                string field in new[] { "leapSpan", "leapWarn", "leapPause", "leapRest", "wind" }
+            )
                 Put(ape, field, 0f);
             Put(ape, "timer", 9f);
             Stand(9, 0);
@@ -783,6 +804,7 @@ public static class FernGear
             return 1000 - (float)Get("life");
         }
         float hurt = Attack(0, false, out bool warning, out float high);
+        float booted = high;
         Expect(warning && high > 2, $"Gorilla springt nicht (Warnung {warning}, {high:0.0} m)");
         Expect(hurt > 5, "Gorillasprung trifft eine stehende Figur nicht");
         float missed = Attack(6, false, out _, out _);
@@ -797,7 +819,10 @@ public static class FernGear
         Set("bootsDropped", false);
         Set("boots", true);
         Attack(0, false, out warning, out high);
-        Expect(!warning && high < .5f, "Gorilla springt ohne seine Stiefel");
+        Expect(
+            warning && high > .8f && high < booted * .7f,
+            $"Gorilla springt ohne Stiefel {high:0.0} m, mit {booted:0.0} m"
+        );
         Set("boots", false);
     }
 
@@ -851,6 +876,18 @@ public static class FernGear
             Scene("ape", ShowApe);
             Scene("leap", ShowLeap);
             Scene("drops", ShowDrops);
+            Scene("antenna", ShowAntenna);
+            Scene("icearms", ShowIceArms);
+            Scene("save", ShowSaveButton);
+            Scene("winter", ShowWinter);
+            Scene("beasts", ShowBeasts);
+            Scene("signals", ShowSignals);
+            Scene("elves", ShowElves);
+            Scene("dragon", ShowDragon);
+            Scene("flight", ShowFlight);
+            Scene("castle", ShowCastle);
+            Scene("hall", ShowHall);
+            Scene("folk", ShowFolk);
         }
         finally
         {
@@ -997,17 +1034,7 @@ public static class FernGear
     {
         Set("laser", true);
         Ready();
-        Call(
-            "Box",
-            "wall",
-            6f,
-            -2f,
-            -6f,
-            4f,
-            8f,
-            .5f,
-            0f
-        );
+        Call("Box", "wall", 6f, -2f, -6f, 4f, 8f, .5f, 0f);
         Set("pitch", .1f);
         Set("tap", true);
         for (int i = 0; i < 12; i++)
@@ -1256,8 +1283,7 @@ public static class FernGear
     static void Put(object target, string name, object value) =>
         Field(target.GetType(), name).SetValue(target, value);
 
-    static object Property(string name) =>
-        typeof(Fernlicht).GetProperty(name, Any).GetValue(game);
+    static object Property(string name) => typeof(Fernlicht).GetProperty(name, Any).GetValue(game);
 
     static object Call(string name, params object[] args) =>
         typeof(Fernlicht).GetMethod(name, Any).Invoke(game, args);

@@ -106,10 +106,16 @@ public static class FernEnding
         Expect((float)Get("z") > nz - 3, "das Iglu ist schon ohne Einladung offen");
         Stand(nx + .3f, nz + 1.7f);
         Call("Nearby");
-        Expect((int)Get("action") == ActionDeliver, "Fisch lässt sich nicht abgeben, Aktion " + Get("action"));
+        Expect(
+            (int)Get("action") == ActionDeliver,
+            "Fisch lässt sich nicht abgeben, Aktion " + Get("action")
+        );
         Call("Interact");
         Expect((int)Get("ending") == 1 && (int)Get("stage") == 11, "Fisch abgeben lädt nicht ein");
-        Expect((int)Get("state") == 1, "nach dem Fisch läuft das Spiel nicht weiter, Zustand " + Get("state"));
+        Expect(
+            (int)Get("state") == 1,
+            "nach dem Fisch läuft das Spiel nicht weiter, Zustand " + Get("state")
+        );
         Expect((bool)Get("rod"), "die Angel ist nach dem Fisch weg");
         Stand(nx + 1.6f, nz + 1.6f);
         Play(14);
@@ -123,18 +129,33 @@ public static class FernEnding
             iz = (float)Property("IglooZ");
         Walk(ix, iz + 7.5f, 6);
         Walk(ix, iz + 1.4f, 6);
-        Expect(Dist(ix, iz + 1.4f) < .5f, $"das Iglu ist nicht begehbar, Abstand {Dist(ix, iz + 1.4f):0.0} m");
+        Expect(
+            Dist(ix, iz + 1.4f) < .5f,
+            $"das Iglu ist nicht begehbar, Abstand {Dist(ix, iz + 1.4f):0.0} m"
+        );
         Call("Nearby");
-        Expect((int)Get("action") == ActionSit, "der Stuhl wird nicht angeboten, Aktion " + Get("action"));
+        Expect(
+            (int)Get("action") == ActionSit,
+            "der Stuhl wird nicht angeboten, Aktion " + Get("action")
+        );
         Call("Interact");
         Play(6);
-        Expect((int)Get("visitStep") == 3 && (float)Get("visitSeat") >= 1, "die Figur setzt sich nicht");
+        Expect(
+            (int)Get("visitStep") == 3 && (float)Get("visitSeat") >= 1,
+            "die Figur setzt sich nicht"
+        );
         int lines = 0;
         for (; lines < 40 && (int)Get("visitStep") == 3; lines++)
         {
-            Expect((int)Get("bubbleId") >= 12 && (float)Get("speechTimer") > 0, $"Zeile {lines + 1} fehlt");
+            Expect(
+                (int)Get("bubbleId") >= 12 && (float)Get("speechTimer") > 0,
+                $"Zeile {lines + 1} fehlt"
+            );
             Play(.5f);
-            Expect((int)Get("action") == ActionNext, $"Zeile {lines + 1} lässt sich nicht weiterblättern");
+            Expect(
+                (int)Get("action") == ActionNext,
+                $"Zeile {lines + 1} lässt sich nicht weiterblättern"
+            );
             Call("Interact");
         }
         Expect(lines == 13, $"der Dialog hat {lines} statt 13 Zeilen");
@@ -178,10 +199,31 @@ public static class FernEnding
                 Expect(!hurt, Of(animal, "id") + " verletzt die Figur");
             }
         }
+        // Die Szene am Felsen gibt es nur in ihrem Zeitfenster. Sie wechselt, wenn niemand hinsieht
+        Set("boulderHold", false);
+        Warp(rock.x + 90, rock.z);
+        foreach (var (hour, shown) in new[] { (12f, true), (23f, false), (4f, false), (9f, true) })
+        {
+            Set("dayMode", 0);
+            Set("dayPhase", Mathf.Repeat(hour / 24 - .5f, 1));
+            Play(1);
+            Expect(
+                (bool)Property("BoulderScene") == shown,
+                $"um {hour} Uhr ist die Szene am Felsen falsch"
+            );
+            Expect(
+                (bool)Call("Exists", "boulder") == shown,
+                $"um {hour} Uhr ist das Hindernis des Felsens falsch"
+            );
+        }
         Call("SetDayMode", 1);
+        Play(1);
         object ape = Creatures[13];
         Expect(
-            Vector2.Distance(new Vector2((float)Of(ape, "x"), (float)Of(ape, "z")), new Vector2((float)Get("apeX"), (float)Get("apeZ"))) < .1f
+            Vector2.Distance(
+                new Vector2((float)Of(ape, "x"), (float)Of(ape, "z")),
+                new Vector2((float)Get("apeX"), (float)Get("apeZ"))
+            ) < .1f
                 && (float)Of(Of(ape, "mood"), "prone") > .9f,
             "der Gorilla liegt nicht unter dem Felsen"
         );
@@ -197,7 +239,10 @@ public static class FernEnding
             if (Gap(animal, rock.x, rock.z) < 2.9f)
                 helpers++;
         }
-        Expect(helpers == monkeys && monkeys >= 3, $"nur {helpers} von {monkeys} Affen helfen am Felsen");
+        Expect(
+            helpers == monkeys && monkeys >= 3,
+            $"nur {helpers} von {monkeys} Affen helfen am Felsen"
+        );
     }
 
     static void CheckFling()
@@ -210,7 +255,10 @@ public static class FernEnding
         Expect((int)Get("action") != ActionFling, "der Felsen lässt sich ohne Angel schleudern");
         Set("rod", true);
         Call("Nearby");
-        Expect((int)Get("action") == ActionFling, "der Felsen wird nicht angeboten, Aktion " + Get("action"));
+        Expect(
+            (int)Get("action") == ActionFling,
+            "der Felsen wird nicht angeboten, Aktion " + Get("action")
+        );
         Call("Interact");
         float highest = 0;
         for (int i = 0; i < 90 * 8; i++)
@@ -218,8 +266,14 @@ public static class FernEnding
             Call("Sim", Step);
             highest = Mathf.Max(highest, (float)Get("boulderHeight"));
         }
-        Expect(highest > (float)Of(cfg, "flingHeight"), $"der Felsen fliegt nur {highest:0} m hoch");
-        Expect((int)Get("ending") == 3 && (float)Get("flingClock") < 0, "der Gorilla ist nicht befreit");
+        Expect(
+            highest > (float)Of(cfg, "flingHeight"),
+            $"der Felsen fliegt nur {highest:0} m hoch"
+        );
+        Expect(
+            (int)Get("ending") == 3 && (float)Get("flingClock") < 0,
+            "der Gorilla ist nicht befreit"
+        );
         Expect((int)Get("jungleScene") == 1, "die Tiere bedanken sich nicht");
         Play(7);
         Expect(Gathered(out string missing), "beim Dank fehlt " + missing);
@@ -265,7 +319,10 @@ public static class FernEnding
         }
         Stand((float)Of(ape, "x") + 1.8f, (float)Of(ape, "z"));
         Call("Nearby");
-        Expect((int)Get("action") == ActionFollow, "Folgen wird nicht angeboten, Aktion " + Get("action"));
+        Expect(
+            (int)Get("action") == ActionFollow,
+            "Folgen wird nicht angeboten, Aktion " + Get("action")
+        );
         Call("Interact");
         Expect((bool)Get("apeFollows"), "Folgen lässt sich nicht einschalten");
         string missing = "";
@@ -337,7 +394,12 @@ public static class FernEnding
                 continue;
             Stand((float)Of(animal, "x") + 1.5f, (float)Of(animal, "z"));
             Set("invul", 0f);
-            for (int i = 0; i < 200; i++)
+            // Der Weg zum Schlafbaum darf dauern, die Entfernung ist zufällig
+            for (
+                int i = 0;
+                i < 90 * 45 && (i < 200 || (float)Of(Of(animal, "mood"), "sleep") < .9f);
+                i++
+            )
                 Call("Sim", Step);
             if ((float)Of(Of(animal, "mood"), "sleep") < .9f)
                 awake += Of(animal, "id") + " ";
@@ -369,7 +431,10 @@ public static class FernEnding
             Expect(uneven < .02f, $"Seed {seed}: Boden im Iglu ist {uneven:0.00} m uneben");
             Stand(ix, iz + 8.5f);
             Walk(ix, iz + 1.4f, 7);
-            Expect(Dist(ix, iz + 1.4f) < .6f, $"Seed {seed}: kein freier Weg in das Iglu ({Dist(ix, iz + 1.4f):0.0} m)");
+            Expect(
+                Dist(ix, iz + 1.4f) < .6f,
+                $"Seed {seed}: kein freier Weg in das Iglu ({Dist(ix, iz + 1.4f):0.0} m)"
+            );
             Call("Nearby");
             Expect((int)Get("action") == ActionSit, $"Seed {seed}: der Stuhl wird nicht angeboten");
             Call("JumpToEnding", 2);
@@ -499,8 +564,19 @@ public static class FernEnding
             Call("Interact");
         }
         // Ohne die Kamera am Tisch, von mehreren Seiten
-        foreach (Vector3 eye in new[] { new Vector3(0, 1.3f, 2.6f), new Vector3(-2.6f, 1.6f, 1.6f), new Vector3(2.6f, 1.6f, 1.6f), new Vector3(0, 1.1f, -2.2f) })
-            Spy(new Vector3(ix, (float)Get("iglooFloor"), iz) + eye, new Vector3(ix, (float)Get("iglooFloor") + .8f, iz + .1f));
+        foreach (
+            Vector3 eye in new[]
+            {
+                new Vector3(0, 1.3f, 2.6f),
+                new Vector3(-2.6f, 1.6f, 1.6f),
+                new Vector3(2.6f, 1.6f, 1.6f),
+                new Vector3(0, 1.1f, -2.2f),
+            }
+        )
+            Spy(
+                new Vector3(ix, (float)Get("iglooFloor"), iz) + eye,
+                new Vector3(ix, (float)Get("iglooFloor") + .8f, iz + .1f)
+            );
         for (int i = 0; i < 12; i++)
         {
             Draw(.35f);
@@ -526,7 +602,10 @@ public static class FernEnding
         {
             Draw(.7f);
             float side = turn + new[] { 0f, .7f, 1.5f, 2.4f, 3.1f, -2.4f, -1.5f, -.7f }[i];
-            Spy(rock + new Vector3(5 * Mathf.Sin(side), 1.2f, 5 * Mathf.Cos(side)), rock - Vector3.up * .4f);
+            Spy(
+                rock + new Vector3(5 * Mathf.Sin(side), 1.2f, 5 * Mathf.Cos(side)),
+                rock - Vector3.up * .4f
+            );
         }
     }
 
@@ -550,7 +629,23 @@ public static class FernEnding
         float side = TrapTurn + 1.5f;
         var middle = new Vector3((float)Get("x"), (float)Get("y") + 1.2f, (float)Get("z"));
         middle = Vector3.Lerp(middle, rock, .45f);
-        foreach (float moment in new[] { .3f, .6f, .85f, 1.2f, 1.8f, 2.4f, 2.68f, 2.8f, 2.95f, 3.3f, 4.2f, 5.4f })
+        foreach (
+            float moment in new[]
+            {
+                .3f,
+                .6f,
+                .85f,
+                1.2f,
+                1.8f,
+                2.4f,
+                2.68f,
+                2.8f,
+                2.95f,
+                3.3f,
+                4.2f,
+                5.4f,
+            }
+        )
         {
             while ((float)Get("flingClock") < moment && (float)Get("flingClock") >= 0)
                 Draw(Step * 3);
@@ -642,7 +737,11 @@ public static class FernEnding
             Face((float)Of(animal, "x"), (float)Of(animal, "z"));
             Draw(4);
             strip.Add(Pixels(CellWidth, CellHeight));
-            var at = new Vector3((float)Of(animal, "x"), (float)Of(animal, "y") + .6f, (float)Of(animal, "z"));
+            var at = new Vector3(
+                (float)Of(animal, "x"),
+                (float)Of(animal, "y") + .6f,
+                (float)Of(animal, "z")
+            );
             foreach (float side in new[] { .6f, 2.4f })
                 Spy(at + new Vector3(3 * Mathf.Sin(side), 1.1f, 3 * Mathf.Cos(side)), at);
         }
@@ -652,7 +751,10 @@ public static class FernEnding
         Stand(ax - 4, az - 5);
         Face(ax, az);
         Draw(1);
-        Spy(new Vector3(ax, (float)Call("H", ax, az) + 3.4f, az - 6), new Vector3(ax, (float)Call("H", ax, az) + 2.6f, az + 1.5f));
+        Spy(
+            new Vector3(ax, (float)Call("H", ax, az) + 3.4f, az - 6),
+            new Vector3(ax, (float)Call("H", ax, az) + 2.6f, az + 1.5f)
+        );
         for (int i = 0; i < 3; i++)
         {
             object bird = ((Array)Get("birds")).GetValue(i);
@@ -681,7 +783,11 @@ public static class FernEnding
         Put(ape, "respawn", 60f);
         for (int i = 0; i < 12; i++)
         {
-            var at = new Vector3((float)Of(ape, "x"), (float)Of(ape, "y") + .8f, (float)Of(ape, "z"));
+            var at = new Vector3(
+                (float)Of(ape, "x"),
+                (float)Of(ape, "y") + .8f,
+                (float)Of(ape, "z")
+            );
             Spy(at + new Vector3(2.4f, 1.4f, -3.8f), at);
             Draw(.27f);
         }
@@ -745,7 +851,12 @@ public static class FernEnding
     {
         int columns = Mathf.Min(4, strip.Count),
             rows = (strip.Count + columns - 1) / columns;
-        var sheet = new Texture2D(columns * CellWidth, rows * CellHeight, TextureFormat.RGB24, false);
+        var sheet = new Texture2D(
+            columns * CellWidth,
+            rows * CellHeight,
+            TextureFormat.RGB24,
+            false
+        );
         for (int i = 0; i < strip.Count; i++)
             sheet.SetPixels(
                 i % columns * CellWidth,
@@ -835,7 +946,8 @@ public static class FernEnding
         Play(.2f);
     }
 
-    static float Dist(float a, float c) => new Vector2((float)Get("x") - a, (float)Get("z") - c).magnitude;
+    static float Dist(float a, float c) =>
+        new Vector2((float)Get("x") - a, (float)Get("z") - c).magnitude;
 
     static float Gap(object animal, float a, float c) =>
         new Vector2((float)Of(animal, "x") - a, (float)Of(animal, "z") - c).magnitude;
@@ -863,7 +975,8 @@ public static class FernEnding
 
     static object Get(string name) => Field(typeof(Fernlicht), name).GetValue(game);
 
-    static void Set(string name, object value) => Field(typeof(Fernlicht), name).SetValue(game, value);
+    static void Set(string name, object value) =>
+        Field(typeof(Fernlicht), name).SetValue(game, value);
 
     static object Of(object target, string name) => Field(target.GetType(), name).GetValue(target);
 

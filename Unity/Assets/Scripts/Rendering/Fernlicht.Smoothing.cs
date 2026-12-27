@@ -26,7 +26,10 @@ public sealed partial class Fernlicht
             rescueTime;
         public Vector3 pet,
             star,
-            snowball;
+            snowball,
+            dragon, // Ort
+            flight; // Neigung, Schräglage und Flügelschlag des Drachen
+        public float dragonDir;
     }
 
     const float SmoothLimit = 1.2f; // weitere Sprünge in einem Schritt sind Ortswechsel, keine Bewegung (m)
@@ -35,6 +38,7 @@ public sealed partial class Fernlicht
     Moment stepNow; // echter Stand, solange ein Zwischenstand gezeigt wird
     Moment stepShown; // gezeigter Zwischenstand
     bool showingBetween = false;
+    float betweenPart = 1; // Anteil des letzten Schritts im gezeigten Bild
 
     Moment ReadMoment() =>
         new Moment
@@ -56,6 +60,9 @@ public sealed partial class Fernlicht
             pet = petAt,
             star = starAt,
             snowball = snowballPosition,
+            dragon = dragonAt,
+            flight = new Vector3(dragonPitch, dragonBank, dragonFlap),
+            dragonDir = dragonDir,
         };
 
     /// <summary>Merkt sich den Stand vor einem Simulationsschritt.</summary>
@@ -150,6 +157,7 @@ public sealed partial class Fernlicht
         if (!usable)
             return;
         showingBetween = true;
+        betweenPart = part;
         x = Lerp(a.x, b.x, part);
         y = Lerp(a.y, b.y, part);
         z = Lerp(a.z, b.z, part);
@@ -167,6 +175,11 @@ public sealed partial class Fernlicht
         petAt = Between(a.pet, b.pet, part);
         starAt = Between(a.star, b.star, part);
         snowballPosition = Between(a.snowball, b.snowball, part);
+        dragonAt = Between(a.dragon, b.dragon, part);
+        dragonPitch = Lerp(a.flight.x, b.flight.x, part);
+        dragonBank = Lerp(a.flight.y, b.flight.y, part);
+        dragonFlap = Lerp(a.flight.z, b.flight.z, part);
+        dragonDir = a.dragonDir + Delta(b.dragonDir - a.dragonDir) * part;
         stepShown = ReadMoment();
         foreach (Animal e in creatures)
             BlendAnimal(e, part);
@@ -218,6 +231,11 @@ public sealed partial class Fernlicht
         Back(ref petAt, s.pet, n.pet);
         Back(ref starAt, s.star, n.star);
         Back(ref snowballPosition, s.snowball, n.snowball);
+        Back(ref dragonAt, s.dragon, n.dragon);
+        Back(ref dragonPitch, s.flight.x, n.flight.x);
+        Back(ref dragonBank, s.flight.y, n.flight.y);
+        Back(ref dragonFlap, s.flight.z, n.flight.z);
+        Back(ref dragonDir, s.dragonDir, n.dragonDir);
         foreach (Animal e in creatures)
             RestoreAnimal(e);
         foreach (Animal bird in birds)

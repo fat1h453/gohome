@@ -19,7 +19,8 @@ public sealed partial class Fernlicht
                 roll = .096f * Sin(clock * 38) * Sat(4.5f - sceneTime);
             return;
         }
-        float len = cfg.distance - zoom * 1.6f;
+        FollowFlight();
+        float len = DragonCamera(cfg.distance - zoom * 1.6f);
         float shoulder = cfg.shoulderOffset + .44f * zoom;
         float head = camY + 1.43f - crouch * .31f - injury * .125f;
         float ax = -Sin(yaw) * Cos(pitch) * len + Cos(yaw) * shoulder;
@@ -81,5 +82,13 @@ public sealed partial class Fernlicht
         }
         VisitCamera();
         FlingCamera();
+#if UNITY_EDITOR
+        if (cameraProbe != null)
+        {
+            (cx, cy, cz) = (cameraProbe[0].x, cameraProbe[0].y, cameraProbe[0].z);
+            LookAt(cameraProbe[1].x, cameraProbe[1].y, cameraProbe[1].z);
+            roll = 0;
+        }
+#endif
     }
 }

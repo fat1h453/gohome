@@ -272,8 +272,8 @@ public sealed partial class Fernlicht
             bodyU = walkRate * Sin(face);
             bodyW = walkRate * Cos(face);
             flinch = 0;
-            punchClock = attack > 0 && !laser ? .47f - attack * attackSpeed : 9;
-            throwClock = laser && attack > 0 ? 1 / Max(.1f, cfg.snowballFireRate) - attack : 9;
+            punchClock = attack > 0 && !GloveWorn ? .47f - attack * attackSpeed : 9;
+            throwClock = GloveWorn && attack > 0 ? 1 / Max(.1f, cfg.snowballFireRate) - attack : 9;
         }
         else
         {
@@ -322,7 +322,7 @@ public sealed partial class Fernlicht
         throwClock += dt;
         if (!jumped && attack > bodyAttack + .05f)
         {
-            if (laser)
+            if (GloveWorn)
                 throwClock = 0;
             else
             {
@@ -463,6 +463,7 @@ public sealed partial class Fernlicht
         PoseAttack();
         PoseHurt();
         PoseFling();
+        PoseCarried();
         PoseSeat();
         PoseGaze(dt, jumped);
         // Bis hierher gilt die Kopfneigung zur Welt, das Gelenk sitzt aber am geneigten Oberkörper
@@ -620,7 +621,7 @@ public sealed partial class Fernlicht
         arms[0].elbow.Aim(-1.62f, injury);
         arms[0].spread.Aim(-.12f, injury);
         // Schweiß abwischen, mit dem Handschuh in Gebrauch links
-        Arm wiping = arms[laser ? 0 : 1];
+        Arm wiping = arms[GloveWorn ? 0 : 1];
         wiping.swing.Aim(-2.15f - torsoLean.goal * .4f, poseWipe);
         wiping.elbow.Aim(-.95f, poseWipe);
         wiping.spread.Aim(-.36f - .12f * Sin(clock * 5), poseWipe);
@@ -843,6 +844,7 @@ public sealed partial class Fernlicht
             if (
                 e.health <= 0
                 || e.kind == KindFish
+                || cfg.gazeFriends < .5f && Peaceful(e) // zu Verbündeten dreht sich der Kopf nicht
                 || !(e.angry || e.alert > 0 || e.wind > 0 || night)
             )
                 continue;

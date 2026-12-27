@@ -62,6 +62,7 @@ public sealed partial class Fernlicht
         stage = step == EndingNone ? StageFish : StageRescue;
         ending = step;
         apeFollows = false;
+        boulderHold = step == EndingTold;
         ResetVisit();
         ResetJungle();
         Nearby();

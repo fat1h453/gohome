@@ -50,9 +50,11 @@ public sealed partial class Fernlicht
     /// <summary>Vergisst liegende Beute, zum Beispiel in einer neuen Welt.</summary>
     void ResetDrops()
     {
-        ropeDropped = bootsDropped = false;
+        ropeDropped = bootsDropped = bananaDropped = antennaDropped = false;
         ropeCarrier = null;
         emptyMonkeys = 0;
+        stowFlights.Clear();
+        skySparks.Clear();
         foreach (Animal e in creatures)
             e.looted = false;
     }
@@ -67,13 +69,19 @@ public sealed partial class Fernlicht
             return;
         creatures[13].health = 0;
         creatures[13].looted = true;
-        creatures[13].respawn = cfg.respawnTime;
+        StartRespawn(creatures[13]);
     }
 
     /// <summary>Sucht frisch besiegte Tiere und lässt ihre Beute fallen.</summary>
     void TickDrops(float dt)
     {
         ChooseCarrier();
+        TickStow(dt);
+        TickVines(dt);
+        TickStarSky(dt);
+        TickBanana(dt);
+        TickAntenna(dt);
+        TickElves(dt);
         foreach (Animal e in creatures)
         {
             if (e.health > 0)
@@ -97,6 +105,10 @@ public sealed partial class Fernlicht
             MaybeDropRope(e);
         else if (e.kind == KindGorilla)
             DropBoots(e);
+        else if (e.kind == KindSquid)
+            DropBanana(e);
+        else if (e.kind == KindYeti)
+            DropAntenna(e);
     }
 
     /// <summary>
@@ -229,6 +241,8 @@ public sealed partial class Fernlicht
             }
             LootGlow(bootsDrop, at + Vector3.up * .25f, "kitGlowSpark");
         }
+        DrawBananaInWorld();
+        DrawBeaconWaves();
     }
 
     /// <summary>

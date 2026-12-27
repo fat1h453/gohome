@@ -6,7 +6,8 @@ Alle Masse in Spielkoordinaten (x rechts, y oben, z vorne, Meter). Der Vorsatz "
 Standardmaterial, "kitGlow" das Material mit Aufhelllicht, siehe QuestMaterial in Player/Fernlicht.SnowGlove.cs.
 Feste Vorgaben aus dem Spiel:
   - kitGlove sitzt wie newfore am Ellbogen, der Unterarm zeigt nach -y, die Handflaeche nach +z.
-  - kitBoot umschliesst einen Fuss mit den Massen REF (Drehpunkt Knoechel). Das Spiel streckt ihn auf jeden Fuss.
+  - kitBootLow und kitBootTop umschliessen einen Fuss mit den Massen REF (Drehpunkt Knoechel). Das Spiel streckt sie auf
+    jeden Fuss.
   - kitSpring reicht von y = 0 (Sohle) bis -1, das Spiel staucht ihn auf die Federhoehe.
   - kitTrunk und kitPerch haben ihren Ursprung auf der Standflaeche. Die Hindernisse dazu stehen in
     World/Fernlicht.RodRoute.cs.
@@ -297,7 +298,8 @@ def outline(half, back, front, y, sides=22, square=2.6):
 
 
 def boot():
-    s = Shape("kitBoot")
+    """Schuh des Sprungstiefels bis zum Knoechel. Er folgt dem Fuss, der Schaft aus boot_top folgt dem Schienbein."""
+    s = Shape("kitBootLow")
     # Dicke Sohle mit lila Daempfungsstreifen
     s.rings(
         [
@@ -339,10 +341,23 @@ def boot():
         CLOUD,
     )
     s.rings([outline(0.090, -0.172, -0.060, -0.058), outline(0.094, -0.174, -0.056, 0.020), outline(0.070, -0.168, -0.070, 0.060)], VIOLET)
-    # Schaft mit gepolstertem Rand
+    # Dunkler Balg im Knoechel, damit beim Beugen keine Luecke entsteht
+    s.blob((0, 0.090, -0.004), (0.117, 0.088, 0.136), DARK, 18, 8)
+    s.rings(
+        [oval(0.076, 0.134, 0.182, 0, 0.018, 20), oval(0.076, 0.140, 0.188, 0, 0.018, 20), oval(0.100, 0.140, 0.188, 0, 0.018, 20), oval(0.100, 0.134, 0.182, 0, 0.018, 20)],
+        PURPLE,
+        (False, False),
+    )
+    return s
+
+
+def boot_top():
+    """Schaft des Sprungstiefels, Drehpunkt Knoechel."""
+    s = Shape("kitBootTop")
     s.rings(
         [
-            oval(0.110, 0.126, 0.146, 0, 0.000, 20),
+            oval(0.092, 0.112, 0.126, 0, 0.000, 20),
+            oval(0.110, 0.126, 0.142, 0, 0.000, 20),
             oval(0.160, 0.128, 0.138, 0, -0.004, 20),
             oval(0.205, 0.132, 0.138, 0, -0.006, 20),
         ],
@@ -361,8 +376,8 @@ def boot():
         CLOUD,
         (False, False),
     )
-    # Zwei Riemen und ein Ventil an der Aussenseite
-    for y, z, wide, deep in ((0.150, 0.0, 0.134, 0.147), (0.088, 0.018, 0.134, 0.182)):
+    # Riemen und ein Ventil an der Aussenseite
+    for y, z, wide, deep in ((0.150, 0.0, 0.130, 0.143),):
         s.rings(
             [oval(y - 0.012, wide, deep, 0, z, 20), oval(y - 0.012, wide + 0.006, deep + 0.006, 0, z, 20),
              oval(y + 0.012, wide + 0.006, deep + 0.006, 0, z, 20), oval(y + 0.012, wide, deep, 0, z, 20)],
@@ -812,6 +827,7 @@ shapes = [
     glove(),
     snowball(),
     boot(),
+    boot_top(),
     spring(),
     plate(),
     glow_ring(),

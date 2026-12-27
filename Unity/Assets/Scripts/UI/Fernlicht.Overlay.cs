@@ -27,6 +27,7 @@ public sealed partial class Fernlicht
         }
         CatchStatsKey();
         CatchRespawnKey();
+        CatchWeaponKey();
         BeginMenu(MenuKind());
         DrawOverlayGUI();
         EndMenu();
@@ -102,9 +103,10 @@ public sealed partial class Fernlicht
     {
         if (LeaveField())
             return true;
-        if (waitingForStatsKey || waitingForRespawnKey)
+        if (waitingForStatsKey || waitingForRespawnKey || waitingForWeaponKey > 0)
         {
             waitingForStatsKey = waitingForRespawnKey = false;
+            waitingForWeaponKey = 0;
             return true;
         }
         if (!hudEditing)

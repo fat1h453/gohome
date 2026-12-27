@@ -119,7 +119,15 @@ public sealed partial class Fernlicht
         HudElement chosen = all[hudPage];
         Write(At(28, 246, 500, 34), Txt(chosen.label), 23, theme.accent, bold: true);
         DrawHudSettings(chosen, 28, 292, 404);
-        Write(At(28, 412, 844, 50), Txt("hud.note"), 18, theme.quiet, TextAnchor.UpperLeft, false, true);
+        Write(
+            At(28, 412, 844, 50),
+            Txt("hud.note"),
+            18,
+            theme.quiet,
+            TextAnchor.UpperLeft,
+            false,
+            true
+        );
         if (MenuButton(At(28, 484, 270, 46), Txt("hud.resetOne")))
         {
             chosen.Reset();
@@ -139,8 +147,16 @@ public sealed partial class Fernlicht
         float before = ControlSum();
         lookSensitivity = OptionRow(Txt("options.mouse"), lookSensitivity, .2f, 3, 1);
         padSensitivity = OptionRow(Txt("options.pad"), padSensitivity, .2f, 3, 1);
-        invertY = OptionToggle(Txt("options.invert"), invertY);
         float row = optionTop;
+        invertY = OptionToggle(Txt("options.invert"), invertY);
+        Write(At(520, row, 190, 42), Txt("options.wheelSwap"), 20, Cream);
+        bool wheel = MenuToggle(At(720, row + 5, 152, 32), wheelSwap);
+        if (wheel != wheelSwap)
+        {
+            wheelSwap = wheel;
+            SaveWeaponKeys();
+        }
+        row = optionTop;
         sprintToggle = OptionToggle(Txt("options.sprintToggle"), sprintToggle);
         Write(At(520, row, 190, 42), Txt("options.crouchToggle"), 20, Cream);
         crouchToggle = MenuToggle(At(720, row + 5, 152, 32), crouchToggle);
@@ -151,14 +167,18 @@ public sealed partial class Fernlicht
         {
             waitingForStatsKey = true;
             waitingForRespawnKey = false;
+            waitingForWeaponKey = 0;
         }
         Write(At(430, optionTop, 214, 42), Txt("options.respawnKey"), 20, Cream);
         if (MenuButton(At(652, optionTop + 2, 220, 38), RespawnKeyLabel()))
         {
             waitingForRespawnKey = true;
             waitingForStatsKey = false;
+            waitingForWeaponKey = 0;
         }
-        optionTop += 54;
+        optionTop += 44;
+        DrawWeaponKeys();
+        optionTop += 47;
         string[,] keys =
         {
             { Txt("controls.move"), Txt("controls.move.keys"), Txt("controls.move.pad") },
@@ -169,14 +189,25 @@ public sealed partial class Fernlicht
             { Txt("controls.sprint"), Txt("controls.sprint.keys"), Txt("controls.sprint.pad") },
             { Txt("controls.stats"), statsKey.ToString(), Txt("controls.stats.pad") },
             { Txt("controls.respawn"), respawnKey.ToString(), Txt("controls.respawn.pad") },
+            {
+                Txt("controls.weapon"),
+                KeyName(fistKey)
+                    + " / "
+                    + KeyName(gloveKey)
+                    + (wheelSwap ? " / " + Txt("controls.weapon.wheel") : ""),
+                Txt("controls.weapon.pad"),
+            },
         };
-        Fill(At(28, optionTop - 8, 844, 1.4f), new Color(theme.edge.r, theme.edge.g, theme.edge.b, .4f));
+        Fill(
+            At(28, optionTop - 4, 844, 1.4f),
+            new Color(theme.edge.r, theme.edge.g, theme.edge.b, .4f)
+        );
         for (int i = 0; i < keys.GetLength(0); i++)
         {
-            float top = optionTop + i * 26;
-            Write(At(28, top, 270, 25), keys[i, 0], 17, theme.quiet);
-            Write(At(330, top, 260, 25), keys[i, 1], 17, usingPad ? theme.quiet : Cream);
-            Write(At(602, top, 270, 25), keys[i, 2], 17, usingPad ? Cream : theme.quiet);
+            float top = optionTop + i * 18;
+            Write(At(28, top, 270, 22), keys[i, 0], 16, theme.quiet);
+            Write(At(330, top, 260, 22), keys[i, 1], 16, usingPad ? theme.quiet : Cream);
+            Write(At(602, top, 270, 22), keys[i, 2], 16, usingPad ? Cream : theme.quiet);
         }
     }
 

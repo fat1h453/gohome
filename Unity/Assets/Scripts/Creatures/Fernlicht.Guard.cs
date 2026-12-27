@@ -7,7 +7,17 @@ public sealed partial class Fernlicht
     float guardPitch = 0; // Neigung beim Zielen
     float guardBlend = 0; // Anteil der Zielhaltung
 
-    /// <summary>Der Inuit verteidigt sein Iglu gegen Wölfe.</summary>
+    /// <summary>
+    /// Auf jedes feindliche Wintertier in Reichweite schießt er. Den Jeti lassen Kugeln kalt, den besiegt nur der Gorilla.
+    /// </summary>
+    bool GuardTarget(Animal e) =>
+        e.health > 0
+        && e.kind != KindYeti
+        && !NightHidden(e)
+        && SpeciesOf(e).biome == BiomeSnow
+        && !Peaceful(e);
+
+    /// <summary>Der Inuit verteidigt sein Iglu gegen alle Wintertiere.</summary>
     void Guard(float dt, float night)
     {
         float range = cfg.guardRadius,
@@ -19,15 +29,14 @@ public sealed partial class Fernlicht
         }
         Animal wolf = null;
         if (cfg.guardEnabled > .5f)
-            for (int i = 7; i <= 9; i++)
+            foreach (Animal target in creatures)
             {
-                Animal target = creatures[i];
-                if (target.health <= 0)
+                if (!GuardTarget(target))
                     continue;
                 float dx = target.x - nx,
                     dz = target.z - nz,
                     d = Dist(dx, dz),
-                    dy = target.y + .62f - eye;
+                    dy = target.y + SpeciesOf(target).centre - eye;
                 if (d >= range)
                     continue;
                 float f = Min(.98f, 1.02f / Max(.01f, d));
@@ -68,30 +77,30 @@ public sealed partial class Fernlicht
         guardBlend = Lerp(guardBlend, wolf == null ? 0 : 1, dt * 10);
         if (wolf == null)
             return;
-        guardPitch = Lerp(guardPitch, Atan2(eye - wolf.y - .62f, range), dt * 12);
+        guardPitch = Lerp(guardPitch, Atan2(eye - wolf.y - SpeciesOf(wolf).centre, range), dt * 12);
         if (guardBlend < .91f || Abs(Delta(goal - guardYaw)) > .11f || inuitShotCooldown > 0)
             return;
         inuitShotCooldown = cfg.guardInterval;
         inuitBeamTimer = .14f;
         inuitBeamX = wolf.x;
-        inuitBeamY = wolf.y + .62f;
+        inuitBeamY = wolf.y + SpeciesOf(wolf).centre;
         inuitBeamZ = wolf.z;
         wolf.health -= cfg.guardDamage / (1 + cfg.armor * night);
         wolf.flash = .18f;
         if (D(nx, nz) < 45)
         {
             Sound("nova", .55f * Sat(1 - D(nx, nz) / 45));
-            Burst(wolf.x, wolf.y + .62f, wolf.z, "light", 9, .079f);
+            Burst(wolf.x, inuitBeamY, wolf.z, "light", 9, .079f);
         }
         if (wolf.health <= 0)
         {
             wolf.health = 0;
             wolf.death = 3.24f;
-            wolf.respawn = cfg.respawnTime;
+            StartRespawn(wolf);
             wolf.wind = 0;
             wolf.recovery = 0;
             if (D(wolf.x, wolf.z) < 24)
-                Sound("wolf", .5f);
+                Sound(wolf.id, .5f);
         }
     }
 }

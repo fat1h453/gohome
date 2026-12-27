@@ -176,6 +176,7 @@ public sealed partial class Fernlicht : MonoBehaviour
 
         bool beforeGround = grounded;
         TickHost(dt);
+        TickDragon(dt);
         TickFling(dt);
         TickVisitView(dt);
         if (Visiting)
@@ -207,11 +208,14 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
         if (state == StatePlaying)
         {
-            if (!Visiting) // im Iglu ist es warm und die Zeit gehört dem Gespräch
+            if (InRealm)
+                RealmLife(dt);
+            else if (!Visiting) // im Iglu ist es warm und die Zeit gehört dem Gespräch
                 Climate(dt);
             if (state != StatePlaying)
                 return;
-            Wildlife(dt);
+            if (!InRealm)
+                Wildlife(dt);
             if (state != StatePlaying)
                 return;
             SenseThreat(dt);
@@ -270,11 +274,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             Sim(1f / 90);
             accum -= 1f / 90;
         }
-        Mix(
-            Visiting ? 5 : biome,
-            dt,
-            music * daylight * (state == StatePaused ? .19f : .386f)
-        );
+        Mix(Visiting ? 5 : biome, dt, music * daylight * (state == StatePaused ? .19f : .386f));
     }
 
     /// <summary>Von Unity beim Start aufgerufen: erzeugt Kamera, Ton, Materialien, Modelle und Welt.</summary>
@@ -420,6 +420,8 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "QuestModels",
                 "NightModels",
                 "MenuModels",
+                "SagaModels",
+                "RealmModels",
             }
         )
         {
@@ -431,18 +433,24 @@ public sealed partial class Fernlicht : MonoBehaviour
         Physics.simulationMode = SimulationMode.Script; // Kollision rechnet World/Fernlicht.Collision.cs selbst
         useGUILayout = false; // die Menüs setzen alles selbst, so entfällt ein Durchgang je Bild
         LoadScreen();
-        Roll(0);
+        bool resume = stored > 0 && !startFresh;
+        Roll(resume ? SavedSeed() : 0); // dieselbe Karte wie beim Speichern
         Layout();
         statsKey = (KeyCode)PlayerPrefs.GetInt("fernlicht.statsKey", (int)KeyCode.V);
+        LoadWeaponKeys();
         respawnKey = (KeyCode)PlayerPrefs.GetInt("fernlicht.respawnKey", (int)KeyCode.R);
         sessionStored = stored > 0;
         LoadSavedAt();
-        StartGame(sessionStored && !startFresh);
+        StartGame(resume);
         startFresh = false;
+        calmUntil = calmStart ? Time.realtimeSinceStartup + 2 : 0;
+        calmStart = false;
         LoadTuning();
         if (characterEditorOpen)
             RandomizeLook();
         life = maxLife * .3f;
+        if (resume)
+            RestoreMoment();
         BuildWorldBodies();
     }
 
@@ -517,6 +525,7 @@ public sealed partial class Fernlicht : MonoBehaviour
     void RestartGame()
     {
         SaveMix();
+        KeepSettings();
         PlayerPrefs.DeleteKey("solstice.walkSkillLevel");
         // Ein Spielstand aus einer älteren Version kennt sein Aussehen noch nicht, gleich wird es zurückgesetzt
         if (sessionStored && !PlayerPrefs.HasKey(LookKey))
@@ -540,9 +549,20 @@ public sealed partial class Fernlicht : MonoBehaviour
     void ReloadSession()
     {
         SaveMix();
+        KeepSettings();
+        calmStart = true;
         startFresh = false;
         ReloadScene();
     }
+
+    static bool calmStart; // die Szene lädt gerade den letzten Spielstand nach einem Tod
+    float calmUntil; // bis dahin öffnet nichts das Pausemenü (Zeit seit Programmstart)
+
+    /// <summary>
+    /// Kurz nach "Loading last save". Ein beim Sterben gedrücktes Escape oder das Fenster, das beim Laden kurz den Fokus
+    /// verliert, soll das Pausemenü nicht öffnen.
+    /// </summary>
+    bool CalmStart => Time.realtimeSinceStartup < calmUntil;
 
     /// <summary>Baut die Szene neu auf. Ob sie den Spielstand fortsetzt, entscheidet startFresh.</summary>
     static void ReloadScene()
@@ -556,7 +576,9 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Pausiert, wenn das Fenster den Fokus verliert.</summary>
     void OnApplicationFocus(bool focus)
     {
-        if (!focus && state == StatePlaying)
+        if (!focus && debugOpen)
+            KeepSettings();
+        if (!focus && state == StatePlaying && !CalmStart)
             SwitchPause();
         else if (!focus && rideActive)
             rideWay = 1;
@@ -566,6 +588,7 @@ public sealed partial class Fernlicht : MonoBehaviour
     void OnApplicationQuit()
     {
         SaveMix();
+        KeepSettings();
     }
 
 #if UNITY_EDITOR
@@ -599,7 +622,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         if (viewCamera)
             viewCamera.farClipPlane = Mathf.Max(
                 420,
-                fireViewDistance + 60,
+                StationSight + 60,
                 cfg.seeSky + 60,
                 cfg.seeLand + 60
             );
@@ -641,7 +664,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             && state != StateDead
         )
         {
-            if (!CloseSubMenu())
+            if (!CloseSubMenu() && !CalmStart)
                 Toggle();
         }
         else if (state == StatePlaying)
@@ -670,6 +693,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                     -1,
                     1
                 );
+            ReadWeaponSwitch();
             bool leap = Down(KeyCode.Space) || Down(PadA) || mobileJump;
             StepToggles(
                 Held(KeyCode.LeftShift) + Held(KeyCode.RightShift) + Held(PadLeftBumper) > 0

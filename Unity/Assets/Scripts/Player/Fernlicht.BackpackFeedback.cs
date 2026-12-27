@@ -215,7 +215,19 @@ public sealed partial class Fernlicht
                 float wave = Mathf.Repeat(t * .55f + i * .5f, 1),
                     size = (1.25f - .55f * wave) * Curve(Sat(Min(wave, 1 - wave) * 5));
                 float front = suit == 1 ? -.186f : -.151f;
-                Put("newGearHover", 0, i == 0 ? .265f : .485f, front + gap * wave * .8f, 0, 0, 0, size, size, 1, true);
+                Put(
+                    "newGearHover",
+                    0,
+                    i == 0 ? .265f : .485f,
+                    front + gap * wave * .8f,
+                    0,
+                    0,
+                    0,
+                    size,
+                    size,
+                    1,
+                    true
+                );
             }
         parent = torso;
     }
@@ -227,7 +239,7 @@ public sealed partial class Fernlicht
     void DrawGear(int suit, float swing)
     {
         float width = suit == 1 ? 1.07f : 1;
-        Part("newGearMast", .092f * width, .622f, -.36f, -.1f - mastSwing * cfg.antennaWobble, -.05f + swing * .06f);
+        DrawMast(width, swing);
         Put("newGearValve", -.106f * width, .335f, -.446f, 0, 0, valveTurn, .72f, .72f, .72f, true);
         // Der Auspuffdeckel öffnet sich bei Treffern und klappert beim schweren Atmen leicht
         float open = Max(Curve(gearHurt) * 1.1f, gearLevel * .8f);

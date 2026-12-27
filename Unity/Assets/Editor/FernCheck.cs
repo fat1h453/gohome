@@ -53,6 +53,7 @@ public static class FernCheck
             FernBlows.Check(Expect);
             FernWild.Check(Expect);
             FernGear.Check(NewWorld, KnownWorlds.Keys, Expect);
+            FernGear.CheckSaga(NewWorld, Expect);
             FernEnding.CheckPlaces(Expect);
             var nightWorld = NewWorld(42);
             FernNight.Check(nightWorld, Expect);
@@ -123,11 +124,15 @@ public static class FernCheck
                 Set(game, "gridOff", way == 1);
                 Call(game, "Resolve", a, b, c, radius, 1.19f, false);
                 results[way] = "";
-                foreach (string field in new[] { "solvedX", "solvedZ", "solvedFloor", "solvedRoof" })
+                foreach (
+                    string field in new[] { "solvedX", "solvedZ", "solvedFloor", "solvedRoof" }
+                )
                     results[way] += ((float)Get(game, field)).ToString("R") + " ";
                 if (way == 0 && (float)Get(game, "solvedX") != a)
                     touched++;
-                results[way] += ((float)Call(game, "Segment", a, b, c, dx, 0f, dz, .1f, false)).ToString("R");
+                results[way] += (
+                    (float)Call(game, "Segment", a, b, c, dx, 0f, dz, .1f, false)
+                ).ToString("R");
             }
             if (results[0] != results[1])
                 wrong++;
@@ -153,9 +158,13 @@ public static class FernCheck
         Call(game, "TickDrops", 1f / 90);
         Expect((bool)Get(game, "ropeDropped"), "Quest: Affe lässt das Seil nicht fallen");
         var rope = (Vector3)Get(game, "ropeDrop");
+        StandAt(game, rope.x + 3, rope.y, rope.z);
+        Touch(game);
+        Expect((int)Get(game, "ropes") == 0, "Quest: Seil kommt schon aus drei Metern");
         StandAt(game, rope.x + .8f, rope.y, rope.z);
-        Expect((int)Get(game, "action") == 1, "Quest: Seil wird nicht angeboten");
-        Act(game, 1);
+        Expect((int)Get(game, "action") != 1, "Quest: Seil braucht noch eine Taste");
+        Touch(game);
+        Expect((int)Get(game, "ropes") == 1, "Quest: Seil wird bei Berührung nicht aufgehoben");
         Expect((int)Get(game, "stage") == 1, "Quest: Seil bringt den Fortschritt nicht weiter");
         Set(game, "stinger", true);
         Call(game, "Assemble");
@@ -180,9 +189,12 @@ public static class FernCheck
         Expect((int)Get(game, "stage") == 8, "Quest: Gorilla bringt noch die Angel");
         var found = (Vector3)Get(game, "bootsDrop");
         StandAt(game, found.x + .8f, found.y, found.z);
-        Expect((int)Get(game, "action") == 17, "Quest: Stiefel werden nicht angeboten");
-        Act(game, 17);
-        Expect((bool)Get(game, "boots"), "Quest: Stiefel lassen sich nicht aufheben");
+        Touch(game);
+        Expect((bool)Get(game, "boots"), "Quest: Stiefel werden bei Berührung nicht aufgehoben");
+        Expect((bool)Call(game, "Stowing", "boots"), "Quest: Stiefel fliegen nicht an ihren Platz");
+        for (int i = 0; i < 180; i++)
+            Call(game, "TickStow", 1f / 90);
+        Expect(!(bool)Call(game, "Stowing", "boots"), "Quest: Stiefel kommen nie an");
         // Die Angel gibt es nur oben auf der Felsnadel
         float rodX = (float)Get(game, "dropX"),
             rodZ = (float)Get(game, "dropZ");
@@ -287,10 +299,8 @@ public static class FernCheck
             if (
                 !(bool)Get(tool, "live")
                 && !(bool)Get(tool, "shared")
-                && Array.IndexOf(
-                    new[] { "Camera", "Menus", "Hologram" },
-                    (string)Get(tool, "page")
-                ) < 0
+                && Array.IndexOf(new[] { "Camera", "Menus", "Hologram" }, (string)Get(tool, "page"))
+                    < 0
             )
                 Expect(
                     Value(tool) == (float)Get(tool, "standard"),
@@ -622,7 +632,19 @@ public static class FernCheck
         return count;
     }
 
-    /// <summary>Häufigkeit der Atmungskanister: 0 entfernt alle, 3 verdreifacht sie, 1 stellt die Welt wieder her.</summary>
+    static readonly string[] CanisterRates =
+    {
+        "canisterJungle",
+        "canisterAutumn",
+        "canisterDesert",
+        "canisterSnow",
+        "canisterWater",
+    };
+
+    /// <summary>
+    /// Häufigkeit der Atmungskanister: 0 entfernt alle, 3 verdreifacht sie, 1 stellt die Welt wieder her. Danach jedes
+    /// Biom für sich, auch die Wüste.
+    /// </summary>
     static void CheckStations()
     {
         foreach (int seed in KnownWorlds.Keys)
@@ -644,7 +666,9 @@ public static class FernCheck
             }
             void Rate(float rate)
             {
-                Set(tuning, "canisterRate", rate);
+                for (int k = 0; k < 5; k++)
+                    if (k != 2)
+                        Set(tuning, CanisterRates[k], rate);
                 Call(game, "UpdateStations");
                 foreach (IList list in new[] { props, solids, lamps })
                     Expect(
@@ -657,8 +681,11 @@ public static class FernCheck
             object spot = fires[0];
             Rate(1);
             Rate(.5f);
+            int half = 0;
+            foreach (int count in (int[])Get(game, "stationCount"))
+                half += Mathf.CeilToInt(count * .5f);
             Expect(
-                fires.Count == Mathf.CeilToInt(normal * .5f),
+                fires.Count == half,
                 $"Seed {seed}: halbe Häufigkeit ergibt {fires.Count} von {normal} Stationen"
             );
             Rate(0);
@@ -702,6 +729,30 @@ public static class FernCheck
             Set(game, "y", Get(extra, "y"));
             Call(game, "Nearby");
             Expect((int)Get(game, "nearestFire") >= 0, $"Seed {seed}: neue Station heilt nicht");
+
+            // Ein Biom allein: Die anderen behalten ihre Stationen
+            Rate(1);
+            int[] CountZones()
+            {
+                var zones = new int[5];
+                foreach (object fire in fires)
+                    zones[(int)Call(game, "Zone", Get(fire, "x"), Get(fire, "z"))]++;
+                return zones;
+            }
+            int[] usual = CountZones();
+            Expect(usual[2] == 0, $"Seed {seed}: Die Wüste hat schon bei 0 Stationen");
+            for (int k = 0; k < 5; k++)
+            {
+                Set(tuning, CanisterRates[k], 2f);
+                Call(game, "UpdateStations");
+                int[] now = CountZones();
+                for (int other = 0; other < 5; other++)
+                    Expect(
+                        other == k ? now[k] > usual[k] : now[other] == usual[other],
+                        $"Seed {seed}: Regler für Biom {k} ergibt in Biom {other} {now[other]} statt {usual[other]} Stationen"
+                    );
+                Set(tuning, CanisterRates[k], k == 2 ? 0f : 1f);
+            }
 
             Rate(1);
             List<object> after = Snapshot();
@@ -757,6 +808,13 @@ public static class FernCheck
         Call(game, "Nearby");
     }
 
+    /// <summary>Lässt die Beute zu Ende fallen und prüft einen Schritt lang die Berührung.</summary>
+    static void Touch(Fernlicht game)
+    {
+        Set(game, "clock", (float)Get(game, "clock") + 3);
+        Call(game, "TickStow", 1f / 90);
+    }
+
     static object Property(object target, string name) =>
         target.GetType().GetProperty(name, Any).GetValue(target);
 
@@ -767,7 +825,7 @@ public static class FernCheck
     }
 
     // Im Editor läuft Awake nicht. Es wird nur angelegt, was Welt und Quest brauchen.
-    static Fernlicht NewWorld(int seed)
+    public static Fernlicht NewWorld(int seed)
     {
         var game = new GameObject("FernCheck").AddComponent<Fernlicht>();
         Call(game, "Roll", seed);
@@ -775,7 +833,7 @@ public static class FernCheck
         return game;
     }
 
-    static string Fingerprint(Fernlicht game)
+    internal static string Fingerprint(Fernlicht game)
     {
         ulong hash = 14695981039346656037;
         void Add(float value)

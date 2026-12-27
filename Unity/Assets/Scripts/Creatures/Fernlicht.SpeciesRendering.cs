@@ -13,6 +13,7 @@ public sealed partial class Fernlicht
         public float still; // Gegenstück zu pace
         public float time; // Zeit für Ruhebewegungen
         public float step; // Schrittphase
+
         // Ablauf des Angriffs aus Fernlicht.Blows.cs. Alle Werte laufen stetig, auch bei einem Abbruch.
         public float windup; // Fortschritt des Ausholens: 0 bis 1 über die ganze Dauer
         public float held; // Spannung: 1 beim Ausholen, 0 ab dem Treffer. Alles aus windup damit malnehmen.
@@ -125,8 +126,11 @@ public sealed partial class Fernlicht
             e.z + Cos(e.dir) * forward,
             e.dir,
             e.slope * (1 - p.fallen),
-            1.5f * p.fallen + .09f * p.recoil * Sin(clock * 47) + .012f * p.angry * cfg.threat * Sin(clock * 39),
-            size * (1 + .022f * p.mood.sleep * Sin(clock * 1.5f + e.phase) + .07f * p.angry * cfg.threat)
+            1.5f * p.fallen
+                + (.16f * SleepTurn(e) + .035f * SleepBreath(e)) * p.mood.sleep * (1 - p.mood.hang)
+                + .09f * p.recoil * Sin(clock * 47)
+                + .012f * p.angry * cfg.threat * Sin(clock * 39),
+            size * (1 + .04f * p.mood.sleep * (SleepBreath(e) - .4f) + .07f * p.angry * cfg.threat)
         );
         MoodRoot(e, p.mood, size);
     }
@@ -413,7 +417,12 @@ public sealed partial class Fernlicht
                 .22f * end,
                 s * (.62f * Cos(phase) * p.pace - .25f * end),
                 (end > 0 ? .5f : .55f) * up - .45f * end * p.leap,
-                s * (.5f * Max(0, -Sin(phase)) * p.pace + (end > 0 ? .35f * up : 0) + 1.05f * p.mood.sleep),
+                s
+                    * (
+                        .5f * Max(0, -Sin(phase)) * p.pace
+                        + (end > 0 ? .35f * up : 0)
+                        + 1.05f * p.mood.sleep
+                    ),
                 s,
                 1,
                 1,
@@ -426,7 +435,8 @@ public sealed partial class Fernlicht
         {
             float bend =
                 .3f * Sin(p.step - .8f - i * .8f) * p.pace
-                + .16f * Sin(p.time * 1.6f - i * .9f) * p.still;
+                + .16f * Sin(p.time * 1.6f - i * .9f) * p.still
+                + (.52f + .03f * SleepBreath(e)) * p.mood.sleep; // im Schlaf legt er sich um den Körper
             Joint("lizardTail", 0, 0, i == 0 ? 0 : -.25f, bend, .06f, 0, i == 0 ? 1 : .8f);
         }
         parent = body;
@@ -435,7 +445,7 @@ public sealed partial class Fernlicht
             0,
             .055f,
             .38f,
-            .4f * Sin(p.time * 1.1f) * p.still * (1 - p.angry) - .1f * wave,
+            .55f * p.mood.sleep + .4f * Sin(p.time * 1.1f) * p.still * (1 - p.angry) - .1f * wave,
             .5f * up
                 - .1f * p.strike
                 + .1f * Sq(Max(0, Sin(p.time * 2.4f))) * p.still
@@ -458,9 +468,16 @@ public sealed partial class Fernlicht
         Matrix4x4 ground = parent;
         float hop = Abs(Sin(p.step)) * .09f * p.pace + .12f * p.leap;
         Mood mood = p.mood;
-        float up = Max(p.charge, mood.grip);
+        float up = Max(p.charge, mood.grip),
+            doze = Curve(mood.sleep) * mood.hang; // schläft kopfüber
         float tilt =
-            .16f + .5f * p.pace - .3f * up + .5f * p.strike + .85f * mood.bow + .22f * mood.push - .75f * mood.pull;
+            .16f
+            + .5f * p.pace
+            - .3f * up
+            + .5f * p.strike
+            + .85f * mood.bow
+            + .22f * mood.push
+            - .75f * mood.pull;
         Matrix4x4 trunk = Tilted(
             .575f + hop + .05f * up - .03f * p.pace + .01f * Sin(p.time * 2.6f),
             0,
@@ -476,6 +493,9 @@ public sealed partial class Fernlicht
             Vector3 hip = trunk.MultiplyPoint3x4(new Vector3(.09f * s, -.16f, 0));
             Vector3 foot = Step(hip.x, .02f, phase, .22f, .14f, p.pace);
             foot.y += hop * .7f + .2f * p.fallen;
+            // An der Liane hängen die Beine locker nach, im Schlaf zieht er sie an
+            foot.z += .1f * mood.grip * Sin(clock * 5 + s);
+            foot = Vector3.Lerp(foot, new Vector3(hip.x, .03f, .08f + .02f * s), doze);
             Limb("monkeyLeg", "monkeyFoot", hip, foot, .21f, .22f, 1, s);
 
             Vector3 shoulder = trunk.MultiplyPoint3x4(new Vector3(.175f * s, .17f, 0));
@@ -486,35 +506,78 @@ public sealed partial class Fernlicht
             );
             hand = Vector3.Lerp(
                 hand,
-                new Vector3(0, shoulder.y + .5f + .04f * Sin(clock * 26 + s * 1.5f), .08f),
+                new Vector3(
+                    0,
+                    shoulder.y
+                        + .5f
+                        + .04f * Sin(clock * 26 + s * 1.5f) * (1 - mood.grip)
+                        + .045f * s * mood.grip,
+                    .08f
+                ),
                 up
             );
             // Im Bogen vor dem Körper hoch. Auf geradem Weg streifte die Hand die Schulter und der Arm klappte um.
             hand.z += .34f * Sin(3.14159f * up);
             hand = Vector3.Lerp(hand, new Vector3(0, shoulder.y - .12f, .62f), p.strike);
             if (s > 0)
-                hand = Vector3.Lerp(
-                    hand,
-                    new Vector3(0, shoulder.y + .26f + .03f * Sin(clock * 19), .02f),
-                    scratch
-                ) + Vector3.forward * (.3f * Sin(3.14159f * scratch));
+                hand =
+                    Vector3.Lerp(
+                        hand,
+                        new Vector3(0, shoulder.y + .26f + .03f * Sin(clock * 19), .02f),
+                        scratch
+                    )
+                    + Vector3.forward * (.3f * Sin(3.14159f * scratch));
             // Am Felsen: beide Hände auf dem Stein, beim Zerren gestreckt
             hand = Vector3.Lerp(
                 hand,
-                new Vector3(0, shoulder.y + .06f + .05f * s, shoulder.z + .4f + .05f * Sin(p.time * 9)),
+                new Vector3(
+                    0,
+                    shoulder.y + .06f + .05f * s,
+                    shoulder.z + .4f + .05f * Sin(p.time * 9)
+                ),
                 Max(mood.push, mood.cling)
             );
-            hand = Vector3.Lerp(hand, new Vector3(0, shoulder.y - .1f + .04f * s, shoulder.z + .54f), mood.pull);
+            hand = Vector3.Lerp(
+                hand,
+                new Vector3(0, shoulder.y - .1f + .04f * s, shoulder.z + .54f),
+                mood.pull
+            );
             // Winken mit der rechten Hand, Verbeugung mit einer Hand am Bauch
             if (s > 0)
                 hand = Vector3.Lerp(
                     hand,
-                    new Vector3(0, shoulder.y + .42f + .06f * Cos(clock * 11), .16f + .2f * Sin(clock * 11)),
+                    new Vector3(
+                        0,
+                        shoulder.y + .42f + .06f * Cos(clock * 11),
+                        .16f + .2f * Sin(clock * 11)
+                    ),
                     mood.wave
                 );
             else
-                hand = Vector3.Lerp(hand, new Vector3(0, shoulder.y - .28f, shoulder.z + .16f), mood.bow);
+                hand = Vector3.Lerp(
+                    hand,
+                    new Vector3(0, shoulder.y - .28f, shoulder.z + .16f),
+                    mood.bow
+                );
+            // Im Schlaf verschränkt er die Arme vor der Brust und lässt sie beim Ausatmen sinken
+            hand = Vector3.Lerp(
+                hand,
+                new Vector3(
+                    0,
+                    shoulder.y - .1f + .03f * s + .025f * SleepBreath(e),
+                    shoulder.z + .2f
+                ),
+                doze
+            );
+            // Beide Hände greifen dieselbe Liane, dafür neigen sich die Arme zur Mitte
+            float inward = 20 * mood.grip + 26 * doze;
+            if (inward > .1f)
+                parent =
+                    ground
+                    * Matrix4x4.TRS(shoulder, Quaternion.Euler(0, 0, inward * s), Vector3.one)
+                    * Matrix4x4.Translate(-shoulder);
             Limb("monkeyArm", "monkeyHand", shoulder, hand, .26f, .31f, -1, s);
+            parent = ground;
         }
         parent = ground * trunk;
         Put("monkeyBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
@@ -877,7 +940,19 @@ public sealed partial class Fernlicht
     {
         if (p.lid != null)
             for (int s = -1; s <= 1; s += 2)
-                Put(p.lid, s * offset * .84f, height, forward - .025f, 0, 0, 0, .051f, .051f, .051f, true);
+                Put(
+                    p.lid,
+                    s * offset * .84f,
+                    height,
+                    forward - .025f,
+                    0,
+                    0,
+                    0,
+                    .051f,
+                    .051f,
+                    .051f,
+                    true
+                );
         // Im Angriff ziehen sich finstere Brauen über die Augen, und sie glühen rot, auch am Tag
         float fury = Sat(p.angry * cfg.threat);
         float wide = Mathf.Clamp(offset * .72f, .038f, .1f); // Augen und Kopf sind je Art verschieden groß

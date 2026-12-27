@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -220,6 +220,7 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet alle Anzeigen des laufenden Spiels.</summary>
     void DrawHud()
     {
+        DrawFlashWhite();
         HudElements();
         if (state == StatePlaying)
         {
@@ -343,7 +344,9 @@ public sealed partial class Fernlicht
             new Vector2(.06f, .72f),
         };
         for (int i = 1; i < 8; i++)
-            line.Add(new Vector2(.08f + .38f * Sin(i * .3926991f), .34f + .38f * Cos(i * .3926991f)));
+            line.Add(
+                new Vector2(.08f + .38f * Sin(i * .3926991f), .34f + .38f * Cos(i * .3926991f))
+            );
         line.Add(new Vector2(.06f, -.04f));
         line.Add(new Vector2(-.42f, -.04f));
         var leg = (new Vector2(.02f, -.06f), new Vector2(.48f, -.72f));
@@ -362,7 +365,10 @@ public sealed partial class Fernlicht
             float sight = Vector2.Distance(at, eye);
             Color color = Color.Lerp(yellow, Ink, Mathf.Clamp01((away - half) * size * .5f));
             // Lila Bauch am Stamm und am Bein, das Auge zuletzt
-            if (Vector2.Distance(at, new Vector2(-.42f, -.52f)) < .09f || Vector2.Distance(at, new Vector2(.34f, -.52f)) < .09f)
+            if (
+                Vector2.Distance(at, new Vector2(-.42f, -.52f)) < .09f
+                || Vector2.Distance(at, new Vector2(.34f, -.52f)) < .09f
+            )
                 color = violet;
             if (sight < .23f)
                 color = Color.Lerp(Color.white, Ink, Mathf.Clamp01((sight - .19f) * size * .5f));
@@ -485,10 +491,9 @@ public sealed partial class Fernlicht
         bool sprint = orbLevelUpType < 1.5f,
             boost = orbLevelUpType > 2.5f;
         string title = Txt("level.title"),
-            note = sprint
-                ? Txt("level.sprint", sprintSkillLevel)
-                : boost ? Txt("level.boost", boostSkillLevel, BoostHeight())
-                : Txt("level.health", hpSkillLevel, hpPerLevel);
+            note = sprint ? Txt("level.sprint", sprintSkillLevel)
+            : boost ? Txt("level.boost", boostSkillLevel, BoostHeight())
+            : Txt("level.health", hpSkillLevel, hpPerLevel);
         if (Blank(title) && Blank(note))
             return;
         Color accent =

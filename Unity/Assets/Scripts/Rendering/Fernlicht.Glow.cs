@@ -83,7 +83,7 @@ public sealed partial class Fernlicht
 
     /// <summary>Reichweite der festen Lichtquellen aus Place.</summary>
     float LightRange(string id) =>
-        id == "wood" ? Min(fireViewDistance, cfg.glowStation)
+        id == "wood" ? cfg.glowStation
         : id == "bloom" ? cfg.glowBloom
         : id == "ruin" ? cfg.glowRuin
         : cfg.seeLamps;
@@ -114,7 +114,10 @@ public sealed partial class Fernlicht
     {
         Shader.SetGlobalVector("_GlowFrom", new Vector3(x, y, z));
         // Der Lichtschein vor dem Iglu liegt neben dem Funkmast, beide rechnet Island.shader ohne Lichtquelle
-        Shader.SetGlobalFloat("_IglooGlow", Glow(cfg.glowIgloo, mastX + 6, mastZ + 5) * (1 - .75f * indoors));
+        Shader.SetGlobalFloat(
+            "_IglooGlow",
+            Glow(cfg.glowIgloo, mastX + 6, mastZ + 5) * (1 - .75f * indoors)
+        );
         Shader.SetGlobalFloat("_Indoors", indoors);
         Shader.SetGlobalVector("_Room", new Vector3(IglooX, iglooFloor, IglooZ));
         Shader.SetGlobalFloat("_MastGlow", Glow(cfg.glowMast, mastX, mastZ));
@@ -127,12 +130,52 @@ public sealed partial class Fernlicht
         }
         foreach (GlowKind kind in GlowKinds())
             kind.block.SetFloat("_GlowRange", Max(.01f, kind.range()));
+        stationBlock ??= new MaterialPropertyBlock();
+        stationBlock.SetFloat("_GlowRange", Max(.01f, cfg.glowStation));
+        stationBlock.SetFloat("_CanisterShow", Sat(cfg.canisterClear));
         SetAnimalGlow(null);
+    }
+
+    bool drawingStation; // gerade wird ein Atmungskanister samt Ring und Schein gezeichnet
+    MaterialPropertyBlock stationBlock;
+    MaterialPropertyBlock forcedGlow; // eigener Leuchtabstand für das, was gerade gezeichnet wird
+
+    /// <summary>
+    /// So weit werden Atmungskanister gezeichnet. Ein größerer Leuchtabstand zieht die Sichtweite mit, auch die der
+    /// Kamera, sonst endete das Leuchten an ihr.
+    /// </summary>
+    float StationSight => Max(fireViewDistance, cfg.glowStation);
+
+    /// <summary>
+    /// Schein eines entfernten Kanisters. Aus der Ferne wäre das Modell nur einen Bildpunkt groß, deshalb wächst der
+    /// Schein mit dem Abstand zur Kamera und bleibt so immer gleich groß zu sehen.
+    /// </summary>
+    void DrawStationHalo(Thing station)
+    {
+        float far = Dist(station.x - cx, station.z - cz),
+            shown = Sat((far - 14) / 26) * Glow(cfg.glowStation, station.x, station.z);
+        if (shown <= .01f || cfg.canisterHalo <= 0)
+            return;
+        Obj(
+            "light",
+            station.x,
+            station.y + 1.15f,
+            station.z,
+            clock * .4f,
+            cfg.canisterHalo
+                * shown
+                * (.1f + .0042f * far)
+                * (1 + .1f * Sin(clock * 2.1f + station.x))
+        );
     }
 
     /// <summary>Leuchtabstand eines Modells für den Zeichenaufruf, null = leuchtet immer.</summary>
     MaterialPropertyBlock GlowBlock(string id)
     {
+        if (drawingStation)
+            return stationBlock;
+        if (forcedGlow != null)
+            return forcedGlow;
         if (animalCut)
             return animalBlock; // blendet den Unterkörper grabender Tiere aus
         if (renderingPlayer || glowByModel == null)
@@ -162,13 +205,14 @@ public sealed partial class Fernlicht
 
     /// <summary>Leuchtabstand der schwebenden Lichter einer Wetterschicht, 0 = ohne Grenze.</summary>
     float LayerGlowRange(WeatherLayer layer) =>
-        layer.glow <= 0 ? 0
-        : Max(
-            .01f,
-            layer.biome == BiomeJungle ? cfg.glowFireflies
-                : layer.biome == BiomeAutumn ? cfg.glowSunDust
-                : cfg.glowSparks
-        );
+        layer.glow <= 0
+            ? 0
+            : Max(
+                .01f,
+                layer.biome == BiomeJungle ? cfg.glowFireflies
+                    : layer.biome == BiomeAutumn ? cfg.glowSunDust
+                    : cfg.glowSparks
+            );
 
     /// <summary>Früher galt ein Regler für Lampen, Leuchtblüten und Ruinen gemeinsam. Ein eigener Wert gilt für alle drei weiter.</summary>
     static void AdoptLampRange()

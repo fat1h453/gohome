@@ -139,6 +139,8 @@ public sealed partial class Fernlicht
             return !coat;
         if (id == "boulder")
             return BoulderDown;
+        if (id == TreeHull)
+            return cfg.treeSolid > .5f;
         if (id == IglooDoorId)
             return inuitDoor > .5f;
         return id != HiddenStation && id != HiddenCanister;
@@ -257,20 +259,14 @@ public sealed partial class Fernlicht
     )
     {
         float fraction = 1;
-        SolidsNear(
-            a,
-            c,
-            Max(Abs(dx), Abs(dz)) + radius,
-            out int[] list,
-            out int from,
-            out int to
-        );
+        SolidsNear(a, c, Max(Abs(dx), Abs(dz)) + radius, out int[] list, out int from, out int to);
         for (int j = from; j < to; j++)
         {
             Thing o = solids[list[j]];
             if (
                 Abs(o.x - a) > Abs(dx) + o.r + radius
                 || Abs(o.z - c) > Abs(dz) + o.r + radius
+                || cameraProbe && o.id == TreeHull // die Kamera prüft Stämme unten eigens
                 || !Exists(o.id)
             )
                 continue;
@@ -351,10 +347,19 @@ public sealed partial class Fernlicht
             if (p.id == "wood" || p.id == HiddenStation || p.id == HiddenCanister)
                 continue;
             BoxCollider box = SolidBody(p);
-            if (p.id == "pulse" || p.id.StartsWith("spool") || p.id == "resident" || p.id == IglooDoorId)
+            if (
+                p.id == "pulse"
+                || p.id.StartsWith("spool")
+                || p.id == "resident"
+                || p.id == IglooDoorId
+            )
                 pickups.Add(box);
             if (p == terminalHull)
                 terminalBody = box;
+            if (p == keyHull)
+                keyBody = box;
+            if (p == armHull)
+                armBody = box;
         }
         BuildStationBodies();
         for (int i = 0; i < creatures.Count + 3; i++)

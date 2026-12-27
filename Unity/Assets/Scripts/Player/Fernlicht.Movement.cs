@@ -48,6 +48,11 @@ public sealed partial class Fernlicht
     /// <summary>Bewegt die Spielfigur: Greifhaken, Laufen, Springen, Schwerkraft, Schritte und Sprint-Training.</summary>
     void Travel(float dt)
     {
+        if (DragonHolds)
+        {
+            CarryByDragon(dt);
+            return;
+        }
         if (grapple > 0)
         {
             if (HookFlying(dt))
@@ -87,6 +92,7 @@ public sealed partial class Fernlicht
             speed *= cfg.aimSpeed;
         u = Lerp(u, moveX * speed, dt * cfg.accel);
         w = Lerp(w, moveZ * speed, dt * cfg.accel);
+        KeyFlight();
         if (!BootJump(dt) && grounded && jump && !sneak)
         {
             v = cfg.jumpForce;
@@ -139,7 +145,8 @@ public sealed partial class Fernlicht
             }
             y = h;
             v = 0;
-            grounded = true;
+            // Der Speicherknopf wirft die Figur gleich wieder hoch
+            grounded = !LandsOnKey(h);
         }
         else
             grounded = false;
@@ -203,6 +210,7 @@ public sealed partial class Fernlicht
         peak = stepIndex;
         grapple = 0;
         ResetBoost();
+        keyFling = false;
         latch = 0;
         grounded = true;
         invul = 4;

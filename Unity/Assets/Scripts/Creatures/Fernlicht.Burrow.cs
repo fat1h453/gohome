@@ -20,6 +20,16 @@ public sealed partial class Fernlicht
         "burrowSnow",
         "burrowWater",
     };
+
+    // Zurück an die Oberfläche: erst dumpf im Boden, dann bricht der Bohrer durch und dreht frei
+    static readonly string[] RiseSounds =
+    {
+        "riseEarth",
+        "riseLeaves",
+        "riseSand",
+        "riseSnow",
+        "riseWater",
+    };
     static readonly string[] BurrowClods =
     {
         "kitClod",
@@ -36,7 +46,8 @@ public sealed partial class Fernlicht
     float RiseSeconds => Max(.4f, cfg.riseTime);
 
     /// <summary>Das Tier bohrt sich gerade nach oben und ist noch nicht angreifbar.</summary>
-    bool Emerging(Animal e) => e.rising && e.health <= 0 && e.death <= 0 && e.respawn <= RiseSeconds;
+    bool Emerging(Animal e) =>
+        e.rising && e.health <= 0 && e.death <= 0 && e.respawn <= RiseSeconds;
 
     /// <summary>Wie weit das Tier im Boden steckt: 0 = steht frei, 1 = verschwunden.</summary>
     float BurrowOf(Animal e)
@@ -86,7 +97,11 @@ public sealed partial class Fernlicht
         if (
             Edge(a, c) < -2.4f
             && Zone(a, c) == Zone(e.x, e.z)
-            && (swims ? H(a, c) < -1.3f : flies || Abs(H(a, c) - H(e.x, e.z)) < .3f + Dist(a - e.x, c - e.z))
+            && (
+                swims
+                    ? H(a, c) < -1.3f
+                    : flies || Abs(H(a, c) - H(e.x, e.z)) < .3f + Dist(a - e.x, c - e.z)
+            )
         )
         {
             e.x = a;
@@ -111,7 +126,7 @@ public sealed partial class Fernlicht
             return;
         int zone = Zone(e.x, e.z);
         if (was <= 0 || was >= 1)
-            DrillSound(e);
+            DrillSound(e, was >= 1);
         float now = done * 18,
             before = was * 18;
         if (done > .1f && done < .92f && Whole(now) != Whole(before))
@@ -119,17 +134,25 @@ public sealed partial class Fernlicht
                 e.x,
                 H(e.x, e.z) + .15f,
                 e.z,
-                zone == BiomeSnow || zone == BiomeWater ? "flake" : zone == BiomeJungle ? "coal" : "ember",
+                zone == BiomeSnow || zone == BiomeWater ? "flake"
+                    : zone == BiomeJungle ? "coal"
+                    : "ember",
                 5,
                 .085f
             );
     }
 
-    /// <summary>Bohrgeräusch, passend zum Boden des Bioms.</summary>
-    void DrillSound(Animal e)
+    /// <summary>Bohrgeräusch, passend zum Boden des Bioms und zur Richtung.</summary>
+    void DrillSound(Animal e, bool up)
     {
         if (cfg.drillVolume > 0 && D(e.x, e.z) < 34)
-            SoundAt(BurrowSounds[Zone(e.x, e.z)], cfg.drillVolume, e.x, H(e.x, e.z) + .3f, e.z);
+            SoundAt(
+                (up ? RiseSounds : BurrowSounds)[Zone(e.x, e.z)],
+                cfg.drillVolume,
+                e.x,
+                H(e.x, e.z) + .3f,
+                e.z
+            );
     }
 
     /// <summary>Lässt ein besiegtes Tier am Ende seiner Wartezeit auftauchen. Liefert true, solange es damit beschäftigt ist.</summary>
@@ -189,6 +212,13 @@ public sealed partial class Fernlicht
         e.dir = Random.Range(0, 6.283f);
         e.x = e.ox;
         e.z = e.oz;
+        // Der befreundete Gorilla taucht an seinem Bananenbaum wieder auf
+        if (e.kind == KindGorilla && ending == EndingFreed)
+        {
+            e.x = apeX + 1.6f;
+            e.z = apeZ + 2.4f;
+            return;
+        }
         if (e.kind == KindFish)
         {
             // Fische und Haie bleiben in ihrem Gewässer
@@ -398,7 +428,19 @@ public sealed partial class Fernlicht
         bool creature = creatureRendering;
         creatureRendering = false;
         float wide = radius * size * (.3f + .7f * morph);
-        Put("kitDrill", e.x, top, e.z, clock * 21, 0, 0, wide, Max(.01f, length * morph), wide, false);
+        Put(
+            "kitDrill",
+            e.x,
+            top,
+            e.z,
+            clock * 21,
+            0,
+            0,
+            wide,
+            Max(.01f, length * morph),
+            wide,
+            false
+        );
         DrawDirt(e, done, radius * Max(1, size));
         creatureRendering = creature;
         animalBlock ??= new MaterialPropertyBlock();

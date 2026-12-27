@@ -58,7 +58,16 @@ public sealed partial class Fernlicht
         dir = Atan2(ape.x - x, ape.z - z);
         JungleSound("gorillaHappy", .8f, ape.x, ape.y + 1.2f, ape.z);
         ape.mood.up = apeFollows ? .3f : 0;
-        if (Feedback(apeFollows ? Txt("feedback.follow", Txt(usingPad ? "prompt.pad" : "prompt.key")) : Txt("feedback.stay"), 2.6f, true, true))
+        if (
+            Feedback(
+                apeFollows
+                    ? Txt("feedback.follow", Txt(usingPad ? "prompt.pad" : "prompt.key"))
+                    : Txt("feedback.stay"),
+                2.6f,
+                true,
+                true
+            )
+        )
             speaker = 0;
     }
 
@@ -66,6 +75,11 @@ public sealed partial class Fernlicht
     void Accompany(int index, Animal e, float nightLevel, ref Mood goal, float dt)
     {
         apeHopPause = Max(0, apeHopPause - dt);
+        if (apeEating >= 0)
+        {
+            ShowSteps(e, 0, dt);
+            return;
+        }
         if (e.leapSpan > 0)
         {
             TickHop(e, dt);
@@ -106,7 +120,15 @@ public sealed partial class Fernlicht
         if (blocking)
         {
             float side = Delta(Atan2(e.x - x, e.z - z) - dir) < 0 ? -1.5f : 1.5f;
-            WalkFriend(index, e, e.x + Sin(dir + side) * 2, e.z + Cos(dir + side) * 2, 4.2f, dt, true);
+            WalkFriend(
+                index,
+                e,
+                e.x + Sin(dir + side) * 2,
+                e.z + Cos(dir + side) * 2,
+                4.2f,
+                dt,
+                true
+            );
             return;
         }
         apeRunning = gap > (apeRunning ? 1.1f : cfg.apeGap);
@@ -125,7 +147,11 @@ public sealed partial class Fernlicht
         float speed = Mathf.Clamp(gap * 1.5f, 1.6f, Max(cfg.apeRun, Dist(u, w) + 1.5f));
         float travel = WalkFriend(index, e, post.x, post.z, speed, dt, true);
         apeStuck = travel < speed * dt * .3f ? apeStuck + dt : Max(0, apeStuck - dt);
-        if (apeHopPause <= 0 && (apeStuck > .45f || Abs(post.y - e.y) > 2.4f && gap < 24) && HopTo(e, post, 3))
+        if (
+            apeHopPause <= 0
+            && (apeStuck > .45f || Abs(post.y - e.y) > 2.4f && gap < 24)
+            && HopTo(e, post, 3)
+        )
             apeStuck = 0;
     }
 
@@ -203,7 +229,12 @@ public sealed partial class Fernlicht
             SoundAt("gorillaAtk", .5f, e.x, e.y + 1, e.z);
             return;
         }
-        if (gap > 6.5f && gap < 20 && apeHopPause <= 0 && HopTo(e, new Vector3(foe.x, H(foe.x, foe.z), foe.z), 1.8f))
+        if (
+            gap > 6.5f
+            && gap < 20
+            && apeHopPause <= 0
+            && HopTo(e, new Vector3(foe.x, H(foe.x, foe.z), foe.z), 1.8f)
+        )
             return;
         float travel = WalkFriend(index, e, foe.x, foe.z, cfg.apeRun, dt, true);
         apeStuck = travel < cfg.apeRun * dt * .3f ? apeStuck + dt : 0;
@@ -221,25 +252,29 @@ public sealed partial class Fernlicht
     void ApeHits(Animal ape, Animal foe, float nightLevel)
     {
         float middle = foe.y + (foe.kind == KindBird ? 0 : SpeciesOf(foe).centre);
-        foe.health -= cfg.apePower;
+        foe.health -= ApeBlow(foe);
         foe.flash = .3f;
         foe.wind = 0;
         Burst(foe.x, middle, foe.z, "ember", 14, .13f);
         SoundAt("hit", .6f, foe.x, middle, foe.z);
         if (foe.health > 0)
+        {
+            if (foe.kind == KindYeti && !apeIce)
+                YetiStrikesBack(ape, foe);
             return;
+        }
         foe.health = 0;
         MaybeDropStar(foe.x, middle, foe.z);
         if (foe.kind == KindBird)
         {
             foe.death = BirdFall;
-            foe.respawn = Max(cfg.respawnTime, BirdFall);
+            StartRespawn(foe);
             if (diver >= 0 && birds[diver] == foe)
                 EndDive();
             return;
         }
         foe.death = 3.24f;
-        foe.respawn = Max(cfg.respawnTime, 3.24f);
+        StartRespawn(foe);
         foe.recovery = 0;
         foe.angry = false;
     }
@@ -250,7 +285,9 @@ public sealed partial class Fernlicht
         apeHopPause = .6f;
         for (int i = 0; i < 12; i++)
         {
-            float turn = Atan2(e.x - goal.x, e.z - goal.z) + (i % 2 == 0 ? 1 : -1) * .55f * ((i + 1) / 2),
+            float turn =
+                    Atan2(e.x - goal.x, e.z - goal.z)
+                    + (i % 2 == 0 ? 1 : -1) * .55f * ((i + 1) / 2),
                 gap = i == 0 ? .1f : beside * (i < 7 ? 1 : .6f),
                 a = goal.x + Sin(turn) * gap,
                 c = goal.z + Cos(turn) * gap;
@@ -262,7 +299,11 @@ public sealed partial class Fernlicht
                 return false;
             e.leapFrom = new Vector3(e.x, e.y, e.z);
             e.leapTo = new Vector3(a, H(a, c), c);
-            e.leapHeight = 1.4f + length * .16f + rise * .5f;
+            // Mit den Sprungstiefeln geht es im selben Verhältnis höher hinaus wie beim Angriff
+            e.leapHeight =
+                (1.4f + length * .16f)
+                    * (WearsBoots(e) ? ApeLeapHeight(e) / Max(1, cfg.apeLeapBare) : 1)
+                + rise * .5f;
             e.leapSpan = Max(.45f, length / 15 + rise * .03f);
             e.leapTime = 0;
             e.dir = Atan2(a - e.x, c - e.z);

@@ -20,13 +20,13 @@ To edit, open Unity in Unity Hub and load Assets/Scenes/Lumen.unity. Geometry an
 
 Saving (Windows version)
 
-Your progress is saved only at the floating terminal beside the crashed plane. Walk up to the green E and press E (X on a controller), as often as you like. The display shows the date and time of the last save in the format and time zone of your system.
+Your progress is saved only at the floating terminal beside the crashed plane. Jump onto the green button on the broken robot arm in front of it, as often as you like. It bounces you back to the ground. The display shows the date and time of the last save in the format and time zone of your system.
 There is no autosave. Quitting or restarting without saving loses everything since the last save: quest, equipment, skills and respawn item. Restart Game keeps the last save until you save again, and the next launch resumes it.
 Volumes, keys, HUD layout and texts are settings and are kept without the terminal.
 
 World generation
 
-Each launch and each new expedition gets a fresh seed. The crash site stays in the central jungle. The four outer regions exchange positions. The desert ledges change orientation together so the grapple route remains connected.
+Each new expedition gets a fresh seed. Loading a save brings back the same map, place, time of day, health and animals, so the compass stays the same. The crash site stays in the central jungle. The four outer regions exchange positions. The desert ledges change orientation together so the grapple route remains connected.
 
 During play press P and open World. New random seed rebuilds the terrain immediately. To replay a layout, enter a seed from 1 to 999999999 and select Apply seed. A rebuild returns you to the crash site and refreshes the wildlife. It retains your equipment, quest stage, health and skill progress. Restart Game starts a fresh expedition.
 
@@ -55,14 +55,14 @@ Biomes and wildlife
 Jungle: lizards, monkeys, parrots, gorilla. Autumn: foxes, squirrels, bees, birds, brown bears in chrome shoes. Snow: wolves, huskies, a rescue dog, polar bears with burning chrome knuckle dusters. Water: crabs, fish, sharks. Desert: beetles, scorpions, snakes, fire dinos, jet wasps that fire tiny rockets.
 A yellow exclamation mark means an animal has noticed you, a red one means it is about to strike. The screen edge glows on the side the danger comes from. Animals are stronger and more alert at night.
 
-Four animals come out only at night: an owl with rubber feet (autumn), a giant snail on four wheels (jungle), a yeti on a hovering skateboard (snow) and the king squid with its bubbles (water). The Inuit sleeps at night, his igloo stays shut until morning.
+Four animals come out only at night: a flying owl with rubber feet and propellers (autumn), a giant snail on tank tracks (jungle), a yeti on a hovering skateboard (snow) and the king squid with its bubbles (water). The Inuit sleeps at night, his igloo stays shut until morning.
 Animals are never killed. A defeated one runs away, turns into a drill and digs itself in. Later it digs back up somewhere in its biome. What an animal can drop is visible on it beforehand: look for the monkey carrying the rope.
 
 Respawn item
 
 Defeated enemies sometimes drop a yellow letter R with one eye and two propellers. It follows you like a pet. Press R (R3 on a controller) to place it, the compass shows where it is.
 If you die while carrying one, it helps you up on the spot and lets you breathe CO2. If you carry none but have placed one, that one carries you back to its place. Either way it says goodbye and flies away for good. You can only carry one, and placing a new one replaces the old one. The key can be changed under Options > Controls, all values are on the debug page Respawn Item.
-Save at the terminal to keep it. A placed item then returns to your backpack at the next launch, because every launch creates a new world.
+Save at the terminal to keep it. A placed item stands in the same place after loading.
 
 Editing texts
 
@@ -76,13 +76,16 @@ Game-Build\Fernlicht.exe -mute starts the game silently.
 
 Controller (Xbox layout, also Steam Deck)
 
-Left stick move, right stick look, A jump, X interact, B sneak, Y statistics, right stick click respawn item. LB or left stick click sprint, LT aim, RT or RB attack. Menu button pause, View button debug menu.
+Left stick move, right stick look, A jump, X interact, B sneak, Y statistics, right stick click respawn item, D-pad left or right switches between fists and snow glove. LB or left stick click sprint, LT aim, RT or RB attack. Menu button pause, View button debug menu.
 In the character editor: drag the explorer with the mouse, or use the arrow keys or right stick, to turn it.
 In menus: D-pad or left stick select, left and right change sliders, A confirm, X reset a debug value, LB and RB change page, B back.
 On Steam Deck, add Game-Build/Fernlicht.exe as a non-Steam game, force a Proton version in its compatibility settings and choose a gamepad controller layout.
 After you bring the fish, the Inuit invites you into the igloo and the story continues in the jungle. Jump boots: hold jump to charge a higher leap. Press E at the gorilla to let it follow you or stay.
+Items are picked up by touching them. Mouse wheel, 1 and 2 switch between fists and snow glove, Options > Controls changes the keys.
+The king squid drops an ice banana. Your gorilla eats it, grows two ice arms and can then beat the yeti, which drops a new antenna. Wear it and wait: something will come for you. Press E at the dragon to fly home.
+With the winter suit, four elves with two fireplaces keep you warm in the snow.
 
 Android
 
-Copy Android-Game-Build/Fernlicht.apk to the phone and open it there. Android asks for permission to install apps from this source. It needs a 64-bit ARM phone with Android 7.1 or newer. Use the on-screen buttons: USE does what E does on the keyboard, SNEAK and RUN stay on until you tap them again.
+The APK is not included. Run Unity-Android-Build.cmd to build it, then copy Android-Game-Build/Fernlicht.apk to the phone and open it there. Android asks for permission to install apps from this source. It needs a 64-bit ARM phone with Android 7.1 or newer. Use the on-screen buttons: USE does what E does on the keyboard, SNEAK and RUN stay on until you tap them again.
 Phones and tablets start with simple graphics and a lower resolution, and lower it further if the game runs slowly. Pause > Graphics changes both, along with the FPS limit. If it still stutters, choose the lowest resolution and a limit of 30 FPS.
