@@ -108,7 +108,9 @@ public sealed partial class Fernlicht : MonoBehaviour
         {
             syllable = (syllable + 1) % 3;
             Sound(
-                speaker == 2 ? "radioTalk" : ((speaker == 1 ? "old" : "talk") + syllable),
+                speaker == SpeakerApe ? "gorilla"
+                    : speaker == 2 ? "radioTalk"
+                    : ((speaker == 1 ? "old" : "talk") + syllable),
                 speaker == 2 ? .54f : .345f
             );
             chatter = speaker == 2 ? 2 : Rand(1.12f, 1.49f);

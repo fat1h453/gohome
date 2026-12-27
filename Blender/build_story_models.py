@@ -9,6 +9,7 @@ der Ursprung jedes Modells ist sein Drehpunkt. Zusammengesetzt werden die Teile 
   sea*, puffer*   WaterPlanet, Reef und PufferFish
   ship*, koala*, captain*          PirateShip und KoalaCrew
   ufo*, harpoon*, pirateHat        GorillaUfo
+  ape*, xPole, portrait, banana*   ApePlanet und ApePlanetRendering
 """
 import os
 
@@ -444,7 +445,337 @@ def ufo():
         net.ball(shape(TAU * k / 10, 0), 0.06, STEEL, 6, 4)
 
 
-for build in (sky, sea_outside, reef, fishes, screens, puffer, ship, koalas, captain, ufo):
+# ---------------------------------------------------------------- Gorillaplanet
+STONE = [(0.66, 0.60, 0.46), (0.60, 0.55, 0.43), (0.71, 0.65, 0.50)]
+MOSS, JADE, BANANA = (0.38, 0.55, 0.26), (0.25, 0.70, 0.55), (1.0, 0.84, 0.20)
+
+
+def banana(model, c, turn, size, tone=GOLD, flat=False):
+    """Banane in der Ebene z = c[2]; turn dreht sie, ihre Hohlseite zeigt danach entlang -y."""
+    c = Vector(c)
+    pts = []
+    for k in range(6):
+        a = -0.95 + 1.9 * k / 5
+        p = Vector((math.sin(a), math.cos(a) - 0.8, 0)) * size
+        pts.append(c + Matrix.Rotation(turn, 3, "Z") @ p)
+    model.loft([(p, size * r, size * r, tone) for p, r in zip(pts, (0.05, 0.17, 0.22, 0.22, 0.17, 0.05))], 6 if flat else 8)
+
+
+def ape_mask(model, c, size, stone=STONE[1]):
+    """Gorillagesicht als Relief, Blick nach -z."""
+    c = Vector(c)
+    at = lambda x, y, z: c + Vector((x, y, z)) * size
+    model.ball(c, (0.95 * size, 0.9 * size, 0.35 * size), stone, 14, 9)
+    model.box(at(0, 0.32, -0.33), (1.35 * size, 0.24 * size, 0.24 * size), STONE[0])
+    for s in SIDES:
+        model.ball(at(s * 0.34, 0.12, -0.33), 0.13 * size, JADE, 8, 6)
+        model.ball(at(s * 0.12, -0.18, -0.46), 0.08 * size, DARK, 7, 5)
+        model.ball(at(s * 0.95, 0.1, 0), (0.2 * size, 0.3 * size, 0.16 * size), stone, 8, 6)
+        model.spike(at(s * 0.3, -0.52, -0.4), at(s * 0.3, -0.75, -0.46), 0.07 * size, WHITE, None, 5)
+    model.ball(at(0, -0.22, -0.32), (0.34 * size, 0.18 * size, 0.18 * size), STONE[2], 10, 6)
+    model.box(at(0, -0.52, -0.34), (0.8 * size, 0.1 * size, 0.12 * size), DARK)
+
+
+def ape_isle():
+    rng = random.Random(11)
+    isle = Model("apeIsle")  # Mitte (0, 0, 8), Radius 41, Landegrube bei (0, 0, -20)
+    mid = Vector((0, 0, 8))
+    pit, hole = Vector((0, 0, -20)), 6.35
+    grass = [(0.42, 0.66, 0.28), (0.36, 0.60, 0.25), (0.50, 0.70, 0.30)]
+
+    def paint(p):
+        d = (p - Vector((0, 0, -3))).length
+        if abs(p.x) < 4.2 and -13.5 < p.z < 11 or d < 9:
+            return STONE[int(d * 1.7 + math.atan2(p.x, p.z + 3) * 3) % 3]
+        if (p - pit).length < 8.6:
+            return STONE[1]
+        return rng.choice(grass)
+
+    step = 1.6
+    n = int(42 / step) + 1
+    for i in range(-n, n):
+        for j in range(-n, n):
+            quad = [mid + Vector((x * step, 0, z * step)) for x, z in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
+            centre = sum(quad, Vector()) / 4
+            if (centre - mid).length > 41.5 or (centre - pit).length < hole + 1.3:
+                continue
+            isle.face(quad, paint(centre))
+    lathe(isle, pit, (0, 1, 0), [(0.02, hole + 2.4, STONE[1]), (0.06, hole + 0.5, GOLD), (0.06, hole, STONE[2]), (-1.4, hole, STONE[0]), (-3.4, hole - 0.4, DARK), (-3.4, 0, DARK)], 36)
+    # Unterseite: Fels mit Kristallen
+    ring = lambda k, r, y: mid + Vector((math.cos(TAU * k / 30) * r * (1 + 0.07 * math.sin(5 * k)), y, math.sin(TAU * k / 30) * r * (1 + 0.07 * math.cos(3 * k))))
+    levels = [(41.3, 0.0, grass[1]), (40.6, -1.8, (0.45, 0.36, 0.26)), (34, -6.5, (0.50, 0.42, 0.33)), (24, -14, (0.42, 0.36, 0.32)), (12, -23, (0.36, 0.31, 0.32)), (3, -31, (0.30, 0.27, 0.32))]
+    for (r0, y0, tone), (r1, y1, _) in zip(levels, levels[1:]):
+        for k in range(30):
+            isle.face([ring(k, r0, y0), ring(k + 1, r0, y0), ring(k + 1, r1, y1), ring(k, r1, y1)], tone)
+    for k in range(26):
+        a, r = 2.4 * k, 9 + 1.1 * k
+        base = mid + Vector((math.cos(a) * r, -26 + 0.65 * r, math.sin(a) * r))
+        isle.spike(base, base + Vector((rng.uniform(-1, 1), -rng.uniform(2, 4.5), rng.uniform(-1, 1))), 0.8, JADE, GLOW, 6)
+    # Bananenstauden, Farn und Steine
+    for k in range(26):
+        a = 0.75 + 4.8 * k / 25 - PI / 2 + 0.3 * math.sin(k * 5)
+        r = rng.uniform(27, 37)
+        p = mid + Vector((math.cos(a) * r, 0, math.sin(a) * r))
+        if abs(p.x) < 19 and p.z > 6 or (p - pit).length < 11:
+            continue
+        h = rng.uniform(3.2, 5.2)
+        isle.tube([p, p + Vector((0.2, h * 0.5, 0.1)), p + Vector((0.1, h, 0))], 0.24, (0.55, 0.50, 0.26), 7)
+        top = p + Vector((0.1, h, 0))
+        for j in range(7):
+            b = TAU * j / 7 + k
+            d = Vector((math.cos(b), 0, math.sin(b)))
+            w = Vector((-d.z, 0, d.x)) * 0.42
+            m = top + d * 1.4 + Vector((0, 0.75, 0))
+            double(isle, [top, m + w, top + d * 2.9 - Vector((0, 0.2, 0)), m - w], ((0.35, 0.70, 0.25), (0.45, 0.78, 0.30))[j % 2])
+        for j in range(5):
+            b = TAU * j / 5
+            banana(isle, top + Vector((0.25 * math.cos(b), -0.45, 0.25 * math.sin(b))), b, 0.22, BANANA, True)
+    for k in range(18):
+        a = rng.uniform(0, TAU)
+        p = mid + Vector((math.cos(a) * 38, 0.2, math.sin(a) * 38))
+        isle.ball(p, (rng.uniform(0.6, 1.5), rng.uniform(0.5, 1.2), rng.uniform(0.6, 1.4)), rng.choice(STONE), 7, 5)
+
+
+def ape_temple():
+    rng = random.Random(5)
+    temple = Model("apeTemple")  # Vorderkante bei z = 0, 32 tief, 31 breit; Tor bei x = 0
+    rise, inset, wide, deep = 2.1, 2.2, 15.5, 32
+
+    def wall(p, u, v, nu, nv, tones=STONE):
+        """Mauer aus Quadern: Ecke p, Kanten u und v."""
+        p, u, v = Vector(p), Vector(u), Vector(v)
+        for i in range(nu):
+            for j in range(nv):
+                tone = rng.choice(tones)
+                if rng.random() < 0.10:
+                    tone = mix(tone, MOSS, 0.6)
+                temple.face([p + u * (i / nu) + v * (j / nv), p + u * ((i + 1) / nu) + v * (j / nv), p + u * ((i + 1) / nu) + v * ((j + 1) / nv), p + u * (i / nu) + v * ((j + 1) / nv)], tone)
+
+    for k in range(6):
+        w, z0, z1, y = wide - inset * k, inset * k, deep - inset * k, rise * k
+        n = max(3, int(w))
+        if y < 6.2:  # vorne bleibt die Oeffnung fuer das Tor frei
+            for s in SIDES:
+                wall((s * 4.4, y, z0), (s * (w - 4.4), 0, 0), (0, rise, 0), max(2, int(n * 0.7)), 2)
+        else:
+            wall((-w, y, z0), (2 * w, 0, 0), (0, rise, 0), 2 * n, 2)
+        wall((-w, y, z1), (2 * w, 0, 0), (0, rise, 0), 2 * n, 2)
+        for s in SIDES:
+            wall((s * w, y, z0), (0, 0, z1 - z0), (0, rise, 0), n + 6, 2)
+            temple.box((s * (w + 0.1), y + rise - 0.15, (z0 + z1) / 2), (0.35, 0.34, z1 - z0 + 0.4), STONE[2])
+        for z in (z0 - 0.1, z1 + 0.1):
+            if z > 1 and y < 6.2 and z == z0 - 0.1 or k == 0 and z < 1:
+                for s in SIDES:
+                    temple.box((s * (w + 4.4) / 2, y + rise - 0.15, z), (w - 4.4, 0.34, 0.35), STONE[2])
+            else:
+                temple.box((0, y + rise - 0.15, z), (2 * w + 0.4, 0.34, 0.35), STONE[2])
+        # Absatz: Rahmen aus vier Platten, das Innere bleibt fuer die Halle hohl
+        w2, za, zb, top = w - inset, z0 + inset, z1 - inset, y + rise
+        for s in SIDES:
+            temple.face([(s * w, top, z0), (s * w, top, z1), (s * w2, top, zb), (s * w2, top, za)], MOSS if k % 2 else STONE[1])
+        temple.face([(-w, top, z1), (w, top, z1), (w2, top, zb), (-w2, top, zb)], MOSS if k % 2 else STONE[1])
+        temple.face([(-w, top, z0), (w, top, z0), (w2, top, za), (-w2, top, za)], MOSS if k % 2 else STONE[1])
+        if k < 5:
+            for s in SIDES:  # Bananenranken und Jade an den Ecken
+                temple.box((s * (w - 0.6), y + rise * 0.5, z0 - 0.12), (0.8, 1.0, 0.2), JADE)
+                banana(temple, (s * (w - 0.6), y + rise * 0.5, z0 - 0.3), 0.4 * s, 0.42)
+    # Dach und Schrein
+    y, w = rise * 6, wide - inset * 6
+    zc = deep / 2
+    temple.face([(-w, y, inset * 6), (w, y, inset * 6), (w, y, deep - inset * 6), (-w, y, deep - inset * 6)], STONE[0])
+    temple.box((0, y + 1.6, zc), (4.4, 3.2, 4.0), STONE[1], (0, 0, 0), 0.86)
+    temple.box((0, y + 3.5, zc), (5.2, 0.7, 4.8), STONE[2])
+    ape_mask(temple, (0, y + 1.8, zc - 2.1), 1.15)
+    banana(temple, (0, y + 5.2, zc), 0, 1.7, BANANA)
+    # Treppen links und rechts des Tors
+    for s in SIDES:
+        for k in range(18):
+            h = rise * 3 * (k + 1) / 18
+            temple.box((s * 6.6, h / 2, -2.6 + inset * 3 * k / 18 + 1.3), (2.6, h, 2.9), STONE[k % 3])
+    # Torhaus mit Gorillagesicht
+    for s in SIDES:
+        temple.box((s * 3.45, 3.1, 2.4), (1.9, 6.2, 8.8), STONE[1])
+        temple.box((s * 3.45, 2.6, -2.15), (1.3, 0.5, 0.3), GOLD)
+        for k in range(3):
+            banana(temple, (s * 3.45, 1.0 + 1.4 * k, -2.2), 0.5 * s, 0.4)
+    temple.box((0, 6.1, 2.4), (8.8, 1.7, 8.8), STONE[0])
+    temple.box((0, 5.1, -2.15), (5.0, 0.35, 0.5), GOLD)
+    ape_mask(temple, (0, 7.9, -1.6), 1.7)
+    # Innen: Gang und Halle. Halle 16 breit, z von 7 bis 24, 8 hoch
+    dark = [mix(c, (0.42, 0.24, 0.20), 0.45) for c in STONE]
+    wall((-8, 0, 7), (0, 0, 17.4), (0, 8, 0), 12, 6, dark)
+    wall((8, 0, 7), (0, 0, 17.4), (0, 8, 0), 12, 6, dark)
+    wall((-8, 0, 24.4), (16, 0, 0), (0, 8, 0), 12, 6, [mix((0.45, 0.12, 0.14), c, 0.25) for c in STONE])
+    wall((-8, 8, 7), (16, 0, 0), (0, 0, 17.4), 8, 8, dark)
+    for s in SIDES:
+        wall((s * 2.5, 0, 7), (s * 5.5, 0, 0), (0, 8, 0), 4, 6, dark)
+    wall((-2.5, 5.2, 7), (5, 0, 0), (0, 2.8, 0), 4, 2, dark)
+    for i in range(16):
+        for j in range(26):
+            x, z = -8 + i, -1.6 + j
+            if z < 7 and abs(x + 0.5) > 2.6:
+                continue
+            red = abs(x + 0.5) < 1.6
+            temple.face([(x, 0.015, z), (x + 1, 0.015, z), (x + 1, 0.015, z + 1), (x, 0.015, z + 1)], (0.62, 0.12, 0.16) if red else (GOLD if abs(x + 0.5) < 2.2 and z > 7 else dark[(i + j) % 3]))
+    for s in SIDES:
+        for z in (10.5, 17):
+            lathe(temple, (s * 5.2, 0, z), (0, 1, 0), [(0, 0.75, GOLD), (0.35, 0.75, GOLD), (0.4, 0.5, STONE[2]), (3.8, 0.46, JADE), (4.1, 0.46, JADE), (4.2, 0.48, STONE[2]), (7.2, 0.55, GOLD), (7.5, 0.85, GOLD), (8, 0.9, GOLD)], 12)
+            for k in range(5):
+                a = TAU * k / 5
+                banana(temple, (s * 5.2 + 0.62 * math.cos(a), 7.0, z + 0.62 * math.sin(a)), 0, 0.3)
+        for k, z in enumerate((13.8, 20.6)):  # Vitrinen
+            temple.box((s * 7.2, 0.55, z), (1.1, 1.1, 1.1), STONE[2])
+            temple.box((s * 7.2, 1.14, z), (1.25, 0.1, 1.25), GOLD)
+            if (k + (s > 0)) % 2:
+                temple.ball((s * 7.2, 1.75, z), (0.5, 0.52, 0.5), (0.45, 0.42, 0.40), 9, 7)
+                temple.torus((s * 7.2, 1.75, z), (0.3, 1, 0), 0.52, 0.05, GOLD, 14, 5)
+            else:
+                banana(temple, (s * 7.2, 1.7, z), 0, 0.55, BANANA)
+
+
+def ape_things():
+    relic = Model("apeRelic")  # schwebender Steinblock mit Jade, 1 breit
+    relic.box((0, 0, 0), (1.2, 0.9, 1.0), STONE[1], (0.2, 0.3, 0.1), 0.8)
+    relic.box((0.1, 0.55, 0), (0.8, 0.3, 0.8), MOSS, (0.2, 0.3, 0.1))
+    relic.spike((0, -0.4, 0), (0, -1.2, 0), 0.3, JADE, GLOW, 5)
+    torch = Model("apeTorch")
+    lathe(torch, (0, 0, 0), (0, 1, 0), [(0, 0.34, STONE[1]), (0.25, 0.30, STONE[2]), (0.3, 0.16, STONE[0]), (1.7, 0.14, STONE[1]), (1.8, 0.34, GOLD), (2.2, 0.42, GOLD), (2.2, 0.3, DARK), (2.0, 0, DARK)], 10)
+    stand = Model("poleStand")  # Pfosten hinter dem X, Nabe auf 2.4
+    stand.box((0, 0.15, 0), (2.4, 0.3, 1.4), STONE[2])
+    lathe(stand, (0, 0.3, 0.1), (0, 1, 0), [(0, 0.42, STONE[0]), (0.6, 0.28, STONE[1]), (2.1, 0.24, STONE[0]), (2.5, 0.3, GOLD), (2.6, 0, GOLD)], 10)
+    lathe(stand, (0, 2.4, 0.1), (0, 0, -1), [(0, 0.34, BRASS), (0.25, 0.30, STEEL), (0.4, 0.18, STEEL)], 12)
+    for k in range(10):
+        a = TAU * k / 10
+        stand.box((0.42 * math.cos(a), 2.4 + 0.42 * math.sin(a), 0.0), (0.12, 0.12, 0.16), BRASS, (0, 0, a))
+    cross = Model("xPole")  # Nabe im Ursprung, Balken zu Haenden und Fuessen
+    wood = (0.45, 0.28, 0.17)
+    for s in SIDES:
+        for tip in (Vector((s * 0.98, 1.18, 0)), Vector((s * 0.74, -1.40, 0))):
+            cross.tube([(0, 0, 0), tip * 0.5, tip], 0.15, wood, 8)
+            cross.ball(tip, 0.19, GOLD, 9, 6)
+            for t in (0.42, 0.86):
+                cross.torus(tip * t, tip, 0.16, 0.035, STEEL, 12, 5)
+    lathe(cross, (0, 0, 0.2), (0, 0, -1), [(0, 0.36, BRASS), (0.3, 0.36, BRASS), (0.38, 0.2, GOLD), (0.4, 0, GLOW)], 14)
+    clamp = Model("magShackle")  # Magnetfessel um Hand- oder Fussgelenk, Achse y
+    clamp.torus((0, 0, 0), (0, 1, 0), 0.15, 0.05, STEEL, 14, 6)
+    clamp.torus((0, 0.06, 0), (0, 1, 0), 0.15, 0.022, GLOW, 14, 4)
+    clamp.torus((0, -0.06, 0), (0, 1, 0), 0.15, 0.022, GLOW, 14, 4)
+    for s, tone in ((-1, (0.9, 0.2, 0.2)), (1, (0.25, 0.4, 0.95))):
+        clamp.box((s * 0.2, 0, 0.03), (0.09, 0.17, 0.13), tone)
+        clamp.box((s * 0.2, 0, 0.12), (0.09, 0.17, 0.06), WHITE)
+    crown = Model("bananaCrown")  # Krone aus Bananen
+    crown.torus((0, 0.06, 0), (0, 1, 0), 0.42, 0.06, GOLD, 20, 6)
+    for k in range(9):
+        a = TAU * k / 9
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        pts = [d * 0.42 + Vector((0, 0.08, 0)), d * 0.50 + Vector((0, 0.24, 0)), d * 0.50 + Vector((0, 0.42, 0)), d * 0.40 + Vector((0, 0.58, 0))]
+        crown.loft([(p, r, r, tone) for p, r, tone in zip(pts, (0.05, 0.085, 0.075, 0.02), (BANANA, BANANA, BANANA, (0.45, 0.30, 0.12)))], 7)
+        crown.ball(d * 0.47 + Vector((0, 0.06, 0)), 0.045, ((0.9, 0.15, 0.25), JADE)[k % 2], 6, 4)
+    cape = Model("apeCape")  # Umhang, oben im Ursprung
+    for i in range(6):
+        for j in range(5):
+            at = lambda p, q: Vector(((-0.55 + 1.1 * p / 6) * (1 + 0.09 * q), -0.3 * q, -0.08 - 0.05 * q + 0.05 * math.sin(p * 2 + q)))
+            double(cape, [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], GOLD if j == 4 or i in (0, 5) else (0.66, 0.10, 0.18))
+    cape.torus((0, 0.02, 0.06), (0, 0.4, 1), 0.5, 0.07, WHITE, 16, 5, 0.4)
+    key = Model("ufoKey")  # Zugang: goldene Banane mit leuchtender Karte
+    banana(key, (0, 0, 0), 0, 0.17, BANANA)
+    key.box((0, -0.03, 0.05), (0.12, 0.08, 0.015), DARK)
+    key.box((0, -0.03, 0.06), (0.08, 0.045, 0.01), GLOW)
+    key.torus((0.17, -0.04, 0), (0, 0, 1), 0.04, 0.012, STEEL, 10, 4)
+
+
+def frame_and_painting():
+    half_w, half_h = 4.0, 3.24  # Bild 8 x 6.48
+    frame = Model("bananaFrame")  # goldene Bananen, Blick nach +z
+    frame.box((0, 0, -0.12), (2 * half_w + 0.5, 2 * half_h + 0.5, 0.16), (0.30, 0.18, 0.10))
+    count_x, count_y = 13, 10
+    for k in range(count_x):
+        x = -half_w + 2 * half_w * k / (count_x - 1)
+        for s in SIDES:
+            banana(frame, (x, s * (half_h + 0.22), 0.05 + 0.05 * (k % 2)), (0 if s > 0 else PI) + 0.12 * (-1) ** k, 0.46, ((1.0, 0.62, 0.10), (1.0, 0.72, 0.16))[k % 2])
+    for k in range(count_y):
+        y = -half_h + 2 * half_h * k / (count_y - 1)
+        for s in SIDES:
+            banana(frame, (s * (half_w + 0.22), y, 0.05 + 0.05 * (k % 2)), -s * PI / 2 + 0.12 * (-1) ** k, 0.46, ((1.0, 0.62, 0.10), (1.0, 0.72, 0.16))[k % 2])
+    for sx in SIDES:
+        for sy in SIDES:
+            for k in range(3):
+                banana(frame, (sx * (half_w + 0.3), sy * (half_h + 0.3), 0.16), math.atan2(-sx, sy) + 0.55 * (k - 1), 0.62, (1.0, 0.70, 0.14))
+            frame.ball((sx * (half_w + 0.3), sy * (half_h + 0.3), 0.3), 0.2, (0.85, 0.12, 0.25), 10, 7)
+    paint_portrait(half_w, half_h)
+
+
+def paint_portrait(half_w, half_h):
+    """Oelgemaelde aus einzelnen Pinselstrichen. Vorlage: portrait.png, drei Bilder aus dem Spiel nebeneinander
+    (normal, andere Haut, andere Haare). Striche auf Haut und Haar tragen die Kennung, mit der das Spiel sie in den
+    Farben der eigenen Figur zeichnet."""
+    import numpy as np
+
+    image = bpy.data.images.load(os.path.join(HERE, "portrait.png"))
+    w, h = image.size
+    data = np.array(image.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, :3]
+    w //= 3
+    plain, skin, hair = data[:, :w], data[:, w : 2 * w], data[:, 2 * w :]
+    is_skin, is_hair = np.abs(plain - skin).sum(2) > 0.12, np.abs(plain - hair).sum(2) > 0.12
+
+    def blur(a, r):
+        for axis in (0, 1):
+            a = sum(np.roll(a, k, axis) for k in range(-r, r + 1)) / (2 * r + 1)
+        return a
+
+    # Abendlicht: heller, waermer und farbiger als das Vorbild, oben links kommt die Sonne herein
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    sun = np.exp(-(((xs / w - 0.42) / 0.5) ** 2 + ((ys / h - 0.52) / 0.42) ** 2))[:, :, None]
+    marked = (is_skin | is_hair)[:, :, None]
+    lifted = np.clip(plain, 0, 1) ** 0.72
+    grey = lifted.mean(2, keepdims=True)
+    warm = grey + (lifted - grey) * 1.45
+    warm = warm * np.array([1.16, 1.04, 0.84]) + sun * np.array([0.26, 0.15, 0.02]) * (0.35 + grey)
+    plain = np.where(marked, np.clip(lifted * 1.25, 0, 1), np.clip(warm, 0.03, 1)).astype(np.float32)
+    # Fels, Gorilla und Figur werden feiner gemalt als der Wald
+    fine = blur(marked[:, :, 0].astype(np.float32), 30) > 0.004
+    fine |= ((xs / w - 0.70) / 0.24) ** 2 + ((ys / h - 0.42) / 0.44) ** 2 < 1
+    light = blur(plain, 2).mean(2)
+    gy, gx = np.gradient(blur(light, 3))
+    rng = random.Random(8)
+    canvas = Model("portrait", 0)
+    painted = blur(plain, 14)
+    # Grundierung, damit zwischen den Strichen nichts durchscheint
+    for a in range(20):
+        for b in range(16):
+            c = painted[int((b + 0.5) / 16 * h), int((a + 0.5) / 20 * w)]
+            x0, y0, dx, dy = -half_w + a * half_w / 10, -half_h + b * half_h / 8, half_w / 10, half_h / 8
+            canvas.face([(x0, y0, 0), (x0 + dx, y0, 0), (x0 + dx, y0 + dy, 0), (x0, y0 + dy, 0)], tuple(float(v) for v in c))
+    depth = 0.0
+    for size, radius, limit, spread in ((0.34, 9, 0.0, 0.05), (0.18, 5, 0.08, 0.04), (0.10, 2, 0.10, 0.03), (0.058, 1, 0.11, 0.015)):
+        soft = blur(plain, radius)
+        error = np.abs(soft - painted).sum(2)
+        step = size * 0.62
+        spots = [(-half_w + step * (i + 0.5), -half_h + step * (j + 0.5)) for i in range(int(2 * half_w / step)) for j in range(int(2 * half_h / step))]
+        rng.shuffle(spots)
+        for px, py in spots:
+            px, py = px + rng.uniform(-0.4, 0.4) * step, py + rng.uniform(-0.4, 0.4) * step
+            i, j = int((px + half_w) / (2 * half_w) * (w - 1)), int((py + half_h) / (2 * half_h) * (h - 1))
+            if not (0 <= i < w and 0 <= j < h) or error[j, i] < limit * (0.8 if fine[j, i] else 1.7):
+                continue
+            tag = 41 if is_skin[j, i] and size < 0.2 else 82 if is_hair[j, i] and size < 0.2 else 255
+            turn = math.atan2(gx[j, i], -gy[j, i]) if abs(gx[j, i]) + abs(gy[j, i]) > 0.004 else 0.5 * math.sin(px * 1.1) + 0.7 * math.cos(py * 1.3 + px * 0.4)
+            c = plain[j, i] if radius == 1 or tag != 255 else soft[j, i]
+            shade = rng.uniform(-spread, spread)
+            c = tuple(max(0.02, min(1, float(v) + shade)) for v in c)
+            along = Vector((math.cos(turn), math.sin(turn), 0)) * size * rng.uniform(0.75, 1.15)
+            across = Vector((-math.sin(turn), math.cos(turn), 0)) * size * rng.uniform(0.3, 0.42)
+            o = Vector((px, py, 0.01 + depth))
+            depth += 0.000005
+            clip = lambda p: Vector((max(-half_w, min(half_w, p.x)), max(-half_h, min(half_h, p.y)), p.z))
+            ring = [clip(o + along * a + across * b) for a, b in ((-1, 0), (-0.7, 0.9), (0.6, 1), (1, 0.1), (0.7, -0.9), (-0.6, -1))]
+            canvas.faces.append((ring, c + (tag / 255,)))
+        painted = np.where((error >= limit)[:, :, None], soft, painted)
+    # Signatur unten rechts: eine kleine Banane
+    banana(canvas, (half_w - 0.35, -half_h + 0.3, 0.06), 0.4, 0.14, BANANA, True)
+
+
+for build in (sky, sea_outside, reef, fishes, screens, puffer, ship, koalas, captain, ufo, ape_isle, ape_temple, ape_things, frame_and_painting):
     build()
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 target = args[0] if args else os.path.join(HERE, "..", "Unity", "Assets", "Resources", "StoryModels.bytes")

@@ -13,7 +13,8 @@ public sealed partial class Fernlicht
     float bOpacity = 0; // Deckkraft der Sprechblase
     float bSize = 1; // Größe der Sprechblase
     int speaker = 0; // Sprecher: 0 = Spielfigur, 1 = Inuit, 2 = Funk, 3 = Seestern
-    const int SpeakerStar = 3;
+    const int SpeakerStar = 3,
+        SpeakerApe = 4; // König der Gorillas
 
     /// <summary>Vorbereiteter Satz: Sprecher, Dauer in Sekunden und Schlüssel des Textes in textTable.</summary>
     readonly struct SpokenLine
@@ -155,6 +156,11 @@ public sealed partial class Fernlicht
             px = host.x;
             py = host.y + HostHead + .62f;
             pz = host.z;
+        }
+        else if (speaker == SpeakerApe && InRealm && StoryPlace == PlaceApes)
+        {
+            Vector3 king = ApesPoint(ApeKing.at);
+            (px, py, pz) = (king.x, king.y + 2.6f * cfg.apeKingSize, king.z);
         }
         else
             py -= .4f * visitSeat;

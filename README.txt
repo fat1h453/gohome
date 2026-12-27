@@ -84,6 +84,7 @@ After you bring the fish, the Inuit invites you into the igloo and the story con
 Items are picked up by touching them. Mouse wheel, 1 and 2 switch between fists and snow glove, Options > Controls changes the keys.
 Rope and stinger combine into the grapple in front of your eyes.
 The defeated king squid kneels and offers you an ice banana, walk up to it to take it. Your gorilla eats it, grows two ice arms and can then beat the yeti, which drops a new antenna. Wear it and wait: something will come for you. Press E at the dragon to fly home.
+Attack the king or queen in the wooden castle and a long journey begins: a dragon duel, a water planet, a pirate ship and the planet of the gorillas. In the water, forward and backward are throttle, left and right the rudder, jump rises and sneak dives. The gorillas' UFO is open at the top, jump in to fly.
 With the winter suit, four flying elves with two fireplaces follow you through the snow and keep you warm.
 Once the jungle animals are your friends, they rejoice every time you pass by.
 

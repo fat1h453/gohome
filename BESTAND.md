@@ -438,3 +438,10 @@ Der Code liegt in `Scripts/Story`, die Modelle baut `Blender/build_story_models.
 - **Kugelfisch:** öffnet das Maul und saugt die Figur ein. Innen liegt dasselbe Gewässer. Nach dem dritten Fisch wird das Bild schwarz (`PufferFish`).
 - **Piratenschiff:** Erwachen mit Blinzeln und schwankender Kamera, sechs Koalas mit Säbelarmen und Holzbeinen, Kapitän aus Bambus mit Kanonenhand (`PirateShip`, `KoalaCrew`, Seite Pirate Ship). Jeder Treffer stößt zurück, über die Reling oder nach drei Treffern gehen sie über Bord.
 - **UFO:** drei Gorillas mit Piratenhut und Harpune. Ist die Mannschaft weg, brennt das Schiff. Ein Sprung über die rechte Reling trägt zum UFO, dort fällt das Netz, danach Zeitsprung und Blitz (`GorillaUfo`).
+## 29. KI-PLAN4 vom 27.12.2026 (Commit `0cabaaa`): Gorillaplanet und Rückkehr
+
+- **Gorillaplanet:** schwebende Insel mit Maya-Tempel, das UFO landet davor in seiner Grube (`ApePlanet`, `ApePlanetRendering`, Seite Gorilla Planet).
+- **X-Pfahl:** Magnetfesseln an Händen und Füßen, der Pfahl dreht sich mit der Figur. Sechs Gorillas trommeln und legen die Harpunen an, dann hält der König mit der Bananenkrone alle auf.
+- **Ausstellungsraum:** Der König geht voran und wartet, wenn die Figur zurückbleibt. Am Ende der Halle hängt das Gemälde im Rahmen aus goldenen Bananen: Die Figur schleudert mit der Angel den Felsen vom Gorilla. Haut und Haare darin haben die Farben der eigenen Figur.
+- **Verbeugung:** Alle zeigen auf die Figur und verbeugen sich, der König übergibt den Zugang zum UFO.
+- **Rückflug:** Ein Sprung in die offene Kuppel startet das UFO, es landet vor der Holzburg und bleibt dort stehen (`Homeward`). Ein zweiter Sprung hinein bringt die Figur nach Hause.

@@ -85,22 +85,17 @@ public static partial class FernGear
                 Stand((float)Of(e, "x") + radius + 4, (float)Of(e, "z"));
                 // Das Tier läuft weiter umher und darf dabei selbst in den Radius kommen
                 float met = 99;
-                bool early =
-                    Until(
-                        3,
-                        () =>
-                        {
-                            met = Mathf.Min(
-                                met,
-                                new Vector2(
-                                    (float)Of(e, "x") - (float)Get("x"),
-                                    (float)Of(e, "z") - (float)Get("z")
-                                ).magnitude
-                            );
-                            return (float)Of(e, "glad") > 0;
-                        }
-                    )
-                    && met > radius + .1f;
+                bool early = Until(3, () =>
+                    {
+                        met = Mathf.Min(
+                            met,
+                            new Vector2(
+                                (float)Of(e, "x") - (float)Get("x"),
+                                (float)Of(e, "z") - (float)Get("z")
+                            ).magnitude
+                        );
+                        return (float)Of(e, "glad") > 0;
+                    }) && met > radius + .1f;
                 expect(!early, $"Tierart {kind} freut sich außerhalb des Radius");
                 Stand((float)Of(e, "x") + radius * .6f, (float)Of(e, "z"));
                 expect(

@@ -42,6 +42,7 @@ public sealed partial class Fernlicht
         float limit = Segment(x, head, z, ax, ay, az, .161f, true);
         ratio = Min(ratio, Max(.153f, limit - .017f));
         ratio = Min(ratio, RoomLimit(head, ax, ay, az)); // im Iglu nicht in den Schnee
+        ratio = Min(ratio, TempleLimit(head, ax, ay, az));
         // Beim Rettungsflug über die Bäume würde jeder Ast die Kamera heranreißen
         if (state == StateRescue && rescueCarry && !grounded)
             ratio = Max(ratio, Sat((rescueTime - RescueCome - RescueLift) * 3));

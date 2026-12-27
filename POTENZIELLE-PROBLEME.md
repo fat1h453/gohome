@@ -125,3 +125,6 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-81** Die Reise hinter der Burg wird nicht gespeichert. Wer unterwegs stirbt oder lädt, beginnt wieder beim letzten Speicherknopf.
 - **P-82** Das Fahrgefühl beim Schwimmen ist nur automatisch gefahren. Fühlt es sich zu träge oder zu rutschig an: "Rudder", "Grip in turns" und "Throttle" auf der Seite Water Planet.
 - **P-83** Das Riff zeichnet bis zu rund 200 Modelle je Bild, auf dem Steam Deck ungemessen. Hilft "Reef visible within".
+- **P-84** Gorillaplanet und Rückflug sind mit Messwerten und Einzelbildern geprüft, nicht in Echtzeit. Die 7 neuen Klänge sind nicht nach Gehör geprüft.
+- **P-85** Das Gemälde besteht aus rund 31.000 Dreiecken, dazu kommen Tempel und Insel mit rund 24.000. Auf dem Steam Deck ungemessen.
+- **P-86** Das wartende UFO wird nicht gespeichert. Nach dem Laden beginnt das Spiel wie immer am letzten Speicherknopf.

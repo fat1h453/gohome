@@ -894,6 +894,8 @@ public static partial class FernGear
             Scene("reef", ShowReef);
             Scene("pirates", ShowPirates);
             Scene("hat", ShowPirates);
+            foreach (string part in new[] { "apes", "apeHall", "apeRide", "portrait" })
+                Scene(part, () => ShowApes(part));
             Scene("dragon", ShowDragon);
             Scene("flight", ShowFlight);
             Scene("castle", ShowCastle);

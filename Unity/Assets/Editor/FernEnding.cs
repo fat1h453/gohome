@@ -497,6 +497,7 @@ public static class FernEnding
             Scene("talk", ShowTalk);
             Scene("boulder", ShowBoulder);
             Scene("fling", ShowFling);
+            Scene("painting", ShowPainting);
             Scene("thanks", ShowThanks);
             Scene("greet", ShowGreeting);
             Scene("follow", ShowFollow);
@@ -653,6 +654,68 @@ public static class FernEnding
             strip.Add(Pixels(CellWidth, CellHeight));
             Spy(middle + new Vector3(6 * Mathf.Sin(side), .6f, 6 * Mathf.Cos(side)), middle);
         }
+    }
+
+    const int PaintingWidth = 640,
+        PaintingHeight = 518;
+
+    /// <summary>
+    /// Vorlage für das Gemälde im Gorillatempel: Die Figur schleudert den Felsen hoch. Schreibt portrait.png mit drei
+    /// Bildern nebeneinander (normal, andere Haut, andere Haare) für Blender/build_story_models.py.
+    /// </summary>
+    static void ShowPainting()
+    {
+        Vector3 rock = AtBoulder(6);
+        Set("coat", false);
+        Draw(4);
+        Call("Nearby");
+        Call("Interact");
+        Set("screenEffects", 0f);
+        while ((float)Get("boulderHeight") < 2.3f)
+            Draw(Step);
+        Set("daylight", 1f);
+        var me = new Vector3((float)Get("x"), (float)Get("y"), (float)Get("z"));
+        Vector3 middle = Vector3.Lerp(me, rock, .45f) + Vector3.up * 1.7f;
+        float side = TrapTurn - 1.2f;
+        spyFrom = middle + new Vector3(7.4f * Mathf.Sin(side), -.5f, 7.4f * Mathf.Cos(side));
+        spyTo = middle;
+        var materials = (Material[])Get("materials");
+        var all = new Color[3 * PaintingWidth * PaintingHeight];
+        // Haut und Haare in Weiß: Ihre Farbe kommt erst im Spiel von der eigenen Figur
+        for (int i = 0; i < 3; i++)
+        {
+            Color skin = materials[12].GetColor("_SkinTint"),
+                hair = materials[13].GetColor("_HairTint");
+            foreach (Material m in materials)
+                if (m != null)
+                {
+                    m.SetColor("_SkinTint", i == 1 ? Color.blue : Color.white);
+                    m.SetColor("_HairTint", i == 2 ? Color.green : Color.white);
+                }
+            Color[] one = Pixels(PaintingWidth, PaintingHeight);
+            foreach (Material m in materials)
+                if (m != null)
+                {
+                    m.SetColor("_SkinTint", skin);
+                    m.SetColor("_HairTint", hair);
+                }
+            for (int row = 0; row < PaintingHeight; row++)
+                Array.Copy(
+                    one,
+                    row * PaintingWidth,
+                    all,
+                    row * 3 * PaintingWidth + i * PaintingWidth,
+                    PaintingWidth
+                );
+        }
+        spyFrom = null;
+        var sheet = new Texture2D(3 * PaintingWidth, PaintingHeight, TextureFormat.RGB24, false);
+        sheet.SetPixels(all);
+        File.WriteAllBytes(
+            Path.Combine(Environment.GetEnvironmentVariable("FERN_OUT"), "portrait.png"),
+            sheet.EncodeToPNG()
+        );
+        strip.Add(Pixels(CellWidth, CellHeight));
     }
 
     static void ShowThanks()

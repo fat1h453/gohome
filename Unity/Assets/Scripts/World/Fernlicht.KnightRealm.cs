@@ -45,8 +45,10 @@ public sealed partial class Fernlicht
         a -= RealmX;
         float far = Dist(a, c);
         bool bridge = c > 0 && Abs(a) < 2.05f;
+        // Die Kuppel des geparkten UFOs, hinein geht es nur im Sprung
+        float dome = ufoParked ? 2.5f - Dist(a - parkSpot.x, c - parkSpot.z) - 2.36f : -9;
         float moat = bridge ? -9 : Min(far - 29.3f, 35.7f - far) - 2;
-        return Max(far - 61, moat);
+        return Max(dome, Max(far - 61, moat));
     }
 
     /// <summary>Hindernisse der Burg. Läuft in Layout nach allem anderen und verbraucht keinen Zufall.</summary>

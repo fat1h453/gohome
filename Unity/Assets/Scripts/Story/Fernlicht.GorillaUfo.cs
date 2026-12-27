@@ -156,6 +156,27 @@ public sealed partial class Fernlicht
 
     void DrawUfo() => DrawUfoAt(UfoAt, 0, false);
 
+    bool domeReady;
+
+    /// <summary>Das Glas der Kuppel. Der Shader liest die Helligkeit aus den UVs: unten zart, oben und in Streifen heller.</summary>
+    Mesh DomeGlass()
+    {
+        if (!meshes.TryGetValue("ufoGlass", out Mesh glass) || domeReady)
+            return glass;
+        domeReady = true;
+        Vector3[] points = glass.vertices;
+        var shine = new Vector2[points.Length];
+        for (int i = 0; i < points.Length; i++)
+        {
+            float turn = Mathf.Atan2(points[i].x, points[i].z),
+                streak = Mathf.Pow(Mathf.Max(0, Mathf.Sin(2 * turn + .8f)), 6),
+                bright = Mathf.Clamp01(.36f + .09f * points[i].y + .28f * streak);
+            shine[i] = new Vector2(.5f + .5f * (1 - bright), .5f);
+        }
+        glass.uv = shine;
+        return glass;
+    }
+
     /// <summary>UFO samt Besatzung. home = es steht auf dem Gorillaplaneten, dann ist niemand an Bord.</summary>
     void DrawUfoAt(Vector3 at, float turn, bool home)
     {
@@ -165,8 +186,8 @@ public sealed partial class Fernlicht
         Part("ufoHull", 0, 0, 0, 0, 0);
         parent = hull;
         Part("ufoFrame", 0, 0, 0, 0, 0);
-        if (meshes.TryGetValue("ufoGlass", out Mesh glass))
-            DrawHolo(HoloGlow, glass, hull, .3f, new Color(.5f, .9f, 1));
+        if (DomeGlass() is Mesh glass)
+            DrawHolo(HoloGlow, glass, hull, .8f, new Color(.5f, .9f, 1));
         for (int i = 0; i < 16; i++)
         {
             float a = i * .3927f;
@@ -187,10 +208,17 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Gorilla aus dem Dschungel mit Hut und Harpune. gun: 0 = auf dem Rücken, 1 = im Anschlag.</summary>
-    void DrawPirateApe(Vector3 at, float turn, float gun, float kick, Mood mood, string hat)
+    void DrawPirateApe(
+        Vector3 at,
+        float turn,
+        float gun,
+        float kick,
+        Mood mood,
+        string hat,
+        float pace = 0,
+        float step = 0
+    )
     {
-        Animal e = storyApe;
-        (e.x, e.y, e.z, e.dir) = (at.x, at.y, at.z, turn);
         var hold = new Vector3(.28f, 1.42f - .02f * kick, .55f - .16f * kick);
         if (gun > 0)
             apeAct = new ApeAct
@@ -201,21 +229,7 @@ public sealed partial class Fernlicht
                 leftAt = hold + new Vector3(-.12f, -.02f, .55f),
                 rightAt = hold + new Vector3(0, -.12f, -.12f),
             };
-        // Die Eisarme gehören nur dem Gorilla im Dschungel
-        float ice = apeIceGrown;
-        apeIceGrown = 0;
-        DrawGorilla(
-            e,
-            new Pose
-            {
-                still = 1,
-                time = clock + at.x + at.z,
-                mood = mood,
-            },
-            0
-        );
-        apeAct = default;
-        apeIceGrown = ice;
+        DrawStoryApe(at, turn, mood, pace, step);
         parent = apeHead;
         Put(hat, 0, .4f, .1f, 0, -.1f, 0, 1.1f, 1.1f, 1.1f, true);
         Matrix4x4 back =
@@ -232,6 +246,31 @@ public sealed partial class Fernlicht
         Part("harpoonGun", 0, 0, 0, 0, 0);
         if (kick <= 0)
             Part("harpoonBolt", 0, .05f, .75f, 0, 0);
+    }
+
+    /// <summary>Gorilla der Reise in der Haltung apeAct und der Größe apeActSize, beide gelten nur für diesen Aufruf.</summary>
+    void DrawStoryApe(Vector3 at, float turn, Mood mood, float pace, float step)
+    {
+        Animal e = storyApe;
+        (e.x, e.y, e.z, e.dir) = (at.x, at.y, at.z, turn);
+        // Die Eisarme gehören nur dem Gorilla im Dschungel
+        float ice = apeIceGrown;
+        apeIceGrown = 0;
+        DrawGorilla(
+            e,
+            new Pose
+            {
+                still = 1 - Sat(pace),
+                pace = Sat(pace * .6f),
+                step = step,
+                time = clock + at.x + at.z,
+                mood = mood,
+            },
+            0
+        );
+        apeAct = default;
+        apeActSize = 1;
+        apeIceGrown = ice;
     }
 
     void DrawUfoApe(int i, Vector3 ufo)

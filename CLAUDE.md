@@ -15,11 +15,12 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 
 ## Stand (27.12.2026)
 
+- Umgesetzt: `KI-PLAN4.md` vom Commit `0cabaaa` (27.12.2026): Gorillaplanet mit Maya-Tempel, X-Pfahl mit Magnetfesseln, König, Gemälde im Ausstellungsraum, Verbeugung, Rückflug mit dem UFO vor die Holzburg. `Game-Build/` ist auf diesem Stand.
 - Umgesetzt: `KI-PLAN3.md` vom Commit `0cabaaa` (27.12.2026): Federantrieb im Wasser, Riff mit Abzweigungen, drei Kugelfische, Piratenschiff der Koalas, UFO der Gorillas, Netz und Zeitsprung.
 - Umgesetzt: `KI-PLAN2.md` vom Commit `0cabaaa` (27.12.2026): Regeln und Gegenangriffe in der Holzburg, Wurf durch das Königspaar, Drachenflug, Kampf mit dem Eisdrachen, Absturz auf dem Wasserplaneten.
 - Umgesetzt: `KI-PLAN.md` vom Commit `0cabaaa` (27.12.2026). Neu darin: Handschuh an der Hose, stumme Antenne im Ritter-Universum, digitale Schrift für den Jump Boost, ruckartige Eidechsen, fliegende Elfen, Freude der Dschungeltiere im Vorbeilaufen.
 - Umgesetzt: alle 6 Punkte aus dem `KI-PLAN.md` vom Commit `da5aa53` (27.12.2026): Übergabe der Eisbanane, Drop-Wahrscheinlichkeit nach Tag, Nacht und Tierart, Hinweis nach dem Intro, Schlafenlegen bei "Quit Game", Animation beim Kombinieren, leuchtende Roboterhand.
-- Umgesetzt: alle 32 Punkte aus dem `KI-PLAN.md` vom Commit `8b0bc38` (27.12.2026): voller Spielstand mit festem Seed, Wiederkehr je Tier, Baumkollision, Lianen, Aufheben durch Berühren, Bildrand, Seite Breathing Canisters, Speicherknopf mit Roboterarm, Winterkleidung, Elfen, Waffenwechsel, Eisbanane, Antenne, Erddrache und Ritter-Universum. Jeder Wert ist im Debug-Menü einstellbar. `Game-Build/` ist auf diesem Stand. Die APK liegt auf Wunsch des Nutzers nicht mehr im Repository.
+- Umgesetzt: alle 32 Punkte aus dem `KI-PLAN.md` vom Commit `8b0bc38` (27.12.2026): voller Spielstand mit festem Seed, Wiederkehr je Tier, Baumkollision, Lianen, Aufheben durch Berühren, Bildrand, Seite Breathing Canisters, Speicherknopf mit Roboterarm, Winterkleidung, Elfen, Waffenwechsel, Eisbanane, Antenne, Erddrache und Ritter-Universum. Jeder Wert ist im Debug-Menü einstellbar. Die APK liegt auf Wunsch des Nutzers nicht mehr im Repository.
 - Umgesetzt: alle 10 Punkte aus dem `KI-PLAN.md` vom Commit `74418bf` samt Debug-Werten (Wasserbiom, Respawnkanister als R, leere Texte, Gesichtsausdrücke, Kleidung, Leuchtdistanzen, Tierangriffe, Respawn-Ablauf, Zufallsfigur im Editor, Speicherterminal), davor die Pläne bis Commit `e56320f`. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
 - Umgesetzt: `KI-PLAN.md` aus dem Commit `0f7ac7a` (Sprungstiefel, Greifhaken, Schneeballhandschuh, Absturzstelle, Iglu-Besuch, Gorilla-Rettung, friedlicher Dschungel, Begleiter).
 - Umgesetzt: `KI-PLAN2.md` aus dem Commit `0f7ac7a` (schwebender Rucksack mit wählbarer Farbe, Magenta-Stiefel, Figur mit Maus oder Finger drehen, geschlechtsneutrale Stimme).
@@ -66,7 +67,7 @@ Eine einzige Komponente, `Fernlicht`, als `partial class` unter `Unity/Assets/Sc
 | Spielstand: Seed, Ort, Tiere, Beute | `Core/Fernlicht.Session.cs` |
 | Eisbanane, Drache, Ritter, Elfen | `Creatures/` (`IceBanana`, `BananaGift`, `Dragon`, `Knights`, `KnightRendering`, `Elves`), `World/Fernlicht.KnightRealm.cs` |
 | Kombinieren von Gegenständen, Beenden mit Schlafenlegen | `Player/Fernlicht.Fusion.cs`, `UI/Fernlicht.Farewell.cs` |
-| Reise hinter der Burg: Burgkampf, Drachenkampf, Wasserplanet, Piratenschiff | `Story/` (Ablauf in `Fernlicht.Story.cs`) |
+| Reise hinter der Burg: Burgkampf, Drachenkampf, Wasserplanet, Piratenschiff, Gorillaplanet | `Story/` (Ablauf in `Fernlicht.Story.cs`) |
 | Respawnkanister (Seestern) | `Player/Fernlicht.RespawnStar.cs`, `Rendering/Fernlicht.StarRendering.cs` |
 
 ## Was nicht brechen darf

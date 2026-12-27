@@ -70,6 +70,7 @@ public sealed partial class Fernlicht
     /// <summary>Modelle, deren Farben zur Laufzeit gelesen werden und deshalb im Arbeitsspeicher bleiben.</summary>
     static bool Repainted(string id) =>
         id == "lizBlade"
+        || id == "ufoGlass"
         || id == "cloud"
         || id.StartsWith("seaCoral", System.StringComparison.Ordinal)
         || id.StartsWith("seaFish", System.StringComparison.Ordinal)

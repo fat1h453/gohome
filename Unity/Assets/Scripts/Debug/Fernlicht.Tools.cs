@@ -68,7 +68,8 @@ public sealed partial class Fernlicht
         PageCastle = "Castle Fight",
         PageDuel = "Dragon Duel",
         PageSea = "Water Planet",
-        PageShip = "Pirate Ship";
+        PageShip = "Pirate Ship",
+        PageApes = "Gorilla Planet";
 
     Tool[] tools;
 
@@ -832,6 +833,14 @@ public sealed partial class Fernlicht
             Cfg(PageShip, nameof(Tuning.fireDamage), "Fire damage", "", 0, 30),
             Cfg(PageShip, nameof(Tuning.warpTime), "Flight to the gorilla planet", "s", 2, 20),
             Cfg(PageShip, nameof(Tuning.warpSpeed), "Top speed", "m/s", 100, 3000),
+            Cfg(PageApes, nameof(Tuning.apeLight), "Brightness", "", 0, 1),
+            Cfg(PageApes, nameof(Tuning.apeFog), "Haze", "x", 0, 2),
+            Cfg(PageApes, nameof(Tuning.apeGold), "Golden light", "", 0, 1),
+            Cfg(PageApes, nameof(Tuning.poleSpin), "X-pole: rotation", "rad/s", 0, 3),
+            Cfg(PageApes, nameof(Tuning.sacrificeTime), "King arrives after", "s", 3, 40),
+            Cfg(PageApes, nameof(Tuning.apeKingSize), "King: size", "x", .7f, 2),
+            Cfg(PageApes, nameof(Tuning.apeWalk), "Gorillas: walking speed", "m/s", 1, 7),
+            Cfg(PageApes, nameof(Tuning.ufoRide), "Flight with the UFO", "s", 1.5f, 20),
             Cfg(
                 PageElves,
                 nameof(Tuning.elves),

@@ -32,3 +32,4 @@
 - **V-23 (optional)** Aufgaben im Ritter-Universum, zum Beispiel ein Übungskampf mit den Echsen oder ein Zielschießen mit den Büffeln.
 - **V-24 (optional)** Den Drachen später mit einem Ruf selbst holen können.
 - **V-25 (optional)** Beim Laden eines Spielstands wacht die Figur auf und steht auf, passend zum Schlafenlegen beim Beenden.
+- **V-26 (optional)** Das UFO nach dem Heimflug behalten und mit ihm später Gorillaplanet oder Burg wieder besuchen.

@@ -268,3 +268,9 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Ursache:** Der Test setzt den Affen auf seinen Heimatplatz zurück. Steht dort ein Baum dicht daneben, schiebt ihn die Kollision im ersten Schritt weg, und der Test zählte das als Klettern. Beim Vorbeilaufen konnte der Affe in den drei Sekunden selbst in den Radius laufen.
 - **Lösung:** `FernWild` misst erst nach diesem Schritt, `FernFriends` prüft den Abstand im Moment der Freude. Die Grenzwerte und das Verhalten der Affen sind unverändert.
 - **Offen:** In einem der 14 Läufe griff ein Affe vom Baum aus nicht an ("greift vom Baum aus nicht an"). Nicht weiter untersucht.
+
+## B-37 Die Glaskuppel des UFOs war unsichtbar
+
+- **Reproduktion:** Debug-Seite Pirate Ship, "Captured on the UFO": Nur das Gestell der Kuppel war zu sehen.
+- **Ursache:** Der Shader für den Schein liest die Helligkeit aus den UV-Koordinaten, das Modell hatte keine.
+- **Lösung:** `DomeGlass` setzt sie beim ersten Zeichnen, mit Lichtstreifen und hellerem Rand oben.

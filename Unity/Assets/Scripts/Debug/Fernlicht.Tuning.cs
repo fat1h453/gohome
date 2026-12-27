@@ -600,6 +600,16 @@ public sealed partial class Fernlicht
         public float warpTime = 6; // Flug zum Gorillaplaneten (s)
         public float warpSpeed = 900; // Höchsttempo (m/s)
 
+        // Gorillaplanet, siehe Story/Fernlicht.ApePlanet.cs
+        public float apeLight = 1; // Helligkeit
+        public float apeFog = .18f;
+        public float apeGold = .45f; // warmes Licht
+        public float poleSpin = .55f; // Drehung des X-Pfahls (rad/s)
+        public float sacrificeTime = 9.5f; // bis der König eingreift (s)
+        public float apeKingSize = 1.25f;
+        public float apeWalk = 2.7f; // Tempo der Gorillas (m/s)
+        public float ufoRide = 4.5f; // Flug mit dem UFO bis zum Lichtblitz (s)
+
         // Elfen im Winterbiom
         public float elves = 1; // Begleitung an (1) oder aus (0)
         public float elfDistance = 1.7f; // seitlicher Abstand der Kamine zur Figur (m)

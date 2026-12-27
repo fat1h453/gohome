@@ -207,7 +207,7 @@ class Model:
         for points, color in self.faces:
             start = len(verts)
             verts += [(p.x, p.z, p.y) for p in points]
-            colors += [(*color, 1.0)] * len(points)
+            colors += [(*color, 1.0)[:4]] * len(points)  # eine vierte Zahl ist die Kennung fuer Haut oder Haar
             faces.append(tuple(range(start, start + len(points))))
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(verts, [], faces)

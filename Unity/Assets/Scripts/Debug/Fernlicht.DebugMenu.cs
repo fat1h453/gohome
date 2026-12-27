@@ -32,6 +32,7 @@ public sealed partial class Fernlicht
         PageDuel,
         PageSea,
         PageShip,
+        PageApes,
         PageElves,
         PageRespawn,
         PageTexts,
@@ -237,6 +238,7 @@ public sealed partial class Fernlicht
             case PageDuel:
             case PageSea:
             case PageShip:
+            case PageApes:
                 DrawStoryTools();
                 break;
             case PageElves:

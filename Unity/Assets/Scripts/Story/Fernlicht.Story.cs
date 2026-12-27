@@ -12,6 +12,8 @@ using UnityEngine;
 //   PirateShip    Erwachen, brennendes Schiff, Galaxis
 //   KoalaCrew     Koalas und ihr Kapitän
 //   GorillaUfo    UFO, Harpunen, Netz und Zeitsprung
+//   ApePlanet     Gorillatempel: X-Pfahl, König, Ausstellungsraum mit dem Porträt
+//   Homeward      Rückflug vor die Holzburg und von dort nach Hause
 //
 // Alle Orte liegen bei RealmX nebeneinander entlang z. So gilt InRealm überall, und Klima, Tiere und Wetter zu Hause
 // stehen still, ohne dass jede Stelle im Code die neuen Orte kennen muss.
@@ -29,21 +31,32 @@ public sealed partial class Fernlicht
         StoryShip = 9, // Kampf gegen die Koalas
         StoryLeap = 10, // Sprung zum UFO
         StoryNet = 11, // im Harpunennetz
-        StoryWarp = 12; // Flug zum Gorillaplaneten
+        StoryWarp = 12, // Flug zum Gorillaplaneten
+        StoryLanding = 13, // das UFO landet vor dem Tempel
+        StoryPole = 14, // gefesselt am drehenden X-Pfahl
+        StoryWalk = 15, // der König führt in den Ausstellungsraum
+        StoryPortrait = 16, // vor dem Gemälde, alle verbeugen sich
+        StoryFree = 17, // die Figur hat den Zugang zum UFO
+        StoryBoard = 18, // Sprung durch die offene Kuppel
+        StoryRide = 19, // Flug mit dem UFO
+        StoryAlight = 20; // hinaus auf die Wiese vor der Burg
     const int PlaceCastle = 0,
         PlaceSea = 1,
-        PlaceShip = 2;
+        PlaceShip = 2,
+        PlaceApes = 3;
     const float SeaZ = 1700; // Mitte des Startbeckens auf dem Wasserplaneten
 
     int story;
     float storyTime; // Sekunden seit Beginn des Abschnitts
+    float storyPace; // Gehtempo, wenn die Handlung die Figur führt (m/s)
     float storyBlack; // schwarzes Bild, 0 bis 1
     Color storyVeil = Color.clear; // farbiger Schleier vor dem Bild, zum Beispiel in einer Wolke
 
     static int PlaceAt(float c) =>
         c < 850 ? PlaceCastle
         : c < 2500 ? PlaceSea
-        : PlaceShip;
+        : c < 3900 ? PlaceShip
+        : PlaceApes;
 
     /// <summary>Ort der Reise, an dem die Figur ist. Nur innerhalb von InRealm von Bedeutung.</summary>
     int StoryPlace => PlaceAt(z);
@@ -55,7 +68,7 @@ public sealed partial class Fernlicht
         story == StoryBind && storyTime > FeathersFly + FeatherSeconds
         || story >= StoryToss && story <= StorySink
         || story >= StorySuck && story <= StoryWake
-        || story >= StoryLeap;
+        || story >= StoryLeap && story != StoryWalk && story != StoryFree;
 
     /// <summary>Die Figur wird vom Drachen oder von der Handlung getragen.</summary>
     bool Carried => DragonHolds || StoryHolds;
@@ -77,12 +90,19 @@ public sealed partial class Fernlicht
         ResetSkyDuel();
         warpPart = shipFire = shipFireTime = shipLeft = pufferOpen = 0;
         seaRound = 0;
+        ufoParked = false;
+        keyFlight = -1;
+        padDrop = 0;
+        apeActSize = 1;
+        storyPace = 0;
     }
 
     /// <summary>Ein Simulationsschritt vor der Bewegung der Figur.</summary>
     void TickStory(float dt)
     {
         storyVeil.a = Mathf.MoveTowards(storyVeil.a, 0, dt * 1.6f);
+        if (ufoParked)
+            TickParkedUfo(dt);
         if (story == StoryNone)
             return;
         if (!InRealm)
@@ -124,6 +144,18 @@ public sealed partial class Fernlicht
             case StoryWarp:
                 TickWarp(dt);
                 break;
+            case StoryBoard:
+                TickBoard(dt);
+                break;
+            case StoryRide:
+                TickRide(dt);
+                break;
+            case StoryAlight:
+                TickAlight(dt);
+                break;
+            default:
+                TickApes(dt);
+                break;
         }
     }
 
@@ -132,7 +164,7 @@ public sealed partial class Fernlicht
     {
         invul = Max(invul, 1);
         u = w = 0;
-        walkRate = 0;
+        walkRate = storyPace;
         jump = tap = false;
         attack = Min(attack, 0);
         delay = 0;
@@ -141,30 +173,38 @@ public sealed partial class Fernlicht
 
     /// <summary>Boden der Orte hinter der Burg.</summary>
     float StoryGround(float a, float c) =>
-        PlaceAt(c) == PlaceSea ? SeaGround(a - RealmX, c - SeaZ)
+        PlaceAt(c) == PlaceApes ? (Dist(a - RealmX, c - ApesZ - 8) < 41.5f ? 0 : -60)
+        : PlaceAt(c) == PlaceSea ? SeaGround(a - RealmX, c - SeaZ)
         : ShipRail(a - RealmX, c - ShipZ) < .4f ? 0
         : -60;
 
     float StoryEdge(float a, float c) =>
-        PlaceAt(c) == PlaceSea ? SeaEdge(a - RealmX, c - SeaZ) : ShipEdge(a - RealmX, c - ShipZ);
+        PlaceAt(c) == PlaceApes ? ApesEdge(a - RealmX, c - ApesZ)
+        : PlaceAt(c) == PlaceSea ? SeaEdge(a - RealmX, c - SeaZ)
+        : ShipEdge(a - RealmX, c - ShipZ);
 
     /// <summary>Licht des Ortes: Unter Wasser ist es dämmrig, egal wie spät es zu Hause ist.</summary>
     float ShownDaylight =>
         !InRealm || story == StoryFlight ? daylight
         : StoryPlace == PlaceSea ? cfg.seaLight
         : StoryPlace == PlaceShip ? cfg.shipLight
+        : StoryPlace == PlaceApes ? cfg.apeLight
         : daylight;
 
     /// <summary>Nebeldichte hinter der Burg. Im Anflug auf den Planeten bleibt die Sicht frei.</summary>
     float StoryFog =>
         story == StoryFlight ? cfg.fog * cfg.dragonFog
         : StoryPlace == PlaceSea ? cfg.seaFog
+        : StoryPlace == PlaceApes ? cfg.apeFog
         : cfg.shipFog;
 
     /// <summary>Stimmung des Ortes. leaf, dust, snow und tide färben Licht, Nebel und Himmel.</summary>
     void StoryMood(out float gold, out float wet)
     {
-        gold = StoryPlace == PlaceCastle || story == StoryFlight ? cfg.realmGold : 0;
+        gold =
+            StoryPlace == PlaceCastle || story == StoryFlight ? cfg.realmGold
+            : StoryPlace == PlaceApes ? cfg.apeGold
+            : 0;
         wet = StoryPlace == PlaceSea && story != StoryFlight ? 1 : 0;
     }
 
@@ -177,6 +217,9 @@ public sealed partial class Fernlicht
             DrawWaterPlanet();
         else if (StoryPlace == PlaceShip)
             DrawShipPlace();
+        else if (StoryPlace == PlaceApes)
+            DrawApePlanet();
+        DrawHomewardUfo();
         DrawSkyDuel();
     }
 
@@ -187,6 +230,7 @@ public sealed partial class Fernlicht
             return;
         PoseBound();
         PoseSwim();
+        PosePole();
     }
 
     /// <summary>Kippt oder dreht die ganze Figur, zum Beispiel im Flug oder beim Schwimmen.</summary>
@@ -220,6 +264,12 @@ public sealed partial class Fernlicht
         if (story == StoryToss)
         {
             turn = TossTumble();
+            return true;
+        }
+        if (story == StoryPole)
+        {
+            pivot = 1.05f;
+            turn = Quaternion.Euler(0, 0, -poleTurn * Mathf.Rad2Deg);
             return true;
         }
         if (!Swimming)
@@ -273,7 +323,14 @@ public sealed partial class Fernlicht
             ("Pirate ship", StoryPlace == PlaceShip && InRealm, () => JumpToStory(StoryWake)),
             ("Koalas overboard", false, ClearCrew),
             ("Captured on the UFO", story == StoryNet, () => JumpToStory(StoryNet)),
-            ("Back to the castle", InKnightLand, JumpToRealm)
+            ("Gorilla planet", story == StoryPole, () => JumpToStory(StoryLanding)),
+            ("Exhibition room", story == StoryPortrait, () => JumpToStory(StoryWalk)),
+            ("Flight back with the UFO", story == StoryRide, () => JumpToStory(StoryFree)),
+            ("Back to the castle", InKnightLand, () =>
+            {
+                ResetStory();
+                JumpToRealm();
+            })
         );
     }
 
@@ -316,6 +373,24 @@ public sealed partial class Fernlicht
             (x, y, z) = (NetSpot.x, NetSpot.y, NetSpot.z);
             StartNet();
         }
+        else if (part >= StoryLanding)
+        {
+            (x, z) = (RealmX, ApesZ);
+            LandOnApePlanet();
+            if (part == StoryLanding)
+                return;
+            padDrop = 0;
+            story = part;
+            (x, y, z) = (RealmX, 0, ApesZ + (part == StoryFree ? -12 : TempleZ + 11));
+            camY = y;
+            yaw = dir = part == StoryFree ? 3.1415927f : 0;
+            dragonView = 0;
+            ufoKey = part == StoryFree;
+            ApeKing.at = new Vector3(0, 0, TempleZ + 13);
+            for (int i = 0; i < ApeGuards; i++)
+                apes[i].at = new Vector3(i % 2 == 0 ? -2.5f : 2.5f, 0, TempleZ + 9.5f + i);
+            SendApesInside();
+        }
     }
 
     void ClearCrew()
@@ -323,14 +398,6 @@ public sealed partial class Fernlicht
         foreach (Koala k in crew)
             if (!k.over)
                 Overboard(k, new Vector3(k.at.x < 0 ? -1 : 1, 0, 0));
-    }
-
-    /// <summary>Ankunft auf dem Gorillaplaneten. Die Fortsetzung kommt mit KI-PLAN4, bis dahin geht es zur Burg.</summary>
-    void LandOnApePlanet()
-    {
-        ResetStory();
-        JumpToRealm();
-        flashWhite = 1;
     }
 
     /// <summary>Schleier und Schwarzbild vor der Welt, hinter den Anzeigen.</summary>

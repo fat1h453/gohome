@@ -495,6 +495,7 @@ public sealed partial class Fernlicht
         }
         else if (SwimFoot(foot, out front, out up, out pitch))
             side = .08f;
+        else if (PoleFoot(out front, out up, out pitch, ref side)) { }
         else if (BoostFoot(foot, out front, out up, out pitch))
             side = .075f;
         else if (state != StatePlaying)

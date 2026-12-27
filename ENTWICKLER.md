@@ -260,3 +260,5 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 - Der Meeresboden, die Riffhänge und die Korallen entstehen aus `SeaNodes` und `SeaLinks`. Eine neue Rinne braucht nur dort einen Eintrag.
 - `ApeAct` gibt Gorillas der Handlung eine Haltung vor (aufrecht, Hände an festen Punkten), das Tier im Dschungel bleibt unberührt.
 - Feste Streuwerte liefert `Scatter`, nie `Rand`, damit sich nichts zwischen zwei Bildern ändert.
+- Gemälde im Gorillatempel: Vorlage neu aufnehmen mit `FERN_ONLY=painting` und `FernEnding.Run`, die entstandene `portrait.png` nach `Blender/` kopieren, dann `build_story_models.py`. Es setzt daraus Pinselstriche. Striche auf Haut und Haar tragen dieselbe Kennung wie die Figur und bekommen im Spiel deren Farben.
+- Im Tempel hält `TempleLimit` die Kamera aus dem Mauerwerk. Wer Maße in `ape_temple` ändert, muss `ApesEdge` und `TempleSolid` anpassen.

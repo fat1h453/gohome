@@ -2530,7 +2530,69 @@ def warpJump(r):  # Knall der Ankunft
     return finish(reverb(out, 0.5, 0.86, tail=0.5), 0.86, limit=1.8)
 
 
+def magClick(r):  # Magnetfessel schnappt zu
+    out = [0.0] * int(0.5 * SR)
+    add(out, knock([180, 420, 1130], 0.06, r, 0.6), 1.0)
+    add(out, bell([1870, 2790], 0.16, r, 0.001, 0.002), 0.35, 0.015)
+    return finish(out, 0.7, limit=1.5)
+
+
+def apeDrum(r):  # grosse Trommel
+    out = [0.0] * int(0.9 * SR)
+    add(out, knock([52, 81, 133], 0.22, r, 0.35), 1.2)
+    return finish(reverb(out, 0.25, 0.7), 0.8, limit=1.6)
+
+
+def apeKing(r):  # Machtwort des Koenigs
+    out = [0.0] * int(1.9 * SR)
+    add(out, growl(r, 74, 0.8, 1.2), 1.1)
+    add(out, growl(r, 58, 0.7, 0.8), 0.9, 0.95)
+    return finish(reverb(out, 0.35, 0.8, tail=0.3), 0.86, limit=1.7)
+
+
+def apeAwe(r):  # alle staunen: viele tiefe Stimmen steigen an
+    n = int(2.2 * SR)
+    out = [0.0] * n
+    for k in range(7):
+        base, start, phase = r.uniform(82, 150), r.uniform(0, 0.35), 0.0
+        for i in range(int(start * SR), n):
+            t = (i / SR - start) / (2.2 - start)
+            phase += TAU * base * (1 + 0.45 * math.sin(math.pi * min(1, t * 1.2)) + 0.012 * math.sin(33 * t + k)) / SR
+            out[i] += (math.sin(phase) + 0.55 * math.sin(2 * phase) + 0.3 * math.sin(3 * phase + k)) * max(0, math.sin(math.pi * t)) ** 0.7 / 7
+    return finish(reverb(out, 0.4, 0.82, tail=0.4), 0.8, limit=1.5)
+
+
+def ufoLift(r):  # hebt ab, 3 s
+    n = int(3.0 * SR)
+    out, phase = [0.0] * n, 0.0
+    for i in range(n):
+        t = i / n
+        phase += TAU * (90 * 2 ** (2.6 * t) + 14 * math.sin(TAU * 7 * i / SR)) / SR
+        out[i] = (math.sin(phase) + 0.4 * math.sin(2.01 * phase)) * min(1, t * 8) * min(1, (1 - t) * 6)
+    add(out, burst(2.9, r, 200, 1800, 0.4, [(0, 0), (1.5, 1), (2.9, 0)]), 0.6)
+    return finish(out, 0.72, limit=1.5)
+
+
+def ufoLand(r):  # setzt auf, 2 s
+    n = int(2.0 * SR)
+    out, phase = [0.0] * n, 0.0
+    for i in range(n):
+        t = i / n
+        phase += TAU * (420 * 2 ** (-2.4 * t) + 9 * math.sin(TAU * 7 * i / SR)) / SR
+        out[i] = (math.sin(phase) + 0.4 * math.sin(2.01 * phase)) * 0.7 * min(1, t * 10) * min(1, (1 - t) * 5)
+    add(out, knock([48, 90, 170], 0.3, r, 0.4), 1.1, 1.55)
+    return finish(out, 0.75, limit=1.5)
+
+
+def keyShine(r):  # goldener Zugang
+    out = [0.0] * int(1.6 * SR)
+    for k, f in enumerate((784, 988, 1175, 1568)):
+        add(out, bell([f, f * 2.01], 0.5, r, 0.002, 0.002), 0.5, 0.09 * k)
+    return finish(reverb(out, 0.35, 0.8, tail=0.3), 0.7, limit=1.5)
+
+
 STORY_SOUNDS = [
+    magClick, apeDrum, apeKing, apeAwe, ufoLift, ufoLand, keyShine,
     featherShot, featherBind, royalMagic, royalToss, foxSlap, dragonCry, dragonGrowl, iceRoar, dragonClaw, iceShards,
     dragonDrown, bigSplash, cloudRush, bubble, springHum, eelZap, pufferGape, pufferSuck, faint, shipCreak, koalaCry,
     koalaYelp, koalaFall, captainRattle, cannonShot, harpoonShot, harpoonHit, ufoHit, netThrow, fireBurst, warpRise,

@@ -46,6 +46,7 @@ public static partial class FernGear
         CheckFlightToSea(expect);
         CheckPuffers(expect);
         CheckPirates(expect);
+        CheckApes(expect);
         Call("JumpToRealm");
         Set("boots", false);
         Set("laser", false);
@@ -473,6 +474,170 @@ public static partial class FernGear
             Play(38);
             strip.Add(Pixels(CellWidth, CellHeight));
         }
+    }
+
+    /// <summary>Läuft mit den Tasten zu einem Punkt (a, c relativ zum Planeten). Liefert false, wenn es nicht vorangeht.</summary>
+    static bool WalkTo(float a, float c, float seconds, bool leap = false)
+    {
+        for (float t = 0; t < seconds; t += Step)
+        {
+            float wayX = 4000 + a - (float)Get("x"),
+                wayZ = 4600 + c - (float)Get("z");
+            if (wayX * wayX + wayZ * wayZ < .3f)
+                return true;
+            Set("yaw", Mathf.Atan2(wayX, wayZ));
+            Call(
+                "InputFrame",
+                0f,
+                1f,
+                0f,
+                0f,
+                false,
+                false,
+                leap && (bool)Get("grounded"),
+                false,
+                false,
+                false,
+                false
+            );
+            Call("Sim", Step);
+            if ((int)Get("story") is 18 or 16)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Gorillaplanet: Landung, Pfahl, König, Halle, Verbeugung, Zugang, Flug zur Burg und nach Hause.</summary>
+    static void CheckApes(Action<bool, string> expect)
+    {
+        expect((int)Get("story") == 13, "nach dem Zeitsprung beginnt die Landung nicht");
+        expect(Until(9, () => (int)Get("story") == 14), "die Figur hängt nicht am Pfahl");
+        Call("InputFrame", 0f, 1f, 0f, 0f, false, false, true, false, false, false, false);
+        float spun = 0,
+            aimed = 0;
+        bool king = Until(20, () =>
+        {
+            spun = Mathf.Max(spun, Mathf.Abs((float)Get("poleTurn")));
+            aimed = Mathf.Max(aimed, (float)Of(((Array)Get("apes")).GetValue(0), "gun"));
+            return (int)Get("story") == 15;
+        });
+        expect(king, "der König befreit die Figur nicht");
+        expect(spun > 1.5f, $"der Pfahl dreht sich nur um {spun:0.0}");
+        expect(aimed > .9f, "die Gorillas heben die Harpunen nicht");
+        expect((bool)Get("grounded"), "die Figur steht nach der Befreiung nicht am Boden");
+        // Die Mauer hält auf
+        WalkTo(9, 6, 6);
+        expect(!WalkTo(9, 16, 4), "man läuft durch die Tempelmauer");
+        expect(WalkTo(0, 4, 8), "der Weg zum Tor ist versperrt");
+        WalkTo(0, 28, 30);
+        for (int i = 0; i < 40 && (int)Get("story") == 15; i++)
+            Until(1, () => false);
+        expect((int)Get("story") == 16, "in der Halle beginnt die Szene nicht");
+        float bow = 0,
+            point = 0;
+        expect(Until(25, () =>
+            {
+                float least = 1,
+                    points = 1;
+                foreach (object e in (Array)Get("apes"))
+                {
+                    least = Mathf.Min(least, (float)Of(e, "bow"));
+                    points = Mathf.Min(points, (float)Of(e, "point"));
+                }
+                bow = Mathf.Max(bow, least);
+                point = Mathf.Max(point, points);
+                return (int)Get("story") == 17;
+            }), "die Szene vor dem Gemälde endet nicht");
+        expect(bow > .95f, "nicht alle Gorillas verbeugen sich");
+        expect(point > .95f, "nicht alle Gorillas zeigen auf die Figur");
+        expect((bool)Get("ufoKey"), "der König übergibt den Zugang nicht");
+        expect(WalkTo(0, 4, 20), "der Rückweg aus dem Tempel ist versperrt");
+        expect(WalkTo(3, -6, 9), "der Weg zum UFO ist versperrt");
+        WalkTo(1, -15.6f, 9);
+        expect((int)Get("story") == 17, "das UFO startet ohne Sprung");
+        WalkTo(0, -20, 4, true);
+        expect((int)Get("story") == 18, "der Sprung in die Kuppel gelingt nicht");
+        expect(Until(16, () => (int)Get("story") == 0), "der Flug zur Burg endet nicht");
+        float far = Mathf.Abs((float)Get("z") - 49);
+        expect((bool)Property("InKnightLand") && far < 6, "das UFO landet nicht vor der Holzburg");
+        expect((bool)Get("ufoParked"), "das UFO wartet nicht vor der Burg");
+        // Mit einem zweiten Sprung nach Hause
+        for (int i = 0; i < 90 * 9 && (int)Get("story") == 0; i++)
+        {
+            Set("yaw", Mathf.Atan2(4000 - (float)Get("x"), 57 - (float)Get("z")));
+            bool near = (float)Get("z") > 53;
+            Call(
+                "InputFrame",
+                0f,
+                1f,
+                0f,
+                0f,
+                false,
+                false,
+                near && (bool)Get("grounded"),
+                false,
+                false,
+                false,
+                false
+            );
+            Call("Sim", Step);
+        }
+        expect((int)Get("story") == 18, "der Sprung ins geparkte UFO gelingt nicht");
+        expect(
+            Until(12, () => !(bool)Property("InRealm")),
+            "das UFO bringt die Figur nicht nach Hause"
+        );
+        Until(1, () => false);
+        expect(
+            (int)Get("story") == 0 && (bool)Get("grounded"),
+            "zu Hause steht die Figur nicht am Boden"
+        );
+    }
+
+    static void ShowApes(string only)
+    {
+        void Shots(params int[] waits)
+        {
+            foreach (int wait in waits)
+            {
+                Play(wait);
+                strip.Add(Pixels(CellWidth, CellHeight));
+            }
+        }
+        if (only == "portrait")
+        {
+            Call("JumpToStory", 15);
+            Play(300);
+            Set("portraitLight", 1f);
+            Eye(0, 3.4f, 4600 + 25.6f, 0, 4, 4634);
+            Eye(-2, 3.2f, 4600 + 30, -2.4f, 3.4f, 4634);
+            return;
+        }
+        if (only == "apeHall")
+        {
+            Call("JumpToStory", 15);
+            Shots(20, 260);
+            Set("story", 16);
+            Set("storyTime", 0f);
+            Shots(200, 240, 170, 120, 200, 200, 330, 100);
+            return;
+        }
+        if (only == "apeRide")
+        {
+            Call("JumpToStory", 17);
+            Shots(90);
+            WalkTo(0, -20, 4, true);
+            Shots(40, 60, 200, 160, 60, 130, 130, 90, 60, 120);
+            return;
+        }
+        Call("JumpToStory", 13);
+        Shots(60, 200, 130, 150, 220, 330, 120, 160, 200);
+        Eye(26, 14, 4600 - 34, 0, 5, 4612);
+        Eye(1.6f, 2.8f, 4600 - 7.5f, 0, 2.2f, 4597);
+        object king = ((Array)Get("apes")).GetValue(6);
+        var at = (Vector3)Of(king, "at");
+        Eye(at.x + .3f, 2.3f, 4600 + at.z - 4.2f, at.x, 1.8f, 4600 + at.z);
+        Eye(at.x + 3.6f, 2.3f, 4600 + at.z + 1.6f, at.x, 1.4f, 4600 + at.z);
     }
 
     static void ShowPirates()

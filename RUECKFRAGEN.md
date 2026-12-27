@@ -58,3 +58,6 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-52 | Wie viele Kugelfische sind es insgesamt? | Drei: der erste, einer im Inneren und einer in der Wiederholung. Einstellbar. |
 | R-53 | Was gilt ohne Sprungstiefel auf dem Wasserplaneten? | Gleiche Steuerung mit Armzügen und weniger Tempo, damit die Reise nie hängen bleibt. |
 | R-54 | Muss auch der Kapitän über Bord? | Nein, laut Plan nur die Koalas. Ein Treffer verdirbt ihm den nächsten Schuss. |
+| R-55 | Wie kommt die Figur von der Burg nach Hause, wenn der Burgdrache ertrunken ist? | Mit dem UFO. Es wartet vor der Burg, ein Sprung in die Kuppel fliegt zum Wrack. Mehr Handlung gibt es dort noch nicht. |
+| R-56 | Prüft das UFO den Zugang? | Auf dem Gorillaplaneten startet es erst nach der Übergabe, danach immer. |
+| R-57 | Welche Gorillas stehen am Tempel? | Dieselben wie auf dem UFO, mit Piratenhut und Harpune. |

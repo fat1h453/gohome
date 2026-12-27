@@ -116,7 +116,8 @@ public sealed partial class Fernlicht
         );
 
     /// <summary>Größe des Gorillas. Mit den Eisarmen wächst er mit.</summary>
-    float ApeSize => Lerp(1, cfg.apeIceSize, Curve(apeIceGrown));
+    float apeActSize = 1; // Größe des gerade gezeichneten Gorillas der Reise
+    float ApeSize => apeActSize * Lerp(1, cfg.apeIceSize, Curve(apeIceGrown));
 
     /// <summary>Schaden je Hieb. Gegen den Jeti richtet er ohne die Eisarme nichts aus.</summary>
     float ApeBlow(Animal foe) =>
