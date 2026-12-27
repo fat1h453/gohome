@@ -45,3 +45,9 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-39 | Schießt der Inuit auch auf den Jeti? | Nein. Der Jeti ist nur durch den Gorilla zu besiegen. |
 | R-40 | Greifen die Ritter an? | Nein, sie üben nur untereinander. Der Plan nennt keinen Kampf mit der Figur. |
 | R-41 | Kann man im Ritter-Universum speichern? | Nein, gespeichert wird weiter nur am Terminal beim Flugzeugwrack. |
+| R-42 | Was sind "Nachtgegner" beim Drop des Respawn-Items? | Alle Gegner, die nachts besiegt werden, dazu immer die vier Nachttiere. Der allgemeine Nachtwert steht wie der Tagwert auf 12 %. |
+| R-43 | Wo endet "Quit Game" ohne Schlafenlegen? | In der Luft, am Seil, im Wasser, im Iglu, beim Drachenflug und auf dem Todesbildschirm. Dort endet das Spiel sofort. |
+| R-44 | Wann kommt der Hinweis nach dem Intro? | Bei jedem Programmstart direkt nach dem Schriftzug, nicht nach "Restart Game". Ein Tastendruck überspringt ihn. |
+| R-45 | Wann taucht der Königstintenfisch nach der Übergabe wieder auf? | Nach seiner Respawn-Zeit, aber nur nachts, er ist ein Nachttier. Läuft sie am Tag ab, kommt er in der nächsten Nacht. |
+| R-46 | Was macht der Königstintenfisch, wenn die Eisbanane nicht mehr gebraucht wird? | Er flieht und bohrt sich ein wie jedes andere Tier. |
+| R-47 | Kann die Figur beim Kombinieren verletzt werden? | Nein, die Gegenstände verdecken die Sicht. Bewegen kann sie sich weiter. |

@@ -879,6 +879,8 @@ public static partial class FernGear
             Scene("antenna", ShowAntenna);
             Scene("icearms", ShowIceArms);
             Scene("save", ShowSaveButton);
+            Scene("fusion", ShowFusion);
+            Scene("gift", ShowGift);
             Scene("winter", ShowWinter);
             Scene("beasts", ShowBeasts);
             Scene("signals", ShowSignals);

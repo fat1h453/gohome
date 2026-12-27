@@ -369,6 +369,12 @@ public sealed partial class Fernlicht
         ("terminal.done", TextTerminal, "Player after saving", "Saved. I can carry on from here."),
         // Anzeigen im Spiel
         ("intro.title", TextHud, "Intro screen", "Made with fantasy by FT <3"),
+        (
+            "intro.notice",
+            TextHud,
+            "Message after the intro",
+            "Your journey won't save automatically. Why would it? It's your journey."
+        ),
         ("level.title", TextHud, "Level up: title", "LEVEL UP"),
         ("level.sprint", TextHud, "Level up: sprint", "Sprint {0}"),
         ("level.health", TextHud, "Level up: health", "Health {0}   +{1:0} HP"),

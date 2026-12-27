@@ -179,8 +179,21 @@ public static class FernNight
         Put(animal, "respawn", 20f);
         Run(4, Refresh);
         expect((float)Of(animal, "health") <= 0, id + " steht sofort wieder auf");
+        if (id == "kingSquid")
+            TakeGift(animal, biome, expect);
         Run(20, Refresh);
         expect((float)Of(animal, "health") > 0 && Shown(animal) >= 1, id + " kehrt nicht zurück");
+    }
+
+    /// <summary>Der Königstintenfisch kniet mit der Eisbanane, bis die Figur kommt. Erst danach läuft seine Zeit.</summary>
+    static void TakeGift(object squid, int biome, Action<bool, string> expect)
+    {
+        expect(Get("bananaGiver") == squid && Shown(squid) >= 1, "kingSquid kniet nicht mit der Eisbanane");
+        Stand((float)Of(squid, "x") + 1.2f, (float)Of(squid, "z"), biome);
+        Run(4, Refresh);
+        expect((bool)Get("bananaOwned"), "kingSquid übergibt die Eisbanane nicht");
+        expect(Get("bananaGiver") == null, "kingSquid geht nach der Übergabe nicht");
+        Put(squid, "respawn", 16f);
     }
 
     /// <summary>Nachts weg und nicht ansprechbar, Tür zu; morgens wieder da. Auch bei fester Tageszeit.</summary>

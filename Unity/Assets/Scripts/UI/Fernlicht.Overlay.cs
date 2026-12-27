@@ -45,7 +45,14 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet je nach Spielzustand Debug-Menü, Figureneditor, Endbildschirme, Optionen oder Anzeigen.</summary>
     void DrawOverlayGUI()
     {
-        if (debugOpen)
+        if (quitting)
+        {
+            if (rideActive)
+                DrawPauseMenu();
+            else
+                DrawFarewell();
+        }
+        else if (debugOpen)
         {
             if (state != StatePaused)
                 DrawHud();

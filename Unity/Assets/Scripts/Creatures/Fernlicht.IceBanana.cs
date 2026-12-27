@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// Eisbanane: Der besiegte Königstintenfisch verliert sie, sie hängt danach unten am Rucksack. Kommt die Figur damit zum
-// verbündeten Gorilla, nimmt er sie von selbst und isst sie. Ihm wachsen zwei Eisarme, er wird kräftiger und größer und
+// Eisbanane: Der besiegte Königstintenfisch übergibt sie (Fernlicht.BananaGift.cs), sie hängt danach unten am Rucksack.
+// Kommt die Figur damit zum verbündeten Gorilla, nimmt er sie von selbst und isst sie. Ihm wachsen zwei Eisarme, er wird kräftiger und größer und
 // kann erst damit den Jeti besiegen. Vorher verliert er gegen ihn, bohrt sich ein und taucht an seinem Bananenbaum auf.
 // Regler: Debug-Seite Jungle.
 public sealed partial class Fernlicht
@@ -11,7 +11,7 @@ public sealed partial class Fernlicht
         IceGrowSeconds = 1.8f;
 
     bool bananaOwned; // hängt am Rucksack
-    bool bananaDropped; // liegt in der Welt
+    bool bananaDropped; // liegt in der Welt oder wird gerade angeboten
     Vector3 bananaDrop;
     Vector3 bananaFrom;
     float bananaDropClock;
@@ -23,18 +23,19 @@ public sealed partial class Fernlicht
     void ResetBanana()
     {
         bananaOwned = bananaDropped = apeIce = false;
+        EndGift();
         apeEating = -1;
         apeIceGrown = 0;
     }
 
-    /// <summary>Der besiegte Königstintenfisch verliert die Eisbanane, solange sie noch gebraucht wird.</summary>
+    /// <summary>Der besiegte Königstintenfisch bietet die Eisbanane an, solange sie noch gebraucht wird.</summary>
     void DropBanana(Animal squid)
     {
         if (bananaOwned || bananaDropped || apeIce || apeEating >= 0)
             return;
         bananaDropped = true;
         bananaFrom = new Vector3(squid.x, squid.y + 1.4f, squid.z);
-        bananaDrop = LootPlace(squid);
+        StartGift(squid);
         bananaDropClock = clock;
         Sound("reward", .45f);
         Burst(squid.x, squid.y + 1.4f, squid.z, "kitGlowFlake", 18, .08f);
@@ -43,7 +44,7 @@ public sealed partial class Fernlicht
 
     void TakeBanana()
     {
-        StartStow("banana", bananaDrop + Vector3.up * cfg.lootHeight);
+        StartStow("banana", GiftPlace());
         bananaOwned = true;
         bananaDropped = false;
         Sound("take", .7f);
@@ -54,7 +55,7 @@ public sealed partial class Fernlicht
     /// <summary>Übergabe, Essen und Wachsen. Läuft aus TickDrops.</summary>
     void TickBanana(float dt)
     {
-        if (bananaDropped && Touches(bananaDrop, bananaDropClock))
+        if (bananaDropped && bananaGiver == null && Touches(bananaDrop, bananaDropClock))
             TakeBanana();
         apeIceGrown = Mathf.MoveTowards(apeIceGrown, apeIce ? 1 : 0, dt / IceGrowSeconds);
         Animal ape = Ape();
@@ -148,7 +149,9 @@ public sealed partial class Fernlicht
     /// <summary>Banane am unteren Ende des Rucksacks, am Boden oder auf dem Weg zum Gorilla.</summary>
     void DrawBananaInWorld()
     {
-        if (bananaDropped)
+        if (bananaDropped && bananaGiver != null)
+            DrawGift();
+        else if (bananaDropped)
         {
             Vector3 at = Hover(
                 Falling(bananaFrom, bananaDrop, bananaDropClock),

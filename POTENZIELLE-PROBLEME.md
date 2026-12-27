@@ -95,7 +95,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-51** Der Nebel verdeckt in den meisten Biomen fast alles jenseits von 60 bis 90 m. Größere Sichtweiten fallen erst auf, wenn "Fog density" sinkt.
 - **P-52** Das Schattenbild umfasst fest rund 50 m um die Kamera, deshalb endet der Regler "Shadows up to" dort.
 - **P-53** Regen, Donner und die Klänge des Terminals sind neu und nur gemessen, nicht angehört. Regen ist rund 10 bis 12 dB, Donner rund 6 dB lauter als vorher. Stehen "Rain volume" und "Thunder volume" zusammen über 1, kann es übersteuern.
-- **P-54** Fortschritt geht verloren, wenn man ohne Speichern am Terminal beendet oder das Spiel abstürzt. So verlangt es der Plan; im Spiel warnt beim Beenden nichts davor.
+- **P-54** Fortschritt geht verloren, wenn man ohne Speichern am Terminal beendet oder das Spiel abstürzt. So verlangt es der Plan; der Hinweis nach dem Intro sagt es, beim Beenden warnt nichts davor.
 - **P-55** Terminal unter Proton: Datumsformat und Zeitzone kommen über Windows-Aufrufe, die Wine mit den Werten von SteamOS beantworten soll. Ungeprüft. Kennt die Segmentschrift die Zeichen einer Region nicht (zum Beispiel Arabisch), erscheint ein vereinfachtes Datum oder ISO 8601.
 - **P-56** Gesichter, Schläge der Tiere, Rettung am Todesort und das schwebende Terminal sind nur gemessen und auf Bildern geprüft, nicht in Echtzeit angesehen.
 - **P-57** Kleine Schönheitsfehler: Beim Losfliegen mit dem Respawnkanister bleiben die ersten CO2-Blasen kurz zurück. Krabbe und Käfer klappen beim Tod die Beine schnell weg (war schon so). Der Kompass zeigt den Kanister noch als Stern.
@@ -115,5 +115,8 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-71** Die Klänge zu Drache, Rittern, Elfen, Eisbanane, Antenne, Speicherknopf, Panzerketten, Propellern und Bohren sind nur gemessen, nicht nach Gehör geprüft.
 - **P-72** Drachenflug und Burg sind auf Bildern und mit Messwerten geprüft, nicht in Echtzeit und nicht auf dem Steam Deck. Auf dem Entwicklungsrechner kostet beides weniger Zeit je Bild als der Dschungel (`FernPhone`). Läuft der Flug dort zu langsam, "Flight: fog" auf der Seite Antenna / Dragon erhöhen.
 - **P-73** Der Kampf zwischen Gorilla und Jeti ist rechnerisch geprüft (mit Eisarmen gewinnt er, ohne verliert er). Ob er sich spannend anfühlt, ist offen.
-- **P-74** Fällt die Antenne oder die Eisbanane an eine unzugängliche Stelle, hilft nur die Debug-Seite Antenna / Dragon.
+- **P-74** Fällt die Antenne an eine unzugängliche Stelle, hilft nur die Debug-Seite Antenna / Dragon. Kniet der Königstintenfisch unerreichbar, hilft "King squid kneels" auf der Seite Gear.
 - **P-75** Der Wechsel zwischen Fäusten und Handschuh liegt am Controller auf dem Steuerkreuz (links, rechts), mit einem echten Controller aber ungeprüft.
+- **P-76** Kombinieren, Übergabe und Schlafenlegen sind auf Bildern und automatisch geprüft, nicht in Echtzeit angesehen. Die Klänge `fuseWhirl` und `fusePop` sind nur gemessen.
+- **P-77** Steht beim Kombinieren etwas dicht vor der Kamera, kann es die Gegenstände kurz verdecken.
+- **P-78** Alt+F4 oder das Schließen des Fensters beendet das Spiel ohne Schlafenlegen.

@@ -40,6 +40,7 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 | B-32 | "Zzz" ist spiegelverkehrt | niedrig | behoben, auf Bildern geprüft |
 | B-33 | Iglutür lässt sich nachts öffnen | mittel | behoben, automatisch geprüft |
 | B-34 | Gleicher Seed ergibt im laufenden Spiel ein anderes Iglu | mittel | behoben, automatisch geprüft |
+| B-35 | `FernCheck` meldet manchmal wache Affen | niedrig | behoben, betrifft nur den Test |
 
 ## B-01 Gorilla lässt keine Angel fallen
 
@@ -254,3 +255,9 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 - **Reproduktion:** Debug > World, denselben Seed mehrmals mit "Apply seed" bauen.
 - **Ursache:** Beim Neubau galt noch der eingeebnete Boden des vorigen Iglus, während der neue Platz gesucht wurde.
 - **Lösung:** `Roll` schaltet ihn zuerst ab. `FernBlows.Check` baut die Welt sechsmal neu und vergleicht.
+
+## B-35 `FernCheck` meldet manchmal wache Affen
+
+- **Reproduktion:** `FernCheck.Run` mehrmals starten. In einem von zwölf Durchgängen mit verschiedenen Zufallswerten kam "nachts schläft nicht: monkey". Der Stand davor zeigt dasselbe.
+- **Ursache:** Steht ein Affe bei Nachtbeginn rund 40 bis 50 m von seinem Schlafbaum entfernt, bricht er den Weg nach 30 s ab und geht nach einer Pause noch einmal los. Der Test wartete nur 45 s.
+- **Lösung:** `FernEnding.CheckSleep` wartet bis zu 100 s. Das Verhalten der Affen ist unverändert.

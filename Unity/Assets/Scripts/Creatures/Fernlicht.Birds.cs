@@ -267,7 +267,7 @@ public sealed partial class Fernlicht
                 bird.health = 0;
                 bird.death = BirdFall;
                 StartRespawn(bird);
-                MaybeDropStar(bird.x, bird.y, bird.z);
+                MaybeDropStar(bird, bird.y);
             }
             if (i == diver && bird.health <= 0)
                 EndDive();

@@ -15,6 +15,7 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 
 ## Stand (27.12.2026)
 
+- Umgesetzt: alle 6 Punkte aus dem `KI-PLAN.md` vom Commit `da5aa53` (27.12.2026): Übergabe der Eisbanane, Drop-Wahrscheinlichkeit nach Tag, Nacht und Tierart, Hinweis nach dem Intro, Schlafenlegen bei "Quit Game", Animation beim Kombinieren, leuchtende Roboterhand.
 - Umgesetzt: alle 32 Punkte aus dem `KI-PLAN.md` vom Commit `8b0bc38` (27.12.2026): voller Spielstand mit festem Seed, Wiederkehr je Tier, Baumkollision, Lianen, Aufheben durch Berühren, Bildrand, Seite Breathing Canisters, Speicherknopf mit Roboterarm, Winterkleidung, Elfen, Waffenwechsel, Eisbanane, Antenne, Erddrache und Ritter-Universum. Jeder Wert ist im Debug-Menü einstellbar. `Game-Build/` ist auf diesem Stand. Die APK liegt auf Wunsch des Nutzers nicht mehr im Repository.
 - Umgesetzt: alle 10 Punkte aus dem `KI-PLAN.md` vom Commit `74418bf` samt Debug-Werten (Wasserbiom, Respawnkanister als R, leere Texte, Gesichtsausdrücke, Kleidung, Leuchtdistanzen, Tierangriffe, Respawn-Ablauf, Zufallsfigur im Editor, Speicherterminal), davor die Pläne bis Commit `e56320f`. Branch: `KD-KI-Entwickler`. Den aktuellen Stand zeigt `git log`.
 - Umgesetzt: `KI-PLAN.md` aus dem Commit `0f7ac7a` (Sprungstiefel, Greifhaken, Schneeballhandschuh, Absturzstelle, Iglu-Besuch, Gorilla-Rettung, friedlicher Dschungel, Begleiter).
@@ -60,7 +61,8 @@ Eine einzige Komponente, `Fernlicht`, als `partial class` unter `Unity/Assets/Sc
 | Klänge | `Tools/generate_sounds.py` |
 | Texte im Spiel | `UI/Fernlicht.Texts.cs`, nie fest in den Code schreiben |
 | Spielstand: Seed, Ort, Tiere, Beute | `Core/Fernlicht.Session.cs` |
-| Eisbanane, Drache, Ritter, Elfen | `Creatures/` (`IceBanana`, `Dragon`, `Knights`, `KnightRendering`, `Elves`), `World/Fernlicht.KnightRealm.cs` |
+| Eisbanane, Drache, Ritter, Elfen | `Creatures/` (`IceBanana`, `BananaGift`, `Dragon`, `Knights`, `KnightRendering`, `Elves`), `World/Fernlicht.KnightRealm.cs` |
+| Kombinieren von Gegenständen, Beenden mit Schlafenlegen | `Player/Fernlicht.Fusion.cs`, `UI/Fernlicht.Farewell.cs` |
 | Respawnkanister (Seestern) | `Player/Fernlicht.RespawnStar.cs`, `Rendering/Fernlicht.StarRendering.cs` |
 
 ## Was nicht brechen darf
@@ -92,7 +94,7 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 | `FernPerf.Run` | Zeit je Bild mit alten und neuen Sichtweiten. |
 | `FernPhone.Run` | Volle gegen einfache Grafik (Android) und Dauer der Simulation, unter einer Minute. |
 | `FernStar.Run` | Bilder vom Respawnkanister, Zielordner `FERN_OUT`. |
-| `FernGear.CheckSagaAlone` | Eisbanane, Jeti, Antenne, Drachenflug, Ritter-Universum, Elfen in 15 s. Bilder: `FernGear.Run`. |
+| `FernGear.CheckSagaAlone` | Kombinieren, Eisbanane, Jeti, Antenne, Drachenflug, Ritter-Universum, Elfen in 15 s. Bilder: `FernGear.Run`. |
 | `FernBlows.CheckAlone` | Nur Tierangriffe und Neubau der Welt. |
 | `FernReload.Run` | Laden nach dem Tod, ohne `-quit` starten. |
 | `FernBuild.Windows` | Baut `Game-Build/Fernlicht.exe`, zusätzlich `-buildTarget Win64` angeben. |

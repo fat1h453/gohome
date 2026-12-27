@@ -492,6 +492,8 @@ public sealed partial class Fernlicht
     {
         if (p.fallen > 0 || e.flash > 0)
             return SquidFaces[11];
+        if (e == bananaGiver) // friedlich, mit ruhigem Blinzeln
+            return Loop(p.time, 2.6f) < .3f ? SquidFaces[4] : SquidFaces[Whole(p.time * 3) % 4];
         if (e.night.phase == NightStrike || e.night.phase == NightWindup && e.night.time > .35f)
             return SquidFaces[9 + Whole(clock * 9) % 2];
         if (e.angry)
@@ -500,6 +502,8 @@ public sealed partial class Fernlicht
             ? SquidFaces[4]
             : SquidFaces[Whole(Loop(p.time, 100) * 5) % 4];
     }
+
+    const float SquidSize = .9f;
 
     void DrawSquid(Animal e, Pose p, float sink)
     {
@@ -513,7 +517,8 @@ public sealed partial class Fernlicht
         float air = HopAir(n.hop) * n.hopSize;
         float rising = n.hop > .3f && n.hop < .65f ? n.hopSize : 0;
         float squat = n.hop < .3f ? Sin(n.hop / .3f * 3.14159f) * n.hopSize : 0;
-        const float size = .9f;
+        const float size = SquidSize;
+        float kneel = KneelOf(e);
         NightStand(e, p, .85f * air, .45f, 0, sink, size);
         Matrix4x4 ground = parent;
         // Gummiweich: gestaucht beim Ducken, gestreckt beim Absprung
@@ -522,15 +527,26 @@ public sealed partial class Fernlicht
             - .2f * squat
             + .12f * rising * air
             + .025f * Sin(p.time * 2.2f) * p.still
-            + .06f * raise;
-        float bell = .5f - .2f * squat + .06f * raise;
-        float bow = .16f * air - .12f * raise - .3f * p.recoil;
+            + .06f * raise
+            - .06f * kneel;
+        float bell = .5f - .2f * squat + .06f * raise - .24f * kneel;
+        float bow = .16f * air - .12f * raise - .3f * p.recoil + .3f * kneel;
         for (int k = 0; k < 7; k++)
         {
             // Sieben Arme am Boden, der achte hält das Zepter
             float around = (k + .5f) * .8976f + .45f;
             float curl = .1f * Sin(p.time * 2.4f + k * 1.7f);
             float down = Lerp(.62f - .75f * squat, 1.2f, air) + curl * .5f;
+            float fold = Lerp(-.5f + .65f * squat, -.55f * rising + .2f, air) - curl;
+            if (kneel > 0)
+            {
+                if (k == 6)
+                    continue; // der vorderste Arm hält mit der Banane, siehe DrawGiftArms
+                // Vorne knicken zwei Arme zu Knien ein, die übrigen legen sich flach auf den Boden
+                bool knee = k == 0 || k == 5;
+                down = Lerp(down, knee ? -.12f : .2f, kneel);
+                fold = Lerp(fold, knee ? 2.35f : .06f, kneel);
+            }
             Joint(
                 "squidArm",
                 .36f * Sin(around),
@@ -541,15 +557,7 @@ public sealed partial class Fernlicht
                 0,
                 1.05f
             );
-            Joint(
-                "squidTip",
-                0,
-                0,
-                .4f,
-                curl * 1.6f,
-                Lerp(-.5f + .65f * squat, -.55f * rising + .2f, air) - curl,
-                0
-            );
+            Joint("squidTip", 0, 0, .4f, curl * 1.6f, fold, 0);
             parent = ground;
         }
         parent =
@@ -569,14 +577,29 @@ public sealed partial class Fernlicht
         Vector3 calm = new Vector3(.66f, 1.02f + .3f * air - .15f * squat, .42f);
         Vector3 grip = Vector3.Lerp(calm, wand - lean * .94f, raise);
         Vector3 up = Vector3.Slerp(new Vector3(.16f, 1, .06f).normalized, lean, raise);
+        // Beim Knien liegt das Zepter neben ihm auf dem Boden
+        Vector3 held = grip;
+        grip = Vector3.Lerp(grip, new Vector3(.98f, .1f, .1f), kneel);
+        up = Vector3.Slerp(up, new Vector3(.22f, .06f, 1).normalized, kneel);
         parent =
             ground * Matrix4x4.TRS(grip, Quaternion.FromToRotation(Vector3.up, up), Vector3.one);
         Put("squidScepter", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         parent = ground;
-        var shoulder = new Vector3(.33f, bell + .32f, .16f);
-        Vector3 elbow = Vector3.Lerp(shoulder, grip, .5f) + new Vector3(.24f, -.2f, .05f);
-        TentaclePart("squidArm", shoulder, elbow, .42f);
-        TentaclePart("squidTip", elbow, grip, .4f);
+        if (kneel > 0)
+            DrawGiftArms(
+                e,
+                ground,
+                bell,
+                Vector3.Lerp(held, new Vector3(.62f, .3f, .7f), kneel),
+                Vector3.Lerp(new Vector3(0, .08f, 1), new Vector3(-.62f, .3f, .7f), kneel)
+            );
+        else
+        {
+            var shoulder = new Vector3(.33f, bell + .32f, .16f);
+            Vector3 elbow = Vector3.Lerp(shoulder, grip, .5f) + new Vector3(.24f, -.2f, .05f);
+            TentaclePart("squidArm", shoulder, elbow, .42f);
+            TentaclePart("squidTip", elbow, grip, .4f);
+        }
 
         // Monitor: schaukelt nach, beim Zaubern wackelt er im Takt
         parent = Matrix4x4.TRS(
@@ -584,7 +607,7 @@ public sealed partial class Fernlicht
             Rotation(e.dir, e.slope * (1 - p.fallen) + bow * .4f, 1.45f * p.fallen)
                 * Rotation(
                     .28f * Sin(p.time * .9f) * p.still * (1 - p.angry) * (1 - raise),
-                    -.1f * raise + .16f * squat - .12f * rising,
+                    -.1f * raise + .16f * squat - .12f * rising + .16f * kneel,
                     .06f * Sin(p.time * 1.8f + .8f)
                         + .12f * sweep
                         + .16f * p.recoil * Sin(clock * 50)

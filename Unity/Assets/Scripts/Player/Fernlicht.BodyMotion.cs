@@ -478,6 +478,7 @@ public sealed partial class Fernlicht
             PoseGoodbye();
         }
         PoseMenu();
+        PoseSleep();
     }
 
     /// <summary>Grundbewegung im Stehen, Gehen, Rennen und Schleichen.</summary>

@@ -95,6 +95,11 @@ public sealed partial class Fernlicht
             rideWay = 0;
         else if (rideWay < 0 && menuRide <= 0)
         {
+            if (quitting)
+            {
+                BeginSleep(); // siehe UI/Fernlicht.Farewell.cs
+                return;
+            }
             EndMenuRide();
             SwitchPause();
         }
@@ -114,7 +119,7 @@ public sealed partial class Fernlicht
     /// </summary>
     bool DrawMenuPose(float a, float h, float c, int suit)
     {
-        if (!rideActive)
+        if (!rideActive && !GoingToSleep)
             return false;
         float realClock = clock,
             realU = u,
@@ -123,7 +128,8 @@ public sealed partial class Fernlicht
         clock = rideClock;
         u = w = walkRate = 0;
         dropTimer = 1; // Tropfen blieben in der Pause in der Luft hängen
-        DrawExplorer(a, h, c, dir + Delta(yaw - dir) * RidePart(0, .35f), suit);
+        float face = GoingToSleep ? FarewellFace() : dir + Delta(yaw - dir) * RidePart(0, .35f);
+        DrawExplorer(a, h, c, face, suit);
         clock = realClock;
         u = realU;
         w = realW;
@@ -235,8 +241,8 @@ public sealed partial class Fernlicht
             return i;
         }
         for (int i = 0; i < triangles.Length; i += 3)
-            for (int k = 1; k < 3; k++)
-                group[Find(triangles[i + k])] = Find(triangles[i]);
+        for (int k = 1; k < 3; k++)
+            group[Find(triangles[i + k])] = Find(triangles[i]);
         var low = new float[points.Length];
         var high = new float[points.Length];
         for (int i = 0; i < points.Length; i++)
@@ -287,8 +293,9 @@ public sealed partial class Fernlicht
         float half = Mathf.Tan(cfg.menuFov * .5f * Mathf.Deg2Rad),
             near = Min(GlassHeight, GlassWidth / aspect) * .5f / half * .97f;
         Vector3 centre = torsoMatrix.MultiplyPoint3x4(GlassPlace),
-            toFace =
-                torsoMatrix.MultiplyVector(Quaternion.Euler(cfg.menuHoldTilt, 0, 0) * Vector3.back),
+            toFace = torsoMatrix.MultiplyVector(
+                Quaternion.Euler(cfg.menuHoldTilt, 0, 0) * Vector3.back
+            ),
             start = new Vector3(cx, cy, cz),
             end = centre + toFace * near;
         // Wegpunkt rechts vor dem Kopf, weit genug weg für Kapuze und Mütze (Abstand überall über 13 cm). Er dreht

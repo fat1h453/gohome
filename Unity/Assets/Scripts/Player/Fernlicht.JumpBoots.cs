@@ -285,13 +285,13 @@ public sealed partial class Fernlicht
             for (; passed > 0; passed -= .004f)
                 bootSpring.Step(Min(passed, .004f), 1);
         figureMoved = WearingBoots && !Fallen;
-        if (!figureMoved)
-            return;
         var foot = new Vector3(a, h, c);
-        figureTurn =
-            Matrix4x4.Translate(foot + Vector3.up * (SpringNow + SoleHeight))
-            * Matrix4x4.Rotate(Quaternion.Euler(0, 360 * TurnsNow(), 0))
-            * Matrix4x4.Translate(-foot);
+        if (figureMoved)
+            figureTurn =
+                Matrix4x4.Translate(foot + Vector3.up * (SpringNow + SoleHeight))
+                * Matrix4x4.Rotate(Quaternion.Euler(0, 360 * TurnsNow(), 0))
+                * Matrix4x4.Translate(-foot);
+        LayFigure(a, h, c);
     }
 
     void ReleaseFigure() => figureMoved = false;

@@ -151,6 +151,8 @@ public sealed partial class Fernlicht
             if (e.health <= 0)
             {
                 // Wer gerade flieht, sich eingräbt oder auftaucht, bringt auch das zu Ende
+                if (TickGift(e, dt))
+                    continue;
                 if (e.death > 0)
                     TickDefeated(i, e, dt);
                 else if (e.rising && e.night == null)
@@ -211,10 +213,9 @@ public sealed partial class Fernlicht
                 && state == StatePlaying
                 && Abs(y + 1.1f - beeY) < 1.9f;
         float near = ready ? Sat((cfg.stingReach + BeeTense - distance) / BeeTense) : 0,
-            thrust =
-                stung ? 1 - Curve(Sat((since - .12f) / .5f))
-                : ready ? .6f * Sat((cfg.stingReach + .3f - distance) / .3f)
-                : 0;
+            thrust = stung ? 1 - Curve(Sat((since - .12f) / .5f))
+            : ready ? .6f * Sat((cfg.stingReach + .3f - distance) / .3f)
+            : 0;
         beeBody.tense = Mathf.MoveTowards(beeBody.tense, stung && since < .1f ? 1 : near, dt * 4);
         beeBody.sting = Mathf.MoveTowards(
             beeBody.sting,
@@ -223,7 +224,8 @@ public sealed partial class Fernlicht
         );
         beeBody.away = Mathf.MoveTowards(beeBody.away, Sat(flee), dt * 4);
         float aim =
-            beeAngle + Delta(Atan2(x - beeX, z - beeZ) - beeAngle) * Max(beeBody.tense, beeBody.sting);
+            beeAngle
+            + Delta(Atan2(x - beeX, z - beeZ) - beeAngle) * Max(beeBody.tense, beeBody.sting);
         beeBody.turn += Delta(aim - beeBody.turn) * (1 - Mathf.Exp(-9 * dt));
     }
 

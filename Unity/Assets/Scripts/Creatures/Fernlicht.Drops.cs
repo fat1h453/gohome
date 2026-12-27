@@ -51,9 +51,11 @@ public sealed partial class Fernlicht
     void ResetDrops()
     {
         ropeDropped = bootsDropped = bananaDropped = antennaDropped = false;
+        EndGift();
         ropeCarrier = null;
         emptyMonkeys = 0;
         stowFlights.Clear();
+        CancelFusion();
         skySparks.Clear();
         foreach (Animal e in creatures)
             e.looted = false;

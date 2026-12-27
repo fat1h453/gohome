@@ -2252,9 +2252,26 @@ def hearthFire(r):  # Kaminfeuer: weiches Rauschen mit knackenden Scheiten
     return finish(out, 0.5, fade=0.03)
 
 
+def fuseWhirl(r):  # eine Umdrehung beim Kombinieren: weicher Luftzug mit einem Hauch Klang
+    out = [0.0] * int(0.42 * SR)
+    add(out, burst(0.3, r, 420, 1700, 1.0, [(0, 0), (0.12, 1), (0.3, 0)]), 1.0)
+    add(out, bell([523, 787, 1046], 0.09, r, 0.03, 0.004), 0.22, 0.05)
+    return finish(reverb(out, 0.2, tail=0.1), 0.5)
+
+
+def fusePop(r):  # das Atom platzt, der neue Gegenstand springt heraus: Druckwelle, Aufwaertsbogen, heller Akkord
+    out = [0.0] * int(2.0 * SR)
+    add(out, knock([62, 128, 240], 0.07, r, 0.3), 0.9)
+    add(out, burst(0.5, r, 2600, 420, 0.7, [(0, 1), (0.08, 0.6), (0.5, 0)]), 0.6)
+    for k, f in enumerate((523, 659, 784, 1046, 1568)):
+        add(out, bell([f, f * 2.004, f * 3.01], 0.3, r, 0.004, 0.003), 0.34, 0.06 + 0.055 * k)
+    add(out, chirpy(r, [(1700, 3300), (2300, 4100), (2900, 4900)], 0.07, 0.03), 0.12, 0.34)
+    return finish(reverb(out, 0.4, 0.84, tail=0.4), 0.72, limit=1.4)
+
+
 SAGA_SOUNDS = [
     keySpring, rotorHum, trackClank, antennaPing, dragonRoar, dragonWing, dragonGrab, swordSwing, swordClash, sixShooter,
-    fanfare, iceMunch, iceGrow, elfGiggle, hearthFire,
+    fanfare, iceMunch, iceGrow, elfGiggle, hearthFire, fuseWhirl, fusePop,
 ]  # fmt: skip
 
 

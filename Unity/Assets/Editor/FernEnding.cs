@@ -394,10 +394,11 @@ public static class FernEnding
                 continue;
             Stand((float)Of(animal, "x") + 1.5f, (float)Of(animal, "z"));
             Set("invul", 0f);
-            // Der Weg zum Schlafbaum darf dauern, die Entfernung ist zufällig
+            // Der Weg zum Schlafbaum darf dauern: Die Entfernung ist zufällig, und nach 30 s ohne Ankunft geht ein Affe
+            // nach kurzer Pause noch einmal los
             for (
                 int i = 0;
-                i < 90 * 45 && (i < 200 || (float)Of(Of(animal, "mood"), "sleep") < .9f);
+                i < 90 * 100 && (i < 200 || (float)Of(Of(animal, "mood"), "sleep") < .9f);
                 i++
             )
                 Call("Sim", Step);

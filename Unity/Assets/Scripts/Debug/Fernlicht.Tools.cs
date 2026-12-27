@@ -448,6 +448,12 @@ public sealed partial class Fernlicht
             Cfg(PageGear, nameof(Tuning.pickupReach), "Pick up by touch within", "m", .4f, 4),
             Cfg(PageGear, nameof(Tuning.stowTime), "Flight to the backpack", "s", 0, 3),
             Cfg(PageGear, nameof(Tuning.gloveSwapTime), "Switch fists and glove", "s", .2f, 3),
+            Cfg(PageGear, nameof(Tuning.fuseTime), "Combining: duration (0 = off)", "s", 0, 15),
+            Cfg(PageGear, nameof(Tuning.fuseSize), "Combining: item size", "x", .1f, .7f),
+            Cfg(PageGear, nameof(Tuning.fuseDistance), "Combining: camera distance", "m", .5f, 3),
+            Cfg(PageGear, nameof(Tuning.fuseSpins), "Combining: turns", "", 0, 25),
+            Cfg(PageGear, nameof(Tuning.fuseAtom), "Combining: atom size", "x", .1f, .7f),
+            Cfg(PageGear, nameof(Tuning.fuseVolume), "Combining: volume", "x", 0, 2),
             Cfg(PageGear, nameof(Tuning.grappleRange), "Grapple range", "m", 10, 80),
             Cfg(PageGear, nameof(Tuning.grappleSpeed), "Grapple travel", "x", .25f, 3),
             Cfg(
@@ -1086,7 +1092,17 @@ public sealed partial class Fernlicht
             Cfg(
                 PageRespawn,
                 nameof(Tuning.starChance),
-                "Drop chance per enemy",
+                "Drop chance per enemy by day",
+                "%",
+                0,
+                100,
+                20,
+                7
+            ),
+            Cfg(
+                PageRespawn,
+                nameof(Tuning.starChanceNight),
+                "Drop chance per enemy at night",
                 "%",
                 0,
                 100,
@@ -1216,6 +1232,9 @@ public sealed partial class Fernlicht
             Cfg(PageTerminal, nameof(Tuning.keyThrowUp), "Button: pushes up", "m/s", 1, 12),
             Cfg(PageTerminal, nameof(Tuning.armSize), "Robot arm: size", "x", .4f, 1.6f),
             Cfg(PageTerminal, nameof(Tuning.thumbTime), "Robot arm: thumb up for", "s", .5f, 12),
+            Cfg(PageTerminal, nameof(Tuning.thumbGlow), "Robot arm: hand glow", "x", 0, 2.5f),
+            Cfg(PageTerminal, nameof(Tuning.thumbGlowSize), "Robot arm: halo size", "x", 0, 3),
+            Cfg(PageTerminal, nameof(Tuning.thumbGlowHue), "Robot arm: glow color", "°", 0, 360),
             // Der Schalter steht am Ende, zwischen Reglern überspringt ihn das Steuerkreuz
             Cfg(
                 PageTerminal,
@@ -1238,6 +1257,21 @@ public sealed partial class Fernlicht
             Cfg(PageMenus, nameof(Tuning.menuHoldHeight), "Display: height", "m", .2f, .6f),
             Cfg(PageMenus, nameof(Tuning.menuHoldTilt), "Display: tilt", "°", 0, 60),
             Cfg(PageMenus, nameof(Tuning.menuFov), "Field of view at the display", "°", 30, 70),
+            Cfg(PageMenus, nameof(Tuning.noticeTime), "Message after intro (0 = off)", "s", 0, 20),
+            Cfg(PageMenus, nameof(Tuning.noticeSize), "Message text size", "", 16, 60),
+            Cfg(PageMenus, nameof(Tuning.quitLieTime), "Quit: lying down", "s", .5f, 10),
+            Cfg(PageMenus, nameof(Tuning.quitSleepTime), "Quit: sleeping", "s", 0, 20),
+            Cfg(PageMenus, nameof(Tuning.quitFadeTime), "Quit: fade to black", "s", .1f, 5),
+            Cfg(PageMenus, nameof(Tuning.quitVolume), "Quit: snoring", "x", 0, 2),
+            Cfg(
+                PageMenus,
+                nameof(Tuning.quitSleep),
+                "Quit: character sleeps",
+                "",
+                0,
+                1,
+                whole: true
+            ),
             Option("sprintToggle", "Sprint toggle", () => sprintToggle, v => sprintToggle = v),
             Option("crouchToggle", "Crouch toggle", () => crouchToggle, v => crouchToggle = v),
             Cfg(PageHologram, nameof(Tuning.holoFont), "Digital font", "", 0, 1, whole: true),
@@ -1323,6 +1357,34 @@ public sealed partial class Fernlicht
                     0,
                     () => a.respawn,
                     v => a.respawn = v
+                )
+            );
+            list.Add(
+                Beast(
+                    a,
+                    "dropDay",
+                    "Item drop by day (-1 = global)",
+                    "%",
+                    -1,
+                    100,
+                    -1,
+                    () => a.dropDay,
+                    v => a.dropDay = v,
+                    true
+                )
+            );
+            list.Add(
+                Beast(
+                    a,
+                    "dropNight",
+                    "Item drop at night (-1 = global)",
+                    "%",
+                    -1,
+                    100,
+                    -1,
+                    () => a.dropNight,
+                    v => a.dropNight = v,
+                    true
                 )
             );
             AddBehaviour(list, a);
@@ -1485,6 +1547,9 @@ public sealed partial class Fernlicht
             Add(nameof(Tuning.squidBubbleLife), "Bubble lifetime", "s", 1, 20);
             Add(nameof(Tuning.squidBubbleSize), "Bubble size", "m", .08f, .6f);
             Add(nameof(Tuning.squidDistance), "Keeps distance", "m", 2, 20);
+            Add(nameof(Tuning.bananaReach), "Hands over the banana within", "m", 1, 10);
+            Add(nameof(Tuning.squidKneelTime), "Kneels down for", "s", .1f, 5);
+            Add(nameof(Tuning.squidLeaveTime), "Digs in after the handover", "s", 0, 10);
         }
         else if (animal.id == "brownBear")
             Add(nameof(Tuning.brownShoeSize), "Shoe size", "x", .5f, 2);
@@ -1605,7 +1670,8 @@ public sealed partial class Fernlicht
         float high,
         float standard,
         Func<float> get,
-        Action<float> set
+        Action<float> set,
+        bool whole = false
     )
     {
         Tool tool = Own(
@@ -1620,6 +1686,7 @@ public sealed partial class Fernlicht
             set
         );
         tool.animal = animal;
+        tool.whole = whole;
         return tool;
     }
 

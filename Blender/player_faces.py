@@ -1,7 +1,7 @@
 """Gesichter der Spielfigur: je Geschlecht vier Ausdruecke, die im Spiel an HP-Schwellen wechseln.
 
 Wird von build_player_gear.py aufgerufen. Namen: face + Geschlecht (0 Mann, 1 Frau) + Stufe
-(0 gesund, 1 angeschlagen, 2 verletzt, 3 kritisch), Auswahl in Player/Fernlicht.Expression.cs.
+(0 gesund, 1 angeschlagen, 2 verletzt, 3 kritisch, 4 schlafend), Auswahl in Player/Fernlicht.Expression.cs.
 Kopfform, Ohren und Nase stammen unveraendert aus Lumen.bytes, damit Frisuren, Kappe und Haube weiter passen.
 Augen, Brauen, Mund und Wunden sind aufgelegte Koerper, die der Kopfform folgen. Alle Masse in Metern, Ursprung =
 Kopfmitte. Links = x negativ. Alpha 41 = Hautton, 82 = Haarfarbe, dadurch passen Prellungen und Brauen zu jeder Wahl.
@@ -30,6 +30,7 @@ PLASTER = (232, 176, 122)
 SWEAT = (176, 222, 246)
 
 EYE_X, EYE_Y = 0.082, 0.004
+SLEEPING = 4  # fuenftes Gesicht, siehe UI/Fernlicht.Farewell.cs
 
 
 class Head:
@@ -145,6 +146,20 @@ def eye(head, g, side, top, bottom, look=(0, 0), droop=0.0, shut=1.0):
             start = (outer[0] - side * lift * 0.9, outer[1] + lift * 0.5)
             head.curve(start, (start[0] + side * length * 0.6, start[1] + 0.001), (start[0] + side * length, start[1] + 0.013), 0.0075, 0.0060, 0.0012, 0.0110, LASH, 5)
     return outline
+
+
+def closed_eye(head, g, side):
+    """Geschlossenes Auge: gewoelbtes Lid in Hautfarbe, darunter die Wimpernkante als weicher Bogen."""
+    cx, cy, width = side * EYE_X, EYE_Y, 0.046
+    head.dome(oval(cx, cy + 0.002, width, 0.024, 18), 0.003, 0.0075, (236, 222, 218, SKIN))
+    steps = 9
+    path = [(cx - width + 2 * width * i / (steps - 1), cy - 0.004 - 0.018 * math.sin(math.pi * i / (steps - 1))) for i in range(steps)]
+    head.stroke(path, [0.004 + (0.009 if g else 0.007) * math.sin(math.pi * (i + 0.3) / steps) for i in range(steps)], 0.0125, LASH)
+    if g:
+        for k in (0, 1, 2):  # Wimpern am aeusseren Rand
+            x = cx + side * width * (0.55 + 0.22 * k)
+            y = cy - 0.016 + 0.006 * k
+            head.stroke([(x, y), (x + side * 0.010, y - 0.011)], [0.0042, 0.0020], 0.0120, LASH)
 
 
 def brow(head, g, side, inner, middle, outer):
@@ -275,6 +290,14 @@ def face(g, stage):
         plaster(head, 0.080, 0.112, -0.22)
         drop(head, -0.150, 0.050, 0.0105)
         low = -0.128
+    elif stage == SLEEPING:
+        # Schlafend beim Beenden des Spiels: Lider zu, entspannte Brauen, kleines Laecheln
+        for side in (-1, 1):
+            glow(head, side * 0.118, -0.054, 0.042, 0.028, (255, 176, 164) if g else (248, 188, 172))
+            closed_eye(head, g, side)
+            brow(head, g, side, 0.060, 0.072, 0.052)
+        lips(head, g, (-0.034, -0.100), (0.0, -0.116), (0.034, -0.100), 0.011)
+        low = -0.112
     else:
         # Am Ende: Lider halb zu, tiefe Schatten, der Mund ringt nach Luft
         for side in (-1, 1):
@@ -319,4 +342,4 @@ def gasp(head, g):
 
 
 def build():
-    return [face(g, stage) for g in (0, 1) for stage in range(4)]
+    return [face(g, stage) for g in (0, 1) for stage in range(SLEEPING + 1)]

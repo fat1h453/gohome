@@ -264,7 +264,7 @@ public sealed partial class Fernlicht
             return;
         }
         foe.health = 0;
-        MaybeDropStar(foe.x, middle, foe.z);
+        MaybeDropStar(foe, middle);
         if (foe.kind == KindBird)
         {
             foe.death = BirdFall;

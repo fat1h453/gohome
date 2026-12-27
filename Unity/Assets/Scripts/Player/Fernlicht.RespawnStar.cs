@@ -59,11 +59,32 @@ public sealed partial class Fernlicht
     /// <summary>Höhe der Sternmitte über dem Boden im platzierten Zustand.</summary>
     float StarHover => cfg.starPlacedSize * .5f + cfg.starHover;
 
-    /// <summary>Ein Feind wurde von der Spielfigur besiegt. Vielleicht lässt er einen Seestern fallen.</summary>
-    void MaybeDropStar(float a, float b, float c)
+    /// <summary>
+    /// Wahrscheinlichkeit in Prozent, dass dieses Tier jetzt einen Seestern verliert. Der eigene Wert der Tierart geht
+    /// vor, sonst gilt die Seite Respawn Item. Nachttiere zählen immer als Gegner der Nacht.
+    /// </summary>
+    float StarChance(AnimalTuning tuning, bool atNight)
     {
-        if (starOwned || starDropped || Rand(0, 100) >= cfg.starChance)
-            return;
+        float own = atNight ? tuning.dropNight : tuning.dropDay;
+        if (own >= 0)
+            return own;
+        if (tuning.id == "fish")
+            return 0; // geangelt, kein besiegter Feind: nur mit eigenem Wert
+        return atNight ? cfg.starChanceNight : cfg.starChance;
+    }
+
+    /// <summary>Ein Tier wurde besiegt. Vielleicht lässt es einen Seestern fallen.</summary>
+    void MaybeDropStar(Animal e, float b) =>
+        MaybeDropStar(AnimalConfig(e), e.night != null || NightLevel() >= .5f, e.x, b, e.z);
+
+    void MaybeDropStar(AnimalTuning tuning, bool atNight, float a, float b, float c)
+    {
+        if (!starOwned && !starDropped && Rand(0, 100) < StarChance(tuning, atNight))
+            DropStar(a, b, c);
+    }
+
+    void DropStar(float a, float b, float c)
+    {
         starDropped = true;
         dropTime = 0;
         petAt = new Vector3(a, b + .4f, c);

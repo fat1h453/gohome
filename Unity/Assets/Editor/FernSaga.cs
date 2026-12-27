@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Prüfungen und Bilder zu Eisbanane, Antenne, Erddrache, Ritter-Universum und Elfen. Zweiter Teil von FernGear.
-/// Einzeln: -executeMethod FernGear.CheckSagaAlone. Bilder: FernGear.Run mit FERN_ONLY=dragon,flight,castle,hall,folk,elves,icearms,antenna,save,swap,winter
+/// Einzeln: -executeMethod FernGear.CheckSagaAlone. Bilder: FernGear.Run mit FERN_ONLY=fusion,gift,dragon,flight,castle,hall,folk,elves,icearms,antenna,save,swap,winter
 /// </summary>
 public static partial class FernGear
 {
@@ -43,6 +43,7 @@ public static partial class FernGear
             Set("dayMode", 1);
             Set("daylight", 1f);
             Call("Spawn");
+            CheckFusion(expect);
             CheckBanana(expect);
             CheckAntennaAndDragon(expect, seed);
             CheckElves(expect);
@@ -103,14 +104,151 @@ public static partial class FernGear
             new Vector2((float)Get("x"), (float)Get("z"))
         );
 
+    /// <summary>Kombinieren: Der Greifhaken gilt sofort, die Vorführung endet von selbst und stört nichts.</summary>
+    static void CheckFusion(Action<bool, string> expect)
+    {
+        Set("stinger", true);
+        Call("Assemble");
+        expect((bool)Property("HasGrapple"), "der Greifhaken fehlt nach dem Zusammenbau");
+        expect((string)Get("fuseItem") == "grapple", "das Kombinieren zeigt nichts");
+        float seconds = (float)Of(cfg, "fuseTime"),
+            last = 0,
+            slow = 0,
+            quick = 0;
+        for (float t = 0; t < 1; t += .1f)
+        {
+            float turn = (float)Call("FuseTurn", t),
+                step = turn - last;
+            expect(step >= 0, "die Gegenstände drehen sich zurück");
+            if (t > .35f && t < .45f)
+                slow = step;
+            if (t > .75f && t < .85f)
+                quick = step;
+            last = turn;
+        }
+        expect(quick > slow * 3, "die Drehung wird nicht schneller");
+        expect(!Until(seconds - .3f, () => Get("fuseItem") == null), "die Vorführung ist zu kurz");
+        expect(Until(.6f, () => Get("fuseItem") == null), "die Vorführung endet nicht");
+        expect((bool)Call("Stowing", "grapple"), "der Greifhaken fliegt nicht zum Rucksack");
+        expect(Until(4, () => !(bool)Call("Fusing", "grapple")), "der Greifhaken kommt nicht an");
+        // Ohne Vorführung ist alles sofort fertig
+        Put(cfg, "fuseTime", 0f);
+        Call("Assemble");
+        expect(Get("fuseItem") == null, "fuseTime 0 schaltet die Vorführung nicht ab");
+        Put(cfg, "fuseTime", seconds);
+        Set("ropes", 0);
+        Set("stinger", false);
+        Set("stage", 0);
+    }
+
+    /// <summary>Bilder der Vorführung von den einzelnen Teilen bis zum Greifhaken, bei Tag und in der Nacht.</summary>
+    static void ShowFusion()
+    {
+        Stand(4, -8);
+        Set("yaw", .5f);
+        Set("dir", .5f);
+        Play(20);
+        for (int night = 0; night < 2; night++)
+        {
+            Set("daylight", night == 0 ? 1f : 0f);
+            Set("dayMode", night + 1);
+            Call("StartFusion", "rope", "sting", "grapple", null);
+            float[] times = { .1f, .22f, .36f, .46f, .54f, .62f, .7f, .78f, .81f, .84f, .9f, .98f };
+            foreach (float time in times)
+            {
+                while (Get("fuseItem") != null && (float)Get("fuseTime") < time)
+                    Play(1);
+                strip.Add(Pixels(CellWidth, CellHeight));
+            }
+            Play(140);
+        }
+        Set("daylight", 1f);
+        Set("dayMode", 1);
+    }
+
+    /// <summary>Der Königstintenfisch kniet, übergibt die Eisbanane und bohrt sich ein.</summary>
+    static void ShowGift()
+    {
+        for (int night = 0; night < 2; night++)
+        {
+            Set("bananaOwned", false);
+            Set("daylight", night == 0 ? 1f : 0f);
+            Set("dayMode", night + 1);
+            object squid = Beast(Squid);
+            Put(squid, "health", 0f);
+            Put(squid, "respawn", 60f);
+            Put(squid, "looted", true);
+            Put(squid, "death", 3.24f);
+            Put(Of(squid, "night"), "shown", 1f);
+            Stand((float)Of(squid, "x") + 7, (float)Of(squid, "z") + 2);
+            Look(squid);
+            Call("DropBanana", squid);
+            Play(6);
+            foreach (int wait in new[] { 20, 40, 60, 60 })
+            {
+                Beside(squid, .5f, 4.2f, 1.7f, .9f);
+                Play(wait);
+            }
+            Beside(squid, .1f, 2.9f, 1.5f, .8f);
+            Beside(squid, 1.2f, 2.9f, 1.4f, .8f);
+            Stand((float)Of(squid, "x") + 2.4f, (float)Of(squid, "z") + .8f);
+            Look(squid);
+            Set("dir", Get("yaw"));
+            foreach (int wait in new[] { 12, 24, 40, 60, 60, 80 })
+            {
+                Play(wait);
+                Beside(squid, .9f, 5, 2, .9f);
+            }
+        }
+        Set("daylight", 1f);
+        Set("dayMode", 1);
+    }
+
     static void CheckBanana(Action<bool, string> expect)
     {
         Beat(Squid);
         expect((bool)Get("bananaDropped"), "der Königstintenfisch verliert keine Eisbanane");
+        object squid = Beast(Squid);
+        // Aus der Ferne wartet er kniend, ohne sich einzugraben oder wiederzukommen
+        Stand((float)Of(squid, "x") + 9, (float)Of(squid, "z"));
+        var place = new Vector2((float)Of(squid, "x"), (float)Of(squid, "z"));
+        Until(60, () => false);
+        expect((bool)Get("bananaDropped"), "die Eisbanane verschwindet, bevor jemand sie nimmt");
+        expect((float)Call("KneelOf", squid) > .99f, "der Königstintenfisch kniet nicht");
+        expect((float)Call("OfferOf", squid) > .99f, "er streckt die Eisbanane nicht aus");
+        expect((float)Call("BurrowOf", squid) <= 0, "er gräbt sich vor der Übergabe ein");
+        expect(
+            (new Vector2((float)Of(squid, "x"), (float)Of(squid, "z")) - place).magnitude < .01f,
+            "er läuft mit der Eisbanane weg"
+        );
+        // Speichern und Laden: Er kniet danach wieder
+        Call("StoreMoment");
+        Call("EndGift");
+        Put(squid, "death", 0f);
+        Call("RestoreMoment");
+        expect(
+            Get("bananaGiver") == squid,
+            "nach dem Laden kniet der Königstintenfisch nicht mehr"
+        );
+        Until(2, () => false);
         var at = (Vector3)Get("bananaDrop");
-        Until(1.5f, () => false);
         Stand(at.x, at.z);
         expect(Until(3, () => (bool)Get("bananaOwned")), "die Eisbanane lässt sich nicht aufheben");
+        expect(Until(3, () => (float)Call("BurrowOf", squid) > .1f), "er bohrt sich nicht ein");
+        float rest = (float)Of(squid, "respawn"),
+            wish = (float)Of(cfg, "respawnTime");
+        expect(rest > wish - 4 && rest <= wish + .1f, $"Wiederkehr in {rest:0} statt {wish:0} s");
+        Set("dayMode", 2);
+        Set("daylight", 0f);
+        expect(!Until(5, () => (float)Of(squid, "health") > 0), "er ist zu früh wieder da");
+        Put(squid, "respawn", .5f);
+        expect(
+            Until(4, () => (float)Of(squid, "health") > 0 && (bool)Of(Of(squid, "night"), "here")),
+            "er kommt nach der Wartezeit nicht wieder"
+        );
+        expect((float)Call("BurrowOf", squid) > .3f, "er bohrt sich nicht nach oben");
+        Set("dayMode", 1);
+        Set("daylight", 1f);
         object ape = Beast(Gorilla),
             yeti = Beast(Yeti);
         // Vor der Rettung nimmt er sie nicht

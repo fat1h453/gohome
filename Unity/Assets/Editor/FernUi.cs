@@ -171,7 +171,10 @@ public static class FernUi
             for (int i = 0; i < count; i++)
                 if (!seen.Contains(i))
                     missing += " " + i + " " + ((System.Collections.IList)Get("menuItems"))[i];
-            Expect(seen.Count == count, $"{name}: {seen.Count} von {count} Elementen erreichbar{missing}");
+            Expect(
+                seen.Count == count,
+                $"{name}: {seen.Count} von {count} Elementen erreichbar{missing}"
+            );
         }
         Set("debugOpen", false);
         Set("hudEditing", false);
@@ -204,6 +207,8 @@ public static class FernUi
     {
         Set("introTime", 1.8f);
         Shot("intro");
+        Set("introTime", 5.6f);
+        Shot("intro_notice");
         Set("introTime", 99f);
 
         Set("characterEditorOpen", true);

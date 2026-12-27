@@ -7,6 +7,7 @@ public sealed partial class Fernlicht
     const float HandDelay = .3f, // Pause zwischen Landung und Handbewegung (s)
         HandRise = .55f,
         HandFall = .38f;
+    MaterialPropertyBlock thumbBlock; // Eigenlicht der Hand, siehe ThumbGlow
     bool thumbDropped = true; // das Aufschlagen der Hand war schon zu hören
 
     /// <summary>Stellung der Hand: 0 liegt schlaff, 1 zeigt den Daumen. Nach dem Fallen prallt sie einmal leicht ab.</summary>
@@ -27,6 +28,21 @@ public sealed partial class Fernlicht
             return 1 - Sq(t / HandFall);
         float bounce = (t - HandFall) / .3f;
         return bounce < 1 ? .14f * Sin(bounce * 3.141593f) : 0;
+    }
+
+    /// <summary>
+    /// Eigenlicht der Hand, solange sie den Daumen zeigt: gelb, auch bei Tag und im Schatten. lit = 0 zeichnet sie wie
+    /// immer.
+    /// </summary>
+    MaterialPropertyBlock ThumbGlow(float lit)
+    {
+        if (lit <= .004f)
+            return null;
+        thumbBlock ??= new MaterialPropertyBlock();
+        Color tint = Color.HSVToRGB(Mathf.Repeat(cfg.thumbGlowHue / 360, 1), .9f, 1);
+        thumbBlock.SetFloat("_Fill", 1.1f * lit);
+        thumbBlock.SetColor("_CharacterTint", Color.Lerp(Color.white, tint, Sat(lit * 1.4f)));
+        return thumbBlock;
     }
 
     /// <summary>Geräusch, wenn die Hand wieder auf dem Boden aufschlägt.</summary>
@@ -77,6 +93,8 @@ public sealed partial class Fernlicht
                 "armRod",
                 arm * Matrix4x4.TRS(wrist, Quaternion.identity, new Vector3(1, lift, 1))
             );
+        float lit = Sat(hand * 1.6f - .6f) * cfg.thumbGlow;
+        forcedGlow = ThumbGlow(lit);
         Piece("armHand", palm);
         for (int i = 0; i < 4; i++)
         {
@@ -98,6 +116,19 @@ public sealed partial class Fernlicht
                     Vector3.one
                 )
         );
+        forcedGlow = null;
+        if (lit > .004f)
+        {
+            // Schein hinter der Hand, damit Finger und Daumen lesbar bleiben
+            Vector3 middle = palm.MultiplyPoint3x4(new Vector3(.3f, .12f, 0));
+            float breath = 1 + .08f * Sin(clock * 4);
+            DrawGlow(
+                middle + (middle - viewCamera.transform.position).normalized * .35f,
+                1.9f * cfg.thumbGlowSize * cfg.armSize * breath,
+                .75f * lit,
+                Color.HSVToRGB(Mathf.Repeat(cfg.thumbGlowHue / 360, 1), .85f, 1)
+            );
+        }
 
         // Knopf: fester Körper mit grünem Schein, heller, wenn man ihn mit einem Sprung erreicht
         Matrix4x4 key = KeyPose();

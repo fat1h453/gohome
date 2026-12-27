@@ -44,6 +44,7 @@ public sealed partial class Fernlicht
     /// <summary>Hebt berührte Beute auf und bewegt alles, was gerade zum Rückengerät fliegt.</summary>
     void TickStow(float dt)
     {
+        TickFusion(dt);
         if (ropeDropped && Touches(ropeDrop, ropeDropClock))
             TakeRope();
         if (bootsDropped && Touches(bootsDrop, bootsDropClock))
@@ -91,6 +92,7 @@ public sealed partial class Fernlicht
         item switch
         {
             "rope" => new Vector3(-.25f, .08f, -.2f),
+            "grapple" => new Vector3(-.3f, .07f, -.24f),
             "rod" => new Vector3(.25f, .42f, -.33f),
             "boots" => new Vector3(0, -.72f, 0),
             "banana" => new Vector3(.02f, -.1f, -.37f),
@@ -120,6 +122,10 @@ public sealed partial class Fernlicht
             {
                 case "rope":
                     Put("rope", at.x, at.y, at.z, turn, 1.2f * t, .2f, .45f, .45f, .45f, false);
+                    break;
+                case "grapple":
+                    Put("rope", at.x, at.y, at.z, turn, 1.2f * t, .2f, .3f, .3f, .3f, false);
+                    Put("grapnel", at.x, at.y, at.z, turn, 0, -.37f * t, .96f, .96f, .96f, false);
                     break;
                 case "rod":
                     Put("fishingRod", at.x, at.y, at.z, turn, 1 - t, 0, 1, 1, 1, false);

@@ -580,7 +580,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             KeepSettings();
         if (!focus && state == StatePlaying && !CalmStart)
             SwitchPause();
-        else if (!focus && rideActive)
+        else if (!focus && rideActive && !quitting)
             rideWay = 1;
     }
 
@@ -632,7 +632,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         if (state != StatePlaying)
             RestToggles();
         bool click = !Application.isMobilePlatform && Input.GetMouseButtonDown(0);
-        if (debugOpen)
+        if (quitting) { } // die Figur legt sich schlafen, siehe UI/Fernlicht.Farewell.cs
+        else if (debugOpen)
         {
             if (
                 Down(KeyCode.P) && !TypingText
@@ -735,6 +736,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
         TickHologram(dt);
         TickMenuRide(dt);
+        TickFarewell(dt);
         Tick(dt);
         SyncBodies();
         ShowBetween(accum * 90);

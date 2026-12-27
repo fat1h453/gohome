@@ -272,7 +272,7 @@ Alles ist IMGUI: Kompass (`DrawCompass`), Statistik (`DrawSkillStats`, "V-tistic
 
 ## 14. Debug-Menü
 
-Taste P, 20 Seiten: World, Player, Character, Combat, Wildlife, Animals, Inuit, Climate, Weather, Day / night, Camera, Distance, Glow, Audio, Skills, Quest, Actions, Respawn Item, Texts, Terminal. Alle Regler stehen in der Liste `Tools()` und haben Wertebereich und Reset. Änderungen wirken sofort, bleiben aber nur mit "Save" erhalten. Unten: Presets Cozy, Standard, Hard und ein eigenes.
+Taste P, 28 Seiten: World, Player, Character, Combat, Wildlife, Animals, Inuit, Breathing Canisters, Climate, Weather, Day / night, Camera, Distance, Glow, Audio, Skills, Quest, Actions, Gear, Jungle, Antenna / Dragon, Knights, Elves, Respawn Item, Texts, Terminal, Menus, Hologram. Alle Regler stehen in der Liste `Tools()` und haben Wertebereich und Reset. Änderungen wirken sofort, bleiben aber nur mit "Save" erhalten. Unten: Presets Cozy, Standard, Hard und ein eigenes.
 
 ## 15. Eingabe
 
@@ -327,7 +327,7 @@ Die Abschnitte davor beschreiben den Stand vor dem Umbau. Seitdem dazugekommen:
 
 Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fische (je 2 Schaden, 1 HP). `kind` 7 bis 16 steht in `Core/Fernlicht.Constants.cs`.
 
-**Respawnkanister:** knallgelbes R mit einem Auge in der oberen Öffnung, fällt mit 12 % Wahrscheinlichkeit von besiegten Gegnern, höchstens einer im Besitz. Platzieren mit R, Markierung im Kompass. Stirbt die Figur, hilft zuerst der getragene am Todesort beim Aufstehen; nur ohne ihn trägt der platzierte sie zu seinem Platz. Beide beatmen sie mit CO2 auf 60 % Leben, danach gelten 6 s Schutz, und fliegen für immer davon. Code: `Player/Fernlicht.RespawnStar.cs`, `Player/Fernlicht.Revival.cs`.
+**Respawnkanister:** knallgelbes R mit einem Auge in der oberen Öffnung, fällt mit 12 % Wahrscheinlichkeit von besiegten Gegnern (seit dem 27.12.2026 nach Tag, Nacht und Tierart einstellbar, Abschnitt 25), höchstens einer im Besitz. Platzieren mit R, Markierung im Kompass. Stirbt die Figur, hilft zuerst der getragene am Todesort beim Aufstehen; nur ohne ihn trägt der platzierte sie zu seinem Platz. Beide beatmen sie mit CO2 auf 60 % Leben, danach gelten 6 s Schutz, und fliegen für immer davon. Code: `Player/Fernlicht.RespawnStar.cs`, `Player/Fernlicht.Revival.cs`.
 
 **Speicherterminal:** schwebt halb kaputt am Flugzeugwrack, der einzige Ort zum Speichern (Sprung auf den Knopf am Roboterarm, `World/Fernlicht.SaveButton.cs`, `Rendering/Fernlicht.RobotArm.cs`). Die Projektion zeigt den Zeitpunkt der letzten Speicherung im Format und in der Zeitzone des Systems, mit neun Nachkommastellen. Code: `World/Fernlicht.Terminal.cs`, `Rendering/Fernlicht.TerminalRendering.cs`, `Core/Fernlicht.SaveTime.cs`, `UI/Fernlicht.HoloFont.cs`.
 
@@ -398,7 +398,16 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - **Bildrand:** je Biom ein gezeichneter Rand (`Resources/BiomeLens.shader`).
 - **Tastenhinweise:** je Kategorie abschaltbar auf der Seite Texts (`UI/Fernlicht.PromptRules.cs`).
 - **Respawnkanister:** schickt Lichtfunken in den Himmel, dort breiten sich Kreise aus (`Rendering/Fernlicht.StarSky.cs`).
-- **Eisbanane:** fällt vom Königstintenfisch, hängt unten am Rucksack. Der befreundete Gorilla frisst sie und bekommt zwei Eisarme. Nur so besiegt er den Jeti (`Creatures/Fernlicht.IceBanana.cs`).
+- **Eisbanane:** kommt vom Königstintenfisch (Übergabe in Abschnitt 25), hängt unten am Rucksack. Der befreundete Gorilla frisst sie und bekommt zwei Eisarme. Nur so besiegt er den Jeti (`Creatures/Fernlicht.IceBanana.cs`).
 - **Antenne:** fällt vom Jeti und ersetzt die kaputte. Nach 2 bis 7 Minuten holt der Erddrache die Figur (`Player/Fernlicht.Antenna.cs`, `Creatures/Fernlicht.Dragon.cs`).
 - **Ritter-Universum:** eigene Gegend weit außerhalb der Insel (`RealmX`) mit Holzburg, Echsen, Büffeln, Füchsen, Fuchskönig und Pfauenkönigin (`World/Fernlicht.KnightRealm.cs`, `Creatures/Fernlicht.Knights.cs`, `Fernlicht.KnightRendering.cs`). Der wartende Drache bringt die Figur mit E zurück.
 - **Elfen:** vier Elfen tragen mit dem Winteranzug zwei Kamine mit Feuerelefanten neben der Figur (`Creatures/Fernlicht.Elves.cs`).
+
+## 25. KI-PLAN vom 27.12.2026 (Commit `da5aa53`)
+
+- **Übergabe der Eisbanane:** Der besiegte Königstintenfisch kniet nieder, legt das Zepter ab und hält die Banane mit zwei Armen hin. Bei Annäherung bekommt die Figur sie von selbst, danach bohrt er sich ein. Erst dann läuft seine Zeit bis zur Wiederkehr (`Creatures/Fernlicht.BananaGift.cs`). Kniet er beim Speichern, kniet er auch nach dem Laden.
+- **Drop-Wahrscheinlichkeit:** Seite Respawn Item mit getrennten Werten für Tag und Nacht, Seite Animals mit eigenen Werten je Tier. -1 heißt allgemeiner Wert, 0 heißt nie. Fische lassen nur mit einem eigenen Wert etwas fallen (`StarChance` in `Player/Fernlicht.RespawnStar.cs`).
+- **Hinweis nach dem Intro:** Text `intro.notice`, Dauer und Schriftgröße auf der Seite Menus (`UI/Fernlicht.Intro.cs`).
+- **Quit Game:** Rucksack anziehen, hinlegen, einschlafen, abblenden, Ende (`UI/Fernlicht.Farewell.cs`). Dafür gibt es ein fünftes Gesicht mit geschlossenen Augen (`face04`, `face14`).
+- **Kombinieren:** Seil und Stachel verschmelzen groß vor der Kamera zu einem Atom, daraus springt der Greifhaken (`Player/Fernlicht.Fusion.cs`).
+- **Roboterarm:** Die Hand leuchtet gelb, solange sie den Daumen zeigt.

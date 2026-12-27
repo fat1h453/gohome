@@ -1,24 +1,34 @@
 using UnityEngine;
 
-// Introscreen "Made with fantasy by FT <3" vor dem ersten Bild des Spiels.
+// Introscreen "Made with fantasy by FT <3" vor dem ersten Bild des Spiels, danach der Hinweis, dass nichts von selbst
+// gespeichert wird (Text: intro.notice, Regler: Debug-Seite Menus).
 public sealed partial class Fernlicht
 {
-    const float IntroLength = 3.4f; // Gesamtdauer in Sekunden
+    const float IntroLength = 3.4f; // Dauer des Introscreens in Sekunden
     const float IntroFade = .55f; // Dauer der Ausblendung
 
     static bool introShown; // nur einmal je Programmstart, nicht nach "Restart Game"
-    float introTime = introShown ? IntroLength : 0; // Ablaufzeit des Introscreens
+    float introTime = introShown ? 1e6f : 0; // Ablaufzeit von Introscreen und Hinweis
     Texture2D introBackdrop; // gezeichneter Hintergrund
 
-    bool IntroRunning => introTime < IntroLength;
+    /// <summary>Dauer des Hinweises nach dem Intro. Ohne Text oder mit 0 Sekunden entfällt er.</summary>
+    float NoticeLength => Blank(Txt("intro.notice")) ? 0 : cfg.noticeTime;
 
-    /// <summary>Lässt das Intro ablaufen. Jede Taste überspringt es.</summary>
+    bool IntroRunning => introTime < IntroLength + NoticeLength;
+
+    /// <summary>Lässt Intro und Hinweis ablaufen. Jede Taste überspringt, was gerade zu sehen ist.</summary>
     void TickIntro(float dt)
     {
         introShown = true;
         introTime += Min(dt, .05f);
-        if (introTime > .25f && (Input.anyKeyDown || Input.touchCount > 0))
-            introTime = Max(introTime, IntroLength - IntroFade);
+        bool pressed =
+            Input.anyKeyDown || Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began;
+        if (introTime > .25f && pressed)
+        {
+            // Der erste Druck überspringt nur das Intro, der Hinweis braucht einen eigenen
+            float end = introTime < IntroLength ? IntroLength : IntroLength + NoticeLength;
+            introTime = Max(introTime, end - IntroFade);
+        }
         if (!IntroRunning && introBackdrop)
             Destroy(introBackdrop);
     }
@@ -34,7 +44,12 @@ public sealed partial class Fernlicht
             leave = Curve(Sat((IntroLength - introTime) / IntroFade));
         var screen = new Rect(0, 0, ScreenW, ScreenH);
         Color old = GUI.color;
-        GUI.color = new Color(0, 0, 0, leave);
+        // Folgt der Hinweis, bleibt das Bild bis zu dessen Ende dunkel
+        float cover =
+            NoticeLength > 0
+                ? Curve(Sat((IntroLength + NoticeLength - introTime) / IntroFade))
+                : leave;
+        GUI.color = new Color(0, 0, 0, cover);
         GUI.DrawTexture(screen, Texture2D.whiteTexture);
         GUI.color = new Color(1, 1, 1, shown * leave);
         GUI.DrawTexture(screen, introBackdrop, ScaleMode.ScaleAndCrop);
@@ -47,9 +62,7 @@ public sealed partial class Fernlicht
             alignment = TextAnchor.MiddleCenter,
         };
         // Ohne Schriftzug entfällt auch die Linie darunter
-        float text = Blank(Txt("intro.title"))
-            ? 0
-            : Curve(Sat((introTime - .35f) / .6f)) * leave;
+        float text = Blank(Txt("intro.title")) ? 0 : Curve(Sat((introTime - .35f) / .6f)) * leave;
         float top = ScreenH * .5f + 84 * unit;
         var line = new Rect(0, top, ScreenW, 70 * unit);
         title.normal.textColor = new Color(.02f, .06f, .09f, 1);
@@ -69,6 +82,18 @@ public sealed partial class Fernlicht
             Texture2D.whiteTexture
         );
         GUI.color = old;
+        if (introTime > IntroLength)
+            DrawNotice(cover);
+    }
+
+    /// <summary>Der Hinweis nach dem Intro, ruhig und mittig auf dunklem Grund.</summary>
+    void DrawNotice(float cover)
+    {
+        float shown = Curve(Sat((introTime - IntroLength) / .7f)) * cover;
+        Rect area = Place(1100, 320, 1, new Vector2(.5f, .5f));
+        Color tone = Cream;
+        tone.a = shown;
+        Write(area, Txt("intro.notice"), cfg.noticeSize, tone, TextAnchor.MiddleCenter, wrap: true);
     }
 
     /// <summary>Malt eine Abendszene: Himmel, gestreifte Retro-Sonne und Dschungel als Silhouette.</summary>
