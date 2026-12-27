@@ -1,62 +1,153 @@
-# KI-PLAN – Welt, Fortbewegung und Fortschritt
+# KI-Plan für das Unity-Spiel Go Home
 
-Lies vor der Umsetzung die Kontextdatei CLAUDE.md. Die weiteren Teilpläne stehen in KI-PLAN2.md bis KI-PLAN5.md.
+Lies vor der Umsetzung die Kontextdatei CLAUDE.md. Jeder neue Punkt soll jederzeit im Debug-Menü konfigurierbar sein.
 
-Alle neuen Werte und Funktionen sollen im Debug-Menü konfigurierbar sein.
+## 1. Respawn-Zeit der Tiere
 
-## Wasserbiom
+Das Hochbohren der Tiere erfolgt abhängig von der eingestellten Respawn-Zeit des jeweiligen Tiers. Die Zeit soll im Debug-Menü konfigurierbar sein.
 
-Verstärke den strömenden Regen und das Gewitter. Blitze sollen die Umgebung stärker aufhellen. Regen- und Donnergeräusche sollen deutlich lauter sein.
+## 2. Vollständiges Speichern der Spielsession
 
-## Absturzstelle
+Beim Speichern einer Session sollen sämtliche Spielwerte und Metadaten gesichert werden, einschließlich Tag oder Nacht, Uhrzeit, HP-Zustand und Level.
 
-Gestalte das abgestürzte Flugzeug stärker wie ein Raumschiff. Es soll stellenweise brennen und rauchen.
+Die Werte des Debug-Menüs werden unabhängig von der Spielsession dauerhaft gespeichert.
 
-## Grapple und Weltfortschritt
+## 3. Kopfbedeckungen
 
-- Seile liegen nicht mehr auf der Karte. Affen lassen sie fallen. Die Drop-Wahrscheinlichkeit ist im Debug-Menü einstellbar.
-- Es wird nur ein Seil gedroppt, da für den Grapple nur noch ein Seil und ein Bienenstachel benötigt werden. Sobald der Spieler den Grapple besitzt, werden weder Seil noch Bienenstachel gedroppt.
-- Entferne die Atmungskanister aus der Wüste. Behebe den Fehler, durch den sich die Winteranzugskiste dort nicht öffnen lässt.
-- Vom Wüstenboden aus darf der Spieler nicht direkt auf den höchsten Berg grapplen. Der Aufstieg soll schrittweise von Hügel zu Hügel erfolgen. Die Grapple-Reichweite soll im Debug-Menü einstellbar sein.
+Entferne die vorhandenen Kopfbedeckungen aus dem Charaktereditor.
 
-### Grapple-Animation
+## 4. Baumkollisionen
 
-Der Haken magnetisiert sich schnell am Ankerpunkt. Anschließend wird die Figur zum Anker gezogen und hält sich am Seil fest. Das verbundene Seil soll dabei wellenförmig wie eine La-Ola-Welle schwingen.
+Füge den Bäumen Collider hinzu.
 
-## Snowball Glove
+## 5. Konsistenter Kompass
 
-Ersetze die Optik durch einen weiß-blauen rechten Handschuh. Die Figur hält ihn mit der Handfläche nach oben. Der weiß-bläuliche Schneeball schwebt und rotiert direkt darüber. Zwischen Handfläche und Schneeball befindet sich kein weiteres Objekt.
+Die Kompasswerte ändern sich derzeit beim Laden einer gespeicherten Session. Verwende feste Werte der jeweiligen Karte, damit der Kompass nach dem Laden konsistent bleibt.
 
-Beim Abschuss erhält der Schneeball zusätzliche Schneeeffekte. Ergänze einen Abschussklang und einen Klang für das Zerplatzen beim Treffer.
+## 6. Schwinganimation der Affen
 
-## Sprungstiefel und Angel
+Korrigiere die versetzte Position des Affen am Seil. Der Affe soll tatsächlich am Seil hängen. Das Seil soll sich dabei physikalisch bewegen und weniger starr wirken.
 
-Der Gorilla trägt Sprungstiefel mit einer Gasfeder unter der Sohle. Damit springt er zum Spieler. Wird er besiegt, lässt er die Stiefel fallen und bohrt sich wie die anderen Tiere in den Boden.
+## 7. Items durch Berührung aufheben
 
-Die Stiefel sind weiß, ihr Dämpfungseffekt ist lila. Am Gorilla sind sie sehr groß und breit. Sie passen sich an die Füße der Spielfigur an.
+Gedroppte Items sollen beim Berühren automatisch aufgehoben werden. Die Interaktionstaste ist dafür nicht mehr erforderlich.
 
-Die Angel wird nicht mehr vom Gorilla gedroppt. Sie liegt auf einer Erhöhung im Herbstbiom, die nur mit den Sprungstiefeln erreichbar ist. Der Spieler muss mit ihnen nacheinander auf drei jeweils höhere Baumstämme springen, um die Angel zu erreichen.
+## 8. Biomeffekte am Bildschirmrand
 
-### Dämpfungssprung
+Ergänze die Biomeffekte um einen zweidimensionalen Effekt an den Bildschirmrändern.
 
-Der normale Sprung bleibt unverändert. Mit den Sprungstiefeln kann eine erneute Sprungeingabe das Abstoßen vom Boden auslösen. Dazu gehören ein Dämpfungseffekt, ein Klang und eine neue Animation, bei der sich die Figur um die eigene Achse dreht.
+## 9. Bohrgeräusche
 
-Während des Dämpfungssprungs kann die Figur zunächst nicht angreifen. Wie die maximale CO2-Menge und die Sprintgeschwindigkeit soll sich der Dämpfungssprung bis Level 10 verbessern lassen. Dafür ist eine konfigurierbare Anzahl an Dämpfungssprüngen erforderlich.
+Ergänze beim Ein- und Hochbohren der Tiere tatsächliche Bohrgeräusche.
 
-Jedes Level erhöht die Sprunghöhe um einen einstellbaren Multiplikator. Ab einem einstellbaren Level sind Angriffe während des Dämpfungssprungs möglich. Ab einem weiteren einstellbaren Level ist ein zusätzlicher Dämpfungssprung in der Luft möglich.
+## 10. Kopfbewegung bei verbündeten Tieren
 
-Alle Werte, einschließlich Levelgrenzen, benötigter Sprunganzahl und Höhenmultiplikator, sollen im Debug-Menü konfigurierbar sein.
+Bei verbündeten Tieren soll die Spielfigur den Kopf nicht mehr neigen oder schwenken.
 
-## Abschluss beim Inuit und Rückkehr in den Dschungel
+## 11. Laden der letzten Session
 
-Sobald der Inuit den Fisch erhält, entfällt die bisherige Rettungsaktion. Stattdessen lädt er die Figur in sein Iglu ein, das nun erstmals betreten werden kann. Beide sitzen sich auf sechsbeinigen Stühlen gegenüber und führen einen Dialog. Die Dialoge bleiben im Debug-Menü konfigurierbar.
+Nach „Load Last Save“ soll das ESC-Menü nicht erscheinen.
 
-Bei der Rückkehr in den Dschungel liegt der Gorilla halb unter einem runden Riesenfelsen. Er versucht vergeblich, sich zu befreien. Die Affen stehen um ihn herum und versuchen, den Felsen zu entfernen. Ab diesem Zeitpunkt greifen die Dschungeltiere den Spieler nicht mehr an.
+## 12. Debug-Bereich für Atmungskanister
 
-Mit der Angelrute kann der Spieler den Felsen so hoch in die Luft schleudern, dass er nicht mehr sichtbar ist. Anschließend kommen alle Dschungeltiere zum Spieler und bedanken sich durch deutlich erkennbare Körpersprache und wohlwollende Geräusche.
+Erstelle einen übergeordneten Debug-Menüpunkt namens „Breathing Canisters“. Die Häufigkeit der Atmungskanister soll für jedes Biom einzeln einstellbar sein.
 
-Danach kann der Spieler mit E beim Gorilla das Folgen aktivieren oder deaktivieren. Der Gorilla folgt in jedes Biom und kämpft für den Spieler, wenn dieser angegriffen wird. Wird das Folgen deaktiviert, kehrt er zu seinem Bananenbaum zurück.
+## 13. Leuchtdistanz der Atmungskanister
 
-Bei jeder Rückkehr in den Dschungel begrüßen die Tiere den Spieler freudig mit passenden Animationen und Geräuschen. Die Nachtvarianten der Dschungeltiere schlafen dann tief und ohne rote Augen. Die Riesenschnecke bleibt eine Ausnahme und ist weiterhin nur nachts vorhanden und feindlich.
+Das Erhöhen der Leuchtdistanz des Kanisters hat derzeit keinen sichtbaren Einfluss. Prüfe, ob die Entfernung an ein Kameralimit gekoppelt ist. Mache die Leuchtdistanz im Debug-Bereich „Breathing Canisters“ konfigurierbar.
 
-Der Snowball Glove verursacht beim Jeti keinen Schaden. Der Jeti lacht darüber. Um ihn zu besiegen, benötigt der Spieler den Gorilla.
+## 14. Farbe der HP-Kugel
+
+Die Farbe der HP-Kugel soll sich abhängig von den HP von Grün bis Rot verändern, wie bereits das Quadrat am Vorderkörper.
+
+## 15. Interaktionshinweise in Texten
+
+Im Debug-Bereich „Texts“ soll sich für jede Kategorie per Umschalter einstellen lassen, ob der Interaktionshinweis, etwa „E“, angezeigt wird. Dies gilt unter anderem für das Terminal und die Atmungskanister.
+
+## 16. Neuer Speicherknopf am Terminal
+
+Entferne den bisherigen E-Knopf. Ersetze ihn durch einen schwebenden, nach oben gerichteten Knopf vor dem Terminalbildschirm. Das Speichern wird ausgelöst, wenn die Figur mit den Füßen auf dem Knopf landet. Dabei wird sie zurück zum Boden gestoßen.
+
+Der Knopf muss so hoch liegen, dass die Figur nicht darauf laufen kann und springen muss. Er befindet sich auf dem Unterarm eines breiten, beschädigten Roboterarms. Der Arm versprüht Funken, und Kabel ragen heraus. Der Knopf ist trichterförmig und kissenartig gestaltet. Beim Auslösen ertönt ein Federungsgeräusch.
+
+Nach dem Speichern hebt der Arm kurz die Hand und zeigt einen Daumen nach oben. Nach einigen Sekunden fällt die Hand wieder herunter. Vom Roboter ist nur der an der Schulter abgetrennte Arm vorhanden.
+
+## 17. Winterkleidung und Wärmebegleiter
+
+Gestalte den Schneeanzug weniger wie Astronautenkleidung. Die Hose soll eine blaue, gefütterte Plusterhose sein. Der obere Teil soll wie eine weiß-blaue Winterjacke mit Fell an der Kapuze aussehen. Die Winterstiefel sind braun. Das gesprungene Display und die LEDs bleiben erhalten.
+
+Korrigiere die Haare unter der Kapuze. Die eigentliche Frisur soll sichtbar bleiben und keinen halb kahlen Kopf vortäuschen.
+
+Betritt die Figur mit dem Winteranzug das Winterbiom, sollen vier Elfen sie begleiten. Je zwei tragen links und rechts einen Kamin. Darin erzeugt ein Feuerelefant Wärme für die Figur.
+
+## 18. Darstellung der Sprungstiefel
+
+Die Darstellung der Jump Boots ist beim Laufen und Ducken versetzt. Korrigiere die Position. Beim Erhalt der Jump Boots sollen sie die ursprünglichen Schuhe vollständig ersetzen.
+
+## 19. Inuit und Wintertiere
+
+Der Inuit schießt derzeit nicht auf die Wintertiere in seinem Umkreis. Behebe diesen Fehler.
+
+## 20. Schlaftexte
+
+Die „ZzZ“-Texte bei schlafenden Tieren sind verkehrt herum dargestellt. Korrigiere ihre Ausrichtung.
+
+## 21. Iglutür bei Nacht
+
+Die Tür des Inuit darf sich nachts nicht öffnen lassen.
+
+## 22. Sprunghöhe des Gorillas
+
+Der Gorilla soll mit den Jump Boots höher springen als ohne sie.
+
+## 23. Gorilla unter dem Felsen
+
+Die Szene, in der der Gorilla unter dem Felsen liegt, soll nur tagsüber stattfinden. Das Zeitfenster von Beginn bis Ende soll im Debug-Menü konfigurierbar sein.
+
+## 24. Flugbewegung der Eule
+
+Die Eule soll fliegen, anstatt zu laufen. Sie hat keine Flügel, sondern Helicarrier-Propeller.
+
+## 25. Individuelle Respawn-Zeiten
+
+Ergänze im Debug-Bereich „Animals“ für jedes Tier eine eigene Respawn-Zeit. Diese überschreibt für das jeweilige Tier die allgemeine Respawn-Zeit unter „Wildlife“.
+
+## 26. Schlafanimationen
+
+Verfeinere die Schlafanimationen. Affen sollen kopfüber an Bäumen schlafen.
+
+## 27. Riesenschnecke
+
+Ersetze die vier Reifen der Riesenschnecke durch Panzerketten. Sie bewegt sich damit wie ein Panzer vorwärts. Drift und Angriffsschub bleiben erhalten.
+
+## 28. Lichtsignale des Respawn-Items
+
+Das Respawn-Item soll aus seiner gelben LED zusätzlich gelbe Lichtfunken in den Himmel senden. Dort bilden sie kosmisch wirkende Kreise, die sich mit der Zeit ausbreiten und langsam auflösen.
+
+## 29. Aufheben von Items
+
+Beim Aufheben soll das Item zu seiner Stauposition am Rucksack fliegen.
+
+## 30. Wechsel zwischen Fäusten und Snowball Glove
+
+Sobald die Figur den Snowball Glove besitzt, soll sie mit dem Mausrad oder den Tasten 1 und 2 zwischen Fäusten und Handschuh wechseln können. Die Belegung soll in den Optionen konfigurierbar sein.
+
+Beim Wechsel wird die passende Animation abgespielt. Beim Wechsel zu den Fäusten wird der Handschuh ausgezogen, beim Wechsel zum Snowball Glove wird er angezogen.
+
+## 31. Antenne und Reise zum Ritteruniversum
+
+Das Besiegen des Jetis lässt eine neue Antenne fallen. Der Jeti kann in diesem Abschnitt nur mit dem Gorilla besiegt werden. Beim Aufheben ersetzt die neue Antenne die kaputte Rucksackantenne.
+
+Die LED der Antenne blinkt dauerhaft und sendet Funkwellen sowie Lichtsignale in den Himmel. Nach einer zufälligen Anzahl von Minuten greift ein grüner Erddrache in Ritterrüstung die Figur mit seinen Krallen. Er fliegt hoch über alle Biome und bringt sie in ein neues Universum, das Ritteruniversum.
+
+Baue für dieses Universum zunächst eine große Holzburg. Die Ritter bewegen sich königlich und stolz. Sie bestehen aus agilen Eidechsen und kräftigen Büffeln. Die Adeligen sind edle Füchse. Der König ist ein weißer Fuchs, die Königin ein Pfau mit großen, bunten Federn. Alle bewegen sich auf zwei Beinen.
+
+Die Eidechsen tragen Doppelschwerter, die ihre Farbe ständig wechseln. Die Büffel tragen an jedem Bein einen Revolver und schießen wie Cowboys.
+
+## 32. Eisbanane und Gorilla
+
+Das Besiegen des Königstintenfischs lässt eine Eisbanane fallen. Die Figur kann sie aufheben. Anschließend hängt sie am unteren Ende des Rucksacks.
+
+Bringt die Figur die Eisbanane zum verbündeten Gorilla, nimmt er sie automatisch und isst sie. Dadurch erhält er zwei zusätzliche Eisarme, wird muskulöser und etwas größer. Danach ist er stark genug, den Jeti zu besiegen.
+
+Tritt der Gorilla vor dieser Verstärkung gegen den Jeti an und wird besiegt, bohrt er sich wie die anderen Tiere in den Boden. An seinem Bananenbaum bohrt er sich wieder nach oben.
