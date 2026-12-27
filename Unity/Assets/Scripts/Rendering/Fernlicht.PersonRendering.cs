@@ -177,7 +177,7 @@ public sealed partial class Fernlicht
             Part("upper2", .277f * s, .43f, 0, arm, side);
             Vector3 joint = new Vector3(.277f * s, .43f, 0) + Bone(.297f, arm, side);
             Part("fore2", joint.x, joint.y, joint.z, arm + elbow, side);
-            if (s == 1 && hostSeat <= .5f) // im Iglu lehnt sie an der Wand
+            if (s == 1 && (hostSeat <= .5f || inuitRides)) // im Iglu lehnt sie an der Wand
                 DrawInuitWeapon(joint, arm + elbow, aiming);
         }
     }

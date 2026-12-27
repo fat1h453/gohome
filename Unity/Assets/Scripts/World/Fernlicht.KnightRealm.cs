@@ -17,6 +17,8 @@ public sealed partial class Fernlicht
     /// <summary>Boden der Insel: Wiese, Graben mit Brücke, Hallenboden und Thronpodest mit sanften Rampen.</summary>
     float RealmGround(float a, float c)
     {
+        if (PlaceAt(c) != PlaceCastle)
+            return StoryGround(a, c);
         a -= RealmX;
         float far = Dist(a, c),
             hall = c - KeepZ;
@@ -38,6 +40,8 @@ public sealed partial class Fernlicht
     /// <summary>Rand der Insel und Ufer des Grabens, dort geht es nicht weiter. Negativ bedeutet begehbar.</summary>
     float RealmEdge(float a, float c)
     {
+        if (PlaceAt(c) != PlaceCastle)
+            return StoryEdge(a, c);
         a -= RealmX;
         float far = Dist(a, c);
         bool bridge = c > 0 && Abs(a) < 2.05f;
@@ -156,11 +160,13 @@ public sealed partial class Fernlicht
         TickStarSky(dt);
         TickAntenna(dt);
         TickKnights(dt);
+        TickCastleRules(dt);
         TickElves(dt);
-        leaf = Lerp(leaf, cfg.realmGold, dt * 1.35f); // warmes, goldenes Licht wie im Herbst
+        StoryMood(out float gold, out float wet);
+        leaf = Lerp(leaf, gold, dt * 1.35f); // in der Burg warmes, goldenes Licht wie im Herbst
         dust = Lerp(dust, 0, dt * 1.35f);
         snow = Lerp(snow, 0, dt * 1.35f);
-        tide = Lerp(tide, 0, dt * 1.35f);
+        tide = Lerp(tide, wet, dt * 1.35f);
         heat = Max(0, heat - cfg.cooling * dt);
         water = Min(100, water + cfg.hydration * dt);
     }
@@ -168,7 +174,7 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet Insel, Burg und Himmel. Nur, wenn die Kamera dort ist.</summary>
     void DrawRealm()
     {
-        if (!InRealm)
+        if (!InRealm || cz > 600)
             return;
         void Place(string id, float a, float b, float c, float turn = 0, float wide = 1)
         {

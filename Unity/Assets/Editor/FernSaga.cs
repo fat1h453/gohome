@@ -48,6 +48,7 @@ public static partial class FernGear
             CheckAntennaAndDragon(expect, seed);
             CheckElves(expect);
             CheckFriends(expect);
+            CheckJourney(expect);
             UnityEngine.Object.DestroyImmediate(game.gameObject);
         }
     }

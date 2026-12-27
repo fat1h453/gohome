@@ -15,6 +15,7 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 
 ## Stand (27.12.2026)
 
+- Umgesetzt: `KI-PLAN2.md` vom Commit `0cabaaa` (27.12.2026): Regeln und Gegenangriffe in der Holzburg, Wurf durch das Königspaar, Drachenflug, Kampf mit dem Eisdrachen, Absturz auf dem Wasserplaneten.
 - Umgesetzt: `KI-PLAN.md` vom Commit `0cabaaa` (27.12.2026). Neu darin: Handschuh an der Hose, stumme Antenne im Ritter-Universum, digitale Schrift für den Jump Boost, ruckartige Eidechsen, fliegende Elfen, Freude der Dschungeltiere im Vorbeilaufen.
 - Umgesetzt: alle 6 Punkte aus dem `KI-PLAN.md` vom Commit `da5aa53` (27.12.2026): Übergabe der Eisbanane, Drop-Wahrscheinlichkeit nach Tag, Nacht und Tierart, Hinweis nach dem Intro, Schlafenlegen bei "Quit Game", Animation beim Kombinieren, leuchtende Roboterhand.
 - Umgesetzt: alle 32 Punkte aus dem `KI-PLAN.md` vom Commit `8b0bc38` (27.12.2026): voller Spielstand mit festem Seed, Wiederkehr je Tier, Baumkollision, Lianen, Aufheben durch Berühren, Bildrand, Seite Breathing Canisters, Speicherknopf mit Roboterarm, Winterkleidung, Elfen, Waffenwechsel, Eisbanane, Antenne, Erddrache und Ritter-Universum. Jeder Wert ist im Debug-Menü einstellbar. `Game-Build/` ist auf diesem Stand. Die APK liegt auf Wunsch des Nutzers nicht mehr im Repository.
@@ -64,6 +65,7 @@ Eine einzige Komponente, `Fernlicht`, als `partial class` unter `Unity/Assets/Sc
 | Spielstand: Seed, Ort, Tiere, Beute | `Core/Fernlicht.Session.cs` |
 | Eisbanane, Drache, Ritter, Elfen | `Creatures/` (`IceBanana`, `BananaGift`, `Dragon`, `Knights`, `KnightRendering`, `Elves`), `World/Fernlicht.KnightRealm.cs` |
 | Kombinieren von Gegenständen, Beenden mit Schlafenlegen | `Player/Fernlicht.Fusion.cs`, `UI/Fernlicht.Farewell.cs` |
+| Reise hinter der Burg: Burgkampf, Drachenkampf, Wasserplanet | `Story/` (Ablauf in `Fernlicht.Story.cs`) |
 | Respawnkanister (Seestern) | `Player/Fernlicht.RespawnStar.cs`, `Rendering/Fernlicht.StarRendering.cs` |
 
 ## Was nicht brechen darf
@@ -96,6 +98,7 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 | `FernPhone.Run` | Volle gegen einfache Grafik (Android) und Dauer der Simulation, unter einer Minute. |
 | `FernStar.Run` | Bilder vom Respawnkanister, Zielordner `FERN_OUT`. |
 | `FernGear.CheckSagaAlone` | Kombinieren, Eisbanane, Jeti, Antenne, Drachenflug, Ritter-Universum, Elfen in 15 s. Bilder: `FernGear.Run`. |
+| `FernGear.CheckJourneyAlone` | Nur die Reise hinter der Burg, unter 15 s. Läuft auch in `CheckSagaAlone` mit. |
 | `FernBlows.CheckAlone` | Nur Tierangriffe und Neubau der Welt. |
 | `FernReload.Run` | Laden nach dem Tod, ohne `-quit` starten. |
 | `FernBuild.Windows` | Baut `Game-Build/Fernlicht.exe`, zusätzlich `-buildTarget Win64` angeben. |

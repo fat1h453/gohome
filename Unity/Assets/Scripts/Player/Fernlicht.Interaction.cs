@@ -55,7 +55,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < fires.Count; i++)
             if (D(fires[i].x, fires[i].z) < cfg.healArea)
                 nearestFire = i;
-        if (grapple > 0 || state != StatePlaying || Flinging || DragonHolds)
+        if (grapple > 0 || state != StatePlaying || Flinging || Carried)
             return;
         if (InRealm)
         {

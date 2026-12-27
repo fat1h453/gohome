@@ -464,6 +464,8 @@ public sealed partial class Fernlicht
         PoseHurt();
         PoseFling();
         PoseCarried();
+        PoseSlapped();
+        PoseStory();
         PoseSeat();
         PoseGaze(dt, jumped);
         // Bis hierher gilt die Kopfneigung zur Welt, das Gelenk sitzt aber am geneigten Oberkörper

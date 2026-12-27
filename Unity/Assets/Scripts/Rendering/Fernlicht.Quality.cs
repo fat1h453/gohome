@@ -199,7 +199,7 @@ public sealed partial class Fernlicht
             land = Starts("land"),
             plain =
                 id == "sky" ? 1
-                : id == "sea" ? 2
+                : id == "sea" || id == "seaGlobe" ? 2
                 : IsPlant(id) ? 3
                 : 0,
         };

@@ -53,3 +53,5 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-47 | Kann die Figur beim Kombinieren verletzt werden? | Nein, die Gegenstände verdecken die Sicht. Bewegen kann sie sich weiter. |
 | R-48 | Freuen sich die Dschungeltiere auch nachts? | Nein, sie schlafen dann weiter, wie es ein früherer Plan verlangt. Der Schalter "Passing by: wakes them at night" auf der Seite Jungle ändert das. Ein Gorilla, der gerade folgt, freut sich nicht ständig neu. |
 | R-49 | Gilt "ruckartig" nur für die Eidechsen im Dschungel? | Nein, auch für die Echsenritter in der Burg. |
+| R-50 | Kann der Angriff auf König oder Königin die Figur töten? | Nein. Federn und Wurf kosten einstellbar Leben, lassen aber immer einen Rest, sonst käme der Drachenflug nie. Gegenangriffe der anderen können töten. |
+| R-51 | Wer handelt, wenn nur einer der beiden angegriffen wird? | Beide: Die Königin fesselt, der König wirft. |

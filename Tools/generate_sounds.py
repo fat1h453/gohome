@@ -2269,6 +2269,129 @@ def fusePop(r):  # das Atom platzt, der neue Gegenstand springt heraus: Druckwel
     return finish(reverb(out, 0.4, 0.84, tail=0.4), 0.72, limit=1.4)
 
 
+# ---- Die Reise hinter der Holzburg (Unity/Assets/Scripts/Story)
+
+
+def featherShot(r):  # eine Pfauenfeder schnellt los
+    out = [0.0] * int(0.32 * SR)
+    add(out, burst(0.2, r, 1200, 5200, 1.2, [(0, 0), (0.04, 1), (0.2, 0)]), 1.0)
+    add(out, bell([1900, 2870], 0.05, r, 0.002), 0.2, 0.01)
+    return finish(out, 0.5)
+
+
+def featherBind(r):  # sie legt sich als Fessel um den Koerper
+    out = [0.0] * int(0.4 * SR)
+    add(out, burst(0.12, r, 3000, 700, 0.8, [(0, 0), (0.02, 1), (0.12, 0)]), 0.8)
+    add(out, knock([180, 330, 610], 0.04, r, 0.2), 0.8, 0.03)
+    return finish(out, 0.55)
+
+
+def royalMagic(r):  # der Stab laedt sich auf: anschwellender, schwebender Akkord
+    n = int(1.9 * SR)
+    out = [0.0] * n
+    for k, f in enumerate((110, 165, 220.7, 329, 441, 662)):
+        for i in range(n):
+            t = i / SR
+            out[i] += math.sin(TAU * f * (t + 0.10 * t * t)) * (t / 1.9) ** 1.6 * min(1, (1.9 - t) / 0.06) * (0.7 + 0.3 * math.sin(TAU * (5 + k) * t)) / (1 + 0.5 * k)
+    add(out, chirpy(r, [(1500, 2600), (2100, 3400), (2700, 4400), (3300, 5200)], 0.12, 0.08), 0.35, 0.8)
+    return finish(reverb(out, 0.4, tail=0.4), 0.62, limit=1.3)
+
+
+def royalToss(r):  # Wurf durch Magie: Druckwelle und aufsteigendes Rauschen
+    out = [0.0] * int(1.9 * SR)
+    add(out, knock([48, 92, 170], 0.16, r, 0.3), 1.0)
+    add(out, burst(1.5, r, 260, 3600, 0.7, [(0, 0), (0.08, 1), (1.5, 0)]), 0.9)
+    add(out, bell([660, 990, 1485, 2227], 0.4, r, 0.004, 0.003), 0.35, 0.05)
+    return finish(reverb(out, 0.35, tail=0.4), 0.8, limit=1.5)
+
+
+def foxSlap(r):  # Rueckhandschelle: trockener Klatscher
+    out = [0.0] * int(0.45 * SR)
+    add(out, burst(0.10, r, 5200, 1500, 0.5, [(0, 1), (0.02, 0.7), (0.10, 0)]), 1.1)
+    add(out, knock([260, 520, 940], 0.025, r, 0.4), 0.9)
+    return finish(reverb(out, 0.3, tail=0.12), 0.78, limit=1.6)
+
+
+def dragonCry(r):  # heller, langgezogener Ruf eines schlanken Drachen
+    out = [0.0] * int(2.6 * SR)
+    add(out, voice(1.9, [(0, 260), (0.3, 620), (0.9, 540), (1.9, 230)], [(900, 700, 3, 1), (1900, 1500, 4, 0.7), (3300, 2600, 5, 0.3)], [(0, 0), (0.1, 1), (1.2, 0.8), (1.9, 0)], r, 0.4, 0.6, (9, 0.06), 1.5), 1.0, 0.05)
+    add(out, growl(r, 70, 0.3, 1.6), 0.4)
+    return finish(reverb(out, 0.5, 0.86, tail=0.6), 0.74, limit=1.5)
+
+
+def dragonGrowl(r):  # tiefes, kurzes Knurren im Kampf
+    out = [0.0] * int(1.6 * SR)
+    add(out, growl(r, 52, 0.35, 1.2), 1.0)
+    add(out, voice(0.9, [(0, 120), (0.2, 170), (0.9, 90)], [(380, 300, 3, 1), (900, 700, 4, 0.5)], [(0, 0), (0.1, 1), (0.9, 0)], r, 0.6, 0.9, (17, 0.06), 1.8), 0.8, 0.1)
+    return finish(reverb(out, 0.3, tail=0.3), 0.76, limit=1.7)
+
+
+def iceRoar(r):  # Eisdrache: Bruellen mit klirrender Kaelte darueber
+    out = [0.0] * int(2.8 * SR)
+    add(out, voice(2.0, [(0, 140), (0.3, 330), (1.1, 290), (2.0, 120)], [(700, 560, 3, 1), (1700, 1400, 4, 0.7), (3600, 3000, 5, 0.4)], [(0, 0), (0.1, 1), (1.3, 0.8), (2.0, 0)], r, 0.6, 0.7, (11, 0.05), 1.7), 1.0, 0.05)
+    add(out, burst(1.8, r, 5200, 2600, 0.9, [(0, 0), (0.3, 1), (1.8, 0)]), 0.35, 0.1)
+    for k in range(9):
+        add(out, bell([2100 + 260 * k, 3300 + 310 * k], 0.09, r, 0.001), 0.16, 0.3 + 0.13 * k)
+    return finish(reverb(out, 0.5, 0.86, tail=0.5), 0.76, limit=1.6)
+
+
+def dragonClaw(r):  # Hieb: Luftzug, dann Krallen auf Schuppen und Eisen
+    out = [0.0] * int(0.9 * SR)
+    add(out, burst(0.22, r, 500, 2400, 0.8, [(0, 0), (0.12, 1), (0.22, 0)]), 0.9)
+    for k in range(4):
+        add(out, burst(0.18, r, 3600 - 400 * k, 1100, 1.4, [(0, 1), (0.18, 0)]), 0.55, 0.16 + 0.035 * k)
+    add(out, knock([90, 210, 640], 0.07, r, 0.5), 0.9, 0.17)
+    return finish(reverb(out, 0.25, tail=0.2), 0.8, limit=1.6)
+
+
+def iceShards(r):  # Eiskristalle schlagen ein und zersplittern
+    out = [0.0] * int(1.2 * SR)
+    for k in range(16):
+        f = r.uniform(1500, 5200)
+        add(out, bell([f, f * 1.51, f * 2.3], r.uniform(0.02, 0.09), r, 0.001), 0.4, r.uniform(0, 0.55))
+    add(out, burst(0.5, r, 6000, 2200, 0.7, [(0, 1), (0.5, 0)]), 0.4)
+    return finish(reverb(out, 0.3, tail=0.25), 0.66, limit=1.4)
+
+
+def dragonDrown(r):  # Bruellen unter Wasser, das in Blasen untergeht
+    out = [0.0] * int(4.2 * SR)
+    add(out, voice(3.0, [(0, 130), (0.5, 150), (3.0, 48)], [(300, 180, 3, 1), (560, 300, 4, 0.3)], [(0, 0), (0.2, 1), (1.8, 0.6), (3.0, 0)], r, 0.3, 0.8, (6, 0.12), 1.4), 1.0)
+    for k in range(38):
+        f = r.uniform(170, 620)
+        n = int(0.09 * SR)
+        add(out, [math.sin(TAU * f * (i / SR) * (1 + 5 * i / SR)) * math.sin(math.pi * i / n) for i in range(n)], 0.3, 0.3 + 3.6 * (k / 38) ** 1.3)
+    return finish(reverb(out, 0.4, 0.86, tail=0.4), 0.72, limit=1.4)
+
+
+def bigSplash(r):  # zwei Drachen schlagen im Wasser ein
+    out = [0.0] * int(3.4 * SR)
+    add(out, knock([36, 61, 104], 0.4, r, 0.4), 1.2)
+    add(out, burst(0.5, r, 3800, 600, 0.4, [(0, 1), (0.5, 0)]), 1.1)
+    add(out, burst(2.8, r, 1500, 260, 0.4, [(0, 0), (0.25, 1), (2.8, 0)]), 0.9, 0.08)
+    return finish(reverb(out, 0.4, tail=0.4), 0.86, limit=1.8)
+
+
+def cloudRush(r):  # durch eine Wolke hindurch
+    out = [0.0] * int(0.9 * SR)
+    add(out, burst(0.8, r, 300, 1500, 0.5, [(0, 0), (0.25, 1), (0.8, 0)]), 1.0)
+    return finish(out, 0.5)
+
+
+def bubble(r):  # ein paar Luftblasen
+    out = [0.0] * int(0.5 * SR)
+    for k in range(4):
+        f = r.uniform(420, 900)
+        n = int(0.06 * SR)
+        add(out, [math.sin(TAU * f * (i / SR) * (1 + 8 * i / SR)) * math.sin(math.pi * i / n) for i in range(n)], 0.7, 0.09 * k + r.uniform(0, 0.03))
+    return finish(out, 0.5)
+
+
+STORY_SOUNDS = [
+    featherShot, featherBind, royalMagic, royalToss, foxSlap, dragonCry, dragonGrowl, iceRoar, dragonClaw, iceShards,
+    dragonDrown, bigSplash, cloudRush, bubble,
+]  # fmt: skip
+
+
 SAGA_SOUNDS = [
     keySpring, rotorHum, trackClank, antennaPing, dragonRoar, dragonWing, dragonGrab, swordSwing, swordClash, sixShooter,
     fanfare, iceMunch, iceGrow, elfGiggle, hearthFire, fuseWhirl, fusePop,
@@ -2339,7 +2462,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS] + list(LEAF_STEPS)
+        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

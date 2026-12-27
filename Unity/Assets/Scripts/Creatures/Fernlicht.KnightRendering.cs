@@ -9,6 +9,7 @@ public sealed partial class Fernlicht
         BuffaloGun = 1.4f, // Größe der Revolver
         FolkCycle = 1; // Weg je Doppelschritt (m)
 
+    float folkBulk = 1; // Breite des Bewohners, der gerade gezeichnet wird
     Mesh[] swordMeshes; // die Klinge in allen Farbstufen
 
     void DrawKnights()
@@ -26,7 +27,7 @@ public sealed partial class Fernlicht
         float dir = f.beforeDir + Delta(f.dir - f.beforeDir) * betweenPart,
             size = f.kind switch
             {
-                FolkBuffalo => 1.2f,
+                FolkBuffalo => cfg.buffaloSize,
                 FolkLizard => 1.04f,
                 FolkKing => 1.1f,
                 FolkQueen => 1.04f,
@@ -37,8 +38,11 @@ public sealed partial class Fernlicht
             cycle = f.walked / (FolkCycle * size);
         bool sparring = f.role == RoleSpar;
         float jump = 0,
-            spin = 0;
-        if (sparring)
+            spin = 0,
+            flip = 0;
+        bool busy = f.counter != CounterNone || PartnerBusy(f);
+        folkBulk = f.kind == FolkBuffalo ? cfg.buffaloBulk : 1;
+        if (sparring && !busy)
         {
             float beatPart = SparTime(f, out int beat);
             if (LeapBeat(beat) && Attacks(f, beat))
@@ -59,11 +63,19 @@ public sealed partial class Fernlicht
             : .012f,
             sway = .025f * Sin(cycle * 6.2831853f) * moving,
             seat = Curve(f.seat);
+        if (f.kind == FolkBuffalo)
+            lean += .09f; // mächtiger Nacken, der Kopf hängt etwas vor
+        CounterBody(f, ref jump, ref flip, ref lean);
         Matrix4x4 ground = Matrix4x4.TRS(
             at + Vector3.up * jump,
             Rotation(dir + spin, 0, 0),
             Vector3.one * size
         );
+        if (flip != 0)
+            ground *=
+                Matrix4x4.Translate(Vector3.up * .95f)
+                * Matrix4x4.Rotate(Rotation(0, flip, 0))
+                * Matrix4x4.Translate(Vector3.down * .95f);
         float pelvisY = Lerp(
             FolkHip + .03f - drop + .012f * Cos(cycle * 12.566371f) * moving,
             .74f / size,
@@ -82,13 +94,17 @@ public sealed partial class Fernlicht
             parent = pose;
             Put(id, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
-        Piece(f.kind == FolkNoble ? "nobBody" + f.look : name + "Body", pelvis);
+        Piece(
+            f.kind == FolkNoble ? "nobBody" + f.look : name + "Body",
+            pelvis * Matrix4x4.Scale(new Vector3(folkBulk, 1, folkBulk))
+        );
 
         // Kopf: Er bleibt aufrecht und wendet sich der Figur zu
         float look =
                 Mathf.Clamp(Delta(Atan2(x - at.x, z - at.z) - dir), -1.1f, 1.1f) * Curve(f.notice)
                 + .3f * Sin(t * .5f) * (1 - f.notice) * (sparring || f.role == RoleRange ? 0 : 1),
             nod = -lean - bow * .3f - .06f + .03f * Sin(t * 1.1f);
+        CounterHead(f, ref look, ref nod);
         Piece(
             name + "Head",
             pelvis
@@ -101,7 +117,7 @@ public sealed partial class Fernlicht
 
         for (int s = -1; s <= 1; s += 2)
         {
-            Vector3 hip = pelvis.MultiplyPoint3x4(new Vector3(.13f * s, -.04f, 0)),
+            Vector3 hip = pelvis.MultiplyPoint3x4(new Vector3(.13f * s * folkBulk, -.04f, 0)),
                 foot = FolkFoot(f, s, cycle, moving, seat);
             foot = ground.MultiplyPoint3x4(foot);
             if (jump <= 0 && seat < .5f)
@@ -225,7 +241,7 @@ public sealed partial class Fernlicht
             parent = Matrix4x4.TRS(
                 from,
                 Quaternion.LookRotation(face, up),
-                new Vector3(size * side, size, size)
+                new Vector3(size * side * folkBulk, size, size * folkBulk)
             );
             Put(id, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             return parent;
@@ -309,7 +325,10 @@ public sealed partial class Fernlicht
                     );
                     break;
             }
-            Vector3 shoulder = pelvis.MultiplyPoint3x4(new Vector3(.27f * s, .5f, 0)),
+            CounterHands(f, s, ref hand, ref point, ref drawn);
+            if (Wrathful(f))
+                WrathHands(f, s, ref hand, ref point);
+            Vector3 shoulder = pelvis.MultiplyPoint3x4(new Vector3(.27f * s * folkBulk, .5f, 0)),
                 tip = pelvis.MultiplyPoint3x4(hand),
                 back = pelvis.MultiplyVector(new Vector3(.5f * s, -.35f, -1));
             Vector3 way = tip - shoulder;
@@ -511,7 +530,8 @@ public sealed partial class Fernlicht
             Vector3.one * (size * BuffaloGun)
         );
         Put("bufGun", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-        if (f.role != RoleRange)
+        DrawCounterShot(f, s, hand + aim * (.34f * size * BuffaloGun));
+        if (f.role != RoleRange || f.counter != CounterNone)
             return;
         int shot = LastShot(DrillTime(f), out float since);
         if (shot < 0 || since > .07f || (shot % 2 == 0 ? 1 : -1) != s)
@@ -568,7 +588,9 @@ public sealed partial class Fernlicht
     void DrawQueenFan(Matrix4x4 pelvis, float t, float notice, float seat)
     {
         const int feathers = 15;
-        float open = Lerp(.72f, 1.32f, Curve(notice)) + .03f * Sin(t * .8f);
+        float open =
+            Lerp(.72f, 1.32f, Curve(Max(notice, story == StoryBind ? Sat(storyTime * 3) : 0)))
+            + .03f * Sin(t * .8f);
         for (int row = 0; row < 2; row++)
         for (int i = 0; i < feathers - row; i++)
         {

@@ -95,6 +95,7 @@ public sealed partial class Fernlicht
         else
             DrawHomeland();
         DrawDragon();
+        DrawStory();
         DrawElves();
         Weather();
         if (
@@ -107,6 +108,7 @@ public sealed partial class Fernlicht
         )
         {
             Person(x, y, z, dir, coat ? 1 : 0, false);
+            DrawWrath();
             DrawSleepLetters();
             DrawStow();
             DrawStarSky();
@@ -306,7 +308,7 @@ public sealed partial class Fernlicht
                 mesh.RecalculateBounds();
 
                 SplitHarness(id, positions, colors, triangles);
-                mesh.UploadMeshData(!id.StartsWith("land") && id != "lizBlade"); // die Klinge wird umgefärbt
+                mesh.UploadMeshData(!id.StartsWith("land") && !Repainted(id)); // wird umgefärbt
                 meshes[id] = mesh;
             }
         }
@@ -335,7 +337,7 @@ public sealed partial class Fernlicht
         foreach (Material mat in materials)
         {
             mat.SetVectorArray("gleams", pools);
-            mat.SetFloat("_Daylight", daylight);
+            mat.SetFloat("_Daylight", ShownDaylight);
             mat.SetFloat("_Dusk", Dusk());
             mat.SetVector("_Contact", new Vector4(x, state == StatePlaying ? y : -100, z, 0));
             mat.SetVector(Centre, shadowCentre);

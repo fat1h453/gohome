@@ -64,7 +64,10 @@ public sealed partial class Fernlicht
         PageCanisters = "Breathing Canisters",
         PageAntenna = "Antenna / Dragon",
         PageKnights = "Knights",
-        PageElves = "Elves";
+        PageElves = "Elves",
+        PageCastle = "Castle Fight",
+        PageDuel = "Dragon Duel",
+        PageSea = "Water Planet";
 
     Tool[] tools;
 
@@ -435,9 +438,30 @@ public sealed partial class Fernlicht
                 () => boostHeightMultiplier,
                 v => boostHeightMultiplier = v
             ),
-            Cfg(PageGear, nameof(Tuning.gloveHangSize), "Glove at the trousers: size", "x", 0, 1.5f),
-            Cfg(PageGear, nameof(Tuning.gloveHangSide), "Glove at the trousers: side", "m", .1f, .4f),
-            Cfg(PageGear, nameof(Tuning.gloveHangHeight), "Glove at the trousers: height", "m", -.3f, .4f),
+            Cfg(
+                PageGear,
+                nameof(Tuning.gloveHangSize),
+                "Glove at the trousers: size",
+                "x",
+                0,
+                1.5f
+            ),
+            Cfg(
+                PageGear,
+                nameof(Tuning.gloveHangSide),
+                "Glove at the trousers: side",
+                "m",
+                .1f,
+                .4f
+            ),
+            Cfg(
+                PageGear,
+                nameof(Tuning.gloveHangHeight),
+                "Glove at the trousers: height",
+                "m",
+                -.3f,
+                .4f
+            ),
             Cfg(PageGear, nameof(Tuning.ropeChance), "Rope carrier drops it", "%", 0, 100, 80, 35),
             Cfg(
                 PageGear,
@@ -679,6 +703,75 @@ public sealed partial class Fernlicht
             Cfg(PageKnights, nameof(Tuning.realmVolume), "Castle volume", "x", 0, 2),
             Cfg(PageKnights, nameof(Tuning.realmGold), "Golden light", "", 0, 1),
             Cfg(PageKnights, nameof(Tuning.realmRim), "Leaves at the screen edge", "", 0, 1),
+            Cfg(PageCastle, nameof(Tuning.castleReach), "Rules apply within", "m", 5, 60),
+            Cfg(
+                PageCastle,
+                nameof(Tuning.castleNoBoots),
+                "Jump boots locked",
+                "",
+                0,
+                1,
+                whole: true
+            ),
+            Cfg(
+                PageCastle,
+                nameof(Tuning.castleNoGlove),
+                "Snowball glove locked",
+                "",
+                0,
+                1,
+                whole: true
+            ),
+            Cfg(
+                PageCastle,
+                nameof(Tuning.counterLizard),
+                "Lizard: damage of the counterattack",
+                "",
+                0,
+                120
+            ),
+            Cfg(
+                PageCastle,
+                nameof(Tuning.counterBuffalo),
+                "Buffalo: damage of the counterattack",
+                "",
+                0,
+                120
+            ),
+            Cfg(
+                PageCastle,
+                nameof(Tuning.counterFox),
+                "Fox: damage of the counterattack",
+                "",
+                0,
+                120
+            ),
+            Cfg(PageCastle, nameof(Tuning.counterQueen), "Peacock queen: damage", "", 0, 120),
+            Cfg(PageCastle, nameof(Tuning.counterKing), "Fox king: damage", "", 0, 120),
+            Cfg(
+                PageCastle,
+                nameof(Tuning.counterPush),
+                "Buffalo: knockback per shot",
+                "m/s",
+                0,
+                20
+            ),
+            Cfg(PageCastle, nameof(Tuning.counterRange), "Buffalo: range", "m", 3, 40),
+            Cfg(PageCastle, nameof(Tuning.counterPace), "Attackers run", "m/s", 1, 8),
+            Cfg(PageCastle, nameof(Tuning.counterChase), "Attackers follow for", "s", .5f, 12),
+            Cfg(PageCastle, nameof(Tuning.buffaloSize), "Buffalo size", "x", .8f, 2.2f),
+            Cfg(PageCastle, nameof(Tuning.buffaloBulk), "Buffalo bulk", "x", .8f, 1.8f),
+            Cfg(PageCastle, nameof(Tuning.royalCharge), "King charges for", "s", .2f, 5),
+            Cfg(PageCastle, nameof(Tuning.royalHeight), "Throw height", "m", 24, 140),
+            Cfg(PageCastle, nameof(Tuning.royalTossTime), "Throw takes", "s", 1, 8),
+            Cfg(PageDuel, nameof(Tuning.duelSpeed), "Flight speed", "m/s", 12, 90),
+            Cfg(PageDuel, nameof(Tuning.duelBeat), "Seconds per exchange", "s", .8f, 6),
+            Cfg(PageDuel, nameof(Tuning.iceDragonSize), "Ice dragon size", "x", .6f, 2),
+            Cfg(PageDuel, nameof(Tuning.drakeEffects), "Dragon effects", "x", 0, 2),
+            Cfg(PageDuel, nameof(Tuning.cloudSize), "Cloud size", "x", .3f, 2.5f),
+            Cfg(PageSea, nameof(Tuning.swimSpeed), "Swimming speed without springs", "m/s", 1, 10),
+            Cfg(PageSea, nameof(Tuning.seaLight), "Brightness", "", 0, 1),
+            Cfg(PageSea, nameof(Tuning.seaFog), "Haze", "x", .1f, 3),
             Cfg(
                 PageElves,
                 nameof(Tuning.elves),
@@ -778,8 +871,22 @@ public sealed partial class Fernlicht
             Cfg(PageWildlife, nameof(Tuning.lizardDash), "Lizards: dash speed", "x", 1, 8),
             Cfg(PageWildlife, nameof(Tuning.lizardDashTime), "Lizards: dash time", "s", .05f, 2),
             Cfg(PageWildlife, nameof(Tuning.lizardPause), "Lizards: freeze time", "s", 0, 4),
-            Cfg(PageWildlife, nameof(Tuning.lizardHuntPause), "Lizards: freeze in pursuit", "s", 0, 2),
-            Cfg(PageWildlife, nameof(Tuning.lizardZigzag), "Lizards: change of direction", "rad", 0, 2),
+            Cfg(
+                PageWildlife,
+                nameof(Tuning.lizardHuntPause),
+                "Lizards: freeze in pursuit",
+                "s",
+                0,
+                2
+            ),
+            Cfg(
+                PageWildlife,
+                nameof(Tuning.lizardZigzag),
+                "Lizards: change of direction",
+                "rad",
+                0,
+                2
+            ),
             Cfg(PageWildlife, nameof(Tuning.lizardTurn), "Lizards: turning in a dash", "x", 1, 15),
             Cfg(PageWildlife, nameof(Tuning.aggro), "Alert radius", "x", .1f, 4, .75f, 1.3f),
             Cfg(

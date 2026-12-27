@@ -15,7 +15,8 @@ public sealed partial class Fernlicht
         DragonCarries = 3,
         DragonCrosses = 4,
         DragonLeaves = 5,
-        DragonRests = 6;
+        DragonRests = 6,
+        DragonDuels = 7; // die Handlung führt ihn, siehe Story/Fernlicht.SkyDuel.cs
     const float ClawHeight = 1.42f, // hier greifen die Krallen die Schultern der Figur
         ClawBelow = 2.2f, // Krallen unter der Körpermitte des Drachen
         WaySpacing = 1.5f; // Abstand der Stützpunkte auf der Flugbahn (m)
@@ -50,6 +51,7 @@ public sealed partial class Fernlicht
         realmVisited = false;
         knightFolk.Clear();
         CallBackElves();
+        ResetStory();
     }
 
     /// <summary>Der Drache greift nur zu, wenn die Figur frei auf ihren Füßen steht.</summary>
@@ -118,7 +120,7 @@ public sealed partial class Fernlicht
     void TickDragon(float dt)
     {
         flashWhite = Max(0, dragonAct == DragonCarries ? flashWhite : flashWhite - dt * .8f);
-        dragonView = Mathf.MoveTowards(dragonView, DragonHolds ? 1 : 0, dt * .7f);
+        dragonView = Mathf.MoveTowards(dragonView, Carried ? 1 : 0, dt * .7f);
         if (!DragonBusy)
             return;
         dragonTime += dt;
@@ -202,7 +204,7 @@ public sealed partial class Fernlicht
     void TickWings(float dt)
     {
         bool resting = dragonAct == DragonRests && dragonTime > 2.6f;
-        if (resting)
+        if (resting || Swimming)
             return;
         float before = dragonFlap,
             rate = dragonAct == DragonGrabs
@@ -468,7 +470,10 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Nebeldichte. Beim Flug lichtet er sich, damit man die Biome unter sich sieht.</summary>
-    float ViewFog => cfg.fog * Lerp(1, cfg.dragonFog, Curve(dragonView));
+    float ViewFog =>
+        InRealm && StoryPlace != PlaceCastle
+            ? StoryFog
+            : cfg.fog * Lerp(1, cfg.dragonFog, Curve(dragonView));
 
     float DragonCamera(float length) =>
         Lerp(length, Max(length, cfg.dragonCamera), Curve(dragonView));
@@ -490,35 +495,86 @@ public sealed partial class Fernlicht
 
     // ---------------------------------------------------------------- Darstellung
 
-    /// <summary>Drache, Lichtring und Drachenteile. Modelle: Blender/build_realm_models.py, Funktion dragon.</summary>
+    /// <summary>Ein Drache im Bild. Der Burgdrache, der Eisdrache und alle anderen teilen sich Modell und Bewegung.</summary>
+    class Drake
+    {
+        public Vector3 at;
+        public float dir,
+            pitch,
+            bank,
+            flap,
+            grip,
+            folded, // 1 = Flügel angelegt am Boden
+            look, // Kopf zur Seite
+            growl, // Maul offen, 0 bis 1
+            reach, // Beine: 0 = angezogen, 1 = halten etwas fest
+            swipe, // Hieb mit den Krallen zur Seite, -1 bis 1
+            size = 1;
+        public bool resting;
+        public float settled; // am Boden: Beine stehen, 0 bis 1
+        public int style; // Farbe und Effekt, siehe DrakeStyles in Story/Fernlicht.DrakeStyles.cs
+    }
+
+    readonly Drake ownDrake = new Drake();
+
+    /// <summary>Der Burgdrache aus den Werten der Simulation und der Lichtring.</summary>
     void DrawDragon()
     {
         if (!DragonBusy)
             return;
+        Drake d = ownDrake;
+        d.resting = dragonAct == DragonRests;
+        d.at = dragonAt;
+        d.dir = dragonDir;
+        d.pitch = dragonPitch;
+        d.bank = dragonBank;
+        d.flap = dragonFlap;
+        d.grip = dragonGrip;
+        d.size = cfg.dragonSize;
+        d.folded = d.resting ? Curve(Sat((dragonTime - 1.7f) / 1.4f)) : 0;
+        d.settled = d.resting ? Max(d.folded, Curve(Sat(dragonTime / 2.2f))) : 0;
+        d.look = d.resting
+            ? Mathf.Clamp(Delta(Atan2(x - dragonAt.x, z - dragonAt.z) - dragonDir), -.9f, .9f)
+            : dragonBank * -.6f;
+        d.growl =
+            Sat(1 - Abs(dragonTime - .5f) * 1.4f)
+            * (dragonAct == DragonComes || dragonAct == DragonGrabs ? 1 : 0);
+        d.reach =
+            dragonAct == DragonComes
+                ? Curve(Sat((dragonTime / Max(1.5f, cfg.dragonComeTime) - .6f) * 3))
+            : dragonAct == DragonLeaves ? Sat(1 - dragonTime)
+            : 1;
+        d.swipe = 0;
+        if (dragonAct == DragonDuels)
+            ShapeDuelDragon(d);
+        DrawDrake(d);
+        DrawDragonGate();
+    }
+
+    /// <summary>Drachenteile. Modelle: Blender/build_realm_models.py, Funktion dragon.</summary>
+    void DrawDrake(Drake d)
+    {
         BeginBright();
-        bool resting = dragonAct == DragonRests;
-        float folded = resting ? Curve(Sat((dragonTime - 1.7f) / 1.4f)) : 0,
-            t = dragonFlap * 6.2831853f,
+        string[] paint = DrakePaint(d.style);
+        float folded = d.folded,
+            t = d.flap * 6.2831853f,
             flap = Sin(t) * (1 - folded),
             late = Sin(t - .9f) * (1 - folded),
             breath = Sin(clock * 1.5f),
-            size = cfg.dragonSize;
+            size = d.size;
         var body = Matrix4x4.TRS(
-            dragonAt + Vector3.up * (.03f * breath * folded - .22f * flap * (1 - folded)),
-            Rotation(dragonDir, dragonPitch, dragonBank),
+            d.at + Vector3.up * (.03f * breath * folded - .22f * flap * (1 - folded)),
+            Rotation(d.dir, d.pitch, d.bank),
             Vector3.one * size
         );
-        void Piece(string id, Matrix4x4 pose)
+        void Piece(int part, Matrix4x4 pose)
         {
             parent = pose;
-            Put(id, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            Put(paint[part], 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
-        Piece("drakeBody", body);
+        Piece(DrakeBody, body);
 
         // Hals: fünf Glieder im Bogen nach oben, der Kopf bleibt waagerecht und schaut zur Figur oder nach vorne
-        float look = resting
-            ? Mathf.Clamp(Delta(Atan2(x - dragonAt.x, z - dragonAt.z) - dragonDir), -.9f, .9f)
-            : dragonBank * -.6f;
         Matrix4x4 link =
             body
             * Matrix4x4.TRS(
@@ -529,30 +585,27 @@ public sealed partial class Fernlicht
         float lifted = -.5f - .2f * folded;
         for (int i = 0; i < 5; i++)
         {
-            Piece("drakeNeck", link * Matrix4x4.Scale(Vector3.one * (1 - .035f * i)));
+            Piece(DrakeNeck, link * Matrix4x4.Scale(Vector3.one * (1 - .035f * i)));
             float bend = (i < 2 ? -.12f : .26f) + .03f * Sin(clock * 1.3f + i);
             lifted += bend;
             link *= Matrix4x4.TRS(
                 new Vector3(0, 0, .58f),
-                Rotation(look * .2f + .03f * Sin(clock * .9f + i), bend, 0),
+                Rotation(d.look * .2f + .03f * Sin(clock * .9f + i), bend, 0),
                 Vector3.one
             );
         }
-        float growl =
-            Sat(1 - Abs(dragonTime - .5f) * 1.4f)
-            * (dragonAct == DragonComes || dragonAct == DragonGrabs ? 1 : 0);
         Matrix4x4 head =
             link
             * Matrix4x4.Rotate(
-                Rotation(0, -lifted - dragonPitch * .6f + (resting ? .25f : .1f) - .3f * growl, 0)
+                Rotation(0, -lifted - d.pitch * .6f + (d.resting ? .25f : .1f) - .3f * d.growl, 0)
             );
-        Piece("drakeHead", head);
+        Piece(DrakeHead, head);
         Piece(
-            "drakeJaw",
+            DrakeJaw,
             head
                 * Matrix4x4.TRS(
                     new Vector3(0, -.1f, .35f),
-                    Rotation(0, .06f + .55f * growl + .03f * breath, 0),
+                    Rotation(0, .06f + .55f * d.growl + .03f * breath, 0),
                     Vector3.one
                 )
         );
@@ -574,12 +627,9 @@ public sealed partial class Fernlicht
                 body
                 * Matrix4x4.Scale(new Vector3(s, 1, 1))
                 * Matrix4x4.TRS(new Vector3(.82f, .62f, .62f), inner, Vector3.one);
-            Piece("drakeWing", wing);
-            Piece(
-                "drakeWingOut",
-                wing * Matrix4x4.TRS(new Vector3(3, 0, .25f), outer, Vector3.one)
-            );
-            DrawDragonLeg(body, s, folded);
+            Piece(DrakeWing, wing);
+            Piece(DrakeWingOut, wing * Matrix4x4.TRS(new Vector3(3, 0, .25f), outer, Vector3.one));
+            DrawDrakeLeg(d, paint, body, s);
         }
 
         Matrix4x4 tail =
@@ -589,45 +639,43 @@ public sealed partial class Fernlicht
             float wave = .13f * Sin(clock * 1.6f - i * .7f);
             tail *= Matrix4x4.Rotate(
                 Rotation(
-                    wave + (resting ? .16f * folded : dragonBank * .16f),
+                    wave + (d.resting ? .16f * folded : d.bank * .16f),
                     .05f * late + (i < 3 ? .1f : -.07f) * folded + .05f,
                     0
                 )
             );
             float narrow = 1 - .075f * i;
-            Piece(
-                i < 6 ? "drakeTail" : "drakeTailTip",
-                tail * Matrix4x4.Scale(Vector3.one * narrow)
-            );
+            Piece(i < 6 ? DrakeTail : DrakeTailTip, tail * Matrix4x4.Scale(Vector3.one * narrow));
             tail *= Matrix4x4.Translate(new Vector3(0, 0, -.72f * narrow));
         }
         EndBright();
-        DrawDragonGate();
+        DrawDrakeEffects(d, head, body);
     }
 
     /// <summary>Bein mit vier Krallen. Es trägt die Figur, steht am Boden oder ist im freien Flug angezogen.</summary>
-    void DrawDragonLeg(Matrix4x4 body, int side, float folded)
+    void DrawDrakeLeg(Drake d, string[] paint, Matrix4x4 body, int side)
     {
-        bool resting = dragonAct == DragonRests;
         Vector3 hip = body.MultiplyPoint3x4(new Vector3(.5f * side, -.5f, -.45f));
-        Vector3 right = new Vector3(Cos(dragonDir), 0, -Sin(dragonDir)),
-            ahead = new Vector3(Sin(dragonDir), 0, Cos(dragonDir));
+        Vector3 right = new Vector3(Cos(d.dir), 0, -Sin(d.dir)),
+            ahead = new Vector3(Sin(d.dir), 0, Cos(d.dir));
         // Knöchel: an den Schultern der Figur, am Boden oder nach hinten gestreckt
-        Vector3 hold = dragonAt + Vector3.down * (ClawBelow - .3f) + right * (.27f * side),
+        Vector3 hold = d.at + Vector3.down * (ClawBelow - .3f) + right * (.27f * side),
             tuck = body.MultiplyPoint3x4(new Vector3(.62f * side, -1.35f, -1.5f)),
-            stand = dragonAt + right * (.72f * side) - ahead * .25f;
+            stand = d.at + right * (.72f * side) - ahead * .25f;
         stand.y = H(stand.x, stand.z) + .16f;
-        float reach =
-            dragonAct == DragonComes
-                ? Curve(Sat((dragonTime / Max(1.5f, cfg.dragonComeTime) - .6f) * 3))
-            : dragonAct == DragonLeaves ? Sat(1 - dragonTime)
-            : 1;
         Vector3 ankle = Vector3.Lerp(
             tuck,
-            resting ? Vector3.Lerp(hold, stand, Max(folded, Curve(Sat(dragonTime / 2.2f)))) : hold,
-            reach
+            d.resting ? Vector3.Lerp(hold, stand, d.settled) : hold,
+            d.reach
         );
-        float size = cfg.dragonSize,
+        // Hieb: das Bein auf der Seite des Gegners holt aus und fährt nach außen
+        if (d.swipe * side > 0)
+            ankle = Vector3.Lerp(
+                ankle,
+                d.at + right * (3.1f * side) + ahead * .9f + Vector3.down * .3f,
+                Abs(d.swipe)
+            );
+        float size = d.size,
             upper = .95f * size,
             lower = .8f * size;
         Vector3 way = ankle - hip;
@@ -637,28 +685,28 @@ public sealed partial class Fernlicht
         float part = (upper * upper + span * span - lower * lower) / (2 * span);
         Vector3 knee = hip + along * part + bend * Mathf.Sqrt(Max(0, upper * upper - part * part));
         ankle = hip + along * span;
-        void Segment(string id, Vector3 from, Vector3 to)
+        void Bit(int part, Vector3 from, Vector3 to)
         {
             parent = Matrix4x4.TRS(
                 from,
                 Quaternion.LookRotation(Vector3.Cross(right, to - from), from - to),
                 Vector3.one * size
             );
-            Put(id, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            Put(paint[part], 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
-        Segment("drakeLeg", hip, knee);
-        Segment("drakeShin", knee, ankle);
+        Bit(DrakeLeg, hip, knee);
+        Bit(DrakeShin, knee, ankle);
         // Krallen: drei nach vorne, eine nach hinten. Beim Greifen krümmen sie sich um die Schulter
         for (int i = 0; i < 4; i++)
         {
             float turn = i < 3 ? (i - 1) * .6f : 3.1415927f,
-                curl = Lerp(resting ? .12f : .5f, 1.25f, resting ? 0 : dragonGrip);
+                curl = Lerp(d.resting ? .12f : .5f, 1.25f, d.resting ? 0 : d.grip);
             parent = Matrix4x4.TRS(
                 ankle,
                 Quaternion.LookRotation(ahead, Vector3.up) * Rotation(turn, curl, 0),
                 Vector3.one * (size * (i < 3 ? .8f : .66f))
             );
-            Put("drakeToe", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            Put(paint[DrakeToe], 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
     }
 

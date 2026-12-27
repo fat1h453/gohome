@@ -121,3 +121,5 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-77** Steht beim Kombinieren etwas dicht vor der Kamera, kann es die Gegenstände kurz verdecken.
 - **P-78** Alt+F4 oder das Schließen des Fensters beendet das Spiel ohne Schlafenlegen.
 - **P-79** Spurts der Eidechsen, Flug der Elfen und Freude im Vorbeilaufen sind mit Messwerten und Bildern geprüft, nicht in Echtzeit. Wirken die Eidechsen zu hektisch, "Lizards: jerkiness" auf der Seite Wildlife senken.
+- **P-80** Drachenkampf und Schwimmen sind mit Messwerten und Einzelbildern geprüft, nicht in Echtzeit. Die 14 neuen Klänge sind nicht nach Gehör geprüft.
+- **P-81** Die Reise hinter der Burg wird nicht gespeichert. Wer unterwegs stirbt oder lädt, beginnt wieder beim letzten Speicherknopf.

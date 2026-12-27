@@ -177,6 +177,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         bool beforeGround = grounded;
         TickHost(dt);
         TickDragon(dt);
+        TickStory(dt);
         TickFling(dt);
         TickVisitView(dt);
         if (Visiting)
@@ -249,7 +250,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             f.x += f.u * dt;
             f.y += f.v * dt;
             f.z += f.w * dt;
-            if (f.id == "airBubble")
+            if (f.id == "airBubble" || f.id == "seaBubble")
                 f.v += .13f * dt;
             else if (f.id == "breath")
             {
@@ -422,6 +423,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "MenuModels",
                 "SagaModels",
                 "RealmModels",
+                "StoryModels",
             }
         )
         {
@@ -695,6 +697,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                     1
                 );
             ReadWeaponSwitch();
+            jumpHeld = Held(KeyCode.Space) + Held(PadA) > 0;
             bool leap = Down(KeyCode.Space) || Down(PadA) || mobileJump;
             StepToggles(
                 Held(KeyCode.LeftShift) + Held(KeyCode.RightShift) + Held(PadLeftBumper) > 0

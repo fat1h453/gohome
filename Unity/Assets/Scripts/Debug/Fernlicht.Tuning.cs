@@ -531,6 +531,37 @@ public sealed partial class Fernlicht
         public float realmGold = .8f; // goldenes Licht, 0 = Farben wie im Dschungel
         public float realmRim = 0; // Bildrand mit Blättern, 0 = ohne
 
+        // Regeln und Gegenangriffe in der Holzburg
+        public float castleReach = 21.5f; // Regeln gelten bis zu diesem Abstand vom Hof (m)
+        public float castleNoBoots = 1; // Sprungstiefel gesperrt
+        public float castleNoGlove = 1; // Schneeball-Handschuh gesperrt
+        public float counterLizard = 16; // Schaden des ganzen Gegenangriffs je Art
+        public float counterBuffalo = 22;
+        public float counterFox = 8;
+        public float counterQueen = 4;
+        public float counterKing = 6;
+        public float counterPush = 8; // Rückstoß je Schuss der Büffel (m/s)
+        public float counterRange = 20; // Reichweite der Revolver (m)
+        public float counterPace = 3.4f; // so schnell kommen sie heran (m/s)
+        public float counterChase = 3.5f; // so lange laufen sie nach (s)
+        public float buffaloSize = 1.42f; // Größe der Büffel
+        public float buffaloBulk = 1.24f; // ihre Breite
+        public float royalCharge = 1.3f; // so lange lädt der König den Stab (s)
+        public float royalHeight = 58; // Wurfhöhe (m)
+        public float royalTossTime = 3; // Dauer des Wurfs (s)
+
+        // Drachenflug zum Wasserplaneten
+        public float duelSpeed = 46; // Tempo (m/s)
+        public float duelBeat = 2.1f; // Zeit je Schlagwechsel (s)
+        public float iceDragonSize = 1.04f;
+        public float drakeEffects = 1; // Menge der Drachen-Effekte
+        public float cloudSize = 1; // Größe der bunten Wolken
+
+        // Wasserplanet
+        public float swimSpeed = 3.2f; // Schwimmtempo ohne Federn (m/s)
+        public float seaLight = .62f; // Helligkeit unter Wasser
+        public float seaFog = .9f; // Trübung
+
         // Elfen im Winterbiom
         public float elves = 1; // Begleitung an (1) oder aus (0)
         public float elfDistance = 1.7f; // seitlicher Abstand der Kamine zur Figur (m)

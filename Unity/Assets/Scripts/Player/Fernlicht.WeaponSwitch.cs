@@ -64,6 +64,11 @@ public sealed partial class Fernlicht
             || catchTime > 0
         )
             return;
+        if (on && GloveLocked)
+        {
+            CastleHint("feedback.gloveLocked");
+            return;
+        }
         gloveOn = on;
         swapReady = clock + cfg.gloveSwapTime;
         Sound("snowThrow", .22f);

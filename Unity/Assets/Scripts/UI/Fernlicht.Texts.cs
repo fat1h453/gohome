@@ -317,6 +317,42 @@ public sealed partial class Fernlicht
             "New antenna attached",
             "It's sending! Maybe someone out there hears me."
         ),
+        (
+            "feedback.bootsLocked",
+            TextFeedback,
+            "Jump boots inside the castle",
+            "My jump boots don't work in here."
+        ),
+        (
+            "feedback.gloveLocked",
+            TextFeedback,
+            "Snowball glove inside the castle",
+            "No snowball glove in the castle. House rules."
+        ),
+        (
+            "feedback.wrath",
+            TextFeedback,
+            "King or queen attacked",
+            "Uh-oh. That was a royal mistake."
+        ),
+        (
+            "feedback.snatched",
+            TextFeedback,
+            "Dragon grabs you in the air",
+            "Not again! Where are you taking me?"
+        ),
+        (
+            "feedback.inuitRides",
+            TextFeedback,
+            "Ice dragon attacks",
+            "The Inuit! On an ice dragon! He's here to help!"
+        ),
+        (
+            "feedback.drowned",
+            TextFeedback,
+            "Dragons sink",
+            "Both dragons... they're gone. I have to swim."
+        ),
         ("feedback.dragon", TextFeedback, "Dragon arrives", "Is that... a dragon in armor?"),
         (
             "feedback.realm",

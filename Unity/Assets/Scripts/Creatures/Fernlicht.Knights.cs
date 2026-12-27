@@ -43,6 +43,16 @@ public sealed partial class Fernlicht
         public float phase; // eigener Takt, damit nicht alle gleich atmen
         public Vector3 heart; // Mitte des Übungskampfs
         public Dart dart; // Takt der Eidechsen, siehe Fernlicht.LizardDarts.cs
+
+        // Gegenangriff, siehe Story/Fernlicht.CastleFight.cs
+        public int counter;
+        public int counterHits;
+        public float counterTime;
+        public bool landed; // der erste Treffer saß
+        public Vector3 counterHome;
+        public Vector3 leapFrom;
+        public Vector3 counterAim;
+        public float settle; // gleitet nach der Rückkehr in die Übung zurück, 1 bis 0
     }
 
     readonly List<Folk> knightFolk = new List<Folk>();
@@ -186,28 +196,41 @@ public sealed partial class Fernlicht
             f.before = f.at;
             f.beforeDir = f.dir;
             float near = Dist(f.at.x - x, f.at.z - z);
-            bool sees = near < cfg.folkNotice && !DragonHolds;
+            bool sees = near < cfg.folkNotice && !Carried;
             f.notice = Mathf.MoveTowards(
                 f.notice,
                 sees && f.role != RoleSpar && f.role != RoleRange ? 1 : 0,
                 dt * 1.6f
             );
-            switch (f.role)
+            f.settle = Max(0, f.settle - dt * 1.4f);
+            if (Wrathful(f))
+                TickWrathful(f, dt);
+            else if (f.counter != CounterNone)
+                TickCounter(f, dt);
+            else if (PartnerBusy(f))
             {
-                case RoleSpar:
-                    Spar(f, dt);
-                    break;
-                case RoleRange:
-                    ShootTargets(f);
-                    break;
-                default:
-                    Stroll(f, dt, near);
-                    break;
+                f.dir += Delta(Atan2(x - f.at.x, z - f.at.z) - f.dir) * Sat(dt * 5);
+                f.pace = 0;
+                f.settle = 1;
+                f.leapFrom = f.at;
             }
+            else
+                switch (f.role)
+                {
+                    case RoleSpar:
+                        Spar(f, dt);
+                        break;
+                    case RoleRange:
+                        ShootTargets(f);
+                        break;
+                    default:
+                        Stroll(f, dt, near);
+                        break;
+                }
             f.at.y = Lerp(f.at.y, H(f.at.x, f.at.z), dt * 14);
             KeepApart(f, near);
         }
-        if (!realmGreeted && z < KeepZ + 6 && Abs(x - RealmX) < 7 && !DragonHolds)
+        if (!realmGreeted && z < KeepZ + 6 && Abs(x - RealmX) < 7 && !Carried)
         {
             realmGreeted = true;
             Sound("fanfare", .7f * cfg.realmVolume);
@@ -314,8 +337,8 @@ public sealed partial class Fernlicht
             goal = f.heart + along * (side * gap + push);
         f.pace = Lerp(f.pace, Dist(goal.x - f.at.x, goal.z - f.at.z) / dt, dt * 6);
         f.walked += Min(f.pace, 4) * dt;
-        f.at.x = goal.x;
-        f.at.z = goal.z;
+        f.at.x = Lerp(goal.x, f.leapFrom.x, Curve(f.settle));
+        f.at.z = Lerp(goal.z, f.leapFrom.z, Curve(f.settle));
         f.dir = Atan2(-along.x * side, -along.z * side);
         if (f.index > 0)
             return;
@@ -364,8 +387,8 @@ public sealed partial class Fernlicht
     /// <summary>Schiebt die Figur sanft weg, statt sie durch die Bewohner laufen zu lassen.</summary>
     void KeepApart(Folk f, float near)
     {
-        float room = f.kind == FolkBuffalo ? .75f : .62f;
-        if (near >= room || near < .01f || DragonHolds || Abs(y - f.at.y) > 1.8f)
+        float room = f.kind == FolkBuffalo ? FolkRoom(f) + .12f : .62f;
+        if (near >= room || near < .01f || Carried || Abs(y - f.at.y) > 1.8f)
             return;
         float push = (room - near) * .3f / near;
         Resolve(x + (x - f.at.x) * push, y, z + (z - f.at.z) * push, .304f, 1.859f, true);

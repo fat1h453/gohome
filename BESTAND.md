@@ -422,3 +422,12 @@ Neu gegenüber Abschnitt 25, alles andere aus dem Plan war schon umgesetzt:
 - **Eidechsen:** kurze Spurts, völlige Starre und schnelle Richtungswechsel, im Dschungel und bei den Rittern (`Creatures/Fernlicht.LizardDarts.cs`, Regler auf der Seite Wildlife). Bei der Verfolgung bleibt das Durchschnittstempo gleich.
 - **Elfen:** fliegen mit Feenflügeln, je zwei halten einen Kamin, ein Paar links und eines rechts hinter der Figur (`Creatures/Fernlicht.Elves.cs`, Regler auf der Seite Elves).
 - **Freude im Vorbeilaufen:** Jedes befreundete Dschungeltier freut sich jedes Mal, wenn die Figur in seinen Radius kommt. Papageien drehen eine Runde um sie (`Creatures/Fernlicht.PassingJoy.cs`, Regler "Passing by" auf der Seite Jungle).
+## 27. KI-PLAN2 vom 27.12.2026 (Commit `0cabaaa`): Holzburg und Drachenkampf
+
+Der Code liegt in `Scripts/Story`, die Modelle baut `Blender/build_story_models.py`.
+
+- **Regeln in der Burg:** Sprungstiefel sind gesperrt, der Schneeball-Handschuh wandert an die Hose (`CastleFight`, Seite Castle Fight).
+- **Gegenangriff:** Wer angegriffen wird, wehrt sich genau einmal. Echse: Salto mit gekreuzten Schwertern und Doppelhieb. Büffel: Doppelschuss mit Rückstoß. Fuchs: Rückhandschelle. Büffel sind größer und breiter.
+- **König und Königin:** Pfauenfedern fesseln, der Stab wirft die Figur hoch, am höchsten Punkt greift der Drache zu (`RoyalWrath`).
+- **Drachenflug:** fünf andersfarbige Drachen mit eigenen Effekten, bunte Wolken, dann der Eisdrache mit dem Inuit im Sattel (`SkyDuel`, `DrakeStyles`, Seite Dragon Duel).
+- **Wasserplanet:** Aufschlag, beide Drachen versinken und ertrinken, die Figur schwimmt (`WaterPlanet`, `Swimming`, Seite Water Planet).

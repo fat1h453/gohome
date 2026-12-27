@@ -53,6 +53,16 @@ public sealed partial class Fernlicht
             CarryByDragon(dt);
             return;
         }
+        if (StoryHolds)
+        {
+            HoldByStory();
+            return;
+        }
+        if (Swimming)
+        {
+            Swim(dt);
+            return;
+        }
         if (grapple > 0)
         {
             if (HookFlying(dt))

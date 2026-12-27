@@ -221,6 +221,7 @@ public sealed partial class Fernlicht
     void DrawHud()
     {
         DrawFlashWhite();
+        DrawStoryVeil();
         HudElements();
         if (state == StatePlaying)
         {

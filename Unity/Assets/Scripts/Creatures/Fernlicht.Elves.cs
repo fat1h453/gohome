@@ -42,7 +42,7 @@ public sealed partial class Fernlicht
         && coat
         && biome == BiomeSnow
         && !InRealm
-        && !DragonHolds
+        && !Carried
         && state == StatePlaying;
 
     void TickElves(float dt)

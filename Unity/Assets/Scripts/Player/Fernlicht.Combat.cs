@@ -18,7 +18,7 @@ public sealed partial class Fernlicht
     /// <summary>Löst einen Angriff aus: Faustschlag oder, mit Handschuh, Schneeball.</summary>
     void Combat()
     {
-        if (DragonHolds || attack > 0 || grapple > 0 || BoostBlocksAttack || SwappingHands)
+        if (Carried || Swimming || attack > 0 || grapple > 0 || BoostBlocksAttack || SwappingHands)
             return;
         if (GloveWorn)
         {
@@ -83,7 +83,7 @@ public sealed partial class Fernlicht
                 return;
             }
         }
-        if (SnowballHitsBird(delta))
+        if (SnowballHitsBird(delta) || InRealm && SnowballHitsStory(delta))
         {
             snowballFlying = false;
             return;
@@ -185,6 +185,11 @@ public sealed partial class Fernlicht
                     break;
                 }
             }
+        }
+        if (InRealm)
+        {
+            PunchStory();
+            return;
         }
         float best = 999;
         int found = -1;

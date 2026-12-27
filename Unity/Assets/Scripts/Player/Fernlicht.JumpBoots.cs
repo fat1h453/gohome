@@ -75,7 +75,7 @@ public sealed partial class Fernlicht
         }
         if (!grounded)
         {
-            if (!jump || !hopping)
+            if (!jump || !hopping || BootsLocked)
                 return false;
             if (
                 boosting
@@ -97,6 +97,13 @@ public sealed partial class Fernlicht
                 DampedLanding();
             hopping = boosting = false;
             boostWindow = cfg.boostWindow;
+        }
+        if (BootsLocked)
+        {
+            if (jump && boostWindow > 0 || boostWish)
+                CastleHint("feedback.bootsLocked");
+            boostWish = false;
+            return false;
         }
         if (sneak)
             boostWish = false;
@@ -291,10 +298,17 @@ public sealed partial class Fernlicht
                 Matrix4x4.Translate(foot + Vector3.up * (SpringNow + SoleHeight))
                 * Matrix4x4.Rotate(Quaternion.Euler(0, 360 * TurnsNow(), 0))
                 * Matrix4x4.Translate(-foot);
+        TurnForStory(a, h, c);
         LayFigure(a, h, c);
     }
 
-    void ReleaseFigure() => figureMoved = false;
+    bool figureTilted; // die Figur wurde im letzten Aufruf gedreht gezeichnet
+
+    void ReleaseFigure()
+    {
+        figureTilted = figureMoved;
+        figureMoved = false;
+    }
 
     /// <summary>
     /// Haltung im Dämpfungssprung: beim Steigen Arme eng an der Brust und Beine zusammen wie bei einer Pirouette, zum

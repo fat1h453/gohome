@@ -56,7 +56,7 @@ public sealed partial class Fernlicht
         );
         lensMaterial.SetVector(
             "_Light",
-            new Vector4(daylight, Dusk(), Flash() * cfg.lightningLight * screenEffects, gustLevel)
+            new Vector4(ShownDaylight, Dusk(), Flash() * cfg.lightningLight * screenEffects, gustLevel)
         );
         lensMaterial.SetVector(
             "_Threat",

@@ -15,6 +15,7 @@ public sealed partial class Fernlicht
     BoxCollider keyBody, // ihre Kollisionskörper
         armBody;
     bool keyFling; // die Figur fliegt gerade vom Knopf zurück
+    float keyFlingPace; // Tempo des Rückstoßes (m/s)
     float keyFlingAngle; // Richtung des Rückstoßes
     Vector3? landingPlace; // dort steht die Figur nach dem Rückstoß, das merkt sich der Spielstand
 
@@ -141,6 +142,7 @@ public sealed partial class Fernlicht
         v = rise;
         grounded = false;
         keyFling = true;
+        keyFlingPace = cfg.keyThrow;
         terminalSaved = 0;
         thumbDropped = false;
         holoShown = -1; // die Anzeige sofort neu schreiben
@@ -164,8 +166,8 @@ public sealed partial class Fernlicht
             u = w = 0;
             return;
         }
-        u = Sin(keyFlingAngle) * cfg.keyThrow;
-        w = Cos(keyFlingAngle) * cfg.keyThrow;
+        u = Sin(keyFlingAngle) * keyFlingPace;
+        w = Cos(keyFlingAngle) * keyFlingPace;
     }
 
     /// <summary>Wie weit der Knopf eingedrückt ist: 1 ganz unten, unter 0 schnellt er über seine Ruhelage hinaus.</summary>

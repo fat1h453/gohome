@@ -20,6 +20,7 @@ public sealed partial class Fernlicht
             return;
         }
         FollowFlight();
+        FollowStory();
         float len = DragonCamera(cfg.distance - zoom * 1.6f);
         float shoulder = cfg.shoulderOffset + .44f * zoom;
         float head = camY + 1.43f - crouch * .31f - injury * .125f;
@@ -81,6 +82,7 @@ public sealed partial class Fernlicht
             fov = Lerp(fov, 48, q);
         }
         VisitCamera();
+        DiveCamera();
         FlingCamera();
 #if UNITY_EDITOR
         if (cameraProbe != null)

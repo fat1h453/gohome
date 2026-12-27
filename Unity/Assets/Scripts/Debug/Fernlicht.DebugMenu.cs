@@ -28,6 +28,9 @@ public sealed partial class Fernlicht
         PageJungle,
         PageAntenna,
         PageKnights,
+        PageCastle,
+        PageDuel,
+        PageSea,
         PageElves,
         PageRespawn,
         PageTexts,
@@ -219,6 +222,21 @@ public sealed partial class Fernlicht
                             RideHome();
                     }));
                 break;
+            case PageCastle:
+                ToolNote(
+                    "Hit someone in the castle: exactly one counterattack. The king and queen throw you to the dragon."
+                );
+                DrawGrid(
+                    ("Lizard strikes", false, () => TestCounter(FolkLizard)),
+                    ("Buffalo strikes", false, () => TestCounter(FolkBuffalo)),
+                    ("Fox strikes", false, () => TestCounter(FolkNoble)),
+                    ("Anger the king", story == StoryBind, () => TestCounter(FolkKing))
+                );
+                break;
+            case PageDuel:
+            case PageSea:
+                DrawStoryTools();
+                break;
             case PageElves:
                 ToolNote(
                     "Four elves fly behind you in the winter biome, two on your left and two on your right. Each pair carries a fireplace. They come as soon as you wear the winter suit."
@@ -331,7 +349,9 @@ public sealed partial class Fernlicht
             ),
             ("Ice arms", apeIce, () => apeIce = !apeIce)
         );
-        ToolNote("Passing by: every friend rejoices each time you come within reach. Dialogue lines: page Texts, group Igloo. Lights: page Glow.");
+        ToolNote(
+            "Passing by: every friend rejoices each time you come within reach. Dialogue lines: page Texts, group Igloo. Lights: page Glow."
+        );
     }
 
     void WarpToEnding(int step)
