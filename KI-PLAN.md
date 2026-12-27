@@ -26,8 +26,12 @@ Bei „Quit Game“ zieht die Figur ihren Rucksack wieder an und legt sich schla
 
 Wenn zwei Items kombiniert werden, etwa Stachel und Seil zum Grapple, sollen beide Items vergrößert und mittig im Vordergrund vor der Kamera gezeigt werden.
 
-Die Items ziehen sich zusammen, vermischen sich und drehen sich immer schneller. Durch die zunehmende Drehung entsteht ein atomförmiger Effekt. Das Atom wird größer, bis das neue Item daraus hervorspringt.
+Die Items ziehen sich zusammen, vermischen sich und drehen sich immer schneller. Durch die zunehmende Drehung und die Zentrifugalwirkung entsteht ein Atom. Das Atom wird größer, bis das neue Item daraus hervorspringt.
 
 Beispiel: Stachel + Seil = Grapple.
+
+## 6. Leuchtende Hand des Roboterarms
+
+Die Hand des Roboterarms soll gelb leuchten, wenn sie den Daumen nach oben zeigt.
 
 Alle Werte im Debug-Menü einstellbar.
