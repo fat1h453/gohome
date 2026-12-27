@@ -151,3 +151,5 @@ Das Besiegen des Königstintenfischs lässt eine Eisbanane fallen. Die Figur kan
 Bringt die Figur die Eisbanane zum verbündeten Gorilla, nimmt er sie automatisch und isst sie. Dadurch erhält er zwei zusätzliche Eisarme, wird muskulöser und etwas größer. Danach ist er stark genug, den Jeti zu besiegen.
 
 Tritt der Gorilla vor dieser Verstärkung gegen den Jeti an und wird besiegt, bohrt er sich wie die anderen Tiere in den Boden. An seinem Bananenbaum bohrt er sich wieder nach oben.
+
+Alle Werte sind im Debug Menü einstellbar.
