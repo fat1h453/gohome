@@ -178,36 +178,53 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Die Figur ist an Bord des fliegenden UFOs.</summary>
-    bool AboardUfo => story >= StoryNet && story <= StoryLanding || story == StoryRide;
+    bool AboardUfo =>
+        story >= StoryNet && story <= StoryLanding
+        || story == StoryRide
+        || story == StoryHurl && storyTime > HurlLands
+        || story == StoryUfoFall && !fallEnds;
 
     /// <summary>UFO samt Besatzung. home = es steht auf dem Gorillaplaneten, dann ist niemand an Bord.</summary>
     void DrawUfoAt(Vector3 at, float turn, bool home)
     {
         float lean = home ? 0 : -.06f * Sin(clock * .8f) + .1f * ufoJolt * Sin(clock * 17);
-        Matrix4x4 hull = Matrix4x4.TRS(at, Rotation(turn, 0, lean * (1 - warpPart)), Vector3.one);
+        DrawUfoHull(Matrix4x4.TRS(at, Rotation(turn, 0, lean * (1 - warpPart)), Vector3.one), home);
+        if (home)
+            return;
+        for (int i = 0; i < UfoApes; i++)
+            DrawUfoApe(i, at);
+        DrawUfoGunners(at);
+        DrawNet();
+    }
+
+    /// <summary>Rumpf, Kuppel, Klappe und Lichter in beliebiger Lage. lights dämpft Lampen und Antrieb.</summary>
+    void DrawUfoHull(Matrix4x4 hull, bool home, float lights = 1)
+    {
+        float size = hull.lossyScale.x;
         parent = hull;
         Part("ufoHull", 0, 0, 0, 0, 0);
         parent = hull;
         Part("ufoFrame", 0, 0, 0, 0, 0);
         if (DomeGlass() is Mesh glass)
             DrawHolo(HoloGlow, glass, hull, .8f, new Color(.5f, .9f, 1));
+        DrawLid(hull);
         for (int i = 0; i < 16; i++)
         {
             float a = i * .3927f;
             float lit = .5f + .5f * Sin(clock * 6 - i * .785f);
             DrawGlow(
                 hull.MultiplyPoint3x4(new Vector3(5.55f * Cos(a), -.33f, 5.55f * Sin(a))),
-                .9f,
-                .25f + .9f * lit,
+                .9f * size,
+                (.25f + .9f * lit) * lights,
                 i % 2 == 0 ? new Color(1, .8f, .3f) : new Color(.4f, 1, .8f)
             );
         }
-        DrawGlow(at + Vector3.down * 2.6f, 6 + 5 * warpPart, .7f, new Color(1, .5f, .25f));
-        if (home)
-            return;
-        for (int i = 0; i < UfoApes; i++)
-            DrawUfoApe(i, at);
-        DrawNet();
+        DrawGlow(
+            hull.MultiplyPoint3x4(Vector3.down * 2.6f),
+            (6 + 5 * (home ? 0 : warpPart)) * size,
+            .7f * lights,
+            new Color(1, .5f, .25f)
+        );
     }
 
     /// <summary>Gorilla aus dem Dschungel mit Hut und Harpune. gun: 0 = auf dem Rücken, 1 = im Anschlag.</summary>
@@ -234,7 +251,10 @@ public sealed partial class Fernlicht
             };
         DrawStoryApe(at, turn, mood, pace, step);
         parent = apeHead;
-        Put(hat, 0, .4f, .1f, 0, -.1f, 0, 1.1f, 1.1f, 1.1f, true);
+        if (hat == "apeFlower")
+            Put(hat, .29f, .33f, .1f, .5f, -.25f, -.3f, 1.25f, 1.25f, 1.25f, true);
+        else
+            Put(hat, 0, .4f, .1f, 0, -.1f, 0, 1.1f, 1.1f, 1.1f, true);
         Matrix4x4 back =
                 apeTrunk
                 * Matrix4x4.TRS(

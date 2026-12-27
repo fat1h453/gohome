@@ -97,6 +97,7 @@ public sealed partial class Fernlicht
             "boots" => new Vector3(0, -.72f, 0),
             "banana" => new Vector3(.02f, -.1f, -.37f),
             "antenna" => new Vector3(.09f, .75f, -.36f),
+            "shield" => new Vector3(-.42f, .1f, .1f),
             _ => new Vector3(0, .3f, -.4f),
         };
 
@@ -147,6 +148,15 @@ public sealed partial class Fernlicht
                         2 - t,
                         false
                     );
+                    break;
+                case "shield":
+                    DrawTurtle(
+                        Matrix4x4.TRS(at, Rotation(turn, 0, 0), Vector3.one * cfg.shieldSize),
+                        2
+                    );
+                    break;
+                case "diamond":
+                    Put("taleDiamond", at.x, at.y, at.z, turn, 0, 0, .3f, .3f, .3f, false);
                     break;
                 case "boots":
                     for (int side = -1; side <= 1; side += 2)

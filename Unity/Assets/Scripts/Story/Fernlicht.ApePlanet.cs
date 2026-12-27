@@ -237,7 +237,7 @@ public sealed partial class Fernlicht
         yaw = dir = 0;
         dragonView = 0;
         landing.speed += 1.2f;
-        Sound("land", .5f);
+        Sound("thump", .45f);
         Announce("feedback.kingLeads", 4);
     }
 
@@ -371,24 +371,71 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Die Kuppel ist oben offen. Ein Sprung dicht daneben trägt hinein und löst den Flug aus. Gilt für das UFO am Tempel
+    /// Ist die Kuppel offen (siehe Fernlicht.UfoLid.cs), trägt ein Sprung hinein und löst den Flug aus. Gilt für das UFO am Tempel
     /// und für das vor der Holzburg.
     /// </summary>
     void TickBoarding(Vector3 ufo)
     {
-        if (grounded || D(ufo.x, ufo.z) > 4 || Visiting)
+        if (grounded || lidOpen < .6f || D(ufo.x, ufo.z) > cfg.lidReach || Visiting)
             return;
         boardFrom = new Vector3(x, y, z);
         StartStory(StoryBoard);
         Sound("jump", .6f);
     }
 
-    /// <summary>Hinweis auf die offene Kuppel. Die Gorillas sehen der Figur nach.</summary>
+    float templeBow; // so lange verbeugen sie sich noch (s)
+
+    /// <summary>Die Figur steht im Tempeleingang.</summary>
+    bool InTempleGate =>
+        Abs(x - RealmX) < 3 && z - ApesZ > TempleZ - 2.6f && z - ApesZ < TempleZ + 8.4f;
+
+    /// <summary>
+    /// Mit dem Zugang zum UFO wird die Figur geehrt: Die Wachen gehen voraus und stehen am Tempeleingang Spalier. Sobald
+    /// sie ihn betritt, verbeugen sich alle Gorillas.
+    /// </summary>
+    void HonourAtGate(float dt)
+    {
+        if (InTempleGate && cfg.templeBow > 0)
+        {
+            if (templeBow <= 0)
+            {
+                Sound("apeAwe", .8f);
+                Remark("feedback.honour", 3);
+            }
+            templeBow = cfg.templeBow;
+        }
+        templeBow = Max(0, templeBow - dt);
+        for (int i = 0; i <= ApeGuards; i++)
+        {
+            ApeFolk e = apes[i];
+            e.bow = Mathf.MoveTowards(e.bow, templeBow > 0 ? 1 : 0, dt * 1.5f);
+            if (templeBow > 0)
+            {
+                e.goal = e.at;
+                continue;
+            }
+            float side = i % 2 == 0 ? -1 : 1;
+            e.goal = e.king
+                ? new Vector3(0, 0, TempleZ + 12)
+                : Outside(e.at, new Vector3(2.7f * side, 0, TempleZ - 3.6f - 2.1f * (i / 2)), side);
+        }
+    }
+
+    /// <summary>Nächster Wegpunkt aus der Halle vor den Tempel.</summary>
+    static Vector3 Outside(Vector3 at, Vector3 spot, float lane)
+    {
+        if (at.z > TempleZ + 9.6f && Mathf.Abs(at.x - lane * .9f) > .5f)
+            return new Vector3(lane * .9f, 0, Mathf.Min(at.z, TempleZ + 10));
+        return at.z > TempleZ - 2.2f ? new Vector3(lane * .9f, 0, TempleZ - 2.6f) : spot;
+    }
+
+    /// <summary>Hinweis auf die Kuppel des UFOs. Die Gorillas sehen der Figur nach.</summary>
     void ApesFarewell(float dt)
     {
         const float often = 16;
         if (Whole((storyTime + often - 1) / often) > Whole((storyTime - dt + often - 1) / often))
             Remark("feedback.dome", 4);
+        HonourAtGate(dt);
         foreach (ApeFolk e in apes)
         {
             e.point = Mathf.MoveTowards(e.point, 0, dt * 2);

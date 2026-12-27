@@ -79,7 +79,7 @@ Gerendert wird je Objekt mit `Graphics.DrawMesh` in `Put`. Die Spiellogik nutzt 
 
 - `ropes`: 1 Seil A, 2 Seil B, 3 beide. Ab 3 ist der Haken nutzbar.
 - `peak`: aktueller Anker, 0 Tor, 1-5 Felsvorsprünge.
-- `action`: 1/2 Seil, 3 Stachel, 7 reden, 9 Fisch abgeben, 10 Haken zum Nachbaranker, 11 Heilstation, 12 Truhe, 13 Haken aus der Wüste, 14 angeln, 15 Angel aufheben, 23 Drache im Ritter-Universum. Gegenstände werden seit dem KI-Plan vom 27.12.2026 durch Berühren aufgehoben, gespeichert wird mit einem Sprung auf den Knopf am Terminal.
+- `action`: 1/2 Seil, 3 Stachel, 7 reden, 9 Fisch abgeben, 10 Haken zum Nachbaranker, 11 Heilstation, 12 Truhe, 13 Haken aus der Wüste, 14 angeln, 15 Angel aufheben, 23 unbenutzt (früher Drache im Ritter-Universum, heute genügt ein Sprung). Gegenstände werden seit dem KI-Plan vom 27.12.2026 durch Berühren aufgehoben, gespeichert wird mit einem Sprung auf den Knopf am Terminal.
 - `coat`, `rod`, `laser`, `stinger`: Anzug, Angel, Schneeballhandschuh, Stachel. `laser` ist ein alter Name.
 - `speaker`: 0 Spieler, 1 Inuit, 2 Funk, 3 Respawnkanister.
 - `dayMode`: 0 automatisch, 1 Tag, 2 Nacht.
@@ -400,7 +400,7 @@ Dazu Haie im Wasser (30 Schaden, 6 HP) sowie nachts angreifende Vögel und Fisch
 - **Respawnkanister:** schickt Lichtfunken in den Himmel, dort breiten sich Kreise aus (`Rendering/Fernlicht.StarSky.cs`).
 - **Eisbanane:** kommt vom Königstintenfisch (Übergabe in Abschnitt 25), hängt unten am Rucksack. Der befreundete Gorilla frisst sie und bekommt zwei Eisarme. Nur so besiegt er den Jeti (`Creatures/Fernlicht.IceBanana.cs`).
 - **Antenne:** fällt vom Jeti und ersetzt die kaputte. Nach 2 bis 7 Minuten holt der Erddrache die Figur (`Player/Fernlicht.Antenna.cs`, `Creatures/Fernlicht.Dragon.cs`).
-- **Ritter-Universum:** eigene Gegend weit außerhalb der Insel (`RealmX`) mit Holzburg, Echsen, Büffeln, Füchsen, Fuchskönig und Pfauenkönigin (`World/Fernlicht.KnightRealm.cs`, `Creatures/Fernlicht.Knights.cs`, `Fernlicht.KnightRendering.cs`). Der wartende Drache bringt die Figur mit E zurück.
+- **Ritter-Universum:** eigene Gegend weit außerhalb der Insel (`RealmX`) mit Holzburg, Echsen, Büffeln, Füchsen, Fuchskönig und Pfauenkönigin (`World/Fernlicht.KnightRealm.cs`, `Creatures/Fernlicht.Knights.cs`, `Fernlicht.KnightRendering.cs`). Der wartende Drache trägt die Figur nach einem Sprung auf seinen Rücken zurück.
 - **Elfen:** vier Elfen tragen mit dem Winteranzug zwei Kamine mit Feuerelefanten neben der Figur (`Creatures/Fernlicht.Elves.cs`).
 
 ## 25. KI-PLAN vom 27.12.2026 (Commit `da5aa53`)
@@ -458,3 +458,35 @@ Der Code liegt in `Scripts/Story`, die Modelle baut `Blender/build_story_models.
 - **Gemälde:** Die Figur darauf wird im Spiel gemalt und trägt die Kleidung vom Wurf (`Story/Fernlicht.Portrait.cs`, `portraitOutfit` im Spielstand).
 - **Akt der Diamantsuche:** Nach dem Rückflug mit dem UFO hängt der Inuit kopfüber in einer holografischen Eiszelle in der Holzburg. Ein Büffel heizt sie mit einem Feuerbaum auf, der König zeigt darauf, die Königin auf ein Banner "Inuitkopf = Diamant" (`Story/Fernlicht.InuitCell.cs`, Seite Diamond Quest). Hier endet die Geschichte vorerst.
 - **Debug:** Knöpfe für jeden Questgegenstand samt Fisch, Reise zu Eule, Riesenschnecke, Königstintenfisch und Jeti.
+
+## 31. KI-PLAN vom 27.12.2026 (Commit `bc7a83c`): Neues Spiel, Erfinder, Bosse, Gorillaplanet
+
+- **Neues Spiel:** löscht den Spielstand sofort, Einstellungen bleiben.
+- **Erfinder-Affe:** der Affe mit dem Seil ist dicker, schwarz und trägt ein Gehirn im Glas auf dem Kopf (`Creatures/Fernlicht.Inventor.cs`).
+- **Biom-Bosse:** Seite Animals, je Boss "nur nachts", "nur tagsüber" oder "immer" (`hours`).
+- **Kamin:** Die Feuerelefanten richten einen kleinen Feuerstrahl aus dem Rüssel auf die Figur.
+- **Jeti:** erscheint in ausgelosten Abständen (`yetiEveryMin`, `yetiEveryMax`) in der Nähe. Eine liegende Antenne verschwindet, sobald er eine neue verliert (`Creatures/Fernlicht.YetiVisits.cs`).
+- **Gorilla:** Sprünge auf Tiere treffen immer und verursachen Flächenschaden (`apeSlamRadius`, `apeSlamPower`).
+- **Ritter-Universum:** immer Tag. **Gorillaplanet:** Dschungel mit Bananenbäumen, grünen Tieren und Gorillaweibchen mit pinkem Fell (`Story/Fernlicht.ApeJungle.cs`), die schwebende Fläche am Tempeleingang ist weg.
+
+## 32. KI-PLAN2 vom 27.12.2026 (Commit `bc7a83c`): Drachensprung, Burgbewohner, Zelle
+
+- **Drache:** verneigt sich in der Nähe, ein Sprung setzt die Figur auf seinen Rücken. **UFO:** Die Kuppel öffnet sich nur mit Schlüssel und in der Nähe.
+- **Burg:** Elster mit Kapuze und Dolchen neben dem König, Rabe mit Monokel und Kittel am Apothekerstand, daneben der Reaktor-Kanister, der im Umkreis sehr schnell heilt (`Creatures/Fernlicht.Apothecary.cs`).
+- **Ritter:** Nahkämpfer schießen nach einem Treffer sofort auf die Figur zu. Büffel haben Holster, der Büffel mit dem Feuerbaum hält keine Revolver.
+- **Zelle:** hat Kollision und wackelt bei Schlägen. Der Inuit leidet sichtbar und hörbar. Wer Zelle, König oder Königin schlägt, fliegt waagerecht vor das Tor (`Story/Fernlicht.RoyalShove.cs`).
+
+## 33. KI-PLAN3 vom 27.12.2026 (Commit `bc7a83c`): Troll, Schild, Magnet, Diamant
+
+- **Troll:** steht vor der Burg am Lagerfeuer. Sein Ansturm endet am Baum, dann ist er für diesen Besuch ausgeknockt und verliert den Schild (`Creatures/Fernlicht.Troll.cs`).
+- **Schildkrötenschild:** hängt am Arm und wird mit der Zoom-Taste ausgerichtet (`Player/Fernlicht.TurtleShield.cs`).
+- **Magnet:** Prallt der Stoß des Königs am Schild ab, trifft er die Elster und ihr Magnet haftet am Schild. Danach wirft der König die Figur ins UFO, es stürzt über dem Wrack ab und steckt im Iglu (`Story/Fernlicht.MagpieMagnet.cs`).
+- **Diamant:** Der Erfinder baut den Magneten um und zeigt die Teile auf seinem Monitor. Flocke, Schraube und Muschel zieht der Schild in ihren Biomen an, der Schnabel kommt von der Nachteule. Danach braut er den Diamanten, der groß vor der Kamera erscheint (`Story/Fernlicht.DiamondCraft.cs`). Hier endet die Geschichte vorerst.
+
+## 34. KI-PLAN4 vom 27.12.2026 (Commit `bc7a83c`): Klangwelt der Reise
+
+- **Musik:** königlich in der Burg, episch im Wurf und Drachenflug, Piratenmusik auf dem Schiff. **Drachen:** mysteriöse Laute und lautes Atmen bei der Abholung, kolossale Rufe im Flug (`Audio/Fernlicht.TaleSound.cs`).
+- **Wasserplanet:** Unter Wasser klingt alles gedämpft. Die Federn der Sprungstiefel drehen sich als Bootsrotoren.
+- **Drachenflug:** Kamera wackelt und schwenkt stärker, der Inuit winkt vom Eisdrachen.
+- **Schiffe:** Kanoniere beider Seiten beschießen sich, dazu Schwertgeräusche und Papageien (`Story/Fernlicht.Gunners.cs`).
+- **Tempel:** Mit dem UFO-Schlüssel verbeugen sich alle Gorillas, sobald die Figur den Eingang betritt.

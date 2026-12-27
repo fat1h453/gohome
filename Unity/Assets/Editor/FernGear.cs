@@ -908,6 +908,10 @@ public static partial class FernGear
             Scene("castle", ShowCastle);
             Scene("hall", ShowHall);
             Scene("folk", ShowFolk);
+            foreach ((string name, Action draw) in TaleScenes)
+                Scene(name, draw);
+            foreach ((string name, Action draw) in QuestScenes)
+                Scene(name, draw);
         }
         finally
         {

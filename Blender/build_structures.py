@@ -1193,8 +1193,9 @@ def inuit_body():
     return m
 
 
-def inuit_head():
-    m = Model("head2", 42)
+def inuit_head(name="head2", sad=False):
+    """sad: das leidvolle Gesicht in der Eiszelle, mit hochgezogenen Brauen, offenem Mund und Traenen."""
+    m = Model(name, 42)
     # Kapuze: hinten rund, vorne offen
     hood = [(-0.33, 0, 0.02, 0.09, 0.12), (-0.28, 0, 0.02, 0.19, 0.22), (-0.18, 0, 0.02, 0.25, 0.285), (-0.05, 0, 0.02, 0.272, 0.31), (0.07, 0, 0.015, 0.262, 0.295)]
     loft(m, hood, 16, lambda k, i, w: PARKA_LIGHT if abs(math.cos(w)) < 0.16 and math.sin(w) > 0 else (PARKA if k % 2 else mix(PARKA, PARKA_DARK, 0.35)))
@@ -1232,16 +1233,31 @@ def inuit_head():
         oval(s * 0.080, 0.022, 0.033, 0.037, (0.93, 0.92, 0.88), 0.005)
         oval(s * 0.077, 0.018, 0.024, 0.031, (0.20, 0.11, 0.09), 0.009)
         oval(s * 0.077 + 0.009, 0.030, 0.008, 0.009, (1.0, 1.0, 1.0), 0.013, 7)
-        m.tube([on(s * x, y, 0.010) for x, y in ((0.044, 0.040), (0.062, 0.060), (0.088, 0.063), (0.116, 0.044))], 0.0055, 4, [HAIR])
+        lid = ((0.044, 0.056), (0.066, 0.056), (0.092, 0.040), (0.118, 0.014)) if sad else ((0.044, 0.040), (0.062, 0.060), (0.088, 0.063), (0.116, 0.044))
+        m.tube([on(s * x, y, 0.010) for x, y in lid], 0.0095 if sad else 0.0055, 4, [HAIR])
+        if sad:
+            # Schwere Lider, Falten unter den Augen, Traenen auf den Wangen
+            m.face([on(s * 0.046, 0.062, 0.016), on(s * 0.072, 0.066, 0.016), on(s * 0.118, 0.040, 0.012), on(s * 0.116, 0.014, 0.014), on(s * 0.090, 0.036, 0.018), on(s * 0.064, 0.048, 0.018)], mix(SKIN, SKIN_WARM, 0.4), 0.0)
+            m.tube([on(s * x, y, 0.006) for x, y in ((0.050, -0.022), (0.078, -0.034), (0.108, -0.024))], 0.0035, 4, [mix(SKIN, HAIR, 0.35)])
+            for x, y, r in ((0.084, -0.045, 0.010), (0.092, -0.085, 0.013), (0.086, -0.128, 0.009)):
+                m.blob((s * x, y, on(x, y)[2] + 0.008), (r, r * 1.5, r * 0.7), (0.62, 0.90, 1.0), 0, None, 1, vary=0.0)
         m.tube([on(s * x, y, 0.004) for x, y in ((0.126, 0.030), (0.142, 0.036))], 0.0025, 3, [mix(SKIN, HAIR, 0.35)])
         # Brauen, etwas ergraut
-        m.tube([on(s * x, y, 0.010) for x, y in ((0.042, 0.092), (0.075, 0.106), (0.118, 0.092))], [0.009, 0.012, 0.005], 5, [(0.26, 0.23, 0.25)])
+        brow = ((0.030, 0.128), (0.070, 0.106), (0.122, 0.066)) if sad else ((0.042, 0.092), (0.075, 0.106), (0.118, 0.092))
+        m.tube([on(s * x, y, 0.010) for x, y in brow], [0.009, 0.012, 0.005], 5, [(0.26, 0.23, 0.25)])
         # Schlaefenhaar unter der Kapuze
         m.tube([on(s * 0.150, 0.135, 0.0), on(s * 0.185, 0.060, 0.0), on(s * 0.190, -0.02, -0.01)], [0.030, 0.026, 0.008], 5, [HAIR])
     # Nase, Laecheln, Kinnbart in Grau
     m.blob((0, -0.022, 0.178), (0.026, 0.022, 0.024), mix(SKIN, SKIN_WARM, 0.5), 0, None, 1, vary=0.01)
     m.tube([on(0, 0.03, 0.0), on(0, -0.015, 0.006)], [0.010, 0.017], 5, [SKIN], 0.01)
-    m.tube([on(x, y, 0.006) for x, y in ((-0.060, -0.082), (-0.034, -0.097), (0, -0.102), (0.034, -0.097), (0.060, -0.082))], [0.003, 0.006, 0.007, 0.006, 0.003], 4, [(0.38, 0.15, 0.13)])
+    if sad:  # Mund weit offen, Mundwinkel nach unten
+        oval(0, -0.094, 0.040, 0.026, (0.30, 0.09, 0.09), 0.008, 12)
+        oval(0, -0.108, 0.024, 0.010, (0.80, 0.36, 0.34), 0.011, 9)
+        m.tube([on(x, y, 0.009) for x, y in ((-0.066, -0.122), (-0.044, -0.090), (-0.020, -0.068), (0, -0.064), (0.020, -0.068), (0.044, -0.090), (0.066, -0.122))], [0.003, 0.006, 0.007, 0.007, 0.007, 0.006, 0.003], 4, [(0.38, 0.15, 0.13)])
+        for x in (-0.018, 0, 0.018):  # Sorgenfalten auf der Stirn
+            m.tube([on(x - 0.010, 0.120, 0.004), on(x, 0.136, 0.005), on(x + 0.010, 0.120, 0.004)], 0.0028, 3, [mix(SKIN, HAIR, 0.35)])
+    else:
+        m.tube([on(x, y, 0.006) for x, y in ((-0.060, -0.082), (-0.034, -0.097), (0, -0.102), (0.034, -0.097), (0.060, -0.082))], [0.003, 0.006, 0.007, 0.006, 0.003], 4, [(0.38, 0.15, 0.13)])
     beard, beard_light = (0.30, 0.27, 0.28), (0.44, 0.41, 0.41)
     edge = [(-0.050, -0.128), (-0.026, -0.136), (0.0, -0.132), (0.026, -0.136), (0.050, -0.128)]
     tip = [(-0.040, -0.175), (-0.022, -0.196), (0.0, -0.205), (0.022, -0.196), (0.040, -0.175)]
@@ -1549,8 +1565,12 @@ def terminal_key():
     return m
 
 
+def inuit_sad():
+    return inuit_head("head2Sad", True)
+
+
 BUILDERS = [igloo, ruin, dock, honeycomb, relay, spaceship, shuttle, chest, rope, jug, flame, wreck_fire, smoke_puff, gun2, grapnel, fishing_rod,
-            sting, inuit_body, inuit_head, inuit_upper, inuit_fore, inuit_thigh, inuit_shin, inuit_pack,
+            sting, inuit_body, inuit_head, inuit_sad, inuit_upper, inuit_fore, inuit_thigh, inuit_shin, inuit_pack,
             terminal_frame, terminal_cable_long, terminal_cable_short, terminal_key]  # fmt: skip
 
 if __name__ == "__main__":

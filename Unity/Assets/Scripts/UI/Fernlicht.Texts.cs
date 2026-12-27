@@ -461,6 +461,104 @@ public sealed partial class Fernlicht
             "UFO waits at the castle",
             "The UFO is still here. One jump and it takes me home."
         ),
+        (
+            "feedback.dragonBow",
+            TextFeedback,
+            "Dragon offers its back",
+            "It bows down... I can jump onto its back!"
+        ),
+        (
+            "feedback.raven",
+            TextFeedback,
+            "Raven apothecary",
+            "Craaa! Stand by my reactor, traveller. It mends you in a blink."
+        ),
+        (
+            "feedback.shove",
+            TextFeedback,
+            "King charges the magic push",
+            "Uh-oh. His staff is glowing!"
+        ),
+        (
+            "feedback.shoveShield",
+            TextFeedback,
+            "King charges, shield at hand",
+            "His staff is glowing! Quick, aim the shield at him!"
+        ),
+        (
+            "feedback.troll",
+            TextFeedback,
+            "Troll charges",
+            "He's charging! He'd run straight into a tree like that..."
+        ),
+        (
+            "feedback.shieldFalls",
+            TextFeedback,
+            "Troll drops the shield",
+            "Lights out! And he dropped his shield."
+        ),
+        (
+            "feedback.shield",
+            TextFeedback,
+            "Turtle shield taken",
+            "A turtle?! Hold the zoom key to aim the shield."
+        ),
+        (
+            "feedback.magnet",
+            TextFeedback,
+            "Magnet sticks to the shield",
+            "A magnet! It's stuck to my turtle."
+        ),
+        (
+            "feedback.hurl",
+            TextFeedback,
+            "King throws you into the UFO",
+            "He's even angrier now... WAAAH!"
+        ),
+        ("feedback.ufoFalls", TextFeedback, "UFO crashes", "I can't steer this thing!"),
+        (
+            "feedback.ufoCrash",
+            TextFeedback,
+            "UFO stuck in the igloo",
+            "The igloo still stands. The little inventor should see this magnet."
+        ),
+        (
+            "feedback.magnetTuned",
+            TextFeedback,
+            "Magnet rebuilt",
+            "He rebuilt the magnet! His screen shows what it can pull in."
+        ),
+        (
+            "feedback.partsNeeded",
+            TextFeedback,
+            "Parts are missing",
+            "I should aim the shield where these things come from."
+        ),
+        (
+            "feedback.beakNeeded",
+            TextFeedback,
+            "The beak is missing",
+            "One more symbol on his screen. That beak... an owl at night?"
+        ),
+        ("feedback.partFlake", TextFeedback, "Snowflake collected", "Snowflake collected"),
+        ("feedback.partScrew", TextFeedback, "Beetle screw collected", "Beetle screw collected"),
+        ("feedback.partClam", TextFeedback, "Smoking shell collected", "Smoking shell collected"),
+        ("feedback.partBeak", TextFeedback, "Owl beak collected", "Owl beak collected"),
+        ("feedback.partFalls", TextFeedback, "Animal drops a part", "It dropped something!"),
+        (
+            "feedback.partsAll",
+            TextFeedback,
+            "All three parts",
+            "That's all three. Back to the inventor!"
+        ),
+        ("feedback.brew", TextFeedback, "Inventor mixes", "What is he mixing there?"),
+        ("feedback.diamond", TextFeedback, "The diamond", "The diamond! Now I can free the Inuit."),
+        (
+            "feedback.honour",
+            TextFeedback,
+            "Gorillas bow at the temple gate",
+            "They're all bowing... to me!"
+        ),
         ("feedback.toHome", TextFeedback, "UFO takes off for home", "Take me home, little UFO!"),
         (
             "feedback.homeAgain",
@@ -481,7 +579,12 @@ public sealed partial class Fernlicht
             "In front of the king and queen",
             "Your Majesties! I just want to go home."
         ),
-        ("feedback.monkey", TextFeedback, "Monkey loot (voice)", "That monkey had a rope!"),
+        (
+            "feedback.monkey",
+            TextFeedback,
+            "Monkey loot (voice)",
+            "That inventor monkey had a rope! He must have built the gorilla's jump boots, too."
+        ),
         (
             "feedback.boots",
             TextFeedback,
@@ -538,7 +641,6 @@ public sealed partial class Fernlicht
         ("prompt.pad", TextHud, "Use prompt: controller", "X"),
         ("prompt.sit", TextHud, "Use prompt: chair", "Sit down"),
         ("prompt.next", TextHud, "Use prompt: next line", "Next"),
-        ("prompt.dragon", TextHud, "Dragon: fly home", "Fly home"),
         ("prompt.follow", TextHud, "Use prompt: gorilla", "Follow me"),
         ("prompt.stay", TextHud, "Use prompt: gorilla follows", "Go home"),
         ("time.day", TextHud, "Clock: day", "day"),

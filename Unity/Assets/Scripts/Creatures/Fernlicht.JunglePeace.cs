@@ -61,13 +61,14 @@ public sealed partial class Fernlicht
 
     /// <summary>Dieses Tier ist ein Freund. Die Riesenschnecke gehört ausdrücklich nicht dazu.</summary>
     bool Peaceful(Animal e) =>
-        JunglePeace
-        && (
-            e.kind == KindGorilla
-            || e.kind == KindLizard
-            || e.kind == KindMonkey
-            || e.kind == KindBird && biome == BiomeJungle
-        );
+        Crafting(e)
+        || JunglePeace
+            && (
+                e.kind == KindGorilla
+                || e.kind == KindLizard
+                || e.kind == KindMonkey
+                || e.kind == KindBird && biome == BiomeJungle
+            );
 
     /// <summary>Es ist Nacht und keine Szene hält die Dschungeltiere wach.</summary>
     bool JungleSleeps => NightLevel() > .5f && jungleScene == SceneNone;
@@ -282,7 +283,7 @@ public sealed partial class Fernlicht
         {
             e.wind = 0;
             if (e.leapSpan > 0)
-                TickHop(e, dt); // Der Begleiter wurde mitten im Sprung nach Hause geschickt
+                TickApeHop(e, nightLevel, dt); // Der Begleiter wurde mitten im Sprung nach Hause geschickt
             else if (BoulderScene && e.kind == KindGorilla)
                 TickTrapped(e, ref goal);
             else if (BoulderScene && e.kind == KindMonkey)

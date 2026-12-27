@@ -15,7 +15,8 @@ Cozy-Survival-Spiel im retro-futuristischen Stil. Die Figur stürzt im Dschungel
 
 ## Stand (27.12.2026)
 
-- Umgesetzt: alle 20 Punkte aus dem `KI-PLAN.md` vom Commit `37bb8b6` (27.12.2026): kleine Elfen, Waffe und Mast des Inuit, Debug-Knöpfe für Gegenstände und Bosse, Angeln mit der Angriffstaste, Kraftmoment des Gorillas, plastische Gesichter, rote Augen nur nachts, Verfolgung, nahtloser Kugelfisch, Gemälde mit Kleidung vom Wurf, Beine im UFO, königliche Füchse, Eiszelle des Inuit als Beginn der Diamantsuche. `Game-Build/` ist auf diesem Stand.
+- Umgesetzt: `KI-PLAN.md` bis `KI-PLAN4.md` vom Commit `bc7a83c` (27.12.2026): neues Spiel löscht den Spielstand, Erfinder-Affe, Tageszeit der Bosse, Besuche des Jetis, Dschungel auf dem Gorillaplaneten; Sprung auf den Drachen, Kuppel des UFOs, Elster, Apotheke, Sofortangriff der Ritter, Magiestoß; Troll, Schildkrötenschild, Magnet, UFO im Iglu, Diamant; Musik und Klangwelt der Reise, Kanoniere, Verbeugung am Tempel. `Game-Build/` ist auf diesem Stand.
+- Umgesetzt: alle 20 Punkte aus dem `KI-PLAN.md` vom Commit `37bb8b6` (27.12.2026): kleine Elfen, Waffe und Mast des Inuit, Debug-Knöpfe für Gegenstände und Bosse, Angeln mit der Angriffstaste, Kraftmoment des Gorillas, plastische Gesichter, rote Augen nur nachts, Verfolgung, nahtloser Kugelfisch, Gemälde mit Kleidung vom Wurf, Beine im UFO, königliche Füchse, Eiszelle des Inuit als Beginn der Diamantsuche.
 - Umgesetzt: `KI-PLAN4.md` vom Commit `0cabaaa` (27.12.2026): Gorillaplanet mit Maya-Tempel, X-Pfahl mit Magnetfesseln, König, Gemälde im Ausstellungsraum, Verbeugung, Rückflug mit dem UFO vor die Holzburg.
 - Umgesetzt: `KI-PLAN3.md` vom Commit `0cabaaa` (27.12.2026): Federantrieb im Wasser, Riff mit Abzweigungen, drei Kugelfische, Piratenschiff der Koalas, UFO der Gorillas, Netz und Zeitsprung.
 - Umgesetzt: `KI-PLAN2.md` vom Commit `0cabaaa` (27.12.2026): Regeln und Gegenangriffe in der Holzburg, Wurf durch das Königspaar, Drachenflug, Kampf mit dem Eisdrachen, Absturz auf dem Wasserplaneten.
@@ -69,6 +70,8 @@ Eine einzige Komponente, `Fernlicht`, als `partial class` unter `Unity/Assets/Sc
 | Eisbanane, Drache, Ritter, Elfen | `Creatures/` (`IceBanana`, `BananaGift`, `Dragon`, `Knights`, `KnightRendering`, `Elves`), `World/Fernlicht.KnightRealm.cs` |
 | Kombinieren von Gegenständen, Beenden mit Schlafenlegen | `Player/Fernlicht.Fusion.cs`, `UI/Fernlicht.Farewell.cs` |
 | Reise hinter der Burg: Burgkampf, Drachenkampf, Wasserplanet, Piratenschiff, Gorillaplanet, Eiszelle des Inuit | `Story/` (Ablauf in `Fernlicht.Story.cs`) |
+| Diamantsuche: Troll, Schildkrötenschild, Magnet, Teile, Diamant | `Creatures/Fernlicht.Troll.cs`, `Player/Fernlicht.TurtleShield.cs`, `Story/` (`RoyalShove`, `MagpieMagnet`, `DiamondCraft`), Regler in `Debug/Fernlicht.TaleTuning.cs` |
+| Musik und Klangwelt der Reise | `Audio/Fernlicht.TaleSound.cs` |
 | Respawnkanister (Seestern) | `Player/Fernlicht.RespawnStar.cs`, `Rendering/Fernlicht.StarRendering.cs` |
 
 ## Was nicht brechen darf
@@ -100,9 +103,12 @@ Select-String "FernCheck: |error CS|Exception:" Unity\Logs\check.log
 | `FernPerf.Run` | Zeit je Bild mit alten und neuen Sichtweiten. |
 | `FernPhone.Run` | Volle gegen einfache Grafik (Android) und Dauer der Simulation, unter einer Minute. |
 | `FernStar.Run` | Bilder vom Respawnkanister, Zielordner `FERN_OUT`. |
-| `FernGear.CheckSagaAlone` | Kombinieren, Eisbanane, Jeti, Antenne, Drachenflug, Ritter-Universum, Elfen in 15 s. Bilder: `FernGear.Run`. |
+| `FernGear.CheckSagaAlone` | Kombinieren, Eisbanane, Jeti, Antenne, Drachenflug, Ritter-Universum, Elfen und alle Teile der Reise in rund 35 s. Bilder: `FernGear.Run`. |
 | `FernGear.CheckJourneyAlone` | Nur die Reise hinter der Burg, unter 15 s. Läuft auch in `CheckSagaAlone` mit. |
 | `FernGear.CheckActsAlone` | Verfolgung, Angel, Bossreise, Eiszelle, Gemälde. Läuft auch in `CheckSagaAlone` mit, dort ohne das Gemälde. |
+| `FernGear.CheckTaleAlone` | Jeti, Tageszeit der Bosse, Sprung des Gorillas. Läuft auch in `CheckSagaAlone` mit. |
+| `FernGear.CheckQuestAlone` | Drachensprung bis Diamant, Musik, Kanoniere, unter 15 s. Läuft auch in `CheckSagaAlone` mit. |
+| `FernNight.CheckAlone` | Nur die Nachttiere und der schlafende Inuit. |
 | `FernBlows.CheckAlone` | Nur Tierangriffe und Neubau der Welt. |
 | `FernReload.Run` | Laden nach dem Tod, ohne `-quit` starten. |
 | `FernBuild.Windows` | Baut `Game-Build/Fernlicht.exe`, zusätzlich `-buildTarget Win64` angeben. |

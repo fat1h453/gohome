@@ -4,7 +4,9 @@ using UnityEngine;
 // Maße des gemeinsamen Skeletts: Blender/build_realm_models.py, Funktion limbs.
 public sealed partial class Fernlicht
 {
-    static readonly string[] FolkNames = { "liz", "buf", "nob", "king", "queen" };
+    static readonly string[] FolkNames = { "liz", "buf", "nob", "king", "queen", "mag", "rav" };
+    static readonly Vector3 NobleHand = new Vector3(.4f, .27f, .32f); // rechte Pfote der Füchse, frei vor dem Körper
+    readonly Matrix4x4[] folkThighs = new Matrix4x4[2]; // Oberschenkel des Bewohners, für Holster und Dolche
     const float FolkHip = .84f, // Beinlänge (m)
         BuffaloGun = 1.4f, // Größe der Revolver
         FolkCycle = 1; // Weg je Doppelschritt (m)
@@ -31,6 +33,8 @@ public sealed partial class Fernlicht
                 FolkLizard => 1.04f,
                 FolkKing => 1.1f,
                 FolkQueen => 1.04f,
+                FolkMagpie => cfg.magpieSize,
+                FolkRaven => cfg.ravenSize,
                 _ => .97f,
             },
             moving = Sat(f.pace * 1.6f),
@@ -74,6 +78,16 @@ public sealed partial class Fernlicht
             Rotation(dir + spin, 0, 0),
             Vector3.one * size
         );
+        if (f.kind == FolkMagpie && magpieDown > 0)
+        {
+            // Vom eigenen Zauber des Königs umgeworfen
+            float down = Curve(magpieDown);
+            ground *= Matrix4x4.TRS(
+                new Vector3(0, .16f * down, -.7f * down),
+                Quaternion.Euler(-84 * down, 0, 7 * Sin(clock * 5) * down),
+                Vector3.one
+            );
+        }
         if (flip != 0)
             ground *=
                 Matrix4x4.Translate(Vector3.up * .95f)
@@ -124,7 +138,7 @@ public sealed partial class Fernlicht
             Vector3 hip = pelvis.MultiplyPoint3x4(new Vector3(.13f * s * folkBulk, -.04f, 0)),
                 foot = FolkFoot(f, s, cycle, moving, seat, size);
             foot = ground.MultiplyPoint3x4(foot);
-            if (jump <= 0 && seat < .5f)
+            if (jump <= 0 && seat < .5f && !(f.kind == FolkMagpie && magpieDown > 0))
                 foot.y += H(foot.x, foot.z) - at.y;
             FolkLimb(
                 name + "Thigh",
@@ -138,6 +152,11 @@ public sealed partial class Fernlicht
                 s,
                 size
             );
+            folkThighs[(s + 1) / 2] = limbUpper;
+            if (f.kind != FolkBuffalo)
+                continue;
+            parent = limbUpper;
+            Put("bufHolster", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
         DrawFolkArms(f, name, pelvis, cycle, moving, seat, size);
         if (f.role == RoleTorch && f.counter == CounterNone)
@@ -182,6 +201,10 @@ public sealed partial class Fernlicht
                 );
                 DrawQueenFan(pelvis, t, f.notice, seat);
                 break;
+            case FolkMagpie:
+            case FolkRaven:
+                DrawBirdExtras(f, pelvis, lean + bow, t, cycle, moving);
+                break;
         }
     }
 
@@ -218,6 +241,8 @@ public sealed partial class Fernlicht
             )
             + Vector3.up * (.12f * Sin(seat * 3.1415927f)); // Schritt auf den Schemel
     }
+
+    Matrix4x4 limbUpper; // oberes Glied aus dem letzten FolkLimb
 
     /// <summary>Ein Arm oder Bein aus zwei Teilen. pole zeigt zum Knick, front ist die Vorderseite der Modelle.</summary>
     Matrix4x4 FolkLimb(
@@ -257,7 +282,7 @@ public sealed partial class Fernlicht
             Put(id, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             return parent;
         }
-        Segment(upperId, root, knee);
+        limbUpper = Segment(upperId, root, knee);
         return Segment(lowerId, knee, end);
     }
 
@@ -310,8 +335,8 @@ public sealed partial class Fernlicht
                         s < 0
                             ? new Vector3(-.16f, .1f, -.2f)
                             : Vector3.Lerp(
-                                new Vector3(.26f, .3f + .05f * Sin(t * 2.1f), .27f),
-                                new Vector3(-.04f, .36f, .24f),
+                                NobleHand + Vector3.up * (.05f * Sin(t * 2.1f)),
+                                new Vector3(.36f, .4f + .03f * Sin(t * 1.4f), .42f),
                                 Curve(f.notice)
                             );
                     break;
@@ -325,6 +350,10 @@ public sealed partial class Fernlicht
                                 seat
                             );
                     point = new Vector3(.12f, 1, .12f);
+                    break;
+                case FolkMagpie:
+                case FolkRaven:
+                    BirdHands(f, s, swing, out hand);
                     break;
                 default:
                     // Die Königin faltet die Hände und winkt der Figur zu
@@ -477,6 +506,12 @@ public sealed partial class Fernlicht
         Vector3 holster = new Vector3(.37f * s, -.08f, .06f);
         spin = 0;
         point = Vector3.down;
+        if (f.role == RoleTorch)
+        {
+            // Beide Hände halten den Feuerbaum, die Revolver bleiben in den Holstern
+            hand = holster;
+            return 0;
+        }
         if (f.role != RoleRange)
         {
             // Zum Gruß einmal beide Revolver ziehen und wirbeln
@@ -527,12 +562,13 @@ public sealed partial class Fernlicht
     {
         if (drawn < .5f)
         {
+            // Griff nach oben im Holster am Oberschenkel. Dessen Breite soll den Revolver nicht verzerren
             parent =
-                pelvis
+                folkThighs[(s + 1) / 2]
                 * Matrix4x4.TRS(
-                    new Vector3(.32f * s, -.12f, .03f),
-                    Rotation(0, 1.45f, 0),
-                    Vector3.one * BuffaloGun
+                    new Vector3(.2f, -.06f, .015f),
+                    Rotation(0, 1.5f, 0),
+                    new Vector3(BuffaloGun / folkBulk, BuffaloGun, BuffaloGun)
                 );
             Put("bufGun", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             return;

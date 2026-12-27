@@ -82,7 +82,7 @@ public sealed partial class Fernlicht
         }
         if (e.leapSpan > 0)
         {
-            TickHop(e, dt);
+            TickApeHop(e, nightLevel, dt);
             return;
         }
         if (e.leapRest > 0)
@@ -229,16 +229,11 @@ public sealed partial class Fernlicht
             SoundAt("gorillaAtk", .5f, e.x, e.y + 1, e.z);
             return;
         }
-        if (
-            gap > 6.5f
-            && gap < 20
-            && apeHopPause <= 0
-            && HopTo(e, new Vector3(foe.x, H(foe.x, foe.z), foe.z), 1.8f)
-        )
+        if (gap > 6.5f && gap < 20 && apeHopPause <= 0 && LeapAt(e, foe))
             return;
         float travel = WalkFriend(index, e, foe.x, foe.z, cfg.apeRun, dt, true);
         apeStuck = travel < cfg.apeRun * dt * .3f ? apeStuck + dt : 0;
-        if (apeStuck > .8f && !HopTo(e, new Vector3(foe.x, H(foe.x, foe.z), foe.z), 1.8f))
+        if (apeStuck > .8f && !LeapAt(e, foe))
         {
             apeFoe = null;
             ArriveUnseen(e, 6, true);
@@ -249,10 +244,10 @@ public sealed partial class Fernlicht
     /// <summary>
     /// Ein Hieb des Gorillas trifft. Er wirkt auf jedes Tier, auch auf solche, denen Schneebälle nichts ausmachen.
     /// </summary>
-    void ApeHits(Animal ape, Animal foe, float nightLevel)
+    void ApeHits(Animal ape, Animal foe, float nightLevel, float power = -1)
     {
         float middle = foe.y + (foe.kind == KindBird ? 0 : SpeciesOf(foe).centre);
-        foe.health -= ApeBlow(foe);
+        foe.health -= power < 0 ? ApeBlow(foe) : Min(power, ApeBlow(foe));
         foe.flash = .3f;
         foe.wind = 0;
         Burst(foe.x, middle, foe.z, "ember", 14, .13f);
@@ -306,6 +301,7 @@ public sealed partial class Fernlicht
                 + rise * .5f;
             e.leapSpan = Max(.45f, length / 15 + rise * .03f);
             e.leapTime = 0;
+            e.leapFoe = null;
             e.dir = Atan2(a - e.x, c - e.z);
             apeHopPause = 1.6f;
             SoundAt("gorillaAtk", .3f, e.x, e.y + 1, e.z);
@@ -314,10 +310,68 @@ public sealed partial class Fernlicht
         return false;
     }
 
-    /// <summary>Flug und Landung ohne Stoßwelle.</summary>
-    void TickHop(Animal e, float dt)
+    /// <summary>Angriffssprung: Er landet dort, wo sein Ziel dann steht, siehe LandOnFoe.</summary>
+    bool LeapAt(Animal e, Animal foe)
+    {
+        if (!HopTo(e, new Vector3(foe.x, H(foe.x, foe.z), foe.z), 1.8f))
+            return false;
+        e.leapFoe = foe;
+        return true;
+    }
+
+    /// <summary>Im Flug bleibt er auf sein Ziel gerichtet, auch wenn es davonläuft.</summary>
+    void SteerLeap(Animal e)
+    {
+        Animal foe = e.leapFoe;
+        if (foe == null || foe.health <= 0)
+            return;
+        float a = foe.x - e.leapFrom.x,
+            c = foe.z - e.leapFrom.z,
+            far = Max(.1f, Dist(a, c)),
+            gap = Min(far, SpeciesOf(foe).radius + .9f);
+        var goal = new Vector3(foe.x - a / far * gap, 0, foe.z - c / far * gap);
+        if (!FreeSpot(e, goal.x, goal.z, true)) // dann bleibt es beim geplanten Platz, die Wucht reicht trotzdem hin
+            return;
+        goal.y = H(goal.x, goal.z);
+        e.leapTo = goal;
+        e.dir = Atan2(foe.x - e.x, foe.z - e.z);
+    }
+
+    /// <summary>Landung auf einem Tier: Das Ziel wird immer getroffen, die Stoßwelle verletzt alle Tiere ringsum.</summary>
+    void LandOnFoe(Animal e, float nightLevel)
+    {
+        Animal foe = e.leapFoe;
+        e.leapFoe = null;
+        if (foe == null)
+            return;
+        JungleSound("apeStrike", 1, e.x, e.y + 1, e.z);
+        SoundAt("fall", .6f, e.x, e.y + .3f, e.z);
+        var ground = new Vector3(e.x, H(e.x, e.z) + .08f, e.z);
+        DampingBlast(ground, 26, Max(1, cfg.apeSlamRadius * .5f));
+        float away = D(e.x, e.z);
+        if (away < 16)
+            shake = Max(shake, .2f * (1 - away / 16));
+        if (foe.health > 0)
+            ApeHits(e, foe, nightLevel);
+        foreach (Animal other in creatures)
+            if (
+                other != foe
+                && other != e
+                && other.health > 0
+                && other.kind != KindFish
+                && !Peaceful(other)
+                && !NightHidden(other)
+                && Dist(other.x - e.x, other.z - e.z) < cfg.apeSlamRadius + SpeciesOf(other).radius
+                && Abs(other.y - e.y) < 4
+            )
+                ApeHits(e, other, nightLevel, cfg.apeSlamPower);
+    }
+
+    /// <summary>Flug und Landung, ohne Ziel auch ohne Stoßwelle.</summary>
+    void TickApeHop(Animal e, float nightLevel, float dt)
     {
         e.leapTime += dt;
+        SteerLeap(e);
         float t = Sat(e.leapTime / e.leapSpan);
         Vector3 at = Vector3.Lerp(e.leapFrom, e.leapTo, t);
         e.x = at.x;
@@ -331,6 +385,7 @@ public sealed partial class Fernlicht
         e.y = Max(H(e.x, e.z), cfg.apeWade);
         SoundAt("thump", .7f, e.x, e.y, e.z);
         Burst(e.x, e.y + .1f, e.z, biome == BiomeSnow ? "flake" : "ember", 9, .08f);
+        LandOnFoe(e, nightLevel);
     }
 
     /// <summary>Folgen ausgeschaltet: zurück zum Bananenbaum. Außer Sicht nimmt er die Abkürzung.</summary>

@@ -23,7 +23,7 @@
 - **V-14** Umgesetzt: Tierlaute kommen räumlich aus der Richtung des Tiers.
 - **V-15** Teilweise umgesetzt: Ein getragener oder platzierter Respawnkanister rettet die Figur ohne Verlust. Offen (optional): Ohne Kanister nach dem Tod an der Absturzstelle mit Verlust eines Teils des Fortschritts weiterspielen, statt alles zu löschen.
 - **V-16 (optional)** Knopf "Load last save" auf dem Todesbildschirm und im Pausemenü. Nach dem Tod umgesetzt (R-14), offen ist das Pausemenü.
-- **V-17 (optional)** Teilweise umgesetzt: Nach dem Intro sagt ein Hinweis, dass nichts von selbst gespeichert wird. Offen: Hinweis vor "Quit Game" und "Restart Game", wenn seit dem letzten Speichern Fortschritt dazugekommen ist.
+- **V-17 (optional)** Teilweise umgesetzt: Nach dem Intro sagt ein Hinweis, dass nichts von selbst gespeichert wird. Offen: Hinweis vor "Quit Game" und vor allem vor "Restart Game" (löscht den Spielstand), wenn seit dem letzten Speichern Fortschritt dazugekommen ist.
 - **V-18 (optional)** Den Begleiter im Kampf halb durchsichtig zeichnen, wenn er zwischen Kamera und Figur steht.
 - **V-19 (optional)** Auch die Farbe der Stiefel im Figureneditor wählbar machen.
 - **V-20 (optional)** V-16 ist zum Teil erledigt: Nach dem Tod lädt der letzte Spielstand. Ein Knopf dafür im Pausenmenü fehlt noch.
@@ -33,4 +33,5 @@
 - **V-24 (optional)** Den Drachen später mit einem Ruf selbst holen können.
 - **V-25 (optional)** Beim Laden eines Spielstands wacht die Figur auf und steht auf, passend zum Schlafenlegen beim Beenden.
 - **V-26 (optional)** Das UFO nach dem Heimflug behalten und mit ihm später Gorillaplanet oder Burg wieder besuchen.
-- **V-27 (optional)** Fortsetzung der Diamantsuche: Fundort des Diamanten, Befreiung des Inuit, Rückkehr ins Iglu.
+- **V-27 (optional)** Teilweise umgesetzt: Der Diamant entsteht beim Erfinder-Affen. Offen: Übergabe an den König, Befreiung des Inuit, Rückkehr ins Iglu.
+- **V-28 (optional)** Schildkrötenschild auch gegen Raketen der Wespen und Kanonenkugeln einsetzen.

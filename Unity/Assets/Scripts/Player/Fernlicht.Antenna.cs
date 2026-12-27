@@ -26,15 +26,24 @@ public sealed partial class Fernlicht
 
     void DropAntenna(Animal yeti)
     {
-        if (antennaOwned || antennaDropped)
+        if (antennaOwned)
             return;
+        ShedAntenna(new Vector3(yeti.x, yeti.y, yeti.z), yeti);
+        Remark("feedback.yeti", 3);
+    }
+
+    /// <summary>Lässt eine Antenne neben den Jeti fallen. Es liegt immer nur eine in der Welt, eine ältere verschwindet.</summary>
+    void ShedAntenna(Vector3 at, Animal yeti)
+    {
+        if (antennaDropped)
+            Burst(antennaDrop.x, antennaDrop.y + .6f, antennaDrop.z, "kitGlowFlake", 16, .08f);
+        (yeti.x, yeti.y, yeti.z) = (at.x, at.y, at.z);
         antennaDropped = true;
-        antennaFrom = new Vector3(yeti.x, yeti.y + 2, yeti.z);
+        antennaFrom = at + Vector3.up * 2;
         antennaDrop = LootPlace(yeti);
         antennaDropClock = clock;
         Sound("reward", .5f);
-        Burst(yeti.x, yeti.y + 2, yeti.z, "light", 20, .1f);
-        Remark("feedback.yeti", 3);
+        Burst(at.x, at.y + 2, at.z, "light", 20, .1f);
     }
 
     void TakeAntenna()

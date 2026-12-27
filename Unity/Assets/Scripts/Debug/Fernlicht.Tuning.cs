@@ -3,7 +3,7 @@ using UnityEngine;
 // Einstellbare Werte: Vorgaben und Laden. Regler, Speichernamen und Presets stehen in Fernlicht.Tools.cs.
 public sealed partial class Fernlicht
 {
-    class Tuning
+    partial class Tuning
     {
         // Sichtweiten in Metern ab der Kamera, Debug-Seite Distance
         public float lodDetail = 70; // ab hier genügt das vereinfachte Fernmodell
@@ -578,7 +578,7 @@ public sealed partial class Fernlicht
         public float boatRudder = 1.15f; // Ruder (1/s)
         public float boatGrip = 1.9f; // je kleiner, desto weiter treibt sie in Kurven
         public float boatCamera = 1.6f; // Kamera folgt dem Bug
-        public float springSpin = 3; // Umdrehungen der Federn (1/s)
+        public float springSpin = 9; // Umdrehungen der Federn (1/s)
         public float reefSee = 46; // Sichtweite von Korallen und Tieren (m)
         public float reefGlow = 1; // Leuchten
         public float fishSize = 1;
@@ -615,6 +615,9 @@ public sealed partial class Fernlicht
         // Gorillaplanet, siehe Story/Fernlicht.ApePlanet.cs
         public float apeLight = 1; // Helligkeit
         public float apeFog = .18f;
+        public float apeJungle = 1; // Dichte von Farn, Gras und Blüten
+        public float apeBeasts = 6; // grüne Affen und Echsen
+        public float apeParrots = 7; // grüne Papageien
         public float apeGold = .45f; // warmes Licht
         public float poleSpin = .55f; // Drehung des X-Pfahls (rad/s)
         public float sacrificeTime = 9.5f; // bis der König eingreift (s)
@@ -653,6 +656,15 @@ public sealed partial class Fernlicht
         public float elfDust = 1; // Feenstaub hinter ihnen, 0 = keiner
         public float elfWarmth = 1.2f; // so viel Leben gibt die Wärme je Sekunde
         public float elfVolume = 1;
+        public float inventorSize = 1.12f; // Erfinder-Affe: Größe
+        public float realmLight = 1; // Ritteruniversum: Helligkeit, dort ist immer Tag
+        public float apeSlamRadius = 5; // Sprung auf ein Tier: so weit reicht der Flächenschaden (m)
+        public float apeSlamPower = 2; // Flächenschaden für alle Tiere darin
+        public float yetiEveryMin = 25; // Jeti: kürzeste Zeit zwischen zwei Erscheinungen (s)
+        public float yetiEveryMax = 80; // längste Zeit
+        public float emberTrunk = 2.2f; // Feuerelefanten: Länge der Rüssel
+        public float emberJet = 1; // Stärke des Feuer- und Wärmestrahls auf die Figur
+        public float emberReach = .62f; // so weit reicht der Strahl zur Figur (Anteil)
         public float apeRest = 0.9f; // Begleiter: Pause zwischen zwei Hieben (s)
         public float apeWade = -1.45f; // Begleiter: so tief watet er höchstens (Höhe, Wasser liegt bei -1)
     }

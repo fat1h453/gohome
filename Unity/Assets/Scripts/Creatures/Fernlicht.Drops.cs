@@ -52,7 +52,7 @@ public sealed partial class Fernlicht
     {
         ropeDropped = bootsDropped = bananaDropped = antennaDropped = false;
         EndGift();
-        ropeCarrier = null;
+        ropeCarrier = inventor = null;
         emptyMonkeys = 0;
         stowFlights.Clear();
         CancelFusion();
@@ -78,12 +78,14 @@ public sealed partial class Fernlicht
     void TickDrops(float dt)
     {
         ChooseCarrier();
+        ChooseInventor();
         TickStow(dt);
         TickVines(dt);
         TickStarSky(dt);
         TickBanana(dt);
         TickAntenna(dt);
         TickElves(dt);
+        TickParts(dt);
         foreach (Animal e in creatures)
         {
             if (e.health > 0)
@@ -103,6 +105,7 @@ public sealed partial class Fernlicht
         if (e.looted)
             return;
         e.looted = true;
+        DropPart(e);
         if (e.kind == KindMonkey)
             MaybeDropRope(e);
         else if (e.kind == KindGorilla)

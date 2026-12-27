@@ -34,6 +34,7 @@ public sealed partial class Fernlicht
         PageShip,
         PageApes,
         PagePrison,
+        PageShield,
         PageElves,
         PageRespawn,
         PageTexts,
@@ -170,6 +171,7 @@ public sealed partial class Fernlicht
                     if (GridButton(i, animalTunings[i].label, i == toolAnimal, 6))
                         toolAnimal = i;
                 EndGrid(animalTunings.Length, 6);
+                DrawBossHours(animalTunings[toolAnimal]);
                 break;
             case PageDay:
                 string[] modes = { "Automatic", "Day", "Night" };
@@ -233,7 +235,8 @@ public sealed partial class Fernlicht
                     ("Lizard strikes", false, () => TestCounter(FolkLizard)),
                     ("Buffalo strikes", false, () => TestCounter(FolkBuffalo)),
                     ("Fox strikes", false, () => TestCounter(FolkNoble)),
-                    ("Anger the king", story == StoryBind, () => TestCounter(FolkKing))
+                    ("Anger the king", story == StoryBind, () => TestCounter(FolkKing)),
+                    ("Visit the apothecary", false, WarpToStall)
                 );
                 break;
             case PageDuel:
@@ -244,6 +247,9 @@ public sealed partial class Fernlicht
                 break;
             case PagePrison:
                 DrawPrisonTools();
+                break;
+            case PageShield:
+                DrawShieldTools();
                 break;
             case PageElves:
                 ToolNote(
@@ -267,6 +273,27 @@ public sealed partial class Fernlicht
                 DrawHologramTools();
                 break;
         }
+    }
+
+    /// <summary>Tierart eines Biom-Bosses, sonst -1.</summary>
+    static int BossKind(AnimalTuning animal) =>
+        speciesTable.TryGetValue(animal.id, out Species species)
+        && species.kind >= KindOwl
+        && species.kind <= KindSquid
+            ? species.kind
+            : -1;
+
+    /// <summary>Auswahl für Biom-Bosse, zu welcher Tageszeit sie erscheinen.</summary>
+    void DrawBossHours(AnimalTuning animal)
+    {
+        if (BossKind(animal) < 0)
+            return;
+        Tool hours = Array.Find(Tools(), tool => tool.key.EndsWith(animal.id + ".hours"));
+        string[] names = { "Only at night", "Only by day", "At any time" };
+        for (int i = 0; i < names.Length; i++)
+            if (GridButton(i, names[i], Whole(animal.hours) == i, 3))
+                ChangeTool(hours, i);
+        EndGrid(names.Length, 3);
     }
 
     void DrawSeedTools()
@@ -325,7 +352,7 @@ public sealed partial class Fernlicht
         };
         ToolNote("Gear");
         DrawGrid(buttons);
-        ToolNote("Biome bosses (turns to night)");
+        ToolNote("Biome bosses (turns to their time of day, see page Animals)");
         DrawGrid(
             ("Autumn: owl", false, () => WarpToBoss(KindOwl)),
             ("Jungle: giant snail", false, () => WarpToBoss(KindSnail)),
@@ -773,10 +800,11 @@ public sealed partial class Fernlicht
         if (boss == null)
             return;
         cfg.nightCreatures = 1;
+        bool byDay = Whole(AnimalConfig(boss).hours) == HoursDay;
         if (dayMode != 0)
-            dayMode = 2;
-        dayPhase = .5f;
-        daylight = DaylightAt(.5f);
+            dayMode = byDay ? 1 : 2;
+        dayPhase = byDay ? 0 : .5f;
+        daylight = DaylightAt(dayPhase);
         if (!boss.night.here || boss.health <= 0)
             RiseFromGround(boss);
         boss.night.shown = 1;

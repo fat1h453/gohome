@@ -77,7 +77,7 @@ Jede leuchtende Objektart hat einen Regler auf der Debug-Seite Glow, Tierarten a
 
 Alles liegt in den Unity-PlayerPrefs. **Fortschritt schreibt nur `SaveSession()`** (`Core/Fernlicht.Save.cs`), ausgelöst durch die Landung auf dem Knopf am Terminal (`World/Fernlicht.SaveButton.cs`). Quest, Fertigkeiten oder Ausrüstung nirgends sonst speichern, `FernTerminal` prüft das. Lautstärken, Tasten, Anzeige, Texte, Debug-Werte und das zuletzt gewählte Aussehen gelten als Einstellungen und werden wie bisher gespeichert.
 
-"Restart Game" löscht den Spielstand nicht: Bis zum nächsten Speichern liegt der alte bereit und wird beim nächsten Programmstart geladen (`startFresh`).
+"Restart Game" beginnt ein neues Spiel und löscht dabei den Spielstand sofort. Einstellungen, Lautstärken, Tasten, HUD und Texte bleiben.
 
 - `fernlicht.*`: Spielstand, Fertigkeiten, Aussehen, Lautstärken und Anzeigegrößen
 - `fernlicht.savedAt`: Zeitpunkt der letzten Speicherung in UTC, neun Nachkommastellen. Die Uhr zählt in Schritten von 100 ns, die letzten zwei sind deshalb immer 0.
@@ -188,6 +188,7 @@ Modelle entstehen in `Blender/build_*.py` und landen über `Blender/lumen.py` in
 | `build_saga_models.py` | `SagaModels.bytes` | Eisbanane, Eisarme, Antenne, Erddrache, Elfen, Kamin, Feuerelefant |
 | `build_story_models.py` | `StoryModels.bytes` | Alles hinter der Burg: Eiskristalle, Riff, Kugelfisch, Schiff, Koalas, UFO |
 | `build_act_models.py` | `ActModels.bytes` | Eiszelle, Feuerbaum, Banner, Mastfuß, Schemel, Schlund des Kugelfischs |
+| `build_tale_models.py` | `TaleModels.bytes` | Diamantsuche: Elster, Rabe, Apotheke, Reaktor, Kuppelhälften, Troll, Lagerfeuer, Schildkröte, Magnet, Teile, Monitor, Kolben, Diamant, Kanone, Pflanzen des Gorillaplaneten |
 | `build_realm_models.py` | `RealmModels.bytes` | Holzburg, Ritter, Adel, Königspaar, Waffen, Fahnen |
 
 Kollision, Weltdaten und Kamera sind auf Drehpunkt, Stammradius und Durchgänge der ursprünglichen Modelle abgestimmt. Neue Fassungen müssen diese Maße einhalten.
@@ -245,6 +246,7 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 
 - Das Ritter-Universum liegt bei `RealmX` in derselben Szene. `RealmPoint(x)` sagt, ob ein Punkt dazugehört. `H`, `Zone` und `Edge` fragen es zuerst ab, die Insel selbst bleibt unverändert. Der Aufbau läuft nach `Layout` ohne `Rand`.
 - Der Drache ist ein Ablauf aus Zuständen (`DragonComes` bis `DragonRests`). Solange `DragonHolds` gilt, steuert er Figur und Kamera, Kampf und Klima ruhen.
+- Zurück geht es mit einem Sprung auf seinen Rücken (`Creatures/Fernlicht.DragonMount.cs`, `dragonRidden`), nicht mehr mit E. In die Krallen nimmt er die Figur nur bei der Abholung.
 - `RealmLife` ersetzt dort Tiere und Klima.
 - Solange der Königstintenfisch die Eisbanane anbietet, zeigt `bananaGiver` auf ihn und `TickGift` hält den Ablauf der Niederlage an.
 - `FernGear.CheckSagaAlone` prüft Kombinieren, Eisbanane, Jeti, Antenne, Flug, Rückweg und Elfen in rund 15 Sekunden (`Editor/FernSaga.cs`), der gleiche Test läuft in `FernCheck.Run` mit. Bilder: `FernGear.Run` mit `FERN_ONLY`, zum Beispiel `fusion,gift,dragon,flight,castle,hall,folk,elves,icearms,antenna,friends,hip`. Eidechsen, Freude im Vorbeilaufen und stumme Antenne prüft `Editor/FernFriends.cs`, es läuft darin mit.
@@ -265,3 +267,21 @@ Flächen mit Alpha 120 in `build_player_gear.py` färbt der Shader mit `_PackTin
 - Im Tempel hält `TempleLimit` die Kamera aus dem Mauerwerk. Wer Maße in `ape_temple` ändert, muss `ApesEdge` und `TempleSolid` anpassen.
 - `Blender/face_sculpt.py` baut Lider, Augenhöhlen und Brauen von selbst an jedes `eye()`. Wer ein Tier ergänzt, ruft dazu `snout`, `nostrils`, `pair` und `crease` auf.
 - `FernGear.CheckActsAlone` prüft Verfolgung, Schneebälle, Handgegenstände, Bossreise, Eiszelle und Gemälde in rund 20 Sekunden (`Editor/FernActs.cs`). Bilder: `FernGear.Run` mit `FERN_ONLY`, zum Beispiel `inuit,foxes,heads,prison,power,gulp`.
+- Die Kuppel des UFOs besteht aus zwei Hälften (`Story/Fernlicht.UfoLid.cs`). `LidInvites` entscheidet, ob sie offen ist, `lidOpen` ist der sichtbare Stand.
+
+## Die Diamantsuche
+
+Ablauf: Zelle des Inuit, Troll, Schildkrötenschild, König, Magnet, Absturz ins Iglu, Erfinder-Affe, Teile, Diamant.
+
+- Einstellwerte und Regler stehen zusammen in `Debug/Fernlicht.TaleTuning.cs` (`TaleTools`), der Troll und der Schild haben die Debug-Seite "Troll / Shield".
+- `Story/Fernlicht.RoyalShove.cs`: waagerechter Stoß des Königs vor das Tor, sobald `inuitJailed` gilt. Vorher bleibt es beim Wurf nach oben (`RoyalWrath`).
+- `Creatures/Fernlicht.Troll.cs`: Zustände `TrollLazy` bis `TrollHome`. Nur ein Stamm im Weg führt zu `CrashTroll`, dabei fällt der Schild.
+- `Player/Fernlicht.TurtleShield.cs`: `ShieldFaces(from)` sagt, ob der ausgerichtete Schild einen Angriff aus dieser Richtung abfängt. `magnetState`: 0 ohne, 1 Magnet haftet, 2 vom Erfinder umgebaut.
+- `Story/Fernlicht.MagpieMagnet.cs`: Abprall (`StoryDeflect`), Wurf ins UFO (`StoryHurl`), Absturz zu Hause (`StoryUfoFall`), UFO im Iglu (`ufoInIgloo`), wartendes UFO zu Hause (`ufoHome`).
+- `Story/Fernlicht.DiamondCraft.cs`: `craft` 0 bis 3 und `partsHave` (Bits 1 Flocke, 2 Schraube, 4 Muschel, 8 Schnabel). Der Affe ist `inventor` aus `Creatures/Fernlicht.Inventor.cs`, derselbe trägt anfangs das Seil.
+- Neue Werte im Spielstand: `shieldOwned`, `magnetState`, `craft`, `partsHave`, `ufoInIgloo`, `ufoHome`. `ResetTale` setzt sie für ein neues Spiel zurück.
+- `Audio/Fernlicht.TaleSound.cs`: `TuneNow` wählt die Musik des Ortes, `seaFilter` dämpft unter Wasser alles, `Colossus` lässt Drachen rufen, `SwayCamera` bewegt die Kamera im Drachenflug.
+- `Story/Fernlicht.Gunners.cs`: Kanoniere beider Schiffe. Ihre Plätze (`ShipGunSpots`) dürfen nicht auf den Startplätzen der Mannschaft liegen (`ResetCrew`), sonst klemmt dort ein Koala fest.
+- Klänge: Liste `TALE_SOUNDS` in `Tools/generate_sounds.py`. Einzelne neu erzeugen: `python Tools/generate_sounds.py name1 name2`.
+- Prüfungen: `FernGear.CheckTaleAlone` (Jeti, Bosszeiten, Sprung des Gorillas, `Editor/FernTale.cs`), `FernGear.CheckQuestAlone` (alles ab dem Drachensprung bis zum Diamanten, Musik, Kanoniere, `Editor/FernQuestCheck.cs`), beide unter 15 Sekunden und in `CheckSagaAlone` enthalten. `FernNight.CheckAlone` prüft nur die Nachttiere.
+- Bilder: `FernGear.Run` mit `FERN_ONLY`, zum Beispiel `birds,apothecary,holster,offer,lid,cell,shove,troll,rush,shield,deflect,hurl,wreck,workshop,brew,diamond,gunners,wave,rotor,gate` (`Editor/FernQuest.cs`). `FernGear.Run` blendet Pflanzen und Bauten der Insel aus, `Overgrown` holt sie für eine Szene zurück.

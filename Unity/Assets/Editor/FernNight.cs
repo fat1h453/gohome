@@ -18,6 +18,30 @@ public static class FernNight
 
     static Fernlicht game;
 
+    /// <summary>Nur die Nachttiere, etwa eine Minute: -executeMethod FernNight.CheckAlone</summary>
+    public static void CheckAlone()
+    {
+        Action restore = FernCheck.BackupSave();
+        int wrong = 0;
+        try
+        {
+            Fernlicht world = FernCheck.NewWorld(42);
+            Check(world, (good, message) =>
+            {
+                if (good)
+                    return;
+                wrong++;
+                Debug.Log("FernNight: FEHLER " + message);
+            });
+            UnityEngine.Object.DestroyImmediate(world.gameObject);
+        }
+        finally
+        {
+            restore();
+        }
+        Debug.Log(wrong == 0 ? "FernNight: alles in Ordnung" : $"FernNight: {wrong} Fehler");
+    }
+
     internal static void Check(Fernlicht world, Action<bool, string> expect)
     {
         game = world;
@@ -62,13 +86,20 @@ public static class FernNight
         {
             float a = UnityEngine.Random.Range(-170f, 170f),
                 c = UnityEngine.Random.Range(-170f, 170f);
-            if ((int)Call("Zone", a, c) != biome || (float)Call("Edge", a, c) > -14 || (float)Call("H", a, c) < -.4f)
+            if (
+                (int)Call("Zone", a, c) != biome
+                || (float)Call("Edge", a, c) > -14
+                || (float)Call("H", a, c) < -.4f
+            )
                 continue;
             float room = 12;
             foreach (object o in (IList)Get("solids"))
                 room = Mathf.Min(
                     room,
-                    Vector2.Distance(new Vector2(a, c), new Vector2((float)Of(o, "x"), (float)Of(o, "z"))) - (float)Of(o, "r")
+                    Vector2.Distance(
+                        new Vector2(a, c),
+                        new Vector2((float)Of(o, "x"), (float)Of(o, "z"))
+                    ) - (float)Of(o, "r")
                 );
             if (room <= best)
                 continue;
@@ -91,7 +122,10 @@ public static class FernNight
         // Freier Platz: Heimatplatz des Tiers, die Figur steht einige Meter daneben
         Stand((float)Of(animal, "ox"), (float)Of(animal, "oz"), biome);
         Run(3, Refresh);
-        expect(Shown(animal) >= 1 && (float)Of(animal, "health") > 0, id + " erscheint nachts nicht");
+        expect(
+            Shown(animal) >= 1 && (float)Of(animal, "health") > 0,
+            id + " erscheint nachts nicht"
+        );
         Clearing(animal, biome);
 
         foreach (bool dodge in new[] { false, true })
@@ -108,58 +142,55 @@ public static class FernNight
                 homeZ = (float)Get("z");
             Call("ClearHazards");
             Call("CalmDown", animal);
-            Run(
-                60,
-                () =>
+            Run(60, () =>
+            {
+                lost += 1000 - (float)Get("life");
+                if ((float)Get("life") < 1000)
                 {
-                    lost += 1000 - (float)Get("life");
-                    if ((float)Get("life") < 1000)
-                    {
-                        if (!struck)
-                            hits++;
-                        struck = true;
-                        if (!open)
-                            early++;
-                    }
-                    Refresh();
-                    int phase = (int)Of(Of(animal, "night"), "phase");
-                    if (phase == 1)
-                    {
-                        if (warned <= 0)
-                        {
-                            attacks++;
-                            struck = false;
-                        }
-                        warned += Step;
-                        open = true;
-                    }
-                    else if (warned > 0)
-                    {
-                        shortest = Mathf.Min(shortest, warned);
-                        warned = 0;
-                    }
-                    if (!dodge)
-                        return;
-                    // Beim Schlag quer zur Angriffsrichtung davonlaufen, danach zurück auf den Platz
-                    float x = (float)Get("x"),
-                        z = (float)Get("z");
-                    var away = new Vector2(homeX - x, homeZ - z);
-                    if (phase == 2 || phase == 1 && warned > .8f || (int)Get("bubblesAlive") > 0)
-                    {
-                        float angle = Mathf.Atan2(
-                            x - (float)Of(animal, "x"),
-                            z - (float)Of(animal, "z")
-                        );
-                        angle += id == "kingSquid" ? .5f : 1.5708f;
-                        away = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
-                    }
-                    away = Vector2.ClampMagnitude(away * 90, 4) * Step;
-                    Call("Resolve", x + away.x, (float)Get("y"), z + away.y, .3f, 1.8f, true);
-                    Set("x", (float)Get("solvedX"));
-                    Set("z", (float)Get("solvedZ"));
-                    Set("y", (float)Call("H", (float)Get("x"), (float)Get("z")));
+                    if (!struck)
+                        hits++;
+                    struck = true;
+                    if (!open)
+                        early++;
                 }
-            );
+                Refresh();
+                int phase = (int)Of(Of(animal, "night"), "phase");
+                if (phase == 1)
+                {
+                    if (warned <= 0)
+                    {
+                        attacks++;
+                        struck = false;
+                    }
+                    warned += Step;
+                    open = true;
+                }
+                else if (warned > 0)
+                {
+                    shortest = Mathf.Min(shortest, warned);
+                    warned = 0;
+                }
+                if (!dodge)
+                    return;
+                // Beim Schlag quer zur Angriffsrichtung davonlaufen, danach zurück auf den Platz
+                float x = (float)Get("x"),
+                    z = (float)Get("z");
+                var away = new Vector2(homeX - x, homeZ - z);
+                if (phase == 2 || phase == 1 && warned > .8f || (int)Get("bubblesAlive") > 0)
+                {
+                    float angle = Mathf.Atan2(
+                        x - (float)Of(animal, "x"),
+                        z - (float)Of(animal, "z")
+                    );
+                    angle += id == "kingSquid" ? .5f : 1.5708f;
+                    away = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+                }
+                away = Vector2.ClampMagnitude(away * 90, 4) * Step;
+                Call("Resolve", x + away.x, (float)Get("y"), z + away.y, .3f, 1.8f, true);
+                Set("x", (float)Get("solvedX"));
+                Set("z", (float)Get("solvedZ"));
+                Set("y", (float)Call("H", (float)Get("x"), (float)Get("z")));
+            });
             Debug.Log(
                 $"FernNight: {id} {(dodge ? "Ausweichen" : "Stillstehen")}: {attacks} Angriffe, {hits} Treffer, "
                     + $"{lost:0} HP in 60 s, kürzeste Warnung {shortest:0.00} s"
@@ -168,7 +199,10 @@ public static class FernNight
             expect(early == 0, id + " trifft ohne Warnung");
             expect(attacks == 0 || shortest > .55f, id + " warnt nur " + shortest + " s");
             if (dodge)
-                expect(hits <= attacks * .5f, $"{id}: Ausweichen hilft nicht, {hits} von {attacks} treffen");
+                expect(
+                    hits <= attacks * .5f,
+                    $"{id}: Ausweichen hilft nicht, {hits} von {attacks} treffen"
+                );
             else
                 expect(hits >= attacks * .5f, $"{id}: nur {hits} von {attacks} Angriffen treffen");
             Stand(homeX, homeZ, biome);
@@ -181,6 +215,9 @@ public static class FernNight
         expect((float)Of(animal, "health") <= 0, id + " steht sofort wieder auf");
         if (id == "kingSquid")
             TakeGift(animal, biome, expect);
+        // Der Jeti kommt nach seiner eigenen, ausgelosten Zeit wieder, siehe FernTale.CheckVisits
+        if (id == "yeti")
+            Set("yetiWait", 10f);
         Run(20, Refresh);
         expect((float)Of(animal, "health") > 0 && Shown(animal) >= 1, id + " kehrt nicht zurück");
     }
@@ -188,7 +225,10 @@ public static class FernNight
     /// <summary>Der Königstintenfisch kniet mit der Eisbanane, bis die Figur kommt. Erst danach läuft seine Zeit.</summary>
     static void TakeGift(object squid, int biome, Action<bool, string> expect)
     {
-        expect(Get("bananaGiver") == squid && Shown(squid) >= 1, "kingSquid kniet nicht mit der Eisbanane");
+        expect(
+            Get("bananaGiver") == squid && Shown(squid) >= 1,
+            "kingSquid kniet nicht mit der Eisbanane"
+        );
         Stand((float)Of(squid, "x") + 1.2f, (float)Of(squid, "z"), biome);
         Run(4, Refresh);
         expect((bool)Get("bananaOwned"), "kingSquid übergibt die Eisbanane nicht");
@@ -349,7 +389,9 @@ public static class FernNight
             Run(2, Refresh);
             var watch = Stopwatch.StartNew();
             Run(20, Refresh);
-            Debug.Log($"FernPerf: Wildlife nachts {watch.Elapsed.TotalMilliseconds / 1800:0.000} ms je Schritt");
+            Debug.Log(
+                $"FernPerf: Wildlife nachts {watch.Elapsed.TotalMilliseconds / 1800:0.000} ms je Schritt"
+            );
             UnityEngine.Object.DestroyImmediate(screen);
         }
         finally

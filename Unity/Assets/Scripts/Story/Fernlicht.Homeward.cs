@@ -27,14 +27,14 @@ public sealed partial class Fernlicht
         grounded = true;
         Sound("ufoLift", .9f);
         StartStory(StoryRide);
-        Remark(StoryPlace == PlaceApes ? "feedback.toCastle" : "feedback.toHome", 3);
+        Remark(StoryPlace == PlaceApes || !InRealm ? "feedback.toCastle" : "feedback.toHome", 3);
     }
 
     /// <summary>Mitte des UFOs, in das die Figur gerade steigt.</summary>
     Vector3 BoardSpot =>
-        StoryPlace == PlaceApes
-            ? ApesPoint(PadSpot)
-            : new Vector3(RealmX + parkSpot.x, parkSpot.y, parkSpot.z);
+        !InRealm ? HomePad
+        : StoryPlace == PlaceApes ? ApesPoint(PadSpot)
+        : new Vector3(RealmX + parkSpot.x, parkSpot.y, parkSpot.z);
 
     /// <summary>Senkrecht hinauf, im weißen Blitz ans Ziel, dort senkrecht hinab.</summary>
     void TickRide(float dt)
@@ -53,7 +53,13 @@ public sealed partial class Fernlicht
                 return;
             Sound("warpJump", .8f);
             flashWhite = 1;
-            if (StoryPlace != PlaceApes)
+            if (!InRealm)
+            {
+                // Zurück zur Burg, der Magnet fehlt noch
+                ufoHome = false;
+                EnterRealm();
+            }
+            else if (StoryPlace != PlaceApes)
             {
                 ArriveHome();
                 return;
@@ -120,6 +126,8 @@ public sealed partial class Fernlicht
     {
         ResetStory();
         ufoParked = false;
+        // Ohne den Magneten der Elster geht die Diamantsuche nur in der Burg weiter, also wartet das UFO hier
+        ufoHome = inuitJailed && magnetState == MagnetNone;
         LeaveRealm();
         Vector3 goal = HomeLanding();
         x = goal.x;

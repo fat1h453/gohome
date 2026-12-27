@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// Tiere, die es nur nachts gibt: Eule mit Gummifüßen (Herbst), Riesenschnecke auf vier Reifen (Dschungel), Jeti auf
-// dem Schwebebrett (Schnee) und Königstintenfisch mit Monitor und Zepter (Wasser).
+// Die Biom-Bosse, ohne eigene Einstellung nur nachts da: Eule mit Gummifüßen (Herbst), Riesenschnecke auf vier Reifen
+// (Dschungel), Jeti auf dem Schwebebrett (Schnee) und Königstintenfisch mit Monitor und Zepter (Wasser).
 //
 // Hier stehen Erscheinen und Verschwinden, Bewegung und Angriffe. Gezeichnet werden sie in
 // Fernlicht.NightCreatureRendering.cs, die Modelle baut Blender/build_night_creatures.py, die Blubberblasen stehen in
@@ -46,6 +46,7 @@ public sealed partial class Fernlicht
         public float jolt; // Restzeit eines Stoßes: Aufprall oder Überrollen
         public float laugh; // Jeti: Restzeit des Lachens
         public int sent; // Tintenfisch: Blasen dieses Angriffs
+        public bool moving; // Jeti: gräbt sich ein, um bei der Figur wieder aufzutauchen
     }
 
     /// <summary>
@@ -88,9 +89,9 @@ public sealed partial class Fernlicht
     bool NightCreature(int index, Animal e, float nightLevel, float dt)
     {
         NightState n = e.night;
-        bool wanted =
-            cfg.nightCreatures > .5f
-            && nightLevel >= Max(.02f, cfg.nightCreaturesFrom - (n.here ? .2f : 0));
+        bool wanted = cfg.nightCreatures > .5f && BossHour(e, nightLevel, n.here);
+        if (e.kind == KindYeti && !YetiComes(e, ref wanted, dt))
+            return true;
         if (e.health <= 0 && e.respawn >= 0 && (e.death > 0 || wanted))
         {
             if (n.here)
@@ -122,6 +123,24 @@ public sealed partial class Fernlicht
         return true;
     }
 
+    const int HoursNight = 0,
+        HoursDay = 1,
+        HoursAlways = 2;
+
+    /// <summary>Tageszeit, zu der ein Boss erscheint. Wer schon da ist, bleibt in der Dämmerung etwas länger.</summary>
+    bool BossHour(Animal e, float nightLevel, bool here)
+    {
+        int hours = Whole(AnimalConfig(e).hours);
+        float dusk = Max(.02f, cfg.nightCreaturesFrom),
+            dawn = Max(.02f, cfg.nightCreaturesFrom - .2f);
+        return hours == HoursAlways
+            || (
+                hours == HoursDay
+                    ? nightLevel < (here ? dusk : dawn)
+                    : nightLevel >= (here ? dawn : dusk)
+            );
+    }
+
     /// <summary>Das Tier taucht an einer zufälligen Stelle seines Bioms auf, nicht direkt neben der Figur.</summary>
     void RiseFromGround(Animal e)
     {
@@ -134,6 +153,8 @@ public sealed partial class Fernlicht
                 e.oz = c;
                 break;
             }
+        if (e.kind == KindYeti)
+            YetiArrives(e);
         e.x = e.ox;
         e.z = e.oz;
         e.y = H(e.x, e.z);
@@ -169,6 +190,8 @@ public sealed partial class Fernlicht
         CalmDown(e);
         if (e.kind == KindSquid)
             FadeBubbles();
+        if (e.kind == KindYeti)
+            yetiWait = YetiPause();
     }
 
     /// <summary>Bricht den Angriff ab.</summary>
@@ -613,6 +636,9 @@ public sealed partial class Fernlicht
             float bearing = Atan2(goal.x - e.x, goal.y - e.z);
             float off = Abs(Delta(bearing - e.dir));
             push = (e.angry ? species.speed : species.stroll) * rush;
+            // Zu nah zum Anfahren: Ohne neuen Anlauf bliebe sie für immer in der Figur stehen
+            if (e.angry && dis <= 2.2f && e.timer <= 0)
+                e.timer = 1.2f;
             if (e.angry && dis < 4.2f && e.timer > 0)
             {
                 // Nach dem Angriff holt sie im Bogen neuen Anlauf

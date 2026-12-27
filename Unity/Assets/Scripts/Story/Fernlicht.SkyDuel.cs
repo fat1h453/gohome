@@ -127,6 +127,7 @@ public sealed partial class Fernlicht
         v = -1;
         TickSkyDrakes(dt);
         TickSkyClouds();
+        TickSkyRoars(dt);
         if (part > DuelStarts)
             TickIceDragon(dt, part);
         if (part >= 1)
@@ -418,6 +419,7 @@ public sealed partial class Fernlicht
         DrawGlow(mouth, 3 * open, 1.1f * open, DrakeGlow[StyleIce]);
     }
 
+    float inuitWaves; // er winkt mit dem linken Arm, 0 bis 1
     bool inuitRides; // der Inuit wird gerade auf dem Eisdrachen gezeichnet
 
     /// <summary>Der Inuit sitzt im Sattel auf dem Rücken und schießt auf den Burgdrachen.</summary>
@@ -436,17 +438,21 @@ public sealed partial class Fernlicht
             tip = guardPitch,
             shot = inuitBeamTimer;
         (hostSeat, hostPace, guardPitch) = (1, 0, 0);
-        guardBlend = Sat(1.5f - Abs(riderShot - .2f) * 1.4f);
+        // Zuerst winkt er der Figur zu, danach wird gekämpft
+        inuitWaves = Curve(Sat(duelTime * 1.5f)) * Curve(Sat(cfg.inuitWave - duelTime));
+        guardBlend = Sat(1.5f - Abs(riderShot - .2f) * 1.4f) * (1 - inuitWaves);
         inuitBeamTimer = Max(0, .14f - riderShot);
         inuitRides = figureMoved = true;
         // Er dreht sich im Sattel zum Gegner nach links
         figureTurn = Matrix4x4.TRS(
             body.MultiplyPoint3x4(new Vector3(0, .62f, .72f)),
-            Rotation(d.dir, d.pitch, d.bank) * Quaternion.Euler(0, -62 * guardBlend, 0),
+            Rotation(d.dir, d.pitch, d.bank)
+                * Quaternion.Euler(0, -62 * Max(guardBlend, inuitWaves), 0),
             Vector3.one * 1.25f
         );
         DrawInuit(0, 0, 0, 0);
         inuitRides = figureMoved = false;
+        inuitWaves = 0;
         riderGun = guardMuzzle;
         (hostSeat, hostPace, guardPitch, guardBlend, inuitBeamTimer) = (
             seat,

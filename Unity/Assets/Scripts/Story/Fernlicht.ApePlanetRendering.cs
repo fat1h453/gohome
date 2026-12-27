@@ -10,6 +10,7 @@ public sealed partial class Fernlicht
         Vector3 at = ApesPoint(Vector3.zero);
         Obj("apeIsle", at.x, 0, at.z, 0, 1);
         Obj("apeTemple", at.x, 0, at.z + TempleZ, 0, 1);
+        DrawApeJungle(at);
         // Schwebende Steine über dem Tempel und um die Insel
         for (int i = 0; i < 9; i++)
         {
@@ -34,7 +35,7 @@ public sealed partial class Fernlicht
         DrawPole(at);
         if (story < StoryBoard)
             for (int i = 0; i <= ApeGuards; i++)
-                DrawApeFolk(apes[i], at);
+                DrawApeFolk(apes[i], at, i < ApeGuards && ApeLady(i));
         DrawPortrait(at);
         if (story != StoryRide)
             DrawUfoAt(ApesPoint(PadSpot + Vector3.up * padDrop), 0, true);
@@ -116,7 +117,7 @@ public sealed partial class Fernlicht
         }
     }
 
-    void DrawApeFolk(ApeFolk e, Vector3 planet)
+    void DrawApeFolk(ApeFolk e, Vector3 planet, bool lady)
     {
         Vector3 at = planet + e.at;
         if (!InView(at.x, at.z, 3))
@@ -141,7 +142,18 @@ public sealed partial class Fernlicht
         apeActSize = size;
         if (!e.king)
         {
-            DrawPirateApe(at, e.dir, Curve(e.gun), 0, mood, "pirateHat", e.pace, e.step);
+            dress = lady ? PinkDress() : null;
+            DrawPirateApe(
+                at,
+                e.dir,
+                Curve(e.gun),
+                0,
+                mood,
+                lady ? "apeFlower" : "pirateHat",
+                e.pace,
+                e.step
+            );
+            dress = null;
             return;
         }
         DrawStoryApe(at, e.dir, mood, e.pace, e.step);

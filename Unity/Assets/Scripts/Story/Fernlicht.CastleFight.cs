@@ -5,6 +5,7 @@ using UnityEngine;
 //   Eidechse  Salto mit beiden gekreuzten Schwertern und Doppelhieb
 //   Büffel    zwei Schüsse, die die Figur zurückstoßen
 //   Fuchs     arrogante Rückhandschelle
+// Eidechsen und Füchse schießen dafür in einem Satz heran, Büffel treffen aus der Entfernung.
 // König und Königin antworten gemeinsam, siehe Fernlicht.RoyalWrath.cs. Regler: Debug-Seite "Castle Fight".
 public sealed partial class Fernlicht
 {
@@ -74,7 +75,7 @@ public sealed partial class Fernlicht
             best = f;
         }
         if (best == null)
-            return false;
+            return PunchCell() || PunchTroll();
         StrikeFolk(best, best.at + Vector3.up * 1.2f);
         return true;
     }
@@ -95,7 +96,12 @@ public sealed partial class Fernlicht
             StrikeFolk(f, centre);
             return true;
         }
-        return false;
+        if (inuitJailed && Crosses(snowballPosition, delta, CellAt, CellRadius))
+        {
+            StrikeCell();
+            return true;
+        }
+        return SnowballHitsTroll(delta);
     }
 
     /// <summary>Der Weg delta ab from kommt dem Punkt näher als radius.</summary>
@@ -116,7 +122,11 @@ public sealed partial class Fernlicht
             return;
         if (f.kind == FolkKing || f.kind == FolkQueen)
         {
-            StartWrath();
+            // Ist der Inuit gefangen, wirft der König nicht mehr hoch zum Drachen, sondern vor das Tor
+            if (inuitJailed)
+                StartShove();
+            else
+                StartWrath();
             return;
         }
         // Läuft sein Gegenangriff schon, bleibt es bei diesem einen
@@ -139,9 +149,12 @@ public sealed partial class Fernlicht
         : f.kind == FolkBuffalo ? BuffaloStrike
         : FoxStrike;
 
+    /// <summary>Nahkämpfer schießen in einem Satz heran, Büffel treffen aus der Ferne.</summary>
+    static bool Dashes(Folk f) => f.kind != FolkBuffalo;
+
     /// <summary>Abstand, aus dem der Gegenangriff beginnt (m).</summary>
     float StrikeFrom(Folk f) =>
-        f.kind == FolkLizard ? 3.4f
+        f.kind == FolkLizard ? 2.4f
         : f.kind == FolkBuffalo ? 7
         : 1.05f;
 
@@ -171,14 +184,20 @@ public sealed partial class Fernlicht
                 // Zwei Schritte zurück, dann fester Stand
                 StepFolk(f, toFigure + 3.1415927f, 1.7f * Sat(1 - t * 3), dt);
                 f.dir += Delta(toFigure - f.dir) * Sat(dt * 9);
-                if (t > .5f)
+                if (t > (Dashes(f) ? cfg.counterReel : .5f))
+                {
                     SetCounter(f, CounterClose);
+                    if (Dashes(f) && near > StrikeFrom(f))
+                        SoundAt("dashRush", .8f * cfg.realmVolume, f.at.x, f.at.y + 1, f.at.z);
+                }
                 break;
             case CounterClose:
                 f.dir += Delta(toFigure - f.dir) * Sat(dt * 8);
                 if (near > StrikeFrom(f) || f.kind == FolkBuffalo && Blocked(f.at))
-                    speed = cfg.counterPace;
-                StepFolk(f, toFigure, speed, dt);
+                    speed = Dashes(f) ? cfg.counterDash : cfg.counterPace;
+                if (Dashes(f) && speed > 0 && Whole(t * 40) != Whole((t - dt) * 40))
+                    Burst(f.at.x, f.at.y + .5f, f.at.z, "light", 2, .07f);
+                StepFolk(f, toFigure, Min(speed, Max(0, near - .9f) / dt), dt);
                 // Wer weit genug wegläuft, sieht den Hieb nur noch aus der Ferne
                 if (speed <= 0 || t > cfg.counterChase)
                 {
@@ -351,6 +370,11 @@ public sealed partial class Fernlicht
             lean -= .5f * Sin(Sat(t / .5f) * 3.1415927f);
             return;
         }
+        if (f.counter == CounterClose && Dashes(f))
+        {
+            lean += .62f * Sat(f.pace / Max(1, cfg.counterDash) * 2); // flach nach vorne gestreckt
+            return;
+        }
         if (f.counter != CounterStrike)
             return;
         if (f.kind == FolkLizard)
@@ -427,9 +451,9 @@ public sealed partial class Fernlicht
             float raise = strikes ? Curve(Sat((t - .12f) / .32f)) : 0,
                 slap = strikes ? Curve(Sat((t - SlapAt + .09f) / .13f)) : 0,
                 wipe = strikes ? Curve(Sat((t - 1) / .25f)) : 0;
-            hand = Vector3.Lerp(new Vector3(.26f, .3f, .27f), new Vector3(-.26f, .72f, .2f), raise);
+            hand = Vector3.Lerp(NobleHand, new Vector3(-.2f, .74f, .36f), raise);
             hand = Vector3.Lerp(hand, new Vector3(.4f, .74f, .32f), slap);
-            hand = Vector3.Lerp(hand, new Vector3(.12f + .03f * Sin(clock * 15), .3f, .3f), wipe);
+            hand = Vector3.Lerp(hand, new Vector3(.16f + .03f * Sin(clock * 15), .3f, .4f), wipe);
         }
         else if (strikes)
             // Danach wischt er sich die Pfote ab

@@ -406,6 +406,24 @@ public sealed partial class Fernlicht
         spring *= 1 + .8f * springRate;
         Put("kitSpring", at.x, under, at.z, turn, 0, 0, size.x, spring, size.z, true);
         Put("kitPlate", at.x, under - spring, at.z, turn, 0, 0, size.x, size.y, size.z, true);
+        if (!SpringDrive || cfg.rotorSize <= 0)
+            return;
+        // Bootsrotoren: zwei Schrauben je Feder, die gegenläufig drehen
+        float wide = .72f * cfg.rotorSize * (.55f + .45f * springRate);
+        Put(
+            "boatRotor",
+            at.x,
+            under - spring * .45f,
+            at.z,
+            -turn,
+            0,
+            0,
+            .8f * wide,
+            wide,
+            .8f * wide,
+            true
+        );
+        Put("boatRotor", at.x, under - spring - .05f, at.z, turn, 0, 0, wide, wide, wide, true);
     }
 
     /// <summary>Ein einzelner Stiefel, der in der Welt liegt.</summary>

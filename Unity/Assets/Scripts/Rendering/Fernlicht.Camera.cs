@@ -46,6 +46,8 @@ public sealed partial class Fernlicht
         // Beim Rettungsflug über die Bäume würde jeder Ast die Kamera heranreißen
         if (state == StateRescue && rescueCarry && !grounded)
             ratio = Max(ratio, Sat((rescueTime - RescueCome - RescueLift) * 3));
+        if (story == StoryUfoFall)
+            ratio = 1; // ebenso beim Absturz des UFOs
         cameraReach = Min(ratio, Lerp(cameraReach, ratio, (clock - lastCameraTime) * 7));
         lastCameraTime = clock;
         ratio = cameraReach;
@@ -87,6 +89,7 @@ public sealed partial class Fernlicht
         GulpCamera();
         DazeCamera();
         FlingCamera();
+        CrashCamera();
 #if UNITY_EDITOR
         if (cameraProbe != null)
         {

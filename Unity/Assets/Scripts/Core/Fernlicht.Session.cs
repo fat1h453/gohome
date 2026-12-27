@@ -55,11 +55,18 @@ public sealed partial class Fernlicht
         public float dragonWait = -1;
         public bool realmVisited;
         public bool inuitJailed; // Diamantsuche: Der Inuit sitzt in der Eiszelle
+        public bool shieldOwned; // Schildkrötenschild, siehe Player/Fernlicht.TurtleShield.cs
+        public int magnetState;
+        public int craft; // Suche nach den Teilen, siehe Story/Fernlicht.DiamondCraft.cs
+        public int partsHave;
+        public bool ufoInIgloo;
+        public bool ufoHome;
         public int portraitOutfit = -1; // Kleidung beim Schleudern des Felsens, siehe Fernlicht.Portrait.cs
         public bool beePresent = true;
         public float beeHealth = 1;
         public float beeRespawn;
         public int emptyMonkeys;
+        public int inventor = -1; // Nummer des Erfinder-Affen
         public bool ropeDropped;
         public Vector3 ropeDrop;
         public bool bootsDropped;
@@ -121,11 +128,18 @@ public sealed partial class Fernlicht
             dragonWait = dragonWait,
             realmVisited = realmVisited,
             inuitJailed = inuitJailed,
+            shieldOwned = shieldOwned,
+            magnetState = magnetState,
+            craft = craft,
+            partsHave = partsHave,
+            ufoInIgloo = ufoInIgloo,
+            ufoHome = ufoHome,
             portraitOutfit = portraitOutfit,
             beePresent = beePresent,
             beeHealth = beeHealth,
             beeRespawn = beeRespawn,
             emptyMonkeys = emptyMonkeys,
+            inventor = creatures.IndexOf(inventor),
             ropeDropped = ropeDropped,
             ropeDrop = ropeDrop,
             bootsDropped = bootsDropped,
@@ -181,6 +195,12 @@ public sealed partial class Fernlicht
         gloveOn = data.gloveOn;
         rodInHand = data.rodInHand;
         inuitJailed = data.inuitJailed;
+        shieldOwned = data.shieldOwned;
+        magnetState = data.magnetState;
+        craft = data.craft;
+        partsHave = data.partsHave;
+        ufoInIgloo = data.ufoInIgloo;
+        ufoHome = ufoKey = data.ufoHome;
         portraitOutfit = data.portraitOutfit;
         bananaOwned = data.bananaOwned;
         bananaDropped = data.bananaDropped;
@@ -197,6 +217,12 @@ public sealed partial class Fernlicht
         beeRespawn = data.beeRespawn;
         beeBorn = clock - 99;
         emptyMonkeys = data.emptyMonkeys;
+        if (data.inventor >= 0 && data.inventor < creatures.Count)
+        {
+            inventor = creatures[data.inventor];
+            if (ropes == 0 && !ropeDropped)
+                ropeCarrier = inventor;
+        }
         ropeDropped = data.ropeDropped && ropes == 0;
         ropeDrop = ropeFrom = data.ropeDrop;
         bootsDropped = data.bootsDropped && !boots;

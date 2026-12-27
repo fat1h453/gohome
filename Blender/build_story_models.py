@@ -575,7 +575,11 @@ def ape_temple():
         for s in SIDES:
             temple.face([(s * w, top, z0), (s * w, top, z1), (s * w2, top, zb), (s * w2, top, za)], MOSS if k % 2 else STONE[1])
         temple.face([(-w, top, z1), (w, top, z1), (w2, top, zb), (-w2, top, zb)], MOSS if k % 2 else STONE[1])
-        temple.face([(-w, top, z0), (w, top, z0), (w2, top, za), (-w2, top, za)], MOSS if k % 2 else STONE[1])
+        if top < 5.2:  # auch die Absätze lassen das Tor frei, sonst schweben sie im Eingang
+            for s in SIDES:
+                temple.face([(s * 4.4, top, z0), (s * w, top, z0), (s * w2, top, za), (s * 4.4, top, za)], MOSS if k % 2 else STONE[1])
+        else:
+            temple.face([(-w, top, z0), (w, top, z0), (w2, top, za), (-w2, top, za)], MOSS if k % 2 else STONE[1])
         if k < 5:
             for s in SIDES:  # Bananenranken und Jade an den Ecken
                 temple.box((s * (w - 0.6), y + rise * 0.5, z0 - 0.12), (0.8, 1.0, 0.2), JADE)

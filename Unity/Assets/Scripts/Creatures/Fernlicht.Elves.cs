@@ -358,7 +358,10 @@ public sealed partial class Fernlicht
         }
     }
 
-    /// <summary>Der Feuerelefant wedelt mit den Ohren, hebt den Rüssel und pustet Wärme zur Figur.</summary>
+    /// <summary>
+    /// Der Feuerelefant wedelt mit den Ohren und richtet seinen langen Rüssel auf die Figur, aus der Spitze kommt eine
+    /// kleine Feuer- und Wärmequelle.
+    /// </summary>
     void DrawEmberElephant(Matrix4x4 frame, int side)
     {
         float puff = Sat(Sin(clock * 1.4f + side) * 3 - 1.4f),
@@ -384,35 +387,79 @@ public sealed partial class Fernlicht
                 );
             DrawGlowing("emberEar");
         }
-        Matrix4x4 link =
-            seat
-            * Matrix4x4.TRS(
-                new Vector3(0, .265f, .13f),
-                Rotation(0, .55f - 1.1f * puff, 0),
-                Vector3.one
-            );
-        for (int i = 0; i < 5; i++)
+        Vector3 tip = seat.MultiplyPoint3x4(new Vector3(0, .265f, .13f)),
+            target = new Vector3(x, y + 1.05f, z),
+            start = seat.MultiplyVector(new Vector3(0, .55f, 1)).normalized;
+        float size = seat.GetColumn(2).magnitude;
+        const int links = 8;
+        for (int i = 0; i < links; i++)
         {
-            parent = link * Matrix4x4.Scale(Vector3.one * (1 - .11f * i));
-            DrawGlowing("emberTrunk");
-            link *= Matrix4x4.TRS(
-                new Vector3(0, 0, .052f),
-                Rotation(
-                    .12f * Sin(clock * 3 + i),
-                    .2f - .42f * puff + .06f * Sin(clock * 4 + i),
-                    0
-                ),
-                Vector3.one
+            // Erst nach oben aus dem Kamin, dann in weichem Bogen zur Figur, die Spitze wippt mit dem Atem
+            float along = i / (links - 1f);
+            Vector3 way = Vector3
+                .Slerp(start, (target - tip).normalized, Curve(Sat(along * 1.5f)))
+                .normalized;
+            way +=
+                new Vector3(
+                    Sin(clock * 3 + i * .7f + side),
+                    1.3f * Sin(clock * 4 + i * .6f),
+                    Cos(clock * 2.6f + i * .7f)
+                ) * (.07f * along);
+            float wide = size * (1 - .055f * i),
+                far = .052f * size * cfg.emberTrunk;
+            parent = Matrix4x4.TRS(
+                tip,
+                Quaternion.LookRotation(way),
+                new Vector3(wide, wide, size * cfg.emberTrunk)
             );
+            DrawGlowing("emberTrunk");
+            tip += way.normalized * far;
         }
-        Vector3 tip = link.MultiplyPoint3x4(Vector3.zero);
-        if (puff > .05f)
-            DrawFlames(tip, .13f * puff, 2, .015f);
+        DrawEmberJet(tip, target, (.55f + .45f * puff) * cfg.emberJet * Sat(elfWarmth * 3), side);
         for (int i = 0; i < 4; i++)
         {
             float a = (i % 2 == 0 ? -1 : 1) * .17f,
                 c = i < 2 ? -.13f : .13f;
             DrawFlames(frame.MultiplyPoint3x4(new Vector3(a, .13f, c)), .3f, 1, 0);
+        }
+    }
+
+    /// <summary>Kleiner Feuerstrahl aus der Rüsselspitze. Vor der Figur wird er zu warmer, schimmernder Luft.</summary>
+    void DrawEmberJet(Vector3 tip, Vector3 target, float power, int side)
+    {
+        Vector3 way = target - tip;
+        float gap = way.magnitude;
+        if (power < .03f || gap < .3f || gap > 9)
+            return;
+        Vector3 along = way / gap,
+            across = Vector3.Cross(Vector3.up, along).normalized,
+            up = Vector3.Cross(along, across);
+        float reach = Max(.25f, (gap - .35f) * cfg.emberReach);
+        const int tongues = 11;
+        for (int i = 0; i < tongues; i++)
+        {
+            float t = Mathf.Repeat(clock * 1.5f + i / (float)tongues, 1),
+                turn = i * 2.4f + clock * 4 + side,
+                wide = .015f + .09f * t * t,
+                grow = power * (.09f + .17f * Sin(Sat(t * 1.1f) * 3.1415927f)) * Sat((1 - t) * 4);
+            parent = Matrix4x4.TRS(
+                tip + along * (reach * t) + (across * Cos(turn) + up * Sin(turn)) * wide,
+                Quaternion.FromToRotation(Vector3.up, along),
+                new Vector3(grow * .75f, grow * 1.7f, grow * .75f)
+            );
+            DrawGlowing("emberFlame");
+        }
+        DrawGlow(tip, .5f * Sat(power), .8f, new Color(1, .6f, .2f));
+        for (int i = 0; i < 5; i++)
+        {
+            float t = Mathf.Repeat(clock * .8f + i * .2f, 1);
+            DrawGlow(
+                Vector3.Lerp(tip + along * (reach * .5f), target, t)
+                    + up * (.05f * Sin(clock * 7 + i)),
+                (.35f + .75f * t) * Sat(power),
+                .3f * Sin(t * 3.1415927f) * power,
+                new Color(1, .5f, .16f)
+            );
         }
     }
 }

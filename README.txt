@@ -21,7 +21,7 @@ To edit, open Unity in Unity Hub and load Assets/Scenes/Lumen.unity. Geometry an
 Saving (Windows version)
 
 Your progress is saved only at the floating terminal beside the crashed plane. Jump onto the green button on the broken robot arm in front of it, as often as you like. It bounces you back to the ground. The display shows the date and time of the last save in the format and time zone of your system.
-There is no autosave, a message after the intro reminds you of it. Quit Game in the pause menu: the explorer puts the backpack on, lies down and falls asleep, then the game closes (any key skips this). The next launch loads the last save. Quitting or restarting without saving loses everything since the last save: quest, equipment, skills and respawn item. Restart Game keeps the last save until you save again, and the next launch resumes it.
+There is no autosave, a message after the intro reminds you of it. Quit Game in the pause menu: the explorer puts the backpack on, lies down and falls asleep, then the game closes (any key skips this). The next launch loads the last save. Quitting or restarting without saving loses everything since the last save: quest, equipment, skills and respawn item. Restart Game begins a new game and deletes the save at once.
 Volumes, keys, HUD layout and texts are settings and are kept without the terminal.
 
 World generation
@@ -55,7 +55,7 @@ Biomes and wildlife
 Jungle: lizards, monkeys, parrots, gorilla. Autumn: foxes, squirrels, bees, birds, brown bears in chrome shoes. Snow: wolves, huskies, a rescue dog, polar bears with burning chrome knuckle dusters. Water: crabs, fish, sharks. Desert: beetles, scorpions, snakes, fire dinos, jet wasps that fire tiny rockets.
 A yellow exclamation mark means an animal has noticed you, a red one means it is about to strike. The screen edge glows on the side the danger comes from. Animals are stronger and more alert at night.
 
-Four animals come out only at night: a flying owl with rubber feet and propellers (autumn), a giant snail on tank tracks (jungle), a yeti on a hovering skateboard (snow) and the king squid with its bubbles (water). The Inuit sleeps at night, his igloo stays shut until morning.
+Four bosses come out at night (debug page Animals can change that to daytime or always): a flying owl with rubber feet and propellers (autumn), a giant snail on tank tracks (jungle), a yeti on a hovering skateboard (snow) and the king squid with its bubbles (water). The Inuit sleeps at night, his igloo stays shut until morning.
 Animals are never killed. A defeated one runs away, turns into a drill and digs itself in. Later it digs back up somewhere in its biome. What an animal can drop is visible on it beforehand: look for the monkey carrying the rope.
 
 Respawn item
@@ -83,8 +83,10 @@ On Steam Deck, add Game-Build/Fernlicht.exe as a non-Steam game, force a Proton 
 After you bring the fish, the Inuit invites you into the igloo and the story continues in the jungle. Jump boots: hold jump to charge a higher leap. Press E at the gorilla to let it follow you or stay.
 Items are picked up by touching them. Mouse wheel, 1 and 2 switch between fists, snow glove and fishing rod, Options > Controls changes the keys.
 Rope and stinger combine into the grapple in front of your eyes.
-The defeated king squid kneels and offers you an ice banana, walk up to it to take it. Your gorilla eats it, grows two ice arms and can then beat the yeti, which drops a new antenna. Wear it and wait: something will come for you. Press E at the dragon to fly home.
-Attack the king or queen in the wooden castle and a long journey begins: a dragon duel, a water planet, a pirate ship and the planet of the gorillas. In the water, forward and backward are throttle, left and right the rudder, jump rises and sneak dives. The gorillas' UFO is open at the top, jump in to fly.
+The defeated king squid kneels and offers you an ice banana, walk up to it to take it. Your gorilla eats it, grows two ice arms and can then beat the yeti, which drops a new antenna. Wear it and wait: something will come for you. Jump onto the dragon's back to fly home.
+Attack the king or queen in the wooden castle and a long journey begins: a dragon duel, a water planet, a pirate ship and the planet of the gorillas. In the water, forward and backward are throttle, left and right the rudder, jump rises and sneak dives. The dome of the gorillas' UFO opens once you have its key and come close, jump in to fly.
+After the journey the Inuit hangs in an ice cell in the castle. Outside, a troll guards a living turtle shield: make him charge into a tree. Hold the zoom button to raise the shield, then provoke the king. The inventor monkey in the jungle shows on his screen what he needs for the diamond.
+The raven's reactor canister in the castle heals you very quickly while you stand near it.
 With the winter suit, four flying elves with two fireplaces follow you through the snow and keep you warm.
 Once the jungle animals are your friends, they rejoice every time you pass by.
 

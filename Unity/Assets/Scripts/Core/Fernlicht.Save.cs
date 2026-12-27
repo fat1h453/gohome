@@ -22,7 +22,6 @@ public sealed partial class Fernlicht
 
     const string LookKey = "fernlicht.savedLook"; // Aussehen der Figur im Spielstand
 
-    static bool startFresh; // "Restart game": Die neu geladene Szene beginnt ein neues Spiel, obwohl ein Spielstand da ist
     bool sessionStored; // es gibt einen Spielstand
 
     /// <summary>Schreibt den ganzen Spielstand. Quest und Ausrüstung stecken gemeinsam in der Zahl stored.</summary>
@@ -46,6 +45,49 @@ public sealed partial class Fernlicht
         oldSave = false; // liegt ab jetzt im heutigen Format vor
     }
 
+    // Alles, was zum Spielstand gehört, auch aus älteren Versionen. Ein neuer Schlüssel für Fortschritt gehört hierher.
+    static readonly string[] SessionKeys =
+    {
+        SessionKey,
+        SavedAtKey,
+        LookKey,
+        "fernlicht.nacht",
+        "fernlicht.wild",
+        "fernlicht.hpSkillLevel",
+        "fernlicht.hpSkillProgress",
+        "fernlicht.sprintSkillLevel",
+        "fernlicht.sprintSkillProgress",
+        "fernlicht.jumpBoots",
+        "fernlicht.boostSkillLevel",
+        "fernlicht.boostSkillProgress",
+        "fernlicht.ending",
+        "fernlicht.apeFollows",
+        "fernlicht.respawnStar",
+        "fernlicht.walkSkillLevel",
+        "fernlicht.walkSkillProgress",
+        "solstice.walkSkillLevel",
+        "nacht.x",
+        "nacht.z",
+        "nacht.yaw",
+        "nacht.ledge",
+        "nacht.animals",
+        "fernlicht.x",
+        "fernlicht.z",
+        "fernlicht.yaw",
+        "fernlicht.ledge",
+        "fernlicht.animals",
+    };
+
+    /// <summary>Löscht den Spielstand. Einstellungen, Tasten, Texte und Debug-Werte bleiben.</summary>
+    void ForgetSession()
+    {
+        foreach (string key in SessionKeys)
+            PlayerPrefs.DeleteKey(key);
+        stored = 0;
+        savedAt = null;
+        sessionStored = oldSave = false;
+    }
+
     /// <summary>Liest den Spielstand oder beginnt ohne ihn. Der gespeicherte bleibt in beiden Fällen unverändert.</summary>
     void LoadSession(bool resume)
     {
@@ -55,6 +97,7 @@ public sealed partial class Fernlicht
         ResetBanana();
         ResetAntenna();
         ResetDragon();
+        ResetTale();
         hpSkillLevel = sprintSkillLevel = 1;
         hpSkillProgress = sprintSkillProgress = 0;
         LoadBoots(resume);

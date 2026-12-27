@@ -472,7 +472,10 @@ public sealed partial class Fernlicht
     /// <summary>Affe mit Fliegerbrille. Reißt vor dem Angriff beide Arme hoch.</summary>
     void DrawMonkey(Animal e, Pose p, float sink)
     {
-        Stand(e, p, .4f * p.strike, .13f, sink, 1.15f);
+        bool genius = e == inventor; // siehe Fernlicht.Inventor.cs
+        if (genius)
+            dress = InventorDress();
+        Stand(e, p, .4f * p.strike, .13f, sink, genius ? 1.15f * cfg.inventorSize : 1.15f);
         Matrix4x4 ground = parent;
         float hop = Abs(Sin(p.step)) * .09f * p.pace + .12f * p.leap;
         Mood mood = p.mood;
@@ -486,8 +489,11 @@ public sealed partial class Fernlicht
             + .85f * mood.bow
             + .22f * mood.push
             - .75f * mood.pull;
+        float duck = genius ? Curve(craftDuck) : 0, // vor der Explosion, siehe Fernlicht.DiamondCraft.cs
+            cover = genius ? Curve(craftHands) : 0;
+        tilt += .5f * duck;
         Matrix4x4 trunk = Tilted(
-            .575f + hop + .05f * up - .03f * p.pace + .01f * Sin(p.time * 2.6f),
+            .575f - .24f * duck + hop + .05f * up - .03f * p.pace + .01f * Sin(p.time * 2.6f),
             0,
             tilt,
             .05f * Sin(p.time * 1.3f) * p.still,
@@ -577,8 +583,14 @@ public sealed partial class Fernlicht
                 ),
                 doze
             );
+            // In der Hocke schützt er mit beiden Händen seinen Kopf
+            hand = Vector3.Lerp(
+                hand,
+                new Vector3(0, shoulder.y + .36f + .015f * Sin(clock * 37), shoulder.z + .1f),
+                cover
+            );
             // Beide Hände greifen dieselbe Liane, dafür neigen sich die Arme zur Mitte
-            float inward = 20 * mood.grip + 26 * doze;
+            float inward = 20 * mood.grip + 26 * doze + 14 * cover;
             if (inward > .1f)
                 parent =
                     ground
@@ -594,12 +606,13 @@ public sealed partial class Fernlicht
             0,
             -.14f,
             -.09f,
-            .35f * Sin(p.time * 1.4f),
+            // Beim Tanzen schwingt der Schwanz weit aus
+            (genius && craftAct >= ActBrew ? 1.1f * Sin(clock * 7) : .35f * Sin(p.time * 1.4f)),
             -tilt * .8f + .12f * Sin(p.step * 2) * p.pace - .3f * p.charge,
             .2f * Sin(p.time * 1.1f)
         );
         parent = body;
-        Joint(
+        Matrix4x4 head = Joint(
             "monkeyHead",
             0,
             .24f,
@@ -610,9 +623,14 @@ public sealed partial class Fernlicht
         );
         Part("monkeyJaw", 0, .035f, .09f, .04f + .55f * p.charge + .5f * p.bite, 0);
         Eyes(p, .155f, .19f, .068f);
+        if (genius)
+        {
+            dress = null;
+            DrawBrain(head, p);
+        }
         parent = ground * trunk;
         if (e == ropeCarrier) // man sieht ihm an, dass er das Seil hat
-            Put("rope", 0, .02f, -.2f, 0, 1.5f, .35f, .4f, .4f, .4f, true);
+            Put("rope", 0, .02f, -.27f, 0, 1.5f, .35f, .46f, .46f, .46f, true);
         parent = body;
     }
 

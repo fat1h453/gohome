@@ -236,6 +236,8 @@ public sealed partial class Fernlicht
             e.life = AnimalMaxHealth(e, nightLevel);
             if (e.health > e.life)
                 e.health = e.life;
+            if (TickInventor(e, D(e.x, e.z), dt)) // siehe Story/Fernlicht.DiamondCraft.cs
+                continue;
             if (e.night != null && NightCreature(i, e, nightLevel, dt))
                 continue;
             if (e.health <= 0)

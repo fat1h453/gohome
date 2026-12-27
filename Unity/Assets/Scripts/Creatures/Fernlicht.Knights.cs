@@ -11,7 +11,9 @@ public sealed partial class Fernlicht
         FolkBuffalo = 1,
         FolkNoble = 2,
         FolkKing = 3,
-        FolkQueen = 4;
+        FolkQueen = 4,
+        FolkMagpie = 5, // Elster neben dem König
+        FolkRaven = 6; // Apotheker
     const int RoleStroll = 0, // geht eine Runde und bleibt an jedem Punkt kurz stehen
         RoleSpar = 1, // übt zu zweit
         RoleRange = 2, // Büffel am Schießstand
@@ -59,6 +61,8 @@ public sealed partial class Fernlicht
         public Vector3 counterAim;
         public float settle; // gleitet nach der Rückkehr in die Übung zurück, 1 bis 0
     }
+
+    static readonly Vector2 MagpieSpot = new Vector2(-2.35f, KeepZ - 4.35f); // rechts neben dem König, von ihm aus
 
     readonly List<Folk> knightFolk = new List<Folk>();
     bool realmGreeted; // König und Königin haben die Figur begrüßt
@@ -192,6 +196,11 @@ public sealed partial class Fernlicht
             f.stop = 1;
             f.wait = 24;
         }
+        Add(FolkMagpie, RoleGuard, MagpieSpot.x, MagpieSpot.y, .25f);
+        Add(FolkRaven, RoleGuard, StallSpot.x, StallSpot.z - .1f, 0);
+        ravenGreeted = false;
+        magpieDown = 0;
+        ResetTroll();
         if (inuitJailed)
             Add(FolkBuffalo, RoleTorch, TorchSpot.x, TorchSpot.z, 1.5707963f);
     }
@@ -246,6 +255,10 @@ public sealed partial class Fernlicht
             KeepApart(f, near);
         }
         TickPrison(dt);
+        TickApothecary(dt);
+        TickTroll(dt);
+        if (story != StoryDeflect && story != StoryHurl)
+            magpieDown = Mathf.MoveTowards(magpieDown, 0, dt * .5f);
         if (!realmGreeted && z < KeepZ + 6 && Abs(x - RealmX) < 7 && !Carried)
         {
             realmGreeted = true;

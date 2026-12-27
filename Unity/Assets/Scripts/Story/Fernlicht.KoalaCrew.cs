@@ -121,6 +121,7 @@ public sealed partial class Fernlicht
             if (other != k && !other.over && off.sqrMagnitude < 1.1f && off.sqrMagnitude > .0001f)
                 step += off.normalized * dt;
         }
+        step += AroundGunners(k.at, way) * (Max(.6f, Abs(pace)) * dt);
         // Lebende Koalas gehen nicht von selbst über die Reling und nicht durch den Mast
         if (ShipEdge(k.at.x + step.x, k.at.z + step.z) < -2.5f)
             k.at += step;

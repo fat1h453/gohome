@@ -14,6 +14,9 @@ using UnityEngine;
 //   GorillaUfo    UFO, Harpunen, Netz und Zeitsprung
 //   ApePlanet     Gorillatempel: X-Pfahl, König, Ausstellungsraum mit dem Porträt
 //   Homeward      Rückflug vor die Holzburg und von dort nach Hause
+//   RoyalShove    Magiestoß des Königs vor das Tor, sobald der Inuit gefangen ist
+//   MagpieMagnet  Schild gegen Magie, Magnet der Elster, Absturz mit dem UFO ins Iglu
+//   DiamondCraft  Teile für den Erfinder-Affen, Herstellung des Diamanten
 //
 // Alle Orte liegen bei RealmX nebeneinander entlang z. So gilt InRealm überall, und Klima, Tiere und Wetter zu Hause
 // stehen still, ohne dass jede Stelle im Code die neuen Orte kennen muss.
@@ -39,7 +42,11 @@ public sealed partial class Fernlicht
         StoryFree = 17, // die Figur hat den Zugang zum UFO
         StoryBoard = 18, // Sprung durch die offene Kuppel
         StoryRide = 19, // Flug mit dem UFO
-        StoryAlight = 20; // hinaus auf die Wiese vor der Burg
+        StoryAlight = 20, // hinaus auf die Wiese vor der Burg
+        StoryShove = 21, // Magiestoß des Königs vor den Burgeingang
+        StoryDeflect = 22, // der Stoß prallt am Schild ab, der Magnet der Elster fliegt heran
+        StoryHurl = 23, // der König schleudert die Figur in ihr UFO
+        StoryUfoFall = 24; // Absturz am Wrack und ins Iglu
     const int PlaceCastle = 0,
         PlaceSea = 1,
         PlaceShip = 2,
@@ -68,7 +75,12 @@ public sealed partial class Fernlicht
         story == StoryBind && storyTime > FeathersFly + FeatherSeconds
         || story >= StoryToss && story <= StorySink
         || story >= StorySuck && story <= StoryWake
-        || story >= StoryLeap && story != StoryWalk && story != StoryFree;
+        || story == StoryShove && shoveFlies
+        || story >= StoryLeap && story != StoryWalk && story != StoryFree && story != StoryShove;
+
+    /// <summary>Abschnitte, die in der eigentlichen Welt spielen: Absturz und Rückflug mit dem wartenden UFO.</summary>
+    bool HomeStory =>
+        story == StoryUfoFall || ufoHome && (story == StoryBoard || story == StoryRide);
 
     /// <summary>Die Figur wird vom Drachen oder von der Handlung getragen.</summary>
     bool Carried => DragonHolds || StoryHolds;
@@ -101,11 +113,13 @@ public sealed partial class Fernlicht
     void TickStory(float dt)
     {
         storyVeil.a = Mathf.MoveTowards(storyVeil.a, 0, dt * 1.6f);
+        TickLid(dt);
         if (ufoParked)
             TickParkedUfo(dt);
+        TickHomeUfo(dt);
         if (story == StoryNone)
             return;
-        if (!InRealm)
+        if (!InRealm && !HomeStory)
         {
             // Gerettet, geladen oder über das Debug-Menü nach Hause
             ResetStory();
@@ -153,6 +167,18 @@ public sealed partial class Fernlicht
             case StoryAlight:
                 TickAlight(dt);
                 break;
+            case StoryShove:
+                TickShove(dt);
+                break;
+            case StoryDeflect:
+                TickDeflect(dt);
+                break;
+            case StoryHurl:
+                TickHurl(dt);
+                break;
+            case StoryUfoFall:
+                TickUfoFall(dt);
+                break;
             default:
                 TickApes(dt);
                 break;
@@ -183,13 +209,15 @@ public sealed partial class Fernlicht
         : PlaceAt(c) == PlaceSea ? SeaEdge(a - RealmX, c - SeaZ)
         : ShipEdge(a - RealmX, c - ShipZ);
 
-    /// <summary>Licht des Ortes: Unter Wasser ist es dämmrig, egal wie spät es zu Hause ist.</summary>
+    /// <summary>
+    /// Licht des Ortes: Unter Wasser ist es dämmrig, im Ritteruniversum immer Tag, egal wie spät es zu Hause ist.
+    /// </summary>
     float ShownDaylight =>
-        !InRealm || story == StoryFlight ? daylight
+        !InRealm ? daylight
         : StoryPlace == PlaceSea ? cfg.seaLight
         : StoryPlace == PlaceShip ? cfg.shipLight
         : StoryPlace == PlaceApes ? cfg.apeLight
-        : daylight;
+        : cfg.realmLight;
 
     /// <summary>Nebeldichte hinter der Burg. Im Anflug auf den Planeten bleibt die Sicht frei.</summary>
     float StoryFog =>
@@ -212,7 +240,12 @@ public sealed partial class Fernlicht
     void DrawStory()
     {
         if (!InRealm)
+        {
+            DrawUfoAtHome();
+            DrawWorkshop();
+            DrawParts();
             return;
+        }
         if (StoryPlace == PlaceSea)
             DrawWaterPlanet();
         else if (StoryPlace == PlaceShip)
@@ -220,6 +253,8 @@ public sealed partial class Fernlicht
         else if (StoryPlace == PlaceApes)
             DrawApePlanet();
         DrawHomewardUfo();
+        DrawShove();
+        DrawMagpieMagnet();
         DrawSkyDuel();
     }
 
@@ -264,6 +299,30 @@ public sealed partial class Fernlicht
         if (story == StoryToss)
         {
             turn = TossTumble();
+            return true;
+        }
+        if (OnDragon)
+        {
+            pivot = SeatHip;
+            Matrix4x4 body = DragonBody();
+            turn = body.rotation * Quaternion.Inverse(Rotation(dragonDir, 0, 0));
+            if (dragonAct == DragonGrabs)
+                turn = Quaternion.Slerp(Quaternion.identity, turn, Sat(dragonTime / MountSeconds));
+            return true;
+        }
+        if (story == StoryShove && shoveFlies)
+        {
+            turn = ShoveTumble();
+            return true;
+        }
+        if (story == StoryHurl && hurlFlies && storyTime < HurlLands)
+        {
+            turn = HurlTumble();
+            return true;
+        }
+        if (story == StoryUfoFall && fallEnds)
+        {
+            turn = Quaternion.Euler(720 * Sat(storyTime / FallExit), 0, 0);
             return true;
         }
         if (story == StoryPole)

@@ -288,3 +288,26 @@ Priorität: kritisch = Spiel nicht abschließbar, hoch = blockiert Bedienung ode
 ## B-40 Die Laserwaffe des Inuit hing in der Luft
 
 - **Lösung:** `DrawInuitWeapon` setzt den Griff in die Hand, im Stand und beim Zielen.
+
+## B-41 "Restart Game" ließ den alten Spielstand liegen
+
+- **Lösung:** Ein neues Spiel löscht ihn sofort (KI-PLAN `bc7a83c`).
+
+## B-42 Schwebende Fläche am Tempeleingang und Arm der königlichen Füchse
+
+- **Lösung:** Modell des Tempels und Haltung der Füchse korrigiert, der rechte Arm liegt nicht mehr im Körper.
+
+## B-43 Riesenschnecke blieb in der Figur stehen
+
+- **Ursache:** Näher als 2,2 m holte sie nie aus und fuhr weiter auf den Mittelpunkt der Figur zu. Wer stillstand, wurde nie wieder angegriffen.
+- **Lösung:** So nah nimmt sie neuen Anlauf (`SnailLife`). Gefunden mit `FernNight.CheckAlone`.
+
+## B-44 Klang "land" gab es nicht
+
+- **Ursache:** Landung auf dem UFO und auf dem Gorillaplaneten riefen einen Klang auf, der nie erzeugt wurde, und blieben stumm.
+- **Lösung:** Dort klingt jetzt `thump`.
+
+## B-45 Viele Klänge ließen sich nicht mehr erzeugen
+
+- **Ursache:** In `Tools/generate_sounds.py` hießen ein Baustein und ein Klang beide `bubble`.
+- **Lösung:** Der Baustein heißt `waterdrop`.

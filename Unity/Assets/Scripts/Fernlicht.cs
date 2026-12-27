@@ -180,6 +180,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         TickHost(dt);
         TickDragon(dt);
         TickStory(dt);
+        TickShield(dt);
         TickFling(dt);
         TickVisitView(dt);
         if (Visiting)
@@ -279,7 +280,12 @@ public sealed partial class Fernlicht : MonoBehaviour
             Sim(1f / 90);
             accum -= 1f / 90;
         }
-        Mix(Visiting ? 5 : biome, dt, music * daylight * (state == StatePaused ? .19f : .386f));
+        MixTunes(dt);
+        Mix(
+            Visiting ? 5 : biome,
+            dt,
+            (TunesRule ? 0 : music * daylight) * (state == StatePaused ? .19f : .386f)
+        );
     }
 
     /// <summary>Von Unity beim Start aufgerufen: erzeugt Kamera, Ton, Materialien, Modelle und Welt.</summary>
@@ -330,6 +336,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         oldSave =
             !PlayerPrefs.HasKey("fernlicht.nacht") && PlayerPrefs.GetInt("fernlicht.wild", 0) > 0;
         stored = PlayerPrefs.GetInt(oldSave ? "fernlicht.wild" : "fernlicht.nacht", 0);
+        StartTunes();
         for (int i = 0; i < channels.Length; i++)
         {
             channels[i] = gameObject.AddComponent<AudioSource>();
@@ -429,6 +436,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "RealmModels",
                 "StoryModels",
                 "ActModels",
+                "TaleModels",
             }
         )
         {
@@ -440,16 +448,15 @@ public sealed partial class Fernlicht : MonoBehaviour
         Physics.simulationMode = SimulationMode.Script; // Kollision rechnet World/Fernlicht.Collision.cs selbst
         useGUILayout = false; // die Menüs setzen alles selbst, so entfällt ein Durchgang je Bild
         LoadScreen();
-        bool resume = stored > 0 && !startFresh;
+        bool resume = stored > 0;
         Roll(resume ? SavedSeed() : 0); // dieselbe Karte wie beim Speichern
         Layout();
         statsKey = (KeyCode)PlayerPrefs.GetInt("fernlicht.statsKey", (int)KeyCode.V);
         LoadWeaponKeys();
         respawnKey = (KeyCode)PlayerPrefs.GetInt("fernlicht.respawnKey", (int)KeyCode.R);
-        sessionStored = stored > 0;
+        sessionStored = resume;
         LoadSavedAt();
         StartGame(resume);
-        startFresh = false;
         calmUntil = calmStart ? Time.realtimeSinceStartup + 2 : 0;
         calmStart = false;
         LoadTuning();
@@ -527,28 +534,20 @@ public sealed partial class Fernlicht : MonoBehaviour
     }
 
     /// <summary>
-    /// Beginnt ein neues Spiel. Der Spielstand vom Terminal bleibt liegen, bis dort erneut gespeichert wird: Wer das
-    /// neue Spiel ungespeichert beendet, setzt beim nächsten Start den alten fort. Debug-Einstellungen bleiben erhalten.
+    /// Beginnt ein neues Spiel mit leerem Spielstand, der bisherige wird gelöscht. Einstellungen und Debug-Werte
+    /// bleiben erhalten.
     /// </summary>
     void RestartGame()
     {
         SaveMix();
         KeepSettings();
-        PlayerPrefs.DeleteKey("solstice.walkSkillLevel");
-        // Ein Spielstand aus einer älteren Version kennt sein Aussehen noch nicht, gleich wird es zurückgesetzt
-        if (sessionStored && !PlayerPrefs.HasKey(LookKey))
-            SaveLook();
-        startFresh = true;
-        PlayerPrefs.DeleteKey("fernlicht.walkSkillLevel");
-        PlayerPrefs.DeleteKey("fernlicht.walkSkillProgress");
+        ForgetSession();
         PlayerPrefs.DeleteKey("fernlicht.characterPalette");
         PlayerPrefs.DeleteKey("fernlicht.characterGender");
         PlayerPrefs.DeleteKey("fernlicht.characterHairStyle");
         PlayerPrefs.DeleteKey("fernlicht.characterGear");
         PlayerPrefs.DeleteKey("fernlicht.characterSkinTone");
         PlayerPrefs.DeleteKey("fernlicht.characterHairTone");
-        PlayerPrefs.DeleteKey("nacht.animals");
-        PlayerPrefs.DeleteKey("fernlicht.animals");
         PlayerPrefs.Save();
         ReloadScene();
     }
@@ -559,7 +558,6 @@ public sealed partial class Fernlicht : MonoBehaviour
         SaveMix();
         KeepSettings();
         calmStart = true;
-        startFresh = false;
         ReloadScene();
     }
 
@@ -572,7 +570,7 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// </summary>
     bool CalmStart => Time.realtimeSinceStartup < calmUntil;
 
-    /// <summary>Baut die Szene neu auf. Ob sie den Spielstand fortsetzt, entscheidet startFresh.</summary>
+    /// <summary>Baut die Szene neu auf. Sie setzt den Spielstand fort, wenn es einen gibt.</summary>
     static void ReloadScene()
     {
         UnityEngine.Random.InitState(unchecked((int)System.DateTime.UtcNow.Ticks));

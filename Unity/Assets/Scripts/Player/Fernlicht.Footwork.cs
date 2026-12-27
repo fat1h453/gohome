@@ -494,6 +494,7 @@ public sealed partial class Fernlicht
             up = Lerp(leading ? .2f : .14f, .1f, arrive);
             pitch = Lerp(leading ? .7f : 1, -.3f, arrive);
         }
+        else if (SaddleFoot(out front, out up, out pitch, ref side)) { }
         else if (SwimFoot(foot, out front, out up, out pitch))
             side = .08f;
         else if (PoleFoot(out front, out up, out pitch, ref side)) { }

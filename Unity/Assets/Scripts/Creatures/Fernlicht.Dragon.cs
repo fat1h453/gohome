@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Der grüne Erddrache in Ritterrüstung. Angelockt von der neuen Antenne greift er die Figur mit den Krallen, fliegt mit
 // ihr hoch über alle Biome und durch einen Lichtring ins Ritter-Universum (World/Fernlicht.KnightRealm.cs). Dort wartet
-// er vor der Burg und bringt sie mit E wieder zurück. Regler: Debug-Seite "Antenna and Dragon".
+// er vor der Burg, neigt sich und trägt sie nach einem Sprung auf seinen Rücken zurück (Fernlicht.DragonMount.cs). Regler: Debug-Seite "Antenna and Dragon".
 //
 // Ablauf in dragonAct: DragonComes, DragonGrabs, DragonCarries (Rundflug bis zum Lichtring), DragonCrosses (auf der
 // anderen Seite bis zur Landung), danach DragonRests im Ritter-Universum oder DragonLeaves zu Hause.
@@ -47,7 +47,8 @@ public sealed partial class Fernlicht
     void ResetDragon()
     {
         dragonAct = DragonNone;
-        dragonView = dragonGrip = flashWhite = 0;
+        dragonView = dragonGrip = flashWhite = dragonOffer = 0;
+        dragonRidden = dragonOffered = false;
         realmVisited = false;
         knightFolk.Clear();
         CallBackElves();
@@ -82,22 +83,13 @@ public sealed partial class Fernlicht
         dragonDir = Atan2(x - dragonAt.x, z - dragonAt.z);
         dragonGrip = 0;
         StartAct(DragonComes);
+        BeginMystery();
         Sound("dragonRoar", .75f * cfg.dragonVolume);
         Remark("feedback.dragon", 4);
         shake = Max(shake, .12f);
     }
 
-    /// <summary>E am wartenden Drachen: zurück nach Hause.</summary>
-    void OfferDragon()
-    {
-        if (dragonAct != DragonRests || D(dragonAt.x, dragonAt.z) > 7.5f)
-            return;
-        action = ActionDragon;
-        promptX = dragonAt.x + Sin(dragonDir) * 2.6f;
-        promptY = 2.7f;
-        promptZ = dragonAt.z + Cos(dragonDir) * 2.6f;
-    }
-
+    /// <summary>Zurück nach Hause, siehe MountDragon.</summary>
     void RideHome()
     {
         Sound("dragonRoar", .5f * cfg.dragonVolume);
@@ -107,6 +99,7 @@ public sealed partial class Fernlicht
     void StartGrab()
     {
         dragonFrom = dragonAt;
+        dragonRidden = false;
         StartAct(DragonGrabs);
         ResetBoost();
         keyFling = false;
@@ -125,6 +118,7 @@ public sealed partial class Fernlicht
             return;
         dragonTime += dt;
         TickWings(dt);
+        TickDragonVoice(dt);
         switch (dragonAct)
         {
             case DragonComes:
@@ -174,6 +168,7 @@ public sealed partial class Fernlicht
                     dragonDir +=
                         Delta(Atan2(x - dragonAt.x, z - dragonAt.z) - dragonDir) * Sat(dt * .7f);
                 dragonGrip = Max(0, dragonGrip - dt * 2);
+                TickDragonOffer(dt);
                 break;
             }
         }
@@ -226,6 +221,9 @@ public sealed partial class Fernlicht
         attack = Min(attack, 0);
         switch (dragonAct)
         {
+            case DragonGrabs when dragonRidden:
+                TickMount(dt);
+                break;
             case DragonGrabs:
             {
                 float t = Sat(dragonTime / .75f);
@@ -292,6 +290,11 @@ public sealed partial class Fernlicht
     /// <summary>Die Figur hängt unter den Krallen und pendelt etwas nach.</summary>
     void HangFigure()
     {
+        if (dragonRidden)
+        {
+            SeatFigure();
+            return;
+        }
         x = dragonAt.x;
         z = dragonAt.z;
         y = dragonAt.y - ClawBelow - ClawHeight;
@@ -382,7 +385,7 @@ public sealed partial class Fernlicht
         else
             EnterRealm();
         Vector3 goal = home ? HomeLanding() : new Vector3(RealmX, 0, 47);
-        goal.y = H(goal.x, goal.z) + ClawBelow + ClawHeight;
+        goal.y = H(goal.x, goal.z) + (dragonRidden ? DragonStand : ClawBelow + ClawHeight);
         var stops = home
             ? new List<Vector3>
             {
@@ -431,13 +434,18 @@ public sealed partial class Fernlicht
 
     void SetDown()
     {
-        y = H(x, z);
+        if (dragonRidden)
+            DismountDragon();
+        else
+        {
+            y = H(x, z);
+            grounded = true;
+            v = 0;
+            invul = 3;
+            safeX = x;
+            safeZ = z;
+        }
         camY = y;
-        grounded = true;
-        v = 0;
-        invul = 3;
-        safeX = x;
-        safeZ = z;
         dragonFrom = dragonAt;
         Sound("thump", .4f);
         Burst(x, y + .1f, z, "light", 14, .08f);
@@ -481,7 +489,9 @@ public sealed partial class Fernlicht
     /// <summary>Haltung in den Krallen: Arme hoch an den Beinen des Drachen, die Beine baumeln.</summary>
     void PoseCarried()
     {
-        if (!DragonHolds || dragonAct == DragonGrabs && dragonGrip < .4f)
+        if (OnDragon)
+            PoseSaddle();
+        if (!DragonHolds || dragonRidden || dragonAct == DragonGrabs && dragonGrip < .4f)
             return;
         for (int s = 0; s < 2; s++)
         {
@@ -509,6 +519,7 @@ public sealed partial class Fernlicht
             growl, // Maul offen, 0 bis 1
             reach, // Beine: 0 = angezogen, 1 = halten etwas fest
             swipe, // Hieb mit den Krallen zur Seite, -1 bis 1
+            bow, // verneigt sich und senkt den Kopf, 0 bis 1
             size = 1;
         public bool resting;
         public float settled; // am Boden: Beine stehen, 0 bis 1
@@ -523,15 +534,21 @@ public sealed partial class Fernlicht
         if (!DragonBusy)
             return;
         Drake d = ownDrake;
-        d.resting = dragonAct == DragonRests;
-        d.at = dragonAt;
+        bool mounts = dragonRidden && dragonAct == DragonGrabs;
+        float offer = Curve(dragonOffer);
+        d.resting = dragonAct == DragonRests || mounts;
+        d.at = dragonAt + Vector3.down * (.62f * offer);
         d.dir = dragonDir;
-        d.pitch = dragonPitch;
-        d.bank = dragonBank;
+        d.pitch = dragonPitch + .2f * offer;
+        d.bank = dragonBank + OfferLean * offer;
+        d.bow = offer;
         d.flap = dragonFlap;
         d.grip = dragonGrip;
         d.size = cfg.dragonSize;
-        d.folded = d.resting ? Curve(Sat((dragonTime - 1.7f) / 1.4f)) : 0;
+        d.folded =
+            mounts ? 1 - Curve(Sat((dragonTime - MountSeconds) / .7f))
+            : d.resting ? Curve(Sat((dragonTime - 1.7f) / 1.4f))
+            : 0;
         d.settled = d.resting ? Max(d.folded, Curve(Sat(dragonTime / 2.2f))) : 0;
         d.look = d.resting
             ? Mathf.Clamp(Delta(Atan2(x - dragonAt.x, z - dragonAt.z) - dragonDir), -.9f, .9f)
@@ -543,6 +560,7 @@ public sealed partial class Fernlicht
             dragonAct == DragonComes
                 ? Curve(Sat((dragonTime / Max(1.5f, cfg.dragonComeTime) - .6f) * 3))
             : dragonAct == DragonLeaves ? Sat(1 - dragonTime)
+            : dragonRidden && !mounts ? 0
             : 1;
         d.swipe = 0;
         if (dragonAct == DragonDuels)
@@ -579,14 +597,15 @@ public sealed partial class Fernlicht
             body
             * Matrix4x4.TRS(
                 new Vector3(0, .12f, 1.5f),
-                Rotation(0, -.5f - .2f * folded, 0),
+                Rotation(0, -.5f - .2f * folded + .72f * d.bow, 0),
                 Vector3.one
             );
-        float lifted = -.5f - .2f * folded;
+        float lifted = -.5f - .2f * folded + .72f * d.bow;
         for (int i = 0; i < 5; i++)
         {
             Piece(DrakeNeck, link * Matrix4x4.Scale(Vector3.one * (1 - .035f * i)));
-            float bend = (i < 2 ? -.12f : .26f) + .03f * Sin(clock * 1.3f + i);
+            // Verneigt streckt er den Hals flach nach vorne, der Kopf liegt knapp über dem Boden
+            float bend = Lerp(i < 2 ? -.12f : .26f, -.1f, d.bow) + .03f * Sin(clock * 1.3f + i);
             lifted += bend;
             link *= Matrix4x4.TRS(
                 new Vector3(0, 0, .58f),

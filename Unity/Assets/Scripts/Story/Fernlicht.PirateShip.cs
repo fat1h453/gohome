@@ -32,7 +32,10 @@ public sealed partial class Fernlicht
         Mathf.Max(Mathf.Abs(a) - ShipHalf(c), Mathf.Max(c - 12.5f, -13.4f - c));
 
     static float ShipEdge(float a, float c) =>
-        Mathf.Max(ShipRail(a, c) + .45f, .8f - new Vector2(a, c - MastZ).magnitude) - 2.36f;
+        Mathf.Max(
+            ShipRail(a, c) + .45f,
+            Mathf.Max(.8f - new Vector2(a, c - MastZ).magnitude, .95f - GunnerRoom(a, c))
+        ) - 2.36f;
 
     /// <summary>Nach der Ohnmacht: Die Figur liegt an Deck, das Bild wird langsam hell.</summary>
     void WakeOnShip()
@@ -52,6 +55,7 @@ public sealed partial class Fernlicht
         ResetSwim();
         ResetCrew();
         ResetUfo();
+        ResetGunners();
         StartStory(StoryWake);
         storyBlack = 1;
         Sound("shipCreak", .6f);
@@ -71,6 +75,7 @@ public sealed partial class Fernlicht
             dragonView = 0;
         TickUfo(dt);
         TickCrew(dt);
+        TickGunners(dt);
         if (story == StoryWake)
         {
             // Zweimal blinzeln, dann aufstehen
@@ -135,7 +140,7 @@ public sealed partial class Fernlicht
         yaw += Delta(dir - yaw) * Sat(dt * 3);
         if (t < 1)
             return;
-        Sound("land", .6f);
+        Sound("thump", .5f);
         shake = .12f;
         StartNet();
     }
@@ -186,6 +191,7 @@ public sealed partial class Fernlicht
             DrawGlow(lamp, 7, .55f + .04f * Sin(clock * 9 + i), new Color(1, .74f, .36f));
         }
         DrawCrew();
+        DrawShipGunners(deck);
         DrawShipFire(deck);
     }
 

@@ -281,7 +281,7 @@ def cricket(n, r, f, chirps, pause, pulses=3, rate=32):
     return svf(out, f, 1.1, "bp")
 
 
-def bubble(r, f, tau=0.05):
+def waterdrop(r, f, tau=0.05):
     """Wassertropfen: aufsteigende, rasch ausklingende Luftblase plus kleiner Spritzer."""
     n = int(tau * 7 * SR)
     phase, out = 0.0, [0.0] * n
@@ -317,7 +317,7 @@ def bed0_day(r):  # Dschungel: Blaetterdach, Zikaden, Voegel, Tropfen
     far = [0.0] * n
     scatter(far, r, 1.5, lambda: bird(r, r.choice((1700, 2300, 2900)), r.randint(2, 5)), 0.3)
     scatter(far, r, 4.5, lambda: bird(r, 1150, r.randint(1, 3), 0.7, 0.2), 0.32)
-    scatter(far, r, 1.1, lambda: bubble(r, r.uniform(700, 1500), 0.03), 0.14)
+    scatter(far, r, 1.1, lambda: waterdrop(r, r.uniform(700, 1500), 0.03), 0.14)
     return seamless(add(out, reverb(far, 0.75)), 0.09)
 
 
@@ -435,8 +435,8 @@ def bed4_day(r):  # Wasser: Wolkenbruch, Teich, ferner Wasserfall
     out = downpour(n, r)
     add(out, mul(svf(noise(n, r), 260, 0.6, "bp"), wander(n, r, 5, 0.7, 1)), 0.4)
     drops = [0.0] * n
-    scatter(drops, r, 0.16, lambda: bubble(r, r.uniform(480, 1700), r.uniform(0.012, 0.035)), 0.4)
-    scatter(drops, r, 1.4, lambda: bubble(r, r.uniform(260, 420), 0.06), 0.45)
+    scatter(drops, r, 0.16, lambda: waterdrop(r, r.uniform(480, 1700), r.uniform(0.012, 0.035)), 0.4)
+    scatter(drops, r, 1.4, lambda: waterdrop(r, r.uniform(260, 420), 0.06), 0.45)
     return seamless(add(out, reverb(drops, 0.45)), 0.165)
 
 
@@ -445,8 +445,8 @@ def bed4_night(r):  # Wasser nachts: dunkler gefaerbter Wolkenbruch, einzelne sc
     out = svf(downpour(n, r), 3800, 0.6, "lp")
     add(out, mul(svf(noise(n, r), 170, 0.8, "bp"), wander(n, r, 4, 0.5, 1.2)), 0.6)
     drops = [0.0] * n
-    scatter(drops, r, 0.55, lambda: bubble(r, r.uniform(420, 1200), r.uniform(0.02, 0.05)), 0.5)
-    scatter(drops, r, 3.2, lambda: bubble(r, r.uniform(150, 240), 0.11), 0.6)
+    scatter(drops, r, 0.55, lambda: waterdrop(r, r.uniform(420, 1200), r.uniform(0.02, 0.05)), 0.5)
+    scatter(drops, r, 3.2, lambda: waterdrop(r, r.uniform(150, 240), 0.11), 0.6)
     return seamless(add(out, reverb(drops, 0.7, 0.84)), 0.15)
 
 
@@ -572,7 +572,7 @@ def wolfFar(r):
 def drips(r):
     out = [0.0] * int(1.5 * SR)
     for t in (0.02, 0.2, 0.31, 0.74, 0.98):
-        add(out, bubble(r, r.uniform(520, 1300), r.uniform(0.03, 0.06)), r.uniform(0.4, 1), t)
+        add(out, waterdrop(r, r.uniform(520, 1300), r.uniform(0.03, 0.06)), r.uniform(0.4, 1), t)
     return finish(reverb(out, 0.6, 0.85, tail=0.5), 0.5)
 
 
@@ -580,7 +580,7 @@ def deepBubble(r):
     out = [0.0] * int(1.6 * SR)
     t = 0.0
     while t < 1.3:
-        add(out, bubble(r, r.uniform(95, 260), r.uniform(0.06, 0.12)), r.uniform(0.3, 1), t)
+        add(out, waterdrop(r, r.uniform(95, 260), r.uniform(0.06, 0.12)), r.uniform(0.3, 1), t)
         t += r.uniform(0.07, 0.24)
     return finish(reverb(svf(out, 900, 0.7), 0.5, 0.84, tail=0.6), 0.6)
 
@@ -710,7 +710,7 @@ def shark(r):  # etwas Grosses schiebt Wasser
     env = curve([(0, 0), (0.5, 1), (1.6, 0)], n)
     out = mul(svf(noise(n, r), [130 + 260 * e for e in env], 1.4, "bp"), env)
     for _ in range(9):
-        add(out, bubble(r, r.uniform(130, 420), r.uniform(0.04, 0.09)), r.uniform(0.05, 0.2), r.uniform(0.1, 1.2))
+        add(out, waterdrop(r, r.uniform(130, 420), r.uniform(0.04, 0.09)), r.uniform(0.05, 0.2), r.uniform(0.1, 1.2))
     return finish(reverb(out, 0.35, tail=0.3), 0.7)
 
 
@@ -2606,6 +2606,488 @@ SAGA_SOUNDS = [
 ]  # fmt: skip
 
 
+# ---------------------------------------------------------------- Diamantsuche: Burg, Troll, Erfinder, Musik
+
+
+def sweep(dur, points, env, shape=(1, 0.4, 0.2)):
+    """Gleitender Ton aus wenigen Teiltoenen. points sind (Zeit, Hz)-Paare."""
+    n = int(dur * SR)
+    track, level, phase, out = curve(points, n), curve(env, n), 0.0, [0.0] * n
+    for i in range(n):
+        phase += TAU * track[i] / SR
+        out[i] = sum(a * math.sin((k + 1) * phase) for k, a in enumerate(shape)) * level[i]
+    return out
+
+
+def reactorHiss(r):  # Dampfstoss mit dumpfem Brummen und klapperndem Ventil
+    out = burst(1.3, r, 5200, 2600, 0.7, [(0, 0), (0.04, 1), (0.5, 0.55), (1.3, 0)])
+    add(out, burst(1.3, r, 900, 420, 0.9, [(0, 0), (0.05, 0.8), (1.3, 0)]), 0.7)
+    add(out, sweep(1.3, [(0, 62), (1.3, 55)], [(0, 0), (0.2, 1), (1.3, 0)]), 0.5)
+    for k in range(7):
+        add(out, knock([720, 1340, 2210], 0.012, r, 0.5), 0.35 * (1 - k / 8), 0.06 + 0.055 * k)
+    return finish(out, 0.6, limit=1.3)
+
+
+def ravenCroak(r):  # drei raue Rufe
+    out = [0.0] * int(1.35 * SR)
+    for k, (at, f) in enumerate(((0, 270), (0.36, 250), (0.78, 225))):
+        add(out, voice(0.3 + 0.08 * k, [(0, f), (0.08, f * 1.16), (0.36, f * 0.8)], [(1150, 980, 4, 1), (1900, 1700, 5, 0.7), (3100, 2900, 6, 0.25)], [(0, 0), (0.03, 1), (0.2, 0.8), (0.36, 0)], r, 0.35, 0.65, (31, 0.05), 2.2), 1, at)
+    return finish(reverb(out, 0.18, tail=0.2), 0.7, limit=1.6)
+
+
+def magpieCry(r):  # Schackern der Elster, erschrocken und fallend
+    out = [0.0] * int(1.4 * SR)
+    for k in range(9):
+        f = 1350 - 55 * k + r.uniform(-40, 40)
+        add(out, voice(0.075, [(0, f), (0.03, f * 1.2), (0.075, f * 0.9)], [(1900, 1700, 4, 1), (3300, 3000, 5, 0.6)], [(0, 0), (0.01, 1), (0.075, 0)], r, 0.5, 0.5, (0, 0), 1.8), 1 - 0.05 * k, 0.095 * k)
+    add(out, voice(0.45, [(0, 1100), (0.1, 1500), (0.45, 520)], [(1800, 1200, 3, 1), (3200, 2500, 5, 0.4)], [(0, 0), (0.04, 1), (0.45, 0)], r, 0.4, 0.4), 0.9, 0.9)
+    return finish(reverb(out, 0.25, tail=0.25), 0.72, limit=1.5)
+
+
+def agony(r, notes, dur):
+    out = [0.0] * int((dur + 0.5) * SR)
+    add(out, voice(dur, notes, [(720, 560, 3, 1), (1180, 980, 4, 0.6), (2600, 2400, 5, 0.2)], [(0, 0), (0.08, 1), (dur * 0.6, 0.75), (dur, 0)], r, 0.35, 0.22, (6.5, 0.03), 1.3), 1)
+    add(out, air(0.45, [(0, 0), (0.12, 0.8), (0.45, 0)], r, 0.95, 0.8), 0.35, dur)
+    return finish(reverb(out, 0.3, tail=0.35), 0.62, limit=1.4)
+
+
+def inuitAgony0(r):  # langes, zitterndes Stoehnen vor Hitze
+    return agony(r, [(0, 205), (0.25, 262), (1.2, 150)], 1.2)
+
+
+def inuitAgony1(r):  # kurzer Aufschrei
+    return agony(r, [(0, 260), (0.12, 345), (0.75, 205)], 0.75)
+
+
+def inuitAgony2(r):  # Wimmern in zwei Wellen
+    return agony(r, [(0, 240), (0.2, 285), (0.5, 220), (0.75, 268), (1.35, 170)], 1.35)
+
+
+def dashRush(r):  # Satz nach vorne
+    out = burst(0.55, r, 500, 3800, 1.1, [(0, 0), (0.12, 1), (0.55, 0)])
+    add(out, knock([95, 190], 0.05, r, 0.3), 0.7)
+    return finish(out, 0.62, limit=1.3)
+
+
+def domeSlide(r):  # Glaskuppel faehrt auf: Servomotor, Luft, Einrasten
+    out = sweep(1.0, [(0, 180), (0.2, 420), (0.75, 460), (1.0, 240)], [(0, 0), (0.08, 0.7), (0.8, 0.6), (1.0, 0)], (1, 0.5, 0.35, 0.2))
+    add(out, burst(1.0, r, 1800, 4200, 0.8, [(0, 0), (0.1, 1), (0.8, 0.4), (1.0, 0)]), 0.5)
+    out += [0.0] * int(0.5 * SR)
+    add(out, bell([1240, 2510, 3820], 0.09, r, 0.001), 0.6, 0.92)
+    add(out, knock([210, 460, 900], 0.04, r, 0.6), 0.6, 0.9)
+    return finish(out, 0.62, limit=1.3)
+
+
+def trollGrunt(r):  # traeges, feuchtes Grunzen
+    out = [0.0] * int(1.2 * SR)
+    add(out, voice(0.75, [(0, 78), (0.2, 96), (0.75, 58)], [(330, 280, 3, 1), (760, 620, 4, 0.6), (1900, 1700, 5, 0.12)], [(0, 0), (0.08, 1), (0.5, 0.7), (0.75, 0)], r, 0.3, 0.5, (11, 0.05), 1.8), 1)
+    add(out, bubbles(r, 0.5, 7, 180, 420), 0.18, 0.35)
+    return finish(reverb(out, 0.15, tail=0.2), 0.72, limit=1.5)
+
+
+def trollDrool(r):  # Schmatzen und Schlucken
+    out = [0.0] * int(1.3 * SR)
+    for k in range(4):
+        add(out, waterdrop(r, 260 - 25 * k, 0.03), 0.8, 0.2 * k)
+        add(out, burst(0.09, r, 900, 2400, 1.4, [(0, 0), (0.02, 1), (0.09, 0)]), 0.5, 0.2 * k + 0.05)
+    add(out, voice(0.35, [(0, 90), (0.35, 62)], [(300, 220, 3, 1), (700, 500, 4, 0.4)], [(0, 0), (0.05, 1), (0.35, 0)], r, 0.3, 0.3), 0.9, 0.86)
+    return finish(out, 0.55, limit=1.3)
+
+
+def trollRoar(r):  # Kampfgebruell
+    out = [0.0] * int(2.1 * SR)
+    add(out, voice(1.8, [(0, 85), (0.35, 150), (1.1, 128), (1.8, 66)], [(520, 640, 3, 1), (1050, 880, 4, 0.7), (2300, 2000, 5, 0.25)], [(0, 0), (0.12, 0.8), (0.5, 1), (1.3, 0.8), (1.8, 0)], r, 0.4, 0.6, (17, 0.06), 2.6), 1)
+    add(out, burst(1.8, r, 300, 900, 0.7, [(0, 0), (0.4, 1), (1.8, 0)]), 0.35)
+    return finish(reverb(out, 0.3, 0.82, tail=0.4), 0.85, limit=2)
+
+
+def trollStep(r):  # schwerer, dumpfer Tritt
+    out = knock([44, 82, 150], 0.09, r, 0.3)
+    add(out, burst(0.2, r, 700, 200, 0.8, [(0, 0), (0.01, 1), (0.2, 0)]), 0.4)
+    return finish(out, 0.75, limit=1.4)
+
+
+def trollCrash(r):  # gegen den Baum: Holz splittert, Blaetter rieseln
+    out = [0.0] * int(2.2 * SR)
+    add(out, knock([62, 118, 240, 410], 0.16, r, 0.9), 1.3)
+    for k in range(9):
+        add(out, knock([r.uniform(300, 1400), r.uniform(1500, 2600)], 0.02, r, 0.9), 0.5, 0.02 + 0.3 * r.random() ** 2)
+    add(out, grains(int(1.7 * SR), r, 900, 1800, 6500, density=curve([(0, 1), (1.7, 0)], int(1.7 * SR))), 0.35, 0.2)
+    return finish(reverb(out, 0.2, tail=0.2), 0.9, limit=2)
+
+
+def trollBonk(r):  # Keule auf Schaedel, komisch hohl
+    out = [0.0] * int(1.0 * SR)
+    add(out, knock([310, 640, 1010], 0.07, r, 0.9), 1)
+    add(out, sweep(0.6, [(0, 620), (0.6, 250)], [(0, 0), (0.02, 0.6), (0.6, 0)]), 0.35, 0.04)
+    add(out, bell([1870, 2790], 0.12, r, 0.001), 0.25, 0.03)
+    return finish(reverb(out, 0.18, tail=0.2), 0.82, limit=1.6)
+
+
+def slimeSizzle(r):  # Schleim tropft ins Feuer
+    out = burst(0.9, r, 6500, 3800, 0.8, [(0, 0), (0.03, 1), (0.3, 0.4), (0.9, 0)])
+    add(out, waterdrop(r, 210, 0.045), 0.9)
+    add(out, grains(int(0.9 * SR), r, 260, 1500, 5000), 0.35)
+    return finish(out, 0.5)
+
+
+def turtleSqueak(r):  # empoerte kleine Schildkroete
+    out = [0.0] * int(0.6 * SR)
+    for at, f in ((0, 620), (0.2, 780)):
+        add(out, voice(0.2, [(0, f), (0.1, f * 1.45), (0.2, f * 0.9)], [(1300, 1600, 4, 1), (2700, 2500, 5, 0.4)], [(0, 0), (0.04, 1), (0.2, 0)], r, 0.3, 0.15), 1, at)
+    return finish(out, 0.5, limit=1.2)
+
+
+def shieldBlock(r):  # Keule auf Panzer
+    out = [0.0] * int(0.8 * SR)
+    add(out, knock([170, 390, 820], 0.07, r, 0.8), 1)
+    add(out, bell([930, 1510], 0.07, r, 0.001), 0.3)
+    return finish(out, 0.8, limit=1.6)
+
+
+def magicDeflect(r):  # die Magie prallt ab: heller Schlag, Glitzern, Rueckflug
+    out = [0.0] * int(1.6 * SR)
+    add(out, knock([240, 520, 1120], 0.08, r, 0.7), 0.9)
+    for k, f in enumerate((1320, 1760, 2217, 2637)):
+        add(out, bell([f, f * 2.02], 0.2, r, 0.002), 0.35, 0.03 * k)
+    add(out, burst(0.9, r, 700, 4200, 1.6, [(0, 0), (0.1, 1), (0.9, 0)]), 0.7, 0.05)
+    return finish(reverb(out, 0.35, 0.82, tail=0.3), 0.8, limit=1.6)
+
+
+def magnetHum(r):  # brummendes Kraftfeld, das naeher kommt
+    out = sweep(1.4, [(0, 70), (0.7, 118), (1.4, 180)], [(0, 0), (0.5, 0.7), (1.2, 1), (1.4, 0)], (1, 0.7, 0.5, 0.4, 0.25))
+    n = len(out)
+    out = [v * (0.6 + 0.4 * math.sin(TAU * (8 + 14 * i / n) * i / SR)) for i, v in enumerate(out)]
+    return finish(out, 0.55, 0.03, 1.4)
+
+
+def magnetClang(r):  # Metall schnappt auf Horn
+    out = [0.0] * int(1.2 * SR)
+    add(out, bell([610, 1433, 2310, 3570], 0.16, r, 0.0008), 1)
+    add(out, knock([180, 420], 0.04, r, 1), 0.7)
+    return finish(reverb(out, 0.15, tail=0.15), 0.78, limit=1.6)
+
+
+def tinker(r):  # Haemmerchen, Ratsche, elektrischer Funke
+    out = [0.0] * int(0.5 * SR)
+    add(out, bell([1720, 3110], 0.035, r, 0.0005), 0.9)
+    for k in range(5):
+        add(out, knock([1500 + 90 * k, 2900], 0.006, r, 0.8), 0.5, 0.12 + 0.028 * k)
+    add(out, burst(0.14, r, 4800, 2600, 2, [(0, 0), (0.01, 1), (0.14, 0)]), 0.5, 0.3)
+    return finish(out, 0.55, limit=1.3)
+
+
+def flaskPour(r):  # Fluessigkeit gluckert in den Kolben, Tonhoehe steigt mit dem Fuellstand
+    out = [0.0] * int(1.0 * SR)
+    for k in range(12):
+        add(out, waterdrop(r, 330 + 60 * k + r.uniform(-30, 30), 0.028), 0.8, 0.065 * k)
+    add(out, bell([2350, 4120], 0.09, r, 0.001), 0.25)
+    return finish(reverb(out, 0.2, tail=0.15), 0.55, limit=1.2)
+
+
+def monitorPing(r):  # Bildschirm meldet sich
+    out = [0.0] * int(0.8 * SR)
+    for at, f in ((0, 880), (0.12, 1320), (0.24, 1760)):
+        add(out, bell([f, f * 2], 0.08, r, 0.002), 0.7, at)
+    return finish(out, 0.5)
+
+
+def brewRise(r):  # Gebraeu kocht ueber: steigendes Heulen, Blubbern, Beben
+    dur = 3.0
+    out = sweep(dur, [(0, 110), (dur, 880)], [(0, 0), (0.4, 0.4), (2.8, 1), (dur, 0)], (1, 0.5, 0.4, 0.2))
+    add(out, burst(dur, r, 300, 5200, 0.9, [(0, 0), (2.8, 1), (dur, 0)]), 0.8)
+    add(out, bubbles(r, dur, 60, 160, 900), 0.5)
+    return finish(out, 0.72, 0.02, 1.6)
+
+
+def craftBoom(r):  # Explosion mit Nachhall und fallenden Scherben
+    out = [0.0] * int(3.0 * SR)
+    add(out, knock([38, 66, 120], 0.35, r, 0.9), 1.5)
+    add(out, burst(2.0, r, 3800, 160, 0.6, [(0, 0), (0.01, 1), (0.35, 0.5), (2.0, 0)]), 1.2)
+    for k in range(16):
+        add(out, bell([r.uniform(2200, 5200)], 0.05, r, 0.0008), 0.2, 0.35 + 1.5 * r.random())
+    return finish(reverb(out, 0.4, 0.86, tail=0.5), 0.95, limit=2.4)
+
+
+def ufoFall(r):  # heulender Sturz mit stotterndem Antrieb
+    dur = 5.6
+    out = sweep(dur, [(0, 880), (2.4, 420), (3.0, 640), (dur, 130)], [(0, 0), (0.3, 0.8), (5.2, 1), (dur, 0)], (1, 0.45, 0.3))
+    out = [v * (0.65 + 0.35 * math.sin(TAU * 9 * i / SR)) for i, v in enumerate(out)]
+    add(out, burst(dur, r, 500, 2600, 0.7, [(0, 0), (1, 0.7), (5.2, 1), (dur, 0)]), 0.8)
+    for k in range(9):
+        add(out, knock([90, 210], 0.05, r, 0.9), 0.7, 0.4 + 0.55 * k + r.uniform(0, 0.2))
+    return finish(out, 0.72, 0.03, 1.5)
+
+
+def ufoCrash(r):  # Blech schlaegt in Eis ein und federt nach wie eine Frisbeescheibe
+    out = [0.0] * int(3.2 * SR)
+    add(out, knock([46, 88, 170, 330], 0.3, r, 1), 1.5)
+    add(out, burst(1.1, r, 4200, 500, 0.7, [(0, 0), (0.01, 1), (1.1, 0)]), 1)
+    for k in range(14):
+        add(out, bell([r.uniform(1500, 4200)], 0.06, r, 0.0008), 0.3, 0.03 + 0.9 * r.random() ** 2)
+    n = int(1.9 * SR)
+    phase, twang = 0.0, []
+    for i in range(n):
+        t = i / n
+        phase += TAU * (150 + 26 * math.sin(TAU * 11 * i / SR) * (1 - t)) / SR
+        twang.append((math.sin(phase) + 0.5 * math.sin(2.7 * phase)) * math.exp(-3.2 * t) * min(1, i / 300))
+    add(out, twang, 0.8, 0.25)
+    return finish(reverb(out, 0.3, 0.82, tail=0.4), 0.95, limit=2.2)
+
+
+def mysteryCall(r):  # mysterioese Laute, wenn der Drache naht: Borduntoene, Fluestern, Glasklaenge
+    dur = 7.5
+    n = int(dur * SR)
+    env = [(0, 0), (1.6, 1), (5.4, 0.9), (dur, 0)]
+    out = sweep(dur, [(0, 65.4), (4, 69.3), (dur, 61.7)], env, (1, 0.5, 0.35, 0.15))
+    add(out, sweep(dur, [(0, 92.5), (3.5, 98), (dur, 87.3)], env, (1, 0.3)), 0.7)
+    out = [v * (0.75 + 0.25 * math.sin(TAU * 0.9 * i / SR)) for i, v in enumerate(out)]
+    whisper = svf(noise(n, r), wander(n, r, 0.35, 900, 3200), 5, "bp")
+    add(out, mul(whisper, mul(curve(env, n), wander(n, r, 0.25, 0, 1, 2))), 1.1)
+    for k, f in enumerate((622, 932, 740, 1109, 587, 880)):
+        add(out, bell([f, f * 2.76], 0.55, r, 0.05, 0.006), 0.3, 0.8 + 0.95 * k)
+    return finish(reverb(out, 0.6, 0.88, tail=0.9), 0.7, 0.05, 1.3)
+
+
+def dragonBreathe(r):  # gewaltiger Atemzug: tief ein, grollend aus
+    out = [0.0] * int(3.4 * SR)
+    add(out, burst(1.3, r, 240, 720, 1.3, [(0, 0), (0.9, 1), (1.3, 0)]), 0.8)
+    add(out, burst(1.9, r, 820, 170, 0.9, [(0, 0), (0.15, 1), (0.8, 0.6), (1.9, 0)]), 1.3, 1.4)
+    add(out, voice(1.8, [(0, 48), (0.4, 56), (1.8, 36)], [(230, 180, 3, 1), (560, 420, 4, 0.5)], [(0, 0), (0.2, 1), (1.8, 0)], r, 0.6, 0.6, (9, 0.04), 1.8), 0.9, 1.4)
+    return finish(reverb(out, 0.3, 0.84, tail=0.4), 0.8, 0.03, 1.5)
+
+
+def colossus(r, base, dur, up):
+    """Ruf eines riesigen Drachen: drei verstimmte Stimmen, Erdbeben darunter, langer Hall."""
+    out = [0.0] * int((dur + 0.2) * SR)
+    for k, part in enumerate((1, 1.49, 2.02)):
+        f = base * part
+        add(out, voice(dur, [(0, f * 0.8), (dur * 0.3, f * up), (dur * 0.7, f), (dur, f * 0.55)], [(360, 480, 3, 1), (820, 700, 4, 0.8), (1900, 1500, 5, 0.3)], [(0, 0), (0.15, 0.8), (dur * 0.4, 1), (dur * 0.8, 0.7), (dur, 0)], r, 0.35, 0.65, (13 + 3 * k, 0.05), 2.4), 1 / (1 + 0.6 * k), 0.04 * k)
+    add(out, sweep(dur, [(0, 34), (dur, 27)], [(0, 0), (0.3, 1), (dur, 0)]), 0.7)
+    add(out, burst(dur, r, 260, 1100, 0.7, [(0, 0), (dur * 0.4, 1), (dur, 0)]), 0.4)
+    return finish(reverb(out, 0.5, 0.9, tail=1.4), 0.95, 0.03, 2)
+
+
+def drakeColossus0(r):
+    return colossus(r, 62, 3.0, 1.5)
+
+
+def drakeColossus1(r):
+    return colossus(r, 96, 2.5, 1.9)
+
+
+def drakeColossus2(r):
+    return colossus(r, 46, 3.5, 1.25)
+
+
+# Kleines Orchester. Ein Instrument ist eine Wellentabelle aus Teiltoenen mit Huellkurve.
+
+
+def table(partials):
+    wave_ = [sum(a * math.sin(TAU * (k + 1) * i / 512) for k, a in enumerate(partials)) for i in range(512)]
+    top = max(map(abs, wave_))
+    return [v / top for v in wave_]
+
+
+BRASS = [1, 0.85, 0.75, 0.6, 0.42, 0.3, 0.2, 0.12, 0.08]
+STRINGS = [1, 0.5, 0.42, 0.26, 0.22, 0.14, 0.12, 0.08, 0.06, 0.04]
+FLUTE = [1, 0.22, 0.1, 0.03]
+REED = [1, 0.3, 0.75, 0.25, 0.5, 0.2, 0.3, 0.1, 0.16]
+CHOIR = [1, 0.7, 0.55, 0.5, 0.12, 0.05, 0.04]
+HARP = [1, 0.6, 0.3, 0.2, 0.12, 0.07]
+
+
+def tone(wave_, midi, dur, attack=0.02, release=0.08, decay=0.0, detune=(1,), shake=(0, 0)):
+    """Ein Ton. decay ueber 0 laesst ihn wie eine Saite ausklingen, detune legt mehrere Stimmen uebereinander."""
+    n = int((dur + release) * SR)
+    out = [0.0] * n
+    base = 440 * 2 ** ((midi - 69) / 12) * 512 / SR
+    for voice_, d in enumerate(detune):
+        pos, step = 97.0 * voice_, base * d
+        for i in range(n):
+            t = i / SR
+            level = min(1, t / attack) * min(1, (n - i) / (release * SR))
+            if decay:
+                level *= math.exp(-t / decay)
+            pos += step * (1 + shake[1] * math.sin(TAU * shake[0] * t)) if shake[1] else step
+            if pos >= 512:
+                pos -= 512
+            out[i] += wave_[int(pos) & 511] * level
+    return mul(out, 1 / len(detune))
+
+
+class Score:
+    """Schleife mit genauer Laenge: Was ueber das Ende hinausklingt, beginnt wieder vorne."""
+
+    def __init__(self, beats, tempo):
+        self.beat = 60 / tempo
+        self.out = [0.0] * int(beats * self.beat * SR)
+        self.cache = {}
+
+    def put(self, x, gain, at):
+        n, start = len(self.out), int(at * self.beat * SR)
+        out = self.out
+        for i, v in enumerate(x):
+            out[(start + i) % n] += v * gain
+
+    def note(self, wave_, midi, at, beats, gain, **how):
+        key = (id(wave_), midi, round(beats, 3), tuple(sorted(how.items())))
+        if key not in self.cache:
+            self.cache[key] = tone(wave_, midi, beats * self.beat, **how)
+        self.put(self.cache[key], gain, at)
+
+    def line(self, wave_, text, gain, start=0.0, shift=0, legato=0.92, **how):
+        """Melodie als Text: 'D5:1 -:.5' heisst Ton und Laenge in Schlaegen, '-' ist eine Pause."""
+        at = start
+        for word in text.split():
+            name, length = word.split(":")
+            length = float(length)
+            if name != "-":
+                step = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}[name[0]]
+                step += {"#": 1, "b": -1}.get(name[1], 0)
+                self.note(wave_, 12 * (int(name[-1]) + 1) + step + shift, at, length * legato, gain, **how)
+            at += length
+
+    def finish(self, rms, wet, decay):
+        # Zweimal durch den Hall, damit der Nachklang vom Ende schon am Anfang liegt
+        n = len(self.out)
+        x = reverb(self.out + self.out, wet, decay)[n : 2 * n]
+        level = math.sqrt(sum(v * v for v in x) / n) or 1
+        return [math.tanh(v * rms / level / 0.85) * 0.85 for v in x]
+
+
+def musicRoyal(r):
+    """Einzug bei Hofe, D-Dur: Blechblaeser ueber Streichern, Harfe und Pauken."""
+    s = Score(64, 104)
+    brass, strings, harp, flute = table(BRASS), table(STRINGS), table(HARP), table(FLUTE)
+    wide = dict(attack=0.18, release=0.35, detune=(0.996, 1, 1.004))
+    theme = (
+        "D4:1 A4:1.5 G4:.25 F#4:.25 A4:1 B4:1 G4:1 E4:2 "
+        "F#4:1 D5:1.5 C#5:.25 B4:.25 A4:1 B4:.5 C#5:.5 D5:1 A4:2 "
+        "B4:1 G4:1 D5:1.5 B4:.5 A4:1 F#4:1 A4:2 "
+        "G4:.5 A4:.5 B4:1 E4:1 G4:1 F#4:1.5 E4:.5 D4:2"
+    )
+    s.line(brass, theme, 0.5, attack=0.045, release=0.12, detune=(0.998, 1.002))
+    s.line(brass, theme, 0.42, 32, attack=0.045, release=0.12, detune=(0.998, 1.002))
+    s.line(flute, theme, 0.34, 32, 12, attack=0.05, shake=(5.2, 0.004))
+    chords = [(50, 54, 57), (43, 47, 50), (50, 54, 57), (45, 49, 52), (43, 47, 50), (50, 54, 57), (40, 43, 47), (45, 50, 54)]
+    for bar in range(16):
+        chord = chords[bar % 8]
+        for m in chord:
+            s.note(strings, m + 12, bar * 4, 3.9, 0.17, **wide)
+        s.note(strings, chord[0] - 12 if chord[0] > 45 else chord[0], bar * 4, 3.9, 0.3, **wide)
+        for k in range(8):
+            s.note(harp, chord[(k * 2 if k < 4 else 7 - k) % 3] + 12 * (2 + k % 3 // 2), bar * 4 + k * 0.5, 0.5, 0.16, attack=0.003, decay=0.45, release=0.3)
+        s.put(knock([73 if bar % 2 == 0 else 55, 110], 0.22, r, 0.15), 0.5, bar * 4)
+        if bar % 4 == 3:
+            for k in range(6):
+                s.put(knock([55, 83], 0.1, r, 0.15), 0.12 + 0.06 * k, bar * 4 + 2.5 + 0.25 * k)
+    return s.finish(0.17, 0.32, 0.84)
+
+
+def musicEpic(r):
+    """Wurf und Drachenflug, d-Moll: treibende Streicher, grosse Trommeln, Chor und Hoerner."""
+    s = Score(64, 138)
+    brass, strings, choir = table(BRASS), table(STRINGS), table(CHOIR)
+    roots = [38, 34, 41, 36, 38, 34, 43, 45]
+    thirds = [(0, 3, 7), (0, 4, 7), (0, 4, 7), (0, 4, 7), (0, 3, 7), (0, 4, 7), (0, 3, 7), (0, 4, 7)]
+    low, mid = knock([41, 62, 96], 0.3, r, 0.4), knock([82, 131, 240], 0.12, r, 0.5)
+    hat = burst(0.09, r, 6000, 4200, 0.8, [(0, 0), (0.004, 1), (0.09, 0)])
+    for bar in range(16):
+        root, triad = roots[bar % 8], thirds[bar % 8]
+        for k in range(16):
+            step = (0, 12, 7, 12, triad[1] + 12, 12, 7, 12)[k % 8]
+            s.note(strings, root + 12 + step, bar * 4 + k * 0.25, 0.2, 0.3 if k % 4 == 0 else 0.2, attack=0.008, release=0.05, detune=(0.997, 1.003))
+        s.note(strings, root - (12 if root > 39 else 0), bar * 4, 3.8, 0.42, attack=0.03, release=0.2, detune=(0.995, 1.005))
+        for m in triad:
+            s.note(choir, root + 24 + m, bar * 4, 3.9, 0.17, attack=0.25, release=0.4, detune=(0.994, 1, 1.006), shake=(5, 0.004))
+        for at in (0, 1.5, 2.5, 3):
+            s.put(low, 0.75 if at == 0 else 0.5, bar * 4 + at)
+        for at in (0.75, 1, 2, 3.25, 3.5, 3.75):
+            s.put(mid, 0.28, bar * 4 + at)
+        for k in range(8):
+            s.put(hat, 0.08, bar * 4 + k * 0.5)
+    theme = (
+        "D4:3 A4:1 Bb4:2 A4:1 G4:1 A4:3 F4:1 G4:4 "
+        "D4:2 F4:1 A4:1 D5:3 C5:1 Bb4:2 G4:1 Bb4:1 A4:4"
+    )
+    s.line(brass, theme, 0.46, shift=0, attack=0.05, release=0.15, detune=(0.997, 1.003))
+    s.line(brass, theme, 0.42, 32, attack=0.05, release=0.15, detune=(0.997, 1.003))
+    s.line(brass, theme, 0.3, 32, 12, attack=0.05, release=0.15, detune=(0.997, 1.003))
+    s.line(choir, theme, 0.3, 32, 12, attack=0.12, release=0.3, detune=(0.995, 1.005), shake=(5, 0.005))
+    return s.finish(0.2, 0.34, 0.86)
+
+
+def musicPirate(r):
+    """Tanz an Deck, e-Moll im Sechsachteltakt: Ziehharmonika, Fiedel, Stampfen und Tamburin."""
+    s = Score(96, 372)  # ein Schlag ist ein Achtel, 16 Takte zu 6
+    reed, fiddle, bass = table(REED), table(STRINGS), table(FLUTE)
+    first = "E4:2 G4:1 B4:2 A4:1 G4:1 A4:1 G4:1 F#4:2 D4:1 E4:2 G4:1 B4:2 C5:1 B4:3 -:2 B4:1 "
+    turn = "C5:2 B4:1 A4:2 G4:1 F#4:1 G4:1 A4:1 B4:2 G4:1 A4:2 F#4:1 D#4:2 F#4:1 E4:3 -:3 "
+    high = "E5:2 E5:1 D5:1 E5:1 D5:1 B4:2 G4:1 B4:3 C5:2 C5:1 B4:1 C5:1 B4:1 A4:2 F#4:1 D4:3 "
+    close = "G4:2 A4:1 B4:2 D5:1 C5:1 B4:1 A4:1 G4:2 E4:1 F#4:2 G4:1 A4:1 F#4:1 D#4:1 E4:3 E4:3 "
+    air_ = first + turn + high + close
+    s.line(reed, air_, 0.42, legato=0.8, attack=0.02, release=0.05, detune=(0.994, 1.006), shake=(6, 0.003))
+    s.line(fiddle, air_, 0.26, shift=12, legato=0.85, attack=0.025, release=0.06, shake=(6.5, 0.006))
+    chords = [(40, 0, 3, 7), (38, 0, 4, 7), (40, 0, 3, 7), (35, 0, 4, 7), (45, 0, 3, 7), (43, 0, 4, 7), (47, 0, 4, 7), (40, 0, 3, 7)]
+    chords += [(40, 0, 3, 7), (43, 0, 4, 7), (45, 0, 3, 7), (38, 0, 4, 7), (43, 0, 4, 7), (45, 0, 3, 7), (47, 0, 4, 7), (40, 0, 3, 7)]
+    stomp, clap = knock([70, 128], 0.07, r, 0.5), knock([420, 910], 0.025, r, 1)
+    ring = [a + 0.5 * b for a, b in zip(burst(0.16, r, 7800, 6800, 3, [(0, 0), (0.005, 1), (0.16, 0)]), noise(int(0.16 * SR), r))]
+    ring = svf(ring, 6200, 0.8, "hp")
+    for bar, (root, *steps) in enumerate(chords):
+        at = bar * 6
+        s.note(bass, root, at, 2, 0.6, attack=0.01, decay=0.4)
+        s.note(bass, root + 7 if root < 42 else root - 5, at + 3, 2, 0.5, attack=0.01, decay=0.4)
+        for k in (2, 5):
+            for m in steps:
+                s.note(reed, root + 12 + m, at + k, 0.7, 0.13, attack=0.01, release=0.04, detune=(0.995, 1.005))
+        s.put(stomp, 0.8, at)
+        s.put(stomp, 0.55, at + 3)
+        s.put(clap, 0.3, at + 3)
+        for k in range(6):
+            s.put(ring, 0.16 if k % 3 == 0 else 0.08, at + k)
+    return s.finish(0.16, 0.18, 0.76)
+
+
+def inventorDance(r):  # verrueckter Tanz des Erfinders, 6 s
+    s = Score(20, 200)
+    reed, harp = table(REED), table(HARP)
+    s.line(reed, "C5:.5 E5:.5 G5:.5 E5:.5 F#5:.5 D#5:.5 C5:1 " * 5, 0.4, legato=0.6, attack=0.008, release=0.03, detune=(0.99, 1.01))
+    for k in range(20):
+        s.note(harp, (36, 43, 42, 43)[k % 4], k, 0.8, 0.7, attack=0.003, decay=0.2)
+        s.put(knock([900 + 200 * (k % 3), 2100], 0.015, r, 1), 0.35, k + 0.5)
+        s.put(knock([90, 170], 0.05, r, 0.4), 0.6, k)
+    out = s.out
+    add(out, bubbles(r, 5.8, 50, 300, 1500), 0.12)
+    return finish(reverb(out, 0.2, tail=0.2), 0.62, 0.02, 1.4)
+
+
+def diamondTheme(r):  # majestaetischer Klang, wenn der Diamant erscheint, 10 s
+    s = Score(24, 132)
+    brass, strings, choir, harp = table(BRASS), table(STRINGS), table(CHOIR), table(HARP)
+    how = dict(attack=0.12, release=0.5, detune=(0.995, 1, 1.005))
+    for at, length, chord in ((0, 4, (41, 48, 53, 57)), (4, 4, (43, 50, 55, 59)), (8, 13, (36, 48, 55, 60, 64, 67))):
+        for m in chord:
+            s.note(strings, m, at, length - 0.2, 0.3, **how)
+            s.note(choir, m + 12, at, length - 0.2, 0.24, shake=(5, 0.004), **how)
+        s.put(knock([49, 74, 110], 0.4, r, 0.2), 0.9, at)
+    s.line(brass, "F4:1.5 A4:.5 C5:2 G4:1.5 B4:.5 D5:2 E5:3 D5:.5 E5:.5 G5:7", 0.5, attack=0.05, release=0.3, detune=(0.997, 1.003))
+    for k in range(30):
+        s.note(harp, (72, 76, 79, 84, 88, 91, 96)[k % 7] if k > 9 else (65, 69, 72, 77, 81)[k % 5], 0.4 * k + (4 if k > 9 else 0), 1, 0.14, attack=0.003, decay=0.6, release=0.4)
+    out = s.out
+    n = len(out)
+    out = mul(out, curve([(0, 1), (n / SR - 2.6, 1), (n / SR, 0)], n))
+    return finish(reverb(out, 0.45, 0.88, tail=0.8), 0.9, 0.02, 1.6)
+
+
+TALE_SOUNDS = [
+    reactorHiss, ravenCroak, magpieCry, inuitAgony0, inuitAgony1, inuitAgony2, dashRush, domeSlide, trollGrunt, trollDrool,
+    trollRoar, trollStep, trollCrash, trollBonk, slimeSizzle, turtleSqueak, shieldBlock, magicDeflect, magnetHum,
+    magnetClang, tinker, flaskPour, monitorPing, brewRise, craftBoom, ufoFall, ufoCrash, mysteryCall, dragonBreathe,
+    drakeColossus0, drakeColossus1, drakeColossus2, musicRoyal, musicEpic, musicPirate, inventorDance, diamondTheme,
+]  # fmt: skip
+
+
 # ---------------------------------------------------------------- Dateien und Messung
 
 
@@ -2670,7 +3152,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS] + list(LEAF_STEPS)
+        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

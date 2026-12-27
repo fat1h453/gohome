@@ -70,7 +70,8 @@ public sealed partial class Fernlicht
         PageSea = "Water Planet",
         PageShip = "Pirate Ship",
         PageApes = "Gorilla Planet",
-        PagePrison = "Diamond Quest";
+        PagePrison = "Diamond Quest",
+        PageShield = "Troll / Shield";
 
     Tool[] tools;
 
@@ -465,6 +466,7 @@ public sealed partial class Fernlicht
                 -.3f,
                 .4f
             ),
+            Cfg(PageGear, nameof(Tuning.inventorSize), "Inventor monkey: size", "x", .5f, 2),
             Cfg(PageGear, nameof(Tuning.ropeChance), "Rope carrier drops it", "%", 0, 100, 80, 35),
             Cfg(
                 PageGear,
@@ -705,7 +707,7 @@ public sealed partial class Fernlicht
             Cfg(
                 PageAntenna,
                 nameof(Tuning.hintDragon),
-                "Key hint at the waiting dragon",
+                "Hint at the waiting dragon",
                 "",
                 0,
                 1,
@@ -717,6 +719,7 @@ public sealed partial class Fernlicht
             Cfg(PageKnights, nameof(Tuning.kingRest), "King and queen sit for", "s", 2, 300),
             Cfg(PageKnights, nameof(Tuning.realmVolume), "Castle volume", "x", 0, 2),
             Cfg(PageKnights, nameof(Tuning.realmGold), "Golden light", "", 0, 1),
+            Cfg(PageKnights, nameof(Tuning.realmLight), "Daylight (always day here)", "", 0, 1),
             Cfg(PageKnights, nameof(Tuning.realmRim), "Leaves at the screen edge", "", 0, 1),
             Cfg(PageCastle, nameof(Tuning.castleReach), "Rules apply within", "m", 5, 60),
             Cfg(
@@ -794,7 +797,7 @@ public sealed partial class Fernlicht
             Cfg(PageSea, nameof(Tuning.boatRudder), "Rudder", "1/s", .2f, 4),
             Cfg(PageSea, nameof(Tuning.boatGrip), "Grip in turns", "1/s", .3f, 10),
             Cfg(PageSea, nameof(Tuning.boatCamera), "Camera follows", "1/s", 0, 6),
-            Cfg(PageSea, nameof(Tuning.springSpin), "Springs spin", "1/s", 0, 12),
+            Cfg(PageSea, nameof(Tuning.springSpin), "Springs spin", "1/s", 0, 30),
             Cfg(PageSea, nameof(Tuning.reefSee), "Reef visible within", "m", 15, 90),
             Cfg(PageSea, nameof(Tuning.reefGlow), "Glow of the reef", "x", 0, 3),
             Cfg(PageSea, nameof(Tuning.fishSize), "Fish size", "x", .3f, 3),
@@ -850,6 +853,9 @@ public sealed partial class Fernlicht
             Cfg(PageShip, nameof(Tuning.warpSpeed), "Top speed", "m/s", 100, 3000),
             Cfg(PageApes, nameof(Tuning.apeLight), "Brightness", "", 0, 1),
             Cfg(PageApes, nameof(Tuning.apeFog), "Haze", "x", 0, 2),
+            Cfg(PageApes, nameof(Tuning.apeJungle), "Undergrowth", "x", 0, 3),
+            Cfg(PageApes, nameof(Tuning.apeBeasts), "Green animals", "", 0, 6, whole: true),
+            Cfg(PageApes, nameof(Tuning.apeParrots), "Green parrots", "", 0, 24, whole: true),
             Cfg(PageApes, nameof(Tuning.apeGold), "Golden light", "", 0, 1),
             Cfg(PageApes, nameof(Tuning.poleSpin), "X-pole: rotation", "rad/s", 0, 3),
             Cfg(PageApes, nameof(Tuning.sacrificeTime), "King arrives after", "s", 3, 40),
@@ -900,6 +906,11 @@ public sealed partial class Fernlicht
             Cfg(PageElves, nameof(Tuning.elfDust), "Fairy dust", "x", 0, 2),
             Cfg(PageElves, nameof(Tuning.elfWarmth), "Fire elephant: warmth", "HP/s", 0, 20),
             Cfg(PageElves, nameof(Tuning.elfVolume), "Elves volume", "x", 0, 2),
+            Cfg(PageElves, nameof(Tuning.emberTrunk), "Fire elephant: trunk length", "x", .5f, 3),
+            Cfg(PageElves, nameof(Tuning.emberJet), "Fire elephant: jet of fire", "x", 0, 3),
+            Cfg(PageElves, nameof(Tuning.emberReach), "Fire elephant: jet reaches", "", .1f, 1),
+            Cfg(PageJungle, nameof(Tuning.apeSlamRadius), "Gorilla: leap hits within", "m", 0, 20),
+            Cfg(PageJungle, nameof(Tuning.apeSlamPower), "Gorilla: leap area damage", "HP", 0, 50),
             Cfg(PageJungle, nameof(Tuning.apeRest), "Gorilla: time between blows", "s", .3f, 4),
             Cfg(PageJungle, nameof(Tuning.apeWade), "Gorilla: deepest wading", "m", -1.9f, -.9f),
             Cfg(PageSkills, nameof(Tuning.xp), "Training rate", "x", 0, 25),
@@ -1573,6 +1584,7 @@ public sealed partial class Fernlicht
             Volume("effects", "Effects", () => effects, v => effects = v),
         };
         list.AddRange(HintTools());
+        list.AddRange(TaleTools());
         foreach (AnimalTuning animal in animalTunings)
         {
             AnimalTuning a = animal;
@@ -1664,6 +1676,21 @@ public sealed partial class Fernlicht
                     true
                 )
             );
+            if (BossKind(a) >= 0)
+                list.Add(
+                    Beast(
+                        a,
+                        "hours",
+                        "Appears (0 night, 1 day, 2 always)",
+                        "",
+                        0,
+                        2,
+                        0,
+                        () => a.hours,
+                        v => a.hours = v,
+                        true
+                    )
+                );
             AddBehaviour(list, a);
             AddBlow(list, a);
             AddSpecials(list, a);
@@ -1811,6 +1838,8 @@ public sealed partial class Fernlicht
         }
         else if (animal.id == "yeti")
         {
+            Add(nameof(Tuning.yetiEveryMin), "Appears again after at least", "s", 0, 900);
+            Add(nameof(Tuning.yetiEveryMax), "Appears again after at most", "s", 0, 900);
             Add(nameof(Tuning.yetiCharge), "Saw ride speed", "m/s", 2, 20, 7, 10);
             Add(nameof(Tuning.yetiChargeTime), "Saw ride time", "s", .3f, 4);
             Add(nameof(Tuning.yetiSteer), "Saw ride steering", "rad/s", 0, 4, .5f, 1.4f);

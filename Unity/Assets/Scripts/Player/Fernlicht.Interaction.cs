@@ -58,7 +58,6 @@ public sealed partial class Fernlicht
             return;
         if (InRealm)
         {
-            OfferDragon();
             OfferStar();
             return;
         }
@@ -145,9 +144,6 @@ public sealed partial class Fernlicht
                 return;
             case ActionNextLine:
                 NextVisitLine();
-                return;
-            case ActionDragon:
-                RideHome();
                 return;
             case ActionFollow:
                 ToggleFollow();

@@ -90,6 +90,7 @@ public sealed partial class Fernlicht
         public float leapRest; // kurze Starre nach der Landung
         public Vector3 leapFrom;
         public Vector3 leapTo;
+        public Animal leapFoe; // Begleiter: Dieses Tier trifft er bei der Landung
         public float stuck; // Wespe: Zeit, seit der sie an einem Hindernis festhängt
         public NightState night; // nur bei Nachttieren, siehe Fernlicht.NightCreatures.cs
 
@@ -121,6 +122,7 @@ public sealed partial class Fernlicht
         public float respawn; // eigene Sekunden bis zur Wiederkehr, 0 = allgemeine Zeit der Seite Wildlife
         public float dropDay = -1; // eigene Drop-Wahrscheinlichkeit des Seesterns am Tag (%), -1 = Seite Respawn Item
         public float dropNight = -1; // dasselbe bei Nacht
+        public float hours; // nur Biom-Bosse: 0 = nachts, 1 = tagsüber, 2 = zu jeder Zeit
         public float glow = 1; // Faktor auf den Abstand, ab dem Augen und Leuchtmuster leuchten
         public float defaultDamage; // Vorgabe für den Reset
         public float defaultHp; // Vorgabe für den Reset

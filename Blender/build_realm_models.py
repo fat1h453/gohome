@@ -242,8 +242,7 @@ def buffalo_knight():
         a = -1.1 + 2.2 * k / 8
         body.spike((0.275 * math.sin(a), 0.02, 0.232 * math.cos(a)), (0.275 * math.sin(a), 0.075, 0.232 * math.cos(a)), 0.013, BRASS, BRASS, 5)
     body.box((0, -0.01, 0.245), (0.11, 0.08, 0.03), GOLD)
-    for s in SIDES:  # Holster am Oberschenkel
-        body.loft([((s * 0.285, -0.05, 0.02), 0.045, 0.075, leather), ((s * 0.300, -0.20, 0.0), 0.040, 0.065, leather), ((s * 0.305, -0.32, -0.01), 0.026, 0.035, dark)], 8)
+    # Die Holster haengen an der Hose: bufHolster in build_tale_models.py
     head = Model("bufHead")
     head.ball((0, 0.13, 0.03), (0.175, 0.185, 0.175), fur, 13, 9)
     head.loft([((0, 0.10, 0.12), 0.140, 0.130, fur), ((0, 0.06, 0.23), 0.110, 0.095, dark), ((0, 0.04, 0.295), 0.090, 0.070, dark)], 11)

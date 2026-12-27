@@ -64,6 +64,7 @@ public sealed partial class Fernlicht
             rightHand = DrawArm(1, look, breath);
         ropeHands[0] = parent.MultiplyPoint3x4(leftHand);
         ropeHands[1] = parent.MultiplyPoint3x4(rightHand);
+        DrawShieldOnArm(leftHand);
         DrawGlove(rightHand);
         DrawHeldItem(rightHand, leftHand);
         DrawCarried();
@@ -182,6 +183,12 @@ public sealed partial class Fernlicht
             arm = Lerp(arm, (s == 1 ? -1.03f : -.89f) + guardPitch, aiming) + recoil;
             elbow = Lerp(elbow, s == 1 ? -.53f : -.74f, aiming);
             side = Lerp(side, s == 1 ? .04f : .46f, aiming);
+            if (s < 0 && inuitWaves > 0)
+            {
+                arm = Lerp(arm, -2.75f, inuitWaves);
+                elbow = Lerp(elbow, -.25f, inuitWaves);
+                side = Lerp(side, .5f * Sin(clock * 9) - .15f, inuitWaves);
+            }
             Part("upper2", .277f * s, .43f, 0, arm, side);
             Vector3 joint = new Vector3(.277f * s, .43f, 0) + Bone(.297f, arm, side);
             Part("fore2", joint.x, joint.y, joint.z, arm + elbow, side);

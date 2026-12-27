@@ -51,6 +51,7 @@ public sealed partial class Fernlicht
         torchHeat = Mathf.MoveTowards(torchHeat, prisonTime < cfg.torchTime ? 1 : 0, dt * 2.4f);
         Vector3 cell = CellAt;
         float near = Dist(x - cell.x, z - cell.z);
+        TickCell(dt, near);
         torchSound -= dt;
         if (torchHeat > .3f && torchSound <= 0 && near < 30)
         {
@@ -301,6 +302,7 @@ public sealed partial class Fernlicht
             Rotation(spin, .03f * Sin(clock * .8f), .03f * Cos(clock * .7f)),
             Vector3.one * size
         );
+        cell *= CellWobble();
         BeginBright();
         DrawCaptive(cell);
         parent = cell;
@@ -399,7 +401,7 @@ public sealed partial class Fernlicht
                 Vector3.one
             );
         parent = head;
-        Put("head2", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        Put("head2Sad", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         for (int s = -1; s <= 1; s += 2)
         {
             Vector3 hand = seat.inverse.MultiplyPoint3x4(
@@ -463,7 +465,13 @@ public sealed partial class Fernlicht
                     JailInuit();
                 if (InRealm)
                     PopulateRealm();
-            }), ("Go to the ice cell", false, JumpToPrison));
+            }), ("Go to the ice cell", false, JumpToPrison), ("Hit the ice cell", story == StoryShove, () =>
+            {
+                if (!inuitJailed || !InKnightLand)
+                    JumpToPrison();
+                StrikeCell();
+            }));
+        DrawCraftTools();
     }
 
     void JumpToPrison()
@@ -477,7 +485,7 @@ public sealed partial class Fernlicht
         else
             PopulateRealm();
         dragonAct = DragonNone;
-        ufoParked = true; // damit es einen Heimweg gibt
+        ufoParked = ufoKey = true; // damit es einen Heimweg gibt
         WarpTo(RealmX + .6f, KeepZ + 5.4f, 0);
         yaw = dir = 3.1415927f;
     }

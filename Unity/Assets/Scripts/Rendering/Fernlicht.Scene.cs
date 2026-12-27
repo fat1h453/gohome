@@ -87,6 +87,7 @@ public sealed partial class Fernlicht
             return;
         }
         CameraPose();
+        SwayCamera();
         RideCamera(aspect);
         FarewellCamera();
         viewWidth = Mathf.Tan(fov * .5f * Mathf.Deg2Rad) * aspect;
@@ -147,6 +148,7 @@ public sealed partial class Fernlicht
             }
         }
         DrawFusion(aspect);
+        DrawDiamondShow(aspect);
         BubblePose(aspect);
         ProjectKey(aspect);
         state = paused;
@@ -403,6 +405,8 @@ public sealed partial class Fernlicht
     {
         if (!meshes.TryGetValue(id, out Mesh model))
             return;
+        if (dress != null && dress.TryGetValue(id, out string worn))
+            meshes.TryGetValue(worn, out model);
         Trait trait = TraitOf(id);
         Material mat;
         if (trait.kit)

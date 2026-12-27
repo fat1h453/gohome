@@ -18,7 +18,7 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-12 | Muss man gedroppte Gegenstände selbst aufheben? | Berühren genügt, für alle Gegenstände. Sie fliegen dann an ihren Platz am Rucksack. |
 | R-13 | Elf Kommentare der Figur waren bisher nur zu hören. Sollen sie auch als Sprechblase erscheinen? | Nein, wie bisher. Einschalten: Debug > Texts, "Show spoken comments". |
 | R-14 | Soll der Todesbildschirm den letzten Spielstand laden können? | Ja, umgesetzt. Danach geht es sofort weiter, ohne Pausemenü. |
-| R-15 | Was passiert nach dem Spielende mit dem Spielstand? Früher wurde er gelöscht. | Der letzte Stand vom Terminal bleibt liegen. |
+| R-15 | Was passiert nach dem Spielende mit dem Spielstand? Früher wurde er gelöscht. | Der letzte Stand vom Terminal bleibt liegen. Seit dem Plan `bc7a83c` löscht ihn erst ein neues Spiel. |
 | R-16 | Wie viel Leben hat die Figur nach der CO2-Beatmung? | 60 % (Cozy 80, Hard 45), dazu 6 Sekunden Schutz. Vorher waren es 30 %. |
 | R-17 | Wo steht die Figur auf, wenn sie mit getragenem Kanister über der Schlucht, am Seil oder in tiefem Wasser stirbt? | Am nächsten sicheren Punkt, dorthin wird sie getragen. |
 | R-18 | Sind Gürtel-LEDs, Antenne und Bedienfeld auch am neuen Winteranzug kaputt? | Ja. |
@@ -63,5 +63,13 @@ Entscheidungen des Auftraggebers. Ohne Antwort gilt die Standardannahme.
 | R-57 | Welche Gorillas stehen am Tempel? | Dieselben wie auf dem UFO, mit Piratenhut und Harpune. |
 | R-58 | Womit besiegt die Figur Wintertiere, wenn Schneebälle nicht mehr wirken? | Wölfe, Huskys und Eisbären gar nicht selbst, nur Inuit und Gorilla helfen. Regler `snowballWinter`: Anteil des Schadens, 0 bis 1. |
 | R-59 | Endet auch der dritte Kugelfisch ohne Schwarzbild? | Nein. Der frühere Plan verlangt dort die Bewusstlosigkeit vor dem Piratenschiff. |
-| R-60 | Bleibt der Inuit bis zum Fund des Diamanten weg? | Ja. Zu Hause ist er so lange nicht anzutreffen, sein Iglu steht leer. Den Diamanten gibt es noch nicht. |
+| R-60 | Bleibt der Inuit bis zum Fund des Diamanten weg? | Ja. Zu Hause ist er so lange nicht anzutreffen, sein Iglu steht leer. Der Diamant lässt sich inzwischen herstellen, die Befreiung steht noch in keinem Plan. |
 | R-61 | Wie weit folgen Fuchs und Eidechse? | Bis 32 m Abstand, 8 s lang ab dem letzten Angriff und nur in ihrem Biom. Alles einstellbar. |
+| R-62 | Für wen gilt die Wahrscheinlichkeit der Teile? | Je Versuch des Magneten (alle 1,5 s, 40 %) und je besiegtem Tier. Der Schnabel der Eule fällt zu 100 %. |
+| R-63 | Welche Tiere verlieren Flocke, Schraube und Muschel? | Wintertiere die Flocke, Wassertiere außer dem Questfisch die Muschel, Käfer die Schraube. Käfer leben im Spiel in der Wüste, der Magnet zieht die Schraube wie verlangt im Dschungel an. |
+| R-64 | Wehrt der Schild schon den ersten Wurf des Königs ab? | Nein. Der Wurf nach oben startet die Reise. Erst wenn der Inuit in der Zelle sitzt, prallt die Magie ab. |
+| R-65 | Was passiert, wenn man vor dem Magneten mit dem UFO heimfliegt? | Das UFO wartet beim Wrack und bringt die Figur wieder zur Burg. |
+| R-66 | Wie groß ist das UFO im Iglu? | Halb so groß wie sonst, in voller Größe verschwände das Iglu darunter. Es schrumpft im Anflug. Regler auf der Seite Troll / Shield. |
+| R-67 | Wird ein liegender Schild gespeichert? | Nein. Der Troll steht nach jeder Ankunft wieder am Feuer, der Schild lässt sich neu erkämpfen. Aufgehobene Gegenstände und Teile stehen im Spielstand. |
+| R-68 | Was macht der fertige Diamant? | Er wird nur gezeigt. Was danach geschieht, steht in keinem Plan. |
+| R-69 | Zwischen welchen Zeiten holt der Drache die Figur? | Wie bisher zufällig nach 2 bis 7 Minuten mit Antenne, ohne Taste. |

@@ -229,9 +229,10 @@ public static class FernTerminal
         }
         string last = Snapshot();
 
-        // Neues Spiel: beginnt bei null, der Spielstand bleibt, bis am Terminal gespeichert wird
+        // Neues Spiel: löscht den Spielstand und beginnt bei null
         Restart();
-        Expect(Snapshot() == last, "Neustart verändert den Spielstand");
+        foreach (string key in progress)
+            Expect(!PlayerPrefs.HasKey(key), key + " bleibt nach dem Neustart liegen");
         Start();
         Expect((int)Get("state") == 0, "Neustart setzt den Spielstand fort");
         string fresh = Progress();
@@ -247,15 +248,12 @@ public static class FernTerminal
         Set("characterHairStyle", 0);
         Call("SetCharacterPalette", 4);
         Call("SetCharacterAppearance");
-        Play("neues Spiel", last);
+        Play("neues Spiel", Snapshot());
         Start();
         Expect(
-            Progress() == wanted,
-            $"nach einem ungespeicherten neuen Spiel geladen {Progress()} statt {wanted}"
+            (int)Get("state") == 0 && (int)Get("stage") == 0,
+            "nach einem ungespeicherten neuen Spiel taucht der alte Spielstand wieder auf"
         );
-        Expect(Snapshot() == last, "ungespeichertes neues Spiel verändert den Spielstand");
-        Restart();
-        Start();
         SaveHere();
         Expect(Snapshot() != last, "neues Spiel lässt sich nicht speichern");
         Start();
@@ -303,11 +301,10 @@ public static class FernTerminal
                 $"Schluss {ending}: nach neuer Welt {Progress()} statt {sent}"
             );
         }
-        string finished = Snapshot();
         Restart();
         Start();
         Expect((int)Get("ending") == 0 && !(bool)Get("apeFollows"), "neues Spiel erbt den Schluss");
-        Expect(Snapshot() == finished, "neues Spiel löscht den gespeicherten Schluss");
+        Expect(!PlayerPrefs.HasKey("fernlicht.ending"), "neues Spiel behält den alten Schluss");
     }
 
     /// <summary>Spielstände aus früheren Versionen: ohne Zeitpunkt und ohne Aussehen, und das ganz alte Format.</summary>

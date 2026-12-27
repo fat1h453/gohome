@@ -61,7 +61,7 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 ## Speichern und Einstellungen
 
 - **P-25** Erledigt: Werte aus dem Debug-Menü gelten nur vorübergehend, bis man "Save" drückt.
-- **P-26** Erledigt: "Quit Game" und "Restart Game" verändern den Spielstand nicht mehr, auch nicht nach dem Ende.
+- **P-26** "Quit Game" verändert den Spielstand nicht. "Restart Game" löscht ihn seit dem Plan `bc7a83c` sofort und ohne Nachfrage.
 - **P-27** Änderungen an `companyName` oder `productName` machen vorhandene Spielstände unauffindbar.
 - **P-28** Die Statistik-Taste lässt sich auf bereits belegte Tasten legen.
 
@@ -131,3 +131,8 @@ Leistungsdaten vom Steam Deck liegen nicht vor. Vor Optimierungen zuerst messen.
 - **P-87** Eiszelle, Kugelfisch-Fahrt und Kraftmoment des Gorillas sind mit Einzelbildern geprüft, nicht in Echtzeit.
 - **P-88** Die plastischen Gesichter haben mehr Dreiecke. Auf Steam Deck und Android ungemessen.
 - **P-89** Angeln ohne Hinweis: Wer den Fisch nicht von allein mit der Angriffstaste fängt, kommt in der Quest nicht weiter. Der Plan will das so.
+- **P-90** Musik, Drachenrufe, Tierlaute und der Unterwasserklang der Diamantsuche sind nur technisch geprüft, nie nach Gehör. Lautstärken auf den Debug-Seiten der Orte.
+- **P-91** Troll, Magiestoß, Absturz, Werkstatt und Seegefecht sind mit Einzelbildern und Simulation geprüft, nicht in Echtzeit gespielt.
+- **P-92** Der Troll muss gegen einen Baum rennen. Auf der Wiese vor der Burg stehen nur wenige, ein Hinweis nennt sie einmal.
+- **P-93** Beim Absturz fliegt die Kamera kurz durch Baumkronen.
+- **P-94** Der Gorillaplanet hat deutlich mehr Pflanzen. Auf Steam Deck und Android ungemessen.

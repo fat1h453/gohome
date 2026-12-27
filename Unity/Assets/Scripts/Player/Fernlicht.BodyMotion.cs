@@ -465,6 +465,7 @@ public sealed partial class Fernlicht
         PoseFling();
         PoseCarried();
         PoseSlapped();
+        PoseShield();
         PoseStory();
         PoseSeat();
         PoseGaze(dt, jumped);

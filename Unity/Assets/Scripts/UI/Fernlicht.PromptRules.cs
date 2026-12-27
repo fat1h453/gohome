@@ -13,7 +13,6 @@ public sealed partial class Fernlicht
             ActionSit or ActionNextLine => cfg.hintIgloo,
             ActionCatchBee or ActionChest or ActionTakeRod => cfg.hintFinds,
             ActionTakeStar => cfg.hintStar,
-            ActionDragon => cfg.hintDragon,
             ActionStation => cfg.hintStation,
             ActionGrapple or ActionGrappleReturn => cfg.hintGrapple,
             _ => 1,

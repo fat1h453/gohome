@@ -50,7 +50,11 @@ public static partial class FernGear
             CheckFriends(expect);
             CheckJourney(expect);
             if (seed == 42)
+            {
                 CheckActs(expect);
+                CheckTale(expect);
+                CheckQuest(expect);
+            }
             UnityEngine.Object.DestroyImmediate(game.gameObject);
         }
     }
@@ -265,7 +269,7 @@ public static partial class FernGear
         Put(yeti, "health", 40f);
         float life = 40;
         for (int i = 0; i < 12 && (float)Of(ape, "health") > 0; i++)
-            Call("ApeHits", ape, yeti, 0f);
+            Call("ApeHits", ape, yeti, 0f, -1f);
         expect((float)Of(ape, "health") <= 0, "der Gorilla hält dem Jeti ohne Eisarme stand");
         expect(
             (float)Of(yeti, "health") >= life - .01f,
@@ -290,7 +294,7 @@ public static partial class FernGear
         Until(3, () => false);
         expect((float)Property("ApeSize") > 1.05f, "der Gorilla wächst nicht");
         for (int i = 0; i < 60 && (float)Of(yeti, "health") > 0; i++)
-            Call("ApeHits", ape, yeti, 0f);
+            Call("ApeHits", ape, yeti, 0f, -1f);
         expect((float)Of(yeti, "health") <= 0, "auch mit Eisarmen besiegt er den Jeti nicht");
     }
 
@@ -370,14 +374,15 @@ public static partial class FernGear
             far = new Vector2((float)Get("x") - centre, (float)Get("z")).magnitude;
             expect(far < 61, $"die Figur fällt bei {far:0} m von der Insel");
         }
-        // Mit E zurück
+        // Mit einem Sprung auf seinen Rücken zurück
         var bed = (Vector3)Get("dragonAt");
         Set("x", bed.x);
-        Set("z", bed.z + 4);
+        Set("z", bed.z + 5);
         Set("y", 0f);
-        Until(.5f, () => false);
-        expect((int)Get("action") == 23, "am Drachen erscheint kein Tastenhinweis");
-        Call("Interact");
+        Until(3, () => false);
+        expect((float)Get("dragonOffer") >= 1, "der Drache bietet seinen Rücken nicht an");
+        Set("jump", true);
+        expect(Until(2, () => (bool)Get("dragonRidden")), "der Sprung auf den Drachen misslingt");
         expect(Until(120, () => !(bool)Property("InRealm")), "der Drache fliegt nicht zurück");
         expect(
             Until(60, () => (int)Get("dragonAct") == 5 && (bool)Get("grounded")),

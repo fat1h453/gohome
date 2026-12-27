@@ -41,7 +41,8 @@ public sealed partial class Fernlicht
     }
 
     bool Wrathful(Folk f) =>
-        story >= StoryBind && story <= StoryToss && (f == wrathKing || f == wrathQueen);
+        story >= StoryBind && story <= StoryToss && (f == wrathKing || f == wrathQueen)
+        || story >= StoryShove && story <= StoryHurl && f == wrathKing;
 
     /// <summary>Beide stehen auf und wenden sich der Figur zu.</summary>
     void TickWrathful(Folk f, float dt)
@@ -112,10 +113,7 @@ public sealed partial class Fernlicht
         else
             stops.Add(from + Vector3.up * (top * .4f));
         stops.Add(new Vector3(RealmX, top, 13));
-        PlanPath(stops);
-        tossPath.Clear();
-        tossPath.AddRange(dragonPath);
-        tossLength = (tossPath.Count - 1) * WaySpacing;
+        PlanTossPath(stops);
         StartStory(StoryToss);
         grounded = false;
         Sound("royalToss", cfg.realmVolume);
@@ -131,6 +129,20 @@ public sealed partial class Fernlicht
         dragonGrip = 0;
         StartAct(DragonDuels);
         Sound("dragonRoar", .55f * cfg.dragonVolume);
+    }
+
+    /// <summary>Flugbahn der Figur. Die des Drachen bleibt unberührt.</summary>
+    void PlanTossPath(List<Vector3> stops)
+    {
+        var keep = new List<Vector3>(dragonPath);
+        float way = dragonWay;
+        PlanPath(stops);
+        tossPath.Clear();
+        tossPath.AddRange(dragonPath);
+        tossLength = (tossPath.Count - 1) * WaySpacing;
+        dragonPath.Clear();
+        dragonPath.AddRange(keep);
+        dragonWay = way;
     }
 
     Vector3 TossPoint(float along)
@@ -319,6 +331,11 @@ public sealed partial class Fernlicht
     /// <summary>Hände des Königspaars im Zorn, im Raum des Beckens.</summary>
     void WrathHands(Folk f, int s, ref Vector3 hand, ref Vector3 point)
     {
+        if (story >= StoryShove)
+        {
+            ShoveHands(s, ref hand, ref point);
+            return;
+        }
         if (f == wrathQueen)
         {
             // Beide Arme breit, beim Verschießen nach vorne

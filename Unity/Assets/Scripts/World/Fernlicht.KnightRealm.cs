@@ -47,6 +47,11 @@ public sealed partial class Fernlicht
         bool bridge = c > 0 && Abs(a) < 2.05f;
         // Die Kuppel des geparkten UFOs, hinein geht es nur im Sprung
         float dome = ufoParked ? 2.5f - Dist(a - parkSpot.x, c - parkSpot.z) - 2.36f : -9;
+        // Die Eiszelle ist fest, auch wenn sie schwebt
+        if (inuitJailed)
+            dome = Max(dome, CellRadius + .35f - Dist(a - CellSpot.x, c - CellSpot.z) - 2.36f);
+        // Das Lagerfeuer des Trolls
+        dome = Max(dome, 1.05f - Dist(a - CampSpot.x, c - CampSpot.y) - 2.36f);
         float moat = bridge ? -9 : Min(far - 29.3f, 35.7f - far) - 2;
         return Max(dome, Max(far - 61, moat));
     }
@@ -81,6 +86,8 @@ public sealed partial class Fernlicht
             Block(RealmBarrels[i].x, RealmBarrels[i].y, .8f, .8f, .9f);
         foreach (Vector2 tree in RealmTrees)
             Block(tree.x, tree.y, .6f, .6f, 3);
+        PlaceApeTrees();
+        PlaceApothecary((a, c, wide, deep, high) => Block(a, c, wide, deep, high));
     }
 
     static readonly Vector2[] RealmBarrels =
@@ -263,7 +270,9 @@ public sealed partial class Fernlicht
             );
         }
         DrawKnights();
+        DrawApothecary();
         DrawPrison();
+        DrawTrollCamp();
     }
 
     void DrawTorch(float a, float c)
