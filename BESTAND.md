@@ -49,15 +49,19 @@ Die neue Geschichte setzt hier an. Eine spätere Übergabe an die Königin ände
 
 | Abschnitt | Verhalten | Code unter `Unity/Assets/Scripts` |
 |---|---|---|
-| Figureneditor | Der Roboter schwebt im All. Die Figur steht in seinem offenen Bauch. Rumpf breit und hoch, Kopf, Arme und Beine kurz. | `Rendering/CapsuleBot`, `Story/CapsuleLaunch` |
-| Start | Beide Türhälften schließen, der linke Unterarm kommt hoch, der rechte Zeigefinger drückt dreimal den grünen Knopf. Das Flugzeug kommt, der Roboter steigt auf und fliegt mit. 6,8 s, jede Taste überspringt. | `Story/CapsuleLaunch` |
-| Bruchlandung | Beim Aufprall fliegen alle Teile auseinander und verglühen. Der linke Arm landet genau in der Ruhelage des Speicherarms. Die Kamera folgt ihm. | `Rendering/CapsuleBot`, `Rendering/Camera` |
+| Figureneditor | Der Roboter schwebt im All. Die Figur steht in seinem offenen Bauch. Sein Kopf ist das noch heile Speicherterminal, Augen und Mund leuchten auf der Bildröhre. Rumpf breit und hoch, Arme und Beine kurz. Über den Haaren der Figur bleibt in der Kabine Luft. Darunter steht einstellbarer Text. Der Kopf folgt der Maus, mit Controller schaut er sich um. | `Rendering/CapsuleBot`, `Rendering/CapsuleService`, `Story/CapsuleLaunch` |
+| Drehen | Dreht sich die Figur, formt der Roboter die rechte Hand zum Werkzeug und dreht am Zahnrad mit. Die Hand steigt hinter dem Rad hoch, geht darüber nach vorne und greift von oben in die Zähne, zurück genauso. An jedem Zahn klackt eine Sperrklinke. | `Rendering/CapsuleService` |
+| Auswahl | Bei jeder Auswahl schlägt er ohne Ausholen mit der Faust auf den roten Knopf an seinem Kopf, es scheppert blechern. Jeder Klick löst einen Treffer aus. Roboter und Figur wackeln einmal gemeinsam. | `Rendering/CapsuleService`, `UI/CharacterEditor` |
+| Kleidung | Im Editor fabrikneu. Nach der Bruchlandung zerrissen: Unterarmdisplay gesprungen, Rückengerät zerkratzt, linker Atembehälter schräg abgerissen, HP-Glas mit Sprung, Schneeanzug geflickt und fleckig. | `Rendering/CapsuleService`, `Blender/hero_player.py` |
+| Gesicht | Im Editor sauber. Nach der Bruchlandung genähte Narben an Stirn und Wange, Schnitte an Braue, Nase, Schläfe und Kinn, dazu Schmutz und Ruß. Das gilt für alle Ausdrücke, auch im Schlaf und unter der Kapuze. | `Player/Expression`, `Rendering/PersonRendering`, `Blender/hero_player.py` |
+| Start | Beide Türhälften schließen, der linke Unterarm kommt hoch, der rechte Zeigefinger drückt dreimal den grünen Knopf. Danach salutiert er. Das Flugzeug kommt, der Roboter legt sich bäuchlings auf das Dach und zündet seine Rückendüsen. Rund 9 s, jede Taste überspringt. | `Story/CapsuleLaunch` |
+| Bruchlandung | Beim Aufprall fliegen alle Teile auseinander und verglühen. Der linke Arm landet genau in der Ruhelage des Speicherarms. Der Kopf reißt ab, verliert eine Ecke und schwebt am Ende genau dort, wo das Speicherterminal steht. Die Kamera folgt dem Arm. | `Rendering/CapsuleBot`, `Rendering/Camera` |
 
-Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/RobotArm`). Speicherstände und `SaveSession` bleiben unverändert. Beim Laden eines Spielstands entfällt der Ablauf.
+Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/RobotArm`). `botHead` und `termFrame` entstehen aus derselben Form, einmal heil und einmal mit Bruchstelle. Spielfigur, Roboter und Terminal liegen in `HeroModels.bytes`. Speicherstände und `SaveSession` bleiben unverändert. Beim Laden eines Spielstands entfällt der Ablauf.
 
 ## Suche im Debug-Menü
 
-Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen 82 Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md).
+Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen 89 Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md).
 
 ## Umsetzung von KI-PLAN.md
 
@@ -85,3 +89,17 @@ Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md). Pfade begin
 | 18 | Ob Atmungskanister Levelpunkte geben, ist einstellbar. | `Creatures/Apothecary` | Wreck and Flight |
 | 19 | Der König stößt die Figur auch mit Diamant im Gepäck vor das Tor, wenn sie ihn angreift. | `Story/RoyalShove` | bestehende Werte |
 | 20 | Die Zelle prallt an Himmelskörpern ab, taumelt, wird überschallschnell und schlägt mit Krater ein. Auf dem Autoplaneten: Schrottplatz mit Bagger und Kran, lebende Autos, Bettler mit Bechern, Grenze und reiche Hälfte. Beide Insassen schreien mit verzerrten Gesichtern. | `Story/CrownFlight`, `Story/CellTumble`, `World/CarPlanet`, `Rendering/Voyage`, `Rendering/PersonRendering` | Cell Tumble, Panic Faces, Scrapyard, Living Cars, Rich and Poor |
+
+## Neuer Planstand · Zuordnung zur Umsetzung
+
+Die Übersicht oben beschreibt den bisherigen Quellstand. Für die neuen Aufträge sind insbesondere diese vorhandenen Einstiegspunkte relevant.
+
+| Bereich | Einstieg |
+|---|---|
+| Roboterschlag und Bild | Rendering/Fernlicht.CapsuleService.cs |
+| Charaktereditor | UI/Fernlicht.CharacterEditor.cs und Player/Fernlicht.Appearance.cs |
+| Zellflug | Story/Fernlicht.CellTumble.cs und Story/Fernlicht.CrownFlight.cs |
+| Autoplanet | World/Fernlicht.CarPlanet.cs |
+| Jump Boost | Player/Fernlicht.JumpBoots.cs |
+
+Die neuen Modelle, Posen und Abläufe sind als Aufgaben in KI-PLAN2.md und KI-PLAN3.md beschrieben. Ihre Umsetzung ist noch zu prüfen.

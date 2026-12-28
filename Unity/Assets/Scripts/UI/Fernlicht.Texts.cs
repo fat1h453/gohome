@@ -836,6 +836,7 @@ public sealed partial class Fernlicht
         ("look.fullBody", TextLook, "Show full body", "Full body"),
         ("look.winter", TextLook, "Winter view", "Winter view"),
         ("look.start", TextLook, "Start button", "Start expedition"),
+        ("look.terminal", TextLook, "Robot screen", "// Initializing Traveler ..."),
         ("launch.skip", TextLook, "Skip the launch", "Press any button to skip"),
         // Bedienhinweise am unteren Rand der Fenster
         (

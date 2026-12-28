@@ -120,6 +120,8 @@ public sealed partial class Fernlicht
         public float faceWounded = .45f; // ab hier verletzt
         public float faceCritical = .2f; // ab hier kritisch
         public float facePreview = 0; // Ausdruck festhalten: 0 = nach HP, 1 = gesund bis 4 = kritisch
+        public float faceScars = 3; // Narben nach der Bruchlandung, 0 = keine bis 3 = alle
+        public float faceDirt = 3; // Schmutz im Gesicht, ebenso
         public float ledGlow = 1; // Helligkeit der LEDs am Gürtel
         public float ledFlicker = 1; // Tempo ihres Flackerns, 0 = gleichmäßig
         public float ledWorking = 5; // so viele der acht LEDs leuchten noch

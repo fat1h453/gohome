@@ -6,6 +6,7 @@ public sealed partial class Fernlicht
     bool portrait; // Nahaufnahme im Figureneditor
     bool previewWinter; // Vorschau des Schneeanzugs
     float turnAngle = -.22f; // Drehung der Figur im Editor
+    float editorEdge; // rechter Rand des Fensters als Anteil der Bildbreite
     bool turning; // Figur wird gerade mit Maus oder Finger gedreht
 
     // Schlüssel der Texte
@@ -24,6 +25,7 @@ public sealed partial class Fernlicht
     void DrawCharacterEditor()
     {
         Rect window = Place(490, 678, characterScale, new Vector2(.03f, .5f));
+        editorEdge = window.xMax / Mathf.Max(1, ScreenW);
         DrawWindow(window, Txt("look.title"));
         LookRow(62, Txt("look.model"), ref characterGender, modelNames);
         LookRow(136, Txt("look.skin"), ref characterSkinTone, null, SkinToneColors);
@@ -33,7 +35,10 @@ public sealed partial class Fernlicht
         if (MenuButton(At(28, 492, 213, 42), Txt(portrait ? "look.fullBody" : "look.portrait")))
             portrait = !portrait;
         if (MenuButton(At(249, 492, 213, 42), Txt("look.winter"), previewWinter))
+        {
             previewWinter = !previewWinter;
+            SmashButton();
+        }
         if (MenuButton(At(28, 550, 434, 58), Txt("look.start"), true, 23))
             LaunchCapsule();
         DrawHints(At(28, 622, 434, 24), Txt("hint.look.pad"), Txt("hint.look.keys"));
@@ -82,6 +87,7 @@ public sealed partial class Fernlicht
                 value = i;
                 RememberLook();
                 SetCharacterAppearance();
+                SmashButton();
             }
             if (tones != null)
                 Fill(At(35 + i * width, top + 35, width - 22, 28), tones[i]);

@@ -35,3 +35,9 @@ Bei Regen könnten sich die Schmetterlinge unter dem Monitor sammeln und ihn tie
 ## Erinnerung an den Kapselroboter
 
 Der Arm am Wrack könnte beim ersten Speichern kurz den Rufton vom Start spielen. In der Nähe läge ein Türstück mit halbem Bullauge als stummer Hinweis darauf, wer die Figur hergebracht hat.
+
+## Ergänzende Ideen zum neuen Plan
+
+- Beim Übergang von der Kriegsmusik zur Trompetenmusik einen kurzen, einstellbaren Übergang vorsehen.
+- Bei der Kranbergung die Silhouette der Zelle und die Gesichter beider Figuren im Bild halten.
+- Für den Random-Knopf die vorhandenen zulässigen Charakterkombinationen verwenden.

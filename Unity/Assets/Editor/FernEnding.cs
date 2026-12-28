@@ -191,7 +191,8 @@ public static class FernEnding
                 {
                     float before = (float)Get("life");
                     Call("Sim", Step);
-                    hurt |= (float)Get("life") < before - 1; // die Atemluft wird nur langsam weniger
+                    // Die Atemluft wird nur langsam weniger. Bisse der Riesenschnecke zählen nicht, sie bleibt feindlich
+                    hurt |= (float)Get("life") < before - 1 && !NightCreatureNear();
                     angry |= (bool)Of(animal, "angry");
                 }
                 Expect(!angry, Of(animal, "id") + " greift noch an");
@@ -232,14 +233,14 @@ public static class FernEnding
             monkeys = 0;
         foreach (object animal in Creatures)
         {
-            if ((int)Of(animal, "kind") != KindMonkey)
+            if ((int)Of(animal, "kind") != KindMonkey || Works(animal))
                 continue;
             monkeys++;
             if (Gap(animal, rock.x, rock.z) < 2.9f)
                 helpers++;
         }
         Expect(
-            helpers == monkeys && monkeys >= 3,
+            helpers == monkeys && monkeys >= 2,
             $"nur {helpers} von {monkeys} Affen helfen am Felsen"
         );
     }
@@ -278,11 +279,26 @@ public static class FernEnding
             "der Gorilla ist nicht befreit"
         );
         Expect((int)Get("jungleScene") == 1, "die Tiere bedanken sich nicht");
+        object worker = Get("inventor");
+        float wx = (float)Of(worker, "x"),
+            wz = (float)Of(worker, "z");
         Play(7);
+        Expect(!Works(worker) || Gap(worker, wx, wz) < 16, "der Dank reißt den Entwickler-Affen von der Arbeit weg");
         Expect(Gathered(out string missing), "beim Dank fehlt " + missing);
         // Wer die Stiefel nie gewonnen hat, bekommt sie geschenkt. Der Rest des Danks läuft hier noch ab.
         Play((float)Of(cfg, "thanksTime"));
         Expect((int)Get("jungleScene") == 0, "der Dank endet nicht");
+    }
+
+    /// <summary>Der Entwickler-Affe arbeitet ab dem Frieden am Wrack und macht bei den Szenen nicht mit.</summary>
+    static bool Works(object animal) => (bool)Call("Crafting", animal);
+
+    static bool NightCreatureNear()
+    {
+        foreach (object animal in Creatures)
+            if (Of(animal, "night") != null && Dist((float)Of(animal, "x"), (float)Of(animal, "z")) < 12)
+                return true;
+        return false;
     }
 
     static bool Gathered(out string missing)
@@ -292,6 +308,8 @@ public static class FernEnding
         {
             int kind = (int)Of(animal, "kind");
             if (kind != KindLizard && kind != KindMonkey && kind != KindGorilla)
+                continue;
+            if (Works(animal))
                 continue;
             float gap = Dist((float)Of(animal, "x"), (float)Of(animal, "z"));
             if (gap > 7.5f)
@@ -394,6 +412,8 @@ public static class FernEnding
             int kind = (int)Of(animal, "kind");
             if (kind != KindLizard && kind != KindMonkey && kind != KindGorilla)
                 continue;
+            if (Works(animal))
+                continue;
             Stand((float)Of(animal, "x") + 1.5f, (float)Of(animal, "z"));
             Set("invul", 0f);
             // Der Weg zum Schlafbaum darf dauern: Die Entfernung ist zufällig, und nach 30 s ohne Ankunft geht ein Affe
@@ -403,9 +423,17 @@ public static class FernEnding
                 i < 90 * 100 && (i < 200 || (float)Of(Of(animal, "mood"), "sleep") < .9f);
                 i++
             )
+            {
+                Set("life", 100f); // sonst erstickt die Figur und alles steht still
                 Call("Sim", Step);
+            }
             if ((float)Of(Of(animal, "mood"), "sleep") < .9f)
-                awake += Of(animal, "id") + " ";
+            {
+                object tree = Of(animal, "playTree");
+                awake +=
+                    $"{Of(animal, "id")} (Schritt {Of(animal, "play")}, Pause {Of(animal, "playPause"):0.0}"
+                    + (tree == null ? ") " : $", Baum {Gap(animal, (float)Of(tree, "x"), (float)Of(tree, "z")):0.0} m) ");
+            }
         }
         Expect(awake == "", "nachts schläft nicht: " + awake);
         Call("SetDayMode", 1);

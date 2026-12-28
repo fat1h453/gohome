@@ -302,7 +302,7 @@ public sealed partial class Fernlicht
         int place = 0,
             count = 0;
         for (int i = 0; i < creatures.Count; i++)
-            if (creatures[i].kind == KindMonkey)
+            if (creatures[i].kind == KindMonkey && !Crafting(creatures[i]))
             {
                 if (i < index)
                     place++;

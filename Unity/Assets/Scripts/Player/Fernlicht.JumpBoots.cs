@@ -308,6 +308,12 @@ public sealed partial class Fernlicht
             figureTurn = Matrix4x4.Translate(pivot)*Matrix4x4.Rotate(q)*Matrix4x4.Translate(-pivot);
         }
         LayFigure(a, h, c);
+        if (characterEditorOpen)
+        {
+            // Der Schlag auf den Knopf erschüttert Roboter und Figur gemeinsam
+            figureTurn = BotJolt(new Vector3(a, h, c));
+            figureMoved = true;
+        }
     }
 
     bool figureTilted; // die Figur wurde im letzten Aufruf gedreht gezeichnet

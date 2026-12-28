@@ -22,6 +22,10 @@ public sealed partial class Fernlicht
         "face13",
     };
 
+    // Spuren der Bruchlandung nach Geschlecht * 3 + Stufe, sie liegen über jedem Ausdruck
+    static readonly string[] ScarModels = { "scar01", "scar02", "scar03", "scar11", "scar12", "scar13" },
+        GrimeModels = { "grime01", "grime02", "grime03", "grime11", "grime12", "grime13" };
+
     static readonly string[] SleepingFaces = { "face04", "face14" };
 
     int faceStage = FaceHealthy; // aktueller Ausdruck

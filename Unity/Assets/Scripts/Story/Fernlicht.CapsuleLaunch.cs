@@ -1,18 +1,20 @@
 using UnityEngine;
 
-// Start aus dem Figureneditor: Der Kapselroboter schließt seinen Bauch, wählt am Unterarm das Flugzeug, steigt auf und
-// fliegt davon. Danach beginnt die Absturzsequenz. Jede Taste überspringt den Ablauf. Gezeichnet in
-// Rendering/Fernlicht.CapsuleBot.cs, Regler: Debug-Seite Capsule Robot.
+// Start aus dem Figureneditor: Der Kapselroboter schließt seinen Bauch, wählt am Unterarm das Flugzeug, salutiert,
+// legt sich bäuchlings auf das Dach und fliegt als zusätzliches Triebwerk mit. Danach beginnt die Absturzsequenz. Jede Taste überspringt den Ablauf. Gezeichnet in
+// Rendering/Fernlicht.CapsuleBot.cs, Regler: Debug-Seite Robot Launch.
 public sealed partial class Fernlicht
 {
     // Zeitmarken in Sekunden bei Tempo 1
     const float BotSealed = 1.2f, // Bauch zu
         BotArmUp = 1.9f, // Unterarm mit Terminal ist oben
         BotCalled = 3, // letzter Druck auf den Knopf
-        BotShipCome = 3.2f, // Flugzeug taucht auf
-        BotDocked = 5.2f, // Roboter steht auf dem Flugzeug
-        BotLeave = 5.5f,
-        BotGone = 6.8f; // Bild ist dunkel, der Absturz beginnt
+        BotSalutes = 3.55f; // nach dem Ruf hebt er die Hand zum Gruß
+    float BotSaluted => BotSalutes + cfg.botSaluteTime; // Hand ist wieder unten
+    float BotShipCome => BotSaluted + .1f; // Flugzeug taucht auf
+    float BotDocked => BotShipCome + 2; // Roboter liegt auf dem Dach
+    float BotLeave => BotDocked + .35f;
+    float BotGone => BotLeave + 1.3f; // Bild ist dunkel, der Absturz beginnt
     const float BotShipYaw = -.75f; // Flugrichtung
     static readonly float[] BotTaps = { 2.15f, 2.55f, BotCalled };
 
@@ -39,6 +41,7 @@ public sealed partial class Fernlicht
         if (!characterEditorOpen)
             return;
         botClock += Min(dt, .05f);
+        TickBotService(dt);
         if (launchTime < 0)
             return;
         float before = launchTime;
@@ -51,6 +54,10 @@ public sealed partial class Fernlicht
                 Sound("botKey", cfg.botVolume);
         if (Passed(BotCalled + .1f))
             Sound("botCall", cfg.botVolume);
+        if (cfg.botSaluteTime > .2f && Passed(BotSalutes + .12f))
+            BotSound("botSalute", cfg.botSaluteGain);
+        if (Passed(BotLeave))
+            Sound("jet", .5f * cfg.botVolume * Min(1.5f, cfg.botLieThrust)); // seine eigenen Düsen
         if (Passed(BotShipCome + .3f))
             Sound("jet", .6f * cfg.botVolume);
         if (Passed(BotDocked))
@@ -72,13 +79,15 @@ public sealed partial class Fernlicht
     {
         Illuminate();
         // Auf schmalen Bildschirmen weiter weg, damit neben dem Fenster beide Arme Platz haben
-        float far = cfg.botView * Max(1, 1.6f / Max(.5f, aspect)),
-            d = portrait ? 1.44f : far,
+        // Ein großes Fenster schiebt den Roboter nach rechts und macht ihn kleiner, Zahnrad und Knopf bleiben sichtbar
+        float room = Mathf.Clamp((.98f - editorEdge) / .55f, .45f, 1),
+            far = cfg.botView * Max(1, 1.6f / Max(.5f, aspect)) / room,
+            d = portrait ? 1.62f : far,
             focus = portrait ? 1.66f : cfg.botFocus,
-            side = (portrait ? .145f : .122f) * aspect * d,
+            side = .344f * (1 - (portrait ? .674f : .645f) * room) * aspect * d, // .344 = halber Öffnungswinkel
             bob = portrait || mild ? 0 : cfg.botHover * Sin(botClock * .9f);
         var home = new Vector3(side, bob, 0);
-        Matrix4x4 root = Matrix4x4.TRS(home, Rotation(3.141593f, 0, 0), Vector3.one);
+        Matrix4x4 root = BotJolt(home) * Matrix4x4.TRS(home, Rotation(3.141593f, 0, 0), Vector3.one);
         BotPose pose = BotIdle();
         Matrix4x4 ship = Matrix4x4.identity;
         if (launchTime >= 0)
@@ -86,7 +95,7 @@ public sealed partial class Fernlicht
         if (cfg.botLight > 0)
         {
             // Kabinenlicht, sonst läge die Figur im Schatten des Rumpfs
-            OfferLight(side, 1.9f, -.75f, cfg.botLight, -2);
+            OfferLight(side, 1.9f + BotRise, -.75f, cfg.botLight, -2);
         }
 
         LaunchCamera(home, focus, d, ship);
@@ -97,7 +106,9 @@ public sealed partial class Fernlicht
         if (launchTime < BotSealed)
         {
             float turn = launchTime < 0 ? turnAngle : Mathf.LerpAngle(turnAngle * Mathf.Rad2Deg, 0, LaunchPart(0, .5f)) * Mathf.Deg2Rad;
+            dress = FreshDress();
             Person(side, bob + .02f, 0, 3.14159f + turn, previewWinter ? 1 : 0, false);
+            dress = null;
         }
         if (launchTime >= 0)
             DrawLaunchEffects(root, pose, key, ship);
@@ -109,49 +120,69 @@ public sealed partial class Fernlicht
         float t = launchTime,
             raise = LaunchPart(BotSealed, BotArmUp) * (1 - LaunchPart(BotCalled + .15f, BotCalled + .8f)),
             tap = LaunchPart(BotSealed + .3f, BotTaps[0] - .05f) * (1 - LaunchPart(BotCalled + .1f, BotCalled + .5f)),
-            turn = LaunchPart(4, 5);
+            turn = LaunchPart(BotDocked - 1.25f, BotDocked);
         p.door = 1 - LaunchPart(.12f, BotSealed - .05f);
         p.blink *= 1 - Sat(t * 2);
-        p.leg *= 1 - LaunchPart(4.6f, BotDocked);
-        p.left = Vector3.Lerp(p.left, new Vector3(-.72f, 1.42f, 1.5f), raise);
+        p.leg *= 1 - LaunchPart(BotDocked - .6f, BotDocked);
+        p.left = Vector3.Lerp(p.left, new Vector3(-.72f, 1.42f + BotRise, 1.5f), raise);
         p.leftUp = raise;
         p.press = 0;
         foreach (float mark in BotTaps)
             p.press = Max(p.press, Sat(1 - Abs(t - mark - .04f) * 9));
-        p.right = Vector3.Lerp(p.right, new Vector3(.42f, 1.5f, 1.34f), tap);
+        p.right = Vector3.Lerp(p.right, new Vector3(.42f, 1.5f + BotRise, 1.34f), tap);
         if (tap > .55f)
         {
             // Der Finger wartet knapp über dem Knopf und taucht bei jedem Druck hinunter
-            Vector3 over = new Vector3(-.95f, 2.12f - .14f * p.press, 1.12f);
+            Vector3 over = new Vector3(-.95f, 2.12f + BotRise - .14f * p.press, 1.12f);
             p.tap = Vector3.Lerp(p.right + new Vector3(-.6f, .25f, .1f), over, Sat((tap - .55f) / .4f));
         }
         p.headTurn = Lerp(p.headTurn, -.42f, raise);
         p.headTilt = Lerp(p.headTilt, .34f, raise);
-        // Wenn das Flugzeug kommt, breitet er die Arme aus und dreht sich in Flugrichtung
-        float balance = turn * (1 - .5f * LaunchPart(BotDocked, BotLeave));
-        p.left += new Vector3(-.12f, .75f, .1f) * balance;
-        p.right += new Vector3(.12f, .75f, .1f) * balance;
+        // Militärischer Gruß: flache Hand an die Kante des Bildschirms, Kopf und Beine still
+        float salute = cfg.botSaluteTime > .2f
+            ? LaunchPart(BotSalutes, BotSalutes + .28f) * (1 - LaunchPart(BotSaluted - .3f, BotSaluted))
+            : 0;
+        if (salute > 0)
+        {
+            p.right = Vector3.Lerp(p.right, new Vector3(1.66f, 2.93f + BotRise, .5f), salute) + Vector3.forward * (.35f * Sin(salute * 3.141593f));
+            p.rightTurn = AlongX(new Vector3(-.78f, .60f, -.12f), new Vector3(.45f, .55f, .70f));
+            p.rightAim = salute;
+            p.rightCurl = Lerp(p.rightCurl, -.24f, salute);
+            p.headTurn *= 1 - salute;
+            p.headTilt = Lerp(p.headTilt, -.07f, salute);
+            p.leg *= 1 - salute;
+        }
+        // Wenn das Flugzeug kommt, dreht er sich in Flugrichtung und legt sich auf das Dach
+        BotPose lying = BotLying();
+        float settle = LaunchPart(BotDocked - 1, BotDocked + .15f);
+        p.left = Vector3.Lerp(p.left, lying.left, settle) + new Vector3(-.4f, 0, 0) * Sin(settle * 3.141593f);
+        p.right = Vector3.Lerp(p.right, lying.right, settle) + new Vector3(.4f, 0, 0) * Sin(settle * 3.141593f);
+        p.headTurn = Lerp(p.headTurn, 0, settle);
+        p.headTilt = Lerp(p.headTilt, lying.headTilt, settle);
 
         Quaternion course = Rotation(BotShipYaw, 0, 0);
         float come = 1 - Mathf.Pow(1 - Sat((t - BotShipCome) / (BotDocked - BotShipCome)), 2.2f),
             rest = 1 - come,
             gone = Max(0, t - BotLeave);
-        Vector3 dock = new Vector3(home.x, 0, home.z) - Vector3.up * BotSole - course * BotDock,
+        Vector3 dock = new Vector3(home.x, -.6f, home.z) - course * BotDock,
             flown = course * new Vector3(0, 1.6f * gone * gone, 17 * gone * gone);
         ship = Matrix4x4.TRS(
             dock + course * new Vector3(6 * rest, -5 * rest, -62 * rest) + flown,
             course * Rotation(0, -.16f * Sat(gone * 1.5f) - .1f * rest, mild ? 0 : -.5f * rest),
             Vector3.one
         );
-        Quaternion face = Rotation(3.141593f + (BotShipYaw + 3.141593f) * turn, 0, 0);
         if (t >= BotDocked)
+        {
             root = BotOnShip(ship);
-        else
-            root = Matrix4x4.TRS(
-                Vector3.Lerp(home, new Vector3(home.x, 0, home.z), turn) + Vector3.up * (.7f * Sin(turn * 3.141593f)),
-                face,
-                Vector3.one
-            );
+            return;
+        }
+        // Er hebt ab, kippt nach vorne und sinkt auf den Platz, an dem das Flugzeug gleich steht
+        Matrix4x4 bed = BotOnShip(Matrix4x4.TRS(dock, course, Vector3.one));
+        Quaternion upright = Rotation(3.141593f + (BotShipYaw + 3.141593f) * Sat(turn * 1.6f), 0, 0),
+            tilt = Quaternion.Slerp(upright, bed.rotation, Smooth01(Sat((turn - .3f) / .7f)));
+        Vector3 middle = Vector3.Lerp(home + Vector3.up * BotMiddle, bed.MultiplyPoint3x4(Vector3.up * BotMiddle), turn)
+            + Vector3.up * (1.5f * Sin(turn * 3.141593f));
+        root = Matrix4x4.TRS(middle, tilt, Vector3.one) * Matrix4x4.Translate(Vector3.down * BotMiddle);
     }
 
     /// <summary>Kamera des Editors, beim Start schwenkt sie zum Unterarm und schaut dem Flugzeug nach.</summary>
@@ -165,11 +196,11 @@ public sealed partial class Fernlicht
         if (launchTime < 0)
             return;
         float move = LaunchPart(.1f, 1.5f),
-            wide = LaunchPart(BotCalled, BotDocked - .6f),
+            wide = LaunchPart(BotSaluted - .2f, BotDocked - .6f),
             follow = LaunchPart(BotLeave, BotGone);
         const float around = -.55f;
-        float reach = Lerp(7.2f, 11.5f, wide);
-        Vector3 middle = home + Vector3.up * Lerp(1.6f, .4f, wide),
+        float reach = Lerp(8.4f, 12.4f, wide);
+        Vector3 middle = home + Vector3.up * Lerp(1.9f + .6f * BotRise, .75f, wide),
             eye = middle + new Vector3(Sin(around) * reach, Lerp(1.1f, 2.6f, wide), -Cos(around) * reach),
             look = Vector3.Lerp(middle, ship.GetColumn(3), .75f * follow);
         eye = Vector3.Lerp(new Vector3(0, focus, -d), eye, move);
@@ -230,6 +261,8 @@ public sealed partial class Fernlicht
             DrawGlow(at, 2.2f * thrust, .8f, new Color(1, .55f, .15f));
             DrawGlow(at, thrust, .9f, new Color(.7f, .95f, 1));
         }
+        // Beim Abflug zündet der Roboter seine eigenen Düsen
+        DrawBotJets(root, LaunchPart(BotDocked, BotLeave) * (.6f + .9f * Sat(launchTime - BotLeave)));
     }
 
     // Düsen des Flugzeugs: zwei Triebwerke und das Heck

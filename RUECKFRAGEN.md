@@ -1,6 +1,6 @@
 # Festlegungen und noch offene Entscheidungen
 
-[Kontext](CLAUDE.md) · [Vier Arbeitsaufträge](KI-PLAN.md) · [Technische Grenzen](ENTWICKLER.md)
+[Kontext](CLAUDE.md) · [Aktueller Hauptplan](KI-PLAN.md) · [Technische Grenzen](ENTWICKLER.md)
 
 Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere gestalterische Entscheidung. Alle Zahlen in den KI-Plänen sind einstellbare Ausgangswerte, sofern sie nicht ausdrücklich den vorhandenen Quellstand beschreiben.
 
@@ -35,8 +35,17 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 | Punkt | Festlegung | Grund |
 |---|---|---|
 | Ort | Der Roboter schwebt im All und ruft das Flugzeug dorthin. | Passt zum bisherigen Hintergrund des Figureneditors. |
-| Mitflug | Er stellt sich mit der Figur im Bauch auf den Rücken des Flugzeugs. | So ist er beim Absturz dabei. |
+| Mitflug | Er legt sich mit der Figur im Bauch bäuchlings auf das Dach, Kopf nach vorne, Düsen nach hinten. | Auftrag vom 28.12.2026: Er dient als zusätzliches Triebwerk und ist beim Absturz dabei. |
+| Rechte Seite | Zahnrad und roter Knopf sitzen auf der rechten Seite des Roboters, im Bild also links. | Auftrag vom 28.12.2026: seine rechte Seite, seine rechte Hand. |
+| Welche Auswahl | Der Schlag gilt für Modell, Haut, Frisur, Farben und Winteransicht, nicht für die Nahansicht. | Nur diese Auswahlen ändern die Figur. |
+| Schlag | Kein Ausholen. Die Faust trifft 0,04 s nach dem Klick, rund zwei bis drei Bilder. 0 ist einstellbar. | Auftrag vom 28.12.2026: direkt. Mit wenigen Bildern Weg springt der Arm nicht. |
+| Schnelle Klicks | Jeder Klick löst einen Treffer aus, die Faust federt dafür kurz vom Knopf zurück. | Der Klang gehört direkt zur Auswahl. |
+| Narben | Verheilende Schnitte, zwei davon genäht. Die Augen bleiben frei. Sie heilen im Spiel nicht. | Das Gesicht bleibt lesbar und erwachsen, die Verletzungsstufen nach HP kommen dazu. |
+| Bauchhöhe | 0,24 m höher. Schultern, Hals und Kopf rücken mit, das Zahnrad bleibt unten. Die Kamera steht dafür 0,4 m weiter weg. | Der ganze Roboter bleibt bei 1280 × 800 im Bild. |
+| Neue Kleidung | Auch LEDs, HP-Anzeige und Antenne sind im Editor heil. | Nagelneu gilt für die ganze Ausrüstung. |
 | Terminal | Der grüne Speicherknopf auf dem linken Unterarm ruft das Flugzeug, darüber erscheint eine Anzeige. | Man erkennt den Arm später am Wrack wieder. |
+| Kopf | Der Kopf ist das Speicherterminal. Am Roboter ist es heil und zeigt ein Gesicht, beim Aufprall bricht die bekannte Ecke ab. | Auftrag vom 28.12.2026. Man erkennt am Wrack den ganzen Helfer wieder. |
+| Größe des Kopfs | Am Roboter 80 % der Größe am Wrack. Im Flug wächst er weich auf `termSize`. | Die Schrift am Terminal bleibt lesbar, der Roboter wirkt nicht kopflastig. |
 | Zerstörung | Alle übrigen Teile verglühen nach 1,7 s. | Es bleiben keine neuen Hindernisse am Wrack. |
 | Überspringen | Jede Taste beendet den Ablauf nach einer halben Sekunde. | Bei einer neuen Partie muss niemand warten. |
 
@@ -53,3 +62,9 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 ## Für die Fortsetzung zurückgestellt
 
 Wer die Zelle öffnet, ob sie sich überhaupt öffnet und welche Rolle die Fahrzeuge spielen, bleibt unentschieden. Für diesen Abschnitt weder eine Befreiungssequenz noch eine neue Quest oder einen weiteren Planeten anlegen.
+
+## Neuer Plan · Offene Entscheidungen
+
+- Für die Intensität und Dauer des digitalen Bildrauschens sind keine festen Werte vorgegeben. Im Debug-Menü abstimmen.
+- Der Auftrag legt keine konkreten Modellmaße für die neuen Tiere und Fahrzeuge fest. Bestehende Proportionen und Eigenheiten als Ausgangspunkt verwenden.
+

@@ -55,6 +55,11 @@ public sealed partial class Fernlicht
         public float slot; // Platz im Halbkreis vor der Figur (rad)
         public float moodClock; // Zeit in der Folge der Gesten
         public bool arrived; // steht an seinem Platz
+        public float blocked, // Freund kommt so lange nicht voran (s)
+            detour, // Rest des Umwegs um ein Hindernis (s)
+            walkX, // Ort beim letzten Schritt
+            walkZ;
+        public int detours; // Zahl der Umwege, die Seite wechselt jedes Mal
         public float glad; // Rest der Freude über die vorbeilaufende Figur (s), siehe Fernlicht.PassingJoy.cs
         public float gladSpan;
         public float gladRest; // Pause bis zur nächsten Freude

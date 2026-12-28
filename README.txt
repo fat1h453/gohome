@@ -13,9 +13,14 @@ controller select it, A types and X clears. Debugmenu.md describes every
 page, control, button and text in German.
 
 A new game starts inside the belly of a capsule robot. After Start expedition
-it closes its hatch, calls the plane with the button on its forearm and rides
-along. Any button skips this. Only its left arm survives the crash: that is
-the arm with the save button. Tuning page: Capsule Robot.
+it closes its hatch, calls the plane with the button on its forearm, salutes
+and lies down on the roof as an extra engine. Any button skips this. On the
+character screen it turns the figure with a clicking gear wheel, punches the red
+button on its head the moment you change something and follows the mouse with its head. Two parts survive the crash: its left arm is
+the arm with the save button, its head is the save terminal. The outfit is
+brand new on this screen and torn after the crash, the face is clean here and
+scarred and dirty afterwards. Tuning pages: Character (face), Traveler Outfit
+and Robot Stage to Robot Crash.
 
 The new story has 503 additional tuning controls. During play, follow
 the broken mast on the compass to the third desert ledge. Bring the turtle
@@ -38,9 +43,10 @@ non-Steam game and run it with Proton. The target is 1280 x 800 at 60 fps
 with full controller support. A test on real hardware is still pending.
 
 Tools/build_voyage.py generates VoyageModels.bytes and the sounds of the
-journey. Tools/pack_windows.py refreshes Game-Build without the Unity
-editor by compiling the scripts and adding the new resources to the
-existing player. Use Unity-Windows-Build.cmd for a regular Unity build.
+journey. Blender/build_heroes.py generates HeroModels.bytes: the player,
+the capsule robot and the save terminal. Tools/pack_windows.py refreshes
+Game-Build without the Unity editor by compiling the scripts and adding
+the new resources to the existing player. Use Unity-Windows-Build.cmd for a regular Unity build.
 The legacy Blender export scripts may reference the omitted browser game.
 
 BUGFIXES.md lists the checks that were run and those still pending.

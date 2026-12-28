@@ -376,7 +376,7 @@ public sealed partial class Fernlicht
             mat.SetFloat("_EyeRange", cfg.seeEyes);
             mat.SetVector("_Mood", new Vector4(leaf, dust, snow, tide));
         }
-        float hpRatio = Mathf.Clamp01(life / Mathf.Max(1f, maxLife));
+        float hpRatio = FreshLook ? 1 : Mathf.Clamp01(life / Mathf.Max(1f, maxLife));
         int[] hpIndicatorMaterials = { 4, 5, 9, 11 };
         foreach (int hpIndex in hpIndicatorMaterials)
         {

@@ -185,6 +185,8 @@ public sealed partial class Fernlicht
             kit = Starts("kit"),
             head =
                 Starts("face")
+                || Starts("scar")
+                || Starts("grime")
                 || Starts("locks")
                 || Starts("new")
                 || Starts("jacket")

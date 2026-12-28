@@ -55,7 +55,6 @@ public sealed partial class Fernlicht
 
     const float UpperArm = .297f,
         ForeArm = .31f, // bis zur Handmitte
-        ShoulderX = .277f,
         ShoulderY = .43f;
 
     readonly Spring torsoLean = new Spring(24, .72f); // Oberkörper nach vorne

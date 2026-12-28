@@ -26,9 +26,15 @@ Die folgenden Punkte ergeben sich aus dem Zusammenspiel der vorhandenen Systeme.
 
 ## Kapselroboter
 
-- Auf sehr schmalen Bildschirmen rückt die Kamera weiter weg. Bei 16:10 passen Fenster und beide Arme nebeneinander, andere Formate sind nicht angesehen.
+- Auf sehr schmalen Bildschirmen rückt die Kamera weiter weg. Bei 16:10 passen Fenster und beide Arme nebeneinander, andere Formate sind nicht angesehen. Wird das Fenster in den Optionen vergrößert, rückt der Roboter nach rechts und wird kleiner.
 - Größe und Lage des Speicherarms sind einstellbar, der Arm am Roboter behält seine Größe. Weicht `armSize` stark ab, wechselt der Arm beim Aufprall sichtbar die Größe.
-- Landezeit des Arms und Aufwachen (5,87 s) hängen zusammen. Der Regler endet deshalb bei 2,1 s nach dem Aufprall.
+- Landezeit von Arm und Kopf und Aufwachen (5,87 s) hängen zusammen. Beide Regler enden deshalb bei 2,1 s nach dem Aufprall.
+- Die neuen Modelle haben mehr Dreiecke: Figur rund 85.000 statt 51.000, im Winteranzug 102.000 statt 59.000 (davon rund 8.000 für Narben und Schmutz), Roboter rund 100.000 statt 36.000, Terminal 13.000 statt 2.000. Die Bildrate auf dem Steam Deck ist damit nicht gemessen. Reicht sie nicht, `Q` und `WR` in `Blender/hero_forms.py` senken und neu bauen.
+- Kratzer, Flicken und Risse sind Geometrie der getragenen Modelle. Wer sie ändert, baut mit `Blender/build_heroes.py` neue und getragene Fassung gemeinsam.
+- **Belly height** streckt das fertige Modell in der Höhe. An den Enden des Bereichs werden runde Teile wie Schulterringe und Bullauge leicht oval. Für eine dauerhafte Änderung `BELLY` in `Blender/hero_robot.py` und `BotCabin` gemeinsam anpassen.
+- Narben und Schmutz folgen der Haut des gesunden Gesichts. Wer Kopf, Nase oder Augen in `face()` ändert, baut sie mit `Blender/build_heroes.py` neu und sieht alle Ausdrücke an.
+- Gespeicherte Regler behalten alte Werte. Wer Kamera, Schlagdauer oder Klackwinkel des Roboters schon gespeichert hat, setzt die Seiten Robot Stage, Robot Dial und Robot Punch einmal zurück.
+- Das Gehäuse des Terminals ist tiefer als der frühere Rahmen. Sein Hindernis reicht deshalb hinten 0,64 m weit.
 
 ## Kritische Übergänge bei Abbruch
 
@@ -42,3 +48,11 @@ Die folgenden Punkte ergeben sich aus dem Zusammenspiel der vorhandenen Systeme.
 | Nach dem Aufprall | Endbild halten. Keine aktive Flugbewegung und keine erneute Freigabe der alten Burgregeln. |
 
 Das Laden eines früheren Terminalstands stellt dessen Inhalt wieder her. Dieser Vorgang ist von einem Abbruch ohne Rücksprung im Fortschritt zu unterscheiden.
+
+## Risiken zum neuen Auftrag
+
+- Wiederholte Aufprallereignisse könnten Musik oder Brandgeräusche überlagern. Ereignisse und laufende Klangschleifen getrennt prüfen.
+- Neue Tiermodelle können bestehende Drehpunkte und Animationen verschieben. Alte Eigenheiten und Maße beim Export vergleichen.
+- Kopfunter-Sitz und Fangnetz können bei unterschiedlichen Figurenproportionen clippen. Mehrere Körpergrößen und Kleidung prüfen.
+- Die Bergungssequenz kann Fahrzeuge oder Insassen durch die Umgebung bewegen. Positionen und Übergänge gemeinsam prüfen.
+- Mehr Geometrie, Bildrauschen und Feuerspuren können die Bildzeit auf Steam Deck erhöhen. Darstellung bei 1280 × 800 und mit reduzierten Effekten prüfen.

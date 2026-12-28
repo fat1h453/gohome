@@ -200,7 +200,7 @@ public sealed partial class Fernlicht
         if (carry <= 0)
             return false;
         Matrix4x4 torso = parent;
-        parent = torso * PackPose(carry);
+        parent = torso * Matrix4x4.Translate(Vector3.up * (PackLift(suit) * (1 - carry))) * PackPose(carry);
         ApplyPackColor();
         Part(HarnessModels[suit], 0, 0, 0, 0, 0);
         orbWorld = parent.MultiplyPoint3x4(new Vector3(0, .432f, -.466f));

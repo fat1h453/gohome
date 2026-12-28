@@ -110,13 +110,17 @@ public sealed partial class Fernlicht
             bool bed = SleepsAloft(e);
             if (leave || !bed && cfg.monkeyPlay <= 0 || e.playPause > (bed ? 3 : 0))
                 return false;
-            e.playTree = NearTree(e.ox, e.oz, 0, bed ? 26 : 13, null);
+            // Zum Schlafen zuerst ein Baum in der Nähe, der weite Weg ist öfter versperrt
+            e.playTree = bed ? NearTree(e.x, e.z, 0, 13, null) : null;
+            if (e.playTree == null)
+                e.playTree = NearTree(e.ox, e.oz, 0, bed ? 26 : 13, null);
             if (e.playTree == null)
             {
                 e.playPause = 8;
                 return false;
             }
             NextPlay(e, PlayWalk);
+            e.playUp = 0; // zählt unterwegs die Umwege
         }
         e.playTime += dt;
         if (leave && e.play == PlayWalk)
@@ -131,7 +135,10 @@ public sealed partial class Fernlicht
         switch (e.play)
         {
             case PlayWalk:
-                WalkFriend(index, e, tree.x, tree.z, species.stroll * 1.7f * cfg.patrol, dt);
+                float stroll = species.stroll * 1.7f * cfg.patrol;
+                int detours = e.detours;
+                WalkFriend(index, e, tree.x, tree.z, stroll, dt);
+                e.playUp += e.detours - detours;
                 float gap = Dist(e.x - tree.x, e.z - tree.z);
                 if (gap < TrunkRadius(tree, .3f) + species.radius + .5f)
                 {
@@ -139,7 +146,7 @@ public sealed partial class Fernlicht
                     e.playUp = 0;
                     NextPlay(e, PlayClimb);
                 }
-                else if (e.playTime > (SleepsAloft(e) ? 30 : 14))
+                else if (e.playTime > (SleepsAloft(e) ? 30 : 14) || e.playUp > 4) // versperrt, dann ein anderer Baum
                     StopPlay(e);
                 break;
             case PlayClimb:

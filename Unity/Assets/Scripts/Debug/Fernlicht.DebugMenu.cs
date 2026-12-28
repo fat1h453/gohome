@@ -87,7 +87,14 @@ public sealed partial class Fernlicht
         "Scrapyard",
         "Living Cars",
         "Rich and Poor",
-        "Capsule Robot",
+        "Traveler Outfit",
+        "Robot Stage",
+        "Robot Gaze",
+        "Robot Text",
+        "Robot Dial",
+        "Robot Punch",
+        "Robot Launch",
+        "Robot Crash",
     };
     const int TabsPerGroup = 18;
     static readonly string[][] toolGroups = SplitToolPages();

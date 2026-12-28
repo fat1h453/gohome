@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Zeichnet das Speicherterminal: Rahmen und Kabel als Modelle, davor das Hologramm mit dem Zeitpunkt der letzten
+// Zeichnet das Speicherterminal, den abgerissenen Kopf des Kapselroboters: Rahmen und Kabel als Modelle, davor das Hologramm mit dem Zeitpunkt der letzten
 // Speicherung, den Knopf und die Funken. Alles Leuchtende benutzt Resources/Hologram.shader.
 public sealed partial class Fernlicht
 {
@@ -123,6 +123,7 @@ public sealed partial class Fernlicht
         Discard(holoAtlas);
         Discard(holoQuad);
         Discard(holoWords);
+        Discard(botWords);
         Discard(holoCone);
         Discard(holoScreen);
         Discard(holoSparks);
@@ -169,7 +170,7 @@ public sealed partial class Fernlicht
             tint
         );
 
-    /// <summary>Das ganze Terminal eines Bildes. Während des Absturzes gibt es noch keins.</summary>
+    /// <summary>Das ganze Terminal eines Bildes. Während des Absturzes fliegt es noch, siehe DrawLostHead.</summary>
     void DrawTerminal()
     {
         if (terminal == null || state == StateCrash)
@@ -187,6 +188,15 @@ public sealed partial class Fernlicht
         if (holoMaterials == null)
             InitializeTerminal();
         Matrix4x4 pose = TerminalPose();
+        DrawTerminalBody(pose);
+        DrawHologram(pose, away);
+        DrawRobotArm(away);
+        DrawSparks(away);
+    }
+
+    /// <summary>Gehäuse mit der Bruchstelle und den losen Kabeln, ohne Licht.</summary>
+    void DrawTerminalBody(Matrix4x4 pose)
+    {
         parent = pose;
         Put("termFrame", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         for (int i = 0; i < terminalCables.Length; i++)
@@ -207,9 +217,6 @@ public sealed partial class Fernlicht
                 true
             );
         }
-        DrawHologram(pose, away);
-        DrawRobotArm(away);
-        DrawSparks(away);
     }
 
     /// <summary>1 im Nahbereich, 0 ab der Leuchtdistanz, dazwischen blendet das Terminal weich ein.</summary>

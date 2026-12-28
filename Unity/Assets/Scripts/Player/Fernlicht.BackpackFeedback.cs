@@ -163,7 +163,7 @@ public sealed partial class Fernlicht
         if (jumped)
             mastSwing = mastSpeed = liquidTilt = 0;
 
-        float ratio = life / Max(1, maxLife);
+        float ratio = FreshLook ? 1 : life / Max(1, maxLife);
         var gauge = new Vector4(
             Curve(gearHurt),
             Max(gearHeal, gearLevel * .8f),
@@ -205,6 +205,7 @@ public sealed partial class Fernlicht
         );
         // Um die Mitte des Geräts drehen, nicht um die Hüfte
         Vector3 middle = new Vector3(0, .39f, -.3f);
+        at.y += PackLift(suit);
         parent = torso * Matrix4x4.TRS(at + middle - turn * middle, turn, Vector3.one);
         Part(HarnessModels[suit], 0, 0, 0, 0, 0);
         DrawGear(suit, swing);
@@ -218,7 +219,7 @@ public sealed partial class Fernlicht
                 Put(
                     "newGearHover",
                     0,
-                    i == 0 ? .265f : .485f,
+                    (i == 0 ? .265f : .485f) + PackLift(suit),
                     front + gap * wave * .8f,
                     0,
                     0,

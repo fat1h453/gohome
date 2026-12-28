@@ -90,12 +90,20 @@ public sealed partial class Fernlicht
         void Head(string id) =>
             Put(id, 0, .756f, .041f, headTurn.at, nod, headTilt.at, 1, 1, 1, true);
         Head(FaceModel());
+        if (!FreshLook) // im Figureneditor ist das Gesicht noch sauber und heil
+            for (int i = 0; i < 3; i++)
+            {
+                if (i < cfg.faceDirt)
+                    Head(GrimeModels[characterGender * 3 + i]);
+                if (i < cfg.faceScars)
+                    Head(ScarModels[characterGender * 3 + i]);
+            }
         if (InCapsule && cfg.heroFear>0)
             Put("panicMask",0,.756f,.041f,headTurn.at,nod,headTilt.at,cfg.panicFace,(.6f+.004f*cfg.heroFear)*cfg.panicFace,1,true);
         if (InCapsule && cfg.heroFear>0) DrawScream(headTurn.at,nod,headTilt.at,heroMouth);
         if (suit == 1)
         {
-            Head("polarHood");
+            Put("polarHood", 0, .756f + cfg.hoodHigh, .041f, headTurn.at, nod, headTilt.at, 1, 1, 1, true);
             if (characterHairStyle != 3)
                 Head("locksHood" + characterHairStyle); // dieselbe Frisur, passend für die Kapuze
             return;

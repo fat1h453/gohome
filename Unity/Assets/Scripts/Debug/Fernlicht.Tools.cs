@@ -173,6 +173,8 @@ public sealed partial class Fernlicht
             Cfg(PagePlayer, nameof(Tuning.wetSpeed), "Speed in water", "x", .2f, 2),
             Cfg(PagePlayer, nameof(Tuning.aimSpeed), "Speed while aiming", "x", .1f, 1),
             Cfg(PagePlayer, nameof(Tuning.cadence), "Gait frequency", "x", .5f, 2),
+            Cfg(PageCharacter, nameof(Tuning.faceScars), "Face: scars after the crash", "", 0, 3, whole: true),
+            Cfg(PageCharacter, nameof(Tuning.faceDirt), "Face: dirt after the crash", "", 0, 3, whole: true),
             Cfg(PageCharacter, nameof(Tuning.faceHurt), "Face: hurt below", "x HP", 0, 1),
             Cfg(PageCharacter, nameof(Tuning.faceWounded), "Face: wounded below", "x HP", 0, 1),
             Cfg(PageCharacter, nameof(Tuning.faceCritical), "Face: critical below", "x HP", 0, 1),

@@ -1,6 +1,6 @@
 # Debug-Menü · alle Punkte
 
-**28.12.2026 · 82 Seiten, 1820 Regler und Schalter, 315 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**28.12.2026 · 89 Seiten, 1873 Regler und Schalter, 316 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -99,6 +99,8 @@ Aussehen und Verhalten der Figur.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
+| Face: scars after the crash | Narben im Gesicht nach der Bruchlandung: 0 = keine, 1 = Braue und Wange, 2 = dazu Nase und Kinn, 3 = dazu Stirn und Schläfe. Im Figureneditor bleibt das Gesicht heil | 0 bis 3 | 3 |
+| Face: dirt after the crash | Schmutz und Ruß im Gesicht: 0 = keiner, 1 = Wange und Stirn, 2 = dazu Nase, Kiefer und Kinn, 3 = dazu Schläfen und Mundwinkel | 0 bis 3 | 3 |
 | Face: hurt below | Ab diesem Lebensanteil sieht die Figur angeschlagen aus | 0 bis 1 x HP | 0,75 |
 | Face: wounded below | Ab hier verletzt | 0 bis 1 x HP | 0,45 |
 | Face: critical below | Ab hier kritisch | 0 bis 1 x HP | 0,2 |
@@ -2176,25 +2178,125 @@ Grenze und reiche Hälfte des Autoplaneten.
 | Sports car pace | Tempo der Sportwagen | 0 bis 40 m/s | 13 |
 | Camera tour | Dauer der Kamerafahrt über den Planeten, 0 = keine | 0 bis 90 s | 32 |
 
-### Capsule Robot
+### Traveler Outfit
 
-Kapselroboter im Figureneditor, beim Start und Absturz.
+Neue Kleidung im Figureneditor, Sitz von Rückengerät und Kapuze, Schultern.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Character screen: camera distance | Abstand der Kamera im Figureneditor | 4 bis 10 m | 7,9 |
-| Character screen: camera height | Höhe, auf die diese Kamera schaut | 0 bis 2,5 m | 1,17 |
+| Brand-new outfit on the character screen | Kleidung, Rückengerät, Unterarmdisplay, LEDs und Antenne sind im Figureneditor fabrikneu, das Gesicht ist sauber. Aus zeigt schon dort den Zustand nach der Bruchlandung samt Narben und Schmutz | aus / an | an |
+| Backpack height | Hebt oder senkt das Rückengerät | -0,2 bis 0,2 m | -0,01 |
+| Backpack height in the snow suit | Dasselbe im Schneeanzug, damit es unter der Kapuze bleibt | -0,2 bis 0,2 m | -0,05 |
+| Hood height | Hebt oder senkt die Kapuze des Schneeanzugs | -0,1 bis 0,1 m | 0 |
+| Shoulder width: male | Abstand der Schultern von der Körpermitte beim männlichen Modell | 0,24 bis 0,34 m | 0,292 |
+| Shoulder width: female | Dasselbe beim weiblichen Modell | 0,22 bis 0,32 m | 0,262 |
+
+### Robot Stage
+
+Bühne des Kapselroboters im Figureneditor.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Character screen: camera distance | Abstand der Kamera im Figureneditor | 4 bis 12 m | 9,2 |
+| Character screen: camera height | Höhe, auf die diese Kamera schaut | 0 bis 2,5 m | 1,66 |
+| Belly height | Höhe der Kabine im Bauch. Schultern, Hals, Kopf und Zahnrad rücken mit. 1,97 = wie im ersten Entwurf | 1,97 bis 2,5 m | 2,21 |
 | Hovers up and down by | Auf und Ab des schwebenden Roboters | 0 bis 0,2 m | 0,035 |
 | Open belly doors slide by | So weit schieben sich die offenen Bauchtüren zur Seite | 20 bis 60 ° | 42 |
 | Light in the belly | Licht in der Kabine | 0 bis 3 x | 1,1 |
 | Eye glow | Leuchten der Augen | 0 bis 3 x | 1 |
+| Volume | Lautstärke des Roboters, gilt für alle seine Klänge | 0 bis 2 x | 0,8 |
+
+### Robot Gaze
+
+Blick des Roboters zum Mauszeiger.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Head follows the mouse | Der Kopf folgt dem Mauszeiger. Ohne Maus oder am Controller schaut er sich wie bisher um | aus / an | an |
+| Turns sideways up to | Größter Winkel zur Seite | 0 bis 70 ° | 38 |
+| Nods up to | Größter Winkel nach oben und unten | 0 bis 40 ° | 20 |
+| Reaction to the distance | So stark reagiert der Kopf auf den Abstand des Zeigers | 0,1 bis 3 x | 1 |
+| Follow speed | Tempo, mit dem er folgt | 0,5 bis 30 1/s | 7 |
+| Eyes wander by | So weit wandern die Augen auf dem Bildschirm mit | 0 bis 0,25 m | 0,09 |
+
+### Robot Text
+
+Lage und Farbe des Textes unter seinem Gesicht.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Show the text | Text unter dem Gesicht anzeigen. Den Inhalt ändert Texts, Robot screen | aus / an | an |
+| Position: sideways | Lage auf dem Bildschirm, positiv = im Bild nach links | -0,8 bis 0,8 m | 0 |
+| Position: height | Höhe auf dem Bildschirm, 0 = Mitte | -0,58 bis 0,5 m | -0,5 |
+| Size | Schriftgröße | 0,2 bis 3 x | 1 |
+| Widest line | Längere Texte werden auf diese Breite verkleinert | 0,4 bis 2 m | 1,72 |
+| Color: red | Rotanteil | 0 bis 1 | 0,43 |
+| Color: green | Grünanteil | 0 bis 1 | 1 |
+| Color: blue | Blauanteil | 0 bis 1 | 0,5 |
+| Brightness | Helligkeit der Schrift | 0 bis 3 x | 1,1 |
+| Dots run with | Tempo, in dem die Punkte am Ende nacheinander erscheinen, 0 = feste Punkte | 0 bis 10 1/s | 2,2 |
+
+### Robot Dial
+
+Zahnrad auf seiner rechten Seite. Es dreht sich mit der Figur.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Gear turns per turn of the figure | Drehung des Zahnrads im Verhältnis zur Figur | 0,1 bis 4 x | 1 |
+| Hand becomes a tool within | Zeit, bis aus der rechten Hand das Werkzeug wird und es greift | 0,05 bis 1,5 s | 0,34 |
+| Tool stays after turning | So lange bleibt es nach dem Drehen am Zahnrad | 0 bis 3 s | 0,45 |
+| Hand trembles under load | So weit hebt jeder Zahn die Hand beim Drehen an | 0 bis 0,06 m | 0,012 |
+| Hand lifts over the gear by | So hoch geht die Hand auf dem Weg über das Zahnrad, damit sie es nicht berührt | 0,1 bis 0,4 m | 0,25 |
+| Gear clicks | Lautstärke der Sperrklinke | 0 bis 2 x | 0,8 |
+| Gear clicks every | Drehung des Zahnrads zwischen zwei Klacklauten. 12,86 = jeder Zahn | 4 bis 90 ° | 12,86 |
+| Shortest pause between clicks | Bei schneller Drehung klackt es höchstens in diesem Abstand | 0 bis 0,5 s | 0,04 |
+| Tool sound | Lautstärke der Verwandlung | 0 bis 2 x | 0,45 |
+
+### Robot Punch
+
+Faustschlag auf den roten Knopf bei jeder Auswahl, ohne Ausholen und mit blechernem Klang. Weniger Bewegung dämpft das Wackeln auf ein Viertel.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Punch lasts | Dauer vom Klick, bis die Hand wieder unten ist | 0,2 bis 2 s | 0,5 |
+| Hits the button after | Zeit vom Klick bis zum Treffer mit Klang und Wackeln, 0 = im selben Bild | 0 bis 0,5 s | 0,04 |
+| Fist stays on the button | So lange bleibt die Faust auf dem Knopf | 0 bis 1 s | 0,1 |
+| Arm swings outward by | Weite des Bogens außen am Kopf vorbei | 0 bis 1,6 x | 1 |
+| Button depth | So tief drückt die Faust den Knopf ein | 0 bis 1,4 x | 1 |
+| Impact sound | Lautstärke des Aufpralls | 0 bis 2 x | 1 |
+| Robot and figure tilt | Neigung von Roboter und Figur nach dem Treffer | 0 bis 15 ° | 5 |
+| Robot and figure slide | Seitlicher Ruck | 0 bis 0,4 m | 0,11 |
+| Wobble rate | Tempo des Wackelns | 0,5 bis 10 Hz | 3,1 |
+| Wobble fades within | So schnell klingt es ab | 0,05 bis 2 s | 0,42 |
+
+### Robot Launch
+
+Ruf, Salut und Lage auf dem Dach des Flugzeugs.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
 | Launch: speed | Tempo des Ablaufs nach Start expedition | 0,4 bis 3 x | 1 |
 | Launch: forearm screen | Größe der Anzeige über dem Unterarm | 0,4 bis 2 x | 1 |
-| Volume | Lautstärke des Roboters | 0 bis 2 x | 0,8 |
+| Salute lasts, 0 skips it | Dauer des Saluts nach dem Ruf. 0 lässt ihn weg | 0 bis 4 s | 1,75 |
+| Salute sound | Lautstärke von Trommel und Fanfare | 0 bis 2 x | 0,9 |
+| Lies above the roof | Höhe des liegenden Roboters über dem Dach | -1 bis 1,5 m | 0 |
+| Lies further forward | Verschiebt ihn zum Bug oder zum Heck | -3 bis 3 m | 0 |
+| Raises the chest | Hebt im Liegen die Brust an | -20 bis 40 ° | 0 |
+| Raises the head | Hebt im Liegen den Kopf an | 0 bis 80 ° | 48 |
+| Robot thrusters | Größe der Flammen aus seinen Rückendüsen | 0 bis 3 x | 1 |
+
+### Robot Crash
+
+Bruchlandung des Roboters.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
 | Crash: parts fly | Wie weit die Trümmer bei der Bruchlandung fliegen | 0 bis 2,5 x | 1 |
 | Crash: parts burn up after | Nach dieser Zeit sind die Trümmer verglüht | 0,3 bis 2,3 s | 1,7 |
 | Crash: arm lands after | Flugzeit des abgerissenen Arms | 0,4 bis 2,1 s | 1,25 |
 | Crash: arm flies up | Höhe seines Bogens | 0 bis 9 m | 3,6 |
+| Crash: head becomes terminal after | Flugzeit des abgerissenen Kopfs, danach schwebt er als Speicherterminal | 0,4 bis 2,1 s | 1,6 |
+| Crash: head flies up | Höhe seines Bogens | 0 bis 9 m | 4,2 |
 
 ## Tierarten
 
@@ -3221,6 +3323,7 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Show full body | Ganze Figur | `look.fullBody` | Full body |
 | Winter view | Ansicht im Winteranzug | `look.winter` | Winter view |
 | Start button | Startknopf | `look.start` | Start expedition |
+| Robot screen | Text auf dem Bildschirm des Roboters, Punkte am Ende laufen mit | `look.terminal` | // Initializing Traveler ... |
 | Skip the launch | Hinweis zum Überspringen des Starts | `launch.skip` | Press any button to skip |
 
 ### Texts · Key hints
@@ -3255,3 +3358,14 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 ## Pflege
 
 Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe ergänzen. Die Suche findet sie ohne weiteres Zutun, solange sie über `Tools()`, `DrawToolHead` und die Textliste laufen.
+
+## Geplante Ergänzungen zu KI-PLAN.md bis KI-PLAN3.md
+
+Die folgenden Einträge sind Anforderungen für die Umsetzung. Sie beschreiben noch keine vorhandenen Regler.
+
+- Zellflug: Musik, Aufprallklänge und Brandgeräusche.
+- Roboter: Armhaltung beim Knopfschlag und Dauer des Bildrauschens.
+- Figuren: Fußbewegung, Eigenrotation beim Jump Boost, UFO-Sitz und Netzpassform.
+- Modelle und Autoplanet: Tier- und Fahrzeugdarstellung sowie Ablauf der Kranbergung.
+
+Neue Regler nach der bestehenden Tuning-Struktur eintragen und nach der Umsetzung hier mit Namen, Einheit und Vorgabe dokumentieren.

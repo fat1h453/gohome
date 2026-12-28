@@ -73,6 +73,89 @@ Offen: Texteingabe mit echter Tastatur und mit der Bildschirmtastatur des Steam 
 | M1 | P öffnen, Strg+F, `wolf speed` tippen, einen Regler ändern, Esc zweimal. | Nur passende Zeilen. Erstes Esc leert die Suche, das zweite schließt das Menü. |
 | M2 | Auf dem Steam Deck das Suchfeld mit A wählen, mit STEAM+X tippen, Treffer ansteuern, X auf dem Suchfeld. | Bedienung ohne Maus. Danach steht wieder die vorherige Seite. |
 
+## Prüfstand zu den neuen Modellen für Figur, Roboter und Terminal
+
+28.12.2026, Unity-Editor 6000.3.10f1 unter Windows 11, stumm mit `-batchmode`. Zum Vergleich lief `FernCheck.Run` am selben Rechner auch mit dem Commit davor (967b268).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCapsuleAlone` | 55 Prüfungen erfolgreich, 0 Fehler. Neu geprüft: Kopf, Gesicht und sein Flug bis genau in die Lage des Speicherterminals. |
+| `FernTerminal.CheckAlone` | Ohne Fehler, 24 Welten |
+| `CheckPlanAlone`, `CheckVoyageAlone`, `CheckQuestAlone`, `CheckJourneyAlone`, `CheckTaleAlone`, `CheckActsAlone` | Ohne Fehler |
+| `CheckSagaAlone` | 1 Meldung: Der Jeti wartet die kürzeste Zeit nicht ab. Bekannt aus dem Prüfstand zu KI-PLAN.md. |
+| `FernCheck.Run` | 3 Meldungen zum Schluss im Dschungel: Ein Affe fehlt am Felsen, beim Dank und beim Schlafen. Im Vergleichsstand dieselben drei und zwei weitere. |
+| Bildproben | Figureneditor, Start, Absturz, Terminal bei Tag und Nacht, Speicherarm, Sprungstiefel, Gesichter, Haltungen und Pausenmenü angesehen |
+| `Game-Build/` | Regulär mit `FernBuild.Windows` gebaut, 28 Sekunden ohne Fenster gestartet, ohne Skriptfehler im Protokoll |
+
+Offen: Durchlauf von Hand, Klang beim Einrasten des Kopfs, reduzierte Bewegung im Bild und die Bildrate auf dem Steam Deck mit den größeren Modellen.
+
+| ID | Vorgehen | Erwartung |
+|---|---|---|
+| H1 | Absturz mit und ohne reduzierte Bewegung ansehen. | Der Kopf reißt ab und wird ohne Sprung zum Speicherterminal. Mit reduzierter Bewegung taumelt er nicht. |
+| H2 | Terminal umrunden und dagegen laufen. | Kein Durchlaufen des tieferen Gehäuses, der Knopf bleibt erreichbar. |
+| H3 | Dschungel am Wrack auf dem Steam Deck bei 1280 × 800 ansehen, auch im Winteranzug. | 60 Bilder/s. |
+
+## Prüfstand zu Gesichtern, neuer Kleidung und Bedienung durch den Roboter
+
+28.12.2026, Unity-Editor 6000.3.10f1 unter Windows 11, stumm mit `-batchmode`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCapsuleAlone` | 125 Prüfungen erfolgreich, 0 Fehler. Neu: Zahnrad im Gleichlauf, Werkzeughand, Schlag und Wackeln, reduzierte Bewegung, Mausblick, Controller, Bildschirmtext (auch leer und zu lang), 47 neue Kleidungsstücke. |
+| `FernUi.Run` bei 1280 × 800 | 132 Prüfungen in Ordnung. Alle Elemente der 89 Seiten sind mit dem Steuerkreuz erreichbar. |
+| `FernTerminal.CheckAlone`, `CheckPlanAlone`, `CheckVoyageAlone`, `CheckQuestAlone`, `CheckJourneyAlone`, `CheckTaleAlone`, `CheckActsAlone`, `CheckSagaAlone` | Ohne Fehler |
+| `FernCheck.Run` | 4 Meldungen zum Schluss im Dschungel, alle zu einem fehlenden Affen: am Felsen, beim Dank, bei der Begrüßung und beim Schlafen. Der Lauf davor meldete drei davon. Ursache und Korrektur im nächsten Abschnitt. |
+| Bildproben | Beide Köpfe und Körper, neue und zerrissene Kleidung, Schneeanzug, Drehen, Schlag, Mausblick, Salut, Flug auf dem Dach, Absturz, großes Fenster |
+| `Game-Build/` | Regulär mit `FernBuild.Windows` gebaut, 28 Sekunden ohne Fenster gestartet, ohne Fehler im Protokoll |
+
+Offen: Durchlauf von Hand, alle neuen Klänge nach Gehör, die echte Maus im fertigen Spiel und die Bildrate auf dem Steam Deck.
+
+| ID | Vorgehen | Erwartung |
+|---|---|---|
+| K1 | Figur mit Maus, Pfeiltasten und rechtem Stick drehen. | Das Zahnrad läuft gleichzeitig mit und klackt an jedem Zahn, danach wird das Werkzeug wieder zur Hand. |
+| K2 | Schnell mehrere Optionen anklicken. | Die Faust trifft den roten Knopf, Roboter und Figur wackeln einmal, der Klang passt zum Treffer. |
+| K3 | Vom Controller zur Maus wechseln und zurück. | Mit der Maus folgt der Kopf dem Zeiger, mit Controller schaut er sich um. |
+
+## Prüfstand zu Narben, Handweg, Klängen, Knopfschlag und Bauchhöhe
+
+28.12.2026, Unity-Editor 6000.3.10f1 unter Windows 11, stumm mit `-batchmode`, Modelle mit Blender 5.3 ohne Fenster gebaut.
+
+| Ursache oder Auftrag | Umsetzung |
+|---|---|
+| Die Ruhelage der rechten Hand liegt hinter dem Zahnrad, der Griff davor. Die Hand ging auf geradem Weg mitten durch das Rad. | Sie steigt dahinter hoch, geht darüber nach vorne und greift von oben. Die Ruhelage liegt weiter hinten. |
+| Vor dem Schlag holte der Arm 0,26 s aus, schnelle Klicks gingen verloren. | Treffer nach 0,04 s, jeder Klick zählt. |
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCapsuleAlone` | 165 Prüfungen erfolgreich, 0 Fehler. Neu: Abstand der Hand zum Zahnrad am echten Modell in 18 Einstellungen (Bauchhöhe, Hub, Drehrichtung) beim Drehen, Loslassen, Schlagen und Starten, tiefste Berührung 0,0 mm. Treffer nach höchstens 3 Bildern, auch bei schnellen Klicks. Narben und Schmutz je Regler, im Editor keine. |
+| Gegenprobe | Mit geradem Handweg meldet dieselbe Prüfung bis zu 49 mm Durchdringung. |
+| `FernUi.Run` | 132 Prüfungen in Ordnung, alle Elemente der Menüseiten mit dem Steuerkreuz erreichbar |
+| `FernTerminal.CheckAlone`, `CheckPlanAlone`, `CheckVoyageAlone`, `CheckQuestAlone`, `CheckJourneyAlone`, `CheckTaleAlone`, `CheckActsAlone`, `CheckSagaAlone`, `FernCheck.Run` | Ohne Fehler |
+| Klänge | Nur gemessen: Zahnrad und Schlag ohne Übersteuerung, Schwerpunkt um 1.500 Hz, beim Schlag 6 % der Energie unter 300 Hz |
+| Bildproben | Figureneditor, Handweg, Schlag, Start, Absturz, Gesichter beider Körper mit mehreren Hauttönen und allen Ausdrücken |
+| `Game-Build/` | Regulär mit `FernBuild.Windows` gebaut, 28 Sekunden ohne Fenster gestartet, ohne Skriptfehler im Protokoll |
+
+Offen: Klänge nach Gehör, Durchlauf von Hand und die Bildrate auf dem Steam Deck. CSharpier stand nicht zur Verfügung.
+
+| ID | Vorgehen | Erwartung |
+|---|---|---|
+| N1 | Figur langsam und schnell drehen. | Einzelnes metallisches Klacken je Zahn, bei hohem Tempo ein dichtes Rattern ohne Knarzen. |
+| N2 | Optionen mit Maus und Controller schnell wechseln. | Jeder Druck trifft sofort und scheppert blechern. |
+| N3 | Nach der Landung Gesicht in Totale und Nahansicht ansehen, auch im Winteranzug und bei wenig HP. | Narben und Schmutz sichtbar, Augen frei, keine flackernden Flächen. |
+
+## Fehlende Affen in der Schlussszene
+
+| Ursache | Korrektur |
+|---|---|
+| Der Entwickler-Affe untersucht ab dem Dschungelfrieden das Wrack und nimmt an den Szenen nicht teil. `FernEnding` zählte ihn trotzdem mit. Meist fehlte er, bei der Begrüßung nur je nach Standort. | Die Prüfung nimmt ihn aus. |
+| Dank und Begrüßung versetzten ihn von der Arbeit zur Figur. | `StartJungleScene` lässt ihn am Wrack. Am Riesenfelsen bleibt für ihn kein Platz mehr frei. |
+| Befreundete Tiere liefen geradeaus gegen Hindernisse und gegen die Sperrzone am Wrack. Affen erreichten so ihren Schlafbaum nicht. | `WalkFriend` misst den echten Fortschritt und geht abwechselnd links und rechts herum. Schlafbäume in der Nähe haben Vorrang. |
+| Die Prüfung rechnete Bisse von Nachttieren den Affen zu und ließ die Figur beim Warten sterben. | Beides in `FernEnding` behoben. |
+
+28.12.2026: `FernCheck.Run` und `FernEnding.CheckAlone` ohne Fehler, ebenso `CheckPlanAlone`, `CheckVoyageAlone`, `CheckQuestAlone`, `CheckTaleAlone`, `CheckActsAlone`, `CheckSagaAlone` und `CheckCapsuleAlone`. `Game-Build/` neu gebaut und 28 Sekunden ohne Fehler gestartet. Acht weitere Durchläufe des Schlusses in sieben Welten ohne fehlenden Affen.
+
+Offen: In zwei dieser Welten war beim Dank nach 7 s noch eine Eidechse unterwegs, weil sie von weit her kam.
+
 ## Korrektur des Trollversatzes
 
 Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. Jetzt übernimmt die Methode zuerst die fixierte Lage samt Winkel und setzt `TrollOut`. `SessionData` enthält die drei Werte unabhängig vom Schildbesitz. Bei älteren Spielständen mit Schild dient einmalig die bisherige Lagerposition als Ersatz. Siehe [Plan 1](KI-PLAN.md).
@@ -125,3 +208,15 @@ Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. J
 - **P1** · Jeden neuen Regler mit Minimum, Vorgabe und Maximum prüfen. Save, Discard, Reset und eigenes Preset durchlaufen. Sichtbar geänderte Geometrie muss mit der zugehörigen Kollision übereinstimmen.
 - **P2** · Alle Referenzseeds und die vier Wüstenrichtungen abdecken. Prüfen, dass der frühere Weg zum Winteranzug und beide Terminals erreichbar bleiben.
 - **P3** · Einmal vom neuen Spiel bis zum Autoplaneten ohne Sprungziele spielen. Die Reihenfolge von Antennenbruch, Trollsturz, Diamant, Funkgerät, Diadem und Landung protokollieren.
+
+## Offene Prüfungen zum neuen Plan
+
+Die folgenden Fälle stammen aus dem Auftrag und sind noch nicht als behoben bestätigt.
+
+- Zellflug: Wechsel von Kriegsmusik zu Trompetenmusik, Aufprallgeräusche und anhaltendes Brandgeräusch prüfen.
+- Roboter: Handfläche trifft den Knopf, Arm bleibt plausibel, Bildschirm zeigt nur kurz Bildrauschen.
+- Charaktereditor: Random-Knopf mit Maus und Controller prüfen.
+- Gehen und Ducken: Fußspitze darf nicht sichtbar am Boden kleben. Beim Jump Boost muss die Drehung auch beim Lenken weiterlaufen.
+- UFO und Fangnetz: kopfüber sitzende Figur und vollständige Netzabdeckung prüfen.
+- Autoplanet: Fahrzeugaugen, Überschneidungen, Kranbergung, Öffnen der Tür und Landung beider Figuren prüfen.
+- Steam Deck: Bildrate, Eingabe und Lesbarkeit bei 1280 × 800 prüfen. Android ist für diesen Auftrag ausgenommen.

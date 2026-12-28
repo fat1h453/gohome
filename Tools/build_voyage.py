@@ -967,4 +967,49 @@ for k,hz in enumerate((523,659,784,1047,784,1047)):
         at=int((.02+.13*k+echo)*rate)
         for i in range(min(int(.2*rate),n-at)):data[at+i]+=part*sin(tau*hz*i/rate+.8*sin(tau*2*hz*i/rate))*exp(-i/1500)*min(1,i/80)
 save('botCall',data,.6)
+# Zahnrad: Die Sperrklinke faellt in den naechsten Zahn, schlaegt nach und das Getriebe laeuft kurz mit
+for name,tone,seed in (('botCreakA',1,1),('botCreakB',.93,2),('botCreakC',1.06,3)):
+    n=int(.2*rate); data=[0]*n; grain=random.Random(seed)
+    for at,power in ((.002,1),(.021+.004*seed,.42),(.047+.003*seed,.16)):
+        at=int(at*rate); dull=0
+        for i in range(n-at):
+            t=i/rate; dull+=.45*(grain.uniform(-1,1)-dull)
+            data[at+i]+=power*min(1,i/6)*(1.5*dull*exp(-t*420)  # Anschlag
+                +sum(q*sin(tau*hz*tone*t+hz)*exp(-t*d) for hz,q,d in ((1040,.7,48),(1420,.6,62),(2310,.7,75),(3675,.5,110),(5230,.3,170)))  # Stahl
+                +.55*sin(tau*(210+90*exp(-t*90))*tone*t)*exp(-t*60))  # Gehaeuse
+    # Zahnflanken greifen gleichmaessig ineinander
+    for k in range(9):
+        at=int((.012+.0145*k)*rate)
+        for i in range(min(260,n-at)):data[at+i]+=.34*(1-k/10)*exp(-i/45)*(sin(tau*980*tone*i/rate)+.5*grain.uniform(-1,1))
+    save(name,[v*min(1,(n-i)/900) for i,v in enumerate(data)],.7)
+# Faustschlag auf den Terminalknopf: duennes Blech. Dichte, leicht verstimmte Teiltoene, wenig Tiefe, danach scheppert es nach
+n=int(.85*rate); grain=random.Random(5); data=[0]*n
+plate=[(318,.5,9),(327,.4,9),(541,.7,8),(556,.55,8.5),(873,.9,8),(894,.7,9),(1287,1,9),(1319,.8,10),(1764,.9,11),(2215,.8,12),(2263,.6,13),(2871,.7,15),(3540,.55,18),(4390,.45,22),(5480,.35,28),(6900,.22,36)]
+for at,power in ((0,1),(.052,.34),(.091,.24),(.121,.17),(.145,.11),(.164,.07)):
+    at=int(at*rate); shift=1 if at==0 else grain.uniform(.97,1.04)
+    for i in range(n-at):
+        t=i/rate; bend=1+.035*exp(-t*30)  # das Blech gibt nach und federt zurueck
+        data[at+i]+=power*(sum(q*sin(tau*hz*shift*bend*t+hz)*exp(-t*d) for hz,q,d in plate)
+            +2.6*grain.uniform(-1,1)*exp(-t*190)+1.2*sin(tau*(120+60*exp(-t*40))*t)*exp(-t*30))
+save('botSmash',[max(-1,min(1,v/5.5))*min(1,(n-i)/2600) for i,v in enumerate(data)],.9)
+# Salut: Hacken, kleine Trommel und drei Fanfarentoene
+n=int(1.6*rate); grain=random.Random(6); data=[0]*n
+def drum(at,power):
+    at=int(at*rate)
+    for i in range(min(2600,n-at)):data[at+i]+=power*(grain.uniform(-1,1)*exp(-i/620)+.8*sin(tau*196*i/rate)*exp(-i/480))
+for i in range(1500):data[int(.02*rate)+i]+=1.3*exp(-i/170)*(grain.uniform(-1,1)+sin(tau*310*i/rate))
+for k in range(12):drum(.14+.032*k,.18+.045*k)
+for at,p in ((.56,.95),(.74,.55),(.83,.55),(.92,.95),(1.10,.9)):drum(at,p)
+for at,ln,hz in ((.56,.15,392),(.74,.15,523.25),(.92,.52,659.25)):
+    first=int(at*rate); m=int(ln*rate)
+    for i in range(min(m,n-first)):
+        t=i/rate; env=min(1,t/.018)*min(1,(ln-t)/.07); bright=.55+.45*min(1,t/.05)
+        data[first+i]+=.62*env*sum(sin(tau*hz*j*t+.02*j*sin(tau*5.4*t))*bright**j/j**.72 for j in range(1,9))
+save('botSalute',low(data,5200),.72)
+# Verwandlung der Hand: kurzer Servo mit Einrasten
+n=int(.34*rate); phase=0; data=[]
+for i in range(n):
+    t=i/rate; phase+=tau*(210+900*t)/rate
+    data.append(.6*(sin(phase)+.4*sin(3*phase))*min(1,t/.03)*max(0,min(1,(.24-t)/.03))+(0 if t<.24 else 1.5*exp(-(t-.24)*60)*(sin(tau*1240*t)+.6*sin(tau*2270*t))))
+save('botMorph',low(data,3600),.5)
 print(len(models),'Modelle',sum(len(m[0]) for m in models.values()),'Vertices')

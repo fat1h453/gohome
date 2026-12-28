@@ -70,8 +70,9 @@ Shader "Fernlicht/Hologram" {
      float ink=smoothstep(.5-aa,.5+aa,d);
      float shine=smoothstep(.02,.5,d)*(1.0-ink);
      float soft=.86+.14*scan(p.y);
-     // Weiss bleibt weiss, sein Schein faerbt sich gruen
-     float3 glow=lerp(i.col.rgb,float3(.10,.95,.30),.75);
+     // Weiss bleibt weiss, sein Schein faerbt sich gruen. Mit _Press=1 leuchtet auch der Schein in der Farbe _Tint
+     i.col.rgb*=_Tint.rgb;
+     float3 glow=lerp(i.col.rgb,float3(.10,.95,.30),.75*(1.0-_Press));
      float light=min(power,1.6);
      return float4((i.col.rgb*ink*soft+glow*shine*.30)*light*i.col.a,saturate(ink*min(1.0,light))*i.col.a);
     }

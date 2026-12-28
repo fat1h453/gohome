@@ -1,0 +1,341 @@
+"""Kapselroboter, abgerissener Arm, Speicherknopf und Speicherterminal. Aufruf ueber build_heroes.py.
+
+Der Kopf des Roboters ist das Speicherterminal: botHead heil, termFrame nach dem Absturz. botHead blickt nach +z,
+termFrame nach -z, der Ursprung liegt in beiden in der Bildschirmmitte. Gelenke, Tuerweg, Fingerabstaende und Knopfplatz
+Drehregler, Werkzeug und Schlagknopf passen zu Rendering/Fernlicht.CapsuleBot.cs, Fernlicht.RobotArm.cs und World/Fernlicht.SaveButton.cs.
+"""
+from hero_forms import *
+
+COP=(208,110,58);COPD=(140,68,40);SOOT=(24,25,32)
+AR=(226,160,56);ARD=(188,122,44);ARDD=(132,72,38);TE=(34,118,122);TED=(22,78,86);JO=(66,74,92);JOD=(44,50,64);CR=(236,224,196);GO=(232,176,82);RD=(216,72,50);CH=(176,186,194)
+LI=(52,72,92);LIP=(78,100,122);GLOW=(255,226,150);NE=(110,255,128);GL=(16,44,40)
+DEEP=.92;GATE=.80
+hk=[(-.36,.60),(-.24,.90),(-.10,1.06),(.06,1.16),(.30,1.245),(.60,1.295),(.92,1.312),(1.24,1.29),(1.54,1.215),(1.78,1.105),(1.98,.965),(2.12,.82),(2.22,.63),(2.28,.46)]
+BELLY=.24  # so viel hoeher ist der Bauch als im ersten Entwurf, damit ueber den Haaren der Figur Luft bleibt
+def U(y):
+    """Hoehe im gestreckten Rumpf: Boden und Zahnrad bleiben, das Band .26 bis 1.60 waechst, Schultern und Hals steigen"""
+    return y+BELLY*max(0,min(1,(y-.26)/1.34))
+hk=[(U(y),r) for y,r in hk]
+hr=lambda y:cr(hk,y)[0]
+def ba(a,y,r):return (r*sin(a),y,r*cos(a)*DEEP)
+def strip(m,y0,y1,a0,a1,col,puff=0,off=0,n=40,k=8,sharp=.4,inn=0,rfun=None):
+    """Blech zwischen zwei Hoehen und Winkeln, leicht gewoelbt, mit Rueckseite inn"""
+    R=rfun or hr;f=[];n=max(8,int(n*.66))
+    for j in range(k+1):
+        t=j/k;y=y0+(y1-y0)*t;f.append([ba(a0+(a1-a0)*i/n,y,R(y)+off+puff*max(0,sin(pi*t))**sharp) for i in range(n+1)])
+    full=abs(a1-a0-tau)<1e-6
+    m.loft(f,col,(0,0),closed=False)
+    if inn:m.loft([[ba(a0+(a1-a0)*i/n,y,R(y)+off-inn) for i in range(n+1)] for y in(y0+(y1-y0)*j/k for j in range(k+1))],col,(0,0),closed=False)
+def arcb(m,y,a0,a1,r,col,off=0,n=44,k=10,rfun=None):
+    n=max(10,int(n*.66));m.tube([ba(a0+(a1-a0)*i/n,y,(rfun or hr)(y)+off) for i in range(n+1)],r,col,k,closed=False)
+def vert(m,a,y0,y1,r,col,off=0,n=16,k=10):m.tube([ba(a,y0+(y1-y0)*i/n,hr(y0+(y1-y0)*i/n)+off) for i in range(n+1)],r,col,k,up=(0,0,1))
+def onh(a,y,o=0):return V(ba(a,y,hr(y)+o))
+def heart(t):
+    x=16*sin(t)**3;y=13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t);return x/17,y/17
+def decal(m,a,y,s,col,fn,o=.004,n=40,off=.004):
+    r=hr(y);m.loft([[tuple(onh(a+fn(tau*i/n)[0]*s*q/r,y+fn(tau*i/n)[1]*s*q,off+h)) for i in range(n)] for q,h in((1,-.006),(1,o),(.6,o+.003),(.02,o+.003))],col)
+def shell():
+    m=Mo("botShell");g0,g1=GATE,tau-GATE
+    def P(y0,y1,c,p=.018,n=64,k=8):strip(m,y0,y1,g0,g1,(lambda j,i,q:mx(c,ARDD,.10*(j in(0,k)))),p,0,n,k)
+    P(-.02,.26,ARD,.014);P(.26,U(.72),AR,.018,64,10);P(U(.72),U(1.12),TE,.022);P(U(1.12),U(1.60),AR,.018,64,10);P(U(1.60),U(1.98),AR,.014)
+    for y in(.26,U(1.60)):arcb(m,y,g0+.03,g1-.03,.013,ARDD,.004,56,8)
+    for y in(U(.72),U(1.12)):arcb(m,y,g0+.03,g1-.03,.024,CR,.006,56,10)
+    # Boden und Schulterkuppel umlaufend
+    strip(m,-.36,-.02,0,tau,lambda j,i,q:JO if j<3 else ARD,.0,0,72,8);m.loft([[ba(tau*i/40,-.36,.60*q) for i in range(40)] for q in(1,.02)],JO)
+    strip(m,U(1.98),U(2.22),0,tau,AR,.012,0,72,8);strip(m,U(2.22),U(2.28),0,tau,JO,.0,0,72,3);m.loft([[ba(tau*i/40,U(2.28),.46*q) for i in range(40)] for q in(1,.02)],JO)
+    m.tube([ba(tau*i/60,U(1.98),hr(U(1.98))+.012) for i in range(60)],.036,CR,12,closed=True);m.tube([ba(tau*i/60,-.02,hr(-.02)+.006) for i in range(60)],.034,CR,12,closed=True)
+    m.tube([ba(tau*i/48,U(2.235),.60) for i in range(48)],.030,GO,10,closed=True)
+    # Kabine: geknoepfte Polsterung
+    na,ny=70,40;Rr=[]
+    a0,a1=GATE-.02,tau-GATE+.02;NU,W=14,8
+    btn=[]
+    for j in range(ny+1):
+        t=j/ny;y=U(1.97)*t;r=[]
+        for i in range(na+1):
+            u=i/na;a=a0+(a1-a0)*u;p,q=u*NU,t*W;d1=abs(((p+q)*.5)%1-.5)*2;d2=abs(((p-q)*.5)%1-.5)*2
+            puff=(1-d1**3)*(1-d2**3);r.append(ba(a,y,min(hr(y)-.05,hr(y)-.095)-.045*puff**.6*min(1,8*t,8*(1-t))))
+        Rr.append(r)
+    m.loft(Rr,lambda j,i,p:mx(LI,LIP,.55+.45*sin(p[1]*2)),(0,0),closed=False)
+    for j in range(1,W):
+        for i in range(1,NU):
+            if (i+j)%2==0:
+                a=a0+(a1-a0)*i/NU;y=U(1.97)*j/W;m.ell(ba(a,y,hr(y)-.110),(.022,.022,.022),GO,12,8)
+    m.loft([[ba(tau*i/56,0,1.05*q) for i in range(56)] for q in(1,.02)],(64,70,84))
+    # runder Teppich mit Ringen und Decke mit Lampe
+    prev=.0
+    for r0,r1,c in((.0,.26,RD),(.26,.40,CR),(.40,.56,TE),(.56,.68,GO),(.68,.78,ARDD)):
+        m.loft([[ba(tau*i/52,h,max(r,.004)) for i in range(52)] for r,h in((r0,.002),(r0+.004,.022),((r0+r1)/2,.030),(r1-.004,.022),(r1,.002))],c,(0,0))
+    m.loft([[ba(tau*i/56,U(1.98),.95*q) for i in range(56)] for q in(1,.02)],LI)
+    m.lathe((0,U(1.975),0),(0,-1,0),[(0,.30),(.03,.30),(.05,.26)],GO,40)
+    for s in(-1,1):
+        m.tube([ba(s*1.02,y,hr(y)-.165) for y in(U(.25+.1*k) for k in range(14))],.024,GLOW,10)
+        for y in(.25,U(1.55)):m.ell(ba(s*1.02,y,hr(y)-.16),(.04,.045,.04),GO,14,10)
+        m.tube(smooth([ba(s*1.42,U(y),hr(U(y))-d) for y,d in((.80,.10),(.82,.24),(1.0,.26),(1.18,.24),(1.20,.10))],5),.028,RD,12)
+    # Rahmen der Oeffnung mit Warnstreifen
+    for s in(-1,1):
+        N=13
+        for k in range(N):
+            y0,y1=U(1.96)*k/N,U(1.96)*(k+1)/N;m.tube([ba(s*GATE,y0+(y1-y0)*q/3,hr(y0+(y1-y0)*q/3)-.030) for q in range(4)],.066,JOD if k%2 else GO,16,up=(0,0,1))
+    arcb(m,U(1.950),-GATE,GATE,.056,JO,-.050,28,12);arcb(m,-.005,-GATE,GATE,.060,JO,-.02,28,12)
+    for k in range(13):
+        a=GATE+.22+(tau-2*GATE-.44)*k/12
+        for y in(.14,U(1.74)):m.ell(onh(a,y,.016),(.027,.027,.027),CH,12,8)
+    # Schultern, Kuehlrippen, Tornister, Sticker
+    for s in(-1,1):
+        m.lathe((s*1.00,U(1.66),0),(s,0,0),[(0,.30),(.10,.30),(.12,.27),(.20,.24),(.42,.24)],JO,36)
+        m.torus((s*1.20,U(1.66),0),(1,0,0),.275,.042,GO,44,12)
+        for k in range(2):m.torus((s*(1.30+.07*k),U(1.66),0),(1,0,0),.225,.030,JOD,36,10)
+        x=s*.42;m.lathe((x,.34,-1.36),(0,1,0),[(0,.17),(.03,.23),(.08,.25),(1.00+BELLY,.25),(1.09+BELLY,.225),(1.16+BELLY,.16),(1.19+BELLY,.07),(1.20+BELLY,.004)],TE,40)
+        for y in(.52,1.28+BELLY):m.torus((x,y,-1.36),(0,1,0),.250,.026,GO,40,10)
+        m.lathe((x,.34,-1.36),(0,-1,0),[(0,.15),(.08,.13),(.12,.16),(.24,.23),(.25,.215),(.14,.12)],JOD,32);m.torus((x,.10,-1.36),(0,1,0),.225,.018,GO,36,8)
+        m.rbox((x,U(.90),-1.605),(.16,.34,.03),.012,CR)
+    m.rbox((0,U(.92),-1.30),(.46,.60,.22),.06,ARD,6)
+    for k in range(4):m.rbox((0,U(.92)-.16+.10*k,-1.41),(.30,.045,.04),.018,JOD)
+    decal(m,-1.30,U(1.36),.10,RD,heart);
+    st=lambda t:((.70+.30*cos(5*t))*sin(t),(.70+.30*cos(5*t))*cos(t))
+    decal(m,1.28,U(1.36),.115,CR,st);decal(m,1.28,U(1.36),.075,GO,st,.008)
+    for s in(-1,1):
+        for k in range(3):m.ell(onh(s*(1.12+.14*k),U(.92),.030),(.040,.040,.040),(GO,RD,NE)[k],16,10)
+    # Ausleger fuer den Drehregler auf seiner rechten Seite
+    x,y,z=DIAL
+    m.tube(smooth([(.86,-.20,.60),(1.12,-.24,.80),(1.40,-.12,.90),(x,.10,z-.16),(x,y-.02,z-.16)],5),.060,JO,14);m.ell((.86,-.20,.60),(.15,.12,.15),JOD,18,12);m.torus((1.12,-.24,.80),(1,-.1,.6),.066,.020,GO,24,8)
+    m.lathe((x,y,z-.22),(0,0,1),[(0,.10),(.03,.15),(.09,.15),(.12,.09),(.20,.07)],TED,28)
+    # Hals
+    for k in range(3):m.torus((0,U(2.29)+.075*k,0),(0,1,0),.36-.02*k,.048,JOD if k%2==0 else JO,44,12)
+    m.lathe((0,U(2.45),0),(0,1,0),[(0,.30),(.03,.34),(.07,.34),(.09,.30)],GO,40)
+    return m
+DIAL=(1.60,.42,1.02)  # Mitte des Drehreglers, steht auch in Fernlicht.CapsuleBot.cs
+def gearwheel(m,teeth,R,depth,th,col,M,edge):
+    """Zahnrad um die z-Achse, Teilkreis R. Ein Zahn zeigt nach +y"""
+    old=m.m;m.m=old@M;P=[]
+    for i in range(teeth):
+        for a,r in((-.50,R-depth),(-.30,R-depth),(-.17,R+depth*.85),(.17,R+depth*.85),(.30,R-depth)):P.append((tau*(i+a)/teeth,r))
+    ring=lambda q,z:[((r-q)*sin(a),(r-q)*cos(a),z) for a,r in P]
+    m.loft([ring(.012,-th/2),ring(0,-th/2+.012),ring(0,th/2-.012),ring(.012,th/2)],lambda j,i,p:edge if j in(1,2) else col,(1,1));m.m=old
+def dial():
+    """Drehregler: grosses Zahnrad mit Zeiger, dreht sich mit der Figur"""
+    m=Mo("botDial");gearwheel(m,28,.34,.030,.10,GO,Matrix.Identity(4),ARDD)
+    m.lathe((0,0,.045),(0,0,1),[(0,.285),(.018,.285),(.024,.270),(.010,.250),(.010,.02)],ARD,48)
+    for k in range(5):a=tau*(k+.5)/5;m.lathe((.178*sin(a),.178*cos(a),.052),(0,0,1),[(0,.058),(.012,.058),(.014,.046),(.004,.044),(.004,.003)],lambda j,i,p:CR if j<2 else SOOT,20)
+    m.lathe((0,0,.05),(0,0,1),[(0,.095),(.05,.095),(.066,.078),(.070,.003)],TE,32);m.torus((0,0,.10),(0,0,1),.090,.013,CR,32,8)
+    m.rbox((0,.190,.070),(.040,.170,.030),.010,RD);m.ell((0,.262,.082),(.034,.034,.018),RD,16,8)
+    return m
+def tool():
+    """Werkzeug statt der Finger: Handwurzel im Ursprung, x zeigt nach vorne, y ist die Achse des Ritzels"""
+    m=Mo("botTool");m.lathe((.36,0,0),(1,0,0),[(0,.17),(.05,.17),(.07,.145),(.10,.145),(.12,.10)],JO,30);m.torus((.42,0,0),(1,0,0),.165,.020,GO,34,8)
+    m.lathe((.46,0,0),(1,0,0),[(0,.075),(.17,.075),(.18,.060)],CH,20)
+    for k in range(3):m.torus((.50+.045*k,0,0),(1,0,0),.075,.014,JOD,22,6)
+    for s in(-1,1):m.rbox((.735,s*.098,0),(.24,.030,.11),.013,TE);m.lathe((.80,s*.110,0),(0,s,0),[(0,.045),(.014,.045),(.022,.030),(.024,.003)],GO,18)
+    m.rbox((.635,0,0),(.05,.22,.12),.016,TE);m.tube([(.80,-.10,0),(.80,.10,0)],.026,CH,10)
+    return m
+def pinion():
+    m=Mo("botPinion");gearwheel(m,8,.1313,.034,.13,CH,RX(-pi/2),JOD);m.torus((0,.066,0),(0,1,0),.060,.012,RD,20,6);return m
+def button():
+    """Roter Schlagknopf rechts am Kopf, Mitte der Fassung im Ursprung, Schlagflaeche zeigt nach +x"""
+    m=Mo("botButton");m.lathe((0,0,0),(1,0,0),[(.0,.172),(.06,.172),(.13,.168),(.165,.140),(.178,.095),(.180,.003)],RD,36);m.torus((.075,0,0),(1,0,0),.172,.010,(150,40,32),36,6);return m
+def door():
+    m=Mo("botDoor");o=.052;g=GATE+.05
+    for y0,y1,c in((.03,.26,ARD),(.26,U(.72),AR),(U(.72),U(1.12),TE),(U(1.12),U(1.60),AR),(U(1.60),U(1.94),AR)):strip(m,y0,y1,.02,g,c,.014,o,16,8,inn=.05)
+    for y in(U(.72),U(1.12)):arcb(m,y,.02,g,.022,CR,o+.004,16,10)
+    for y in(.03,U(1.94)):arcb(m,y,.0,g,.034,CR,o,16,10)
+    for k in range(12):
+        y0,y1=.03+(U(1.94)-.03)*k/12,.03+(U(1.94)-.03)*(k+1)/12;m.tube([ba(.028,y0+(y1-y0)*q/3,hr(y0+(y1-y0)*q/3)+o-.002) for q in range(4)],.036,GO if k%2 else JOD,12,up=(0,0,1))
+    vert(m,g,.03,U(1.94),.030,CR,o)
+    w=U(1.40);e=lambda t,q:tuple(V(ba(.03+q*sin(t)/1.2,w+q*cos(t),hr(w+q*cos(t))+o+.022)))
+    m.loft([[tuple(V(e(pi*i/20,.25*q))+V((0,0,.03*(1-q*q)))) for i in range(21)] for q in(1,.8,.5,.02)],(96,190,200),(0,0),closed=False)
+    m.tube([e(pi*i/24,.27) for i in range(25)],.042,GO,14)
+    for k in range(5):m.ell(V(e(pi*(k+.5)/5,.27))+V((0,0,.04)),(.017,.017,.012),ARDD,10,6)
+    for y in(U(.45),U(.92)):m.rbox(onh(.17,y,o+.035),(.20,.13,.06),.024,JO);m.rbox(onh(.17,y,o+.066),(.13,.055,.04),.018,RD)
+    return m
+def pelvis():
+    m=Mo("botPelvis");m.lathe((0,-.30,0),(0,-1,0),[(0,.62),(.05,.61),(.12,.56),(.17,.46),(.18,.02)],JO,48);m.torus((0,-.36,0),(0,1,0),.585,.028,GO,52,10)
+    for s in(-1,1):m.ell((s*.48,-.44,0),(.27,.22,.27),JO,32,18)
+    return m
+def leg():
+    m=Mo("botLeg")
+    m.lathe((0,0,0),(0,-1,0),[(0,.17),(.14,.17)],JO,28)
+    m.lathe((0,-.10,0),(0,-1,0),[(0,.17),(.012,.235),(.05,.270),(.10,.278),(.24,.282),(.29,.272),(.31,.24)],lambda j,i,p:AR,40)
+    m.torus((0,-.215,0),(0,1,0),.279,.024,TE,44,10,1.3);m.torus((0,-.395,0),(0,1,0),.262,.034,CR,44,12)
+    n=48;P=lambda v,e:math.copysign(abs(v)**e,v)
+    ring=lambda y,w,l,dz:[(w*P(sin(tau*i/n),.72),y,dz+l*P(cos(tau*i/n),.72)) for i in range(n)]
+    m.loft([ring(-.61,.265,.345,.07),ring(-.605,.285,.365,.07),ring(-.56,.290,.37,.07),ring(-.545,.280,.36,.07)],JOD)
+    m.loft([ring(-.55,.268,.345,.07),ring(-.50,.272,.348,.07),ring(-.46,.262,.325,.055),ring(-.42,.236,.275,.025),ring(-.39,.20,.215,.0)],lambda j,i,p:ARD if i<9 or i>39 else AR)
+    for x in(-.13,0,.13):m.ell((x,-.505,.405-.02*abs(x)*4),(.022,.022,.016),CR,12,8)
+    return m
+def limb(m,rows,n=36,sy=1,sz=1):
+    """Drehkoerper entlang x: (x, Radius, Farbe ab hier)"""
+    for (x0,r0,c),(x1,r1,_) in zip(rows,rows[1:]):
+        k=4;m.loft([[(x0+(x1-x0)*j/k,(r0+(r1-r0)*j/k)*cos(tau*i/n)*sy,(r0+(r1-r0)*j/k)*sin(tau*i/n)*sz) for i in range(n)] for j in range(k+1)],c,(0,0))
+def soft(keys,a,b,k=10):return [(a+(b-a)*i/k,cr(keys,a+(b-a)*i/k)[0]) for i in range(k+1)]
+def lim(m,keys,a,b,col,k=10,n=36,puff=0):
+    R=soft(keys,a,b,k);m.loft([[(x,(r+puff*sin(pi*j/k)**.4 if 0<j<k else r)*cos(tau*i/n),(r+(puff*sin(pi*j/k)**.4 if 0<j<k else 0))*sin(tau*i/n)) for i in range(n)] for j,(x,r) in enumerate(R)],col)
+def botupper():
+    m=Mo("botUpper");K=[(-1.32,.01),(-1.30,.12),(-1.24,.24),(-1.12,.325),(-.98,.345),(-.80,.325),(-.60,.295),(-.36,.255),(-.20,.215)]
+    lim(m,K,-1.32,-.82,AR,14);lim(m,K,-.82,-.62,TE,6,puff=.012);lim(m,K,-.62,-.24,AR,8,puff=.012)
+    for x in(-.82,-.62):m.torus((x,0,0),(1,0,0),cr(K,x)[0],.024,CR,40,10)
+    for k in range(3):m.torus((-.19+.055*k,0,0),(1,0,0),.185,.036,JOD,32,10)
+    m.ell((0,0,0),(.205,.205,.205),JO,32,18)
+    for s in(-1,1):m.lathe((0,0,s*.15),(0,0,s),[(0,.13),(.055,.13),(.07,.10),(.06,.05),(.075,.003)],GO,28)
+    return m
+def botfore():
+    m=Mo("armFore");K=[(-.20,.14),(-.10,.21),(.05,.265),(.25,.300),(.50,.305),(.75,.285),(.98,.235),(1.10,.195),(1.18,.17)]
+    m.ell((0,0,0),(.20,.20,.20),JO,28,16)
+    for k in range(3):m.torus((-.10+.055*k,0,0),(1,0,0),.17+.018*k,.036,JOD,32,10)
+    lim(m,K,.05,.28,AR,8,puff=.012);lim(m,K,.28,.82,AR,12,puff=.010);lim(m,K,.82,1.04,TE,8,puff=.012);lim(m,K,1.04,1.16,JO,5)
+    for x in(.05,.28,.82,1.04):m.torus((x,0,0),(1,0,0),cr(K,x)[0]+.004,.022,CR if x!=.28 else ARDD,44,10)
+    m.torus((1.15,0,0),(1,0,0),.165,.035,GO,36,10)
+    # Fassung des Speicherknopfs
+    m.lathe((.55,.26,0),(0,1,0),[(0,.24),(.03,.24),(.055,.215),(.075,.17)],JO,40);m.torus((.55,.310,0),(0,1,0),.195,.024,GO,44,10);m.lathe((.55,.30,0),(0,1,0),[(0,.10),(.035,.10),(.035,.05)],JOD,28)
+    for s in(-1,1):
+        m.tube(smooth([(.10,.10,s*.262),(.30,.10,s*.318),(.70,.09,s*.300),(.96,.07,s*.248)],5),.020,CH,10)
+        m.lathe((.44,-.05,s*.285),(0,0,s),[(0,.12),(.035,.12),(.05,.095),(.04,.085),(.045,.003)],lambda j,i,p:CR if j<3 else GL,30)
+        m.tube([(.44,-.05,s*.335),(.44+.05,-.05+.045,s*.335)],.008,RD,6)
+    return m
+def bothand():
+    m=Mo("armHand");m.rbox((.215,0,0),(.40,.40,.21),.085,AR,8);m.rbox((.20,0,.085),(.24,.24,.07),.03,CR,6);m.torus((-.01,0,0),(1,0,0),.13,.036,JOD,32,10)
+    for i in range(4):m.ell((.405,.155-.103*i,0),(.052,.050,.060),JO,18,12)
+    m.ell((.16,.23,-.02),(.07,.05,.07),JO,18,12);m.ell((.20,0,.122),(.03,.03,.012),RD,16,8)
+    return m
+def botfinger():
+    m=Mo("armFinger");m.lathe((0,0,0),(1,0,0),[(-.004,.02),(.004,.040),(.02,.049),(.09,.050),(.125,.046),(.142,.034),(.147,.003)],AR,20);m.torus((.035,0,0),(1,0,0),.047,.010,CR,20,8);m.ell((.15,0,0),(.036,.036,.036),JO,14,10);return m
+def botthumb():
+    m=Mo("armThumb");m.lathe((0,0,0),(0,1,0),[(0,.03),(.01,.050),(.04,.057),(.15,.055),(.165,.04)],AR,22);m.ell((0,.185,0),(.040,.040,.040),JO,16,10);m.lathe((0,.20,0),(0,1,0),[(0,.04),(.01,.051),(.10,.052),(.15,.040),(.17,.02),(.175,.003)],AR,22);m.torus((0,.055,0),(0,1,0),.056,.010,CR,22,8);return m
+def botkey():
+    m=Mo("armKey");m.m=T(0,-.045,0)
+    m.lathe((0,0,0),(0,1,0),[(-.415,.10),(-.30,.10),(-.29,.13),(-.18,.15),(-.10,.27),(-.05,.42),(-.03,.47)],lambda j,i,p:JO if j<3 else (24,120,44),48)
+    m.lathe((0,-.03,0),(0,1,0),[(0,.47),(.02,.50),(.05,.50),(.075,.47),(.09,.40),(.105,.20),(.108,.003)],(60,222,70),56);m.torus((0,-.015,0),(0,1,0),.485,.026,GO,56,10)
+    # Diskettensymbol
+    m.rbox((0,.082,0),(.36,.02,.36),.009,(24,110,44));m.rbox((0,.092,-.10),(.20,.02,.12),.008,(200,255,200));m.rbox((0,.092,.09),(.24,.02,.15),.008,(200,255,200))
+    return m
+W_,H_,C_,B_=1.25,.80,.30,.17  # halbe Breite, halbe Hoehe, Schraege, Rahmenbreite
+BREAK=(-.98,.62)  # hier reisst beim Absturz die Ecke ab. Vom Betrachter aus oben rechts, sobald das Terminal steht
+def octo(q,ins,z,n=4):
+    """Abgerundetes Achteck, je Ecke n+4 Punkte"""
+    W,H,C=W_-ins,H_-ins,C_-ins*.35;P=[(W,-H+C),(W,H-C),(W-C,H),(-W+C,H),(-W,H-C),(-W,-H+C),(-W+C,-H),(W-C,-H)];r=[]
+    for i,p in enumerate(P):
+        a,d=P[i-1],P[(i+1)%8];p=V((*p,0));u=(V((*a,0))-p).normalized()*.075;v=(V((*d,0))-p).normalized()*.075;e=V((*d,0))
+        for k in range(n+1):t=k/n;x=p+u*(1-t)**2+v*t*t;r.append((x.x*q,x.y*q,z))
+        for k in range(1,6):x=(p+v).lerp(e+(p-e).normalized()*.075,k/6);r.append((x.x*q,x.y*q,z))
+    return r
+def glasz(x,y):
+    q=min(1,max(abs(x)/1.05,abs(y)/.60));return .042+.075*(1-q*q)+.010
+def terminal(broken=False):
+    m=Mo("termFrame" if broken else "botHead");w,h,c,b=W_,H_,C_,B_;rng=random.Random(71)
+    if broken:m.m=RY(pi)  # steht im Spiel mit der Vorderseite nach -z
+    far=lambda p:hypot(p[0]-BREAK[0],p[1]-BREAK[1])
+    def soot(col):
+        """Russ um die Bruchstelle"""
+        if not broken:return col
+        return lambda *p:(lambda c_,q:mx(SOOT,c_,min(1,max(.12,(far(q)-.20)/.55))))(col(*p) if callable(col) else col,p[-1])
+    def sheet(rings,col,gone,caps=(0,0)):
+        """wie loft, laesst aber Flaechen in der Bruchstelle weg"""
+        n=len(rings[0]);k0=len(m.f);m.loft(rings,col,caps)
+        if broken:
+            base=len(m.v)-n*len(rings);inv=m.m.inverted()
+            m.f[k0:]=[f for f in m.f[k0:] if len(f)>4 or not gone(sum((inv@V(m.v[i]) for i in f),V((0,0,0)))/len(f))]
+    prof=[(0,-.10),(-.004,.06),(.012,.105),(.045,.130),(.085,.138),(.125,.130),(.158,.105),(.170,.06),(.176,.0)]
+    cor=[abs(p[0])>w-c-.045 and abs(p[1])>h-c-.045 for p in octo(1,0,0)]
+    corner=lambda p:p.x<-.60 and p.y>.10 and (p.x+.60)*-1+(p.y-.10)>.36
+    sheet([octo(1,i,z) for i,z in prof],soot(lambda j,i,p:COP if cor[i] else CR),corner)
+    sheet([octo(1,.166,.075),octo(1,.185,.045),octo(1,.200,.040)],soot(JOD),corner)
+    # Bildroehre, gebrochen mit gezacktem Rand
+    def shard(p):
+        a=atan2(p.y-.62,p.x+.98);return far(p)<.52+.13*sin(a*9)+.07*sin(a*17+1)
+    qs=(1,.94,.86,.76,.65,.52,.38,.22,.02)
+    sheet([octo(1,.195,.042)]+[octo(q,.195,.042+.075*(1-q*q)) for q in qs],soot(lambda j,i,p:mx(GL,(34,92,76),min(1,max(0,1-(p[0]**2/1.3+p[1]**2/.5)))*(.35 if broken else .8))),shard,(0,1))
+    gone=lambda x,y:broken and corner(V((x,y,0)))
+    for x in(-.62,.62):
+        for s in(-1,1):
+            if not(broken and x<0 and s>0):m.rbox((x,s*(h-b/2),.075),(.07,b+.05,.16),.022,soot(GO),4)
+    for s in(-1,1):
+        for y in(-.34,.34):
+            if not gone(s*w,y):m.rbox((s*(w-b/2),y,.075),(b+.05,.07,.16),.022,soot(GO),4)
+        for x in(-.32,0,.32):m.ell((x,s*(h-b/2),.140),(.022,.022,.016),COPD,12,7)
+        for q in(-1,1):
+            if gone(s*1.075,q*.625):continue
+            dead=broken and s>0 and q>0
+            m.lathe((s*1.075,q*.625,.105),(0,0,1),[(0,.066),(.035,.066),(.045,.050)],GO,28);m.ell((s*1.075,q*.625,.150),(.042,.042,.022),(40,62,50) if dead else (120,255,140),18,9)
+    for y,cc in((.10,(255,196,90)),(-.10,RD)):
+        if gone(-w,y) :continue
+        m.lathe((-w+b/2,y,.125),(0,0,1),[(0,.058),(.022,.058),(.030,.045)],GO,26);m.ell((-w+b/2,y,.150),(.040,.040,.022),(66,44,40) if broken and y>0 else cc,16,9)
+    m.lathe((w-b/2,0,.125),(0,0,1),[(0,.066),(.05,.060),(.06,.045),(.062,.003)],TE,28);m.rbox((w-b/2,.02,.190),(.014,.05,.012),.004,CR)
+    # Gehaeuse hinten
+    S=[(.0,-.06,1.0),(.015,-.16,1),(.05,-.26,.985),(.12,-.36,.95),(.12,-.46,.84),(.12,-.55,.66),(.12,-.60,.46),(.12,-.62,.30)]
+    sheet([octo(q,i,z) for i,z,q in S],soot(lambda j,i,p:TE if j<4 else TED),lambda p:corner(p) and p.z>-.30,(0,1))
+    sheet([octo(1,-.016,-.10),octo(1,-.022,-.125),octo(1,-.016,-.15),octo(1,.02,-.15)],soot(GO),corner)
+    m.torus((0,0,-.60),(0,0,1),.24,.034,COP,44,10)
+    for k in range(5):m.rbox((-.20+.10*k,0,-.625),(.045,.28-.06*abs(k-2),.05),.018,JOD)
+    for s in(-1,1):
+        m.lathe((s*(w-.04),0,-.20),(s,0,0),[(0,.21),(.07,.21),(.09,.185)]+([(.13,.17),(.16,.13),(.165,.003)] if broken or s<0 else [(.05,.180),(.05,.003)]),soot(lambda j,i,p:JO if j<2 else RD),32);m.torus((s*(w+.045),0,-.20),(1,0,0),.20,.024,soot(GO),40,10)
+        m.lathe((s*.66,-h+.03,-.12),(0,-1,0),[(0,.16),(.06,.16),(.09,.12),(.13,.11),(.19,.145),(.20,.13),(.15,.08)],lambda j,i,p:COP if j<3 else GO,30)
+        m.ell((s*.66,-h-.135,-.12),(.085,.03,.085),SOOT if broken and s<0 else (120,240,255),18,8)
+    x=-.86
+    if not broken:
+        m.lathe((x,h-.02,-.14),(0,1,0),[(0,.062),(.05,.055),(.08,.034),(.14,.026)],GO,24);m.tube([(x,h+.08,-.14),(x-.04,h+.44,-.16)],.014,CH,8);m.ell((x-.043,h+.47,-.16),(.055,.055,.055),RD,22,14)
+        for k in range(2):m.torus((x-.012-.013*k,h+.20+.10*k,-.147),(-.1,1,-.05),.055-.012*k,.009,GO,24,8)
+    x=.80;top=V((x+.043,h+.335,-.15));m.lathe((x,h-.02,-.14),(0,1,0),[(0,.062),(.05,.055),(.08,.034),(.10,.03)],GO,24)
+    if broken:
+        # Antenne beim Aufprall geknickt
+        top=V((x+.24,h+.20,-.13));m.tube(smooth([(x,h+.06,-.14),(x+.01,h+.17,-.15),(x+.06,h+.22,-.15),(x+.15,h+.21,-.14)],4),.014,CH,8)
+    else:m.tube([(x,h+.06,-.14),(x+.03,h+.24,-.15)],.014,CH,8)
+    m.torus(top,(0,0,1),.095,.019,GO,36,10);m.torus(top,(1,0,0),.095,.012,COP,36,8)
+    if not broken:return m
+    # Innenleben: Platine, Roehren, verbogene Streben, gezacktes Blech
+    m.rbox((-.80,.36,-.10),(.62,.56,.03),.012,(34,84,62),3)
+    for x,y,r,cc in((-.62,.42,.040,(255,190,90)),(-.76,.52,.032,(150,190,180)),(-.90,.26,.042,(150,190,180))):
+        m.lathe((x,y,-.09),(0,0,1),[(0,r*1.2),(.03,r*1.2),(.032,r),(.11,r),(.14,r*.6),(.15,.003)],lambda j,i,p,c_=cc:GO if j<2 else c_,16)
+    for x,y in((-.66,.26),(-.80,.24),(-.98,.44),(-.72,.36),(-1.0,.30)):m.rbox((x,y,-.07),(.08,.04,.04),.010,COP,3)
+    for k,cc in enumerate((RD,GO,(80,150,220))):m.tube(smooth([(-.60-.05*k,.30,-.08),(-.80,.40+.05*k,.06+.03*k),(-1.02,.50+.04*k,.05),(-1.10-.04*k,.40-.05*k,.14)],5),.013,cc,7)
+    m.tube(smooth([(-.56,.71,.0),(-.80,.75,.02),(-.95,.68,.09),(-1.0,.55,.15)],5),lambda t:.030*(1-.6*t),COPD,8)
+    m.tube(smooth([(-1.17,.06,.0),(-1.20,.26,.02),(-1.12,.38,-.04)],5),lambda t:.028*(1-.6*t),JO,8)
+    for (x0,y0),(dx,dy) in(((-.58,.715),(-1,0)),((-1.165,.10),(0,1))):
+        for z in(.10,-.02):
+            for k in range(5):
+                o=(k-2)*.034;l=rng.uniform(.07,.19);a=V((x0+(o if dy else 0),y0+(o if dx else 0),z));u=V((.019 if dy else 0,.019 if dx else 0,0));t=a+V((dx*l,dy*l,rng.uniform(-.03,.05)));q=len(m.v)
+                for p in(a-u,a+u,t):m.v.append(tuple(m.m@V(p)));m.c.append(mx(SOOT,JO,rng.uniform(.2,.8)))
+                m.f.append((q,q+1,q+2))
+    # Risse im Glas
+    for ang,l in((-.16,1.15),(-.48,.80),(-.80,1.30),(-1.12,.75),(-1.38,.85)):
+        x,y=-.98+.50*cos(ang),.62+.50*sin(ang);P=[(x,y)]
+        for k in range(6):
+            ang+=rng.uniform(-.28,.28);x+=cos(ang)*l/6;y+=sin(ang)*l/6
+            if abs(x)>1.02 or y<-.58:break
+            P.append((x,y))
+            if k in(1,3):
+                q=ang+(.8 if (k+len(P))%4 else -.8);m.tube([(x,y,glasz(x,y)-.004),(x+.13*cos(q),y+.13*sin(q),glasz(x+.13*cos(q),y+.13*sin(q))-.004)],lambda t:.005*(1-.8*t),(120,176,158),5)
+        if len(P)>1:m.tube([(a,d,glasz(a,d)-.004) for a,d in P],lambda t:.008*(1-.85*t),(120,176,158),5)
+    return m
+EYE=(.36,.10,.106)  # Lage eines Auges auf der Bildroehre, steht auch in Fernlicht.CapsuleBot.cs
+def eye():
+    m=Mo("botEye");P=lambda v:math.copysign(abs(v)**.62,v)
+    m.loft([[(.135*q*P(sin(tau*i/32)),.185*q*P(cos(tau*i/32)),z) for i in range(32)] for q,z in((1,-.014),(1,.012),(.94,.018),(.02,.020))],NE)
+    for dx,dy,r in((.045,.085,.045),(-.045,-.075,.022)):m.loft([[(dx+r*q*sin(tau*i/16),dy+r*q*cos(tau*i/16),z) for i in range(16)] for q,z in((1,.016),(1,.026),(.02,.026))],(236,255,236))
+    return m
+def smile():
+    m=Mo("botSmile");Q_=smooth([(-.17,-.20,0),(-.09,-.265,0),(0,-.285,0),(.09,-.265,0),(.17,-.20,0)],5)
+    m.tube([(p.x,p.y,glasz(p.x,p.y)) for p in Q_],.024,NE,10,.5,up=(0,0,1))
+    for e in(Q_[0],Q_[-1]):m.ell((e.x,e.y,glasz(e.x,e.y)),(.024,.024,.012),NE,12,8)
+    for s in(-1,1):
+        for k in range(3):x=s*(.60+.055*k);m.tube([(x-.02,-.155,glasz(x,-.1)),(x+.015,-.085,glasz(x,-.1))],.011,(255,150,130),8,.6,up=(0,0,1))
+    return m
+def torn_upper():
+    """Oberarm nach dem Absturz: an der Schulter abgerissen, Kabel haengen heraus. Ellbogen im Ursprung"""
+    m=Mo("armUpper");K=[(-1.12,.325),(-.98,.345),(-.80,.325),(-.60,.295),(-.36,.255),(-.20,.215)];rng=random.Random(4);n=24
+    jag=[-1.02+(.13 if i%2 else -.10)*rng.uniform(.5,1.1) for i in range(n)];rows=[]
+    for j in range(8):
+        t=j/7;r=[]
+        for i in range(n):x=jag[i]+(-.82-jag[i])*t;q=cr(K,x)[0];r.append((x,q*cos(tau*i/n),q*sin(tau*i/n)))
+        rows.append(r)
+    m.loft(rows,lambda j,i,p:mx(SOOT,AR,min(1,.15+j*.22)),(0,0));m.loft([[(x,y*.86,z*.86) for x,y,z in rows[0]],[(-.86,.26*cos(tau*i/n),.26*sin(tau*i/n)) for i in range(n)],[(-.86,.003*cos(tau*i/n),.003*sin(tau*i/n)) for i in range(n)]],SOOT,(0,0))
+    m.loft([[(x,y*q,z*q) for x,y,z in rows[0]] for q in(1,.86)],JOD,(0,0))
+    lim(m,K,-.82,-.62,TE,6,puff=.012);lim(m,K,-.62,-.24,AR,8,puff=.012)
+    for x in(-.82,-.62):m.torus((x,0,0),(1,0,0),cr(K,x)[0],.024,CR,40,10)
+    for k in range(3):m.torus((-.19+.055*k,0,0),(1,0,0),.185,.036,JOD,32,10)
+    m.ell((0,0,0),(.205,.205,.205),JO,28,16)
+    for s in(-1,1):m.lathe((0,0,s*.15),(0,0,s),[(0,.13),(.055,.13),(.07,.10),(.06,.05),(.075,.003)],GO,28)
+    for k,c_ in enumerate((RD,(80,150,220),(90,190,90),GO,RD)):
+        a=tau*k/5;y,z=.13*cos(a),.13*sin(a);l=rng.uniform(.25,.42);P=smooth([(-.88,y,z),(-1.08,y*1.2,z*1.2),(-1.10-l*.6,y*1.4-.05,z*1.5),(-1.12-l,y*1.3-.16,z*1.8)],4)
+        m.tube(P,.019,c_,7);m.tube([P[-1],P[-1]+V((-.05,-.02,.01))],lambda t:.010*(1-.7*t),COP,6)
+    return m
+def build():
+    return [coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button()]

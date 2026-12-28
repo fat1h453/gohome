@@ -11,7 +11,9 @@ public sealed partial class Fernlicht
         WreckTurn = 2.6f;
     const float TerminalHalf = 1.25f, // halbe Breite des Rahmens bei Größe 1, passend zu Blender
         TerminalLow = .97f, // Unterkante unter der Mitte
-        TerminalHigh = .85f; // Oberkante über der Mitte
+        TerminalHigh = .85f, // Oberkante über der Mitte
+        TerminalBack = .22f, // so weit liegt die Mitte des Gehäuses hinter dem Bildschirm
+        TerminalDeep = .42f; // halbe Tiefe des Gehäuses
     const float ScrambleSeconds = .5f, // Ziffern springen auf die neue Zeit
         SavedSeconds = 2.2f; // so lange bestätigt die Anzeige
 
@@ -95,14 +97,18 @@ public sealed partial class Fernlicht
         terminal.s = cfg.termSize;
 
         Thing o = terminalHull;
-        MoveSolid(o, terminal.x, terminal.z);
+        MoveSolid(
+            o,
+            terminal.x + Sin(terminal.a) * TerminalBack * cfg.termSize,
+            terminal.z + Cos(terminal.a) * TerminalBack * cfg.termSize
+        );
         o.y = terminal.y + cfg.termHeight - TerminalLow * cfg.termSize;
         o.top = terminal.y + cfg.termHeight + TerminalHigh * cfg.termSize;
         o.a = terminal.a;
         o.ca = Cos(o.a);
         o.sa = Sin(o.a);
         o.rx = TerminalHalf * cfg.termSize;
-        o.rz = .24f * cfg.termSize;
+        o.rz = TerminalDeep * cfg.termSize;
         o.r = Dist(o.rx, o.rz);
         gridStale = true;
         keyAt = KeySettings();

@@ -1,12 +1,12 @@
 # Go Home · Kontext für die nächste Unity-Session
 
-**28.12.2026 · Unity-Quellstand mit allen vier Kapiteln und den 20 Punkten aus [KI-PLAN.md](KI-PLAN.md).** Der Plan beschreibt die Spielregeln für die Abnahme. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
+**Bisheriger Quellstand vom 28.12.2026.** Der neue Auftrag steht im Abschnitt „Aktueller Auftrag“ am Ende. Der Plan beschreibt die Spielregeln für die Abnahme. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
 
-Der Unity-Editor und CSharpier standen in der Arbeitsumgebung nicht zur Verfügung. Der Windows-Stand in `Game-Build/` entstand deshalb mit `Tools/pack_windows.py` aus dem vorhandenen Player, neu übersetztem C# und neu eingetragenen Ressourcen. Die Prüfungen liefen in diesem Player unter Wine. Ein regulärer Editor-Build, ein Durchlauf von Hand und die Bildrate auf einem Steam Deck stehen aus. Den Prüfstand dokumentiert [BUGFIXES.md](BUGFIXES.md).
+Der Windows-Stand in `Game-Build/` ist seit den neuen Modellen für Figur, Roboter und Terminal ein regulärer Build mit dem Unity-Editor unter Windows. Frühere Stände entstanden mit `Tools/pack_windows.py` und wurden unter Wine geprüft. CSharpier stand nicht zur Verfügung. Ein Durchlauf von Hand und die Bildrate auf einem Steam Deck stehen aus. Den Prüfstand dokumentiert [BUGFIXES.md](BUGFIXES.md).
 
 Go Home heißt im Code Fernlicht. Der Spieler strandet mit einem Flugzeug im Dschungel. Vier Außenbiome wechseln je Seed ihre Himmelsrichtung. Die Geschichte führt vom Wrack ins Ritteruniversum, über Wasserplanet und Gorillaplanet zurück zur Burg und mit dem Magneten nach Hause. Die neue Etappe endet mit der Bruchlandung der Eiszelle auf dem Autoplaneten. Die Fortsetzung bleibt offen.
 
-Vor dem Absturz steht der Kapselroboter: Er trägt die Figur im Figureneditor im Bauch, ruft beim Start das Flugzeug und zerbricht beim Aufprall. Sein linker Arm ist der Speicherarm am Wrack. Ablauf in `Story/Fernlicht.CapsuleLaunch.cs`, Darstellung in `Rendering/Fernlicht.CapsuleBot.cs`, Regler auf der Seite **Capsule Robot**, Prüfung mit `FernGear.CheckCapsuleAlone`.
+Vor dem Absturz steht der Kapselroboter: Er trägt die Figur im Figureneditor im Bauch, dreht am Zahnrad mit der Figur mit, schlägt bei jeder Auswahl sofort auf den roten Knopf am Kopf, folgt mit dem Kopf der Maus, ruft beim Start das Flugzeug, salutiert, legt sich bäuchlings als Triebwerk auf das Dach und zerbricht beim Aufprall. Sein linker Arm ist der Speicherarm am Wrack, sein Kopf das Speicherterminal. Figur, Roboter und Terminal kommen aus `Blender/build_heroes.py` (`HeroModels.bytes`, zuletzt geladen). Ablauf in `Story/Fernlicht.CapsuleLaunch.cs`, Darstellung in `Rendering/Fernlicht.CapsuleBot.cs`, Bedienung des Editors in `Rendering/Fernlicht.CapsuleService.cs`, Regler auf den Seiten **Traveler Outfit** und **Robot Stage** bis **Robot Crash**, Prüfung mit `FernGear.CheckCapsuleAlone`. Im Editor ist die Kleidung fabrikneu (Modelle mit `n_` davor), nach der Bruchlandung zerrissen, samt Unterarmdisplay, Rückengerät und Schneeanzug. Dasselbe gilt für das Gesicht: im Editor sauber, danach Narben (`scar01` bis `scar13`) und Schmutz (`grime01` bis `grime13`) als eigene Modelle über jedem Ausdruck, Regler auf der Seite **Character**. Der Bauch ist gegenüber dem ersten Entwurf 0,24 m höher (`BELLY` in `Blender/hero_robot.py`, `BotCabin` im Code, Regler **Belly height**). Die rechte Hand geht über das Zahnrad, nie hindurch. `CheckCapsuleAlone` misst das am Modell. Männliche und weibliche Köpfe und Körper bleiben klar unterscheidbar und erwachsen.
 
 ## Kapitel und Abnahme
 
@@ -17,7 +17,7 @@ Vor dem Absturz steht der Kapselroboter: Er trägt die Figur im Figureneditor im
 | 3 · Wüste und Rückflug | Schild kühlt, Lavafahrt, Schaltzentrale, zweiköpfige Schlange, Funkgerät und Roboterlibelle. |
 | 4 · Diadem und Eiszelle | Übergabe am Sitz der Königin, Königsmagie, gemeinsamer Flug, Autoplanet, Schlussbild. |
 
-Aktuell verbindlich ist [KI-PLAN.md](KI-PLAN.md) mit 20 Punkten zu allen Kapiteln. Die früheren Einzelpläne 2 bis 4 liegen nicht mehr im Repository. Ihre Regeln stehen in Bestandsaufnahme, Festlegungen und Prüfkatalog.
+Der aktuelle Auftrag steht in KI-PLAN.md, KI-PLAN2.md und KI-PLAN3.md. Die folgenden technischen Angaben beschreiben den bisherigen Quellstand.
 
 Die Nummern gliedern die Arbeit. Im Spiel findet der Trollkampf nach dem Drachenkampf statt. Die [Bestandsaufnahme](BESTAND.md) ordnet die Änderungen den bestehenden Systemen zu. [Entwicklerhinweise](ENTWICKLER.md) regeln Zustände, Speichern, Debug-Menü, Prüfung und Windows-Stand. [Festlegungen](RUECKFRAGEN.md) kennzeichnen Auslegungen, [Fehlerfälle](BUGFIXES.md) die offenen Regressionstests, [Risiken](POTENZIELLE-PROBLEME.md) die Grenzfälle und [Vorschläge](VORSCHLAEGE.md) optionale Inszenierung. Der kurze Projekteinstieg steht in [README.txt](README.txt).
 
@@ -30,3 +30,12 @@ Die Nummern gliedern die Arbeit. Im Spiel findet der Trollkampf nach dem Drachen
 - Nur der Knopf am Speicherterminal darf `SaveSession()` auslösen. Im Debug-Menü P alle neuen Spiel-, Bild-, Ton- und Platzierungswerte zugänglich machen. Optionen für Blitzlicht und reduzierte Bewegung respektieren. Die Beine drehen weiterhin sofort mit.
 - Das Spiel bleibt Steam-Deck-verifizierbar: 60 Bilder/s bei 1280 × 800, vollständig mit Controller spielbar, keine neuen Pflichteingaben ohne Controller-Belegung. CSharpier für C# verwenden, `Fernlicht.WorldData.*.cs` ausnehmen. Vor einem Push fragen.
 - Bei weiteren Änderungen die betroffenen Dokumente einschließlich README nachführen. Neue Regler, Schaltflächen und Texte auch in [Debugmenu.md](Debugmenu.md) beschreiben. Status erst mit tatsächlicher Änderung, Prüfbeleg und gegebenenfalls vorhandenem Commit aktualisieren. Keine Test- oder Build-Ergebnisse erfinden.
+
+
+## Aktueller Auftrag · Modelle, Zellflug und Autoplanet
+
+Verbindlich sind [KI-PLAN.md](KI-PLAN.md), [KI-PLAN2.md](KI-PLAN2.md) und [KI-PLAN3.md](KI-PLAN3.md). Die früheren Aufgaben im historischen Stand unten dienen als Kontext. Den neuen Auftrag erst nach tatsächlicher Umsetzung und Prüfung als erledigt kennzeichnen.
+
+Der Android-Build bleibt unberücksichtigt. Ziel bleibt ein auf Steam Deck verifizierbares Spiel. Für neue Werte gilt die bestehende Debug-Konfiguration. Modelle in Blender im Hintergrundmodus bearbeiten und die bestehenden Modellressourcen berücksichtigen.
+
+Die neuen Aufgaben betreffen die Musik und Geräusche der Zellsequenz, den Roboterknopf und Charaktereditor, Tiermodelle, Fußbewegung und Jump Boost sowie UFO-Sitz, Fangnetz und die Bergung auf dem Autoplaneten.

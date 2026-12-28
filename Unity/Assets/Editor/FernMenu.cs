@@ -335,7 +335,7 @@ public static class FernMenu
     /// <summary>Das Rückengerät muss sich in Gerät und Gurte teilen lassen, auch wenn es neu gebaut wurde.</summary>
     static void CheckModels()
     {
-        foreach (string file in new[] { "Lumen", "PlayerModels", "MenuModels" })
+        foreach (string file in new[] { "Lumen", "PlayerModels", "MenuModels", "HeroModels" })
             Call("LoadMeshes", Resources.Load<TextAsset>(file).bytes);
         var meshes = (Dictionary<string, Mesh>)Get("meshes");
         Expect(meshes.ContainsKey("newMenuScreen"), "Display fehlt");

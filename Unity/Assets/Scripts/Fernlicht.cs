@@ -162,6 +162,14 @@ public sealed partial class Fernlicht : MonoBehaviour
                 Sound("magnetClang", .5f * cfg.botVolume);
                 Burst(arm.x, arm.y + .3f, arm.z, "coal", 14, .3f);
             }
+            float headDown = BotImpact + cfg.botHeadTime;
+            if (sceneTime >= headDown && sceneTime - dt < headDown)
+            {
+                // Der Kopf fängt sich über dem Boden und schwebt als Speicherterminal weiter
+                Vector3 head = TerminalPose().GetColumn(3);
+                Sound("magnetClang", .35f * cfg.botVolume);
+                Burst(head.x, head.y, head.z, "coal", 8, .3f);
+            }
             if (sceneTime > 5.87f)
                 Wake();
             return;
@@ -458,6 +466,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "TaleModels",
                 "WorkshopModels",
                 "VoyageModels",
+                "HeroModels", // Spielfigur, Kapselroboter und Terminal, muss zuletzt kommen
             }
         )
         {

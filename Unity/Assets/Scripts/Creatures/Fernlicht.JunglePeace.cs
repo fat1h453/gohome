@@ -98,7 +98,8 @@ public sealed partial class Fernlicht
         for (int i = 0; i < creatures.Count; i++)
         {
             Animal e = creatures[i];
-            if (!Peaceful(e) || e.kind == KindGorilla && apeFollows)
+            // Der Entwickler-Affe bleibt bei seiner Arbeit am Wrack
+            if (!Peaceful(e) || Crafting(e) || e.kind == KindGorilla && apeFollows)
                 continue;
             if (e.health <= 0)
             {
@@ -331,9 +332,14 @@ public sealed partial class Fernlicht
             if (haste)
                 Swerve(e, Dist(tx - e.x, tz - e.z), ref tx, ref tz);
         }
-        e.dir +=
-            Delta(Atan2(tx - e.x, tz - e.z) - e.dir)
-            * Min(1, dt * cfg.turnRate * species.turn * quick);
+        float aim = Atan2(tx - e.x, tz - e.z);
+        if (e.detour > 0)
+        {
+            // Seitlich am Hindernis vorbei
+            e.detour -= dt;
+            aim += e.detours % 2 == 0 ? 1.45f : -1.45f;
+        }
+        e.dir += Delta(aim - e.dir) * Min(1, dt * cfg.turnRate * species.turn * quick);
         Vector2 apart = KeepApart(index, species);
         float a = e.x + (Sin(e.dir) * speed + apart.x) * dt,
             c = e.z + (Cos(e.dir) * speed + apart.y) * dt;
@@ -354,6 +360,20 @@ public sealed partial class Fernlicht
         e.y = Max(H(e.x, e.z), anyBiome ? cfg.apeWade : -99);
         float travel = Dist(e.x - oldX, e.z - oldZ);
         ShowSteps(e, travel, dt);
+        // Hängt er fest, geht er abwechselnd links und rechts herum, jedes Mal etwas weiter. Der Begleiter springt stattdessen.
+        // Gemessen wird der Ort seit dem letzten Schritt, denn das Wrack schiebt Tiere erst danach wieder zurück.
+        float real = Dist(oldX - e.walkX, oldZ - e.walkZ);
+        (e.walkX, e.walkZ) = (oldX, oldZ);
+        if (!(apeFollows && e.kind == KindGorilla) && speed > .5f)
+        {
+            e.blocked = real < .35f * speed * dt ? e.blocked + dt : Max(0, e.blocked - dt * .5f);
+            if (e.blocked > .45f)
+            {
+                e.blocked = 0;
+                e.detours++;
+                e.detour = .7f + .45f * (e.detours % 5);
+            }
+        }
         return travel;
     }
 

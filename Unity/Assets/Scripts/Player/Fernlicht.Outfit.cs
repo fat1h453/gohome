@@ -36,10 +36,11 @@ public sealed partial class Fernlicht
     void UpdateLeds()
     {
         float t = clock * cfg.ledFlicker * (flashes ? 1 : .2f);
+        // Fabrikneu leuchten alle ruhig
         for (int i = 0; i < ledLevels.Length; i++)
-            ledLevels[i] = 0;
+            ledLevels[i] = FreshLook ? cfg.ledGlow * (.72f + .1f * Sin(botClock * 1.7f + i)) : 0;
         int working = Mathf.Clamp(Mathf.RoundToInt(cfg.ledWorking), 0, workingLeds.Length);
-        for (int i = 0; i < working; i++)
+        for (int i = 0; i < working && !FreshLook; i++)
         {
             int led = workingLeds[i];
             ledLevels[led] = cfg.ledGlow * (cfg.ledFlicker <= 0 ? .8f : LedLevel(led, t));

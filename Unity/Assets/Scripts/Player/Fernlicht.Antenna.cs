@@ -119,7 +119,7 @@ public sealed partial class Fernlicht
     {
         float tilt = -.1f - mastSwing * cfg.antennaWobble,
             side = -.05f + swing * .06f;
-        if (!AntennaWorn)
+        if (!AntennaWorn && !FreshLook)
         {
             Part("newGearMast", .092f * width, .622f, -.36f, tilt, side);
             return;
@@ -133,7 +133,7 @@ public sealed partial class Fernlicht
                 Vector3.one
             );
         Put("kitMastNew", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-        if (AntennaSends)
+        if (AntennaSends && !FreshLook)
         {
             float size = .015f + .010f * BeaconLight();
             Put("kitGlowBeacon", 0, BeaconHeight, 0, 0, 0, 0, size, size, size, true);
