@@ -38,7 +38,7 @@ public sealed partial class Fernlicht
     /// <summary>Kennung des offenen Menüs samt Seite, siehe BeginMenu.</summary>
     int MenuKind() =>
         debugOpen ? 100 + toolPage
-        : characterEditorOpen ? 50
+        : characterEditorOpen ? (launchTime < 0 ? 50 : 51)
         : hudEditing ? 60
         : state * 10 + (state == StatePaused ? escapePage : 0);
 
@@ -59,6 +59,8 @@ public sealed partial class Fernlicht
             UseTheme(menuTheme);
             DrawDebugMenu();
         }
+        else if (Launching)
+            DrawLaunchOverlay();
         else if (characterEditorOpen)
             DrawCharacterEditor();
         else if (state == StateDead && loadingSave)
@@ -66,7 +68,10 @@ public sealed partial class Fernlicht
         else if (state == StateDead)
             DrawResult(Txt("result.dead"), Txt("result.deadNote"), Coral, Txt("result.restart"));
         else if (state != StatePaused)
+        {
             DrawHud();
+            DrawCrashVeil();
+        }
         else if (hudEditing)
         {
             UseTheme(menuTheme);

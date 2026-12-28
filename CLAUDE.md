@@ -6,6 +6,8 @@ Der Unity-Editor und CSharpier standen in der Arbeitsumgebung nicht zur Verfügu
 
 Go Home heißt im Code Fernlicht. Der Spieler strandet mit einem Flugzeug im Dschungel. Vier Außenbiome wechseln je Seed ihre Himmelsrichtung. Die Geschichte führt vom Wrack ins Ritteruniversum, über Wasserplanet und Gorillaplanet zurück zur Burg und mit dem Magneten nach Hause. Die neue Etappe endet mit der Bruchlandung der Eiszelle auf dem Autoplaneten. Die Fortsetzung bleibt offen.
 
+Vor dem Absturz steht der Kapselroboter: Er trägt die Figur im Figureneditor im Bauch, ruft beim Start das Flugzeug und zerbricht beim Aufprall. Sein linker Arm ist der Speicherarm am Wrack. Ablauf in `Story/Fernlicht.CapsuleLaunch.cs`, Darstellung in `Rendering/Fernlicht.CapsuleBot.cs`, Regler auf der Seite **Capsule Robot**, Prüfung mit `FernGear.CheckCapsuleAlone`.
+
 ## Kapitel und Abnahme
 
 | Kapitel | Inhalt |

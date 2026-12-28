@@ -20,7 +20,9 @@ Der aktuelle Quellstand enthält die vier Kapitel und die 20 Punkte aus [KI-PLAN
 | Freiraum am Wrack, Beben, Fäuste, Flugverhalten der Libelle | `Creatures/Fernlicht.Approach.cs` |
 | Abpraller und Taumeln der Zelle | `Story/Fernlicht.CellTumble.cs` |
 | Schrottplatz, Fahrzeuge, Grenze und reiche Hälfte | `World/Fernlicht.CarPlanet.cs` |
-| 135 Regler zum Plan | `Debug/Fernlicht.PlanTuning.cs` |
+| Kapselroboter: Darstellung und Bruchlandung | `Rendering/Fernlicht.CapsuleBot.cs` |
+| Kapselroboter: Start aus dem Figureneditor | `Story/Fernlicht.CapsuleLaunch.cs` |
+| 135 Regler zum Plan, 13 zum Kapselroboter | `Debug/Fernlicht.PlanTuning.cs` |
 
 ## 1. Zuständigkeiten und Ablauf
 
@@ -43,6 +45,8 @@ Das Projekt liegt in `Unity/`. Eine Instanz von `Fernlicht` steuert die Szene `L
 1. Pro Schritt führt genau ein System die Spielerposition. Beim Aufsitzen oder Aufnehmen vorherige Eingabeflanken verwerfen. Nach der Landung Geschwindigkeiten, Bodenzustand und Blick sauber übergeben. Eine aktive Rutsche sperrt die normale Bewegung und den Greifhaken. Die Klimarechnung bleibt aktiv.
 2. `TickContinuation` übernimmt im festen Simulationsschritt die Fahrt, den Auswurf oder die Audienz samt Flug. Die alten Story-Nummern bleiben erhalten. Die unabhängigen Zustände `returnStage` und `courtScene` lassen Erkundung und Weg zum Thron frei.
 3. `PlaceAt` erkennt ab z = 6000 den eigenen Bereich `PlaceMotors`. Ab `SpaceScene` übernimmt `DrawDeepSpace` die Umgebung. Die Körper der Insassen bewegen sich in lokalen Koordinaten der Zelle.
+
+**Start.** Der Knopf im Figureneditor ruft `LaunchCapsule()`. `TickCapsule` läuft aus `Update`, weil die Simulation im Editor steht, und endet in `BeginFromCharacterEditor()`. Prüfungen dürfen diese Methode weiterhin direkt aufrufen. `ArmPose()` ist die gemeinsame Ruhelage für Speicherarm und abgerissenen Arm.
 
 ## 2. Fortschritt und flüchtige Zustände
 
@@ -76,6 +80,7 @@ Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich z
 - **Turtle Spray** enthält auch den Hitzefaktor. **Lava Slide**, **Radio Station** und **Dragonfly** betreffen den Weg zur Burg. Die Bahn wird während der Fahrt festgehalten.
 - **Royal Audience**, **Cell Flight**, **Panic**, **Flight details** und **Car Planet** betreffen das Finale. Die Insassenplätze werden beim Öffnen der Zelle übernommen.
 - **Wreck and Flight**, **Turtle Shield**, **Net and Cross**, **Royal Portrait**, **UFO and Igloo**, **Workshop Air**, **Jewel on Pack**, **Cell Tumble**, **Panic Faces**, **Scrapyard**, **Living Cars** und **Rich and Poor** enthalten die 135 Regler zu KI-PLAN.md. Sie stehen in `PlanTuning.cs`: je Wert ein Feld in `Tuning` und eine Zeile in `PlanTools()`.
+- **Capsule Robot** enthält 13 Werte: Kamera im Figureneditor, Schweben, Türöffnung, Licht, Augen, Tempo des Starts, Anzeige, Lautstärke und Bruchlandung.
 - Die Seiten **XYZ**, **poses**, **Cam**, **SFX**, **FX** und **Story hints** regeln Details. Die englischen Hinweise sind unter **Texts** verfügbar. Sicherheitsschranken begrenzen die tatsächlich nutzbaren Maße etwa für Zellengröße, Rutschenlänge und Abstände. Lokale Modellkorrekturen verändern keine Fortschrittsbedingungen.
 
 Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugänglich machen. Bezugspunkt und Einheit im englischen Menü nennen. Neue Regler sollen bei Normalstellung das beschriebene Spiel ergeben.
@@ -95,7 +100,7 @@ Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugän
 
 ## 4. Modelle, Darstellung und Prüfung
 
-`Tools/build_voyage.py` erzeugt `VoyageModels.bytes` mit 74 Modellen und die synthetischen Klänge der Etappe (Schreie, Hupe, Motoren, Flattern, Überschall, Einschläge, Wrackfeuer) mit der Python-Standardbibliothek. Die fertigen Dateien liegen in `Unity/Assets/Resources`.
+`Tools/build_voyage.py` erzeugt `VoyageModels.bytes` mit 81 Modellen und die synthetischen Klänge der Etappe (Schreie, Hupe, Motoren, Flattern, Überschall, Einschläge, Wrackfeuer, Kapselroboter) mit der Python-Standardbibliothek. Die fertigen Dateien liegen in `Unity/Assets/Resources`.
 
 Für die visuelle Abnahme vorhandene Bauteile aus `TaleModels.bytes`, `WorkshopModels.bytes`, `RealmModels.bytes` und den weiteren Ressourcen prüfen. Für neue Geometrie die vorhandenen Generatoren in `Blender/` oder `Tools/` ergänzen. Lupe, Stift und Block benötigen Handanker. Der Schlange getrennte Hälse, Mäuler und eine bewegliche Wölbung geben. Bei der Libelle Rotor und Greifer unabhängig führen. Im Diadem eine Fassung für das vorhandene Diamantmodell vorsehen. Bei neuen Ressourcen die Ladeliste in `Fernlicht.cs` ergänzen. Geometrie und Trefferflächen aus denselben Maßen ableiten.
 
@@ -113,6 +118,7 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 |---|---|
 | `FernCheck.Run` | Fünf Referenzwelten, alte Routen und alle Werkzeuge |
 | `FernGear.CheckPlanAlone` | Die 20 Punkte aus KI-PLAN.md, soweit sie sich ohne Bild prüfen lassen |
+| `FernGear.CheckCapsuleAlone` | Kapselroboter vom Figureneditor bis zum liegenden Arm |
 | `FernGear.CheckQuestAlone` | Trollort, Schild, Terminal und Rezept sowie neue Anschlussfälle |
 | `FernGear.CheckJourneyAlone` und `FernGear.CheckSagaAlone` | Bisherige Reise bis zur Rückkehr nach Hause |
 | `FernReload.Run` | Laden nach Tod, ohne `-quit` starten |

@@ -14,7 +14,19 @@ public sealed partial class Fernlicht
             cx = 12 - 4 * k;
             cy = 12 - 7 * k;
             cz = -1 + 2 * k;
-            LookAt(-7, 1.62f + 21 * (1 - k), 9 + 29 * (1 - k));
+            // Nach dem Aufprall folgt der Blick dem Arm des Kapselroboters, der am Wrack liegen bleibt
+            float toArm = .7f * Smooth01(Sat((sceneTime - BotImpact - .15f) / 1.1f));
+            Vector3 arm = KeySpot(),
+                near = arm + new Vector3(-Sin(terminal.a) * 4.4f + 2, 2.3f, -Cos(terminal.a) * 4.4f);
+            cx = Lerp(cx, near.x, toArm);
+            cy = Lerp(cy, near.y, toArm);
+            cz = Lerp(cz, near.z, toArm);
+            LookAt(
+                Lerp(-7, arm.x, toArm),
+                Lerp(1.62f + 21 * (1 - k), arm.y + .7f, toArm),
+                Lerp(9 + 29 * (1 - k), arm.z, toArm)
+            );
+            fov = Lerp(56, 42, toArm);
             if (!mild && sceneTime > 3.51f)
                 roll = .096f * Sin(clock * 38) * Sat(4.5f - sceneTime);
             return;

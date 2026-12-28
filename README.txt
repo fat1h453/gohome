@@ -7,6 +7,11 @@ Press P during play. Use the side arrows to reach Story shortcuts.
 The 16 shortcuts replace your current test state. Only the green button
 next to the wreck writes game progress. Tuning has separate save controls.
 
+A new game starts inside the belly of a capsule robot. After Start expedition
+it closes its hatch, calls the plane with the button on its forearm and rides
+along. Any button skips this. Only its left arm survives the crash: that is
+the arm with the save button. Tuning page: Capsule Robot.
+
 The new story has 503 additional tuning controls. During play, follow
 the broken mast on the compass to the third desert ledge. Bring the turtle
 shield to the lava slide. Jump onto the bulge in the snake and wait for
@@ -34,5 +39,6 @@ existing player. Use Unity-Windows-Build.cmd for a regular Unity build.
 The legacy Blender export scripts may reference the omitted browser game.
 
 BUGFIXES.md lists the checks that were run and those still pending.
-Run FernGear.CheckPlanAlone and FernGear.CheckVoyageAlone in separate
+Run FernGear.CheckPlanAlone, FernGear.CheckCapsuleAlone and
+FernGear.CheckVoyageAlone in separate
 batchmode editor sessions. See ENTWICKLER.md for the other checks.

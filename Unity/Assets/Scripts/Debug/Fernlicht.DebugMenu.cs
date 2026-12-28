@@ -87,6 +87,7 @@ public sealed partial class Fernlicht
         "Scrapyard",
         "Living Cars",
         "Rich and Poor",
+        "Capsule Robot",
     };
     const int TabsPerGroup = 18;
     static readonly string[][] toolGroups = SplitToolPages();

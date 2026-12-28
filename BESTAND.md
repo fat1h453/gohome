@@ -45,6 +45,16 @@ Alle Pfade beginnen unter `Unity/Assets/Scripts`. Dateinamen mit gekürztem Stam
 
 Die neue Geschichte setzt hier an. Eine spätere Übergabe an die Königin ändert den Rezeptstand nicht. Details zur Trennung von Besitz und Fortschritt stehen in [ENTWICKLER.md](ENTWICKLER.md).
 
+## Kapselroboter vor dem Absturz
+
+| Abschnitt | Verhalten | Code unter `Unity/Assets/Scripts` |
+|---|---|---|
+| Figureneditor | Der Roboter schwebt im All. Die Figur steht in seinem offenen Bauch. Rumpf breit und hoch, Kopf, Arme und Beine kurz. | `Rendering/CapsuleBot`, `Story/CapsuleLaunch` |
+| Start | Beide Türhälften schließen, der linke Unterarm kommt hoch, der rechte Zeigefinger drückt dreimal den grünen Knopf. Das Flugzeug kommt, der Roboter steigt auf und fliegt mit. 6,8 s, jede Taste überspringt. | `Story/CapsuleLaunch` |
+| Bruchlandung | Beim Aufprall fliegen alle Teile auseinander und verglühen. Der linke Arm landet genau in der Ruhelage des Speicherarms. Die Kamera folgt ihm. | `Rendering/CapsuleBot`, `Rendering/Camera` |
+
+Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/RobotArm`). Speicherstände und `SaveSession` bleiben unverändert. Beim Laden eines Spielstands entfällt der Ablauf.
+
 ## Umsetzung von KI-PLAN.md
 
 Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md). Pfade beginnen unter `Unity/Assets/Scripts`. Die Spalte rechts nennt die Seite im Debug-Menü P.

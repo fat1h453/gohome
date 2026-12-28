@@ -140,6 +140,19 @@ public sealed partial class Fernlicht
         public float richCount = 7f;
         public float richPace = 13f;
         public float finalTour = 32f;
+        public float botView = 7.9f;
+        public float botFocus = 1.17f;
+        public float botHover = .035f;
+        public float botGape = 42f;
+        public float botLight = 1.1f;
+        public float botGlow = 1f;
+        public float botPace = 1f;
+        public float botScreen = 1f;
+        public float botVolume = .8f;
+        public float botScrapThrow = 1f;
+        public float botScrapTime = 1.7f;
+        public float botArmTime = 1.25f;
+        public float botArmHigh = 3.6f;
     }
 
     /// <summary>Anteil des Schadens in Prozent, den der Schild je Tierart abfängt.</summary>
@@ -315,5 +328,18 @@ public sealed partial class Fernlicht
         yield return Cfg("Rich and Poor", nameof(Tuning.richCount), "Sports cars on the road", "", 0f, 14f, whole: true);
         yield return Cfg("Rich and Poor", nameof(Tuning.richPace), "Sports car pace", "m/s", 0f, 40f);
         yield return Cfg("Rich and Poor", nameof(Tuning.finalTour), "Camera tour", "s", 0f, 90f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botView), "Character screen: camera distance", "m", 4f, 10f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botFocus), "Character screen: camera height", "m", 0f, 2.5f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botHover), "Hovers up and down by", "m", 0f, .2f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botGape), "Open belly doors slide by", "°", 20f, 60f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botLight), "Light in the belly", "x", 0f, 3f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botGlow), "Eye glow", "x", 0f, 3f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botPace), "Launch: speed", "x", .4f, 3f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botScreen), "Launch: forearm screen", "x", .4f, 2f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botVolume), "Volume", "x", 0f, 2f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botScrapThrow), "Crash: parts fly", "x", 0f, 2.5f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botScrapTime), "Crash: parts burn up after", "s", .3f, 2.3f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botArmTime), "Crash: arm lands after", "s", .4f, 2.1f);
+        yield return Cfg("Capsule Robot", nameof(Tuning.botArmHigh), "Crash: arm flies up", "m", 0f, 9f);
     }
 }

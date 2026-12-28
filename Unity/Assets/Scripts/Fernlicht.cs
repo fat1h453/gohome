@@ -22,6 +22,7 @@ public sealed partial class Fernlicht : MonoBehaviour
     void BeginFromCharacterEditor()
     {
         characterEditorOpen = false;
+        launchTime = -1;
         sceneTime = 0;
         state = StateCrash;
         Lock(true);
@@ -152,6 +153,14 @@ public sealed partial class Fernlicht : MonoBehaviour
             {
                 Sound("crash", .84f);
                 Burst(-7, 1, 9, "coal", 57, .73f);
+            }
+            float armDown = BotImpact + cfg.botArmTime;
+            if (sceneTime >= armDown && sceneTime - dt < armDown)
+            {
+                // Der letzte Rest des Kapselroboters schlägt am Wrack auf
+                Vector3 arm = KeySpot();
+                Sound("magnetClang", .5f * cfg.botVolume);
+                Burst(arm.x, arm.y + .3f, arm.z, "coal", 14, .3f);
             }
             if (sceneTime > 5.87f)
                 Wake();
@@ -759,6 +768,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             return;
         }
         TickHologram(dt);
+        TickCapsule(dt);
         TickMenuRide(dt);
         TickFarewell(dt);
         Tick(dt);

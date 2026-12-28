@@ -31,3 +31,7 @@ Die Autos an der Grenze könnten kurz hupen, wenn die Schranke für einen reiche
 ## Terminal in der Luft
 
 Bei Regen könnten sich die Schmetterlinge unter dem Monitor sammeln und ihn tiefer halten. Nach dem Diamanten fliegen sie mit einer kleinen Verbeugung davon und kehren erst beim nächsten Besuch zurück.
+
+## Erinnerung an den Kapselroboter
+
+Der Arm am Wrack könnte beim ersten Speichern kurz den Rufton vom Start spielen. In der Nähe läge ein Türstück mit halbem Bullauge als stummer Hinweis darauf, wer die Figur hergebracht hat.

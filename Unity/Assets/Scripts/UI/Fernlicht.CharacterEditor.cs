@@ -35,7 +35,7 @@ public sealed partial class Fernlicht
         if (MenuButton(At(249, 492, 213, 42), Txt("look.winter"), previewWinter))
             previewWinter = !previewWinter;
         if (MenuButton(At(28, 550, 434, 58), Txt("look.start"), true, 23))
-            BeginFromCharacterEditor();
+            LaunchCapsule();
         DrawHints(At(28, 622, 434, 24), Txt("hint.look.pad"), Txt("hint.look.keys"));
         DragFigure(window);
     }

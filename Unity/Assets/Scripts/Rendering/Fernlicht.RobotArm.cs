@@ -55,68 +55,22 @@ public sealed partial class Fernlicht
         SoundAt("bootPress", .6f * cfg.termVolume, hand.x, hand.y, hand.z);
     }
 
-    void DrawRobotArm(float away)
-    {
-        Vector3 at = KeySpot(-ArmKeyAt * cfg.armSize);
-        at.y += ArmAxis;
-        float hand = HandUp(),
-            shiver = (hand > .5f ? .006f : .002f) * Sin(clock * 31) * Sin(clock * 7.3f),
-            pressed = Max(0, KeyPress()) * .05f; // die Landung drückt den Arm mit herunter
-        Matrix4x4 arm = Matrix4x4.TRS(
-            at + Vector3.down * pressed,
+    /// <summary>Ruhelage des Arms neben dem Wrack, Ursprung im Ellbogen.</summary>
+    Matrix4x4 ArmPose() =>
+        Matrix4x4.TRS(
+            KeySpot(-ArmKeyAt * cfg.armSize) + Vector3.up * ArmAxis,
             Rotation(terminal.a, 0, 0),
             Vector3.one * cfg.armSize
         );
-        void Piece(string id, Matrix4x4 pose)
-        {
-            parent = pose;
-            Put(id, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-        }
-        // Der Oberarm hängt etwas nach hinten, als wäre er so liegen geblieben
-        Piece("armUpper", arm * Matrix4x4.Rotate(Quaternion.Euler(0, 9, -2 + shiver * 80)));
-        Piece("armFore", arm * Matrix4x4.Rotate(Quaternion.Euler(shiver * 60, 0, shiver * 40)));
 
-        // Hand: liegt mit der Innenfläche nach unten, oben zeigt der Daumen in den Himmel
-        float turn = Sat(hand),
-            lift = .62f * Max(0, hand);
-        Vector3 wrist = new Vector3(1.25f + .05f * turn, lift + shiver, 0);
-        Matrix4x4 palm =
-            arm
-            * Matrix4x4.TRS(
-                wrist,
-                Quaternion.Euler(0, 0, Lerp(-13, 3 * Sin(clock * 9) * Sat(hand * 2 - 1), turn))
-                    * Quaternion.Euler(Lerp(-82, -6, turn), 0, 0),
-                Vector3.one
-            );
-        if (lift > .02f)
-            Piece(
-                "armRod",
-                arm * Matrix4x4.TRS(wrist, Quaternion.identity, new Vector3(1, lift, 1))
-            );
+    void DrawRobotArm(float away)
+    {
+        float hand = HandUp(),
+            shiver = (hand > .5f ? .006f : .002f) * Sin(clock * 31) * Sin(clock * 7.3f),
+            pressed = Max(0, KeyPress()) * .05f; // die Landung drückt den Arm mit herunter
+        Matrix4x4 arm = Matrix4x4.Translate(Vector3.down * pressed) * ArmPose();
+        Matrix4x4 palm = DrawArmBody(arm, hand, shiver);
         float lit = Sat(hand * 1.6f - .6f) * cfg.thumbGlow;
-        forcedGlow = ThumbGlow(lit);
-        Piece("armHand", palm);
-        for (int i = 0; i < 4; i++)
-        {
-            float curl = Lerp(17 + 5 * i, 84, turn);
-            Matrix4x4 joint = palm * Matrix4x4.Translate(new Vector3(.41f, .155f - .103f * i, 0));
-            for (int k = 0; k < 3; k++)
-            {
-                joint *= Matrix4x4.Rotate(Quaternion.Euler(0, k == 0 ? curl * .9f : curl, 0));
-                Piece("armFinger", joint);
-                joint *= Matrix4x4.Translate(new Vector3(.15f, 0, 0));
-            }
-        }
-        Piece(
-            "armThumb",
-            palm
-                * Matrix4x4.TRS(
-                    new Vector3(.16f, .25f, -.02f),
-                    Quaternion.Euler(0, 0, Lerp(-62, 6, turn)),
-                    Vector3.one
-                )
-        );
-        forcedGlow = null;
         if (lit > .004f)
         {
             // Schein hinter der Hand, damit Finger und Daumen lesbar bleiben
@@ -132,7 +86,7 @@ public sealed partial class Fernlicht
 
         // Knopf: fester Körper mit grünem Schein, heller, wenn man ihn mit einem Sprung erreicht
         Matrix4x4 key = KeyPose();
-        Piece("armKey", key);
+        BotPiece("armKey", key);
         float glow = TerminalGlow(away) * cfg.keyBright;
         if (glow < .004f)
             return;
@@ -158,5 +112,35 @@ public sealed partial class Fernlicht
             glow * (.6f + .5f * flash),
             new Color(.25f, 1, .35f)
         );
+    }
+
+    /// <summary>
+    /// Der abgerissene Arm samt Hand. arm liegt im Ellbogen, hand ist die Stellung der Hand (siehe HandUp). Liefert die
+    /// Lage der Handfläche. Auch der Kapselroboter verliert ihn so, siehe DrawLostArm.
+    /// </summary>
+    Matrix4x4 DrawArmBody(Matrix4x4 arm, float hand, float shiver)
+    {
+        // Der Oberarm hängt etwas nach hinten, als wäre er so liegen geblieben
+        BotPiece("armUpper", arm * Matrix4x4.Rotate(Quaternion.Euler(0, 9, -2 + shiver * 80)));
+        BotPiece("armFore", arm * Matrix4x4.Rotate(Quaternion.Euler(shiver * 60, 0, shiver * 40)));
+
+        // Hand: liegt mit der Innenfläche nach unten, oben zeigt der Daumen in den Himmel
+        float turn = Sat(hand),
+            lift = .62f * Max(0, hand);
+        Vector3 wrist = new Vector3(1.25f + .05f * turn, lift + shiver, 0);
+        Matrix4x4 palm =
+            arm
+            * Matrix4x4.TRS(
+                wrist,
+                Quaternion.Euler(0, 0, Lerp(-13, 3 * Sin(clock * 9) * Sat(hand * 2 - 1), turn))
+                    * Quaternion.Euler(Lerp(-82, -6, turn), 0, 0),
+                Vector3.one
+            );
+        if (lift > .02f)
+            BotPiece("armRod", arm * Matrix4x4.TRS(wrist, Quaternion.identity, new Vector3(1, lift, 1)));
+        forcedGlow = ThumbGlow(Sat(hand * 1.6f - .6f) * cfg.thumbGlow);
+        DrawArmHand(palm, turn, false, Lerp(-62, 6, turn));
+        forcedGlow = null;
+        return palm;
     }
 }

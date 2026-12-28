@@ -41,6 +41,8 @@ public sealed partial class Fernlicht
             1,
             false
         );
+        if (state == StateCrash)
+            DrawCrashBot(ship);
         for (int i = 0; i < WreckFires.Length; i++)
         {
             Vector4 fire = WreckFires[i];

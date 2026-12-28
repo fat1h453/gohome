@@ -30,6 +30,16 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 | 18 · Levelpunkte | Vorgabe ist an, wie bisher. | Der Plan verlangt eine Option. |
 | 20 · Fahrzeuge | Alle Autos sind eigene Entwürfe ohne Marken. | Keine fremden Marken im Spiel. |
 
+## Auslegungen zum Kapselroboter
+
+| Punkt | Festlegung | Grund |
+|---|---|---|
+| Ort | Der Roboter schwebt im All und ruft das Flugzeug dorthin. | Passt zum bisherigen Hintergrund des Figureneditors. |
+| Mitflug | Er stellt sich mit der Figur im Bauch auf den Rücken des Flugzeugs. | So ist er beim Absturz dabei. |
+| Terminal | Der grüne Speicherknopf auf dem linken Unterarm ruft das Flugzeug, darüber erscheint eine Anzeige. | Man erkennt den Arm später am Wrack wieder. |
+| Zerstörung | Alle übrigen Teile verglühen nach 1,7 s. | Es bleiben keine neuen Hindernisse am Wrack. |
+| Überspringen | Jede Taste beendet den Ablauf nach einer halben Sekunde. | Bei einer neuen Partie muss niemand warten. |
+
 ## Für die Fortsetzung zurückgestellt
 
 Wer die Zelle öffnet, ob sie sich überhaupt öffnet und welche Rolle die Fahrzeuge spielen, bleibt unentschieden. Für diesen Abschnitt weder eine Befreiungssequenz noch eine neue Quest oder einen weiteren Planeten anlegen.

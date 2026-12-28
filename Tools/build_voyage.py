@@ -715,6 +715,140 @@ for s in (-1,1):
     tube((1.6*s,1.3,0),(1.75*s,.5,.3),.04,ink,6)
 star((0,4.6,0),.8,gold)
 
+# Kapselroboter (Player/Fernlicht.CapsuleBot.cs): y = 0 ist der Boden der Kabine, z zeigt nach vorne. Die Unterarme und
+# Hände sind die des Speicherarms aus SagaModels.bytes, deshalb gelten hier dieselben Farben.
+armor,armor_dim,armor_dark,joint=(219,158,51),(178,128,51),(128,61,33),(66,74,92)
+lining,lining_pad,glow_strip=(44,58,78),(72,90,112),(255,226,150)
+BOT_DEEP=.92   # der Rumpf ist etwas breiter als tief
+BOT_GATE=.80   # halber Winkel der Bauchöffnung
+def bot_at(a,y,r):return (r*sin(a),y,r*cos(a)*BOT_DEEP)
+def bot_wrap(profile,a0,a1,steps,tone):
+    """Mantelfläche zwischen zwei Winkeln, a = 0 liegt vorne. profile = [(Höhe, Halbmesser), ...]"""
+    for j in range(len(profile)-1):
+        (y0,r0),(y1,r1)=profile[j:j+2]
+        for i in range(steps):
+            a,b=a0+(a1-a0)*i/steps,a0+(a1-a0)*(i+1)/steps
+            face([bot_at(a,y0,r0),bot_at(b,y0,r0),bot_at(b,y1,r1),bot_at(a,y1,r1)],tone(i,j,(a+b)/2))
+def bot_path(points,r,c,steps=6):
+    for a,b in zip(points,points[1:]):tube(a,b,r,c,steps)
+def bot_arc(y,r,a0,a1,n,thick,c):
+    bot_path([bot_at(a0+(a1-a0)*i/n,y,r) for i in range(n+1)],thick,c)
+hull=[(-.02,1.10),(.14,1.19),(.42,1.27),(.80,1.31),(1.18,1.30),(1.52,1.23),(1.78,1.12),(1.98,.98)]
+def hull_r(y):
+    for (y0,r0),(y1,r1) in zip(hull,hull[1:]):
+        if y<=y1:return r0+(r1-r0)*max(0,(y-y0)/(y1-y0))
+    return hull[-1][1]
+def shell_tone(i,j,a):
+    c=armor if (i+j)%5 else mix(armor,.94)
+    if j==3:c=teal
+    if j in (0,6):c=armor_dim
+    return mix(c,.93+.07*cos(a))
+model('botShell')
+bot_wrap(hull,BOT_GATE,tau-BOT_GATE,34,shell_tone)
+bot_wrap([(-.36,.62),(-.24,.92),(-.02,1.10)],0,tau,34,lambda i,j,a:joint if j==0 else (armor_dim if i%2 else mix(armor_dim,.92)))
+bot_wrap([(1.98,.98),(2.14,.80),(2.24,.58),(2.28,.44)],0,tau,34,lambda i,j,a:[armor,armor,joint][j])
+face([bot_at(tau*i/24,-.36,.62) for i in range(24)],joint)
+# Kabine: gepolsterte Rückwand, Boden, Lichtleisten und Haltegriffe
+inner=[(y,r-.11) for y,r in hull]
+bot_wrap(inner,BOT_GATE,tau-BOT_GATE,26,lambda i,j,a:lining_pad if (i//2+j)%2 else lining)
+face([bot_at(tau*i/28,.0,1.02) for i in range(28)],(58,66,80))
+face([bot_at(tau*i/28,1.98,.94) for i in range(28)],lining)
+for r,c in ((.98,gold),(.52,aqua)):bot_arc(.012,r,0,tau,28,.016,c)
+for s in (-1,1):
+    for a in (1.12,1.75,2.5):
+        bot_path([bot_at(s*a,y,hull_r(y)-.125) for y in (.18,.5,.85,1.2,1.5,1.75)],.022,glow_strip if a!=1.75 else gold)
+    bot_path([bot_at(s*1.32,y,hull_r(y)-(.135 if y in (.72,1.24) else .26)) for y in (.72,.82,1.14,1.24)],.026,red)
+for k in range(4):box(-.36+.24*k,1.52+.05*(k%2),-1.02,.16,.1,.05,(aqua,gold,red,aqua)[k])
+# Rahmen der Öffnung mit Warnstreifen, dazu Bolzen und Nähte
+for s in (-1,1):
+    for k in range(9):
+        y0,y1=1.98*k/9,1.98*(k+1)/9
+        tube(bot_at(s*BOT_GATE,y0,hull_r(y0)-.045),bot_at(s*BOT_GATE,y1,hull_r(y1)-.045),.062,ink if k%2 else gold,8)
+bot_arc(1.98,.955,-BOT_GATE,BOT_GATE,14,.06,joint)
+bot_arc(-.01,1.07,-BOT_GATE,BOT_GATE,14,.055,joint)
+for y in (.14,1.52,1.98):bot_arc(y,hull_r(y)+.004,BOT_GATE+.06,tau-BOT_GATE-.06,30,.022,joint)
+for k in range(15):
+    a=BOT_GATE+.16+(tau-2*BOT_GATE-.32)*k/14
+    for y in (.28,1.64):oval(bot_at(a,y,hull_r(y)+.005),(.032,.032,.032),chrome,7,4)
+# Schultern und Rückentornister mit zwei Düsen
+for s in (-1,1):
+    tube((s*1.02,1.66,0),(s*1.40,1.66,0),.25,joint,14)
+    tube((s*1.18,1.66,0),(s*1.27,1.66,0),.29,gold,14)
+    tube((s*.42,.36,-1.33),(s*.42,1.42,-1.33),.24,teal,12)
+    oval((s*.42,1.42,-1.33),(.24,.16,.24),gold,12,6)
+    tube((s*.42,.36,-1.33),(s*.42,.24,-1.33),.15,joint,12)
+    tube((s*.42,.24,-1.33),(s*.42,.10,-1.33),.21,ink,12)
+box(0,.92,-1.27,.5,.5,.2,armor_dim)
+for y in (.6,1.2):box(0,y,-1.34,1.2,.09,.32,joint)
+model('botDoor')
+# Eine Türhälfte von der Mitte bis zum Rahmen, sie schiebt sich außen um den Rumpf
+leaf=[(y,r+.035) for y,r in [(.02,1.12)]+hull[1:-1]+[(1.95,1.0)]]
+def leaf_tone(i,j,a):
+    if j==3:return teal
+    return armor if i else armor_dim
+bot_wrap(leaf,0,BOT_GATE+.05,9,leaf_tone)
+bot_wrap([(y,r-.05) for y,r in leaf],0,BOT_GATE+.05,9,lambda i,j,a:lining)
+for k in range(10):
+    y0,y1=.02+1.93*k/10,.02+1.93*(k+1)/10
+    tube(bot_at(.026,y0,hull_r(y0)+.02),bot_at(.026,y1,hull_r(y1)+.02),.034,gold if k%2 else ink,6)
+    tube(bot_at(BOT_GATE+.05,y0,hull_r(y0)+.02),bot_at(BOT_GATE+.05,y1,hull_r(y1)+.02),.026,joint,6)
+for y in (.03,1.94):bot_arc(y,hull_r(y)+.02,0,BOT_GATE+.05,9,.03,joint)
+# Halbes Bullauge auf Gesichtshöhe
+def eye_at(t,q):
+    dy=q*cos(t); a=.03+q*sin(t)/1.2
+    return bot_at(a,1.4+dy,hull_r(1.4+dy)+.05)
+for k in range(10):
+    t0,t1=tau/2*k/10,tau/2*(k+1)/10
+    face([eye_at(0,0),eye_at(t0,.24),eye_at(t1,.24)],mix((70,170,186),.8+.05*k))
+    tube(eye_at(t0,.26),eye_at(t1,.26),.036,chrome,7)
+# Riegel
+for y in (.45,1.0):
+    box(*bot_at(.17,y,hull_r(y)+.07),.2,.12,.06,joint)
+    box(*bot_at(.17,y,hull_r(y)+.105),.13,.05,.03,red)
+model('botHead')
+# Flacher, kurzer Kopf, Ursprung am Hals
+tube((0,-.04,0),(0,.1,0),.36,joint,16)
+def dome(y,w,d,c0):
+    return [(w*sin(tau*i/22),y,d*cos(tau*i/22)) for i in range(22)],c0
+rows=[dome(.08,.44,.38,armor_dim),dome(.14,.60,.50,armor),dome(.36,.64,.53,armor),dome(.50,.56,.47,armor_dim),dome(.60,.36,.31,armor),dome(.64,.10,.09,armor)]
+for (lo,c0),(hi,c1) in zip(rows,rows[1:]):
+    for i in range(22):face([lo[i],lo[(i+1)%22],hi[(i+1)%22],hi[i]],mix(c0,.96+.04*(i%2)))
+face(rows[0][0],joint); face(rows[-1][0],armor)
+oval((0,.30,.40),(.50,.155,.19),ink,18,8)
+for s in (-1,1):
+    tube((s*.56,.30,0),(s*.74,.30,0),.15,joint,12)
+    tube((s*.68,.30,0),(s*.76,.30,0),.11,red,12)
+    bot_path([(s*.42,.47,.40),(s*.20,.505,.50),(s*.06,.49,.53)],.035,armor_dim)
+tube((.3,.52,-.1),(.36,.98,-.14),.022,joint,7)
+oval((.36,1.0,-.14),(.05,.05,.05),red,9,6)
+tube((-.3,.52,-.1),(-.33,.78,-.12),.022,joint,7)
+ring((-.33,.86,-.12),.085,.02,gold)
+for k in range(5):box(-.12+.06*k,.155,.475,.03,.05,.03,joint)
+model('botEye')
+oval((0,0,0),(.105,.105,.04),(255,214,96),16,8)
+oval((0,0,.02),(.058,.058,.03),(255,250,214),12,6)
+model('botPelvis')
+tube((0,-.34,0),(0,-.46,0),.56,joint,18)
+for s in (-1,1):oval((s*.48,-.44,0),(.27,.21,.27),joint,12,7)
+model('botLeg')
+# Kurzes Bein, Ursprung in der Hüfte
+tube((0,0,0),(0,-.24,0),.17,joint,12)
+tube((0,-.14,0),(0,-.42,0),.265,armor,14)
+tube((0,-.18,0),(0,-.23,0),.285,teal,14)
+tube((0,-.38,0),(0,-.44,0),.29,gold,14)
+box(0,-.52,.07,.50,.16,.66,joint)
+box(0,-.50,.10,.44,.16,.52,armor_dim)
+box(0,-.58,.07,.54,.05,.70,ink)
+model('botUpper')
+# Heiler Oberarm: Ellbogen im Ursprung, Schulter bei x = -1.05, Maße wie armUpper
+def cuff(rows,steps=12):
+    for (x0,r0,c),(x1,r1,_) in zip(rows,rows[1:]):
+        for i in range(steps):
+            f=lambda x,r,k:(x,r*cos(tau*k/steps),r*sin(tau*k/steps))
+            face([f(x0,r0,i),f(x0,r0,i+1),f(x1,r1,i+1),f(x1,r1,i)],mix(c,.93+.07*cos(tau*i/steps)))
+cuff([(-1.3,.06,armor),(-1.24,.24,armor),(-1.05,.34,armor),(-.86,.31,armor),(-.62,.29,armor),(-.34,.25,armor_dim),(-.18,.21,joint),(.05,.2,joint),(.05,0,joint)])
+for x,c in ((-.72,teal),(-.44,ink)):tube((x-.03,0,0),(x+.03,0,0),.30,c,14)
+for s in (-1,1):tube((-.95,.08,s*.24),(-.1,.06,s*.22),.028,chrome,6)
 folder=Path(__file__).resolve().parents[1]/'Unity/Assets/Resources'
 out=folder/'VoyageModels.bytes'
 with out.open('wb') as f:
@@ -812,4 +946,25 @@ for i in range(n):
     q=i/n; phase+=tau*(70+210*sin(min(1,q/.6)*pi/2)-90*max(0,q-.6)/.4)/rate
     data.append((sum(sin(phase*j+.3*j)/j for j in (1,1.5,2,3,4,6))+.8*grit[i])*min(1,i/900)*min(1,(1-q)/.3))
 save('sportMotor',low(data,3200),.62)
+# Kapselroboter: Bauchklappe mit Hydraulik und Riegel, Servo, Tastenton und Funkruf
+n=int(1.5*rate); hiss=low(noise(n),2400); base=low(noise(n),200); phase=0; data=[]
+for i in range(n):
+    t=i/rate; move=min(1,t/.12)*max(0,min(1,(1.12-t)/.1)); clunk=max(0,t-1.12)
+    phase+=tau*(58+26*t)/rate
+    data.append(move*(.5*sin(phase)+.24*sin(2*phase)+1.5*base[i])+.3*hiss[i]*exp(-t*5)
+        +(0 if t<1.12 else 1.5*exp(-clunk*22)*(sin(tau*74*clunk)+.35*sin(tau*612*clunk)+.25*sin(tau*1130*clunk))))
+save('botDoor',data,.8)
+n=int(.55*rate); phase=0; data=[]
+for i in range(n):
+    q=i/n; phase+=tau*(170+230*sin(q*pi))/rate
+    data.append((sin(phase)+.4*sin(3*phase)+.2*sin(5.02*phase))*min(1,q/.08)*min(1,(1-q)/.12))
+save('botServo',low(data,2300),.42)
+n=int(.2*rate)
+save('botKey',[(sin(tau*880*i/rate)+.5*sin(tau*1320*i/rate))*exp(-i/900)*min(1,i/60) for i in range(n)],.5)
+n=int(1.5*rate); data=[0]*n
+for k,hz in enumerate((523,659,784,1047,784,1047)):
+    for echo,part in ((0,1),(.21,.35),(.42,.14)):
+        at=int((.02+.13*k+echo)*rate)
+        for i in range(min(int(.2*rate),n-at)):data[at+i]+=part*sin(tau*hz*i/rate+.8*sin(tau*2*hz*i/rate))*exp(-i/1500)*min(1,i/80)
+save('botCall',data,.6)
 print(len(models),'Modelle',sum(len(m[0]) for m in models.values()),'Vertices')

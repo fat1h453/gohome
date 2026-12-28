@@ -24,6 +24,12 @@ Die folgenden Punkte ergeben sich aus dem Zusammenspiel der vorhandenen Systeme.
 | Mittel | Ein Schild mit 100 % Abwehr macht einzelne Tierarten harmlos. | Anteile je Art unter **Turtle Shield** abstimmen. Schutz gilt nur in Blickrichtung. |
 | Niedrig | Blitzender Diamant, Überschallflug und Einschlag können empfindliche Spieler stören. | Optionen für Blitzlicht und reduzierte Bewegung dämpfen die Effekte. Beide Einstellungen im Flug prüfen. |
 
+## Kapselroboter
+
+- Auf sehr schmalen Bildschirmen rückt die Kamera weiter weg. Bei 16:10 passen Fenster und beide Arme nebeneinander, andere Formate sind nicht angesehen.
+- Größe und Lage des Speicherarms sind einstellbar, der Arm am Roboter behält seine Größe. Weicht `armSize` stark ab, wechselt der Arm beim Aufprall sichtbar die Größe.
+- Landezeit des Arms und Aufwachen (5,87 s) hängen zusammen. Der Regler endet deshalb bei 2,1 s nach dem Aufprall.
+
 ## Kritische Übergänge bei Abbruch
 
 | Zeitpunkt | Sicherer Wiederanlauf in derselben Partie |

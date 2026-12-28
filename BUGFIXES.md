@@ -2,7 +2,7 @@
 
 [Kontext](CLAUDE.md) · [Testumgebung](ENTWICKLER.md) · [Risiken](POTENZIELLE-PROBLEME.md)
 
-**Statische Prüfung vom 28.12.2026** · 503 zusätzliche Einstellwerte sind eindeutig registriert, mit Verwendung im Quellcode, passender Menüseite und Vorgabe im Wertebereich. Die damals 37 (inzwischen 74) Modelle in `VoyageModels.bytes` haben gültige Indizes und endliche Koordinaten. Alle neu referenzierten Modell- und Klangnamen wurden gefunden. Eine separate stumme Blender-Vorschau umfasste 20 Einzelmodelle. Die Asset-GUIDs wurden auf Duplikate geprüft.
+**Statische Prüfung vom 28.12.2026** · 503 zusätzliche Einstellwerte sind eindeutig registriert, mit Verwendung im Quellcode, passender Menüseite und Vorgabe im Wertebereich. Die damals 37 (inzwischen 81) Modelle in `VoyageModels.bytes` haben gültige Indizes und endliche Koordinaten. Alle neu referenzierten Modell- und Klangnamen wurden gefunden. Eine separate stumme Blender-Vorschau umfasste 20 Einzelmodelle. Die Asset-GUIDs wurden auf Duplikate geprüft.
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
@@ -29,6 +29,27 @@ CPU-Zeit für das Zusammenstellen eines Bildes in dieser Umgebung: Dschungel 2,8
 **Nicht abgeschlossen.** `FernTerminal` stürzt unter Wine in einer dort nicht vorhandenen Windows-Funktion ab, mit dem Vergleichsstand ebenso. `FernWelt` und `FernPerf` lieferten in dieser Umgebung innerhalb einer Minute kein Ergebnis. Editor-Build, Durchlauf von Hand, Hörprobe, Controller-Durchlauf und Messung auf einem Steam Deck stehen aus.
 
 **In den Prüfungen angepasst.** Der Figureneditor wird vor den Abläufen geschlossen. Der Test zum Umlenken legt die Angel weg. Der Jeti-Test setzt den Antennenbruch zurück. Bei der Ankunft im Ritteruniversum erwartet die Reiseprüfung jetzt Fäuste statt Handschuh (Punkt 17).
+
+## Prüfstand zum Kapselroboter
+
+28.12.2026, dieselbe Umgebung wie oben.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCapsuleAlone` (neu) | 44 Prüfungen erfolgreich, 0 Fehler. Modelle, Klänge, Ablauf bei Tempo 0,4, 1 und 3, Übergang in den Absturz, Lage des Arms, Aufwachen, kein Speichern. |
+| `CheckPlanAlone`, `CheckVoyageAlone`, `CheckQuestAlone`, `CheckJourneyAlone`, `CheckTaleAlone`, `CheckActsAlone`, `CheckSagaAlone` | Ohne Fehler |
+| Fingerabdrücke der fünf Referenzwelten | Unverändert |
+| Teile von `FernCheck.Run` wie oben | Ohne Fehler, außer `CheckQuest` mit 2 der bekannten Meldungen zum Schluss im Dschungel |
+| Bildproben | Figureneditor mit Fenster bei 1280 × 800, Nahaufnahme, Start und Absturz angesehen |
+| `Game-Build/` | Erneuert, Kopie 28 Sekunden gestartet, ohne Skriptfehler im Protokoll |
+
+Offen: Überspringen mit Taste und Controller, Klang, Bildrate und das Bild auf dem Steam Deck. Die Texte fehlen in den Bildproben unter Wine, der Hinweis zum Überspringen wurde deshalb nicht gesehen.
+
+| ID | Vorgehen | Erwartung |
+|---|---|---|
+| K1 | Figur ändern, drehen, Nahaufnahme und Winteranzug wählen, danach starten. | Figur bleibt im Bauch und ragt nirgends heraus. Beim Start dreht sie sich nach vorne, bevor sich der Bauch schließt. |
+| K2 | Start einmal ansehen, einmal mit Taste, einmal mit A überspringen. | Beide Wege führen in dieselbe Absturzsequenz. Der Druck auf Start überspringt nicht. |
+| K3 | Absturz mit und ohne reduzierte Bewegung ansehen, dann den Arm betreten. | Nur der linke Arm bleibt. Kein Sprung in seiner Lage beim Aufwachen, der Knopf speichert wie bisher. |
 
 ## Korrektur des Trollversatzes
 

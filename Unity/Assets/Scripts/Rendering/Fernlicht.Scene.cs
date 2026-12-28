@@ -77,13 +77,8 @@ public sealed partial class Fernlicht
             state = resumeState;
         if (characterEditorOpen)
         {
-            Illuminate();
-            float d = portrait ? 1.44f : 3.64f;
-            float focus = portrait ? 1.66f : 1.04f;
-            View(0, focus, -d, 0, 0, 0, 38);
-            Obj("sky", 0, focus, -d, 0, 1);
-            UpdateScreenEffects(aspect);
-            Person(.145f * aspect * d, 0, 0, 3.14159f + turnAngle, previewWinter ? 1 : 0, false);
+            DrawCapsuleEditor(aspect);
+            state = paused;
             return;
         }
         CameraPose();
