@@ -3088,6 +3088,141 @@ TALE_SOUNDS = [
 ]  # fmt: skip
 
 
+# ---------------------------------------------------------------- Zellflug: Kriegsmusik, Trompeten, Explosionen, Brand
+
+TRUMPET = [1, 0.95, 0.9, 0.78, 0.62, 0.5, 0.36, 0.27, 0.19, 0.13, 0.09, 0.06]
+
+
+def snare(r, dur=0.16):
+    x = burst(dur, r, 2600, 1700, 0.6, [(0, 0), (0.002, 1), (0.05, 0.4), (dur, 0)])
+    return add(x, knock([185, 330], 0.03, r, 0.6), 0.6)
+
+
+def musicWar(r):
+    """Der Koenig zaubert die Figur in die Zelle, d-phrygisch: Kriegstrommeln ab dem ersten Schlag, tiefes Blech, Marschtrommel."""
+    s = Score(32, 126)
+    brass, strings, choir = table(BRASS), table(STRINGS), table(CHOIR)
+    war, tom, side = knock([44, 67, 101], 0.34, r, 0.7), knock([88, 139, 220], 0.13, r, 0.7), snare(r)
+    hard = dict(attack=0.018, release=0.09, detune=(0.994, 1, 1.006))
+    roots = [38, 38, 39, 38, 38, 41, 39, 38]
+    for bar, root in enumerate(roots):
+        at = bar * 4
+        for beat, power in ((0, 1.25), (0.75, 0.7), (1.5, 0.95), (2, 1.1), (2.75, 0.7), (3, 0.9), (3.5, 0.9)):
+            s.put(war, power, at + beat)
+        for k in range(16):
+            if k % 4 != 0:
+                s.put(tom, 0.3 if k % 2 else 0.42, at + k * 0.25)
+            s.put(side, (0.34 if k % 4 == 0 else 0.15) + (0.03 * k if bar % 4 == 3 else 0), at + k * 0.25)
+            step = (0, 0, 7, 0, 12, 0, 7, 1)[k % 8]
+            s.note(strings, root + step, at + k * 0.25, 0.2, 0.34, attack=0.006, release=0.04, detune=(0.996, 1.004))
+        # Blechstoesse im Rhythmus der Trommeln, die Quinte darueber, am Taktende die drohende kleine Sekunde
+        for beat, length in ((0, 0.6), (1.5, 0.35), (2, 0.8)):
+            for m, g in ((0, 0.55), (7, 0.4), (12, 0.42)):
+                s.note(brass, root + m, at + beat, length, g, **hard)
+        for m in (24, 27, 31):
+            s.note(choir, root + m, at, 3.8, 0.15, attack=0.12, release=0.3, detune=(0.993, 1, 1.007))
+    call = "D4:1 D4:.5 D4:.5 A4:1.5 Bb4:.5 A4:2 -:2 D4:1 D4:.5 D4:.5 Bb4:1.5 C5:.5 D5:3 -:1 "
+    call += "D5:1 C5:.5 Bb4:.5 A4:2 G4:1 F4:.5 G4:.5 A4:2 Eb4:2 Eb4:1 F4:1 D4:3 -:1"
+    s.line(brass, call, 0.6, attack=0.025, release=0.1, detune=(0.996, 1.004))
+    s.line(brass, call, 0.36, shift=-12, attack=0.025, release=0.1, detune=(0.995, 1.005))
+    return s.finish(0.23, 0.3, 0.84)
+
+
+def musicTrumpets(r):
+    """Flug der Zelle durch das Universum, D-Dur mit Ausweichung nach B: epische Trompeten ueber Pauken und Streichern."""
+    s = Score(64, 132)
+    trumpet, brass, strings, choir = table(TRUMPET), table(BRASS), table(STRINGS), table(CHOIR)
+    drum, side = knock([49, 74, 111], 0.32, r, 0.35), snare(r, 0.13)
+    shine = burst(1.7, r, 7600, 5200, 0.7, [(0, 0), (0.004, 1), (0.3, 0.4), (1.7, 0)])
+    chords = [(38, 4, 7), (38, 4, 7), (34, 4, 7), (36, 4, 7), (38, 4, 7), (43, 4, 7), (34, 4, 7), (45, 4, 7)]
+    chords += [(43, 4, 7), (45, 4, 7), (42, 3, 7), (47, 3, 7), (43, 4, 7), (34, 4, 7), (36, 4, 7), (38, 4, 7)]
+    for bar, (root, third, fifth) in enumerate(chords):
+        at = bar * 4
+        for k in range(16):
+            step = (0, 12, fifth, 12, third + 12, 12, fifth, 12)[k % 8]
+            s.note(strings, root + 12 + step, at + k * 0.25, 0.21, 0.24 if k % 4 == 0 else 0.15, attack=0.008, release=0.05, detune=(0.997, 1.003))
+        for m, g in ((0, 0.4), (fifth, 0.24), (12, 0.26), (12 + third, 0.2)):
+            s.note(brass, root + m, at, 3.7, g, attack=0.05, release=0.25, detune=(0.996, 1.004))
+        for m in (12, 12 + third, 12 + fifth):
+            s.note(choir, root + 12 + m, at, 3.9, 0.12, attack=0.25, release=0.4, detune=(0.994, 1, 1.006), shake=(5, 0.004))
+        for beat, power in ((0, 1), (1.5, 0.45), (2, 0.7), (3, 0.5), (3.5, 0.5)):
+            s.put(drum, power, at + beat)
+        for k in range(8):
+            s.put(side, (0.1 if k % 2 else 0.17) + (0.035 * k if bar % 8 == 7 else 0), at + k * 0.5)
+        if bar % 4 == 0:
+            s.put(shine, 0.34, at)
+    # Fanfare aus Triolen, dann die weite Melodie. Zweite Stimme eine Terz oder Quarte tiefer
+    first = (
+        "D5:.33 D5:.33 D5:.34 D5:1 A4:.5 D5:.5 F#5:1 A5:3 F#5:1 F5:1.5 D5:.5 Bb4:1 D5:1 E5:1.5 G5:.5 E5:2 "
+        "F#5:.33 F#5:.33 F#5:.34 F#5:1 D5:.5 F#5:.5 A5:1 B5:2 A5:1 G5:1 F5:1.5 Bb5:.5 A5:1 F5:1 E5:3 -:1 "
+        "D5:1.5 E5:.5 G5:1 B5:1 A5:2.5 G5:.5 E5:1 F#5:1.5 E5:.5 C#5:1 F#5:1 D5:3 F#5:1 "
+        "G5:1 G5:.5 A5:.5 B5:1 G5:1 Bb5:2 A5:.5 G5:.5 F5:1 G5:1 E5:1 G5:1 C6:1 A5:4"
+    )
+    second = (
+        "A4:.33 A4:.33 A4:.34 A4:1 F#4:.5 A4:.5 D5:1 F#5:3 D5:1 D5:1.5 Bb4:.5 F4:1 Bb4:1 C5:1.5 E5:.5 C5:2 "
+        "D5:.33 D5:.33 D5:.34 D5:1 A4:.5 D5:.5 F#5:1 G5:2 F#5:1 D5:1 D5:1.5 F5:.5 F5:1 D5:1 C#5:3 -:1 "
+        "B4:1.5 C5:.5 D5:1 G5:1 E5:2.5 E5:.5 C#5:1 C#5:1.5 C#5:.5 A4:1 C#5:1 B4:3 D5:1 "
+        "D5:1 D5:.5 F#5:.5 G5:1 D5:1 F5:2 F5:.5 D5:.5 D5:1 E5:1 C5:1 E5:1 G5:1 F#5:4"
+    )
+    ring = dict(attack=0.02, release=0.1, detune=(0.9975, 1, 1.0025), shake=(5.4, 0.0035))
+    s.line(trumpet, first, 0.78, **ring)
+    s.line(trumpet, second, 0.5, **ring)
+    s.line(brass, first, 0.3, shift=-12, attack=0.04, release=0.12, detune=(0.997, 1.003))
+    return s.finish(0.23, 0.36, 0.86)
+
+
+def cell_boom(r, base, dark):
+    """Explosion beim Aufprall der Zelle: Knall, Druckwelle, Grollen, danach prasseln Truemmer und Eis."""
+    out = [0.0] * int(2.5 * SR)
+    add(out, burst(0.07, r, 5200, 1800, 0.5, [(0, 0), (0.001, 1), (0.07, 0)]), 1.5)
+    add(out, knock([base, base * 1.72, base * 3.1], 0.3, r, 0.9), 1.7, 0.004)
+    add(out, burst(2.3, r, 3000 * dark, 110, 0.55, [(0, 0), (0.012, 1), (0.22, 0.55), (0.9, 0.2), (2.3, 0)]), 1.5)
+    n = int(2.2 * SR)
+    add(out, mul(svf(noise(n, r), 95, 0.8), curve([(0, 0), (0.05, 1), (0.6, 0.6), (2.2, 0)], n)), 3.2, 0.03)
+    for k in range(20):
+        at = 0.12 + 1.5 * r.random() ** 1.5
+        add(out, burst(0.03, r, 3600, 1300, 0.9, [(0, 1), (0.03, 0)]), 0.5 * (1 - at / 2), at)
+    for k in range(9):
+        add(out, bell([r.uniform(1900, 4700)], 0.05, r, 0.0008), 0.16, 0.1 + 1.2 * r.random())
+    return finish(reverb(out, 0.36, 0.85, tail=0.3), 0.95, 0.03, 2.6)
+
+
+def cellBoom0(r):
+    return cell_boom(r, 42, 1.0)
+
+
+def cellBoom1(r):
+    return cell_boom(r, 36, 0.8)
+
+
+def cellBoom2(r):
+    return cell_boom(r, 49, 1.25)
+
+
+def cellBurn(r):
+    """Die Zelle brennt: fauchende Flammen im Fahrtwind mit dichtem Knistern, nahtlose Schleife von 5 s."""
+    n, over = int(5 * SR), int(0.6 * SR)
+    m = n + over
+    flame = mul(svf(noise(m, r), wander(m, r, 0.18, 260, 760), 0.6), wander(m, r, 0.11, 0.45, 1.25))
+    hiss = mul(svf(noise(m, r), 2600, 0.6, "bp"), wander(m, r, 0.25, 0.3, 1))
+    low = svf(noise(m, r), 120, 0.8)
+    x = [1.7 * a + 0.5 * b + 1.6 * c for a, b, c in zip(flame, hiss, low)]
+    add(x, grains(m, r, 95, 900, 5200, (0.0006, 0.004)), 1.5)
+    for _ in range(26):
+        add(x, burst(0.05, r, 1900, 700, 0.8, [(0, 0), (0.002, 1), (0.05, 0)]), r.uniform(0.4, 1.1), r.uniform(0, m / SR - 0.06))
+    out = x[:n]
+    for i in range(over):  # das ueberzaehlige Ende in den Anfang blenden
+        a = i / over * math.pi / 2
+        out[i] = x[i] * math.sin(a) + x[n + i] * math.cos(a)
+    level = math.sqrt(sum(v * v for v in out) / n)
+    out = [math.tanh(v * 0.2 / level / 0.8) * 0.8 for v in out]
+    mean = sum(out) / n
+    return [v - mean for v in out]
+
+
+CELL_SOUNDS = [musicWar, musicTrumpets, cellBoom0, cellBoom1, cellBoom2, cellBurn]
+
+
 # ---------------------------------------------------------------- Dateien und Messung
 
 
@@ -3152,7 +3287,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS] + list(LEAF_STEPS)
+        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS + CELL_SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

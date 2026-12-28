@@ -436,14 +436,41 @@ def ufo():
     bolt.spike((0, 0, 0.3), (0, 0, 0.62), 0.07, (0.8, 0.88, 0.95), WHITE, 4)
     for s in SIDES:
         bolt.spike((s * 0.03, 0, 0.36), (s * 0.13, 0, 0.18), 0.03, (0.8, 0.88, 0.95), None, 4)
-    net = Model("harpoonNet")  # Netz ueber einer stehenden Figur, Radius .75, 2.2 hoch
-    shape = lambda a, t: Vector(((0.78 - 0.5 * t ** 3) * math.cos(a), 2.25 * t, (0.78 - 0.5 * t ** 3) * math.sin(a)))
-    rope = (0.88, 0.76, 0.48)
-    for k in range(10):
+    capture_net()
+
+
+def capture_net():
+    """Geschlossener Netzbeutel um die liegende Figur: flacher Boden, Bauch, oben zusammengerafft und verschnuert."""
+    net = Model("harpoonNet")  # Boden bei y = 0, Knoten bei 1.22, siehe NetHigh im Code
+    rope, worn, cord = (0.90, 0.77, 0.47), (0.74, 0.58, 0.33), (0.80, 0.27, 0.16)
+    # Umriss von der Bodenmitte bis zum Knoten: Halbmesser und Hoehe
+    outline = [(0.10, 0.014), (0.34, 0.014), (0.57, 0.016), (0.74, 0.07), (0.83, 0.22), (0.855, 0.40), (0.81, 0.58), (0.71, 0.76), (0.55, 0.92), (0.35, 1.05), (0.17, 1.14), (0.065, 1.22)]
+    strands, last = 16, len(outline) - 1
+
+    def at(k, i):  # die Seile laufen schraeg, je Stufe eine halbe Masche weiter
+        a = TAU * (k + 0.5 * i) / strands
+        r, y = outline[i]
+        # zwischen den Knoten haengt das Netz leicht durch, darum schwankt der Bauch
+        r *= 1 + 0.025 * math.sin(3 * a + 1) * (1 if 2 < i < last - 2 else 0)
+        return Vector((r * math.cos(a), y, r * math.sin(a)))
+
+    for k in range(strands):
         for s in SIDES:
-            net.tube([shape(TAU * k / 10 + s * TAU / 10 * j * 0.75, j / 8) for j in range(9)], 0.018, rope, 4)
-    for k in range(10):
-        net.ball(shape(TAU * k / 10, 0), 0.06, STEEL, 6, 4)
+            # Zwei gegenlaeufige Scharen treffen sich in jeder Stufe am selben Punkt
+            path = [at(k if s > 0 else k - i, i) for i in range(len(outline))]
+            net.tube(path, [0.013] + [0.0165] * (last - 1) + [0.012], rope if (k + (s > 0)) % 3 else worn, 4)
+        for i in range(2, last - 1):
+            net.ball(at(k, i), 0.028, worn, 5, 3)
+        if k % 2 == 0:  # Bleigewichte am Saum
+            r = at(k, 3)
+            net.ball((r.x * 1.03, 0.055, r.z * 1.03), 0.05, STEEL, 7, 5)
+    for j in range(3):  # Verschnuerung
+        net.tube([(0.08 * math.cos(TAU * q / 10), 1.195 + 0.026 * j + 0.0026 * q, 0.08 * math.sin(TAU * q / 10)) for q in range(11)], 0.017, cord, 5)
+    for k in range(9):  # Schopf ueber dem Knoten
+        a = TAU * k / 9
+        lean = 0.10 + 0.05 * math.sin(2.3 * k)
+        net.tube([(0.035 * math.cos(a), 1.24, 0.035 * math.sin(a)), (0.6 * lean * math.cos(a), 1.33, 0.6 * lean * math.sin(a)), (1.5 * lean * math.cos(a), 1.37 - 0.03 * (k % 3), 1.5 * lean * math.sin(a))], [0.017, 0.015, 0.011], rope if k % 2 else worn, 4)
+    net.tube([(0, 1.24, 0), (0.0, 1.36, 0.0), (0.055, 1.43, 0), (0, 1.49, 0), (-0.055, 1.43, 0), (0, 1.36, 0.012)], 0.016, STEEL, 5)  # Oese fuer die Seile
 
 
 # ---------------------------------------------------------------- Gorillaplanet

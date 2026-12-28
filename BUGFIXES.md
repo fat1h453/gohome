@@ -6,7 +6,26 @@
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
-## Prüfstand zu KI-PLAN.md
+## Prüfstand zu KI-PLAN.md: Musik, Zellflug, UFO-Sitz und Fangnetz
+
+29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCellAlone` (neu) | 167 Prüfungen erfolgreich, 0 Fehler. Kriegsmusik beim Zauber, Trompeten im Weltall, Knall bei jedem Aufprall, Brandgeräusch, Figur kopfüber im UFO-Sitz, Figur ganz im Netz. |
+| `CheckPlanAlone`, `CheckVoyageAlone`, `CheckCapsuleAlone` | 80, 30 und 165 Prüfungen erfolgreich, 0 Fehler |
+| `CheckJourneyAlone`, `CheckQuestAlone` | Ohne Fehler |
+| `CheckSagaAlone` | 1 Meldung: Der Jeti wartet die kürzeste Zeit nicht ab. Bekannt aus früheren Prüfständen. Im Gesamtlauf `FernCheck.Run` mit denselben Abläufen trat sie nicht auf. |
+| `FernUi.Run` | Ohne Fehler |
+| `FernCheck.Run` | „alles in Ordnung“ |
+| Klänge | Die sechs neuen Klänge übersteuern nicht (`Tools/generate_sounds.py --measure`) |
+| Bildproben | `ufoSeat`, `cageNet` und `hurl` angesehen |
+
+**In den Prüfungen angepasst.** `CheckTunes` liest die Liste der Musikstücke jetzt aus dem Spiel. Vorher brachen `CheckQuestAlone` und `CheckSagaAlone` an den neuen Stücken ab, weil die Prüfung nur die drei alten kannte.
+
+**Offen.** Hörprobe, Durchlauf von Hand und Messung auf einem Steam Deck.
+
+## Prüfstand zum früheren KI-PLAN.md mit 20 Punkten
 
 **Umgebung.** 28.12.2026, Linux-Container ohne Unity-Editor. Quellen und Editorprüfungen wurden mit Roslyn übersetzt und im vorhandenen Windows-Player (Unity 6000.3.10f1) stumm unter Wine ausgeführt. `Awake` lief dabei wie im Editor nur auf ausdrücklichen Aufruf. Zum Vergleich lief ein Teil der Reihen auch mit dem Commit vor der Umsetzung.
 
@@ -82,7 +101,7 @@ Offen: Texteingabe mit echter Tastatur und mit der Bildschirmtastatur des Steam 
 | `FernGear.CheckCapsuleAlone` | 55 Prüfungen erfolgreich, 0 Fehler. Neu geprüft: Kopf, Gesicht und sein Flug bis genau in die Lage des Speicherterminals. |
 | `FernTerminal.CheckAlone` | Ohne Fehler, 24 Welten |
 | `CheckPlanAlone`, `CheckVoyageAlone`, `CheckQuestAlone`, `CheckJourneyAlone`, `CheckTaleAlone`, `CheckActsAlone` | Ohne Fehler |
-| `CheckSagaAlone` | 1 Meldung: Der Jeti wartet die kürzeste Zeit nicht ab. Bekannt aus dem Prüfstand zu KI-PLAN.md. |
+| `CheckSagaAlone` | 1 Meldung: Der Jeti wartet die kürzeste Zeit nicht ab. Bekannt aus dem Prüfstand zum früheren KI-PLAN.md. |
 | `FernCheck.Run` | 3 Meldungen zum Schluss im Dschungel: Ein Affe fehlt am Felsen, beim Dank und beim Schlafen. Im Vergleichsstand dieselben drei und zwei weitere. |
 | Bildproben | Figureneditor, Start, Absturz, Terminal bei Tag und Nacht, Speicherarm, Sprungstiefel, Gesichter, Haltungen und Pausenmenü angesehen |
 | `Game-Build/` | Regulär mit `FernBuild.Windows` gebaut, 28 Sekunden ohne Fenster gestartet, ohne Skriptfehler im Protokoll |
@@ -213,10 +232,8 @@ Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. J
 
 Die folgenden Fälle stammen aus dem Auftrag und sind noch nicht als behoben bestätigt.
 
-- Zellflug: Wechsel von Kriegsmusik zu Trompetenmusik, Aufprallgeräusche und anhaltendes Brandgeräusch prüfen.
 - Roboter: Handfläche trifft den Knopf, Arm bleibt plausibel, Bildschirm zeigt nur kurz Bildrauschen.
 - Charaktereditor: Random-Knopf mit Maus und Controller prüfen.
 - Gehen und Ducken: Fußspitze darf nicht sichtbar am Boden kleben. Beim Jump Boost muss die Drehung auch beim Lenken weiterlaufen.
-- UFO und Fangnetz: kopfüber sitzende Figur und vollständige Netzabdeckung prüfen.
 - Autoplanet: Fahrzeugaugen, Überschneidungen, Kranbergung, Öffnen der Tür und Landung beider Figuren prüfen.
 - Steam Deck: Bildrate, Eingabe und Lesbarkeit bei 1280 × 800 prüfen. Android ist für diesen Auftrag ausgenommen.

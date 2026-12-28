@@ -1,6 +1,6 @@
 # Debug-Menü · alle Punkte
 
-**28.12.2026 · 89 Seiten, 1873 Regler und Schalter, 316 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**29.12.2026 · 90 Seiten, 1886 Regler und Schalter, 316 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -2041,9 +2041,11 @@ Gefangenschaft im Netz und Drehkreuz vor dem Tempel.
 | Time in the net before the temple | Zeit im Netz bis zum Tempel | 1,5 bis 15 s | 6,5 |
 | Harpoon reload | Nachladezeit der Harpune | 0,6 bis 6 s | 2,6 |
 | Embryo pose lies on its side | Seitenlage der eingerollten Figur im Netz | −120 bis 120 ° | 84 |
-| Embryo pose height | Drehpunkt dieser Haltung über dem Boden | 0 bis 1,5 m | 0,36 |
-| Net size | Größe des Netzes | 0,5 bis 2,5 x | 1,5 |
-| Net around the lying body | Verschiebung des Netzes zum liegenden Körper | −1,5 bis 1,5 m | 0,62 |
+| Embryo pose height | Drehpunkt dieser Haltung über dem Boden | 0 bis 1,5 m | 0,44 |
+| Net size | Größe des Netzbeutels, bei 1 rund 1,7 m breit | 0,5 bis 2,5 x | 1,08 |
+| Net around the lying body: sideways | Verschiebung des Netzes zum Kopf der liegenden Figur hin | −1,5 bis 1,5 m | 0,63 |
+| Net around the lying body: forward | Verschiebung des Netzes in Blickrichtung der Figur | −1 bis 1 m | 0,38 |
+| Turtle shield height in the net | Höhe, in der der Schildkrötenschild im Netz auf der Figur liegt | 0 bis 1,5 m | 0,76 |
 | Camera turned from the temple gate | Blickrichtung der Kamera gegenüber dem Tempeltor | −60 bis 60 ° | −9 |
 | Camera beside the cross | Seitlicher Versatz der Kamera am Kreuz | −5 bis 5 m | 1,9 |
 | Guards in front of the gate | Abstand der Wachen vor dem Tor | 2 bis 9 m | 4,6 |
@@ -2067,7 +2069,11 @@ Cockpit des UFOs und Absturz ins Iglu.
 | Hanging pilot seat | Größe des hängenden Pilotensitzes | 0,3 bis 1,4 x | 0,92 |
 | Seat halves move apart | So weit fahren die Sitzhälften auseinander | 0 bis 2 m | 0,86 |
 | Seat halves tilt | Kippwinkel der Sitzhälften | −90 bis 90 ° | 7 |
-| Seat gap while riding | Spalt zwischen den Hälften während des Flugs | 0 bis 1 x | 0,6 |
+| Seat gap while riding | Spalt zwischen den Hälften während des Flugs, 0 schließt sie um die Figur | 0 bis 1 x | 0 |
+| Rider hangs below the roof | Abstand der Hüfte unter der Klappe, größer = Figur hängt tiefer | 0,5 bis 1,4 x | 0,87 |
+| Rider sits further forward | Abstand der Figur zur Rückenlehne | −0,4 bis 0,4 m | 0,14 |
+| Rider leans forward | Neigung des Oberkörpers im Sitz | −0,4 bis 0,6 rad | −0,05 |
+| Seat swings in flight | Pendeln von Sitz und Figur im Flug, am Boden 30 % davon | 0 bis 15 ° | 4 |
 | UFO sways in the king's magic | Schwanken des UFOs in der Magie des Königs | 0 bis 45 ° | 14 |
 | UFO spin | Drehung des UFOs im Absturz | 0 bis 20 rad/s | 8 |
 | Gravity along the crash path | Schwerkraft auf der Absturzbahn | 0 bis 3 x | 1 |
@@ -2297,6 +2303,20 @@ Bruchlandung des Roboters.
 | Crash: arm flies up | Höhe seines Bogens | 0 bis 9 m | 3,6 |
 | Crash: head becomes terminal after | Flugzeit des abgerissenen Kopfs, danach schwebt er als Speicherterminal | 0,4 bis 2,1 s | 1,6 |
 | Crash: head flies up | Höhe seines Bogens | 0 bis 9 m | 4,2 |
+
+### Cell Sound
+
+Musik und Geräusche von der Königsmagie bis zum Krater.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| War music during the king's spell | Lautstärke der Kriegsmusik, während der König die Figur in die Zelle zaubert und die Zelle startet | 0 bis 3 x | 1,35 |
+| War music fades in within | Einblendzeit der Kriegsmusik | 0,05 bis 3 s | 0,15 |
+| Trumpets in space | Lautstärke der Trompetenmusik im Universum bis zum Einschlag | 0 bis 3 x | 1,45 |
+| Trumpets fade in within | Einblendzeit der Trompetenmusik | 0,05 bis 3 s | 0,2 |
+| Explosion on every impact | Lautstärke der Explosion bei jedem Aufprall | 0 bis 2 x | 1 |
+| Burning cell | Lautstärke des Brandgeräuschs, solange die Zelle Feuer zieht | 0 bis 2 x | 1,1 |
+| Burning fades within | Ein- und Ausblendzeit des Brandgeräuschs | 0,05 bis 3 s | 0,5 |
 
 ## Tierarten
 

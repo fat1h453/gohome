@@ -63,6 +63,13 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 
 Wer die Zelle öffnet, ob sie sich überhaupt öffnet und welche Rolle die Fahrzeuge spielen, bleibt unentschieden. Für diesen Abschnitt weder eine Befreiungssequenz noch eine neue Quest oder einen weiteren Planeten anlegen.
 
+## Auslegungen zum aktuellen KI-PLAN.md
+
+- Die Kriegsmusik läuft vom Zauber bis zum Abheben, die Trompeten vom Universum bis zum Einschlag. Danach gehört das Bild ohne Musik den Fahrzeugen.
+- Als Aufprall zählen auch der Einschlag auf dem Autoplaneten und zwei leisere Hüpfer im Krater.
+- Die Figur springt mit einem Kopfsprung ein, damit sie nicht im Sitz umklappt. Beim Aussteigen dreht sie sich zurück.
+- Der Schildkrötenschild bleibt im Netz bei der Figur und liegt auf ihrer Hüfte. Unter ihr wäre kein Platz.
+
 ## Neuer Plan · Offene Entscheidungen
 
 - Für die Intensität und Dauer des digitalen Bildrauschens sind keine festen Werte vorgegeben. Im Debug-Menü abstimmen.

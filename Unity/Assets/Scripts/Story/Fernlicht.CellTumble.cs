@@ -67,7 +67,7 @@ public sealed partial class Fernlicht
 
     void StartTumble()
     {
-        cellHits = 0;
+        cellHits = cellBooms = 0;
         lastHitTime = -9;
         podCentre = SpacePoint(0);
     }
@@ -86,6 +86,7 @@ public sealed partial class Fernlicht
         lastHitTime = courtClock;
         impactStrength = cfg.podImpact * Lerp(.7f, 1.2f, k / (float)HitCount);
         Cue(ExtraSound.SpaceHit, "spaceHit", podCentre);
+        CellBoom(Lerp(.75f, 1, k / (float)HitCount));
         if (k % HitKinds == HitShip)
             Cue(ExtraSound.CarHorn, "carHorn", podCentre);
         Vector3 away = -HitSide(k).normalized;
@@ -209,6 +210,7 @@ public sealed partial class Fernlicht
     {
         flashWhite = flashes ? .8f : .15f;
         Sound("ufoCrash", 1);
+        CellBoom(1.25f);
         heroCry = friendCry = .1f;
         Vector3 at = LandingSpot;
         for (int i = 0; i < 6; i++)

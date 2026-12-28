@@ -87,6 +87,7 @@ Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich z
 - **Royal Audience**, **Cell Flight**, **Panic**, **Flight details** und **Car Planet** betreffen das Finale. Die Insassenplätze werden beim Öffnen der Zelle übernommen.
 - **Wreck and Flight**, **Turtle Shield**, **Net and Cross**, **Royal Portrait**, **UFO and Igloo**, **Workshop Air**, **Jewel on Pack**, **Cell Tumble**, **Panic Faces**, **Scrapyard**, **Living Cars** und **Rich and Poor** enthalten die 135 Regler zu KI-PLAN.md. Sie stehen in `PlanTuning.cs`: je Wert ein Feld in `Tuning` und eine Zeile in `PlanTools()`.
 - **Traveler Outfit**, **Robot Stage**, **Robot Gaze**, **Robot Text**, **Robot Dial**, **Robot Punch**, **Robot Launch** und **Robot Crash** enthalten zusammen 59 Werte zu Kleidung und Kapselroboter.
+- **Cell Sound** und je einige Werte in **UFO and Igloo** und **Net and Cross** enthalten die 13 neuen Regler zum aktuellen KI-PLAN.md.
 - Die Seiten **XYZ**, **poses**, **Cam**, **SFX**, **FX** und **Story hints** regeln Details. Die englischen Hinweise sind unter **Texts** verfügbar. Sicherheitsschranken begrenzen die tatsächlich nutzbaren Maße etwa für Zellengröße, Rutschenlänge und Abstände. Lokale Modellkorrekturen verändern keine Fortschrittsbedingungen.
 
 Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugänglich machen. Bezugspunkt und Einheit im englischen Menü nennen. Neue Regler sollen bei Normalstellung das beschriebene Spiel ergeben.
@@ -133,6 +134,7 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 | `FernGear.CheckPlanAlone` | Die 20 Punkte des früheren Plans, soweit sie sich ohne Bild prüfen lassen |
 | `FernGear.CheckCapsuleAlone` | Kapselroboter vom Figureneditor bis zum liegenden Arm und zum schwebenden Terminal, Abstand der Hand zum Zahnrad, Narben und Schmutz |
 | `FernGear.ShowCapsuleAlone` | Bilder davon in 1280 × 800, Zielordner in `FERN_OUT` |
+| `FernGear.CheckCellAlone` | Figur im Fangnetz und kopfüber im UFO-Sitz, gemessen an allen Eckpunkten der gezeichneten Modelle, sowie Musik, Explosionen und Brandgeräusch der Zelle |
 | `FernGear.CheckQuestAlone` | Trollort, Schild, Terminal und Rezept sowie neue Anschlussfälle |
 | `FernGear.CheckJourneyAlone` und `FernGear.CheckSagaAlone` | Bisherige Reise bis zur Rückkehr nach Hause |
 | `FernReload.Run` | Laden nach Tod, ohne `-quit` starten |
@@ -161,9 +163,8 @@ Es braucht das .NET SDK 8 und einen Mono-Player derselben Unity-Version in `Game
 
 ## Neuer Auftrag · Planung
 
-Die folgenden Integrationspunkte sind für die drei aktuellen KI-Pläne vorgesehen. Die bisherigen Angaben darunter dokumentieren den vorherigen Quellstand.
+KI-PLAN.md ist umgesetzt: `UfoSeat.cs` legt Sitz- und Netzhaltung über `figureTurn` und `FoldLegs` fest, `CellSound.cs` wählt die Musik nach `courtScene`. Die Klänge erzeugt `Tools/generate_sounds.py` (`CELL_SOUNDS`), das Netz `capture_net()` in `Blender/build_story_models.py`. Die folgenden Integrationspunkte sind für KI-PLAN2.md und KI-PLAN3.md vorgesehen. Die bisherigen Angaben darunter dokumentieren den vorherigen Quellstand.
 
-- Zellflug und Sitzpose über die bestehenden Story- und Darstellungszustände führen. Musikwechsel, Aufprallklänge und Brandgeräusche an die jeweiligen Zustandswechsel binden.
 - Den Roboterschlag und das kurze Bildrauschen in der vorhandenen Kapselroboter-Darstellung ergänzen. Den Charaktereditor mit der vorhandenen Zufallsfunktion verbinden.
 - Tiermodelle über die bestehende Ressourcenpipeline aktualisieren. Drehpunkte, Silhouetten und Animationsanker beim Export erhalten.
 - Fußkontakt beim Gehen und Ducken prüfen. Lenkung und Eigenrotation beim Jump Boost getrennt führen.

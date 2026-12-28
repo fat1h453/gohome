@@ -457,7 +457,7 @@ public static partial class FernGear
                 Set("viewCamera", ears);
             }
             var clips = (System.Collections.Generic.Dictionary<string, AudioClip>)Get("clips");
-            foreach (string name in new[] { "musicRoyal", "musicEpic", "musicPirate" })
+            foreach (string name in (string[])Get("TuneClips"))
                 clips[name] = Resources.Load<AudioClip>(name);
             Call("StartTunes");
             foreach (AudioSource tune in (AudioSource[])Get("tunes"))

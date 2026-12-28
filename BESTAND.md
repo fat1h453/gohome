@@ -63,9 +63,9 @@ Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/R
 
 Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen 89 Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md).
 
-## Umsetzung von KI-PLAN.md
+## Umsetzung des früheren Plans mit 20 Punkten
 
-Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md). Pfade beginnen unter `Unity/Assets/Scripts`. Die Spalte rechts nennt die Seite im Debug-Menü P.
+Die Nummern entsprechen den Abschnitten des Plans vom 28.12.2026 (im Verlauf von KI-PLAN.md). Pfade beginnen unter `Unity/Assets/Scripts`. Die Spalte rechts nennt die Seite im Debug-Menü P.
 
 | Nr. | Verhalten im Spiel | Quelle | Regler |
 |---|---|---|---|
@@ -90,15 +90,25 @@ Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md). Pfade begin
 | 19 | Der König stößt die Figur auch mit Diamant im Gepäck vor das Tor, wenn sie ihn angreift. | `Story/RoyalShove` | bestehende Werte |
 | 20 | Die Zelle prallt an Himmelskörpern ab, taumelt, wird überschallschnell und schlägt mit Krater ein. Auf dem Autoplaneten: Schrottplatz mit Bagger und Kran, lebende Autos, Bettler mit Bechern, Grenze und reiche Hälfte. Beide Insassen schreien mit verzerrten Gesichtern. | `Story/CrownFlight`, `Story/CellTumble`, `World/CarPlanet`, `Rendering/Voyage`, `Rendering/PersonRendering` | Cell Tumble, Panic Faces, Scrapyard, Living Cars, Rich and Poor |
 
+## Umsetzung von KI-PLAN.md
+
+Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md), Stand 29.12.2026.
+
+| Nr. | Verhalten im Spiel | Quelle | Regler |
+|---|---|---|---|
+| 1 | Mit dem Zauber des Fuchskönigs setzt Kriegsmusik (`musicWar`) ein und läuft bis zum Start der Zelle. | `Audio/CellSound`, `Audio/TaleSound` | Cell Sound |
+| 2 | Im Universum spielt Trompetenmusik (`musicTrumpets`), der Einschlag schneidet sie ab. Jeder Aufprall löst eine von drei Explosionen aus, auch der Einschlag und die Hüpfer im Krater. Solange die Zelle Feuer zieht, läuft `cellBurn` als Schleife. | `Audio/CellSound`, `Story/CellTumble`, `Story/CrownFlight` | Cell Sound |
+| 3 | Die Figur springt kopfüber in die Kuppel und sitzt mit angewinkelten Beinen kopfüber im Pilotensitz. Die Sitzhälften schließen sich um sie. Sie folgt dem Rumpf im Flug, im Griff der Königsmagie und im Absturz. | `Story/UfoSeat`, `Story/UfoLid` | UFO and Igloo |
+| 4 | Das Fangnetz ist ein geschlossener, oben verschnürter Beutel. Die Figur liegt eingerollt ganz darin, der Schildkrötenschild liegt auf ihr. | `Story/UfoSeat`, `Blender/build_story_models.py` | Net and Cross |
+
 ## Neuer Planstand · Zuordnung zur Umsetzung
 
-Die Übersicht oben beschreibt den bisherigen Quellstand. Für die neuen Aufträge sind insbesondere diese vorhandenen Einstiegspunkte relevant.
+Für die noch offenen Aufträge aus KI-PLAN2.md und KI-PLAN3.md sind insbesondere diese vorhandenen Einstiegspunkte relevant.
 
 | Bereich | Einstieg |
 |---|---|
 | Roboterschlag und Bild | Rendering/Fernlicht.CapsuleService.cs |
 | Charaktereditor | UI/Fernlicht.CharacterEditor.cs und Player/Fernlicht.Appearance.cs |
-| Zellflug | Story/Fernlicht.CellTumble.cs und Story/Fernlicht.CrownFlight.cs |
 | Autoplanet | World/Fernlicht.CarPlanet.cs |
 | Jump Boost | Player/Fernlicht.JumpBoots.cs |
 

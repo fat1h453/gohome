@@ -8,8 +8,10 @@ public sealed partial class Fernlicht
     const int TuneNone = -1,
         TuneRoyal = 0,
         TuneEpic = 1,
-        TunePirate = 2;
-    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate" };
+        TunePirate = 2,
+        TuneWar = 3, // der Fuchskönig zaubert die Figur in die Zelle
+        TuneTrumpets = 4; // die Zelle fliegt durch das Universum
+    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate", "musicWar", "musicTrumpets" };
 
     readonly AudioSource[] tunes = new AudioSource[TuneClips.Length];
     readonly float[] tuneLevel = new float[TuneClips.Length];
@@ -36,6 +38,7 @@ public sealed partial class Fernlicht
     /// <summary>Musik des Ortes: königlich ab der Ankunft, episch im Wurf und Flug, danach die der Piraten.</summary>
     int TuneNow =>
         !InRealm ? TuneNone
+        : courtScene >= MagicScene ? CellTune
         : story == StoryToss || story == StoryFlight ? TuneEpic
         : StoryPlace == PlaceCastle ? TuneRoyal
         : StoryPlace == PlaceShip && story >= StoryWake && story <= StoryWarp ? TunePirate
@@ -49,6 +52,8 @@ public sealed partial class Fernlicht
     float TuneVolume(int tune) =>
         tune == TuneRoyal ? cfg.royalMusic
         : tune == TuneEpic ? 1.35f * cfg.epicMusic
+        : tune == TuneWar ? cfg.warMusic
+        : tune == TuneTrumpets ? cfg.trumpetMusic
         : cfg.pirateMusic;
 
     /// <summary>Blendet die Musik über und taucht den Klang unter Wasser. Einmal pro Bild, auch in der Pause.</summary>
@@ -61,7 +66,7 @@ public sealed partial class Fernlicht
             float goal =
                 now == i ? TuneVolume(i) * music * (state == StatePaused ? .19f : .386f) : 0;
             // Die epische Musik setzt mit dem Wurf ein, die anderen blenden weich über
-            tuneLevel[i] = Lerp(tuneLevel[i], goal, dt * (i == TuneEpic && goal > 0 ? 6 : 1.7f));
+            tuneLevel[i] = Lerp(tuneLevel[i], goal, Sat(dt * TunePace(i, goal > 0)));
             if (tuneLevel[i] > .002f && !tunes[i].isPlaying)
                 tunes[i].Play();
             else if (tuneLevel[i] <= .002f && tunes[i].isPlaying)

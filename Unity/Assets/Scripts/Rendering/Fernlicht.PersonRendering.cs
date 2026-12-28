@@ -43,6 +43,8 @@ public sealed partial class Fernlicht
                 leg.spread = leg.side*.28f;
             }
         }
+        else if (!characterEditorOpen)
+            hip = FoldLegs(h, hip);
         UpdateFace();
         UpdateLeds();
         int look = characterGender * 2 + suit;

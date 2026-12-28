@@ -12,7 +12,7 @@ public sealed partial class Fernlicht
     /// <summary>Im Bogen von oben durch die offene Kuppel.</summary>
     void TickBoard(float dt)
     {
-        const float seconds = 1.1f;
+        const float seconds = BoardSeconds;
         Vector3 goal = BoardSpot;
         float t = Sat(storyTime / seconds);
         Vector3 at = Vector3.Lerp(boardFrom, goal, Curve(t));
@@ -101,7 +101,7 @@ public sealed partial class Fernlicht
 
     void TickAlight(float dt)
     {
-        const float seconds = 1.2f;
+        const float seconds = AlightSeconds;
         var goal = new Vector3(rideAt.x + 1.5f, 0, rideAt.z - 7.6f);
         goal.y = H(goal.x, goal.z);
         float t = Sat(storyTime / seconds);
@@ -170,23 +170,30 @@ public sealed partial class Fernlicht
         TickBoarding(BoardSpot);
     }
 
+    /// <summary>Rumpf im Griff der Königsmagie: Er steigt, trudelt und schwankt.</summary>
+    Matrix4x4 HurledHull()
+    {
+        float loose = Sat(rideHigh / 14);
+        Quaternion tilt = Quaternion.Euler(
+            cfg.hurlTilt * loose * Sin(clock * 3.1f),
+            0,
+            cfg.hurlTilt * loose * Cos(clock * 2.3f)
+        );
+        return Matrix4x4.TRS(
+            rideAt + Vector3.up * rideHigh,
+            tilt * Quaternion.Euler(0, .3f * 57.3f + fallTurn * 57.3f, 0),
+            Vector3.one
+        );
+    }
+
     void DrawHomewardUfo()
     {
         bool rides = story == StoryRide || story == StoryAlight;
         if (story == StoryHurl && storyTime > HurlLands)
         {
             // Die Königsmagie hebt das ganze UFO mit der Figur an
-            float loose = Sat(rideHigh / 14);
-            Quaternion tilt = Quaternion.Euler(
-                cfg.hurlTilt * loose * Sin(clock * 3.1f),
-                0,
-                cfg.hurlTilt * loose * Cos(clock * 2.3f)
-            );
             Vector3 ship = rideAt + Vector3.up * rideHigh;
-            DrawUfoHull(
-                Matrix4x4.TRS(ship, tilt * Quaternion.Euler(0, .3f * 57.3f + fallTurn * 57.3f, 0), Vector3.one),
-                true
-            );
+            DrawUfoHull(HurledHull(), true);
             for (int i = 0; i < 10; i++)
             {
                 float a = i * .6283f + clock * 4;
@@ -199,7 +206,7 @@ public sealed partial class Fernlicht
             }
         }
         else if (rides)
-            DrawUfoAt(rideAt + Vector3.up * (story == StoryRide ? rideHigh : 0), .3f, true);
+            DrawUfoAt(rideAt + Vector3.up * (story == StoryRide ? rideHigh : 0), UfoYaw, true);
         else if (ufoParked && StoryPlace == PlaceCastle)
             DrawUfoAt(BoardSpot, .3f, true);
     }

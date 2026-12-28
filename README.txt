@@ -1,5 +1,5 @@
 GO HOME / FERNLICHT
-Unity source and German implementation plans · 28 December 2026
+Unity source and German implementation plans · 29 December 2026
 
 Start with CLAUDE.md. The Unity source includes all four chapters.
 Open Unity/ with Unity 6000.3.10f1 and load Assets/Scenes/Lumen.unity.
@@ -27,11 +27,17 @@ the broken mast on the compass to the third desert ledge. Bring the turtle
 shield to the lava slide. Jump onto the bulge in the snake and wait for
 pickup under open sky. At the castle walk up to the queen on her throne.
 
-KI-PLAN.md lists the 20 requests that are now in the source: wreck fire,
+An earlier plan with 20 requests is in the source: wreck fire,
 animals around the wreck, dragon pickup and stable flight view, the gorilla
 planet scenes, UFO, butterfly terminal, diamond, turtle shield, dragonfly,
 flight camera, cell flight and the car planet. 135 more tuning controls
 belong to them, starting with the page Wreck and Flight.
+
+The current requests are in KI-PLAN.md, KI-PLAN2.md and KI-PLAN3.md.
+KI-PLAN.md is done: war music while the fox king casts his spell, trumpets,
+explosions and burning sounds during the cell flight (page Cell Sound), the
+player sits upside down in the UFO seat (page UFO and Igloo) and lies
+completely inside a closed net (page Net and Cross).
 
 BESTAND.md maps the existing systems. ENTWICKLER.md covers integration,
 tuning and persistence. BUGFIXES.md lists pending acceptance tests.
@@ -50,6 +56,6 @@ the new resources to the existing player. Use Unity-Windows-Build.cmd for a regu
 The legacy Blender export scripts may reference the omitted browser game.
 
 BUGFIXES.md lists the checks that were run and those still pending.
-Run FernGear.CheckPlanAlone, FernGear.CheckCapsuleAlone and
-FernGear.CheckVoyageAlone in separate
+Run FernGear.CheckPlanAlone, FernGear.CheckCapsuleAlone,
+FernGear.CheckCellAlone and FernGear.CheckVoyageAlone in separate
 batchmode editor sessions. See ENTWICKLER.md for the other checks.

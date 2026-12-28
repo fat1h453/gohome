@@ -299,7 +299,8 @@ public sealed partial class Fernlicht
                 Matrix4x4.Translate(foot + Vector3.up * (SpringNow + SoleHeight))
                 * Matrix4x4.Rotate(Quaternion.Euler(0, 360 * TurnsNow(), 0))
                 * Matrix4x4.Translate(-foot);
-        TurnForStory(a, h, c);
+        if (characterEditorOpen || !TurnIntoSeat(a, h, c))
+            TurnForStory(a, h, c);
         if (OnShell || InCapsule)
         {
             figureMoved = true;

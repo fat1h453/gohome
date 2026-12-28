@@ -330,15 +330,14 @@ public sealed partial class Fernlicht
             fall = Curve(Sat((t - .5f) / .4f));
         if (fall <= 0)
             return;
-        Vector3 from = UfoAt + UfoPosts[0] + new Vector3(0, 3, 0),
-            at = Vector3.Lerp(from, new Vector3(x, y, z), fall);
-        float open = Lerp(.4f, 1.35f, Sat(fall * 1.6f)) * (1 - .22f * Sat((t - .9f) * 3)),
-            jerk = t > 1.2f ? .03f * Sin(clock * 13) * Sat(Sin(clock * 1.4f) * 3) : 0;
-        Put("harpoonNet", at.x, at.y, at.z, jerk, jerk, 0, open, .95f, open, false);
-        for (int i = 0; i < 2; i++)
-        {
-            Vector3 post = UfoAt + UfoPosts[i] + Vector3.up * 1.3f;
-            Beam(post.x, post.y, post.z, at.x, at.y + .15f, at.z, .022f);
-        }
+        // Es fliegt klein zusammengefaltet heran und öffnet sich über der Figur
+        Vector3 from = UfoAt + UfoPosts[0] + new Vector3(0, 3, 0);
+        Matrix4x4 goal = NetPose(NetPart);
+        float open = Lerp(.35f, 1, Sat(fall * 1.6f));
+        Matrix4x4 net =
+            Matrix4x4.Translate((from - HeroPoint) * (1 - fall))
+            * goal
+            * Matrix4x4.Scale(new Vector3(open, open, open));
+        DrawCaptureNet(net, true, UfoAt);
     }
 }

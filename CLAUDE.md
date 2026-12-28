@@ -1,6 +1,6 @@
 # Go Home · Kontext für die nächste Unity-Session
 
-**Bisheriger Quellstand vom 28.12.2026.** Der neue Auftrag steht im Abschnitt „Aktueller Auftrag“ am Ende. Der Plan beschreibt die Spielregeln für die Abnahme. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
+**Bisheriger Quellstand vom 29.12.2026.** Der neue Auftrag steht im Abschnitt „Aktueller Auftrag“ am Ende. Der Plan beschreibt die Spielregeln für die Abnahme. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
 
 Der Windows-Stand in `Game-Build/` ist seit den neuen Modellen für Figur, Roboter und Terminal ein regulärer Build mit dem Unity-Editor unter Windows. Frühere Stände entstanden mit `Tools/pack_windows.py` und wurden unter Wine geprüft. CSharpier stand nicht zur Verfügung. Ein Durchlauf von Hand und die Bildrate auf einem Steam Deck stehen aus. Den Prüfstand dokumentiert [BUGFIXES.md](BUGFIXES.md).
 
@@ -38,4 +38,6 @@ Verbindlich sind [KI-PLAN.md](KI-PLAN.md), [KI-PLAN2.md](KI-PLAN2.md) und [KI-PL
 
 Der Android-Build bleibt unberücksichtigt. Ziel bleibt ein auf Steam Deck verifizierbares Spiel. Für neue Werte gilt die bestehende Debug-Konfiguration. Modelle in Blender im Hintergrundmodus bearbeiten und die bestehenden Modellressourcen berücksichtigen.
 
-Die neuen Aufgaben betreffen die Musik und Geräusche der Zellsequenz, den Roboterknopf und Charaktereditor, Tiermodelle, Fußbewegung und Jump Boost sowie UFO-Sitz, Fangnetz und die Bergung auf dem Autoplaneten.
+**Umgesetzt und geprüft:** KI-PLAN.md mit Musik und Geräuschen der Zellsequenz, UFO-Sitz und Fangnetz (`Story/Fernlicht.UfoSeat.cs`, `Audio/Fernlicht.CellSound.cs`, Prüfung `FernGear.CheckCellAlone`).
+
+**Offen:** KI-PLAN2.md mit Roboterknopf und Charaktereditor, Tiermodellen, Fußbewegung und Jump Boost sowie KI-PLAN3.md mit den Fahrzeugen und der Bergung auf dem Autoplaneten.

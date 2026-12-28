@@ -3,7 +3,7 @@ using UnityEngine;
 public sealed partial class Fernlicht
 {
     enum ExtraSound { BuildSnap, StormHit, MastSnap, DuelCold, RainLoop, SprayHiss, LavaHiss, SnakePop, RadioCatch, RotorLoop, ServoGrip, GemClick, KingPull, PodSlam, HeroYell, InuitYell, PodCrash,
-        WreckFire, SpaceHit, HyperLoop, ScrapMotor, CarHorn, ApeMurmur, Flutter }
+        WreckFire, SpaceHit, HyperLoop, ScrapMotor, CarHorn, ApeMurmur, Flutter, CellFire }
     (float gain, float range, float fade, float pause) Settings(ExtraSound id) => id switch
     {
         ExtraSound.BuildSnap => (cfg.buildSnapGain, cfg.buildSnapRange, cfg.buildSnapFade, cfg.buildSnapPause),
@@ -30,6 +30,7 @@ public sealed partial class Fernlicht
         ExtraSound.CarHorn => (cfg.carHornGain, cfg.scrapMotorRange, .1f, cfg.carHornPause),
         ExtraSound.ApeMurmur => (cfg.apeMurmurGain, 40, .3f, 0),
         ExtraSound.Flutter => (cfg.flutterGain, 18, .3f, 0),
+        ExtraSound.CellFire => (cfg.cellFireGain, 60, cfg.cellFireFade, 0),
         _ => default
     };
 

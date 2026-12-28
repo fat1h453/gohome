@@ -226,17 +226,6 @@ public sealed partial class Fernlicht
     {
         if (story != StoryLanding && story != StoryCaged)
             return;
-        float jerk = .04f * Sin(clock * 13) * Sat(Sin(clock * 1.4f) * 3);
-        // Rumpf und Kopf liegen links neben den Füßen, das Netz umschließt alles
-        Vector3 middle = HeroPoint + Rotation(dir, 0, 0) * new Vector3(-cfg.netShift, 0, .12f);
-        Put("harpoonNet", middle.x, y - .04f, middle.z, dir + jerk, jerk, 0, cfg.netSize, .42f * cfg.netSize, cfg.netSize, false);
-        if (story != StoryLanding)
-            return;
-        Vector3 ship = ApesPoint(PadSpot + Vector3.up * padDrop);
-        for (int i = 0; i < 2; i++)
-        {
-            Vector3 post = ship + UfoPosts[i] + Vector3.up * 1.3f;
-            Beam(post.x, post.y, post.z, x, y + .3f, z, .022f);
-        }
+        DrawCaptureNet(NetPose(1), story == StoryLanding, ApesPoint(PadSpot + Vector3.up * padDrop));
     }
 }

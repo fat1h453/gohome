@@ -51,8 +51,8 @@ Das Laden eines früheren Terminalstands stellt dessen Inhalt wieder her. Dieser
 
 ## Risiken zum neuen Auftrag
 
-- Wiederholte Aufprallereignisse könnten Musik oder Brandgeräusche überlagern. Ereignisse und laufende Klangschleifen getrennt prüfen.
+- Musik, Explosionen und Brandgeräusch der Zelle laufen gleichzeitig. Ihr Verhältnis ist nur gemessen, nicht nach Gehör abgestimmt.
 - Neue Tiermodelle können bestehende Drehpunkte und Animationen verschieben. Alte Eigenheiten und Maße beim Export vergleichen.
-- Kopfunter-Sitz und Fangnetz können bei unterschiedlichen Figurenproportionen clippen. Mehrere Körpergrößen und Kleidung prüfen.
+- Andere Werte auf **Net and Cross** und **UFO and Igloo** können die Figur wieder durch Netz oder Kuppel ragen lassen. `CheckCellAlone` misst nur die Vorgaben, mit beiden Körpern, mit und ohne Schild.
 - Die Bergungssequenz kann Fahrzeuge oder Insassen durch die Umgebung bewegen. Positionen und Übergänge gemeinsam prüfen.
 - Mehr Geometrie, Bildrauschen und Feuerspuren können die Bildzeit auf Steam Deck erhöhen. Darstellung bei 1280 × 800 und mit reduzierten Effekten prüfen.

@@ -40,21 +40,19 @@ public sealed partial class Fernlicht
 
     /// <summary>
     /// Der Pilotensitz hängt kopfüber unter der Klappe, die Beine zeigen zum Glasdach. Öffnet sich das Dach, gleitet je
-    /// eine Hälfte zur Seite. Solange die Figur an Bord ist, bleibt ihr dazwischen Platz.
+    /// eine Hälfte zur Seite. Ist die Figur an Bord, schließen sie sich um sie, siehe UfoSeat.
     /// </summary>
     void DrawUfoSeat(Matrix4x4 hull)
     {
-        bool aboard = story == StoryRide || story == StoryUfoFall && !fallEnds
-            || story == StoryHurl && storyTime > HurlLands;
-        float apart = Max(Smooth01(lidOpen * 1.25f), aboard ? cfg.seatAboard : 0),
-            sway = aboard ? 4 * Sin(clock * 5) : 1.2f * Sin(clock * 1.1f);
+        float apart = Max(Smooth01(lidOpen * 1.25f), SitsInUfo ? cfg.seatAboard : 0),
+            sway = SeatSway;
         for (int s = -1; s <= 1; s += 2)
         {
             parent =
                 hull
                 * Matrix4x4.TRS(
                     new Vector3(s * cfg.seatApart * apart, LidHigh - .4f * apart, 0),
-                    Quaternion.Euler(sway, s > 0 ? 0 : 180, 0)
+                    Quaternion.Euler(s * sway, s > 0 ? 0 : 180, 0)
                         * Quaternion.Euler(0, 0, cfg.seatTilt * apart),
                     new Vector3(cfg.seatSize, cfg.seatSize, s * cfg.seatSize)
                 );

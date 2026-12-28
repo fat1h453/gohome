@@ -268,6 +268,7 @@ public sealed partial class Fernlicht
         PoseSwim();
         PosePole();
         PoseNet();
+        PoseUfoSeat();
     }
 
     /// <summary>Kippt oder dreht die ganze Figur, zum Beispiel im Flug oder beim Schwimmen.</summary>
@@ -324,7 +325,7 @@ public sealed partial class Fernlicht
         }
         if (story == StoryUfoFall && fallEnds)
         {
-            turn = Quaternion.Euler(720 * Sat(storyTime / FallExit), 0, 0);
+            turn = Quaternion.Euler(180 + 540 * Sat(storyTime / FallExit), 0, 0); // er beginnt kopfüber im Sitz
             return true;
         }
         if (InNet)
@@ -332,7 +333,7 @@ public sealed partial class Fernlicht
             // Liegt eingerollt auf der Seite und schaukelt mit dem Netz
             pivot = cfg.netPivot;
             float sway = (story == StoryLanding || story == StoryWarp ? 5 : 1.5f) * Sin(clock * 1.7f);
-            turn = Rotation(dir, 0, 0) * Quaternion.Euler(0, 0, cfg.netRoll + sway)
+            turn = Rotation(dir, 0, 0) * Quaternion.Euler(0, 0, (cfg.netRoll + sway) * NetPart)
                 * Quaternion.Inverse(Rotation(dir, 0, 0));
             return true;
         }

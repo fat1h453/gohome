@@ -509,6 +509,22 @@ public sealed partial class Fernlicht
             cy += shake * cfg.shakeScale * .4f * Sin(clock * 81);
     }
 
+    float FallingSize(float t) => Lerp(1, cfg.wreckedSize, Curve(Sat((t - .5f) * 2)));
+
+    /// <summary>Rumpf im Absturz: Er trudelt, ganz am Ende dreht er in die Lage, in der er im Iglu steckt.</summary>
+    Matrix4x4 FallingHull()
+    {
+        float t = Sat(storyTime / Max(1.5f, cfg.ufoFallTime));
+        Quaternion spin =
+            Quaternion.Euler(0, 0, fallTip * Sin(clock * 6))
+            * Quaternion.Euler(.7f * fallTip * Cos(clock * 5), fallTurn * 57.3f, 0);
+        return Matrix4x4.TRS(
+            fallAt,
+            Quaternion.Slerp(spin, WreckedUfo.rotation, Curve(Sat((t - .85f) / .15f))),
+            Vector3.one * FallingSize(t)
+        );
+    }
+
     void DrawUfoAtHome()
     {
         if (InRealm)
@@ -517,18 +533,8 @@ public sealed partial class Fernlicht
         {
             float t = Sat(storyTime / Max(1.5f, cfg.ufoFallTime));
             // Vor dem Aufprall schrumpft es auf die Größe, in der es im Iglu steckt
-            float size = Lerp(1, cfg.wreckedSize, Curve(Sat((t - .5f) * 2)));
-            Quaternion spin =
-                Quaternion.Euler(0, 0, fallTip * Sin(clock * 6))
-                * Quaternion.Euler(.7f * fallTip * Cos(clock * 5), fallTurn * 57.3f, 0);
-            DrawUfoHull(
-                Matrix4x4.TRS(
-                    fallAt,
-                    Quaternion.Slerp(spin, WreckedUfo.rotation, Curve(Sat((t - .85f) / .15f))),
-                    Vector3.one * size
-                ),
-                true
-            );
+            float size = FallingSize(t);
+            DrawUfoHull(FallingHull(), true);
             for (int i = 1; i < 9; i++)
                 DrawGlow(
                     TossPoint(FallWay(t) - 2.2f * i),

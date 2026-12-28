@@ -134,7 +134,15 @@ public sealed partial class Fernlicht
         Vector3 front = Vector3.Slerp(side, ShieldDirection, raised);
         Vector3 up = Vector3.Slerp(torso.MultiplyVector(Vector3.up), Vector3.up, raised);
         Quaternion rotation = Quaternion.LookRotation(front, up);
-        float depth = cfg.shieldGrip;
+        float depth = cfg.shieldGrip,
+            caged = NetPart;
+        if (caged > 0)
+        {
+            Matrix4x4 bed = NetTurtle(size);
+            rotation = Quaternion.Slerp(rotation, bed.rotation, caged);
+            front = rotation * Vector3.forward;
+            grip = Vector3.Lerp(grip, (Vector3)bed.GetColumn(3) - front * depth, caged);
+        }
         parent = Matrix4x4.TRS(grip, rotation, new Vector3(1, 1, depth / .14f));
         Put("shellHandle", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         shieldMatrix = Matrix4x4.TRS(grip + front * depth, rotation, Vector3.one * size);

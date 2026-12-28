@@ -152,11 +152,13 @@ public sealed partial class Fernlicht
         else if (courtScene==SkidScene)
         {
             float k=Sat(t/Max(.001f,cfg.podSkid));
-            podCentre=LandingSpot+new Vector3(0,Abs(Sin(9.4f*k))*cfg.podHop*Sq(1-k),.35f*cfg.skidLength*Sq(1-k));
+            SkidBooms(Sat((t-dt)/Max(.001f,cfg.podSkid)),k);
+            podCentre=LandingSpot+new Vector3(0,Abs(Sin(SkidHops*k))*cfg.podHop*Sq(1-k),.35f*cfg.skidLength*Sq(1-k));
             if (k>=1) CourtPhase(FinalScene);
         }
         else if (courtScene==FinalScene) TickCarWorld(dt);
         if (courtScene>=LaunchScene && courtScene<FinalScene) PodPhysics(dt);
+        TickCellFire();
         if (InCapsule)
         {
             Vector3 p=PodFoot(0);
