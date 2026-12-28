@@ -97,19 +97,21 @@ public static class FernUi
         Expect(place.x > .7f && place.y > .7f, "Debug-Fenster ziehen: " + place);
         Set("debugPlace", new Vector2(.5f, .5f));
         Drag(1, 1, 1, 1);
-        Drag(516, 372, 600, 372); // Walk speed
+        Drag(516, 439, 600, 439); // Walk speed
         float walk = (float)Get("walkSpeed");
         Expect(walk > 3, "Regler Walk speed: " + walk);
         Expect((int)Call("ChangedTools") > 0, "temporär geändert");
         Expect(!PlayerPrefs.HasKey("solstice.walkSpeed"), "nicht ungefragt gespeichert");
         Drag(1022, 611, 1022, 611);
         Expect(PlayerPrefs.GetFloat("solstice.walkSpeed") == walk, "Save speichert");
-        Drag(1030, 373, 1030, 373);
+        Drag(1030, 439, 1030, 439);
         Expect((float)Get("walkSpeed") == 2, "Reset an der Zeile");
         Drag(867, 611, 867, 611);
         Expect((float)Get("walkSpeed") == walk, "Discard stellt her");
         Drag(1022, 657, 1022, 657);
         Expect(!(bool)Get("debugOpen") && (int)Get("state") == 1, "Resume schließt das Menü");
+
+        CheckSearch();
 
         // Controller: Fokus steht auf dem ersten Element der Seite
         Set("usingPad", true);
@@ -132,6 +134,62 @@ public static class FernUi
         UnityEngine.Object.DestroyImmediate(screen);
     }
 
+    static int Found(string words)
+    {
+        Set("toolSearch", words);
+        DrawGui();
+        DrawGui();
+        return (int)Get("searchShown");
+    }
+
+    /// <summary>Volltextsuche im Debug-Menü: nur Treffer, bedienbar, Sprung zur Seite, Leeren.</summary>
+    static void CheckSearch()
+    {
+        Set("state", 1);
+        Call("OpenTools");
+        Set("toolPage", 1);
+        Expect(Found("") == 0 && (string)Get("toolSearch") == "", "Ohne Begriff bleibt die Seite stehen");
+        int all = Found("e"),
+            walk = Found("walk"),
+            both = Found("WALK speed");
+        Expect(all > walk && walk >= both && both > 0, $"Suche grenzt ein: {all}, {walk}, {both}");
+        Expect(Found("qqxyz") == 0, "Unsinn liefert keine Treffer");
+        Expect(Found("Autumn: owl") > 0, "Schaltflächen werden gefunden");
+        Expect(Found("Start expedition") == 1, "Texte werden gefunden");
+        Expect(Found("Apply seed") > 0, "Die Seed-Zeile wird gefunden");
+        Expect(Found("Living Cars") >= 8, "Der Name einer Seite zeigt ihre Regler");
+
+        // Erste Zeile unter der ersten Überschrift bedienen, dann zur Seite springen
+        Expect(Found("solstice.walkSpeed") == 1, "Speichername trifft genau einen Regler");
+        float before = (float)Get("walkSpeed");
+        Drag(516, 215, 680, 215);
+        Expect((float)Get("walkSpeed") > before, "Regler in der Trefferliste ändert den Wert");
+        Set("toolPage", 5);
+        Drag(1003, 172, 1003, 172);
+        Expect(
+            (int)Get("toolPage") == 1 && (string)Get("toolSearch") == "",
+            "Open page öffnet die Seite des Treffers"
+        );
+        Found("walk");
+        Drag(1030, 115, 1030, 115);
+        Expect((string)Get("toolSearch") == "", "Clear leert die Suche");
+        Call("DiscardTools");
+        Expect((float)Get("walkSpeed") == before, "Discard gilt auch für die Trefferliste");
+
+        // Controller: jede Zeile der Liste ist erreichbar, X auf dem Suchfeld leert es
+        Set("usingPad", true);
+        Found("wolf");
+        Expect(Reachable("Suche nach wolf"), "Steuerkreuz erreicht alle Treffer");
+        Set("menuFocus", (int)Get("scrollEnd")); // das Suchfeld meldet sich gleich hinter der Liste an
+        DrawGui();
+        Set("menuReset", true);
+        DrawGui();
+        Expect((string)Get("toolSearch") == "", "X auf dem Suchfeld leert es");
+        Set("usingPad", false);
+        DrawGui();
+        Call("CloseTools");
+    }
+
     /// <summary>Jedes Element jeder Menüseite muss mit dem Steuerkreuz erreichbar sein.</summary>
     static void CheckReach()
     {
@@ -143,42 +201,49 @@ public static class FernUi
             Set("hudEditing", page == -1);
             Set("escapePage", Mathf.Clamp(page + 6, 0, 4));
             Set("toolPage", Mathf.Max(0, page));
-            DrawGui();
-            DrawGui();
-            int count = ((System.Collections.ICollection)Get("menuItems")).Count;
-            var seen = new System.Collections.Generic.HashSet<int> { 0 };
-            var open = new System.Collections.Generic.Queue<int>(seen);
-            while (open.Count > 0)
-            {
-                int from = open.Dequeue();
-                foreach (
-                    Vector2 step in new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right }
-                )
-                {
-                    Set("menuFocus", from);
-                    DrawGui(); // meldet das Element an
-                    DrawGui(); // scrollt es ins Bild
-                    // Links und rechts ändern bei Reglern den Wert
-                    if (step.y == 0 && (bool)Get("focusIsSlider"))
-                        continue;
-                    Call("MoveFocus", step);
-                    int to = (int)Get("menuFocus");
-                    if (seen.Add(to))
-                        open.Enqueue(to);
-                }
-            }
-            string missing = "";
-            for (int i = 0; i < count; i++)
-                if (!seen.Contains(i))
-                    missing += " " + i + " " + ((System.Collections.IList)Get("menuItems"))[i];
-            Expect(
-                seen.Count == count,
-                $"{name}: {seen.Count} von {count} Elementen erreichbar{missing}"
-            );
+            Reachable(name);
         }
         Set("debugOpen", false);
         Set("hudEditing", false);
         Set("menuFocus", 0);
+    }
+
+    /// <summary>Läuft vom ersten Element aus in alle Richtungen und meldet, was dabei nicht erreicht wurde.</summary>
+    static bool Reachable(string name)
+    {
+        DrawGui();
+        DrawGui();
+        int count = ((System.Collections.ICollection)Get("menuItems")).Count;
+        var seen = new System.Collections.Generic.HashSet<int> { 0 };
+        var open = new System.Collections.Generic.Queue<int>(seen);
+        while (open.Count > 0)
+        {
+            int from = open.Dequeue();
+            foreach (
+                Vector2 step in new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right }
+            )
+            {
+                Set("menuFocus", from);
+                DrawGui(); // meldet das Element an
+                DrawGui(); // scrollt es ins Bild
+                // Links und rechts ändern bei Reglern den Wert
+                if (step.y == 0 && (bool)Get("focusIsSlider"))
+                    continue;
+                Call("MoveFocus", step);
+                int to = (int)Get("menuFocus");
+                if (seen.Add(to))
+                    open.Enqueue(to);
+            }
+        }
+        string missing = "";
+        for (int i = 0; i < count; i++)
+            if (!seen.Contains(i))
+                missing += " " + i + " " + ((System.Collections.IList)Get("menuItems"))[i];
+        Expect(
+            seen.Count == count,
+            $"{name}: {seen.Count} von {count} Elementen erreichbar{missing}"
+        );
+        return seen.Count == count;
     }
 
     /// <summary>Drückt die linke Maustaste, zieht in Schritten und lässt los. Gleiche Punkte ergeben einen Klick.</summary>
@@ -317,6 +382,9 @@ public static class FernUi
         Set("toolPage", 1);
         Set("walkSpeed", 3f);
         Set("debugPlace", new Vector2(1, 0));
+        Set("toolSearch", "speed");
+        Shot("debug_search");
+        Set("toolSearch", "");
         Set("debugAlpha", .5f);
         Shot("debug_changed");
         Set("debugAlpha", 0f);

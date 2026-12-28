@@ -14,6 +14,7 @@ Der aktuelle Quellstand enthält die vier Kapitel und die 20 Punkte aus [KI-PLAN
 | Modelle, Kameras, Effekte und Ton | `Rendering/Fernlicht.Voyage.cs`, `Rendering/Fernlicht.ChapterEffects.cs` |
 | Ablauf, Rücksetzen und ältere Speicherstände | `Core/Fernlicht.Continuation.cs` |
 | Regler und Sprünge | `Debug/Fernlicht.ContinuationTuning.cs`, `Debug/Fernlicht.ChapterJumps.cs` |
+| Volltextsuche im Debug-Menü | `Debug/Fernlicht.ToolSearch.cs` |
 | Schadensanteile des Schilds | `Player/Fernlicht.ShieldBlock.cs` |
 | Wasserbogen der Schildkröte | `World/Fernlicht.TurtleShower.cs` |
 | Welt aus der Höhe im Drachenflug | `Rendering/Fernlicht.HighView.cs` |
@@ -72,6 +73,10 @@ Die Phasen vor der Übergabe des Funkgeräts, einzelne Kamerafahrten, Wetterpart
 - `ResetStory`, `ResetSkyDuel`, `ResetTroll`, `PopulateRealm` und ein erneuter Weltaufbau dürfen erreichte Meilensteine nicht löschen. Bei `LoadSession` Standardwerte initialisieren, dann den gewählten Stand vollständig wiederherstellen. Eine neue Partie startet ohne die neuen Fortschritte. Bei Wiederbelebung innerhalb derselben Partie den Zustand erhalten.
 
 ## 3. Debug-Menü P für alle Änderungen
+
+[Debugmenu.md](Debugmenu.md) beschreibt jede Seite, jeden Regler, jede Schaltfläche und jeden Text. Neue Einträge dort ergänzen.
+
+**Suche.** `ToolSearch.cs` ersetzt die Seite durch Treffer, sobald `toolSearch` Text enthält. `FindTools()` baut die Liste nur bei geändertem Begriff neu auf. Regler kommen aus `Tools()`, Texte aus der Textliste. Schaltflächen findet die Suche, indem sie `DrawToolHead` im Filtermodus aufruft. Dort dürfen Schaltflächen deshalb nur über `ToolNote`, `DrawGrid` und `GridButton` entstehen. Zeilen außerhalb des sichtbaren Bereichs werden nicht gezeichnet, bleiben aber für das Steuerkreuz angemeldet.
 
 Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich zu den bisherigen Werkzeugen. Jede Einstellung erhält einen `Cfg`-Eintrag. `Tools()` führt diese mit den bestehenden Seiten zusammen. Die Pfeiltasten am Rand des Fensters blättern in Gruppen zu höchstens 18 Kartenreitern. Die Schultertasten wechseln einzelne Seiten. Die Gruppen enthalten unter anderem folgende Einträge.
 

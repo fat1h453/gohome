@@ -40,6 +40,16 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 | Zerstörung | Alle übrigen Teile verglühen nach 1,7 s. | Es bleiben keine neuen Hindernisse am Wrack. |
 | Überspringen | Jede Taste beendet den Ablauf nach einer halben Sekunde. | Bei einer neuen Partie muss niemand warten. |
 
+## Suche im Debug-Menü
+
+| Punkt | Festlegung | Grund |
+|---|---|---|
+| Umfang | Regler, Schaltflächen, Hinweise und Spieltexte aller Seiten | Volltextsuche über das ganze Menü. |
+| Sprache | Gesucht wird in den englischen Namen und den Speichernamen. | Das Menü ist englisch. Die deutschen Beschreibungen stehen nur in Debugmenu.md. |
+| Mehrere Wörter | Alle müssen vorkommen, in beliebiger Reihenfolge. | Weitere Wörter grenzen die Treffer ein. |
+| Story-Sprünge | Die Schaltflächen der vier Reiseseiten erscheinen einmal, unter Dragon Duel. | Sie sind auf allen vier Seiten gleich. |
+| Schließen | Esc und B leeren zuerst die Suche. P und View schließen sofort und behalten den Begriff. | Man kehrt nach einem Versuch im Spiel zu denselben Treffern zurück. |
+
 ## Für die Fortsetzung zurückgestellt
 
 Wer die Zelle öffnet, ob sie sich überhaupt öffnet und welche Rolle die Fahrzeuge spielen, bleibt unentschieden. Für diesen Abschnitt weder eine Befreiungssequenz noch eine neue Quest oder einen weiteren Planeten anlegen.

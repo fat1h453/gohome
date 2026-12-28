@@ -37,7 +37,7 @@ public sealed partial class Fernlicht
 
     /// <summary>Kennung des offenen Menüs samt Seite, siehe BeginMenu.</summary>
     int MenuKind() =>
-        debugOpen ? 100 + toolPage
+        debugOpen ? (Searching ? 99 : 100 + toolPage)
         : characterEditorOpen ? (launchTime < 0 ? 50 : 51)
         : hudEditing ? 60
         : state * 10 + (state == StatePaused ? escapePage : 0);

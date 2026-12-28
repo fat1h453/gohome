@@ -2120,12 +2120,12 @@ public sealed partial class Fernlicht
     {
         foreach (Tool tool in Tools())
             if (tool.page == page && (tool.animal == null || tool.animal == animal))
-                PutTool(
-                    tool,
-                    page == PagePlayer && tool.key == "solstice.life" ? maxLife : tool.standard
-                );
+                PutTool(tool, FactoryValue(tool));
         SettleTools();
     }
+
+    /// <summary>Vorgabe eines Reglers. Die Lebenspunkte füllen sich bis zum Höchstwert der Stufe.</summary>
+    float FactoryValue(Tool tool) => tool.key == "solstice.life" ? maxLife : tool.standard;
 
     /// <summary>Speichert (true) oder lädt (false) das eigene Preset unter den aurora-Schlüsseln.</summary>
     void Preset(bool store)

@@ -123,16 +123,32 @@ public sealed partial class Fernlicht
         FadePlates(debugAlpha);
         Write(At(150, 14, 640, 36), ToolStatus(), 18, theme.quiet);
 
+        ReleaseField();
+        DrawSearchField();
+        FindTools();
+        AnimalTuning animal = null;
+        if (Searching)
+            DrawSearchHits();
+        else
+            animal = DrawToolPage();
+        DrawSearchFocus();
+        NoteField();
+        DrawToolFooter(ToolPages[toolPage], animal);
+    }
+
+    /// <summary>Kartenreiter und Inhalt der geöffneten Seite. Liefert die gewählte Tierart der Seite Animals.</summary>
+    AnimalTuning DrawToolPage()
+    {
         int group = toolPage / TabsPerGroup;
         int shift = menuTab;
         int selected = group * TabsPerGroup + MenuTabs(
-            At(74, 60, 812, 111), toolPage % TabsPerGroup, toolGroups[group], 6
+            At(74, 100, 812, 111), toolPage % TabsPerGroup, toolGroups[group], 6
         );
         if (shift != 0 && Event.current.type == EventType.Repaint)
             selected = (toolPage + shift + ToolPages.Length) % ToolPages.Length;
-        if (PlateButton(At(24, 60, 44, 111), "<", false, 24))
+        if (PlateButton(At(24, 100, 44, 111), "<", false, 24))
             selected = ((group + toolGroups.Length - 1) % toolGroups.Length) * TabsPerGroup;
-        if (PlateButton(At(892, 60, 44, 111), ">", false, 24))
+        if (PlateButton(At(892, 100, 44, 111), ">", false, 24))
             selected = ((group + 1) % toolGroups.Length) * TabsPerGroup;
         Write(At(800, 14, 108, 36), $"{group + 1} / {toolGroups.Length}", 17, theme.quiet);
         if (selected != toolPage)
@@ -143,7 +159,7 @@ public sealed partial class Fernlicht
         }
         string page = ToolPages[toolPage];
         toolsScroll = BeginMenuScroll(
-            At(24, 178, 912, page == PageHologram ? 180 : 362),
+            At(24, 218, 912, page == PageHologram ? 140 : 322),
             toolsScroll,
             new Rect(0, 0, 888 * uiScale, toolsHeight * uiScale)
         );
@@ -164,7 +180,7 @@ public sealed partial class Fernlicht
         EndMenuScroll();
         if (page == PageHologram)
             DrawHologramPreview();
-        DrawToolFooter(page, animal);
+        return animal;
     }
 
     /// <summary>Überblick über den Spielzustand für die Titelzeile.</summary>
@@ -370,10 +386,8 @@ public sealed partial class Fernlicht
     {
         Write(At(12, settingRow, 200, 40), "Seed  " + worldSeed, 20, Cream);
         uiSkin.textField.fontSize = Mathf.RoundToInt(20 * uiScale);
-        ReleaseField();
         GUI.SetNextControlName(TextControl + "seed");
         seedEntry = GUI.TextField(At(220, settingRow, 190, 40), seedEntry, 9);
-        NoteField();
         if (MenuButton(At(422, settingRow, 200, 40), "Apply seed"))
         {
             if (int.TryParse(seedEntry, out int value) && value > 0)
@@ -656,10 +670,13 @@ public sealed partial class Fernlicht
             changed == 0 ? theme.quiet : theme.edge,
             bold: changed > 0
         );
-        if (MenuButton(At(476, 552, 150, 38), "Reset page"))
+        if (MenuButton(At(476, 552, 150, 38), Searching ? "Reset hits" : "Reset page"))
         {
-            ResetTools(page, animal);
-            if (page == PageTexts)
+            if (Searching)
+                ResetHits();
+            else
+                ResetTools(page, animal);
+            if (!Searching && page == PageTexts)
                 ResetTexts(textGroups[textGroup]);
         }
         if (MenuButton(At(634, 552, 146, 38), "Discard") && changed > 0)
@@ -736,6 +753,12 @@ public sealed partial class Fernlicht
     /// <summary>Hinweis oder Überschrift auf einer Seite.</summary>
     void ToolNote(string text)
     {
+        if (headSearch)
+        {
+            if (!Hits(text))
+                return;
+            HitFound();
+        }
         Write(At(12, settingRow, 870, 28), text, 18, theme.quiet);
         settingRow += 34;
     }
@@ -750,6 +773,15 @@ public sealed partial class Fernlicht
 
     bool GridButton(int index, string text, bool active, int columns = 4)
     {
+        if (headSearch)
+        {
+            // Bei der Suche rücken die passenden Schaltflächen zusammen
+            if (!Hits(ToolPages[toolSearchPage], text))
+                return false;
+            HitFound();
+            index = headHits++;
+            columns = 4;
+        }
         float width = 884f / columns;
         return MenuButton(
             At(4 + index % columns * width, settingRow + index / columns * 46, width - 8, 40),
@@ -758,8 +790,18 @@ public sealed partial class Fernlicht
         );
     }
 
-    void EndGrid(int count, int columns = 4) =>
+    void EndGrid(int count, int columns = 4)
+    {
+        if (headSearch)
+        {
+            count = headHits;
+            columns = 4;
+            headHits = 0;
+            if (count == 0)
+                return;
+        }
         settingRow += (count + columns - 1) / columns * 46 + 6;
+    }
 
     void Refill()
     {

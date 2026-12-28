@@ -670,7 +670,8 @@ public sealed partial class Fernlicht : MonoBehaviour
                 || Down(PadView)
             )
             {
-                if (!CloseSubMenu())
+                // Escape und B räumen erst das Suchfeld, P schließt gleich und lässt den Begriff stehen
+                if (!CloseSubMenu() && !((Down(KeyCode.Escape) || Down(PadB)) && ClearSearch()))
                     CloseTools();
             }
         }

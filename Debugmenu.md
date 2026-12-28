@@ -1,0 +1,3257 @@
+# Debug-Menü · alle Punkte
+
+**28.12.2026 · 82 Seiten, 1820 Regler und Schalter, 315 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+
+[Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
+
+## Bedienung
+
+Das Menü hält das Spiel an. Beim Schließen werden geänderte Werte gespeichert. Den Spielfortschritt speichert nur der Knopf am Terminal neben dem Wrack.
+
+| Aktion | Tastatur und Maus | Controller, Steam Deck |
+|---|---|---|
+| Öffnen und schließen | P | View |
+| Zurück, leert zuerst die Suche | Esc | B |
+| Seite wechseln | Reiter anklicken | LB / RB |
+| Weitere Reiter | Pfeile am Fensterrand | LB / RB |
+| Auswählen und ändern | Maus | Steuerkreuz |
+| Bestätigen | Klick | A |
+| Wert zurücksetzen | Reset in der Zeile | X |
+| Suchen | Strg+F oder Klick ins Feld | A auf dem Suchfeld |
+| Suche leeren | Clear | X auf dem Suchfeld |
+| Fenster verschieben | Titelleiste ziehen | Regler unten im Fenster |
+
+Jede Zeile zeigt Name, Regler, Wert, Bereich, Vorgabe in Klammern und Reset. Ein farbiger Streifen links kennzeichnet noch nicht gespeicherte Änderungen. Die Titelzeile nennt Biom, Spielabschnitt, lebende Tiere, Position und Lebenspunkte.
+
+## Suche
+
+Das Suchfeld steht über den Reitern. Sobald etwas darin steht, ersetzen die Treffer aus allen Seiten die normale Ansicht. Ein leeres Feld zeigt wieder die gewählte Seite.
+
+- Gesucht wird in Namen, Seiten, Tierarten, Einheiten und Speichernamen der Regler, in Schaltflächen und Hinweisen sowie in Namen, Schlüsseln und Inhalt der Texte.
+- Mehrere Wörter müssen alle vorkommen, die Reihenfolge ist egal. Groß- und Kleinschreibung spielt keine Rolle. `wolf speed` findet etwa das Tempo der Wölfe.
+- Die Suche kennt die englischen Namen im Menü, nicht die deutschen Beschreibungen aus diesem Dokument.
+- Treffer sind nach Seite geordnet und direkt bedienbar. **Open page** öffnet die zugehörige Seite und leert die Suche.
+- **Reset hits** in der Fußzeile setzt nur die gefundenen Regler und Texte zurück.
+- Beim Schließen mit P oder View bleibt der Suchbegriff bis zum nächsten Öffnen erhalten.
+- Auf dem Steam Deck öffnet STEAM+X die Bildschirmtastatur.
+
+## Fußzeile
+
+| Element | Wirkung |
+|---|---|
+| Reset page | Setzt alle Regler der Seite zurück. Unter Animals die gewählte Art, unter Texts die gewählte Gruppe |
+| Reset hits | Ersetzt Reset page während einer Suche |
+| Discard | Verwirft alles seit dem letzten Speichern |
+| Save | Speichert die Werte sofort |
+| Cozy, Standard, Hard | Fertige Schwierigkeitsgrade. Laufende Werte, Optionen, Camera, Menus und Hologram bleiben unberührt |
+| Store my own | Legt alle Werte als eigenes Preset ab |
+| Load my own | Lädt dieses Preset |
+| Resume | Schließt das Menü |
+| Left / right, Up / down | Lage des Fensters |
+| Opacity | Deckkraft des Fensters |
+
+## Seiten
+
+Die Reihenfolge entspricht den Reitern. Mit **laufend** gekennzeichnete Werte gehören zum augenblicklichen Spielstand. Sie werden mit dem Menü nicht dauerhaft gespeichert. Mit **Option** gekennzeichnete Werte stehen auch im Pausemenü und gelten sofort.
+
+### World
+
+Welt, Seed, Hindernisse und Absturzstelle.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Seed-Feld | Zahl der Welt, mit Apply seed übernehmen |
+| Apply seed | Baut die Welt mit dieser Zahl neu auf. Ausrüstung und Fortschritt bleiben |
+| New random seed | Baut eine Zufallswelt |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Simulation speed | Tempo der gesamten Simulation | 0,05 bis 3 x | 1 |
+| Solid tree trunks | Baumstämme sind Hindernisse | aus / an | an |
+| Crash site fire | Größe der Feuer am Raumschiff, 0 = aus | 0 bis 3 x | 1 |
+| Crash site fire light | Feuerschein auf der Umgebung, 0 = aus | 0 bis 3 x | 1 |
+| Crash site smoke | Dichte des Rauchs dort, 0 = aus | 0 bis 2 x | 1 |
+
+### Player
+
+Laufende Werte der Figur sowie Bewegung und Sprung.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Health | Aktuelle Lebenspunkte. Reset füllt bis zum Höchstwert der Stufe auf · **laufend** | 1 bis 400 HP | Höchstwert |
+| Water | Aktueller Wasservorrat, bei 0 leidet die Figur Durst · **laufend** | 0 bis 100 | 100 |
+| Body heat | Aktuelle Körperhitze, vor allem in der Wüste · **laufend** | 0 bis 100 | 0 |
+| Immunity | Restliche Zeit, in der die Figur keinen Schaden nimmt · **laufend** | 0 bis 120 s | 0 |
+| Walk speed | Tempo beim Gehen | 1,5 bis 8 m/s | 2 |
+| Sprint speed | Tempo beim Sprinten, nie kleiner als Walk speed | 3 bis 15 m/s | 4 |
+| Sprint pose from | Tempo, ab dem die Sprintanimation einsetzt | 1,5 bis 15 m/s | 3,8 |
+| Sneaking | Tempo beim Schleichen | 0,3 bis 5 m/s | 2,16 |
+| Jump impulse | Absprungtempo | 2 bis 15 m/s | 7,49 |
+| Gravity | Schwerkraft | 5 bis 45 m/s² | 21,5 |
+| Acceleration | Beschleunigung | 1 bis 45 m/s² | 14 |
+| Speed in water | Tempofaktor im Wasser | 0,2 bis 2 x | 0,71 |
+| Speed while aiming | Tempofaktor beim Zielen | 0,1 bis 1 x | 0,81 |
+| Gait frequency | Schrittfrequenz der Figur | 0,5 bis 2 x | 1 |
+
+### Character
+
+Aussehen und Verhalten der Figur.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Face: hurt below | Ab diesem Lebensanteil sieht die Figur angeschlagen aus | 0 bis 1 x HP | 0,75 |
+| Face: wounded below | Ab hier verletzt | 0 bis 1 x HP | 0,45 |
+| Face: critical below | Ab hier kritisch | 0 bis 1 x HP | 0,2 |
+| Face: hold (0 = by HP) | Ausdruck festhalten: 0 = nach HP, 1 = gesund bis 4 = kritisch | 0 bis 4 | 0 |
+| Belt LEDs: brightness | Helligkeit der LEDs am Gürtel | 0 bis 2 x | 1 |
+| Belt LEDs: flicker speed | Tempo ihres Flackerns, 0 = gleichmäßig | 0 bis 4 x | 1 |
+| Belt LEDs: still working | So viele der acht LEDs leuchten noch | 0 bis 5 | 5 |
+| Chest HP gauge size | Größe der eckigen HP-Anzeige auf der Brust | 0 bis 1,6 x | 1 |
+| Bent antenna wobble | Wackeln der geknickten Antenne | 0 bis 3 x | 1 |
+| Backpack: gap to the back | Abstand des schwebenden Rückengeräts zum Rücken | 0 bis 0,2 m | 0,05 |
+| Backpack: floating strength | Wie stark das Rucksackgerät schwebt | 0 bis 4 x | 1 |
+| Backpack: floating speed | Wie schnell das schwebende Rucksackgerät auf und ab geht | 0 bis 4 x | 1 |
+| Backpack color (0 = character) | Farbe des Rucksacks, 0 = Farbe aus dem Figureneditor | 0 bis 6 | 0 |
+| Backpack color brightness | Helligkeit der Farbe | 0,4 bis 1,8 x | 1 |
+| HP orb always yellow | HP-Kugel am Rücken immer gelb (0 = Farbe nach Gesundheit) | aus / an | aus |
+| Chest gauge always yellow | Eckige Anzeige auf der Brust bleibt immer gelb | aus / an | aus |
+| Head turns to friendly animals | Kopf dreht sich auch zu verbündeten Tieren | aus / an | aus |
+| Editor: rotation speed | Drehen der Figur im Editor: Maus und Pfeiltasten | 0,2 bis 4 x | 1 |
+| Random character at start | Figureneditor beginnt mit einer zufälligen Figur | aus / an | an |
+
+### Combat
+
+Schaden, Schneeball und Faustschlag.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Attack speed | Tempo der eigenen Angriffe | 0,5 bis 3 x | 1 |
+| Damage taken | Faktor für Schaden an der Spielfigur | 0 bis 4 x | 1 |
+| Immunity after a hit | Unverwundbarkeit nach einem Treffer in Sekunden | 0,05 bis 5 s | 0,91 |
+| Snowball damage | Schaden des Schneeballs | 0,1 bis 20 HP | 3 |
+| Snowball vs winter animals | Anteil davon bei Tieren aus dem Winterbiom, 0 = kein Schaden | 0 bis 2 x | 0 |
+| Snowballs per second | Würfe pro Sekunde | 0,5 bis 10 /s | 3 |
+| Snowball flight speed | Fluggeschwindigkeit des Schneeballs | 5 bis 80 m/s | 26 |
+| Snowball range | Reichweite des Schneeballs | 5 bis 100 m | 49 |
+| Punch damage | Schaden des Faustschlags | 0,2 bis 12 HP | 1 |
+| Melee reach | Reichweite des Faustschlags | 1 bis 6 m | 2,88 |
+| Animal damage | Faktor für Schaden durch Tiere | 0 bis 4 x | 1 |
+| Animal damage at night | Zusätzlicher Schadensfaktor bei Nacht | 1 bis 5 x | 1,55 |
+| Animal armor at night | Zusätzliche Widerstandskraft der Tiere bei Nacht | 0 bis 3 x | 0,65 |
+| Animal hit range | Trefferreichweite der Tiere | 1 bis 5 m | 2,8 |
+
+### Wildlife
+
+Regeln für alle Tiere zusammen. Werte einzelner Arten stehen auf der Seite Animals.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Lizards: jerkiness | 0 = gleichmäßig wie die anderen Tiere, 1 = ganz ruckartig | 0 bis 1 | 1 |
+| Lizards: dash speed | Tempo der Spurts beim Umherstreifen | 1 bis 8 x | 3,2 |
+| Fox, lizards: chase after attack | Fuchs und Eidechsen: so lange holen sie nach einem Angriff auf | 0 bis 30 s | 8 |
+| Fox, lizards: faster than you by | So viel schneller als die laufende Figur sind sie dabei | 0 bis 10 m/s | 3,4 |
+| Fox, lizards: give up beyond | Ab diesem Abstand geben sie auf | 8 bis 60 m | 32 |
+| Lizards: dash time | Dauer eines Spurts | 0,05 bis 2 s | 0,3 |
+| Lizards: freeze time | Starre zwischen zwei Spurts | 0 bis 4 s | 0,75 |
+| Lizards: freeze in pursuit | Starre zwischen zwei Spurts bei der Verfolgung | 0 bis 2 s | 0,16 |
+| Lizards: change of direction | Größter Richtungswechsel je Spurt | 0 bis 2 rad | 0,95 |
+| Lizards: turning in a dash | Drehtempo im Spurt | 1 bis 15 x | 6 |
+| Alert radius | Faktor für die Aufmerksamkeit der Tiere | 0,1 bis 4 x | 1 |
+| Alertness at night | Faktor für die Aufmerksamkeit der Tiere bei Nacht | 0,5 bis 3 x | 1,25 |
+| Respawn rate at night | Tempo der Wiederkehr der Tiere bei Nacht | 0,2 bis 4 x | 1,5 |
+| Danger glow at the screen edge | Stärke des Gefahrenhinweises am Bildrand | 0 bis 2 x | 1 |
+| Extra speed at night | Tempozuschlag der Tiere bei Nacht | 0 bis 2 x | 0,24 |
+| Patrol speed | Tempofaktor beim Umherstreifen | 0 bis 3 x | 1 |
+| Pursuit speed | Tempofaktor bei der Verfolgung | 0 bis 3 x | 1 |
+| Steering | Drehtempo der Tiere | 0,1 bis 3 x | 1 |
+| Animal gait rate | Schrittfrequenz der Tiere | 0,25 bis 2 x | 1 |
+| Respawn after (all animals) | Sekunden bis zur Wiederkehr der Tiere | 4 bis 600 s | 30 |
+| Gorilla speed | Tempo des Gorillas | 1 bis 15 m/s | 5,23 |
+| Wolf speed | Tempo der Wölfe | 1 bis 15 m/s | 6,24 |
+| Crab rush | Tempo der Krabben ohne Handschuh | 1 bis 20 m/s | 12,4 |
+| Crab speed with glove | Tempo der Krabben, wenn man den Handschuh hat | 1 bis 15 m/s | 4,8 |
+| Crabs attacking at once | So viele Krabben greifen gleichzeitig an | 1 bis 8 | 3 |
+| Distance of waiting crabs | Abstand der wartenden Krabben | 2 bis 12 m | 4,6 |
+| Alert radius while sneaking | Größter Abstand, auf den Tiere eine schleichende Figur bemerken | 0 bis 15 m | 3,7 |
+| Attack windup at night | Dauer des Ausholens bei Nacht im Verhältnis zum Tag | 0,2 bis 2 x | 0,82 |
+| Attack pause at night | Pause zwischen Angriffen bei Nacht im Verhältnis zum Tag | 0,2 bis 2 x | 0,74 |
+| Strike motion time | So lange vor dem Treffer beginnt der sichtbare Schlag der Tiere | 0,06 bis 0,5 s | 0,15 |
+| Strike follow-through | Nachhalten nach dem Treffer | 0 bis 1 s | 0,1 |
+| Return after strike | Rückkehr in die Ausgangslage | 0,1 bis 2 s | 0,42 |
+| Strike motion strength | Weite der Schlagbewegung | 0 bis 2 x | 1 |
+| Threatening look in attack | Drohhaltung im Angriff: Brauen, rote Augen, Größe, Zittern | 0 bis 2 x | 1 |
+| Defeated: runs away for | So lange flieht ein besiegtes Tier, bevor es sich eingräbt | 0 bis 2,4 s | 1,25 |
+| Defeated: run speed | Tempo der Flucht | 0 bis 15 m/s | 6,5 |
+| Digs back up in | Dauer des Ausgrabens | 0,4 bis 5 s | 1,7 |
+| Drill size | Größe des Bohrers | 0,4 bis 2 x | 1 |
+| Drill volume | Lautstärke des Bohrens | 0 bis 1 x | 0,8 |
+| Crabs dig out one by one | Abstand, in dem die Krabben auftauchen | 0 bis 2 s | 0,35 |
+| Monkeys climb trees | Wie oft Affen klettern, 0 = nie | 0 bis 4 x | 1 |
+| Monkeys swing on vines | Anteil der Affen, die danach zum nächsten Baum schwingen | 0 bis 1 | 0,65 |
+| Monkey climbing speed | Klettertempo | 0,5 bis 5 m/s | 1,7 |
+| Monkeys hang by the tail | So lange hängen sie kopfüber | 1 bis 30 s | 6 |
+| Vines: loose and swinging | Wie locker eine Liane schwingt, 0 = träge | 0 bis 1 | 0,75 |
+| Vines: bend | Durchhang zwischen Ast und Händen | 0 bis 0,25 | 0,035 |
+| Vines: stretch under weight | Dehnung unter dem Gewicht des Affen | 0 bis 0,3 | 0,05 |
+| Parrots sit on branches | Anteil der Zeit, den Papageien auf Ästen sitzen | 0 bis 1 | 0,6 |
+| Dropped item spin | Drehung schwebender Beute | 0 bis 6 rad/s | 1,4 |
+| Dropped item hover height | Schwebehöhe der Beute | 0 bis 2 m | 0,65 |
+| Night animals | Nachttiere erscheinen (0 = nie) | aus / an | an |
+| Night animals appear (1 = deep night) | Ab diesem Grad der Nacht (0 = Dämmerung, 1 = tiefste Nacht) | 0,1 bis 1 | 0,6 |
+| Night animals prowl around you | So oft streifen sie um die Spielfigur statt durch ihr Biom (0 bis 1) | 0 bis 1 x | 0,75 |
+| Bee sting reach | Reichweite des Bienenstichs | 0,3 bis 4 m | 1,28 |
+| Bee sting pause | Pause zwischen zwei Stichen | 0,3 bis 10 s | 2,2 |
+| Birds and fish attack from | Ab diesem Grad der Nacht greifen Vögel und Fische an (0 = immer, 1 = tiefste Nacht) | 0 bis 1 night | 0,5 |
+| Time between bird dives | Pause zwischen zwei Sturzflügen | 1 bis 120 s | 14 |
+| Bird warning time | Dauer der Warnung vor dem Sturzflug | 0,2 bis 4 s | 1,2 |
+| Bird dive speed | Tempo im Sturzflug | 3 bis 25 m/s | 10,5 |
+| Bird return time | Dauer des Rückflugs auf die Kreisbahn | 0,5 bis 6 s | 1,8 |
+| Fish bite reach | Abstand, auf den Fische zubeißen | 0,3 bis 5 m | 1,5 |
+| Fish warning time | Dauer der Warnung vor dem Biss | 0,1 bis 3 s | 0,7 |
+| Fish bite pause | Pause zwischen zwei Bissen eines Fischs | 0,5 bis 30 s | 4 |
+| Bee sight range | Sichtweite der Biene | 2 bis 30 m | 15 |
+| Bee view threshold | Sichtfeld der Biene (1 = nur geradeaus) | −0,95 bis 0,99 | 0,26 |
+| Bee hearing | Wie gut die Biene die Figur hört | 0 bis 2 x | 1 |
+| Bee escape time | Fluchtdauer der Biene | 1 bis 15 s | 5,4 |
+| Fishing reach | Reichweite der Angel | 2 bis 14 m | 5,4 |
+| Fish bites after | Vom Auswerfen bis zum Anbiss | 1,1 bis 8 s | 1,6 |
+| Danger glow without upgrade | Gefahrenhinweis auch ohne Rucksack-Upgrade zeigen | aus / an | aus |
+
+### Animals
+
+Werte je Tierart.
+
+Die Werte der 24 Arten stehen unter [Tierarten](#tierarten).
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Tierart | Wählt eine der 24 Arten |
+| Only at night | Nur bei Biom-Bossen: erscheint nachts |
+| Only by day | Nur bei Biom-Bossen: erscheint tags |
+| At any time | Nur bei Biom-Bossen: erscheint immer |
+
+### Inuit
+
+Verteidigung des Lagers und Schlaf des Inuit.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Defends the camp | Inuit verteidigt sich | aus / an | an |
+| Detection radius | Wachradius des Inuit | 2 bis 55 m | 22 |
+| Shot interval | Pause zwischen den Schüssen des Inuit | 0,16 bis 3 s | 0,48 |
+| Snowball damage | Schaden durch den Inuit | 0,3 bis 15 HP | 1,8 |
+| Aim response | Drehtempo des Inuit | 2 bis 30 x | 11 |
+| Sleeps at night | Der Inuit schläft nachts im Iglu (0 = bleibt draußen) | aus / an | an |
+| Door stays locked at night | Nachts öffnet nichts die Tür des Iglus | aus / an | an |
+| Bedtime (1 = deep night) | Ab diesem Grad der Nacht geht er schlafen | 0,1 bis 1 | 0,5 |
+| Snoring volume | Lautstärke des Schnarchens | 0 bis 1 x | 0,8 |
+| Snoring text visible up to | So weit ist "zZzZzZz" zu sehen | 0 bis 50 m | 16 |
+| Radio mast: extra height | So viel höher als 12,9 m ragt der Funkmast des Inuit | 0 bis 40 m | 9 |
+
+### Breathing Canisters
+
+Atmungskanister: Häufigkeit, Leuchten, Heilung.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Visible up to | Bis zu dieser Entfernung sind Atmungskanister zu sehen | 5 bis 10000 m | 2000 |
+| Frequency: Jungle | Häufigkeit der Kanister im Dschungel | 0 bis 3 x | 1 |
+| Frequency: Autumn | Häufigkeit der Kanister im Herbstbiom | 0 bis 3 x | 1 |
+| Frequency: Desert | Häufigkeit der Kanister in der Wüste | 0 bis 3 x | 0 |
+| Frequency: Winter | Häufigkeit der Kanister im Winterbiom | 0 bis 3 x | 1 |
+| Frequency: Water | Häufigkeit der Kanister im Wasserbiom | 0 bis 3 x | 1 |
+| Glow distance | Ab hier leuchten Licht, Ring und Schein der Atmungskanister | 5 bis 2000 m | 120 |
+| Glow through the fog | So stark durchdringt das Leuchten den Nebel | 0 bis 1 | 0,75 |
+| Size of the far glow | Größe des Scheins aus der Ferne | 0 bis 4 x | 1 |
+| Healing | Heilung pro Sekunde | 0 bis 50 HP/s | 13 |
+| Healing radius | Radius der Heilstationen | 1 bis 12 m | 3,38 |
+
+### Climate
+
+Klimaschäden, Hitze, Durst und Bildrand je Biom.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Climate damage | Faktor für alle Klimaschäden | 0 bis 4 x | 1 |
+| Jungle drain | Lebensverlust pro Sekunde im Dschungel | 0 bis 4 HP/s | 0,18 |
+| Autumn drain | Lebensverlust pro Sekunde im Herbst | 0 bis 4 HP/s | 0,58 |
+| Desert drain | Lebensverlust pro Sekunde in der Wüste | 0 bis 10 HP/s | 2,65 |
+| Cold drain | Lebensverlust pro Sekunde im Schnee ohne Anzug | 0 bis 15 HP/s | 6,4 |
+| Cold drain with suit | Lebensverlust pro Sekunde im Schnee mit Anzug | 0 bis 5 HP/s | 0,51 |
+| Heating up | Erhitzung pro Sekunde | 0 bis 25 /s | 5 |
+| Cooling down | Abkühlung pro Sekunde | 0 bis 25 /s | 11 |
+| Thirst | Wie schnell der Durst wächst | 0 bis 4 x | 1 |
+| Drinking | Wasseraufnahme pro Sekunde | 0 bis 25 /s | 8 |
+| Screen edge: Jungle | Stärke des Bildrands im Dschungel | 0 bis 1 | 1 |
+| Screen edge: Autumn | Stärke des Bildrands im Herbstbiom | 0 bis 1 | 1 |
+| Screen edge: Desert | Stärke des Bildrands in der Wüste | 0 bis 1 | 1 |
+| Screen edge: Winter | Stärke des Bildrands im Winterbiom | 0 bis 1 | 1 |
+| Screen edge: Water | Stärke des Bildrands im Wasserbiom | 0 bis 1 | 1 |
+| Screen edge: size | Tiefe des Rands als Anteil der Bildhöhe | 0,02 bis 0,3 | 0,1 |
+| Screen edge: movement | Bewegung des Bildrands | 0 bis 4 x | 1 |
+
+### Weather
+
+Regen, Schnee, Wind, Blitz und Donner.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Particle density | Partikeldichte des Wetters | 0 bis 2 x | 2 |
+| Wind overall | Windfaktor für alle Biome | 0 bis 3 x | 1 |
+| Blizzard wind | Wind im Schnee | 0 bis 38 m/s | 15,6 |
+| Desert wind | Wind in der Wüste | 0 bis 30 m/s | 7,2 |
+| Water wind | Wind im Wasserbiom | 0 bis 30 m/s | 6,8 |
+| Leaf wind | Wind in Herbst und Dschungel | 0 bis 20 m/s | 3,26 |
+| Rain amount | Menge der Regentropfen | 0 bis 1,7 x | 1 |
+| Rain strength | Größe, Deckkraft und Tempo der Tropfen, Ringe am Boden | 0,2 bis 2,5 x | 1 |
+| Rain volume | Lautstärke des Regens | 0 bis 1,5 x | 1 |
+| Lightning frequency | Häufigkeit der Blitze im Wasserbiom | 0 bis 3 x | 1 |
+| Lightning brightness | So hell beleuchtet ein Blitz Landschaft und Himmel | 0 bis 2 x | 1 |
+| Flashes per lightning | Lichtstöße je Blitz | 1 bis 6 | 3 |
+| Share of visible bolts | Anteil der Blitze, die man als Linie am Himmel sieht | 0 bis 1 | 0,75 |
+| Thunder volume | Lautstärke des Donners | 0 bis 1,2 x | 1 |
+
+### Day / night
+
+Uhrzeit und Tageslänge.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Automatic | Tag und Nacht wechseln |
+| Day | Es bleibt Tag |
+| Night | Es bleibt Nacht |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Time of day | Aktuelle Tageszeit, angezeigt als Uhrzeit · **laufend** | 0 bis 1 | 0 |
+| Day length | Dauer eines ganzen Tages | 60 bis 1800 s | 1200 |
+| Night brightness | Helligkeit der Nacht | 0,3 bis 2,5 x | 1 |
+
+### Camera
+
+Kameraabstand, Sichtfeld und Bewegung.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Look sensitivity | Kameraempfindlichkeit | 0,1 bis 4 x | 1 |
+| Field of view | Sichtfeld in Grad | 40 bis 95 ° | 56 |
+| Narrower while aiming | Verengung des Sichtfelds beim Zielen | 0 bis 26 ° | 13 |
+| Follow distance | Kameraabstand | 2,5 bis 9 m | 4,43 |
+| Shoulder offset | Seitlicher Kameraversatz | −1,6 bis 1,6 m | 0,69 |
+| Camera shake | Kamerawackeln | 0 bis 3 x | 1 |
+| Head bob | Kopfbewegung beim Laufen | 0 bis 0,04 m | 0,006 |
+| Turn roll | Kameraneigung beim Drehen | 0 bis 2 x | 0,46 |
+| Throw motion | Kamerabewegung beim Wurf | 0 bis 0,5 x | 0,105 |
+
+### Distance
+
+Sichtweiten und Detailgrad, wichtig für die Bildrate.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Detailed models up to | Ab hier genügt das vereinfachte Fernmodell | 5 bis 400 m | 70 |
+| Trees, rocks, plants up to | Sichtweite für Bäume, Felsen und Pflanzen | 20 bis 500 m | 110 |
+| Grass up to | Sichtweite für Gras | 10 bis 300 m | 85 |
+| Terrain up to | Sichtweite für Gelände | 60 bis 1000 m | 220 |
+| Clouds and mountains up to | Sichtweite für Wolken und Berge | 50 bis 1000 m | 400 |
+| Decoration distance | Faktor auf die Sichtweite jedes Dekorationsstücks | 0,2 bis 6 x | 1,6 |
+| Decoration pieces at once | Höchstens so viele Dekorationsstücke im Bild | 4 bis 200 | 48 |
+| Small effects up to | Sichtweite für kleine Effekte wie Gischt am Kühlrohr | 5 bis 150 m | 45 |
+| Animals up to | Sichtweite für Tiere | 10 bis 300 m | 95 |
+| Characters up to | Sichtweite für Inuit, Biene und Respawn-Seestern | 20 bis 500 m | 120 |
+| Shadows up to | Sichtweite für Schatten, höchstens 50 m wirken | 5 bis 50 m | 50 |
+| Detailed shadows up to | Ab hier wirft das Fernmodell den Schatten | 0 bis 50 m | 25 |
+| Fog density | Dichte des Nebels, er begrenzt die Sicht zusätzlich | 0 bis 3 x | 1 |
+
+### Glow
+
+Abstand zur Figur, ab dem etwas leuchtet.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Lamps: light around them | Ab hier werfen Lampen Licht auf ihre Umgebung | 5 bis 150 m | 35 |
+| Lamps: glass | Ab hier leuchtet das Glas der Lampen | 5 bis 500 m | 160 |
+| Glowing blossoms: light | Ab hier werfen Leuchtblüten Licht auf ihre Umgebung | 5 bis 150 m | 35 |
+| Glowing blossoms: petals | Ab hier leuchten die Blütenblätter der Leuchtblüten | 5 bis 500 m | 160 |
+| Ruins: light around them | Ab hier werfen Ruinen Licht auf ihre Umgebung | 5 bis 150 m | 35 |
+| Ruins: signs | Ab hier leuchten die Schriftzeichen der Ruinen | 5 bis 500 m | 160 |
+| Fruit at the gorilla's place | Ab hier leuchten die Früchte am Gorillaplatz | 5 bis 150 m | 26 |
+| Igloo | Ab hier leuchtet das Iglu | 5 bis 500 m | 160 |
+| Radio mast beacon | Ab hier leuchtet das rote Licht am Funkmast. Es weist den Weg über die ganze Karte | 5 bis 2000 m | 1000 |
+| Beehive and sparks | Ab hier leuchten Waben und kreisende Funken am Bienenstock | 5 bis 500 m | 160 |
+| Crashed spaceship | Ab hier leuchtet das Wrack | 5 bis 500 m | 160 |
+| Grapple stations and line | Ab hier leuchten Greifhaken-Stationen und Seil | 5 bis 500 m | 160 |
+| Chest | Ab hier leuchtet die Truhe | 5 bis 500 m | 160 |
+| Crates | Ab hier leuchten die Kisten | 5 bis 500 m | 160 |
+| Ropes and fishing rod | Ab hier leuchten Seile und Angel, die in der Welt liegen | 5 bis 500 m | 160 |
+| Inuit gear | Ab hier leuchtet die Ausrüstung des Inuit | 5 bis 500 m | 160 |
+| Igloo: lights inside | Ab hier leuchten Lichterkette und Hängelampe im Iglu | 5 bis 500 m | 160 |
+| Respawn item | Ab hier leuchtet der Respawn-Seestern | 5 bis 500 m | 160 |
+| Signal masts | Ab hier leuchten die blinkenden Masten im Schnee | 5 bis 500 m | 160 |
+| Broken solar panels | Ab hier leuchten die kaputten Solarplatten | 5 bis 500 m | 160 |
+| Cooling pipes | Ab hier leuchten die Kühlrohre | 5 bis 500 m | 160 |
+| Glowing ferns | Ab hier leuchten die Leuchtfarne | 5 bis 500 m | 160 |
+| Mushrooms | Ab hier leuchten die Pilze | 5 bis 500 m | 160 |
+| Ferns | Ab hier leuchten die Farne | 5 bis 500 m | 160 |
+| Flowers and grass | Ab hier leuchten Blüten im Gras | 5 bis 500 m | 160 |
+| Banana plants | Ab hier leuchten die Bananenstauden am Gorillaplatz | 5 bis 500 m | 160 |
+| Vines and branches | Ab hier leuchten Ranken und Astwerk | 5 bis 500 m | 160 |
+| Water lilies | Ab hier leuchten die Seerosen | 5 bis 500 m | 160 |
+| Trees | Ab hier leuchten Bänder und Knospen an Bäumen | 5 bis 500 m | 160 |
+| Cacti | Ab hier leuchten die Kakteen | 5 bis 500 m | 160 |
+| Ice crystals | Ab hier leuchten Eiskristalle | 5 bis 500 m | 160 |
+| Rock spires | Ab hier leuchten Felsnadeln | 5 bis 500 m | 160 |
+| Fireflies | Ab hier leuchten Glühwürmchen, sie schweben bis rund 25 m | 2 bis 60 m | 40 |
+| Sun dust in autumn | Ab hier leuchtet der Sonnenstaub im Herbst | 2 bis 60 m | 40 |
+| Desert sparks | Ab hier leuchten Funken in der Wüste | 2 bis 60 m | 40 |
+| Animals: eyes | Ab hier leuchten die Augen der Tiere bei Nacht | 5 bis 150 m | 45 |
+| Animals: markings | Ab hier leuchten die Muster der Tiere, mal Faktor der Art | 5 bis 500 m | 160 |
+| Animals: flames and jets | Ab hier leuchten Flammen und Düsen der Tiere, mal Faktor der Art | 5 bis 500 m | 160 |
+
+### Audio
+
+Lautstärken wie in den Optionen, sofort gespeichert.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Master | Gesamtlautstärke · **Option** | 0 bis 1 | 1 |
+| Music | Lautstärke der Musik · **Option** | 0 bis 1 | 1 |
+| Ambience | Lautstärke der Umgebung · **Option** | 0 bis 1 | 1 |
+| Character | Lautstärke der Figur, etwa Schritte und Atem · **Option** | 0 bis 1 | 1 |
+| Effects | Lautstärke der Effekte · **Option** | 0 bis 1 | 1 |
+
+### Skills
+
+Stufen für Leben, Sprint und Boostsprung.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Health level | Aktuelle Stufe der Lebenspunkte. Gehört zum Spielstand · **laufend** | 1 bis 30 | 1 |
+| Health level cap | Höchste erreichbare Stufe der Lebenspunkte | 1 bis 30 | 10 |
+| Healing for first level | So viele HP muss man für die erste Stufe heilen | 1 bis 600 HP | 50 |
+| Healing factor per level | Um diesen Faktor steigt der Bedarf je Stufe | 1 bis 3 x | 3 |
+| Health per level | Zusätzliche Lebenspunkte je Stufe | 1 bis 100 HP | 10 |
+| Orb turns yellow below | Unter diesem Anteil der Lebenspunkte wird die Kugel gelb | 0,05 bis 0,95 | 0,5 |
+| Orb turns red below | Unter diesem Anteil der Lebenspunkte wird die Kugel rot | 0,01 bis 0,8 | 0,2 |
+| Sprint level | Aktuelle Sprintstufe. Gehört zum Spielstand · **laufend** | 1 bis 30 | 1 |
+| Sprint level cap | Höchste erreichbare Sprintstufe | 1 bis 30 | 10 |
+| Sprinting for first level | Sprintzeit für die erste Stufe | 10 bis 600 s | 20 |
+| Sprint time per level | Um diesen Faktor steigt die nötige Sprintzeit je Stufe | 1 bis 3 x | 3 |
+| Speed per sprint level | Tempogewinn je Sprintstufe | 1 bis 2,5 x | 1,1 |
+| Boost jump level | Aktuelle Stufe des Boostsprungs. Gehört zum Spielstand · **laufend** | 1 bis 30 | 1 |
+| Boost jump level cap | Höchste erreichbare Stufe des Boostsprungs | 1 bis 30 | 10 |
+| Boost jumps for first level | Boostsprünge für die erste Stufe | 1 bis 100 | 5 |
+| Boost jumps per level | Um diesen Faktor steigt die Zahl nötiger Sprünge je Stufe | 1 bis 3 x | 1,3 |
+| Jump height per level | Gewinn an Sprunghöhe je Stufe | 1 bis 1,5 x | 1,06 |
+| Training rate | Faktor für das Sprint-Training | 0 bis 25 x | 1 |
+| Level arrow duration | Dauer der Stufenanzeige in Sekunden | 1 bis 12 s | 3,5 |
+| Level arrow size | Größe des Stufenpfeils | 0,6 bis 2 x | 1 |
+| Hologram speed | Tempo des Hologramms | 0,2 bis 2 x | 1 |
+
+### Quest
+
+Ausrüstung geben, zu Bossen und Orten springen.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Winter suit | Winteranzug geben oder nehmen |
+| Fishing rod | Angel geben oder nehmen |
+| Snowball glove | Schneeball-Handschuh geben oder nehmen |
+| Grapple | Greifhaken geben oder nehmen |
+| Jump boots | Sprungstiefel geben oder nehmen |
+| Fish | Fisch für den Inuit |
+| Rope | Seile geben oder nehmen |
+| Bee sting | Bienenstachel geben oder nehmen |
+| Respawn item | Respawn-Seestern geben oder nehmen |
+| Ice banana | Eisbanane geben oder nehmen |
+| Antenna | Antenne geben oder nehmen |
+| Drop rope here | Lässt ein Seil vor die Figur fallen |
+| All gear | Alle fünf Ausrüstungsteile geben oder nehmen |
+| Autumn: owl | Zur Gummieule, stellt ihre Tageszeit ein |
+| Jungle: giant snail | Zur Reifenschnecke, stellt ihre Tageszeit ein |
+| Water: king squid | Zum Königskalmar, stellt seine Tageszeit ein |
+| Winter: yeti | Zum Yeti, stellt seine Tageszeit ein |
+| Wreck | Zum Wrack |
+| Gorilla | Zum Gorilla |
+| Bee | Zum Bienenstock |
+| Monkey | Zum Affen mit dem Seil |
+| Rod trunks | Zu den Baumstämmen der Angel |
+| Inuit | Zum Inuit |
+| Fishing pond | Zum Angelteich |
+| Jungle pool | Zum Teich im Dschungel |
+| Chest | Zur Truhe |
+| Gate | Zum Fuß der Wüstenfelsen |
+| Ledge 1 bis Ledge 5 | Zum ersten bis fünften Wüstenvorsprung |
+
+### Actions
+
+Schnelle Eingriffe in den laufenden Test.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Refill | Füllt Leben und Wasser auf und kühlt ab |
+| Checkpoint here | Setzt den Rücksetzpunkt an diese Stelle |
+| Respawn | Setzt die Figur an den Rücksetzpunkt |
+| Clear cooldowns | Löscht laufende Wartezeiten |
+| Sprint level up | Hebt die Sprintstufe um eins |
+| Boost level up | Hebt die Boostsprungstufe um eins |
+| Preview arrow | Zeigt den Pfeil des Stufenaufstiegs |
+| Hologram | Schaltet das Hologramm um |
+| … (hologram key) | Wartet auf eine neue Taste für das Hologramm |
+| Wolf encounter | Stellt einen Wolf ans Lager des Inuit |
+| Heal wolves | Belebt die Wölfe |
+| Return bee | Setzt die Biene an ihren Stock |
+| Revive animals | Belebt alle Tiere |
+| Call night animal | Holt ein Nachttier dieses Bioms vor die Figur |
+
+### Gear
+
+Fundstücke, Handschuh, Greifhaken, Kombinieren und Boostsprung.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Test combining | Zeigt Seil + Stachel = Greifhaken |
+| King squid kneels | Der besiegte Königskalmar bietet die Eisbanane an |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Glove at the trousers: size | Größe, 0 = unsichtbar | 0 bis 1,5 x | 0,82 |
+| Glove at the trousers: side | Abstand von der Körpermitte nach rechts | 0,1 bis 0,4 m | 0,235 |
+| Glove at the trousers: height | Höhe über der Hüfte | −0,3 bis 0,4 m | 0,1 |
+| Inventor monkey: size | Erfinder-Affe: Größe | 0,5 bis 2 x | 1,12 |
+| Rope carrier drops it | Wahrscheinlichkeit, dass der Affe mit dem Seil es verliert | 0 bis 100 % | 100 |
+| Rope at the latest from monkey | Spätestens dieser Affe hat eins, 0 = keine Garantie | 0 bis 20 | 4 |
+| Pick up by touch within | So nah berührt die Figur ein Fundstück | 0,4 bis 4 m | 1,15 |
+| Flight to the backpack | Flug an den Platz am Rückengerät, 0 = sofort | 0 bis 3 s | 0,75 |
+| Switch fists and glove | Dauer beim Wechsel zwischen Fäusten und Handschuh | 0,2 bis 3 s | 0,9 |
+| Combining: duration (0 = off) | Kombinieren: Dauer bis zum fertigen Gegenstand, 0 = ohne Vorführung | 0 bis 15 s | 5,6 |
+| Combining: item size | Kombinieren: Größe der Gegenstände (Anteil der Bildhöhe) | 0,1 bis 0,7 x | 0,3 |
+| Combining: camera distance | Kombinieren: Abstand zur Kamera | 0,5 bis 3 m | 1,5 |
+| Combining: turns | Kombinieren: Umdrehungen bis zum Atom | 0 bis 25 | 9 |
+| Combining: atom size | Kombinieren: Radius des fertigen Atoms (Anteil der Bildhöhe) | 0,1 bis 0,7 x | 0,36 |
+| Combining: volume | Kombinieren: Lautstärke | 0 bis 2 x | 0,8 |
+| Grapple range | Reichweite des Greifhakens | 10 bis 80 m | 37 |
+| Grapple travel | Tempo des Greifhakens | 0,25 bis 3 x | 0,856 |
+| Hills in reach of the ground | So viele Hügel sind vom Wüstenboden aus erreichbar, von unten gezählt | 0 bis 4 | 1 |
+| Hook flight time | So lange fliegt der Haken, bevor das Seil die Figur zieht | 0,05 bis 1,5 s | 0,32 |
+| Rope wave height | Ausschlag der Welle im Seil | 0 bis 2 m | 0,42 |
+| Rope wave length | Abstand zweier Wellenberge | 1 bis 20 m | 6,5 |
+| Rope waves per second | Wellen je Sekunde | 0 bis 8 /s | 2,2 |
+| Boost jump height | Sprunghöhe auf Stufe 1, ein Stamm ist 2,6 m höher als der vorige | 1,5 bis 12 m | 3,4 |
+| Attack in boost from level | Ab dieser Stufe sind dabei Angriffe möglich | 1 bis 31 | 4 |
+| Air boost from level | Ab dieser Stufe geht ein weiterer Abstoß in der Luft | 1 bis 31 | 7 |
+| Air boosts per jump | Zahl der Abstöße in der Luft | 0 bis 5 | 1 |
+| Time to boost after landing | So lange nach dem Aufkommen zählt die Eingabe noch | 0 bis 1,5 s | 0,35 |
+| Spring compression | Dauer des Stauchens vor dem Abstoß | 0,01 bis 0,5 s | 0,09 |
+| Spins per boost jump | Umdrehungen der Figur | 0 bis 6 | 2 |
+
+### Jungle
+
+Iglu, Felsen, Dank der Tiere und Gorilla als Begleiter.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Deliver fish | Stand vor der Fischübergabe |
+| Igloo visit | Stand mit Einladung ins Iglu |
+| Boulder | Stand mit dem Gorilla unter dem Felsen |
+| Friends | Stand, in dem die Tiere Freunde sind |
+| Fling boulder | Spielt den Wurf des Felsens |
+| Thanks | Spielt den Dank der Tiere |
+| Greeting | Spielt die Begrüßung |
+| Gorilla follows | Gorilla begleitet die Figur oder geht heim |
+| Ice banana | Eisbanane geben oder nehmen |
+| Drop ice banana | Lässt sie vor die Figur fallen |
+| Ice arms | Eisarme des Gorillas an oder aus |
+| Eat ice banana | Spielt den Kraftmoment des Gorillas |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Igloo talk: voice per line | Dauer der Stimme je Zeile im Iglu | 0,3 bis 3 x | 1 |
+| Igloo talk: next line after, 0 = E | Blättert nach so vielen Sekunden selbst weiter, 0 = nur mit E | 0 bis 10 s | 0 |
+| Inuit waits before leading | So lange bleibt der Inuit nach der Einladung stehen | 0 bis 10 s | 3,2 |
+| Inuit walking speed | Tempo des Inuit auf dem Weg ins Iglu | 0,5 bis 4 m/s | 1,5 |
+| Igloo lamp brightness | Helligkeit der Hängelampe im Iglu | 0 bis 3 x | 2 |
+| Boulder scene from | Uhrzeit, zu der der Felsen auf dem Gorilla liegt | 0 bis 24 h | 7 |
+| Boulder scene until | Uhrzeit, bis zu der die Szene am Felsen spielt | 0 bis 24 h | 18 |
+| Boulder radius | Halbmesser des Riesenfelsens | 0,8 bis 2,4 m | 1,5 |
+| Boulder: reach of the rod | Von hier aus erreicht ihn die Angel | 3 bis 15 m | 6,5 |
+| Boulder: speed of the pull | Tempo der ganzen Bewegung | 0,4 bis 2 x | 1 |
+| Boulder: launch speed | Tempo des Felsens beim Abheben | 10 bis 120 m/s | 64 |
+| Boulder: gone above | Ab dieser Höhe ist er nicht mehr zu sehen | 60 bis 400 m | 320 |
+| Thanks: duration | Dauer des Danks nach der Rettung | 4 bis 40 s | 16 |
+| Greeting: duration | Dauer der Begrüßung | 2 bis 30 s | 9 |
+| Greeting: after time away | So lange muss die Figur fort gewesen sein | 0 bis 300 s | 45 |
+| Passing by: friends rejoice | Freunde freuen sich, wenn man an ihnen vorbeiläuft | aus / an | an |
+| Passing by: notice you within | Ab hier bemerken sie die Figur | 1 bis 30 m | 7 |
+| Passing by: parrots within | Ab hier bemerken Papageien die Figur, waagerecht gemessen | 1 bis 40 m | 9 |
+| Passing by: joy lasts | Dauer der Freude | 0,5 bis 15 s | 3,6 |
+| Passing by: time per gesture | Dauer einer Geste | 0,4 bis 4 s | 1,1 |
+| Passing by: pause between | Kürzeste Pause bis zur nächsten Freude | 0 bis 60 s | 1,5 |
+| Passing by: volume | Lautstärke der Freunde, wenn man an ihnen vorbeiläuft | 0 bis 2 x | 1 |
+| Passing by: wakes them at night | 1 = auch nachts, dann wachen sie dafür auf | aus / an | aus |
+| Friends: distance to you | Abstand der Tiere zur Figur dabei | 1,8 bis 7 m | 3,4 |
+| Friends: running speed | Tempo, mit dem sie herbeilaufen | 2 bis 14 m/s | 7,5 |
+| Friends: time per gesture | Dauer einer Geste | 0,8 bis 5 s | 1,9 |
+| Friends: volume | Lautstärke von Freude, Klagen, Schnarchen und Felsen | 0 bis 2 x | 1 |
+| Friends: movement while asleep | Atmen, Umdrehen und Träumen der Freunde im Schlaf | 0 bis 3 x | 1 |
+| Monkeys sleep upside down in trees | Affen schlafen kopfüber im Baum | aus / an | an |
+| Friends: Z while asleep | Schlafende Freunde zeigen Z | aus / an | an |
+| Gorilla: follows from | Begleiter: ab diesem Abstand zu seinem Platz läuft er nach | 2 bis 15 m | 5 |
+| Gorilla: running speed | Begleiter: höchstes Tempo | 3 bis 16 m/s | 7,8 |
+| Gorilla: reappears from | Begleiter: ab hier taucht er hinter der Kamera wieder auf | 15 bis 60 m | 27 |
+| Gorilla: E works up to | Begleiter: E wirkt bis zu diesem Abstand | 1,5 bis 6 m | 3 |
+| Gorilla: guards you up to | Begleiter: bekämpft Angreifer bis zu diesem Abstand zur Figur | 3 bis 40 m | 15 |
+| Gorilla: damage per blow | Begleiter: Schaden je Hieb | 0 bis 20 HP | 3 |
+| Gorilla: takes the ice banana within | So nah nimmt er die Eisbanane | 1,5 bis 10 m | 3,4 |
+| Gorilla: size with ice arms | Größe des Gorillas mit den Eisarmen | 1 bis 1,6 x | 1,16 |
+| Power-up: speed | Kraftmoment nach der Eisbanane: Tempo | 0,2 bis 3 x | 1 |
+| Power-up: jump | So hoch springt er dabei | 0 bis 10 m | 3,4 |
+| Power-up: muscle pose | Dauer der Muskelpose | 0,5 bis 10 s | 2,8 |
+| Power-up: ice chunks | Eisbrocken, die mit den Armen herausschießen | 0 bis 80 | 34 |
+| Gorilla: damage with ice arms | Schaden je Hieb mit den Eisarmen | 1 bis 10 x | 2,5 |
+| Yeti: blows to beat the gorilla | Nach so vielen Schlägen des Jetis ist er ohne Eisarme besiegt | 1 bis 12 | 3 |
+| Gorilla: leap hits within | Sprung auf ein Tier: so weit reicht der Flächenschaden | 0 bis 20 m | 5 |
+| Gorilla: leap area damage | Flächenschaden für alle Tiere darin | 0 bis 50 HP | 2 |
+| Gorilla: time between blows | Begleiter: Pause zwischen zwei Hieben | 0,3 bis 4 s | 0,9 |
+| Gorilla: deepest wading | Begleiter: so tief watet er höchstens (Höhe, Wasser liegt bei -1) | −1,9 bis −0,9 m | −1,45 |
+
+### Antenna / Dragon
+
+Antenne, Lichtsignal und Drachenflug.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Antenna | Antenne geben oder nehmen |
+| Drop antenna here | Lässt sie vor die Figur fallen |
+| Call the dragon | Ruft den Drachen, sofern er kommen darf |
+| Knight universe | Springt ins Ritteruniversum |
+| Fly home | Fliegt heim, wenn der Drache wartet |
+| Light signal | Zeigt das Lichtsignal am Himmel |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| LED blinks | Blinktakt der LED (je Sekunde) | 0,1 bis 3 /s | 0,7 |
+| Radio waves: size | Größe der Funkwellen | 0 bis 3 x | 0,6 |
+| Radio sound every | Zeit zwischen zwei Funktönen | 1 bis 60 s | 7 |
+| Radio sound volume | Lautstärke des Funkgeräuschs der Antenne | 0 bis 2 x | 1 |
+| Light signal every (0 = never) | Zeit zwischen zwei Lichtsignalen am Himmel, 0 = keine | 0 bis 60 s | 9 |
+| Light signal size | Größe des Lichtsignals am Himmel | 0,2 bis 3 x | 1,1 |
+| Dragon comes after at least | So viele Minuten nach dem Aufheben kommt er frühestens | 0 bis 30 min | 2 |
+| Dragon comes after at most | So viele Minuten nach dem Aufheben kommt er spätestens | 0 bis 60 min | 7 |
+| Dragon comes again after the first visit | 1 = kommt auch nach dem ersten Besuch wieder | aus / an | aus |
+| Dragon: approach | Dauer des Anflugs | 1,5 bis 15 s | 5,5 |
+| Dragon: flight speed | Reisetempo | 8 bis 90 m/s | 30 |
+| Dragon: height above the biomes | Flughöhe über den Biomen | 30 bis 140 m | 54 |
+| Dragon: size | Größe des Drachen | 0,6 bis 1,8 x | 1 |
+| Flight: camera distance | Kameraabstand beim Flug | 5 bis 30 m | 12,5 |
+| Flight: fog | Nebel beim Flug | 0 bis 1 x | 0,1 |
+| Dragon volume | Lautstärke des Drachen | 0 bis 2 x | 1 |
+| Hint at the waiting dragon | Tastenhinweis am wartenden Drachen | aus / an | an |
+| Dragon bows its back within | Ab hier neigt sich der Drache und senkt den Kopf | 3 bis 25 m | 9 |
+| Dragon: jump on within | Aus dieser Nähe trägt der Sprung auf seinen Rücken | 1,5 bis 12 m | 6,6 |
+| Pickup: mysterious sounds | Mysteriöse Geräusche, wenn der Drache kommt | 0 bis 2 x | 1 |
+| Dragon: loud breathing | Lautes Atmen des Drachen | 0 bis 2 x | 1 |
+
+### Knights
+
+Burgbewohner, Licht und Reaktorkanister.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Go to the castle | Springt zur Burg |
+| Fly home | Fliegt heim, wenn der Drache wartet |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Swords: colour changes | Farbdurchläufe der Schwerter je Sekunde | 0 bis 2 /s | 0,28 |
+| Walking speed | Gehtempo der Burgbewohner | 0,3 bis 2,5 x | 1 |
+| Notice you within | Ab hier beachten sie die Figur | 0 bis 20 m | 4,5 |
+| King and queen sit for | So lange sitzt das Königspaar zwischen zwei Rundgängen | 2 bis 300 s | 40 |
+| Castle volume | Lautstärke der Burggeräusche | 0 bis 2 x | 1 |
+| Golden light | Goldenes Licht, 0 = Farben wie im Dschungel | 0 bis 1 | 0,8 |
+| Daylight (always day here) | Ritteruniversum: Helligkeit, dort ist immer Tag | 0 bis 1 | 1 |
+| Leaves at the screen edge | Bildrand mit Blättern, 0 = ohne | 0 bis 1 | 0 |
+| Magpie: size | Größe der Elster | 0,5 bis 1,8 x | 1 |
+| Raven: size | Größe des Raben | 0,5 bis 1,8 x | 1 |
+| Reactor canister: radius | Heilung im Umkreis | 1 bis 20 m | 4 |
+| Reactor canister: healing | Lebenspunkte je Sekunde am Reaktorkanister | 0 bis 300 HP/s | 45 |
+| Reactor canister: size | Größe des Reaktorkanisters in der Burg | 0,5 bis 2 x | 1 |
+| Reactor canister: shaking | Zittern des Reaktorkanisters | 0 bis 4 x | 1 |
+| Reactor canister: steam | Dampf am Reaktorkanister | 0 bis 3 x | 1 |
+| Reactor canister: hiss every | Abstand, in dem der Reaktorkanister zischt | 0,2 bis 10 s | 1,5 |
+| Reactor canister: volume | Lautstärke des Reaktorkanisters | 0 bis 2 x | 1 |
+| Royal music | Lautstärke der Königsmusik | 0 bis 2 x | 1 |
+
+### Castle Fight
+
+Regeln und Gegenschläge in der Burg.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Lizard strikes | Gegenangriff eines Eidechsenritters |
+| Buffalo strikes | Gegenangriff eines Büffelritters |
+| Fox strikes | Gegenangriff eines Fuchsadligen |
+| Anger the king | Löst den Zorn des Königs aus |
+| Visit the apothecary | Geht zum Raben am Reaktorkanister |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Rules apply within | Regeln gelten bis zu diesem Abstand vom Hof | 5 bis 60 m | 21,5 |
+| Jump boots locked | Sprungstiefel gesperrt | aus / an | an |
+| Snowball glove locked | Schneeball-Handschuh gesperrt | aus / an | an |
+| Lizard: damage of the counterattack | Schaden des ganzen Gegenangriffs je Art | 0 bis 120 | 16 |
+| Buffalo: damage of the counterattack | Schaden des Gegenschlags eines Büffelritters | 0 bis 120 | 22 |
+| Fox: damage of the counterattack | Schaden des Gegenschlags eines Fuchsadligen | 0 bis 120 | 8 |
+| Peacock queen: damage | Schaden durch die Pfauenkönigin | 0 bis 120 | 4 |
+| Fox king: damage | Schaden durch den Fuchskönig | 0 bis 120 | 6 |
+| Buffalo: knockback per shot | Rückstoß je Schuss der Büffel | 0 bis 20 m/s | 8 |
+| Buffalo: range | Reichweite der Revolver | 3 bis 40 m | 20 |
+| Attackers run | So schnell kommen sie heran | 1 bis 8 m/s | 3,4 |
+| Attackers follow for | So lange laufen sie nach | 0,5 bis 12 s | 3,5 |
+| Buffalo size | Größe der Büffel | 0,8 bis 2,2 x | 1,42 |
+| Buffalo bulk | Breite der Büffel | 0,8 bis 1,8 x | 1,24 |
+| King charges for | So lange lädt der König den Stab | 0,2 bis 5 s | 1,3 |
+| Throw height | Wurfhöhe | 24 bis 140 m | 58 |
+| Throw takes | Dauer des Wurfs | 1 bis 8 s | 3 |
+| Dash after a hit | So lange zuckt ein Nahkämpfer, bevor er losschießt | 0 bis 2 s | 0,15 |
+| Dash: speed | Tempo des Satzes | 4 bis 40 m/s | 17 |
+| Magic push: charge | So lange lädt der König den Stab auf | 0,2 bis 5 s | 1,1 |
+| Magic push: flight | Flug bis vor das Tor | 0,5 bis 5 s | 1,3 |
+| Magic push: damage | Schaden durch den magischen Stoß des Königs | 0 bis 80 HP | 6 |
+
+### Dragon Duel
+
+Flug und Kampf der Drachen.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Flight with the dragon | Flug auf dem Drachen |
+| Water planet | Sturz auf den Wasserplaneten |
+| Last pufferfish | Sog des letzten Kugelfischs |
+| Pirate ship | Aufwachen auf dem Piratenschiff |
+| Koalas overboard | Alle Koalas gehen über Bord |
+| Captured on the UFO | Im Netz auf dem UFO |
+| Gorilla planet | Landung auf dem Gorillaplaneten |
+| Exhibition room | Halle mit dem Gemälde |
+| Flight back with the UFO | Rückflug mit dem UFO |
+| Back to the castle | Zurück an der Burg |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Flight speed | Tempo des Drachenflugs | 12 bis 90 m/s | 46 |
+| Seconds per exchange | Zeit je Schlagwechsel | 0,8 bis 6 s | 2,1 |
+| Ice dragon size | Größe des Eisdrachen | 0,6 bis 2 x | 1,04 |
+| Dragon effects | Menge der Drachen-Effekte | 0 bis 2 x | 1 |
+| Cloud size | Größe der bunten Wolken im Drachenflug | 0,3 bis 2,5 x | 1 |
+| Epic music | Lautstärke der Kampfmusik im Drachenduell | 0 bis 2 x | 1 |
+| Dragons: colossal roars | Kolossale Rufe aller Drachen | 0 bis 2 x | 1 |
+| Camera: shaking | Wackeln der Kamera im Drachenflug | 0 bis 4 x | 1 |
+| Camera: swinging | Schwenken der Kamera im Drachenflug | 0 bis 4 x | 1 |
+| Inuit waves for | So lange winkt der Inuit auf dem Eisdrachen | 0 bis 30 s | 7 |
+
+### Water Planet
+
+Unterwasserwelt, Federn als Antrieb, Kugelfische.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Flight with the dragon | Flug auf dem Drachen |
+| Water planet | Sturz auf den Wasserplaneten |
+| Last pufferfish | Sog des letzten Kugelfischs |
+| Pirate ship | Aufwachen auf dem Piratenschiff |
+| Koalas overboard | Alle Koalas gehen über Bord |
+| Captured on the UFO | Im Netz auf dem UFO |
+| Gorilla planet | Landung auf dem Gorillaplaneten |
+| Exhibition room | Halle mit dem Gemälde |
+| Flight back with the UFO | Rückflug mit dem UFO |
+| Back to the castle | Zurück an der Burg |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Swimming speed without springs | Schwimmtempo ohne Federn | 1 bis 10 m/s | 3,2 |
+| Brightness | Helligkeit unter Wasser | 0 bis 1 | 0,62 |
+| Haze | Trübung des Wassers | 0,1 bis 3 x | 0,9 |
+| Speed with spinning springs | Tempo mit drehenden Federn | 2 bis 24 m/s | 8,5 |
+| Sprint | Tempo beim Sprinten mit drehenden Federn | 1 bis 3 x | 1,5 |
+| Throttle | Beschleunigung mit drehenden Federn | 0,5 bis 20 m/s² | 4,5 |
+| Slows down without throttle | Ausgleiten ohne Gas | 0,1 bis 10 m/s² | 1,7 |
+| Rudder | Wendigkeit mit drehenden Federn | 0,2 bis 4 1/s | 1,15 |
+| Grip in turns | Je kleiner, desto weiter treibt sie in Kurven | 0,3 bis 10 1/s | 1,9 |
+| Camera follows | Kamera folgt dem Bug | 0 bis 6 1/s | 1,6 |
+| Springs spin | Umdrehungen der Federn | 0 bis 30 1/s | 9 |
+| Reef visible within | Sichtweite von Korallen und Tieren | 15 bis 90 m | 46 |
+| Glow of the reef | Leuchten des Riffs | 0 bis 3 x | 1 |
+| Fish size | Größe der Fische | 0,3 bis 3 x | 1 |
+| Eel damage | Schaden eines Aals | 0 bis 40 | 4 |
+| Pufferfish opens within | Kugelfisch öffnet das Maul | 8 bis 45 m | 22 |
+| Pufferfish: into the mouth | Sog und Kamerafahrt bis in den Schlund | 1,2 bis 6 s | 2,4 |
+| Pufferfish: through the throat | Fahrt durch den Schlund bis ins nächste Becken | 0,6 bis 6 s | 1,6 |
+| Number of pufferfish | So viele verschlucken die Figur | 1 bis 8 | 3 |
+| Underwater sound: cutoff | Grenzfrequenz unter Wasser, 22000 = aus | 120 bis 22000 Hz | 520 |
+| Boat rotors at the springs | Bootsrotoren an den Federn | 0 bis 2,5 x | 1 |
+
+### Pirate Ship
+
+Koalapiraten, Kapitän und brennendes Schiff.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Flight with the dragon | Flug auf dem Drachen |
+| Water planet | Sturz auf den Wasserplaneten |
+| Last pufferfish | Sog des letzten Kugelfischs |
+| Pirate ship | Aufwachen auf dem Piratenschiff |
+| Koalas overboard | Alle Koalas gehen über Bord |
+| Captured on the UFO | Im Netz auf dem UFO |
+| Gorilla planet | Landung auf dem Gorillaplaneten |
+| Exhibition room | Halle mit dem Gemälde |
+| Flight back with the UFO | Rückflug mit dem UFO |
+| Back to the castle | Zurück an der Burg |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Ship speed | Sterne ziehen vorbei | 0 bis 200 m/s | 42 |
+| Brightness | Helligkeit an Deck | 0 bis 1 | 0,3 |
+| Haze | Dichte des Dunstes am Piratenschiff | 0 bis 2 x | 0,12 |
+| Nebula glow | Farbnebel der Galaxis | 0 bis 3 x | 1 |
+| Dazed after waking up | Benommenheit | 0 bis 30 s | 9 |
+| Koalas | Zahl der Koalapiraten an Bord | 1 bis 14 | 6 |
+| Koalas: hits until overboard | Treffer, bis einer über Bord geht | 1 bis 12 | 3 |
+| Koalas: size | Größe der Koalapiraten | 0,5 bis 2 x | 1 |
+| Koalas: speed | Tempo der Koalapiraten | 0,5 bis 7 m/s | 2,4 |
+| Koalas: pause between strikes | Pause zwischen zwei Hieben | 0,3 bis 6 s | 1,6 |
+| Koalas: damage | Schaden eines Koalapiraten | 0 bis 60 | 7 |
+| Koalas: knockback | Rückstoß je Faustschlag | 1 bis 20 m/s | 7 |
+| Koalas: snowball knockback | Rückstoß eines Schneeballs im Vergleich zum Faustschlag | 0,5 bis 3 x | 1,35 |
+| Captain: size | Größe des Kapitäns | 0,5 bis 2 x | 1 |
+| Captain: seconds per shot | Zeit je Schuss | 1 bis 12 s | 3,2 |
+| Captain: ball speed | Tempo der Kugel auf die Figur | 3 bis 30 m/s | 9 |
+| Captain: damage | Schaden des Kapitäns | 0 bis 60 | 8 |
+| Gorillas: seconds per harpoon | Zeit je Harpune | 1,5 bis 10 s | 2,2 |
+| Fire hurts after | So lange verletzt der Brand nicht | 3 bis 90 s | 14 |
+| Fire damage | Schaden je Treffer des Brands nach der Schonzeit | 0 bis 30 | 3 |
+| Flight to the gorilla planet | Flug zum Gorillaplaneten | 2 bis 20 s | 6 |
+| Top speed | Höchsttempo im Flug zum Gorillaplaneten | 100 bis 3000 m/s | 900 |
+| Pirate music | Lautstärke der Piratenmusik | 0 bis 2 x | 1 |
+| Gunners: shot every | Abstand zwischen zwei Schüssen je Kanonier | 0,5 bis 15 s | 2,6 |
+| Gunners: volume | Lautstärke der Kanoniere | 0 bis 2 x | 1 |
+| Parrots at the ship | Zahl der Papageien am Schiff | 0 bis 16 | 5 |
+| Sword fight sounds every | Schwertgeräusche an Deck | 0,3 bis 10 s | 1,6 |
+| Sword sounds: volume | Lautstärke der Schwerter | 0 bis 2 x | 1 |
+
+### Gorilla Planet
+
+Gorillaplanet, Tempel, UFO.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Flight with the dragon | Flug auf dem Drachen |
+| Water planet | Sturz auf den Wasserplaneten |
+| Last pufferfish | Sog des letzten Kugelfischs |
+| Pirate ship | Aufwachen auf dem Piratenschiff |
+| Koalas overboard | Alle Koalas gehen über Bord |
+| Captured on the UFO | Im Netz auf dem UFO |
+| Gorilla planet | Landung auf dem Gorillaplaneten |
+| Exhibition room | Halle mit dem Gemälde |
+| Flight back with the UFO | Rückflug mit dem UFO |
+| Back to the castle | Zurück an der Burg |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Brightness | Helligkeit auf dem Gorillaplaneten | 0 bis 1 | 1 |
+| Haze | Dichte des Dunstes auf dem Gorillaplaneten | 0 bis 2 x | 0,18 |
+| Undergrowth | Dichte von Farn, Gras und Blüten | 0 bis 3 x | 1 |
+| Green animals | Grüne Affen und Echsen | 0 bis 6 | 6 |
+| Green parrots | Menge der grünen Papageien | 0 bis 24 | 7 |
+| Golden light | Stärke des goldenen Lichts | 0 bis 1 | 0,45 |
+| X-pole: rotation | Drehung des X-Pfahls | 0 bis 3 rad/s | 0,55 |
+| King arrives after | Bis der König eingreift | 3 bis 40 s | 9,5 |
+| King: size | Größe des Gorillakönigs | 0,7 bis 2 x | 1,25 |
+| Gorillas: walking speed | Tempo der Gorillas | 1 bis 7 m/s | 2,7 |
+| Flight with the UFO | Flug mit dem UFO bis zum Lichtblitz | 1,5 bis 20 s | 4,5 |
+| Painting: brightness | Helligkeit des Gemäldes | 0,2 bis 2 x | 1 |
+| Painting: brush on your figure | Pinselstärke der Figur darauf | 1 bis 6 px | 2 |
+| King holds out the key after the bow | So lange hält der König den Schlüssel nach der Verbeugung hin | 0,6 bis 6 s | 1,6 |
+| Bow lasts after the key is taken | So lange dauert die Verbeugung, nachdem der Schlüssel genommen ist | 0,5 bis 5 s | 1,45 |
+| Key bobbing | Auf und Ab des schwebenden Schlüssels | 0 bis 2 x | 0,65 |
+| Ceremonial key size | Größe des Schlüssels in der Zeremonie | 0,6 bis 3 x | 1,55 |
+| Key halo | Schein um den Schlüssel | 0 bis 2 x | 1 |
+| Key rotation | Drehtempo des Schlüssels | 0 bis 6 rad/s | 1,8 |
+| Court bow | Tiefe der Verbeugung des Hofs | 0 bis 1 x | 0,9 |
+| Ceremony volume | Lautstärke der Zeremonie | 0 bis 1 x | 0,8 |
+| Key sparks | Zahl der Funken am Schlüssel | 0 bis 60 | 20 |
+| UFO dome opens within | Ab hier öffnet sich die Kuppel | 2 bis 30 m | 9 |
+| UFO dome: jump in within | Aus dieser Nähe trägt der Sprung hinein | 2,6 bis 10 m | 4,2 |
+| UFO dome: opening time | So lange braucht die Klappe | 0,1 bis 5 s | 0,9 |
+| Bow at the temple entrance | So lange verbeugen sich die Gorillas am Tempeleingang | 0 bis 30 s | 6 |
+
+### Diamond Quest
+
+Gefangener Inuit, Magnet und Rezept des Diamanten.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Inuit is captured | Setzt den Inuit gefangen oder frei |
+| Go to the ice cell | Springt zur Eiszelle |
+| Hit the ice cell | Schlägt auf die Zelle, der König antwortet |
+| Inventor tunes the magnet | Der Erfinder baut den Magneten um |
+| Monitor asks for three parts | Der Monitor zeigt die drei Teile |
+| Bring all three parts | Gibt alle drei Teile |
+| Monitor asks for the beak | Der Monitor zeigt den Schnabel |
+| Bring the beak: diamond | Gibt den Schnabel, der Diamant entsteht |
+| Show the diamond | Zeigt den Diamanten vor der Kamera |
+| Pull the part of this biome | Zieht das Teil dieses Bioms an |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Ice cell: size | Größe der Eiszelle in der Burg | 0,4 bis 2 x | 1 |
+| Ice cell: floats at | So hoch schwebt sie über dem Boden | 0,3 bis 4 m | 1,5 |
+| Ice cell: bobbing | Auf und Ab der schwebenden Eiszelle | 0 bis 0,6 m | 0,09 |
+| Ice cell: rotation | Drehtempo der Eiszelle | −2 bis 2 rad/s | 0,16 |
+| Ice cell: opacity | Deckkraft des Hologramms | 0,1 bis 1 | 0,32 |
+| Ice cell: frost | Eiskristalle und Kältenebel | 0 bis 3 x | 1 |
+| Inuit: suffering | Wie sehr sich der Inuit windet | 0 bis 2 x | 1 |
+| Fire tree: flames | Stärke des Feuerstrahls | 0 bis 2,5 x | 1 |
+| Fire tree: size | Größe des Feuerbaums | 0,5 bis 1,8 x | 1 |
+| Fire tree: burst | So lange feuert der Büffel danach | 1 bis 30 s | 5 |
+| Fire tree: pause | Pause, bis der König wieder auf die Zelle zeigt | 0 bis 20 s | 3 |
+| Banner: size | Banner über dem Thron der Königin | 0,4 bis 2 x | 1 |
+| Banner: movement | Bewegung des Banners mit dem Preis an der Eiszelle | 0 bis 3 x | 1 |
+| Lab coat width | Weite des Laborkittels des Erfinders | 0,98 bis 1,15 x | 1 |
+| Torn hem length | Länge des zerrissenen Saums | 0,5 bis 1,55 x | 1 |
+| Magnet analysis | So lange untersucht der Affe den Magneten | 3 bis 16 s | 5,4 |
+| Microscope size | Größe des Mikroskops | 0,6 bis 1,45 x | 1 |
+| Microscope hover height | Hub des schwebenden Mikroskops | 0 bis 0,18 m | 0,05 |
+| Microscope hover speed | Tempo dieser Schwebebewegung | 0 bis 8 rad/s | 2,8 |
+| Sample rotation | Drehung der Probe | 0 bis 360 deg/s | 85 |
+| Owl beak icon | Größe des Schnabelbilds auf dem Monitor | 0,7 bis 1,15 x | 1 |
+| Ice cell: wobble when hit | Wackeln der Eiszelle bei einem Treffer | 0 bis 3 x | 1 |
+| Inuit: cries, volume | Lautstärke der Schreie des gefangenen Inuit | 0 bis 2 x | 1 |
+| Inuit: cries every | Abstand zwischen zwei Schreien des gefangenen Inuit | 0,5 bis 10 s | 2,2 |
+| Winter: snowflake | Chance auf die Schneeflocke im Winterbiom | 0 bis 100 % | 40 |
+| Jungle: beetle screw | Chance auf die Käferschraube im Dschungel | 0 bis 100 % | 40 |
+| Water: smoking shell | Chance auf die rauchende Muschel im Wasserbiom | 0 bis 100 % | 40 |
+| Autumn: beak of the owl | Chance auf den Eulenschnabel im Herbstbiom | 0 bis 100 % | 100 |
+| Magnet pulls every | Abstand zwischen zwei Versuchen des Magneten | 0,2 bis 10 s | 1,5 |
+| Part flies to the magnet | Flugzeit eines Teils bis zum Magneten | 0,2 bis 5 s | 1,3 |
+| Inventor works within | So nah muss die Figur dem Erfinder kommen | 2 bis 10 m | 4 |
+| Inventor's monitor: size | Größe des Monitors beim Erfinder | 0,5 bis 3 x | 1,25 |
+| Mixing and dancing | Mischen, Tanz und Explosion | 4 bis 60 s | 15 |
+| Diamond is shown for | So lange schwebt der Diamant vor der Kamera | 2 bis 30 s | 9 |
+| Diamond: size on screen | Größe des Diamanten auf dem Bildschirm | 0,2 bis 2 x | 0,95 |
+
+### Troll / Shield
+
+Troll, Schildkrötenschild, Magnet und UFO-Absturz.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Turtle shield | Schild geben oder nehmen |
+| Magnet on the shield | Magnet am Schild an oder aus |
+| Before the king with shield | Stellt die Figur mit Schild vor den König |
+| UFO crashes into the igloo | Spielt den Absturz |
+| UFO sticks in the igloo | UFO steckt im Iglu |
+| UFO waits at the wreck | UFO steht am Wrack |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Troll also on first visit | Der Troll erscheint schon beim ersten Burgbesuch | aus / an | aus |
+| Shield grip depth | Wie tief die Hand im Griff des Schilds sitzt | 0,1 bis 0,21 m | 0,14 |
+| Magnet pickup range | Reichweite, in der der Magnet Beute anzieht | 0 bis 45 m | 12 |
+| Magnet pickup radius | Breite des Bereichs um die Ziellinie, in dem Beute angezogen wird | 0,1 bis 6 m | 1,65 |
+| Magnet activation at shield raise | So weit muss der Schild gehoben sein, bis der Magnet zieht | 0,2 bis 1 x | 0,85 |
+| Pickup hum | Lautstärke des Summens beim Anziehen | 0 bis 1 x | 0,55 |
+| Troll: size | Größe des Trolls | 0,7 bis 2,5 x | 1,55 |
+| Troll: charge-up | Aufladen im Stehen | 0,2 bis 6 s | 1,5 |
+| Troll: rush speed | Tempo des Trolls im Ansturm | 3 bis 25 m/s | 10,5 |
+| Troll: steering in the rush | So stark lenkt er im Ansturm nach | 0 bis 4 rad/s | 0,55 |
+| Troll: rush lasts | Längste Dauer des Ansturms | 0,5 bis 8 s | 3,2 |
+| Troll: damage | Schaden des Trolls | 0 bis 100 HP | 26 |
+| Troll: knockback | Rückstoß der Keule | 0 bis 25 m/s | 9 |
+| Troll: dizzy head | Wackeln des Kopfes, wenn er ausgeknockt ist | 0 bis 3 x | 1 |
+| Troll: drool | Menge des Sabbers | 0 bis 3 x | 1 |
+| Troll: volume | Lautstärke des Trolls | 0 bis 2 x | 1 |
+| Club flies up | So hoch fliegt die Keule | 1 bis 12 m | 4,2 |
+| Slimy roast: rotation | Drehtempo des Grillspießes | 0 bis 6 rad/s | 0,9 |
+| Turtle shield: size | Größe des Schildkrötenschilds | 0,4 bis 1,6 x | 0,78 |
+| Turtle shield: aiming takes | So lange dauert das Ausrichten | 0,05 bis 2 s | 0,22 |
+| Turtle shield: covered angle | Halber Winkel, den der Schild abdeckt | 0,2 bis 3,2 rad | 1,1 |
+| Turtle: kicking | Strampeln der Schildkröte | 0 bis 4 x | 1 |
+| Turtle: volume | Lautstärke der Schildkröte | 0 bis 2 x | 1 |
+| King throws you into the UFO | Flug vom König in das UFO | 0,8 bis 10 s | 3,4 |
+| UFO crash: flight | Absturz bis in das Iglu | 1,5 bis 20 s | 6,5 |
+| UFO in the igloo: size | Größe des UFOs im Iglu | 0,2 bis 1 x | 0,5 |
+| UFO in the igloo: depth | So tief steckt der Rand im Schnee | 0 bis 4 m | 1,3 |
+| UFO in the igloo: tilt | Neigung, mit der das UFO im Iglu steckt | 0 bis 80 ° | 46 |
+
+### Elves
+
+Elfen, die im Winterbiom mitfliegen.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Winter biome with suit | Springt mit Anzug ins Winterbiom |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Elves come with the winter suit | Elfen begleiten die Figur im Winteranzug | aus / an | an |
+| Elves: size | Größe der Elfen. 0,4 = klein wie Feen | 0,1 bis 2 x | 0,4 |
+| Fireplace: size | Größe der Kamine, die die Elfen tragen | 0,3 bis 2 x | 0,8 |
+| Fly beside you at | Seitlicher Abstand der Kamine zur Figur | 0,8 bis 6 m | 1,7 |
+| Fly behind you at | So weit fliegen sie hinter ihr | −2 bis 6 m | 1,5 |
+| Flight height | Flughöhe der Elfen über dem Boden | 0,1 bis 4 m | 0,95 |
+| Flight speed | Tempo beim Aufholen | 2 bis 20 m/s | 7 |
+| Hovering up and down | Auf und Ab beim Schweben | 0 bis 0,5 m | 0,1 |
+| Fairy wings: beats | Flügelschläge je Sekunde | 0,5 bis 16 /s | 7 |
+| Fairy wings: size | Größe der Feenflügel | 0,3 bis 2 x | 1 |
+| Fairy dust | Feenstaub hinter ihnen, 0 = keiner | 0 bis 2 x | 1 |
+| Fire elephant: warmth | So viel Leben gibt die Wärme je Sekunde | 0 bis 20 HP/s | 1,2 |
+| Elves volume | Lautstärke der Elfen | 0 bis 2 x | 1 |
+| Fire elephant: trunk length | Feuerelefanten: Länge der Rüssel | 0,5 bis 3 x | 2,2 |
+| Fire elephant: jet of fire | Stärke des Feuer- und Wärmestrahls auf die Figur | 0 bis 3 x | 1 |
+| Fire elephant: jet reaches | So weit reicht der Strahl zur Figur | 0,1 bis 1 | 0,62 |
+
+### Respawn Item
+
+Seestern, der die Figur nach dem Tod rettet.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Give item | Gibt der Figur einen Seestern |
+| Remove all | Entfernt getragene, liegende und platzierte |
+| Drop here | Lässt einen vor die Figur fallen |
+| Test on the spot | Tod mit getragenem Seestern |
+| Test rescue | Tod mit platziertem Seestern |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Drop chance per enemy by day | Wahrscheinlichkeit für einen Seestern je besiegtem Feind am Tag | 0 bis 100 % | 12 |
+| Drop chance per enemy at night | Chance auf einen Seestern je besiegtem Feind bei Nacht | 0 bis 100 % | 12 |
+| Size while carried | Größe am Rucksack | 0,1 bis 1 m | 0,3 |
+| Size when placed | Größe im platzierten Zustand | 0,3 bis 4 m | 1,25 |
+| Player detection radius | Ab hier bemerkt er die Spielfigur und hält an | 0 bis 60 m | 16 |
+| Turn to player radius | Ab hier dreht er sich zur Spielfigur, von hinten wäre das R spiegelverkehrt | 0 bis 60 m | 60 |
+| Wave radius | Ab hier winkt er | 0 bis 60 m | 7 |
+| Pinwheel speed | Umdrehungen je Sekunde als Windrad | 0 bis 4 /s | 0,7 |
+| Propeller speed | Umdrehungen je Sekunde der Propeller | 0 bis 15 /s | 5 |
+| Hover height | Abstand vom Boden im platzierten Zustand | 0 bis 2 m | 0,18 |
+| Carried: to the right | Platz am Rucksack: nach rechts | −1,5 bis 1,5 m | 0,5 |
+| Carried: behind | Platz am Rucksack: nach hinten | 0 bis 2 m | 0,5 |
+| Carried: height | Platz am Rucksack: über dem Boden | 0,3 bis 3 m | 1,5 |
+| Rescue flight speed | Tempo beim Transport | 10 bis 120 m/s | 38 |
+| Carried: faces the camera | Getragen zur Kamera schauen, damit das R lesbar ist (0 = Laufrichtung) | 0 bis 1 | 1 |
+| On the spot: size | Größe beim Helfen am Todesort | 0,3 bis 2 m | 0,85 |
+| On the spot: arrival | Anflug am Todesort, die Figur sinkt zusammen | 1 bis 6 s | 2,3 |
+| On the spot: helping up | Aufstehen am Todesort | 1 bis 8 s | 2,8 |
+| On the spot: goodbye | Abschied am Todesort | 0,5 bis 6 s | 2 |
+| On the spot: highest fall | Aus dieser Höhe fällt die Figur noch zu Boden, sonst wird sie getragen | 0 bis 15 m | 4 |
+| CO₂ breathing time | Beatmung mit CO2 im Stehen | 1 bis 15 s | 4,5 |
+| CO₂ amount | CO2-Blasen je Sekunde | 0 bis 60 /s | 18 |
+| CO₂ breathing distance | Abstand beim Beatmen | 0,5 bis 2 m | 0,8 |
+| CO₂ after breathing | CO2 nach der Beatmung (% des Höchstwerts der aktuellen Stufe) | 5 bis 100 % | 100 |
+| Pick up again: distance | So nah lässt sich der platzierte mit E aufheben | 0 bis 5 m | 2,2 |
+| Propeller volume | Lautstärke der Propeller im Winkradius | 0 bis 1,5 x | 0,55 |
+| Sky sparks: every (0 = off) | Abstand zwischen zwei Funken, die der Seestern in den Himmel schickt, 0 = aus | 0 bis 20 s | 3,2 |
+| Sky sparks: height | Höhe, in der die Funken zerspringen | 8 bis 90 m | 34 |
+| Sky sparks: speed | Steigtempo der Funken | 3 bis 60 m/s | 15 |
+| Cosmic circles: radius | Radius der Kreise am Himmel | 2 bis 50 m | 13 |
+| Cosmic circles: last | So lange bleiben die Kreise stehen | 2 bis 40 s | 13 |
+| Sky sparks while carried | Funken auch, während man den Seestern trägt | aus / an | aus |
+| Yellow LED: blinks | LED an der Propellerstange: Blinken je Sekunde | 0 bis 6 /s | 1,1 |
+| Yellow LED: size | Größe der gelben LED | 0,3 bis 3 x | 1 |
+| CO₂ breathing: volume | Beatmungsklang am Atmungskanister und beim Respawn | 0 bis 1,5 x | 0,75 |
+| CO₂ breathing: canister pause | Abstand der Atemzüge am Atmungskanister | 1,2 bis 8 s | 2,1 |
+| Death: choking volume | Erstickungsgeräusch beim Tod | 0 bis 1,5 x | 0,95 |
+| Death: load last save | Nach dem Tod den letzten Spielstand laden, wenn kein Respawn möglich ist | aus / an | an |
+| Death: fade before loading | Abblenden vor dem Laden | 0,3 bis 6 s | 1,8 |
+| Protection afterwards | Schutz nach dem Aufstehen | 1 bis 20 s | 6 |
+| Keeps animals away | So weit hält der Helfer Tiere fern | 0 bis 25 m | 9 |
+| Ignore pause after reload | So lange ignoriert das Spiel nach dem Laden die Pausentaste | 0 bis 8 s | 2 |
+
+### Texts
+
+Alle englischen Spieltexte.
+
+Oben wählt man eine Gruppe. Enter fügt einen Zeilenumbruch ein. Platzhalter wie `{0}` ersetzt das Spiel, sie müssen stehen bleiben. Ein leerer Text blendet die Meldung aus. Alle Einträge stehen unter [Texte](#texte).
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Show spoken comments | Kurze Kommentare der Figur auch als Sprechblase zeigen | aus / an | aus |
+| Show key: gorilla follows | Tastenhinweis, dass der Gorilla folgen kann | aus / an | an |
+| Show key: talk to the Inuit | Tastenhinweis zum Gespräch mit dem Inuit | aus / an | an |
+| Show key: chair and dialogue | Tastenhinweis für Stuhl und Dialog im Iglu | aus / an | an |
+| Show key: chest, rod, bee | Tastenhinweis bei Truhe, Angel und Biene | aus / an | an |
+| Show key: pick up the item | Tastenhinweis zum Aufheben des Respawn-Seesterns | aus / an | an |
+| Show hint: save button | Hinweis am Speicherknopf | aus / an | an |
+| Show key: breathing canister | Tastenhinweis am Atmungskanister | aus / an | an |
+| Show key: grapple | Tastenhinweis zum Greifhaken | aus / an | an |
+
+### Terminal
+
+Speicherterminal, Knopf und Roboterarm am Wrack.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Go to terminal | Springt zum Terminal |
+| Spark now | Löst einen Funkenschlag aus |
+| Preview saving | Zeigt die Anzeige nach dem Speichern, ohne zu speichern |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Place: beside the nose | Terminal: Abstand seitlich der Nase des Wracks | −12 bis 12 m | 3,4 |
+| Place: ahead of the wreck | Terminal: Abstand zur Mitte des Wracks nach vorn | −14 bis 16 m | 5,6 |
+| Hover height | Terminal: Schwebehöhe der Bildschirmmitte | 1 bis 4 m | 2,1 |
+| Size | Terminal: Größe | 0,4 bis 2,5 x | 1 |
+| Leans back | Terminal: Neigung nach hinten | −20 bis 30 ° | 6 |
+| Leans sideways | Terminal: Schräglage | −20 bis 20 ° | 4 |
+| Floating | Terminal: wie weit es auf und ab schwebt | 0 bis 0,4 m | 0,055 |
+| Tilting | Terminal: wie stark es kippelt | 0 bis 15 ° | 2,6 |
+| Floating speed | Tempo des Schwankens, auch beim Knopf | 0 bis 4 x | 1 |
+| Projection: gap to frame | Abstand der Projektion vor dem Rahmen | 0 bis 1 m | 0,26 |
+| Projection: brightness | Helligkeit der Projektion | 0 bis 2,5 x | 1 |
+| Projection: text size | Schriftgröße auf der Projektion | 0,4 bis 1,4 x | 1 |
+| Projection: glitches | Stärke der Bildstörungen | 0 bis 3 x | 1 |
+| Glows up to | Ab hier leuchten Projektion und Knopf | 0 bis 200 m | 60 |
+| Visible up to | Sichtweite des Terminals | 5 bis 400 m | 140 |
+| Sparks: bursts | Funkenschläge je Minute | 0 bis 200 /min | 26 |
+| Sparks: per burst | Funken je Funkenschlag | 1 bis 28 | 9 |
+| Sparks: size | Größe der Funken | 0,2 bis 4 x | 1 |
+| Sparks: visible up to | Sichtweite der Funken | 0 bis 150 m | 45 |
+| Volume | Lautstärke von Funken und Speichern | 0 bis 2 x | 1 |
+| Button: height above ground | Speicherknopf: Höhe der Oberseite über dem Boden | 0,45 bis 1,15 m | 0,86 |
+| Button: width | Speicherknopf: Durchmesser | 0,4 bis 1,4 m | 0,74 |
+| Button: gap to the arm | Speicherknopf: Luft zwischen Knopf und Roboterarm | 0 bis 0,4 m | 0,06 |
+| Button: gap to frame | Speicherknopf: Platz vor dem Rahmen | 0,8 bis 4 m | 1,35 |
+| Button: to the right | Speicherknopf: Platz rechts der Bildschirmmitte | −2,5 bis 2,5 m | 0 |
+| Button: floating | Speicherknopf: wie stark er schwebt | 0 bis 0,15 m | 0,02 |
+| Button: brightness | Speicherknopf: Helligkeit | 0 bis 2,5 x | 1 |
+| Button: pushes back | Rückstoß vom Speicherknopf nach hinten | 0 bis 9 m/s | 3,4 |
+| Button: pushes up | Rückstoß vom Knopf nach oben | 1 bis 12 m/s | 4,4 |
+| Robot arm: size | Roboterarm: Größe | 0,4 bis 1,6 x | 0,74 |
+| Robot arm: thumb up for | Roboterarm: so lange zeigt er den Daumen | 0,5 bis 12 s | 2,8 |
+| Robot arm: hand glow | Roboterarm: Leuchten der Hand dabei, 0 = aus | 0 bis 2,5 x | 1 |
+| Robot arm: halo size | Roboterarm: Größe des Scheins | 0 bis 3 x | 1 |
+| Robot arm: glow color | Farbe des Leuchtens, 50 = gelb | 0 bis 360 ° | 50 |
+| Projection: date in words | Datum ausgeschrieben statt in Zahlen | aus / an | aus |
+
+### Menus
+
+Menüs, Bildschirm, Hinweis nach dem Intro, Beenden.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Resolution … | Wählt die nächste Auflösung |
+| Apply resolution | Übernimmt sie |
+| Fullscreen | Vollbild an oder aus |
+| Simple graphics | Einfache Grafik an oder aus |
+| Limit … | Wählt die nächste Bildgrenze |
+| Vertical sync | Vertikale Synchronisation an oder aus |
+| Play move, Play confirm, Play back, Play menu opens, Play menu closes | Spielt den jeweiligen Menüton |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Menu color | Flächen, Schrift und Füllungen | 0 bis 360 ° | 48 |
+| Slider and frame color | Farbe von Rahmen, Reglergriffen und geänderten Werten | 0 bis 360 ° | 188 |
+| Menu sounds | Lautstärke der Menügeräusche | 0 bis 2 x | 1 |
+| Menu on the backpack | Pausemenü auf dem Rückengerät, 0 = sofort in 2D | aus / an | an |
+| Opening time | Dauer der Fahrt in das Display | 0 bis 3 s | 0,9 |
+| Closing time | Dauer der Fahrt aus dem Display zurück | 0 bis 3 s | 0,6 |
+| Time with reduced motion | Anteil dieser beiden Zeiten bei reduzierter Kamerabewegung | 0 bis 1 x | 0,45 |
+| Display: distance | Abstand der Scheibe vor der Hüftachse | 0,4 bis 0,7 m | 0,54 |
+| Display: height | Höhe der Scheibe über der Hüfte | 0,2 bis 0,6 m | 0,42 |
+| Display: tilt | Neigung zum Gesicht | 0 bis 60 ° | 32 |
+| Field of view at the display | Bildwinkel vor der Scheibe | 30 bis 70 ° | 50 |
+| Message after intro (0 = off) | Dauer des Hinweises nach dem Intro, 0 = aus | 0 bis 20 s | 5,5 |
+| Message text size | Schriftgröße des Hinweises | 16 bis 60 | 34 |
+| Quit: lying down | So lange legt sich die Figur beim Beenden hin | 0,5 bis 10 s | 3 |
+| Quit: sleeping | So lange schläft die Figur danach | 0 bis 20 s | 3,2 |
+| Quit: fade to black | Dauer des Abblendens danach | 0,1 bis 5 s | 1,2 |
+| Quit: snoring | Lautstärke des Schnarchens | 0 bis 2 x | 0,7 |
+| Quit: character sleeps | Beim Beenden legt sich die Figur schlafen | aus / an | an |
+| Sprint toggle | Sprint rastet ein, statt gehalten zu werden · **Option** | aus / an | aus |
+| Crouch toggle | Ducken rastet ein, statt gehalten zu werden · **Option** | aus / an | aus |
+
+### Hologram
+
+Hologramm V-tistics mit Vorschau unten im Fenster.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Hologram on | Hologramm an oder aus |
+| Play opening | Spielt den Ton beim Öffnen |
+| Play closing | Spielt den Ton beim Schließen |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Digital font | Eigene Digitalschrift, aus = Schrift der Oberfläche | aus / an | an |
+| Text size | Schriftgröße im Hologramm | 0,6 bis 1,4 x | 1 |
+| Stroke weight | Strichstärke | 0,5 bis 1,8 x | 1 |
+| Letter spacing | Abstand der Zeichen, Anteil der Schrifthöhe | 0 bis 0,4 x | 0,1 |
+| Subtitle size | Schrifthöhe des Untertitels | 8 bis 24 | 12 |
+| Subtitle slant | Neigung des Untertitels | 0 bis 30 ° | 14 |
+| Color | Farbe des Hologramms | 0 bis 360 ° | 46 |
+| Background opacity | Deckkraft des Hintergrunds | 0 bis 1 | 0,72 |
+| Scan lines | Zeilen der Projektion | 0 bis 3 x | 1 |
+| Text glow | Schein um die Schrift | 0 bis 2 x | 1 |
+| Flicker | Stärke des Flackerns | 0 bis 2 x | 1 |
+| Flicker speed | Tempo des Flackerns | 0,1 bis 3 x | 1 |
+| Picture distortion | Häufigkeit und Stärke verrutschter Zeilen | 0 bis 3 x | 1 |
+| Opening sound | Lautstärke beim Öffnen | 0 bis 2 x | 1 |
+| Closing sound | Lautstärke beim Schließen | 0 bis 2 x | 1 |
+
+### Story shortcuts
+
+16 Sprünge in die Geschichte. Sie ersetzen den Testzustand und speichern nichts.
+
+Über den Schaltflächen steht der Fortschritt von Werkstatt, Troll, Antenne, Funkgerät und Eiszelle. Änderungen an der Rutsche gelten nach dem Absteigen, Änderungen an den Sitzplätzen beim nächsten Abschuss.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Before peace | Kurz vor dem Dschungelfrieden |
+| Inspect wreck | Der Affe untersucht das Wrack |
+| Magnet at inventor | Mit Magnet beim Erfinder, die Werkstatt entsteht |
+| Troll rush | Troll kurz vor dem Aufprall |
+| Before lightning | Duell kurz vor dem Blitz |
+| Rescue attempt | Griff des Inuit im Duell |
+| Diamond packed | Diamant im Rucksack |
+| Slide without shield | Lavarutsche ohne Schild |
+| Slide with shield | Lavarutsche mit Schild |
+| Radio station | Funkstation mit der Schlange |
+| Call dragonfly | Funkgerät erhalten, Libelle gerufen |
+| Dragonfly landing | Libelle landet an der Burg |
+| Queen's throne | Vor dem Sitz der Königin |
+| Cell launch | Abschuss der Eiszelle |
+| Deep space | Flug durch das All |
+| Car planet | Ankunft auf dem Autoplaneten |
+
+### Inventor
+
+Erfinder-Affe am Wrack, Werkstatt und Sturz des Trolls.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Inspect pace | Lauftempo des Affen beim Rundgang um das Wrack | 0,3 bis 6 m/s | 2 |
+| Inspect radius | Radius dieses Rundgangs | 3 bis 18 m | 8 |
+| Inspect stop | So nah tritt er an eine Stelle heran, bevor er sie untersucht | 0,3 bis 3 m | 1 |
+| Lens time | Dauer der Untersuchung mit der Lupe | 0,2 bis 12 s | 2 |
+| Study time | Dauer des Nachlesens | 0,2 bis 12 s | 3 |
+| Notes time | Dauer des Notierens | 0,2 bis 12 s | 2 |
+| Scratch time | Dauer des Kopfkratzens | 0,2 bis 12 s | 1,5 |
+| Think min | Kürzeste Denkpause zwischen zwei Aktionen | 0 bis 6 s | 0,4 |
+| Think max | Längste Denkpause zwischen zwei Aktionen | 0 bis 6 s | 1,2 |
+| Scratch hz | Kratzbewegungen je Sekunde | 0,2 bis 5 Hz | 2 |
+| Build radius | Mit Magnet muss man so nah kommen, damit der Aufbau beginnt | 0,5 bis 25 m | 5 |
+| Build height | Größter Höhenunterschied dabei | 0,2 bis 8 m | 3 |
+| Bench time | Dauer des Aufbaus der Werkstatt | 0,3 bis 20 s | 4 |
+| Bench left | Abstand der Werkstatt links vom Wrack | 1 bis 16 m | 3,4 |
+| Bench forward | Lage der Werkstatt entlang des Wracks | −12 bis 16 m | 5,6 |
+| Bench height | Höhe des Monitors über dem Boden | 0,5 bis 5 m | 1,75 |
+| Bench clear | Freiraum um die Werkstatt | 0,3 bis 4 m | 1 |
+| Bench turn | Zusätzliche Drehung des Monitors, sonst zeigt er zur Kamera | −180 bis 180 ° | 0 |
+| Tool scale | Größe von Lupe, Block und Stift | 0,3 bis 2 x | 1 |
+| Club seconds | So lange ist die Keule nach dem Aufprall in der Luft | 0,1 bis 5 s | 1,5 |
+| Fall seconds | So lange fällt der Troll auf den Hintern | 0,1 bis 4 s | 0,7 |
+| Troll back | Rückwärtsbewegung des Trolls nach dem Aufprall | 0 bis 2 m | 0,6 |
+| Troll head angle | Winkel, um den sein Kopf benommen kreist | 0 bis 20 ° | 5 |
+
+### Duel Storm
+
+Unwetter, Blitzeinschlag und Rettungsversuch im Drachenduell.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Sky arrival | Anteil des Flugs, ab dem das Duell beginnt | 1 bis 99 % | 36 |
+| Sky battle | Anteil des Flugs, ab dem sich die Drachen nähern | 1 bis 99 % | 43 |
+| Sky strike | Anteil des Flugs, bei dem der Blitz die Antenne trifft | 1 bis 99 % | 56 |
+| Sky reach | Anteil des Flugs, ab dem der Inuit nach der Figur greift | 1 bis 99 % | 72 |
+| Sky slip | Anteil des Flugs, bei dem der Griff abrutscht | 1 bis 99 % | 82 |
+| Sky plunge | Anteil des Flugs, ab dem die Figur ins Wasser stürzt | 1 bis 99 % | 84 |
+| Sky rain | Menge des Regens | 0 bis 3 x | 1 |
+| Sky snow | Menge des Schnees | 0 bis 3 x | 1 |
+| Sky wind | Seitlicher Wind auf Regen und Schnee | 0 bis 3 x | 1 |
+| Sky cloud | Größe der Wolken während des Duells | 0 bis 3 x | 1 |
+| Sky bolt min | Kürzester Abstand zwischen zwei Blitzen | 0 bis 12 s | 1,5 |
+| Sky bolt max | Längster Abstand zwischen zwei Blitzen, 0 = keine Umgebungsblitze | 0 bis 15 s | 4 |
+| Sky bolt life | Dauer eines Blitzes | 0,02 bis 1 s | 0,12 |
+| Sky thunder delay | Verzögerung des Donners nach dem Blitz | 0 bis 3 s | 0,35 |
+| Sky tremble | Stärke des Zitterns vor Kälte | 0 bis 12 ° | 4 |
+| Sky shiver hz | Zitterbewegungen je Sekunde | 1 bis 12 Hz | 6 |
+| Sky breath | Abstand der sichtbaren Atemstöße | 0,3 bis 6 s | 1,4 |
+| Mast velocity | Tempo, mit dem der abgebrochene Mast wegfliegt | 1 bis 35 m/s | 9 |
+| Mast spin | Drehung des wegfliegenden Masts | 0 bis 1080 °/s | 480 |
+| Mast life | So lange bleibt der wegfliegende Mast zu sehen | 0,2 bis 6 s | 2 |
+| Mast sparks | Zahl der Funken beim Einschlag | 0 bis 60 | 14 |
+| Duel gap | Abstand der Drachen zu Beginn des Duells | 6 bis 35 m | 12,5 |
+| Duel near | Abstand der Drachen beim Rettungsversuch | 1 bis 10 m | 3,4 |
+| Duel blow | Wie weit sich die Drachen bei einem Schlag annähern | 0 bis 2 x | 1 |
+| Rider lean | Wie weit sich der Inuit beim Rettungsgriff vorbeugt | 10 bis 75 ° | 45 |
+| Rider pull | Wie weit er die Figur zu sich zieht | 0 bis 1 m | 0,45 |
+| Rider hold | So lange hält der Griff | 0,05 bis 1 s | 0,3 |
+| Rider snap | Rückstoß, wenn der Griff abreißt | 0 bis 1 m | 0,25 |
+
+### Turtle Spray
+
+Kühlender Wasserstrahl des Schildkrötenschilds.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Heat damage | Schaden je Grad Körperhitze | 0 bis 0,1 HP/s | 0,018 |
+| Spray block | Anteil dieses Schadens, den der Wasserstrahl abfängt | 0 bis 100 % | 100 |
+| Spray raise | So weit muss der Schild gehoben sein, bis Wasser spritzt | 5 bis 100 % | 60 |
+| Water fan at the end of the arc | Öffnung des Wasserfächers am Ende des Bogens | 5 bis 100 ° | 35 |
+| Spray hz | Pendeln des Strahls je Sekunde | 0,1 bis 5 Hz | 1,4 |
+| Water rises above the head | So hoch steigt das Wasser über den Kopf | 0,5 bis 6 m | 1,5 |
+| Spray drops | Zahl der Tropfen | 0 bis 150 | 70 |
+| Water falls with | Fallbeschleunigung des Wassers | 1 bis 15 m/s² | 9,8 |
+| Spray size | Größe der Tropfen | 0,005 bis 0,1 m | 0,025 |
+| Heat falls under the water | So schnell sinkt die Hitze unter dem Wasser | 0 bis 60 1/s | 14 |
+
+### Lava Slide
+
+Lage, Form und Fahrt der Lavarutsche.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Slide entry | Abstand zum Einstieg, ab dem man aufsitzt | 0,5 bis 4 m | 1,5 |
+| Slide width | Breite der Rutsche | 2 bis 8 m | 3 |
+| Slide length | Länge der Rutsche | 12 bis 65 m | 32 |
+| Slide drop | Höhenunterschied der Rutsche | 3 bis 25 m | 12 |
+| Slide bend | Seitliche Auslenkung der Kurve | 0 bis 12 m | 4 |
+| Slide hop | Dauer des Sprungs auf den Schild | 0,2 bis 2 s | 0,6 |
+| Slide height | Höhe des Sprungs beim Auf- und Absteigen | 0,3 bis 3 m | 1,2 |
+| Slide seat | Sitzhöhe auf dem Panzer | 0,1 bis 1,5 m | 0,45 |
+| Slide scale | Größe des Schilds als Schlitten | 1 bis 3 x | 1,6 |
+| Slide speed | Fahrtempo | 2 bis 25 m/s | 8 |
+| Slide spin | Drehung des Schilds während der Fahrt | −540 bis 540 °/s | 150 |
+| Slide brake | Länge des Bremswegs | 0,5 bis 8 m | 3 |
+| Slide exit | Dauer des Absteigens | 0,1 bis 2 s | 0,5 |
+| Slide side | Seite der Rutsche, negativ = andere Seite | −1 bis 1 | −1 |
+| Slide offset | Lage des Einstiegs entlang der Wüste | −40 bis 40 m | 0 |
+| Slide across | Lage der Rutsche quer zur Wüste | −40 bis 40 m | 0 |
+| Lava glow | Schein der Lava | 0 bis 3 x | 1 |
+
+### Radio Station
+
+Funkstation, Schlange und Auswurf des Funkgeräts.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Radio count | Zahl der Radios in der Ruine | 1 bis 12 | 4 |
+| Tape count | Zahl der Kassettengeräte | 1 bis 12 | 3 |
+| Cd count | Zahl der CD-Geräte | 1 bis 12 | 3 |
+| Tv count | Zahl der Röhrenfernseher | 1 bis 12 | 4 |
+| Tower count | Zahl der Funkmasten | 1 bis 12 | 5 |
+| Serpent length | Länge der zweiköpfigen Schlange | 5 bis 16 m | 9 |
+| Belly width | Breite der Wölbung und ihrer Trefferfläche | 0,4 bis 2 m | 1,2 |
+| Belly depth | Tiefe der Wölbung und ihrer Trefferfläche | 0,4 bis 2 m | 0,85 |
+| Belly jump | Mindesthöhe des Sprungs auf die Wölbung | 0,03 bis 0,6 m | 0,15 |
+| Throat time | So lange wandert das Funkgerät durch den Hals | 0,1 bis 3 s | 0,65 |
+| Eject height | Höhe des Bogens beim Auswurf | 1 bis 8 m | 3 |
+| Eject time | Flugzeit des Funkgeräts bis in die Hand | 0,4 bis 4 s | 1,2 |
+| Right mouth | Das Funkgerät kommt aus dem rechten Maul | aus / an | aus |
+| Station gap | Abstand der Station zum Ende der Rutsche | 5 bis 13 m | 8 |
+| Station size | Größe der Geräte in der Station | 0,6 bis 1,6 x | 1 |
+| Radio scale | Größe des Funkgeräts | 0,3 bis 3 x | 1 |
+
+### Dragonfly
+
+Roboterlibelle, die zur Burg fliegt.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Fly wait min | Kürzeste Wartezeit auf die Libelle | 0 bis 720 s | 3 |
+| Fly wait max | Längste Wartezeit auf die Libelle | 0 bis 720 s | 8 |
+| Fly approach | Dauer des Anflugs | 1 bis 12 s | 4 |
+| Fly grab | Dauer des Zugreifens | 0,2 bis 4 s | 1 |
+| Rotor radius | Größe des Rotors | 1 bis 7 m | 3,5 |
+| Rotor rpm | Drehzahl des Rotors | 30 bis 900 rpm | 360 |
+| Fly altitude | Höhe von Anflug und Reiseflug, im Reiseflug mindestens 32 m | 12 bis 90 m | 32 |
+| Fly velocity | Reisetempo | 8 bis 90 m/s | 21 |
+| Fly depart | So lange fliegt sie nach dem Absetzen davon | 1 bis 12 s | 5 |
+| Fly scale | Größe der Libelle | 0,5 bis 2 x | 1 |
+| Fly clearance | Freier Raum, den sie über der Figur braucht | 3 bis 15 m | 5 |
+
+### Royal Audience
+
+Übergabe des Diamanten und Magie des Königs.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Court radius | Radius der Stelle vor dem Sitz, an der die Übergabe beginnt | 0,4 bis 4 m | 1,6 |
+| Court offset | Abstand dieser Stelle zur Königin | 0,5 bis 3 m | 1,3 |
+| Court height | Größter Höhenunterschied dabei | 0,2 bis 2 m | 1 |
+| Court offer | So lange tritt die Figur mit dem Diamanten heran | 0,1 bis 6 s | 1,3 |
+| Court take | So lange nimmt die Königin den Diamanten entgegen | 0,1 bis 6 s | 0,8 |
+| Court crown | So lange setzt sie ihn ins Diadem | 0,1 bis 6 s | 1,6 |
+| Court pause | Pause danach, bevor der König zaubert | 0,1 bis 6 s | 0,7 |
+| Jewel size | Größe des Diamanten bei der Übergabe | 0,4 bis 2 x | 1 |
+| Jewel flare | Dauer des Aufblitzens im Diadem | 0 bis 3 s | 0,5 |
+| Court spell | So lange trägt die Magie die Figur in die Zelle | 0,3 bis 8 s | 2 |
+| Court arc | Höhe dieses Bogens | 0 bis 5 m | 1,8 |
+
+### Cell Flight
+
+Eiszelle vom Schließen bis zur Landung.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Pod size | Größe der Eiszelle, mindestens 1,7 | 1 bis 3 x | 1,7 |
+| Pod open | Dauer des Öffnens | 0,1 bis 5 s | 0,5 |
+| Pod close | Dauer des Schließens | 0,1 bis 5 s | 0,5 |
+| Pod delay | Pause zwischen Schließen und Abschuss | 0,1 bis 5 s | 1,2 |
+| Pod boost | Dauer des Abschusses | 0,5 bis 8 s | 1,4 |
+| Pod journey | Dauer des Flugs durch das All | 4 bis 90 s | 15 |
+| Pod descent | Dauer des Landeanflugs | 0,5 bis 12 s | 1,7 |
+| Pod skid | Dauer des Ausrutschens nach dem Aufprall | 0 bis 6 s | 2,2 |
+| Pod accel | Beschleunigung beim Abschuss | 1 bis 60 m/s² | 60 |
+| Pod roll | Drehung der Zelle um die Längsachse | −240 bis 240 °/s | 95 |
+| Pod pitch | Drehung der Zelle um die Querachse | −240 bis 240 °/s | 32 |
+| Pod yaw | Drehung der Zelle um die Hochachse | −240 bis 240 °/s | 22 |
+| Pod wobble | Ausschlag des Zitterns | 0 bis 0,5 m | 0,12 |
+| Pod hz | Zitterbewegungen je Sekunde | 0 bis 12 Hz | 5 |
+| Pod impact | Stärke der Erschütterung bei einem Aufprall | 0 bis 3 x | 1 |
+| Pod bounce | Rückprall der Insassen an der Wand | 0 bis 0,95 x | 0,55 |
+| Pod drag | Dämpfung der Bewegung der Insassen | 0 bis 6 /s | 1,2 |
+| Pod speed | Höchsttempo der Insassen in der Zelle | 0,2 bis 8 m/s | 5 |
+| Pod gap | Mindestabstand der beiden Insassen | 0,4 bis 1,5 m | 0,7 |
+| Pod lag | So viel später reagiert der Inuit | 0 bis 1 s | 0,18 |
+
+### Panic
+
+Angst, Arme und Schreie der beiden Insassen.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Hero fear | Angst im Gesicht der Figur | 0 bis 100 % | 100 |
+| Hero arms | Ausschlag ihrer Arme | 0 bis 110 ° | 70 |
+| Hero hz | Fuchteln ihrer Arme je Sekunde | 0,2 bis 6 Hz | 2,4 |
+| Hero cry min | Kürzeste Pause zwischen zwei Schreien der Figur | 0,1 bis 8 s | 0,15 |
+| Hero cry max | Längste Pause zwischen zwei Schreien der Figur | 0,1 bis 8 s | 0,9 |
+| Inuit fear | Angst im Gesicht des Inuit | 0 bis 100 % | 100 |
+| Inuit arms | Ausschlag seiner Arme | 0 bis 110 ° | 70 |
+| Inuit hz | Fuchteln seiner Arme je Sekunde | 0,2 bis 6 Hz | 2,4 |
+| Inuit cry min | Kürzeste Pause zwischen zwei Schreien des Inuit | 0,1 bis 8 s | 0,2 |
+| Inuit cry max | Längste Pause zwischen zwei Schreien des Inuit | 0,1 bis 8 s | 1 |
+
+### Car Planet
+
+Fahrzeuge und Schlussbild.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Car count | Zahl der Schrottautos | 1 bis 40 | 7 |
+| Truck count | Zahl der LKWs | 1 bis 40 | 3 |
+| Bike count | Zahl der Motorräder | 1 bis 40 | 4 |
+| Toy count | Zahl der Bobbycars | 1 bis 40 | 2 |
+| Vehicle gap | Mindestabstand zwischen den Fahrzeugen | 1 bis 15 m | 4 |
+| Skid length | Länge der Rutschspur nach der Landung | 0 bis 30 m | 6 |
+| Final distance | Abstand der Kamera im Schlussbild | 4 bis 40 m | 12 |
+| Final delay | Zeit, bis der Schlusstext erscheint | 0 bis 10 s | 2 |
+| Vehicle scale | Größe aller Fahrzeuge | 0,5 bis 2 x | 1 |
+
+### Tools XYZ
+
+Feinversatz der Werkstatt und Werkzeuge.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Bench stand x | Werkstatt am Wrack: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Bench stand y | Werkstatt am Wrack: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Bench stand z | Werkstatt am Wrack: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Glass tool x | Lupe in der Hand: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Glass tool y | Lupe in der Hand: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Glass tool z | Lupe in der Hand: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Paper tool x | Notizblock in der Hand: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Paper tool y | Notizblock in der Hand: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Paper tool z | Notizblock in der Hand: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Pencil tool x | Stift in der Hand: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Pencil tool y | Stift in der Hand: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Pencil tool z | Stift in der Hand: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Spray mouth x | Austritt des Wassers am Schild: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Spray mouth y | Austritt des Wassers am Schild: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Spray mouth z | Austritt des Wassers am Schild: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+
+### Court XYZ
+
+Feinversatz bei Audienz und Eiszelle.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Hand relay x | Übergabepunkt an der Hand der Königin: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Hand relay y | Übergabepunkt an der Hand der Königin: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Hand relay z | Übergabepunkt an der Hand der Königin: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Crown gem x | Diamant im Diadem: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Crown gem y | Diamant im Diadem: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Crown gem z | Diamant im Diadem: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Pod left x | Platz der Figur in der Zelle: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Pod left y | Platz der Figur in der Zelle: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Pod left z | Platz der Figur in der Zelle: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Pod right x | Platz des Inuit in der Zelle: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Pod right y | Platz des Inuit in der Zelle: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Pod right z | Platz des Inuit in der Zelle: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Pod launch x | Startpunkt der Zelle: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Pod launch y | Startpunkt der Zelle: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Pod launch z | Startpunkt der Zelle: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Pod land x | Landepunkt der Zelle: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Pod land y | Landepunkt der Zelle: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Pod land z | Landepunkt der Zelle: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+
+### World XYZ
+
+Feinversatz von Station, Schlange und Fahrzeugen.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Ruin set x | Geräte der Funkstation: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Ruin set y | Geräte der Funkstation: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Ruin set z | Geräte der Funkstation: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Serpent set x | Zweiköpfige Schlange: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Serpent set y | Zweiköpfige Schlange: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Serpent set z | Zweiköpfige Schlange: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Car set x | Schrottautos: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Car set y | Schrottautos: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Car set z | Schrottautos: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Truck set x | LKWs: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Truck set y | LKWs: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Truck set z | LKWs: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Bike set x | Motorräder: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Bike set y | Motorräder: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Bike set z | Motorräder: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Toy set x | Bobbycars: Verschiebung seitlich | −5 bis 5 m | 0 |
+| Toy set y | Bobbycars: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Toy set z | Bobbycars: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+
+### Cam Strike
+
+Kamera beim Blitzeinschlag.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Impact view distance | Faktor auf den Abstand der Kamera beim Blitzeinschlag | 0,25 bis 4 x | 1 |
+| Impact view height | Zusätzliche Höhe der Kamera beim Blitzeinschlag | −5 bis 20 m | 0 |
+| Impact view fov | Bildwinkel beim Blitzeinschlag | 30 bis 100 ° | 55 |
+| Impact view shake | Faktor auf das Wackeln beim Blitzeinschlag, entfällt bei reduzierter Bewegung | 0 bis 2 x | 1 |
+| Impact view roll | Zusätzliche Seitenneigung beim Blitzeinschlag, entfällt bei reduzierter Bewegung | −30 bis 30 ° | 0 |
+| Impact view focus | Verschiebt den Blickpunkt nach oben oder unten beim Blitzeinschlag | −5 bis 5 m | 0 |
+| Impact view blend | Dauer der Überblendung in diese Ansicht beim Blitzeinschlag | 0 bis 3 s | 0,3 |
+| Impact view pan | Dreht die Kamera um das Motiv beim Blitzeinschlag | −180 bis 180 ° | 0 |
+
+### Cam Rescue
+
+Kamera beim Rettungsversuch.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Rescue view distance | Faktor auf den Abstand der Kamera beim Rettungsversuch | 0,25 bis 4 x | 1 |
+| Rescue view height | Zusätzliche Höhe der Kamera beim Rettungsversuch | −5 bis 20 m | 0 |
+| Rescue view fov | Bildwinkel beim Rettungsversuch | 30 bis 100 ° | 55 |
+| Rescue view shake | Faktor auf das Wackeln beim Rettungsversuch, entfällt bei reduzierter Bewegung | 0 bis 2 x | 1 |
+| Rescue view roll | Zusätzliche Seitenneigung beim Rettungsversuch, entfällt bei reduzierter Bewegung | −30 bis 30 ° | 0 |
+| Rescue view focus | Verschiebt den Blickpunkt nach oben oder unten beim Rettungsversuch | −5 bis 5 m | 0 |
+| Rescue view blend | Dauer der Überblendung in diese Ansicht beim Rettungsversuch | 0 bis 3 s | 0,3 |
+| Rescue view pan | Dreht die Kamera um das Motiv beim Rettungsversuch | −180 bis 180 ° | 0 |
+
+### Cam Slide
+
+Kamera auf der Lavarutsche.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Ride view distance | Faktor auf den Abstand der Kamera auf der Lavarutsche | 0,25 bis 4 x | 1 |
+| Ride view height | Zusätzliche Höhe der Kamera auf der Lavarutsche | −5 bis 20 m | 0 |
+| Ride view fov | Bildwinkel auf der Lavarutsche | 30 bis 100 ° | 55 |
+| Ride view shake | Faktor auf das Wackeln auf der Lavarutsche, entfällt bei reduzierter Bewegung | 0 bis 2 x | 1 |
+| Ride view roll | Zusätzliche Seitenneigung auf der Lavarutsche, entfällt bei reduzierter Bewegung | −30 bis 30 ° | 0 |
+| Ride view focus | Verschiebt den Blickpunkt nach oben oder unten auf der Lavarutsche | −5 bis 5 m | 0 |
+| Ride view blend | Dauer der Überblendung in diese Ansicht auf der Lavarutsche | 0 bis 3 s | 0,3 |
+| Ride view pan | Dreht die Kamera um das Motiv auf der Lavarutsche | −180 bis 180 ° | 0 |
+
+### Cam Radio
+
+Kamera beim Auswurf des Funkgeräts.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Radio view distance | Faktor auf den Abstand der Kamera beim Auswurf des Funkgeräts | 0,25 bis 4 x | 1 |
+| Radio view height | Zusätzliche Höhe der Kamera beim Auswurf des Funkgeräts | −5 bis 20 m | 0 |
+| Radio view fov | Bildwinkel beim Auswurf des Funkgeräts | 30 bis 100 ° | 55 |
+| Radio view shake | Faktor auf das Wackeln beim Auswurf des Funkgeräts, entfällt bei reduzierter Bewegung | 0 bis 2 x | 1 |
+| Radio view roll | Zusätzliche Seitenneigung beim Auswurf des Funkgeräts, entfällt bei reduzierter Bewegung | −30 bis 30 ° | 0 |
+| Radio view focus | Verschiebt den Blickpunkt nach oben oder unten beim Auswurf des Funkgeräts | −5 bis 5 m | 0 |
+| Radio view blend | Dauer der Überblendung in diese Ansicht beim Auswurf des Funkgeräts | 0 bis 3 s | 0,3 |
+| Radio view pan | Dreht die Kamera um das Motiv beim Auswurf des Funkgeräts | −180 bis 180 ° | 0 |
+
+### Cam Jewel
+
+Kamera bei der Übergabe.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Gift view distance | Faktor auf den Abstand der Kamera bei der Übergabe des Diamanten | 0,25 bis 4 x | 1 |
+| Gift view height | Zusätzliche Höhe der Kamera bei der Übergabe des Diamanten | −5 bis 20 m | 0 |
+| Gift view fov | Bildwinkel bei der Übergabe des Diamanten | 30 bis 100 ° | 55 |
+| Gift view shake | Faktor auf das Wackeln bei der Übergabe des Diamanten, entfällt bei reduzierter Bewegung | 0 bis 2 x | 1 |
+| Gift view roll | Zusätzliche Seitenneigung bei der Übergabe des Diamanten, entfällt bei reduzierter Bewegung | −30 bis 30 ° | 0 |
+| Gift view focus | Verschiebt den Blickpunkt nach oben oder unten bei der Übergabe des Diamanten | −5 bis 5 m | 0 |
+| Gift view blend | Dauer der Überblendung in diese Ansicht bei der Übergabe des Diamanten | 0 bis 3 s | 0,3 |
+| Gift view pan | Dreht die Kamera um das Motiv bei der Übergabe des Diamanten | −180 bis 180 ° | 0 |
+
+### Cam Spell
+
+Kamera bei der Königsmagie.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Magic view distance | Faktor auf den Abstand der Kamera bei der Königsmagie | 0,25 bis 4 x | 1 |
+| Magic view height | Zusätzliche Höhe der Kamera bei der Königsmagie | −5 bis 20 m | 0 |
+| Magic view fov | Bildwinkel bei der Königsmagie | 30 bis 100 ° | 55 |
+| Magic view shake | Faktor auf das Wackeln bei der Königsmagie, entfällt bei reduzierter Bewegung | 0 bis 2 x | 1 |
+| Magic view roll | Zusätzliche Seitenneigung bei der Königsmagie, entfällt bei reduzierter Bewegung | −30 bis 30 ° | 0 |
+| Magic view focus | Verschiebt den Blickpunkt nach oben oder unten bei der Königsmagie | −5 bis 5 m | 0 |
+| Magic view blend | Dauer der Überblendung in diese Ansicht bei der Königsmagie | 0 bis 3 s | 0,3 |
+| Magic view pan | Dreht die Kamera um das Motiv bei der Königsmagie | −180 bis 180 ° | 0 |
+
+### Cam Flight
+
+Kamera im Flug der Eiszelle.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Space view distance | Faktor auf den Abstand der Kamera im Flug der Eiszelle | 0,25 bis 4 x | 1 |
+| Space view height | Zusätzliche Höhe der Kamera im Flug der Eiszelle | −5 bis 20 m | 0 |
+| Space view fov | Bildwinkel im Flug der Eiszelle | 30 bis 100 ° | 55 |
+| Space view shake | Faktor auf das Wackeln im Flug der Eiszelle, entfällt bei reduzierter Bewegung | 0 bis 2 x | 1 |
+| Space view roll | Zusätzliche Seitenneigung im Flug der Eiszelle, entfällt bei reduzierter Bewegung | −30 bis 30 ° | 0 |
+| Space view focus | Verschiebt den Blickpunkt nach oben oder unten im Flug der Eiszelle | −5 bis 5 m | 0 |
+| Space view blend | Dauer der Überblendung in diese Ansicht im Flug der Eiszelle | 0 bis 3 s | 0,3 |
+| Space view pan | Dreht die Kamera um das Motiv im Flug der Eiszelle | −180 bis 180 ° | 0 |
+
+### Cam Planet
+
+Kamera auf dem Autoplaneten.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Ground view distance | Faktor auf den Abstand der Kamera auf dem Autoplaneten | 0,25 bis 4 x | 1 |
+| Ground view height | Zusätzliche Höhe der Kamera auf dem Autoplaneten | −5 bis 20 m | 0 |
+| Ground view fov | Bildwinkel auf dem Autoplaneten | 30 bis 100 ° | 55 |
+| Ground view shake | Faktor auf das Wackeln auf dem Autoplaneten, entfällt bei reduzierter Bewegung | 0 bis 2 x | 1 |
+| Ground view roll | Zusätzliche Seitenneigung auf dem Autoplaneten, entfällt bei reduzierter Bewegung | −30 bis 30 ° | 0 |
+| Ground view focus | Verschiebt den Blickpunkt nach oben oder unten auf dem Autoplaneten | −5 bis 5 m | 0 |
+| Ground view blend | Dauer der Überblendung in diese Ansicht auf dem Autoplaneten | 0 bis 3 s | 0,3 |
+| Ground view pan | Dreht die Kamera um das Motiv auf dem Autoplaneten | −180 bis 180 ° | 0 |
+
+### SFX Storm
+
+Klänge von Werkstatt und Unwetter.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Build snap gain | Einrasten der Werkstatt: Lautstärke | 0 bis 2 x | 0,7 |
+| Build snap range | Einrasten der Werkstatt: Hörweite | 1 bis 100 m | 50 |
+| Build snap fade | Einrasten der Werkstatt: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Build snap pause | Einrasten der Werkstatt: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Storm hit gain | Donner beim Einschlag: Lautstärke | 0 bis 2 x | 0,7 |
+| Storm hit range | Donner beim Einschlag: Hörweite | 1 bis 100 m | 50 |
+| Storm hit fade | Donner beim Einschlag: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Storm hit pause | Donner beim Einschlag: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Mast snap gain | Bruch der Antenne: Lautstärke | 0 bis 2 x | 0,7 |
+| Mast snap range | Bruch der Antenne: Hörweite | 1 bis 100 m | 50 |
+| Mast snap fade | Bruch der Antenne: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Mast snap pause | Bruch der Antenne: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Duel cold gain | Bibbern im Unwetter: Lautstärke | 0 bis 2 x | 0,7 |
+| Duel cold range | Bibbern im Unwetter: Hörweite | 1 bis 100 m | 50 |
+| Duel cold fade | Bibbern im Unwetter: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Duel cold pause | Bibbern im Unwetter: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Rain loop gain | Regen im Duell: Lautstärke | 0 bis 2 x | 0,7 |
+| Rain loop range | Regen im Duell: Hörweite | 1 bis 100 m | 50 |
+| Rain loop fade | Regen im Duell: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Rain loop pause | Regen im Duell: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+
+### SFX Desert
+
+Klänge von Wüste und Libelle.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Spray hiss gain | Wasserstrahl des Schilds: Lautstärke | 0 bis 2 x | 0,7 |
+| Spray hiss range | Wasserstrahl des Schilds: Hörweite | 1 bis 100 m | 50 |
+| Spray hiss fade | Wasserstrahl des Schilds: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Spray hiss pause | Wasserstrahl des Schilds: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Lava hiss gain | Zischen der Lava: Lautstärke | 0 bis 2 x | 0,7 |
+| Lava hiss range | Zischen der Lava: Hörweite | 1 bis 100 m | 50 |
+| Lava hiss fade | Zischen der Lava: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Lava hiss pause | Zischen der Lava: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Snake pop gain | Auswurf aus der Schlange: Lautstärke | 0 bis 2 x | 0,7 |
+| Snake pop range | Auswurf aus der Schlange: Hörweite | 1 bis 100 m | 50 |
+| Snake pop fade | Auswurf aus der Schlange: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Snake pop pause | Auswurf aus der Schlange: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Radio catch gain | Fang des Funkgeräts: Lautstärke | 0 bis 2 x | 0,7 |
+| Radio catch range | Fang des Funkgeräts: Hörweite | 1 bis 100 m | 50 |
+| Radio catch fade | Fang des Funkgeräts: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Radio catch pause | Fang des Funkgeräts: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Rotor loop gain | Rotor der Libelle: Lautstärke | 0 bis 2 x | 0,7 |
+| Rotor loop range | Rotor der Libelle: Hörweite | 1 bis 100 m | 50 |
+| Rotor loop fade | Rotor der Libelle: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Rotor loop pause | Rotor der Libelle: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Servo grip gain | Greifer der Libelle: Lautstärke | 0 bis 2 x | 0,7 |
+| Servo grip range | Greifer der Libelle: Hörweite | 1 bis 100 m | 50 |
+| Servo grip fade | Greifer der Libelle: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Servo grip pause | Greifer der Libelle: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+
+### SFX Court
+
+Klänge von Audienz und Zellenflug.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Gem click gain | Diamant rastet im Diadem ein: Lautstärke | 0 bis 2 x | 0,7 |
+| Gem click range | Diamant rastet im Diadem ein: Hörweite | 1 bis 100 m | 50 |
+| Gem click fade | Diamant rastet im Diadem ein: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Gem click pause | Diamant rastet im Diadem ein: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| King pull gain | Magie des Königs: Lautstärke | 0 bis 2 x | 0,7 |
+| King pull range | Magie des Königs: Hörweite | 1 bis 100 m | 50 |
+| King pull fade | Magie des Königs: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| King pull pause | Magie des Königs: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Pod slam gain | Schlag gegen die Zellwand: Lautstärke | 0 bis 2 x | 0,7 |
+| Pod slam range | Schlag gegen die Zellwand: Hörweite | 1 bis 100 m | 50 |
+| Pod slam fade | Schlag gegen die Zellwand: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Pod slam pause | Schlag gegen die Zellwand: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Hero yell gain | Schreie der Figur: Lautstärke | 0 bis 2 x | 0,7 |
+| Hero yell range | Schreie der Figur: Hörweite | 1 bis 100 m | 50 |
+| Hero yell fade | Schreie der Figur: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Hero yell pause | Schreie der Figur: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Inuit yell gain | Schreie des Inuit: Lautstärke | 0 bis 2 x | 0,7 |
+| Inuit yell range | Schreie des Inuit: Hörweite | 1 bis 100 m | 50 |
+| Inuit yell fade | Schreie des Inuit: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Inuit yell pause | Schreie des Inuit: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+| Pod crash gain | Aufprall der Eiszelle: Lautstärke | 0 bis 2 x | 0,7 |
+| Pod crash range | Aufprall der Eiszelle: Hörweite | 1 bis 100 m | 50 |
+| Pod crash fade | Aufprall der Eiszelle: Dauer des Ein- und Ausblendens | 0 bis 5 s | 0,15 |
+| Pod crash pause | Aufprall der Eiszelle: Mindestpause bis zur Wiederholung | 0 bis 15 s | 0 |
+
+### FX Weather
+
+Teilchen für Nebel, Funken, Frost und Dampf.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Mist level | Atemnebel in der Kälte: Deckkraft, 0 = aus | 0 bis 3 x | 1 |
+| Mist hue | Atemnebel in der Kälte: Verschiebt den Farbton | −180 bis 180 ° | 0 |
+| Mist reach | Atemnebel in der Kälte: Sichtweite | 0 bis 60 m | 40 |
+| Mist duration | Atemnebel in der Kälte: Lebensdauer eines Teilchens | 0 bis 12 s | 1 |
+| Mist budget | Atemnebel in der Kälte: Höchstzahl der Teilchen, bei einfacher Grafik rund ein Drittel | 0 bis 200 | 24 |
+| Ember fx level | Funken am wegfliegenden Mast: Deckkraft, 0 = aus | 0 bis 3 x | 1 |
+| Ember fx hue | Funken am wegfliegenden Mast: Verschiebt den Farbton | −180 bis 180 ° | 0 |
+| Ember fx reach | Funken am wegfliegenden Mast: Sichtweite | 0 bis 60 m | 40 |
+| Ember fx duration | Funken am wegfliegenden Mast: Lebensdauer eines Teilchens | 0 bis 12 s | 1 |
+| Ember fx budget | Funken am wegfliegenden Mast: Höchstzahl der Teilchen, bei einfacher Grafik rund ein Drittel | 0 bis 200 | 24 |
+| Frost fx level | Kältenebel der Eiszelle: Deckkraft, 0 = aus | 0 bis 3 x | 1 |
+| Frost fx hue | Kältenebel der Eiszelle: Verschiebt den Farbton | −180 bis 180 ° | 0 |
+| Frost fx reach | Kältenebel der Eiszelle: Sichtweite | 0 bis 60 m | 40 |
+| Frost fx duration | Kältenebel der Eiszelle: Lebensdauer eines Teilchens | 0 bis 12 s | 1 |
+| Frost fx budget | Kältenebel der Eiszelle: Höchstzahl der Teilchen, bei einfacher Grafik rund ein Drittel | 0 bis 200 | 24 |
+| Steam fx level | Dampf an der Rutsche: Deckkraft, 0 = aus | 0 bis 3 x | 1 |
+| Steam fx hue | Dampf an der Rutsche: Verschiebt den Farbton | −180 bis 180 ° | 0 |
+| Steam fx reach | Dampf an der Rutsche: Sichtweite | 0 bis 60 m | 40 |
+| Steam fx duration | Dampf an der Rutsche: Lebensdauer eines Teilchens | 0 bis 12 s | 1 |
+| Steam fx budget | Dampf an der Rutsche: Höchstzahl der Teilchen, bei einfacher Grafik rund ein Drittel | 0 bis 200 | 24 |
+
+### FX Story
+
+Teilchen für Staub, Lichtbögen und Sprühnebel.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Dust fx level | Staub bei Landung und Bodennähe: Deckkraft, 0 = aus | 0 bis 3 x | 1 |
+| Dust fx hue | Staub bei Landung und Bodennähe: Verschiebt den Farbton | −180 bis 180 ° | 0 |
+| Dust fx reach | Staub bei Landung und Bodennähe: Sichtweite | 0 bis 60 m | 40 |
+| Dust fx duration | Staub bei Landung und Bodennähe: Lebensdauer eines Teilchens | 0 bis 12 s | 1 |
+| Dust fx budget | Staub bei Landung und Bodennähe: Höchstzahl der Teilchen, bei einfacher Grafik rund ein Drittel | 0 bis 200 | 24 |
+| Arc fx level | Lichtbögen von Blitz und Magie: Deckkraft, 0 = aus | 0 bis 3 x | 1 |
+| Arc fx hue | Lichtbögen von Blitz und Magie: Verschiebt den Farbton | −180 bis 180 ° | 0 |
+| Arc fx reach | Lichtbögen von Blitz und Magie: Sichtweite | 0 bis 60 m | 40 |
+| Arc fx duration | Lichtbögen von Blitz und Magie: Lebensdauer eines Teilchens | 0 bis 12 s | 1 |
+| Arc fx budget | Lichtbögen von Blitz und Magie: Höchstzahl der Teilchen, bei einfacher Grafik rund ein Drittel | 0 bis 200 | 24 |
+| Plume fx level | Sprühnebel am Schildkrötenschild: Deckkraft, 0 = aus | 0 bis 3 x | 1 |
+| Plume fx hue | Sprühnebel am Schildkrötenschild: Verschiebt den Farbton | −180 bis 180 ° | 0 |
+| Plume fx reach | Sprühnebel am Schildkrötenschild: Sichtweite | 0 bis 60 m | 40 |
+| Plume fx duration | Sprühnebel am Schildkrötenschild: Lebensdauer eines Teilchens | 0 bis 12 s | 1 |
+| Plume fx budget | Sprühnebel am Schildkrötenschild: Höchstzahl der Teilchen, bei einfacher Grafik rund ein Drittel | 0 bis 200 | 24 |
+
+### Story hints
+
+Dauer und Sichtweite der Hinweise zur Reise.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Need shell notice | Anzeigedauer des Hinweises, dass für die Rutsche der Schild fehlt, 0 = aus | 0 bis 15 s | 3 |
+| Find radio notice | Anzeigedauer des Hinweises, das Funkgerät zu suchen, 0 = aus | 0 bis 15 s | 6 |
+| Belly notice | Anzeigedauer des Hinweises auf die Wölbung in der Schlange, 0 = aus | 0 bis 15 s | 3 |
+| Wait radio notice | Anzeigedauer des Hinweises, auf die Abholung zu warten, 0 = aus | 0 bis 15 s | 3 |
+| Clear sky notice | Anzeigedauer des Hinweises, unter freien Himmel zu gehen, 0 = aus | 0 bis 15 s | 3 |
+| Queen notice | Anzeigedauer des Hinweises auf die Königin, 0 = aus | 0 bis 15 s | 5 |
+| Shell reminder | Frühestens nach dieser Zeit erscheint der Schildhinweis erneut | 0,1 bis 60 s | 4 |
+| Signal reminder | Frühestens nach dieser Zeit erscheint der Himmelhinweis erneut | 0,1 bis 60 s | 5 |
+| Belly notice range | Ab diesem Abstand zur Schlange erscheint der Hinweis auf die Wölbung | 1 bis 25 m | 7 |
+| Route icon | Zeigt den Weg zum Funkgerät im Kompass | aus / an | an |
+| Marker power | Helligkeit der Markierung an der Station | 0 bis 2 x | 0,6 |
+| Station range | Sichtweite der Funkstation | 25 bis 250 m | 105 |
+| Course range | Sichtweite der Lavarutsche | 25 bis 250 m | 100 |
+
+### Air details
+
+Feinheiten von Wetter, Mast und Griff.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Grip height | Höhe der Griffpunkte an der Figur, wenn sie getragen wird | 0,7 bis 2 m | 1,39 |
+| Grip width | Seitlicher Abstand der Griffpunkte | 0,1 bis 0,6 m | 0,26 |
+| Grip depth | Griffpunkte nach vorne oder hinten | −0,5 bis 0,5 m | 0 |
+| Fly start x | Startpunkt der Libelle seitlich zur Figur | −90 bis 90 m | −35 |
+| Fly start z | Startpunkt der Libelle vor der Figur | −90 bis 90 m | 48 |
+| Mast recoil | Wackeln der Kamera beim Bruch der Antenne | 0 bis 0,5 x | 0,19 |
+| Bolt width | Breite des Blitzstrahls | 0,01 bis 0,3 m | 0,105 |
+| Storm flash | Helligkeit des Bildschirmblitzes im Unwetter | 0 bis 0,8 x | 0,25 |
+| Cold mist | Stärke des Atemnebels in der Kälte | 0 bis 1 x | 0,12 |
+| Sky streak | Länge der Regenstreifen | 0,1 bis 2 m | 0,37 |
+| Sky flake | Größe der Schneeflocken | 0,005 bis 0,15 m | 0,042 |
+| Sky rain pace | Falltempo des Regens | 0,1 bis 5 x | 1,4 |
+| Sky snow pace | Falltempo des Schnees | 0,1 bis 5 x | 0,34 |
+
+### Flight details
+
+Feinheiten von Zellenflug und Audienz.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Star streaks | Zahl der Sternstreifen im Zellenflug | 0 bis 200 | 76 |
+| Planet count | Zahl der Planeten auf der Strecke | 0 bis 12 | 5 |
+| Star length | Länge der Sternstreifen | 0,1 bis 5 m | 1,75 |
+| Pod approach | Höhe und Entfernung, aus der die Zelle zur Landung ansetzt | 24 bis 300 m | 105 |
+| Pod forward | Vorwärtstempo beim Abschuss aus der Burg | 0 bis 60 m/s | 26 |
+| Pod jolt | Kraft, die die Insassen im Flug durchschüttelt | 0 bis 4 x | 1 |
+| Pod restitution delay | Mindestpause zwischen zwei Aufprallgeräuschen der Insassen | 0,05 bis 1 s | 0,22 |
+| Pod hop | Höhe der Hüpfer beim Ausrutschen | 0 bis 3 m | 0,65 |
+| Jewel reach | Abstand zur Königin, aus dem die Figur den Diamanten reicht | 0,45 bis 1,3 m | 0,85 |
+| Beam width | Breite des Strahls aus dem Zepter des Königs | 0,01 bis 0,3 m | 0,06 |
+| Panic face | Größe der angstverzerrten Gesichter | 0,6 bis 1,5 x | 1 |
+| Sky turn | Derzeit ohne Wirkung, der Wert wird im Code nicht gelesen | 0 bis 5 x | 1,1 |
+
+### Tool poses
+
+Drehung und Größe von Lupe, Block, Stift und Schildzeichen.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Field lens pitch | Lupe: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Field lens yaw | Lupe: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Field lens roll | Lupe: Seitenneigung | −180 bis 180 ° | 0 |
+| Field lens factor | Lupe: Größenfaktor | 0,25 bis 4 x | 1 |
+| Field pad pitch | Notizblock: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Field pad yaw | Notizblock: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Field pad roll | Notizblock: Seitenneigung | −180 bis 180 ° | 0 |
+| Field pad factor | Notizblock: Größenfaktor | 0,25 bis 4 x | 1 |
+| Field pen pitch | Stift: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Field pen yaw | Stift: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Field pen roll | Stift: Seitenneigung | −180 bis 180 ° | 0 |
+| Field pen factor | Stift: Größenfaktor | 0,25 bis 4 x | 1 |
+| Shell sign pitch | Schildzeichen: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Shell sign yaw | Schildzeichen: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Shell sign roll | Schildzeichen: Seitenneigung | −180 bis 180 ° | 0 |
+| Shell sign factor | Schildzeichen: Größenfaktor | 0,25 bis 4 x | 1 |
+| Shell sign shift x | Schildzeichen: Verschiebung zur Seite | −5 bis 5 m | 0 |
+| Shell sign shift y | Schildzeichen: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Shell sign shift z | Schildzeichen: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+
+### Ruin poses
+
+Drehung, Größe und Lage der Geräte in der Station.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Ruin radio pitch | Radio der Ruine: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Ruin radio yaw | Radio der Ruine: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Ruin radio roll | Radio der Ruine: Seitenneigung | −180 bis 180 ° | 0 |
+| Ruin radio factor | Radio der Ruine: Größenfaktor | 0,25 bis 4 x | 1 |
+| Ruin radio shift x | Radio der Ruine: Verschiebung zur Seite | −5 bis 5 m | 0 |
+| Ruin radio shift y | Radio der Ruine: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Ruin radio shift z | Radio der Ruine: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Ruin tape pitch | Kassettengerät: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Ruin tape yaw | Kassettengerät: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Ruin tape roll | Kassettengerät: Seitenneigung | −180 bis 180 ° | 0 |
+| Ruin tape factor | Kassettengerät: Größenfaktor | 0,25 bis 4 x | 1 |
+| Ruin tape shift x | Kassettengerät: Verschiebung zur Seite | −5 bis 5 m | 0 |
+| Ruin tape shift y | Kassettengerät: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Ruin tape shift z | Kassettengerät: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Ruin c d pitch | CD-Gerät: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Ruin c d yaw | CD-Gerät: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Ruin c d roll | CD-Gerät: Seitenneigung | −180 bis 180 ° | 0 |
+| Ruin c d factor | CD-Gerät: Größenfaktor | 0,25 bis 4 x | 1 |
+| Ruin c d shift x | CD-Gerät: Verschiebung zur Seite | −5 bis 5 m | 0 |
+| Ruin c d shift y | CD-Gerät: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Ruin c d shift z | CD-Gerät: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Ruin tube pitch | Röhrenfernseher: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Ruin tube yaw | Röhrenfernseher: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Ruin tube roll | Röhrenfernseher: Seitenneigung | −180 bis 180 ° | 0 |
+| Ruin tube factor | Röhrenfernseher: Größenfaktor | 0,25 bis 4 x | 1 |
+| Ruin tube shift x | Röhrenfernseher: Verschiebung zur Seite | −5 bis 5 m | 0 |
+| Ruin tube shift y | Röhrenfernseher: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Ruin tube shift z | Röhrenfernseher: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Ruin mast pitch | Funkmast der Ruine: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Ruin mast yaw | Funkmast der Ruine: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Ruin mast roll | Funkmast der Ruine: Seitenneigung | −180 bis 180 ° | 0 |
+| Ruin mast factor | Funkmast der Ruine: Größenfaktor | 0,25 bis 4 x | 1 |
+| Ruin mast shift x | Funkmast der Ruine: Verschiebung zur Seite | −5 bis 5 m | 0 |
+| Ruin mast shift y | Funkmast der Ruine: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Ruin mast shift z | Funkmast der Ruine: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+| Rescue radio pitch | Funkgerät: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Rescue radio yaw | Funkgerät: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Rescue radio roll | Funkgerät: Seitenneigung | −180 bis 180 ° | 0 |
+| Rescue radio factor | Funkgerät: Größenfaktor | 0,25 bis 4 x | 1 |
+| Rescue radio shift x | Funkgerät: Verschiebung zur Seite | −5 bis 5 m | 0 |
+| Rescue radio shift y | Funkgerät: Verschiebung in der Höhe | −5 bis 5 m | 0 |
+| Rescue radio shift z | Funkgerät: Verschiebung nach vorne oder hinten | −5 bis 5 m | 0 |
+
+### Motor poses
+
+Drehung und Größe der Fahrzeuge.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Little car pitch | Schrottauto: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Little car yaw | Schrottauto: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Little car roll | Schrottauto: Seitenneigung | −180 bis 180 ° | 0 |
+| Little car factor | Schrottauto: Größenfaktor | 0,25 bis 4 x | 1 |
+| Big rig pitch | LKW: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Big rig yaw | LKW: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Big rig roll | LKW: Seitenneigung | −180 bis 180 ° | 0 |
+| Big rig factor | LKW: Größenfaktor | 0,25 bis 4 x | 1 |
+| Motor bike pitch | Motorrad: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Motor bike yaw | Motorrad: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Motor bike roll | Motorrad: Seitenneigung | −180 bis 180 ° | 0 |
+| Motor bike factor | Motorrad: Größenfaktor | 0,25 bis 4 x | 1 |
+| Ride toy pitch | Bobbycar: Neigung nach vorne oder hinten | −180 bis 180 ° | 0 |
+| Ride toy yaw | Bobbycar: Drehung um die Hochachse | −180 bis 180 ° | 0 |
+| Ride toy roll | Bobbycar: Seitenneigung | −180 bis 180 ° | 0 |
+| Ride toy factor | Bobbycar: Größenfaktor | 0,25 bis 4 x | 1 |
+
+### Gestures
+
+Die vier Handgriffe des Erfinder-Affen.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Lens ease in | Lupe: Dauer, bis die Hände in der Haltung sind | 0 bis 3 s | 0,2 |
+| Lens ease out | Lupe: Dauer der Rückkehr | 0 bis 3 s | 0,2 |
+| Lens reach | Lupe: Wie weit die Hände nach vorne gehen | 0,1 bis 4 x | 1 |
+| Lens pace | Lupe: Tempo der Handbewegung | 0,1 bis 4 x | 1 |
+| Study ease in | Nachlesen: Dauer, bis die Hände in der Haltung sind | 0 bis 3 s | 0,2 |
+| Study ease out | Nachlesen: Dauer der Rückkehr | 0 bis 3 s | 0,2 |
+| Study reach | Nachlesen: Wie weit die Hände nach vorne gehen | 0,1 bis 4 x | 1 |
+| Study pace | Nachlesen: Tempo der Handbewegung | 0,1 bis 4 x | 1 |
+| Notes ease in | Notieren: Dauer, bis die Hände in der Haltung sind | 0 bis 3 s | 0,2 |
+| Notes ease out | Notieren: Dauer der Rückkehr | 0 bis 3 s | 0,2 |
+| Notes reach | Notieren: Wie weit die Hände nach vorne gehen | 0,1 bis 4 x | 1 |
+| Notes pace | Notieren: Tempo der Handbewegung | 0,1 bis 4 x | 1 |
+| Scratch ease in | Kopfkratzen: Dauer, bis die Hände in der Haltung sind | 0 bis 3 s | 0,2 |
+| Scratch ease out | Kopfkratzen: Dauer der Rückkehr | 0 bis 3 s | 0,2 |
+| Scratch reach | Kopfkratzen: Wie weit die Hände nach vorne gehen | 0,1 bis 4 x | 1 |
+| Scratch pace | Kopfkratzen: Tempo der Handbewegung | 0,1 bis 4 x | 1 |
+
+### Wreck and Flight
+
+Feuer am Wrack, Beben, Sicht und Verhalten im Flug.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Fire sound at the wreck | Lautstärke des Feuers am Wrack | 0 bis 2 x | 0,55 |
+| Fire heard up to | So weit ist das Feuer zu hören | 5 bis 80 m | 30 |
+| Animals keep clear of the wreck by | Zusätzlicher Abstand, den Tiere zum Wrack halten | −1 bis 3 m | 0,35 |
+| Quake when the dragon appears | Stärke des Bebens, wenn der Drache erscheint | 0 bis 1 x | 0,42 |
+| Quake fades after | So lange klingt das Beben nach | 0,1 bis 6 s | 2,6 |
+| Quake for the robot dragonfly too | Beben auch bei der Roboterlibelle | aus / an | aus |
+| Stable view from the air | Stabile Darstellung der Welt aus der Höhe | aus / an | an |
+| Plants and rocks seen from the air | Sichtweite für Pflanzen und Felsen im Flug | 80 bis 440 m | 300 |
+| Grass seen from the air | Sichtweite für Gras im Flug | 0 bis 200 m | 95 |
+| Small scenery seen from the air | Sichtweite für kleine Dekoration im Flug | 40 bis 300 m | 170 |
+| Animals seen from the air | Sichtweite für Tiere im Flug | 40 bis 250 m | 130 |
+| Soft edge of the view | Breite des weichen Übergangs am Rand der Sicht | 0,02 bis 0,6 x | 0,22 |
+| Camera ignores trees and walls in flight | Die Kamera ignoriert im Flug Bäume und Wände | aus / an | an |
+| Camera above the ground in flight | Mindesthöhe der Kamera über dem Boden im Flug | 0,3 bis 5 m | 1,1 |
+| Camera blend after the flight | Dauer des Übergangs zur normalen Kamera nach dem Flug | 0,05 bis 3 s | 0,8 |
+| Dragonfly acceleration | Beschleunigung der Libelle | 1 bis 20 m/s² | 5 |
+| Dragonfly nose down at full speed | Neigung nach vorne bei vollem Tempo | 0 bis 40 ° | 13 |
+| Dragonfly nose moves with acceleration | Nicken beim Beschleunigen und Bremsen | 0 bis 40 ° | 12 |
+| Dragonfly bank in turns | Schräglage in Kurven | 0 bis 50 ° | 24 |
+| Dragonfly turning | Wendigkeit | 0,5 bis 8 x | 2,4 |
+| Dragonfly tilt speed | Wie schnell sie ihre Neigung ändert | 0,5 bis 8 x | 2,2 |
+| Dragonfly sway while hovering | Schwanken beim Schweben | 0 bis 10 ° | 3 |
+| Fists on arrival in the knight universe | Bei der Ankunft im Ritteruniversum sind die Fäuste ausgerüstet | aus / an | an |
+| Castle canister grants level points | Der Kanister in der Burg gibt Levelpunkte | aus / an | an |
+
+### Turtle Shield
+
+Abwehr mit dem Schild und Schadensanteil je Gegner.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Block sound | Lautstärke eines Treffers auf den Schild | 0 bis 2 x | 1 |
+| Sparks on a block | Zahl der Funken dabei | 0 bis 60 | 16 |
+| Pushback left after a block | Anteil des Rückstoßes, der trotz Schild bleibt | 0 bis 1 x | 0,35 |
+| Blocked: bee | Biene: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: fox | Fuchs: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: squirrel | Eichhörnchen: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: beetle | Käfer: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: wolf | Wolf: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
+| Blocked: crab | Krabbe: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: fish | Fisch: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: gorilla | Gorilla: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 75 |
+| Blocked: lizard | Eidechse: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
+| Blocked: monkey | Affe: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: husky | Husky: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
+| Blocked: rescue dog | Lawinenhund: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
+| Blocked: polar bear | Eisbär: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 80 |
+| Blocked: shark | Hai: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 70 |
+| Blocked: scorpion | Skorpion: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
+| Blocked: snake | Schlange: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: fire dino | Feuerdino: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 85 |
+| Blocked: wasp rocket | Wespenrakete: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 80 |
+| Blocked: rubber owl | Gummieule: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
+| Blocked: tire snail | Reifenschnecke: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
+| Blocked: yeti | Yeti: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 70 |
+| Blocked: king squid | Königskalmar: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 85 |
+| Blocked: brown bear | Braunbär: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 80 |
+| Blocked: eel | Aal: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 60 |
+| Blocked: koala pirate | Koalapirat: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 90 |
+| Blocked: koala captain cannon | Kanone des Kapitäns: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 75 |
+| Blocked: troll | Troll: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: lizard knight | Eidechsenritter: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 85 |
+| Blocked: buffalo knight | Büffelritter: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 70 |
+| Blocked: fox noble | Fuchsadliger: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
+
+### Net and Cross
+
+Gefangenschaft im Netz und Drehkreuz vor dem Tempel.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Murmur of the gorillas | Lautstärke des Gemurmels der Gorillas | 0 bis 2 x | 0,5 |
+| Time in the net before the temple | Zeit im Netz bis zum Tempel | 1,5 bis 15 s | 6,5 |
+| Harpoon reload | Nachladezeit der Harpune | 0,6 bis 6 s | 2,6 |
+| Embryo pose lies on its side | Seitenlage der eingerollten Figur im Netz | −120 bis 120 ° | 84 |
+| Embryo pose height | Drehpunkt dieser Haltung über dem Boden | 0 bis 1,5 m | 0,36 |
+| Net size | Größe des Netzes | 0,5 bis 2,5 x | 1,5 |
+| Net around the lying body | Verschiebung des Netzes zum liegenden Körper | −1,5 bis 1,5 m | 0,62 |
+| Camera turned from the temple gate | Blickrichtung der Kamera gegenüber dem Tempeltor | −60 bis 60 ° | −9 |
+| Camera beside the cross | Seitlicher Versatz der Kamera am Kreuz | −5 bis 5 m | 1,9 |
+| Guards in front of the gate | Abstand der Wachen vor dem Tor | 2 bis 9 m | 4,6 |
+| Gap for the king | Halbe Breite der Gasse für den König | 1 bis 4 m | 1,9 |
+| King hurries through the gate | Tempo, mit dem der König durch das Tor eilt | 1 bis 4 x | 2,4 |
+
+### Royal Portrait
+
+Szene mit dem Gorillakönig und dem UFO-Schlüssel.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Take the UFO key within | Abstand, aus dem man den UFO-Schlüssel nehmen kann | 0,6 bis 5 m | 2,2 |
+
+### UFO and Igloo
+
+Cockpit des UFOs und Absturz ins Iglu.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Hanging pilot seat | Größe des hängenden Pilotensitzes | 0,3 bis 1,4 x | 0,92 |
+| Seat halves move apart | So weit fahren die Sitzhälften auseinander | 0 bis 2 m | 0,86 |
+| Seat halves tilt | Kippwinkel der Sitzhälften | −90 bis 90 ° | 7 |
+| Seat gap while riding | Spalt zwischen den Hälften während des Flugs | 0 bis 1 x | 0,6 |
+| UFO sways in the king's magic | Schwanken des UFOs in der Magie des Königs | 0 bis 45 ° | 14 |
+| UFO spin | Drehung des UFOs im Absturz | 0 bis 20 rad/s | 8 |
+| Gravity along the crash path | Schwerkraft auf der Absturzbahn | 0 bis 3 x | 1 |
+| Spin left after the first bounce | Drehung, die nach dem ersten Aufprall bleibt | 0 bis 1 x | 0,55 |
+| Tumble after the first bounce | Taumeln nach dem ersten Aufprall | 0 bis 60 ° | 31 |
+| Wobble inside the igloo | Nachwackeln im Iglu | 0 bis 30 ° | 9 |
+
+### Workshop Air
+
+Schmetterlinge tragen das Terminal herbei.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Butterfly wings | Lautstärke der Schmetterlingsflügel | 0 bis 2 x | 0,35 |
+| Butterflies | Zahl der Schmetterlinge, die das Terminal tragen | 2 bis 12 | 6 |
+| Butterfly size | Größe der Schmetterlinge | 0,3 bis 2,5 x | 1 |
+| Wing beat | Flügelschläge je Sekunde | 1 bis 16 Hz | 7 |
+| Terminal bobbing | Auf und Ab des schwebenden Terminals | 0 bis 0,3 m | 0,05 |
+| Terminal arrives from above | Höhe, aus der das Terminal ankommt | 0 bis 8 m | 3,2 |
+
+### Jewel on Pack
+
+Diamant über dem Rucksack.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Diamond above the backpack | Größe des Diamanten über dem Rucksack, 0 = aus | 0 bis 1,2 x | 0,34 |
+| Diamond height | Höhe des Diamanten | −0,4 bis 1 m | 0 |
+| Bobbing | Auf und Ab des Diamanten | 0 bis 0,3 m | 0,04 |
+| Rotation | Drehung des Diamanten | −360 bis 360 °/s | 95 |
+| Shine | Leuchten des Diamanten | 0 bis 3 x | 1 |
+| Flashes | Aufblitzen je Sekunde | 0 bis 4 /s | 0,8 |
+
+### Cell Tumble
+
+Zusammenstöße und Taumeln der Eiszelle.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Impact sound in space | Lautstärke der Zusammenstöße im All | 0 bis 2 x | 0,9 |
+| Hypersonic roar | Lautstärke des Überschalldröhnens | 0 bis 2 x | 0,6 |
+| Collisions in space | Zahl der Zusammenstöße mit Himmelskörpern | 1 bis 24 | 11 |
+| Sideways throw | Seitlicher Versatz nach einem Zusammenstoß | 2 bis 40 m | 15 |
+| Obstacle size | Größe der Himmelskörper | 0,3 bis 3 x | 1 |
+| Flight distance | Länge der Flugstrecke | 300 bis 4000 m | 1500 |
+| Acceleration | Wie stark der Flug zum Ende hin schneller wird | 1 bis 4 x | 1,9 |
+| First spin | Drehung zu Beginn | 0 bis 4 x | 1 |
+| Spin gain per hit | Zunahme der Drehung je Zusammenstoß | 1 bis 2 x | 1,25 |
+| Fastest spin | Schnellste Drehung | 0 bis 2400 °/s | 1300 |
+| Hypersonic from | Anteil des Flugs, ab dem es überschallschnell wird | 0,3 bis 1 part | 0,72 |
+| Fire trail | Stärke des Feuerschweifs | 0 bis 3 x | 1 |
+| Sparks per hit | Funken je Zusammenstoß | 0 bis 80 | 26 |
+| Camera zoom | Wechsel zwischen Nah- und Fernsicht je Sekunde | 0 bis 1,5 /s | 0,42 |
+| Near distance | Abstand der Kamera in der Nahsicht | 1,2 bis 5 x | 1,85 |
+| Far distance | Abstand der Kamera in der Fernsicht | 5 bis 40 m | 15 |
+| Camera roll | Seitenneigung der Kamera | 0 bis 40 ° | 11 |
+
+### Panic Faces
+
+Gesichter und Bewegung der Insassen im Flug.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Riders tumble | Wie weit sich die Insassen überschlagen | 0 bis 180 ° | 46 |
+| Mouth between cries | Öffnung des Munds zwischen zwei Schreien | 0,1 bis 2 x | 0,5 |
+| Mouth while crying | Öffnung des Munds beim Schreien | 0,2 bis 2,5 x | 1,15 |
+
+### Scrapyard
+
+Schrottplatz auf dem Autoplaneten.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Engine sound | Lautstärke der Motoren | 0 bis 2 x | 0,5 |
+| Engines heard up to | So weit sind Motoren und Hupen zu hören | 5 bis 120 m | 45 |
+| Crater | Größe des Einschlagkraters | 0,5 bis 4 x | 1,75 |
+| Crater smoke | Rauch über dem Krater | 0 bis 3 x | 1 |
+| Scrap heaps | Zahl der Schrotthaufen | 0 bis 10 | 6 |
+| Heap size | Größe der Schrotthaufen | 0,4 bis 2 x | 1 |
+| Excavator pace | Tempo des Baggers | 0 bis 4 x | 1 |
+| Crane pace | Tempo des Krans | 0 bis 4 x | 0,7 |
+
+### Living Cars
+
+Lebendige Schrottautos und bettelnde Fahrzeuge.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Horn sound | Lautstärke der Hupen | 0 bis 2 x | 0,4 |
+| Pause between horns | Mindestpause zwischen zwei Hupsignalen | 0,5 bis 30 s | 5 |
+| Eye size | Größe der Augen der Autos | 0,4 bis 2,5 x | 1,15 |
+| Engine trembling | Zittern der laufenden Motoren | 0 bis 3 x | 0,7 |
+| Begging vehicles | Zahl der bettelnden Fahrzeuge | 0 bis 8 | 6 |
+| Pleading hops | Höhe der bittenden Hüpfer | 0 bis 3 x | 1 |
+| Coin cup | Größe des Münzbechers | 0,5 bis 4 x | 1,7 |
+| Horns every | Abstand der Hupsignale | 1 bis 30 s | 6 |
+
+### Rich and Poor
+
+Grenze und reiche Hälfte des Autoplaneten.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Border position | Abstand der Grenze zwischen armer und reicher Hälfte | 10 bis 30 m | 14 |
+| Junker tries the border every | So oft versucht ein Schrottauto, die Grenze zu passieren | 4 bis 40 s | 13 |
+| Rich towers | Zahl der Glastürme in der reichen Hälfte | 0 bis 16 | 8 |
+| Sports cars on the road | Zahl der Sportwagen auf der Straße | 0 bis 14 | 7 |
+| Sports car pace | Tempo der Sportwagen | 0 bis 40 m/s | 13 |
+| Camera tour | Dauer der Kamerafahrt über den Planeten, 0 = keine | 0 bis 90 s | 32 |
+
+### Capsule Robot
+
+Kapselroboter im Figureneditor, beim Start und Absturz.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Character screen: camera distance | Abstand der Kamera im Figureneditor | 4 bis 10 m | 7,9 |
+| Character screen: camera height | Höhe, auf die diese Kamera schaut | 0 bis 2,5 m | 1,17 |
+| Hovers up and down by | Auf und Ab des schwebenden Roboters | 0 bis 0,2 m | 0,035 |
+| Open belly doors slide by | So weit schieben sich die offenen Bauchtüren zur Seite | 20 bis 60 ° | 42 |
+| Light in the belly | Licht in der Kabine | 0 bis 3 x | 1,1 |
+| Eye glow | Leuchten der Augen | 0 bis 3 x | 1 |
+| Launch: speed | Tempo des Ablaufs nach Start expedition | 0,4 bis 3 x | 1 |
+| Launch: forearm screen | Größe der Anzeige über dem Unterarm | 0,4 bis 2 x | 1 |
+| Volume | Lautstärke des Roboters | 0 bis 2 x | 0,8 |
+| Crash: parts fly | Wie weit die Trümmer bei der Bruchlandung fliegen | 0 bis 2,5 x | 1 |
+| Crash: parts burn up after | Nach dieser Zeit sind die Trümmer verglüht | 0,3 bis 2,3 s | 1,7 |
+| Crash: arm lands after | Flugzeit des abgerissenen Arms | 0,4 bis 2,1 s | 1,25 |
+| Crash: arm flies up | Höhe seines Bogens | 0 bis 9 m | 3,6 |
+
+## Tierarten
+
+Diese Werte kommen bei mehreren Arten vor. Fehlt einer bei einer Art, hat er dort keine Bedeutung.
+
+| Regler | Beschreibung | Bereich |
+|---|---|---|
+| Damage / Rocket damage / Bubble damage | Schaden je Treffer, bei Wespe und Kalmar je Geschoss | 0 bis 100 HP |
+| Damage at night | Faktor auf den Schaden bei Nacht | 0 bis 8 x |
+| Health | Lebenspunkte | 0,1 bis 100 HP |
+| Health at night | Faktor auf die Lebenspunkte bei Nacht | 0,1 bis 8 x |
+| Glow distance | Faktor auf die Sichtweite von Leuchtmuster und Flammen | 0 bis 3 x |
+| Respawn after (0 = Wildlife) | Zeit bis zur Wiederkehr, 0 = Wert der Seite Wildlife | 0 bis 600 s |
+| Item drop by day (-1 = global) | Chance auf den Respawn-Seestern am Tag, -1 = Wert der Seite Respawn Item | −1 bis 100 % |
+| Item drop at night (-1 = global) | Dasselbe bei Nacht | −1 bis 100 % |
+| Pursuit speed | Tempo bei der Verfolgung | 0 bis 15 m/s |
+| Patrol speed | Tempo beim Umherstreifen | 0 bis 8 m/s |
+| Alert radius | Abstand, ab dem es die Figur bemerkt | 0 bis 40 m |
+| Attack distance / Firing range | Abstand, aus dem es angreift | 0,5 bis 8 m oder 2 bis 30 m |
+| Extra reach | Zusätzliche Reichweite beim Treffer | 0 bis 4 m |
+| Attack windup | Ausholzeit vor dem Schlag | 0,1 bis 3 s |
+| Attack pause | Pause bis zum nächsten Angriff | 0,2 bis 10 s |
+| Turning | Wendigkeit | 0,5 bis 20 x |
+| Strike motion time | Faktor auf die Dauer der Schlagbewegung | 0,3 bis 4 x |
+| Follow-through | Faktor auf das Nachhalten nach dem Schlag | 0,3 bis 4 x |
+| Strike strength | Faktor auf die Weite der Schlagbewegung | 0 bis 4 x |
+| Territory radius | Radius des Reviers, das es nicht verlässt | 1 bis 80 m |
+| Alert radius by day | Dieser Abstand am Tag | 0 bis 40 m |
+| Appears (0 night, 1 day, 2 always) | Wann es erscheint: 0 nachts, 1 tags, 2 immer | 0, 1 oder 2 |
+
+Vorgaben und besondere Werte je Art:
+
+### Bee
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 4 HP |
+| Damage at night | 1,55 x |
+| Health | 1 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+
+### Fox
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 9 HP |
+| Damage at night | 1,55 x |
+| Health | 2 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 4,13 m/s |
+| Patrol speed | 1,51 m/s |
+| Alert radius | 11,4 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,45 s |
+| Attack pause | 1,94 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Squirrel
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 9 HP |
+| Damage at night | 1,55 x |
+| Health | 2 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 4,13 m/s |
+| Patrol speed | 1,51 m/s |
+| Alert radius | 11,4 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,45 s |
+| Attack pause | 1,94 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Beetle
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 14 HP |
+| Damage at night | 1,55 x |
+| Health | 3 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 4,71 m/s |
+| Patrol speed | 1,51 m/s |
+| Alert radius | 12,4 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,45 s |
+| Attack pause | 1,94 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Wolf
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 23 HP |
+| Damage at night | 1,55 x |
+| Health | 3,33 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Patrol speed | 1,51 m/s |
+| Alert radius | 13,4 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,45 s |
+| Attack pause | 1,94 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Crab
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 39 HP |
+| Damage at night | 1,55 x |
+| Health | 3,5 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Patrol speed | 1,51 m/s |
+| Alert radius | 14,4 m |
+| Attack distance | 2,16 m |
+| Extra reach | 0 m |
+| Attack windup | 0,32 s |
+| Attack pause | 1,94 s |
+| Turning | 10,3 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Fish
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 2 HP |
+| Damage at night | 1,55 x |
+| Health | 1 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Gorilla
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 33 HP |
+| Damage at night | 1,55 x |
+| Health | 9 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Patrol speed | 1,06 m/s |
+| Alert radius | 16,4 m |
+| Territory radius | 23 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,77 s |
+| Attack pause | 3,1 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Leaps at the player | Springt die Figur an (1) oder nicht (0) | aus / an | an |
+| Leap from distance | Kleinster Abstand für den Sprung | 2 bis 15 m | 4,5 |
+| Leap up to distance | Größter Abstand für den Sprung | 5 bis 40 m | 17 |
+| Leap warning | Vorwarnzeit vor dem Sprung | 0,1 bis 3 s | 0,75 |
+| Leap height with boots | Sprunghöhe, wenn die Figur Sprungstiefel hat | 1 bis 15 m | 4,5 |
+| Leap height without boots | Sprunghöhe, solange die Figur keine Sprungstiefel hat | 0 bis 10 m | 1,8 |
+| Leap speed | Tempo im Sprung | 3 bis 30 m/s | 11 |
+| Landing hits within | Umkreis, in dem die Landung trifft | 0 bis 6 m | 2,3 |
+| Pause between leaps | Pause zwischen zwei Sprüngen | 0,5 bis 30 s | 6 |
+
+### Lizard
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 6 HP |
+| Damage at night | 1,55 x |
+| Health | 2 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 4,3 m/s |
+| Patrol speed | 1,2 m/s |
+| Alert radius | 8 m |
+| Alert radius by day | 1,7 m |
+| Territory radius | 16 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,5 s |
+| Attack pause | 2,2 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Monkey
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 8 HP |
+| Damage at night | 1,55 x |
+| Health | 2 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 4,6 m/s |
+| Patrol speed | 1,6 m/s |
+| Alert radius | 10 m |
+| Alert radius by day | 1,9 m |
+| Territory radius | 18 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,55 s |
+| Attack pause | 2,4 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Husky
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 14 HP |
+| Damage at night | 1,55 x |
+| Health | 3 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 5,4 m/s |
+| Patrol speed | 1,51 m/s |
+| Alert radius | 11 m |
+| Alert radius by day | 0 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,5 s |
+| Attack pause | 1,94 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Avalanche dog
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 14 HP |
+| Damage at night | 1,55 x |
+| Health | 4 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 5,4 m/s |
+| Patrol speed | 1,51 m/s |
+| Alert radius | 11 m |
+| Alert radius by day | 0 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,5 s |
+| Attack pause | 1,94 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Polar bear
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 34 HP |
+| Damage at night | 1,55 x |
+| Health | 9 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 4,4 m/s |
+| Patrol speed | 1,05 m/s |
+| Alert radius | 13 m |
+| Alert radius by day | 9 m |
+| Attack distance | 2,3 m |
+| Extra reach | 0,5 m |
+| Attack windup | 0,85 s |
+| Attack pause | 3,2 s |
+| Turning | 3,6 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Fire damage | Schaden durch das Feuer | 0 bis 60 HP | 8 |
+| Burning time | So lange brennt die Figur nach einem Treffer | 0,2 bis 10 s | 2 |
+| Flame size | Größe der Flammen | 0 bis 3 x | 1 |
+| Knuckle duster size | Größe des Schlagrings | 0,5 bis 2 x | 1 |
+
+### Shark
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 30 HP |
+| Damage at night | 1,55 x |
+| Health | 6 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 5,2 m/s |
+| Patrol speed | 2,1 m/s |
+| Alert radius | 9 m |
+| Attack distance | 2,2 m |
+| Extra reach | 0,4 m |
+| Attack windup | 0,7 s |
+| Attack pause | 3 s |
+| Turning | 3,2 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Scorpion
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 15 HP |
+| Damage at night | 1,55 x |
+| Health | 3 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 4,1 m/s |
+| Patrol speed | 1,1 m/s |
+| Alert radius | 10 m |
+| Attack distance | 1,86 m |
+| Extra reach | 0 m |
+| Attack windup | 0,6 s |
+| Attack pause | 2,2 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Snake
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 12 HP |
+| Damage at night | 1,55 x |
+| Health | 2 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 3,8 m/s |
+| Patrol speed | 0,9 m/s |
+| Alert radius | 7 m |
+| Attack distance | 2,1 m |
+| Extra reach | 0 m |
+| Attack windup | 0,65 s |
+| Attack pause | 2,6 s |
+| Turning | 5,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Fire dino
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 30 HP |
+| Damage at night | 1,55 x |
+| Health | 9 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 4,5 m/s |
+| Patrol speed | 1,2 m/s |
+| Alert radius | 13 m |
+| Attack distance | 3,1 m |
+| Extra reach | 1,3 m |
+| Attack windup | 0,95 s |
+| Attack pause | 3,4 s |
+| Turning | 3,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+### Bird
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 2 HP |
+| Damage at night | 1,55 x |
+| Health | 1 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+
+### Brown bear
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 26 HP |
+| Damage at night | 1,55 x |
+| Health | 8 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 4,2 m/s |
+| Patrol speed | 1,1 m/s |
+| Alert radius | 11,5 m |
+| Alert radius by day | 7,5 m |
+| Territory radius | 30 m |
+| Attack distance | 2,3 m |
+| Extra reach | 0,5 m |
+| Attack windup | 0,8 s |
+| Attack pause | 3 s |
+| Turning | 3,8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Shoe size | Größe der Schuhe | 0,5 bis 2 x | 1 |
+
+### Jet wasp
+
+| Regler | Vorgabe |
+|---|---|
+| Rocket damage | 12 HP |
+| Damage at night | 1,55 x |
+| Health | 2 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Pursuit speed | 5,4 m/s |
+| Patrol speed | 1,7 m/s |
+| Alert radius | 14 m |
+| Territory radius | 26 m |
+| Firing range | 12 m |
+| Attack windup | 0,9 s |
+| Attack pause | 3,4 s |
+| Turning | 8 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Flight height | Flughöhe | 0,8 bis 6 m | 1,9 |
+| Keeps distance | Abstand, den sie hält | 1,5 bis 15 m | 7 |
+| Rockets per attack | Raketen je Angriff | 1 bis 6 | 2 |
+| Rocket speed | Tempo der Raketen | 2 bis 25 m/s | 9 |
+| Rocket steering | Wie stark die Raketen der Figur folgen | 0 bis 4 rad/s | 0,35 |
+| Rocket range | Reichweite der Raketen | 5 bis 50 m | 24 |
+| Blast radius | Radius der Explosion | 0 bis 4 m | 0,9 |
+| Rocket size | Größe der Raketen | 0,5 bis 4 x | 1 |
+| Jet flame size | Größe der Düsenflammen | 0 bis 3 x | 1 |
+
+### Rubber owl (night)
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 7 HP |
+| Damage at night | 1,55 x |
+| Health | 3 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Appears (0 night, 1 day, 2 always) | 0 |
+| Pursuit speed | 4,2 m/s |
+| Patrol speed | 2 m/s |
+| Alert radius | 15 m |
+| Attack distance | 4,6 m |
+| Attack windup | 1,05 s |
+| Attack pause | 2,4 s |
+| Turning | 5 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Flying height | Flughöhe | 0 bis 5 m | 1,5 |
+| Leg stretch | So weit streckt sie das Bein | 1,5 bis 12 m | 5,2 |
+| Kick duration | Dauer des Tritts | 0,05 bis 1 s | 0,16 |
+| Kick push | Rückstoß durch den Tritt | 0 bis 20 m/s | 6 |
+
+### Tire snail (night)
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 12 HP |
+| Damage at night | 1,55 x |
+| Health | 7 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Appears (0 night, 1 day, 2 always) | 0 |
+| Pursuit speed | 4,6 m/s |
+| Patrol speed | 2,4 m/s |
+| Alert radius | 16 m |
+| Attack distance | 11 m |
+| Attack windup | 1,35 s |
+| Attack pause | 3,6 s |
+| Turning | 2,1 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Tank turning speed | Drehtempo | 0,1 bis 5 rad/s | 1,1 |
+| Turns on the spot above | Ab diesem Winkel zur Figur dreht sie auf der Stelle | 0,1 bis 3 rad | 0,8 |
+| Run-over speed | Tempo beim Überrollen | 3 bis 25 m/s | 11 |
+| Run-over time | Dauer des Überrollens | 0,3 bis 4 s | 1,4 |
+| Run-over steering | Lenkung beim Überrollen | 0 bis 4 rad/s | 0,5 |
+| Track grip | Haftung der Reifen | 0,1 bis 3 x | 1 |
+| Drift spin | Drehung beim Driften | 0 bis 12 rad/s | 5 |
+
+### Yeti (night)
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 18 HP |
+| Damage at night | 1,55 x |
+| Health | 9 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Appears (0 night, 1 day, 2 always) | 0 |
+| Pursuit speed | 5 m/s |
+| Patrol speed | 2,8 m/s |
+| Alert radius | 17 m |
+| Attack distance | 7,5 m |
+| Attack windup | 1,3 s |
+| Attack pause | 3,4 s |
+| Turning | 2,6 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Appears again after at least | Er erscheint frühestens nach dieser Zeit erneut | 0 bis 900 s | 25 |
+| Appears again after at most | Er erscheint spätestens nach dieser Zeit erneut | 0 bis 900 s | 80 |
+| Saw ride speed | Tempo beim Ritt auf der Säge | 2 bis 20 m/s | 8,5 |
+| Saw ride time | Dauer dieses Ritts | 0,3 bis 4 s | 1,3 |
+| Saw ride steering | Lenkung beim Ritt | 0 bis 4 rad/s | 0,9 |
+| Saw size | Größe der Säge | 0,5 bis 2 x | 1 |
+
+### King squid (night)
+
+| Regler | Vorgabe |
+|---|---|
+| Bubble damage | 4 HP |
+| Damage at night | 1,55 x |
+| Health | 8 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
+| Appears (0 night, 1 day, 2 always) | 0 |
+| Pursuit speed | 3,6 m/s |
+| Patrol speed | 1,6 m/s |
+| Alert radius | 17 m |
+| Attack distance | 14 m |
+| Attack windup | 1,25 s |
+| Attack pause | 6 s |
+| Turning | 4 x |
+| Strike motion time | 1 x |
+| Follow-through | 1 x |
+| Strike strength | 1 x |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Bubbles per attack | Blasen je Angriff | 1 bis 20 | 9 |
+| Bubble speed | Tempo der Blasen | 0,5 bis 10 m/s | 3,2 |
+| Bubble steering | Wie stark die Blasen der Figur folgen | 0 bis 6 rad/s | 1,8 |
+| Bubble lifetime | Lebensdauer einer Blase | 1 bis 20 s | 6 |
+| Bubble size | Größe einer Blase | 0,08 bis 0,6 m | 0,2 |
+| Keeps distance | Abstand, den er hält | 2 bis 20 m | 8 |
+| Hands over the banana within | Abstand, in dem er die Banane übergibt | 1 bis 10 m | 2,8 |
+| Kneels down for | Dauer des Kniens | 0,1 bis 5 s | 1,3 |
+| Digs in after the handover | Wartezeit nach der Übergabe, bis er sich eingräbt | 0 bis 10 s | 1,3 |
+
+## Texte
+
+Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zeilenumbruch.
+
+### Texts · End screens
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Death: title | Titel nach dem Tod | `result.dead` | You died |
+| Death: message | Text nach dem Tod | `result.deadNote` | Your adventure ends here. Try again? |
+| Death: button | Schaltfläche Neustart | `result.restart` | Restart game |
+| Death: loading the last save | Hinweis beim Laden des letzten Stands | `result.loading` | Loading last save |
+| Quit button | Schaltfläche Beenden | `result.quit` | Quit game |
+
+### Texts · Player
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| During the crash | Während des Absturzes | `say.mayday` | Mayday! Both engines ⏎ are out! |
+| After the crash | Nach dem Absturz | `say.awake` | I... I made it. |
+| Grapple built | Greifhaken gebaut | `say.grapple` | That should hold. |
+| Warm (unused) | Wärme, derzeit unbenutzt | `say.warm` | Warm at last. |
+| Fire (unused) | Feuer, derzeit unbenutzt | `say.fire` | A moment by the fire... |
+| Shade (unused) | Schatten, derzeit unbenutzt | `say.shade` | My own patch of shade. |
+| Gorilla under the boulder | Gorilla unter dem Felsen | `say.boulder` | He is stuck under that boulder! I have to get it off him somehow. |
+| Boulder, without the rod | Am Felsen ohne Angel | `say.needRod` | That boulder is far too heavy for my hands. |
+| Animals say thank you | Tiere bedanken sich | `say.thanks` | They are thanking me! All of them! |
+| Animals say hello | Tiere begrüßen die Figur | `say.greeting` | Hello, my friends! |
+| Gorilla follows | Gorilla folgt, {0} = Taste | `feedback.follow` | Come along, big one! Press {0} again to send him home. |
+| Gorilla goes home | Gorilla geht heim | `feedback.stay` | Go home to your banana tree. I will find you there. |
+
+### Texts · Breathing canisters
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| At a breathing station | An einem Atmungskanister | `feedback.air` | The air is filtered here. I can breathe again. |
+
+### Texts · Inuit
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Without snow suit | Ohne Winteranzug | `inuit.noSuit` | You will freeze out here! Find a snow suit in the desert first. |
+| Gives the glove | Er gibt den Handschuh | `inuit.glove` | I need a fish for my soup. Here, take this snowball glove. Maybe it will help. |
+| Still waiting | Er wartet noch auf den Fisch | `inuit.waiting` | I still need a fish for my soup. |
+| Gets the fish | Er bekommt den Fisch | `inuit.thanks` | What a fish! Come inside, soup for two. I'll go ahead. |
+| Waits in the igloo | Er wartet im Iglu | `inuit.invite` | Take the empty chair. The soup is getting cold! |
+| After the talk | Nach dem Gespräch | `inuit.reminder` | The jungle needs you. Take your fishing rod with you! |
+| After the rescue | Nach der Rettung des Gorillas | `inuit.friend` | The howling has stopped. You did well, my friend. |
+| Asleep in the igloo | Er schläft im Iglu | `inuit.sleep` | zZzZzZz |
+| Soup (unused) | Suppe, derzeit unbenutzt | `inuit.fish` | I need a fish for my soup. |
+
+### Texts · Igloo
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| 1  Inuit | Zeile 1 des Gesprächs im Iglu, Inuit | `visit.1` | Sit down! Six legs, that chair. Four always wobble on ice. |
+| 2  Player | Zeile 2 des Gesprächs im Iglu, Figur | `visit.2` | It is so warm in here. And that soup smells wonderful. |
+| 3  Inuit | Zeile 3 des Gesprächs im Iglu, Inuit | `visit.3` | That is your fish. Eat, you earned half of it. |
+| 4  Player | Zeile 4 des Gesprächs im Iglu, Figur | `visit.4` | Thank you. I just want to find my way home. |
+| 5  Inuit | Zeile 5 des Gesprächs im Iglu, Inuit | `visit.5` | Listen first. Last night my radio crackled. No voice. Only howling, from the jungle. |
+| 6  Player | Zeile 6 des Gesprächs im Iglu, Figur | `visit.6` | The jungle? That is where I crashed. |
+| 7  Inuit | Zeile 7 des Gesprächs im Iglu, Inuit | `visit.7` | Then the ground shook. My soup jumped right out of its bowl. |
+| 8  Player | Zeile 8 des Gesprächs im Iglu, Figur | `visit.8` | What can shake the ground from so far away? |
+| 9  Inuit | Zeile 9 des Gesprächs im Iglu, Inuit | `visit.9` | Something fell. Something big and round. And then the big one cried out. He never cries. |
+| 10  Player | Zeile 10 des Gesprächs im Iglu, Figur | `visit.10` | The gorilla? He threw me across half the jungle. |
+| 11  Inuit | Zeile 11 des Gesprächs im Iglu, Inuit | `visit.11` | Now he is afraid. And all the monkeys are calling for help. |
+| 12  Player | Zeile 12 des Gesprächs im Iglu, Figur | `visit.12` | Then I have to go back. |
+| 13  Inuit | Zeile 13 des Gesprächs im Iglu, Inuit | `visit.13` | Take your fishing rod. A good rod lifts more than fish. |
+
+### Texts · Feedback
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Hit (voice) | Treffer | `feedback.pain` | Ouch! That hurts! |
+| Freezing (voice) | Frieren | `feedback.cold` | I'm freezing! |
+| Too hot (voice) | Überhitzung | `feedback.hot` | It's way too hot here! |
+| Fully healed (voice) | Vollständig geheilt | `feedback.healed` | I'm feeling great again! |
+| Nightfall (voice) | Es wird Nacht | `feedback.dusk` | It's getting dark. The animals are waking up. |
+| Morning (voice) | Es wird Morgen | `feedback.dawn` | The sun is back. That feels better. |
+| Rope found (voice) | Seil gefunden | `feedback.rope` | This will come in handy. |
+| King squid defeated | Königskalmar besiegt | `feedback.squid` | A frozen banana? The gorilla would love that. |
+| Ice banana taken | Eisbanane genommen | `feedback.banana` | I'll bring it to the gorilla. |
+| Ice banana taken, gorilla not free yet | Eisbanane genommen, Gorilla noch nicht frei | `feedback.bananaEarly` | I'll keep it for the gorilla. |
+| Gorilla ate the ice banana | Gorilla hat die Eisbanane gegessen | `feedback.apeIce` | Four arms! Now he can take on the yeti. |
+| Gorilla lost against the yeti | Gorilla verliert gegen den Yeti | `feedback.apeBeaten` | The yeti is too strong for him. He needs more power. |
+| Yeti defeated | Yeti besiegt | `feedback.yeti` | He dropped an antenna. In one piece! |
+| New antenna attached | Neue Antenne angebracht | `feedback.antenna` | It's sending! Maybe someone out there hears me. |
+| Jump boots inside the castle | Sprungstiefel in der Burg gesperrt | `feedback.bootsLocked` | My jump boots don't work in here. |
+| Snowball glove inside the castle | Handschuh in der Burg gesperrt | `feedback.gloveLocked` | No snowball glove in the castle. House rules. |
+| King or queen attacked | König oder Königin angegriffen | `feedback.wrath` | Uh-oh. That was a royal mistake. |
+| Dragon grabs you in the air | Drache packt die Figur in der Luft | `feedback.snatched` | Not again! Where are you taking me? |
+| Ice dragon attacks | Eisdrache greift ein | `feedback.inuitRides` | The Inuit! On an ice dragon! He's here to help! |
+| Dragons drown | Die Drachen versinken | `feedback.drowned` | Both dragons are gone... and where is the Inuit? |
+| Springs start to spin | Die Federn beginnen sich zu drehen | `feedback.springs` | My boot springs are spinning! I steer like a boat now. |
+| Swimming without jump boots | Schwimmen ohne Sprungstiefel | `feedback.swimming` | No springs, so I have to paddle. |
+| Giant pufferfish opens its mouth | Kugelfisch öffnet das Maul | `feedback.puffer` | That is one big pufferfish. Wait... it's pulling me in! |
+| Next pufferfish | Nächster Kugelfisch | `feedback.pufferAgain` | Oh no. Not another one! |
+| Inside the pufferfish | Im Kugelfisch | `feedback.insidePuffer` | I'm inside the fish... and it's the same water?! |
+| Awake on the pirate ship | Aufwachen auf dem Piratenschiff | `feedback.pirates` | Ugh, my head... Koala pirates?! I have to knock them overboard! |
+| Ship burns | Das Schiff brennt | `feedback.shipBurns` | The ship is burning! I have to jump over to the UFO! |
+| Caught in the harpoon net | Im Harpunennetz gefangen | `feedback.net` | Hey! Let me out of this net! |
+| UFO speeds up | UFO beschleunigt | `feedback.warp` | Why is everything getting so faaast? |
+| Rolled up in the net before the temple | Eingerollt im Netz vor dem Tempel | `feedback.caged` | I can't move in this net! |
+| Gorillas reload in front of the temple | Gorillas laden vor dem Tempel nach | `feedback.torture` | Why are they reloading? And what is that cross for?! |
+| Tied to the X-pole | Am Drehkreuz gefesselt | `feedback.pole` | They tied me to a spinning X?! |
+| Gorillas raise their harpoons | Gorillas heben die Harpunen | `feedback.sacrifice` | Wait, wait! I'm no sacrifice! |
+| Gorilla king stops the sacrifice | Gorillakönig beendet die Opferung | `feedback.kingStops` | STOP! Harpoons down! I know this human. |
+| Gorilla king leads the way | Gorillakönig geht voran | `feedback.kingLeads` | Come with me, all of you. I must show you something. |
+| Gorilla king waits in the hall | Gorillakönig wartet in der Halle | `feedback.kingWaits` | Come closer, human. Look at this. |
+| Gorilla king shows the portrait | Gorillakönig zeigt das Gemälde | `feedback.portrait` | Our brother under the giant rock. And who hurled it away? |
+| Gorillas recognise the player | Gorillas erkennen die Figur | `feedback.legend` | It is YOU! The legend with the fishing rod! |
+| Gorillas bow | Gorillas verbeugen sich | `feedback.bowing` | I'm... a legend here? |
+| Reminder: the king still holds out the UFO key | Erinnerung an den UFO-Schlüssel | `feedback.takeKey` | He keeps holding out that key. I should go and take it. |
+| UFO key taken | UFO-Schlüssel genommen | `feedback.keyTaken` | I have the key to the UFO! |
+| Gorilla king hands over the UFO | Gorillakönig übergibt das UFO | `feedback.ufoKey` | The UFO is yours, legend. It flies wherever you wish. |
+| UFO dome is open | Kuppel des UFOs steht offen | `feedback.dome` | The glass dome is open at the top. I can jump right in! |
+| UFO takes off | UFO startet zur Burg | `feedback.toCastle` | Up, up and away! |
+| Inuit in the ice cell | Inuit in der Eiszelle | `feedback.jailed` | The Inuit! What are they doing to him?! |
+| Back at the wooden castle | Zurück an der Burg | `feedback.castleAgain` | The wooden castle! I'm back. |
+| UFO waits at the castle | UFO wartet an der Burg | `feedback.parked` | The UFO is still here. One jump and it takes me home. |
+| Dragon offers its back | Drache bietet seinen Rücken an | `feedback.dragonBow` | It bows down... I can jump onto its back! |
+| Raven apothecary | Rabe am Reaktorkanister | `feedback.raven` | Craaa! Stand by my reactor, traveller. It mends you in a blink. |
+| King charges the magic push | König lädt den magischen Stoß | `feedback.shove` | Uh-oh. His staff is glowing! |
+| King charges, shield at hand | Dasselbe, wenn der Schild bereit ist | `feedback.shoveShield` | His staff is glowing! Quick, aim the shield at him! |
+| Troll charges | Troll stürmt an | `feedback.troll` | He's charging! He'd run straight into a tree like that... |
+| Troll drops the shield | Troll verliert den Schild | `feedback.shieldFalls` | Lights out! And he dropped his shield. |
+| Turtle shield taken | Schildkrötenschild genommen | `feedback.shield` | A turtle?! Hold the zoom key to aim the shield. |
+| Magnet sticks to the shield | Magnet haftet am Schild | `feedback.magnet` | A magnet! Aim the shield at dropped items to pull them in. |
+| King throws you into the UFO | König wirft die Figur ins UFO | `feedback.hurl` | He's even angrier now... WAAAH! |
+| UFO crashes | UFO stürzt ab | `feedback.ufoFalls` | I can't steer this thing! |
+| UFO stuck in the igloo | UFO steckt im Iglu | `feedback.ufoCrash` | The igloo still stands. The little inventor should see this magnet. |
+| Magnet rebuilt | Magnet umgebaut | `feedback.magnetTuned` | He rebuilt the magnet! His screen shows what it can pull in. |
+| Parts are missing | Teile fehlen | `feedback.partsNeeded` | I should aim the shield where these things come from. |
+| The beak is missing | Schnabel fehlt | `feedback.beakNeeded` | One more symbol on his screen. That beak... an owl at night? |
+| Snowflake collected | Schneeflocke gesammelt | `feedback.partFlake` | Snowflake collected |
+| Beetle screw collected | Käferschraube gesammelt | `feedback.partScrew` | Beetle screw collected |
+| Smoking shell collected | Rauchende Muschel gesammelt | `feedback.partClam` | Smoking shell collected |
+| Owl beak collected | Eulenschnabel gesammelt | `feedback.partBeak` | Owl beak collected |
+| Animal drops a part | Ein Tier verliert ein Teil | `feedback.partFalls` | It dropped something! |
+| All three parts | Alle drei Teile vorhanden | `feedback.partsAll` | That's all three. Back to the inventor! |
+| Inventor mixes | Erfinder mischt | `feedback.brew` | What is he mixing there? |
+| Lava entrance | Am Lavaeinstieg ohne Schild | `story.needShell` | I need the turtle shield to ride the lava. |
+| Desert signal | Suche nach dem Funkgerät | `story.findRadio` | My antenna is gone. Look for the lava slide by the third desert ledge. |
+| Swallowed radio | Verschlucktes Funkgerät | `story.belly` | Something is blinking inside. Jump on the bulge! |
+| Radio found | Funkgerät gefunden | `story.waitRadio` | Signal sent. A rotor in the distance! |
+| Pickup needs space | Abholung braucht freien Himmel | `story.clearSky` | Find open sky for the pickup. |
+| The audience | Weg zur Königin | `story.queen` | Take the diamond to the queen's throne. |
+| Final title | Schlusstitel | `story.toBeContinued` | To be continued… |
+| The diamond | Diamant erhalten | `feedback.diamond` | The diamond! Now I can free the Inuit. |
+| Gorillas bow at the temple gate | Gorillas verbeugen sich am Tempeltor | `feedback.honour` | They're all bowing... to me! |
+| UFO takes off for home | UFO startet nach Hause | `feedback.toHome` | Take me home, little UFO! |
+| Back on the island | Zurück auf der Insel | `feedback.homeAgain` | Home island, sweet home island! |
+| Dragon arrives | Drache erscheint | `feedback.dragon` | Is that... a dragon in armor? |
+| Arrival in the knight universe | Ankunft im Ritteruniversum | `feedback.realm` | A castle. And foxes. This is not home. |
+| In front of the king and queen | Vor dem Königspaar | `feedback.king` | Your Majesties! I just want to go home. |
+| Monkey loot (voice) | Affe verliert das Seil | `feedback.monkey` | That inventor monkey had a rope! He must have built the gorilla's jump boots, too. |
+| Jump boots found (voice) | Sprungstiefel gefunden | `feedback.boots` | Spring boots! If I jump again as I land, they push me off. |
+| Suit found (voice) | Winteranzug gefunden | `feedback.suit` | A snow suit! |
+| Gorilla loot (voice) | Gorilla verliert etwas | `feedback.gorilla` | The gorilla dropped something! |
+| Rod found (voice) | Angel gefunden | `feedback.rod` | A fishing rod! |
+| Fish caught (voice) | Fisch gefangen | `feedback.fish` | Got one! |
+
+### Texts · Respawn item
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Received, {0} = key | Seestern erhalten, {0} = Taste | `star.got` | A respawn buddy! It helps me up, or {0} places it. |
+| Placed | Seestern platziert | `star.placed` | I'll come and get you! |
+| Picked up again | Seestern wieder aufgehoben | `star.back` | Back with you! |
+| None available | Kein Seestern vorhanden | `star.none` | I don't have a respawn buddy. |
+| Bad place | Platz ungeeignet | `star.where` | I can't place it here. |
+| Helps on the spot | Hilfe am Todesort | `star.help` | Hold on, I've got you! |
+| Breathing CO₂ | Beatmung mit CO₂ | `star.breathe` | Breathe in. Fresh CO₂! |
+| Farewell | Abschied | `star.bye` | Take care of yourself! |
+
+### Texts · Terminal
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Display: last save | Anzeige: letzter Stand | `terminal.last` | LAST SAVE |
+| Display: just saved | Anzeige: gerade gespeichert | `terminal.saved` | SESSION SAVED |
+| Display: nothing saved | Anzeige: noch nichts gespeichert | `terminal.never` | NO SAVE YET |
+| Display: save without a time | Anzeige: Stand ohne Uhrzeit | `terminal.unknown` | TIME UNKNOWN |
+| Display: hint | Anzeige: Anleitung | `terminal.hint` | JUMP ON THE BUTTON TO SAVE |
+| Player after saving | Figur nach dem Speichern | `terminal.done` | Saved. I can carry on from here. |
+
+### Texts · HUD
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Intro screen | Text im Intro | `intro.title` | Made with fantasy by FT &lt;3 |
+| Message after the intro | Hinweis nach dem Intro | `intro.notice` | Your journey won't save automatically. Why would it? It's your journey. |
+| Level up: title | Stufenaufstieg: Titel | `level.title` | LEVEL UP |
+| Level up: sprint | Stufenaufstieg: Sprint | `level.sprint` | Sprint {0} |
+| Level up: health | Stufenaufstieg: Leben | `level.health` | Health {0}   +{1:0} HP |
+| Level up: boost jump | Stufenaufstieg: Boostsprung | `level.boost` | Boost jump {0}   {1:0.0} m |
+| Compass: north | Kompass: Norden | `compass.n` | N |
+| Compass: east | Kompass: Osten | `compass.e` | E |
+| Compass: south | Kompass: Süden | `compass.s` | S |
+| Compass: west | Kompass: Westen | `compass.w` | W |
+| Use prompt: keyboard | Tastenhinweis: Tastatur | `prompt.key` | E |
+| Use prompt: controller | Tastenhinweis: Controller | `prompt.pad` | X |
+| Use prompt: chair | Tastenhinweis: Stuhl | `prompt.sit` | Sit down |
+| Use prompt: next line | Tastenhinweis: nächste Zeile | `prompt.next` | Next |
+| Use prompt: gorilla | Tastenhinweis: Gorilla soll folgen | `prompt.follow` | Follow me |
+| Use prompt: gorilla follows | Tastenhinweis: Gorilla soll heimgehen | `prompt.stay` | Go home |
+| Clock: day | Uhr: Tag | `time.day` | day |
+| Clock: dusk | Uhr: Abend | `time.dusk` | dusk |
+| Clock: night | Uhr: Nacht | `time.night` | night |
+| Clock: dawn | Uhr: Morgen | `time.dawn` | dawn |
+| Clock: always day | Uhr: immer Tag | `time.fixedDay` | DAY |
+| Clock: always night | Uhr: immer Nacht | `time.fixedNight` | NIGHT |
+| Clock: stopped | Uhr: angehalten | `time.fixed` | fixed |
+
+### Texts · V-tistics
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Title | Titel des Hologramms | `stats.title` | V-tistics |
+| Subtitle | Untertitel | `stats.version` | BaunzTrack1.0 |
+| Speed | Tempo | `stats.speed` | {0:0.0} m/s |
+| Speed bonus | Tempobonus | `stats.boost` | ×{0:0.00} |
+| Level | Stufe | `stats.level` | LV {0}/{1} |
+| Health symbol | Zeichen für Leben | `stats.air` | CO₂ |
+| Health | Leben | `stats.life` | {0:0}/{1:0} HP |
+| Next sprint level | Bis zur nächsten Sprintstufe | `stats.nextSprint` | Next: sprint {0:0} s |
+| Highest sprint level | Höchste Sprintstufe erreicht | `stats.maxSprint` | Sprint at highest level |
+| Next health level | Bis zur nächsten Lebensstufe | `stats.nextHealth` | Next: heal {0:0} HP |
+| Highest health level | Höchste Lebensstufe erreicht | `stats.maxHealth` | Health at highest level |
+| Boost jump | Höhe des Boostsprungs | `stats.jump` | Boost {0:0.0} m |
+| Next boost jump level | Bis zur nächsten Boostsprungstufe | `stats.nextBoost` | Next: {0:0} boost jumps |
+| Highest boost jump level | Höchste Boostsprungstufe erreicht | `stats.maxBoost` | Boost jump at highest level |
+
+### Texts · Menus
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Title | Titel des Pausemenüs | `menu.paused` | PAUSED |
+| Page audio | Seite Ton | `menu.audio` | Audio |
+| Page display | Seite Anzeige | `menu.display` | Display |
+| Page HUD | Seite HUD | `menu.hud` | HUD |
+| Page controls | Seite Steuerung | `menu.controls` | Controls |
+| Page graphics | Seite Grafik | `menu.graphics` | Graphics |
+| Resume | Weiterspielen | `menu.resume` | Resume |
+| Restart | Neustart | `menu.restart` | Restart game |
+| Quit | Beenden | `menu.quit` | Quit game |
+| Switch on | Schalter an | `menu.on` | On |
+| Switch off | Schalter aus | `menu.off` | Off |
+| Waiting for a key | Wartet auf eine Taste | `menu.pressKey` | Press a key… |
+| Element: compass | Element Kompass | `hud.compass` | Compass |
+| Element: time | Element Uhrzeit | `hud.daytime` | Time of day |
+| Element: level | Element Stufenaufstieg | `hud.level` | Level up |
+| Element: hologram | Element Hologramm | `hud.stats` | V-tistics |
+| Element: speech | Element Sprechblasen | `hud.speech` | Speech bubbles |
+| Element: hints | Element Hinweise | `hud.feedback` | Hints |
+| Element: prompt | Element Tastenhinweis | `hud.prompt` | Button prompt |
+| Element: touch | Element Touch-Bedienung | `hud.touch` | Touch controls |
+| Hidden element, {0} = name | Ausgeblendetes Element, {0} = Name | `hud.hidden` | {0}  (off) |
+| Example hint | Beispielhinweis | `hud.example` | This is a hint. |
+| HUD: size | Größe | `hud.size` | Size |
+| HUD: opacity | Deckkraft | `hud.opacity` | Opacity |
+| HUD: visible | Sichtbarkeit | `hud.visible` | Visible |
+| HUD: left / right | Lage links oder rechts | `hud.x` | Left / right |
+| HUD: up / down | Lage oben oder unten | `hud.y` | Up / down |
+| HUD: note | Erklärung der Lage | `hud.note` | Position is relative to the normal place. Speech bubbles, hints, prompts and V-tistics still follow the character or object they belong to. |
+| HUD: reset one | Ein Element zurücksetzen | `hud.resetOne` | Reset this element |
+| HUD: reset all | Alle Elemente zurücksetzen | `hud.resetAll` | Reset all elements |
+| HUD: arrange | Am Bildschirm anordnen | `hud.arrange` | Arrange on screen |
+| Arrange: reset one | Anordnen: dieses zurücksetzen | `hudEditor.resetOne` | Reset this |
+| Arrange: reset all | Anordnen: alle zurücksetzen | `hudEditor.resetAll` | Reset all |
+| Arrange: done | Anordnen: fertig | `hudEditor.done` | Done |
+
+### Texts · Options
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Overall volume | Gesamtlautstärke | `options.master` | Master |
+| Music | Musik | `options.music` | Music |
+| Effects | Effekte | `options.effects` | Effects |
+| Ambience | Umgebung | `options.nature` | Ambience |
+| Character sounds | Klänge der Figur | `options.body` | Character |
+| Text size | Textgröße | `options.textSize` | Text size |
+| Screen effects | Bildeffekte | `options.screenEffects` | Screen effects |
+| Flashes | Blitze und Lichtblitze | `options.flashes` | Lightning and flashes |
+| Camera motion | Kamerabewegung verringern | `options.mild` | Reduce camera motion |
+| Menu size | Größe des Menüs | `options.menuSize` | Size of this menu |
+| Character size | Größe des Figureneditors | `options.characterSize` | Size of character setup |
+| End screen size | Größe der Endbilder | `options.resultSize` | Size of end screens |
+| Debug menu size | Größe des Debug-Menüs | `options.debugSize` | Size of debug menu |
+| Reset display | Anzeige zurücksetzen | `options.resetDisplay` | Reset display |
+| Mouse sensitivity | Mausempfindlichkeit | `options.mouse` | Mouse sensitivity |
+| Controller sensitivity | Controller-Empfindlichkeit | `options.pad` | Controller sensitivity |
+| Invert look | Senkrechten Blick umkehren | `options.invert` | Invert vertical look |
+| Hologram key | Taste für das Hologramm | `options.statsKey` | V-tistics key |
+| Respawn item key | Taste für den Seestern | `options.respawnKey` | Respawn item key |
+| Fists key | Taste für die Fäuste | `options.fistKey` | Fists key |
+| Snowball glove key | Taste für den Handschuh | `options.gloveKey` | Snow glove key |
+| Fishing rod key | Taste für die Angel | `options.rodKey` | Rod key |
+| Mouse wheel switches | Mausrad wechselt die Ausrüstung | `options.wheelSwap` | Wheel switches |
+| Sprint toggle | Sprint rastet ein | `options.sprintToggle` | Sprint Toggle |
+| Crouch toggle | Ducken rastet ein | `options.crouchToggle` | Crouch Toggle |
+| Resolution | Auflösung | `options.resolution` | Resolution |
+| Resolution of the screen | Auflösung des Bildschirms | `options.native` | Screen default |
+| Apply resolution | Auflösung übernehmen | `options.apply` | Apply |
+| Fullscreen | Vollbild | `options.fullscreen` | Fullscreen |
+| Frame rate limit | Bildgrenze | `options.limit` | FPS limit |
+| Frame rate | Bildrate, {0} = Zahl | `options.fps` | {0} FPS |
+| No frame rate limit | Keine Bildgrenze | `options.unlimited` | Unlimited |
+| Simple graphics | Einfache Grafik | `options.lite` | Simple graphics |
+| Note: simple graphics | Erklärung der einfachen Grafik | `options.liteNote` | Simple graphics and a lower resolution run faster and keep the device cooler. |
+| Vertical sync | Vertikale Synchronisation | `options.sync` | Vertical sync |
+| Note: sync on | Erklärung bei aktiver Synchronisation | `options.syncOn` | Vertical sync follows the screen ({0} Hz), without tearing. A lower FPS limit still applies. |
+| Note: limit replaces sync | Erklärung, wenn die Bildgrenze sie ersetzt | `options.syncYields` | This FPS limit does not fit a {0} Hz screen, so vertical sync pauses and the limit applies. |
+| Note: sync off | Erklärung bei ausgeschalteter Synchronisation | `options.syncOff` | Vertical sync is off. Only the FPS limit applies, the picture may tear. Screen: {0} Hz. |
+| Reset graphics | Grafik zurücksetzen | `options.resetGraphics` | Reset graphics |
+
+### Texts · Controls
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Move | Bewegen | `controls.move` | Move |
+| Move: keyboard | Bewegen: Tastatur | `controls.move.keys` | W A S D |
+| Move: controller | Bewegen: Controller | `controls.move.pad` | Left stick |
+| Look | Umsehen | `controls.look` | Look |
+| Look: keyboard | Umsehen: Tastatur | `controls.look.keys` | Mouse |
+| Look: controller | Umsehen: Controller | `controls.look.pad` | Right stick |
+| Jump | Springen | `controls.jump` | Jump |
+| Jump: keyboard | Springen: Tastatur | `controls.jump.keys` | Space |
+| Jump: controller | Springen: Controller | `controls.jump.pad` | A |
+| Use | Benutzen | `controls.use` | Use |
+| Use: keyboard | Benutzen: Tastatur | `controls.use.keys` | E |
+| Use: controller | Benutzen: Controller | `controls.use.pad` | X |
+| Attack | Angreifen und Zielen | `controls.attack` | Attack / aim |
+| Attack: keyboard | Angreifen und Zielen: Tastatur | `controls.attack.keys` | Left / right click |
+| Attack: controller | Angreifen und Zielen: Controller | `controls.attack.pad` | RT / LT |
+| Sprint | Sprinten und Schleichen | `controls.sprint` | Sprint / sneak |
+| Sprint: keyboard | Sprinten und Schleichen: Tastatur | `controls.sprint.keys` | Shift / C |
+| Sprint: controller | Sprinten und Schleichen: Controller | `controls.sprint.pad` | LB / B |
+| Hologram | Hologramm | `controls.stats` | V-tistics |
+| Hologram: controller | Hologramm: Controller | `controls.stats.pad` | Y |
+| Respawn item | Seestern platzieren | `controls.respawn` | Place respawn item |
+| Fists or glove | Fäuste oder Handschuh | `controls.weapon` | Fists / snow glove |
+| Fists or glove: mouse | Fäuste oder Handschuh: Maus | `controls.weapon.wheel` | Mouse wheel |
+| Fists or glove: controller | Fäuste oder Handschuh: Controller | `controls.weapon.pad` | D-pad left / right |
+| Respawn item: controller | Seestern platzieren: Controller | `controls.respawn.pad` | R3 |
+
+### Texts · Character
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Title | Titel des Figureneditors | `look.title` | EXPLORER |
+| Model | Figurenmodell | `look.model` | Model |
+| Model 1 | Modell 1 | `look.male` | Male |
+| Model 2 | Modell 2 | `look.female` | Female |
+| Skin tone | Hautton | `look.skin` | Skin tone |
+| Hair style | Frisur | `look.hair` | Hair style |
+| Hair 1 | Frisur 1 | `look.crop` | Crop |
+| Hair 2 | Frisur 2 | `look.bob` | Bob |
+| Hair 3 | Frisur 3 | `look.curls` | Curls |
+| Hair 4 | Frisur 4 | `look.bald` | Bald |
+| Hair 5 | Frisur 5 | `look.bun` | Bun |
+| Hair 6 | Frisur 6 | `look.braid` | Braid |
+| Hair color | Haarfarbe | `look.hairColor` | Hair color |
+| Backpack color | Rucksackfarbe | `look.pack` | Backpack color |
+| Show portrait | Nahansicht | `look.portrait` | Portrait |
+| Show full body | Ganze Figur | `look.fullBody` | Full body |
+| Winter view | Ansicht im Winteranzug | `look.winter` | Winter view |
+| Start button | Startknopf | `look.start` | Start expedition |
+| Skip the launch | Hinweis zum Überspringen des Starts | `launch.skip` | Press any button to skip |
+
+### Texts · Key hints
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Pause: controller | Pausemenü: Controller | `hint.pause.pad` | LB / RB  page      D-pad  select and change      A  confirm      X  reset      B  back |
+| Pause: keyboard | Pausemenü: Tastatur | `hint.pause.keys` | Esc  back to the game |
+| End: controller | Endbild: Controller | `hint.result.pad` | D-pad  select      A  confirm |
+| Character: controller | Figureneditor: Controller | `hint.look.pad` | D-pad  select    A  confirm    Right stick  rotate |
+| Character: mouse | Figureneditor: Maus | `hint.look.keys` | Drag the explorer or use the arrow keys to rotate |
+| Arrange: controller | Anordnen: Controller | `hint.hud.pad` | LB / RB  element      D-pad  select and change      X  reset value      B  back |
+| Arrange: mouse | Anordnen: Maus | `hint.hud.keys` | Drag an element to move it      Mouse wheel changes its size      Esc  back |
+
+### Texts · Touch
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Throw | Schneeball werfen | `touch.snow` | SNOW |
+| Jump | Springen | `touch.jump` | JUMP |
+| Aim | Zielen | `touch.aim` | AIM |
+| Use | Benutzen | `touch.use` | USE |
+| Sneak | Schleichen | `touch.sneak` | SNEAK |
+| Run | Rennen | `touch.run` | RUN |
+| Fists or glove | Fäuste oder Handschuh | `touch.weapon` | SWAP |
+| Respawn item | Seestern | `touch.star` | R |
+| Hologram | Hologramm | `touch.stats` | STATS |
+| Pause | Pause | `touch.pause` | PAUSE |
+| Resume | Weiterspielen | `touch.resume` | RESUME |
+| Debug menu | Debug-Menü | `touch.debug` | DEBUG |
+
+## Pflege
+
+Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe ergänzen. Die Suche findet sie ohne weiteres Zutun, solange sie über `Tools()`, `DrawToolHead` und die Textliste laufen.

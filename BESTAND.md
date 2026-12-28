@@ -55,6 +55,10 @@ Die neue Geschichte setzt hier an. Eine spätere Übergabe an die Königin ände
 
 Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/RobotArm`). Speicherstände und `SaveSession` bleiben unverändert. Beim Laden eines Spielstands entfällt der Ablauf.
 
+## Suche im Debug-Menü
+
+Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen 82 Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md).
+
 ## Umsetzung von KI-PLAN.md
 
 Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md). Pfade beginnen unter `Unity/Assets/Scripts`. Die Spalte rechts nennt die Seite im Debug-Menü P.

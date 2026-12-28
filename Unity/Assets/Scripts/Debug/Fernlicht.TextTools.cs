@@ -15,7 +15,6 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet Gruppen und Textfelder.</summary>
     void DrawTextTools()
     {
-        ReleaseField();
         for (int i = 0; i < textGroups.Length; i++)
             if (GridButton(i, textGroups[i], i == textGroup, 7))
             {
@@ -31,7 +30,6 @@ public sealed partial class Fernlicht
         foreach (TextEntry entry in Texts())
             if (entry.group == textGroups[textGroup])
                 DrawText(entry);
-        NoteField();
     }
 
     /// <summary>Zeile mit Beschreibung, Textfeld und Zurücksetzen. Sie wächst mit der Länge des Textes.</summary>

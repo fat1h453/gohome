@@ -51,6 +51,28 @@ Offen: Überspringen mit Taste und Controller, Klang, Bildrate und das Bild auf 
 | K2 | Start einmal ansehen, einmal mit Taste, einmal mit A überspringen. | Beide Wege führen in dieselbe Absturzsequenz. Der Druck auf Start überspringt nicht. |
 | K3 | Absturz mit und ohne reduzierte Bewegung ansehen, dann den Arm betreten. | Nur der linke Arm bleibt. Kein Sprung in seiner Lage beim Aufwachen, der Knopf speichert wie bisher. |
 
+## Prüfstand zur Suche im Debug-Menü
+
+28.12.2026, dieselbe Umgebung wie oben. `FernUi` lief mit angepasster Ereignisübergabe, weil dem Player eine Methode des Editors fehlt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernUi.CheckSearch` (neu) | Ohne Fehler: Begriffe grenzen ein, Unsinn liefert nichts, Schaltflächen, Texte und Seitennamen werden gefunden, Regler in der Trefferliste ändert den Wert, Open page, Clear, Discard und X auf dem Suchfeld wirken |
+| `FernUi.CheckReach` bei 1280 × 800 | Alle Elemente der 82 Seiten, der Optionen und einer Trefferliste sind mit dem Steuerkreuz erreichbar |
+| `CheckPlanAlone`, `CheckCapsuleAlone`, `CheckVoyageAlone`, `CheckQuestAlone`, `CheckJourneyAlone`, `CheckTaleAlone`, `CheckActsAlone` | Ohne Fehler |
+| `CheckSagaAlone` | 1 Meldung: Der Jeti wartet die kürzeste Zeit nicht ab. Sie trat schon im Vergleichsstand zu KI-PLAN.md auf. |
+| Teile von `FernCheck.Run`: Einstellungen, Schläge, Wildtiere, Menü | Ohne Fehler, außer `CheckQuest` mit den 2 bekannten Meldungen |
+| Bildproben | Trefferliste und Seite Hologram bei 1280 × 800 angesehen. Die Menüschrift fehlt unter Wine. |
+| `Debugmenu.md` | Aus der laufenden Regler- und Textliste erzeugt: 1820 Regler und 315 Texte, jeder mit Beschreibung |
+| `Game-Build/` | Erneuert, Kopie 28 Sekunden gestartet, ohne Skriptfehler im Protokoll |
+
+Offen: Texteingabe mit echter Tastatur und mit der Bildschirmtastatur des Steam Decks, Esc und B, Lesbarkeit der Beschriftung.
+
+| ID | Vorgehen | Erwartung |
+|---|---|---|
+| M1 | P öffnen, Strg+F, `wolf speed` tippen, einen Regler ändern, Esc zweimal. | Nur passende Zeilen. Erstes Esc leert die Suche, das zweite schließt das Menü. |
+| M2 | Auf dem Steam Deck das Suchfeld mit A wählen, mit STEAM+X tippen, Treffer ansteuern, X auf dem Suchfeld. | Bedienung ohne Maus. Danach steht wieder die vorherige Seite. |
+
 ## Korrektur des Trollversatzes
 
 Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. Jetzt übernimmt die Methode zuerst die fixierte Lage samt Winkel und setzt `TrollOut`. `SessionData` enthält die drei Werte unabhängig vom Schildbesitz. Bei älteren Spielständen mit Schild dient einmalig die bisherige Lagerposition als Ersatz. Siehe [Plan 1](KI-PLAN.md).

@@ -7,6 +7,11 @@ Press P during play. Use the side arrows to reach Story shortcuts.
 The 16 shortcuts replace your current test state. Only the green button
 next to the wreck writes game progress. Tuning has separate save controls.
 
+The search field at the top of the P menu filters all pages while it has
+text: controls, buttons and game texts. Press Ctrl+F or click it. On a
+controller select it, A types and X clears. Debugmenu.md describes every
+page, control, button and text in German.
+
 A new game starts inside the belly of a capsule robot. After Start expedition
 it closes its hatch, calls the plane with the button on its forearm and rides
 along. Any button skips this. Only its left arm survives the crash: that is
