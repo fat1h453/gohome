@@ -23,7 +23,7 @@ public sealed partial class Fernlicht
 
     void DrawCrashSite()
     {
-        if (D(-7, 9) >= fireViewDistance && state != StateCrash)
+        if (D(-7, 9) >= fireViewDistance && state != StateCrash && !Aloft)
             return;
         float fall = state == StateCrash ? 1 - Sat(sceneTime / 3.55f) : 0;
         Matrix4x4 ship = WreckPlace(fall);

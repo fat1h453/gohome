@@ -257,7 +257,7 @@ public sealed partial class Fernlicht
         SoundAt("rocketHit", .6f, r.at.x, r.at.y, r.at.z);
         float part = direct ? 1 : 1 - .7f * BodyGap(r.at) / Max(.01f, cfg.waspBlast);
         if (direct || part > .3f)
-            Pain(AnimalDamage(r.owner, NightLevel()) * part);
+            Assault(r.owner.id, r.at, AnimalDamage(r.owner, NightLevel()) * part);
     }
 
     /// <summary>Düsenwespe. Beim Zielen krümmt sie den Hinterleib vor, die Rohre glühen und die Düsen fauchen.</summary>

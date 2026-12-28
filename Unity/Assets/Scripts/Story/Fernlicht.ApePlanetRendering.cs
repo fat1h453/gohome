@@ -33,7 +33,8 @@ public sealed partial class Fernlicht
         }
         DrawApeTorches(at);
         DrawPole(at);
-        if (story < StoryBoard)
+        DrawCageNet();
+        if (story < StoryBoard || story == StoryCaged)
             for (int i = 0; i <= ApeGuards; i++)
                 DrawApeFolk(apes[i], at, i < ApeGuards && ApeLady(i));
         DrawPortrait(at);
@@ -72,10 +73,11 @@ public sealed partial class Fernlicht
     void DrawPole(Vector3 at)
     {
         Vector3 hub = at + PoleSpot + Vector3.up * (1.35f + 1.05f);
-        Obj("poleStand", hub.x, 0, hub.z + .55f, 0, 1);
+        // Kreuz und Fesseln zeigen zum Tempeleingang
+        Obj("poleStand", hub.x, 0, hub.z - .55f, 3.1415927f, 1);
         parent = Matrix4x4.TRS(
-            hub + Vector3.forward * .3f,
-            Quaternion.Euler(0, 0, -poleTurn * Mathf.Rad2Deg),
+            hub + Vector3.back * .3f,
+            Quaternion.Euler(0, 0, -poleTurn * Mathf.Rad2Deg) * Quaternion.Euler(0, 180, 0),
             Vector3.one
         );
         Part("xPole", 0, 0, 0, 0, 0);
@@ -146,7 +148,7 @@ public sealed partial class Fernlicht
                 at,
                 e.dir,
                 Curve(e.gun),
-                0,
+                e.kick,
                 mood,
                 lady ? "apeFlower" : "pirateHat",
                 e.pace,
@@ -157,12 +159,12 @@ public sealed partial class Fernlicht
         }
         if (keyFlight >= 0)
         {
-            float offer = 1 - Curve(Sat((keyFlight - .8f) / .2f));
+            float offer = 1 - Curve(Sat(portraitTaken * 1.6f));
             apeAct = new ApeAct
             {
                 upright = offer,
                 right = offer,
-                rightAt = new Vector3(.26f, 1.36f, 1.02f),
+                rightAt = new Vector3(.62f, 1.2f, 1.28f),
             };
         }
         DrawStoryApe(at, e.dir, mood, e.pace, e.step);
@@ -194,17 +196,21 @@ public sealed partial class Fernlicht
         DrawGlow(at + Vector3.back * .6f, 11, .13f * lit, new Color(1, .82f, .5f));
     }
 
-    /// <summary>Der Zugang schwebt aus der Hand des Königs zur Figur.</summary>
+    /// <summary>Der Zugang schwebt über der Hand des Königs, bis die Figur ihn holt.</summary>
     void DrawUfoKey()
     {
-        float t = Curve(keyFlight);
-        Vector3 from = kingPalm + Vector3.up * .32f;
-        Vector3 goal = ropeHands[1] + Vector3.up * .09f;
-        Vector3 at = Vector3.Lerp(from, goal, t) + Vector3.up * (cfg.keyArc * Sin(t * Mathf.PI));
+        if (ufoKey)
+            return;
+        Vector3 at = KeyInHand + Vector3.up * (cfg.keyArc * .1f * Sin(clock * 2.1f));
+        ShowUfoKey(at, cfg.keySize);
+    }
+
+    void ShowUfoKey(Vector3 at, float size)
+    {
         float spin = clock * cfg.keyTurn;
-        Obj("ufoKey", at.x, at.y, at.z, spin, cfg.keySize);
+        Obj("ufoKey", at.x, at.y, at.z, spin, size);
         Color gold = new Color(1, .77f, .24f);
-        DrawGlow(at, 1.5f + .5f * Sin(t * Mathf.PI), cfg.keyGlow, gold);
+        DrawGlow(at, 1.5f + .3f * Sin(clock * 3), cfg.keyGlow, gold);
         if (cfg.keyGlow <= 0)
             return;
         for (int i = 0; i < 8; i++)
@@ -212,6 +218,25 @@ public sealed partial class Fernlicht
             float a = spin + i * Mathf.PI / 4;
             Vector3 spark = at + new Vector3(.31f * Cos(a), .14f * Sin(2 * a), .31f * Sin(a));
             DrawGlow(spark, .11f, .85f * cfg.keyGlow, gold);
+        }
+    }
+
+    /// <summary>Das Harpunennetz bleibt nach der Landung um die Figur, auf dem UFO und vor dem Tempel.</summary>
+    void DrawCageNet()
+    {
+        if (story != StoryLanding && story != StoryCaged)
+            return;
+        float jerk = .04f * Sin(clock * 13) * Sat(Sin(clock * 1.4f) * 3);
+        // Rumpf und Kopf liegen links neben den Füßen, das Netz umschließt alles
+        Vector3 middle = HeroPoint + Rotation(dir, 0, 0) * new Vector3(-cfg.netShift, 0, .12f);
+        Put("harpoonNet", middle.x, y - .04f, middle.z, dir + jerk, jerk, 0, cfg.netSize, .42f * cfg.netSize, cfg.netSize, false);
+        if (story != StoryLanding)
+            return;
+        Vector3 ship = ApesPoint(PadSpot + Vector3.up * padDrop);
+        for (int i = 0; i < 2; i++)
+        {
+            Vector3 post = ship + UfoPosts[i] + Vector3.up * 1.3f;
+            Beam(post.x, post.y, post.z, x, y + .3f, z, .022f);
         }
     }
 }

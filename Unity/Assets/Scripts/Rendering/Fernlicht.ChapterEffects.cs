@@ -2,7 +2,8 @@ using UnityEngine;
 
 public sealed partial class Fernlicht
 {
-    enum ExtraSound { BuildSnap, StormHit, MastSnap, DuelCold, RainLoop, SprayHiss, LavaHiss, SnakePop, RadioCatch, RotorLoop, ServoGrip, GemClick, KingPull, PodSlam, HeroYell, InuitYell, PodCrash }
+    enum ExtraSound { BuildSnap, StormHit, MastSnap, DuelCold, RainLoop, SprayHiss, LavaHiss, SnakePop, RadioCatch, RotorLoop, ServoGrip, GemClick, KingPull, PodSlam, HeroYell, InuitYell, PodCrash,
+        WreckFire, SpaceHit, HyperLoop, ScrapMotor, CarHorn, ApeMurmur, Flutter }
     (float gain, float range, float fade, float pause) Settings(ExtraSound id) => id switch
     {
         ExtraSound.BuildSnap => (cfg.buildSnapGain, cfg.buildSnapRange, cfg.buildSnapFade, cfg.buildSnapPause),
@@ -22,6 +23,13 @@ public sealed partial class Fernlicht
         ExtraSound.HeroYell => (cfg.heroYellGain, cfg.heroYellRange, cfg.heroYellFade, cfg.heroYellPause),
         ExtraSound.InuitYell => (cfg.inuitYellGain, cfg.inuitYellRange, cfg.inuitYellFade, cfg.inuitYellPause),
         ExtraSound.PodCrash => (cfg.podCrashGain, cfg.podCrashRange, cfg.podCrashFade, cfg.podCrashPause),
+        ExtraSound.WreckFire => (cfg.wreckSoundGain, cfg.wreckSoundRange, .8f, 0),
+        ExtraSound.SpaceHit => (cfg.spaceHitGain, 60, .1f, 0),
+        ExtraSound.HyperLoop => (cfg.hyperGain, 60, .4f, 0),
+        ExtraSound.ScrapMotor => (cfg.scrapMotorGain, cfg.scrapMotorRange, .5f, 0),
+        ExtraSound.CarHorn => (cfg.carHornGain, cfg.scrapMotorRange, .1f, cfg.carHornPause),
+        ExtraSound.ApeMurmur => (cfg.apeMurmurGain, 40, .3f, 0),
+        ExtraSound.Flutter => (cfg.flutterGain, 18, .3f, 0),
         _ => default
     };
 
@@ -154,10 +162,11 @@ public sealed partial class Fernlicht
         }
     }
 
-    readonly AudioSource[] chapterVoices = new AudioSource[17];
-    readonly float[] cueNext = new float[17];
-    readonly float[] cueLife = new float[17];
-    readonly Vector3[] cueAt = new Vector3[17];
+    const int ExtraSounds = 32; // Plätze für alle Werte aus ExtraSound
+    readonly AudioSource[] chapterVoices = new AudioSource[ExtraSounds];
+    readonly float[] cueNext = new float[ExtraSounds];
+    readonly float[] cueLife = new float[ExtraSounds];
+    readonly Vector3[] cueAt = new Vector3[ExtraSounds];
     void Cue(ExtraSound id,string clip,Vector3 at,bool repeat=false)
     {
         int i = (int)id;

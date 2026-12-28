@@ -25,6 +25,7 @@ public sealed partial class Fernlicht
         public float pace;
         public float step;
         public float gun; // Harpune im Anschlag, 0 bis 1
+        public float kick; // über 0 = kein Bolzen im Rohr
         public float bow;
         public float point; // zeigt auf etwas
         public Vector3 pointAt;
@@ -39,7 +40,8 @@ public sealed partial class Fernlicht
     float portraitLight; // Licht auf dem Gemälde, 0 bis 1
     Vector3 kingPalm;
     Vector3 storyPalm;
-    float keyFlight = -1; // Übergabe des Zugangs, 0 bis 1
+    float keyFlight = -1; // ab 0 hält der König den Zugang hin
+    float kingHurry = 1; // Tempo des Königs gegenüber den Wachen
     bool ufoKey; // die Figur hat den Zugang
     bool ufoParked; // das UFO steht vor der Holzburg und wartet
     Vector3 boardFrom;
@@ -60,8 +62,8 @@ public sealed partial class Fernlicht
                 BoxGap(a, c - TempleZ - 2, 2.1f, 6.5f),
                 BoxGap(a, c - TempleZ - 15.5f, 7.1f, 7.8f)
             ),
-            dome = story == StoryPole ? -9 : 2.5f - Dist(a - PadSpot.x, c - PadSpot.z),
-            pole = story == StoryPole ? -9 : .7f - Dist(a - PoleSpot.x, c - PoleSpot.z);
+            dome = story == StoryPole || story == StoryCaged ? -9 : 2.5f - Dist(a - PadSpot.x, c - PadSpot.z),
+            pole = story == StoryPole || story == StoryCaged ? -9 : .7f - Dist(a - PoleSpot.x, c - PoleSpot.z);
         // Säulen in der Halle
         float pillar = Max(
             .8f - Dist(Abs(a) - 5.2f, c - TempleZ - 10.5f),
@@ -80,15 +82,20 @@ public sealed partial class Fernlicht
         poleTurn = poleRate = portraitLight = 0;
         keyFlight = -1;
         ufoKey = false;
+        kingHurry = 1;
         for (int i = 0; i <= ApeGuards; i++)
         {
             bool king = i == ApeGuards;
-            // Halbkreis um den Pfahl, die Sicht vom UFO auf den Tempel bleibt frei
-            float side = i % 2 == 0 ? -1 : 1,
-                turn = side * (.75f + .5f * (i / 2));
+            // Bogen vor dem Tempeleingang, die Mitte bleibt für den König frei
+            float side = i % 2 == 0 ? -1 : 1;
+            int rank = i / 2;
             Vector3 at = king
                 ? KingDoor
-                : PoleSpot + new Vector3(Sin(turn) * 6.2f, 0, -Cos(turn) * 6.2f + 3);
+                : new Vector3(
+                    side * (cfg.guardLane + 1.75f * rank),
+                    0,
+                    TempleZ - cfg.guardFront - .55f * rank * rank
+                );
             apes[i] = new ApeFolk
             {
                 at = at,
@@ -124,6 +131,9 @@ public sealed partial class Fernlicht
             case StoryLanding:
                 TickLanding(dt);
                 break;
+            case StoryCaged:
+                TickCaged(dt);
+                break;
             case StoryPole:
                 TickPole(dt);
                 break;
@@ -157,15 +167,109 @@ public sealed partial class Fernlicht
         if (storyBlack < 1)
             return;
         padDrop = 0;
+        StartStory(StoryCaged);
+        Vector3 cage = ApesPoint(PoleSpot + CageShift);
+        (x, y, z) = (cage.x, cage.y, cage.z);
+        camY = y;
+        dir = yaw = 0;
+        pitch = .16f;
+        lastCameraTime = clock;
+        Remark("feedback.caged", 3.4f);
+    }
+
+    static readonly Vector3 CageShift = new Vector3(-2.4f, .02f, 2.1f);
+
+    /// <summary>
+    /// Vor dem Tempel: Die Figur liegt zusammengerollt im Netz. Die Wachen stehen vor dem Eingang, bereiten die Folter vor
+    /// und laden ihre Harpunen nach. Am Ende zielen sie auf die Figur, dann hängt sie am Pfahl.
+    /// </summary>
+    void TickCaged(float dt)
+    {
+        float t = storyTime,
+            before = t - dt,
+            ends = Max(1.5f, cfg.cageTime);
+        bool Reached(float moment) => before < moment && t >= moment;
+        storyBlack = t < 1 ? Sat(1 - t * 1.4f) : Sat((t - ends) * 2.2f);
+        dragonView = Mathf.MoveTowards(dragonView, .06f, dt);
+        yaw += Delta(-cfg.poleView * Mathf.Deg2Rad - yaw) * Sat(dt * 1.5f);
+        grounded = true;
+        v = 0;
+        if (t < ends && Whole(t * 1.2f) != Whole(before * 1.2f))
+            Sound("apeDrum", .45f);
+        if (Whole(t / 2.3f) != Whole(before / 2.3f))
+            Cue(ExtraSound.ApeMurmur, "gorilla", ApesPoint(apes[Whole(t / 2.3f) % ApeGuards].at));
+        for (int i = 0; i < ApeGuards; i++)
+        {
+            ApeFolk e = apes[i];
+            // Harpune hoch, leeres Rohr, Bolzen rastet ein, am Schluss im Anschlag
+            float own = t - .5f - .28f * i,
+                load = Max(.6f, cfg.reloadTime);
+            bool holds = own > 0,
+                empty = own > .3f && own < load;
+            e.gun = Mathf.MoveTowards(e.gun, holds ? 1 : 0, dt * 2.4f);
+            e.kick = empty ? .25f + .75f * Sat(Sin(own * 6)) : 0;
+            if (own - dt < load && own >= load)
+                SoundAt("magClick", .7f, RealmX + e.at.x, 1, ApesZ + e.at.z);
+            e.face = Atan2(x - RealmX - e.at.x, z - ApesZ - e.at.z);
+        }
+        if (Reached(ends * .55f))
+            Remark("feedback.torture", 3);
+        if (storyBlack < 1 || t < ends)
+            return;
+        StartPole();
+    }
+
+    void StartPole()
+    {
         StartStory(StoryPole);
         x = RealmX + PoleSpot.x;
         z = ApesZ + PoleSpot.z;
         y = camY = 1.35f;
-        dir = 3.1415927f; // Gesicht zum UFO, der König kommt von hinten aus dem Tempel
-        yaw = .12f;
+        dir = 0; // Gesicht zum Tempeleingang, dort stehen die Wachen
+        yaw = cfg.poleView * Mathf.Deg2Rad;
         pitch = .1f;
         lastCameraTime = clock;
         Remark("feedback.pole", 3.4f);
+    }
+
+    /// <summary>Zusammengerollt im Netz: Knie an der Brust, Arme darum, der Kopf dazwischen.</summary>
+    float poleAside; // Kamera neben Kreuz und Netz statt genau dahinter (m)
+
+    void TickPoleView() =>
+        poleAside = Lerp(
+            poleAside,
+            story == StoryPole ? cfg.poleSide : story == StoryCaged ? -.6f : 0,
+            Sat(Mathf.Clamp(clock - lastCameraTime, 0, .1f) * 1.6f)
+        );
+
+    bool InNet => story == StoryNet && storyTime > .9f || story == StoryWarp || story == StoryLanding || story == StoryCaged;
+
+    void PoseNet()
+    {
+        if (!InNet)
+            return;
+        float shiver = .05f * Sin(clock * 17) * Sat(Sin(clock * 1.1f) * 2);
+        torsoLean.Aim(1.02f + shiver, 1);
+        torsoTwist.Aim(.05f, 1);
+        torsoRoll.Aim(0, 1);
+        headNod.Aim(.62f + shiver, 1);
+        foreach (Arm arm in arms)
+        {
+            arm.swing.Aim(-.78f + shiver, 1);
+            arm.elbow.Aim(-1.55f, 1);
+            arm.spread.Aim(.02f, 1);
+        }
+    }
+
+    bool NetFoot(out float front, out float up, out float pitch, ref float side)
+    {
+        front = .34f;
+        up = .52f;
+        pitch = .5f;
+        if (!InNet)
+            return false;
+        side = .1f;
+        return true;
     }
 
     /// <summary>Zeitpunkte am Pfahl: Trommeln, Anschlag, Auftritt des Königs, Befreiung.</summary>
@@ -203,14 +307,20 @@ public sealed partial class Fernlicht
         {
             float aims = t > ready - 3.2f + .22f * i && !stopped ? 1 : 0;
             apes[i].gun = Mathf.MoveTowards(apes[i].gun, aims, dt * 2.4f);
+            apes[i].kick = 0;
             if (stopped)
                 apes[i].face = Atan2(ApeKing.at.x - apes[i].at.x, ApeKing.at.z - apes[i].at.z);
         }
         // Der König kommt aus der Halle durch das Tor
         if (Reached(ready - 6))
             ApeKing.goal = new Vector3(0, 0, TempleZ + 9);
-        if (Reached(ready - 4))
-            ApeKing.goal = new Vector3(0, 0, TempleZ - 1);
+        // Im letzten Moment tritt er durch das Tor
+        if (Reached(ready - 1.3f))
+        {
+            kingHurry = cfg.kingHurry;
+            ApeKing.goal = new Vector3(0, 0, TempleZ - 3.4f);
+            Sound("thump", .6f);
+        }
         if (Reached(ready - 3.2f))
             Remark("feedback.sacrifice", 3);
         if (Reached(ready))
@@ -218,7 +328,7 @@ public sealed partial class Fernlicht
             Announce("feedback.kingStops", 3.4f);
             Sound("apeKing", 1);
             shake = Max(shake, .16f);
-            ApeKing.goal = PoleSpot + new Vector3(2.4f, 0, 3.4f);
+            ApeKing.goal = PoleSpot + new Vector3(1.5f, 0, 4.2f);
         }
         ApeKing.point = Mathf.MoveTowards(
             ApeKing.point,
@@ -233,7 +343,9 @@ public sealed partial class Fernlicht
             Sound("magClick", .4f);
         StartStory(StoryWalk);
         // Vor dem Pfahl auf die Füße
-        z = ApesZ + PoleSpot.z - 1.5f;
+        kingHurry = 1;
+        x = RealmX + PoleSpot.x - 2.2f;
+        z = ApesZ + PoleSpot.z + 2.2f;
         y = camY = 0;
         grounded = true;
         yaw = dir = 0;
@@ -285,108 +397,123 @@ public sealed partial class Fernlicht
         return at.z < TempleZ + 9 ? new Vector3(lane * .9f, 0, TempleZ + 9.3f) : spot;
     }
 
-    /// <summary>Vor dem Gemälde: Der König zeigt es, alle begreifen, zeigen auf die Figur und verbeugen sich.</summary>
+    const float PortraitUnderstood = 5.2f,
+        PortraitPoints = 6.4f,
+        PortraitBows = 9;
+    float portraitTaken; // Sekunden seit der Übergabe
+
+    /// <summary>Ab hier hält der König den Schlüssel hin. Die Figur geht selbst zu ihm und berührt ihn.</summary>
+    bool KeyWaits => story == StoryPortrait && keyFlight >= 0;
+
+    /// <summary>
+    /// Vor dem Gemälde: Der König steht daneben und zeigt darauf, alle staunen. Dann zeigt er auf die Figur, alle verbeugen
+    /// sich, auch er. Dabei hält er den Zugang zum UFO hin und bleibt so stehen, bis die Figur ihn holt.
+    /// </summary>
     void TickPortrait(float dt)
     {
         float t = storyTime,
             before = t - dt;
         bool Reached(float moment) => before < moment && t >= moment;
-        const float understand = 5.2f,
-            points = 6.4f,
-            bows = 9,
-            rises = 14,
-            hands = 15.4f;
         portraitLight = Mathf.MoveTowards(portraitLight, 1, dt * .6f);
         var me = new Vector3(x - RealmX, 0, z - ApesZ);
-        // Die Figur tritt vor das Gemälde
-        var spot = new Vector3(0, 0, HallEnd - 9);
-        Vector3 way = spot - me;
-        if (way.magnitude > .15f && t < points)
+        if (!KeyWaits)
         {
-            Vector3 step = way.normalized * Min(way.magnitude, 1.9f * dt);
-            x += step.x;
-            z += step.z;
-            storyPace = 1.9f;
-            dir += Delta(Atan2(way.x, way.z) - dir) * Sat(dt * 6);
+            // Die Figur tritt vor das Gemälde
+            Vector3 way = new Vector3(0, 0, HallEnd - 9) - me;
+            if (way.magnitude > .15f && t < PortraitPoints)
+            {
+                Vector3 step = way.normalized * Min(way.magnitude, 1.9f * dt);
+                x += step.x;
+                z += step.z;
+                storyPace = 1.9f;
+                dir += Delta(Atan2(way.x, way.z) - dir) * Sat(dt * 6);
+            }
+            else
+            {
+                storyPace = 0;
+                // Erst zum Gemälde, dann zum König, der sich vor ihr verbeugt
+                float toKing = Atan2(ApeKing.at.x - me.x, ApeKing.at.z - me.z);
+                dir += Delta((t > PortraitPoints - .4f ? toKing : 0) - dir) * Sat(dt * 4);
+            }
+            y = 0;
+            grounded = true;
+            bool turned = t > PortraitUnderstood + .4f;
+            yaw += Delta((turned ? .52f : .06f) - yaw) * Sat(dt * 2.6f);
+            pitch = Lerp(pitch, turned ? .06f : -.06f, Sat(dt * 2));
+            dragonView = Mathf.MoveTowards(dragonView, turned ? .1f : 0, dt);
         }
         else
-        {
-            storyPace = 0;
-            dir += Delta((t > points - .4f && t < hands ? 3.1415927f : 0) - dir) * Sat(dt * 4);
-        }
-        y = 0;
-        grounded = true;
-        // Erst das Gemälde, dann von dort zurück auf die Figur und die Gorillas
-        bool turned = t > understand + .4f && t < hands;
-        yaw += Delta((turned ? 2.72f : .06f) - yaw) * Sat(dt * 2.6f);
-        pitch = Lerp(pitch, turned ? .1f : -.06f, Sat(dt * 2));
-        dragonView = Mathf.MoveTowards(dragonView, turned ? .1f : 0, dt);
+            dragonView = Mathf.MoveTowards(dragonView, 0, dt * .5f);
         if (Reached(.5f))
             Announce("feedback.portrait", 4.2f);
-        if (Reached(understand))
+        if (Reached(2.4f))
+            Sound("apeAwe", .8f);
+        if (Reached(PortraitUnderstood))
         {
             Sound("apeAwe", 1);
             Announce("feedback.legend", 3.4f);
-            ApeKing.goal = new Vector3(2.6f, 0, HallEnd - 11.2f); // zu den anderen, um sich mit zu verbeugen
         }
-        if (Reached(bows))
+        if (Reached(PortraitBows))
         {
             Sound("apeAwe", .8f);
             Remark("feedback.bowing", 3.6f);
         }
+        ApeKing.goal = Inside(ApeKing.at, KingStage, 0);
         for (int i = 0; i <= ApeGuards; i++)
         {
             ApeFolk e = apes[i];
             float late = .16f * i;
-            bool first = e.king && t < understand;
+            bool shows = e.king && t < PortraitUnderstood + .5f;
             float toMe = Atan2(me.x - e.at.x, me.z - e.at.z);
-            e.pointAt = first ? new Vector3(0, 4, HallEnd) : me + Vector3.up * 1.2f;
+            e.pointAt = shows ? new Vector3(0, 4, HallEnd) : me + Vector3.up * 1.2f;
+            // Auch die Wachen heben beim Staunen die Hand zum Bild
+            bool marvels = !e.king && t > 2.4f + late && t < PortraitUnderstood;
+            if (marvels)
+                e.pointAt = new Vector3(0, 4, HallEnd);
             e.point = Mathf.MoveTowards(
                 e.point,
-                first || t > points + late && t < bows ? 1 : 0,
+                shows || marvels || t > PortraitPoints + late && t < PortraitBows ? 1 : 0,
                 dt * 3
             );
-            bool salute = t >= hands && (!e.king || keyFlight >= 1);
-            float bow = salute ? cfg.keyBow : t > bows + late && t < rises ? 1 : 0;
+            float bow = t > PortraitBows + late && portraitTaken < cfg.keySalute ? cfg.keyBow : 0;
             e.bow = Mathf.MoveTowards(e.bow, bow, dt * 1.3f);
-            if (first)
-                e.face = .9f * (e.at.x > 0 ? -1 : 1);
-            else if (t > understand + .5f + late)
+            if (shows)
+                e.face = -.9f;
+            else if (t > PortraitUnderstood + .5f + late && !KeyWaits)
                 e.face = toMe;
         }
-        if (Reached(rises))
-            ApeKing.goal = me + new Vector3(1.5f, 0, .6f);
-        if (t < hands)
-            return;
-        // Präsentieren, überreichen und zum Abschluss gemeinsam verbeugen.
-        if (keyFlight < 0)
+        if (!KeyWaits)
         {
-            Sound("apeAwe", cfg.keySound);
-            keyFlight = 0;
-        }
-        float release = hands + cfg.keyHold;
-        float arrival = release + cfg.keyTravel;
-        if (Reached(release))
-        {
+            if (t < PortraitBows + cfg.keyHold)
+                return;
+            // Tief verbeugt streckt er den Zugang hin
+            keyFlight = portraitTaken = 0;
             Sound("keyShine", cfg.keySound);
-            Announce("feedback.ufoKey", cfg.keyTravel + cfg.keySalute);
+            Announce("feedback.ufoKey", 4);
         }
         if (!ufoKey)
         {
-            keyFlight = Sat((t - release) / Max(.1f, cfg.keyTravel));
-            if (t < arrival)
+            if (Whole((t - PortraitBows) / 12) != Whole((before - PortraitBows) / 12))
+                Remark("feedback.takeKey", 3);
+            Vector3 king = ApesPoint(ApeKing.at);
+            if (D(king.x, king.z) > cfg.keyReach && !MagnetCollects(king + Vector3.up * 1.2f))
                 return;
             ufoKey = true;
-            keyFlight = 1;
+            StartStow("ufoKey", KeyInHand);
+            Sound("take", .7f);
             Sound("reward", cfg.keySound);
+            Feedback(Txt("feedback.keyTaken"), 3.4f, true);
             Burst(x, 1.3f, z, "kitGlowFlake", Mathf.RoundToInt(cfg.keySparks), .1f);
         }
-        if (t < arrival + cfg.keySalute)
+        portraitTaken += dt;
+        if (portraitTaken < cfg.keySalute)
             return;
         keyFlight = -1;
         dragonView = 0;
         StartStory(StoryFree);
     }
+
+    Vector3 KeyInHand => kingPalm + Vector3.up * .32f;
 
     /// <summary>
     /// Ist die Kuppel offen (siehe Fernlicht.UfoLid.cs), trägt ein Sprung hinein und löst den Flug aus. Gilt für das UFO am Tempel
@@ -468,7 +595,7 @@ public sealed partial class Fernlicht
             Vector3 way = e.goal - e.at;
             way.y = 0;
             float far = way.magnitude,
-                wanted = far > .25f ? cfg.apeWalk * Sat(far) : 0;
+                wanted = far > .25f ? cfg.apeWalk * (e.king ? kingHurry : 1) * Sat(far) : 0;
             e.pace = Lerp(e.pace, wanted, dt * 5);
             if (far > .02f)
                 e.at += way / far * Min(far, e.pace * dt);

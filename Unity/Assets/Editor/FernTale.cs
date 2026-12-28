@@ -70,6 +70,7 @@ public static partial class FernGear
         object yeti = Beast(Yeti);
         Set("antennaOwned", false);
         Set("antennaDropped", false);
+        Set("mastBroken", false); // nach dem Drachenkampf gibt es sonst keine Antenne mehr
         Put(cfg, "yetiEveryMin", 4f);
         Put(cfg, "yetiEveryMax", 6f);
         Set("yetiWait", -1f);

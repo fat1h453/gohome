@@ -75,7 +75,18 @@ public sealed partial class Fernlicht
         "Ruin poses",
         "Motor poses",
         "Gestures",
-
+        "Wreck and Flight",
+        "Turtle Shield",
+        "Net and Cross",
+        "Royal Portrait",
+        "UFO and Igloo",
+        "Workshop Air",
+        "Jewel on Pack",
+        "Cell Tumble",
+        "Panic Faces",
+        "Scrapyard",
+        "Living Cars",
+        "Rich and Poor",
     };
     const int TabsPerGroup = 18;
     static readonly string[][] toolGroups = SplitToolPages();

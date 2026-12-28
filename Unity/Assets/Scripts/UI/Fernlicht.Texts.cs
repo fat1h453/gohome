@@ -392,6 +392,18 @@ public sealed partial class Fernlicht
         ),
         ("feedback.net", TextFeedback, "Caught in the harpoon net", "Hey! Let me out of this net!"),
         ("feedback.warp", TextFeedback, "UFO speeds up", "Why is everything getting so faaast?"),
+        (
+            "feedback.caged",
+            TextFeedback,
+            "Rolled up in the net before the temple",
+            "I can't move in this net!"
+        ),
+        (
+            "feedback.torture",
+            TextFeedback,
+            "Gorillas reload in front of the temple",
+            "Why are they reloading? And what is that cross for?!"
+        ),
         ("feedback.pole", TextFeedback, "Tied to the X-pole", "They tied me to a spinning X?!"),
         (
             "feedback.sacrifice",
@@ -430,6 +442,13 @@ public sealed partial class Fernlicht
             "It is YOU! The legend with the fishing rod!"
         ),
         ("feedback.bowing", TextFeedback, "Gorillas bow", "I'm... a legend here?"),
+        (
+            "feedback.takeKey",
+            TextFeedback,
+            "Reminder: the king still holds out the UFO key",
+            "He keeps holding out that key. I should go and take it."
+        ),
+        ("feedback.keyTaken", TextFeedback, "UFO key taken", "I have the key to the UFO!"),
         (
             "feedback.ufoKey",
             TextFeedback,

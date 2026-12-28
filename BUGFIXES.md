@@ -2,11 +2,33 @@
 
 [Kontext](CLAUDE.md) · [Testumgebung](ENTWICKLER.md) · [Risiken](POTENZIELLE-PROBLEME.md)
 
-**Statische Prüfung vom 28.12.2026** · 503 zusätzliche Einstellwerte sind eindeutig registriert, mit Verwendung im Quellcode, passender Menüseite und Vorgabe im Wertebereich. Die 37 Modelle in `VoyageModels.bytes` haben gültige Indizes und endliche Koordinaten. Alle neu referenzierten Modell- und Klangnamen wurden gefunden. Eine separate stumme Blender-Vorschau umfasste 20 Einzelmodelle. Die Asset-GUIDs wurden auf Duplikate geprüft.
+**Statische Prüfung vom 28.12.2026** · 503 zusätzliche Einstellwerte sind eindeutig registriert, mit Verwendung im Quellcode, passender Menüseite und Vorgabe im Wertebereich. Die damals 37 (inzwischen 74) Modelle in `VoyageModels.bytes` haben gültige Indizes und endliche Koordinaten. Alle neu referenzierten Modell- und Klangnamen wurden gefunden. Eine separate stumme Blender-Vorschau umfasste 20 Einzelmodelle. Die Asset-GUIDs wurden auf Duplikate geprüft.
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
-**Unity-Abnahme offen.** In dieser Umgebung war kein Unity-Editor installiert. Die folgenden Prüffälle sind Erwartungen. `FernGear.CheckVoyageAlone` simuliert den Ablauf abschnittsweise, einschließlich der durchgehenden Abholung vom Funkgerät bis zur Burg. `FernGear.CheckQuestAlone` deckt zusätzlich den Troll nach erneutem Aufbau und die Speicherfelder ab. Beide Prüfungen stehen noch aus.
+## Prüfstand zu KI-PLAN.md
+
+**Umgebung.** 28.12.2026, Linux-Container ohne Unity-Editor. Quellen und Editorprüfungen wurden mit Roslyn übersetzt und im vorhandenen Windows-Player (Unity 6000.3.10f1) stumm unter Wine ausgeführt. `Awake` lief dabei wie im Editor nur auf ausdrücklichen Aufruf. Zum Vergleich lief ein Teil der Reihen auch mit dem Commit vor der Umsetzung.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Übersetzung des Spielcodes | Ohne Fehler |
+| `FernGear.CheckPlanAlone` (neu) | 80 Prüfungen erfolgreich, 0 Fehler |
+| `FernGear.CheckVoyageAlone` | 30 Prüfungen erfolgreich |
+| `FernGear.CheckQuestAlone`, `CheckJourneyAlone`, `CheckTaleAlone`, `CheckActsAlone` | Ohne Fehler |
+| Fingerabdrücke der fünf Referenzwelten | Stimmen mit den Sollwerten in `FernCheck.cs` überein |
+| Teile von `FernCheck.Run`: Kleintiere, Raketen, Bären, Stationen, Tiere, `FernStar`, `FernFigure`, `FernBlows`, `FernWild`, `FernEnding`, `FernNight`, `FernMenu`, `FernGear` | Ohne Fehler |
+| `FernGear.CheckSagaAlone` | 1 Meldung: Der Jeti wartet die kürzeste Zeit nicht ab. Im Vergleichsstand ebenso vorhanden, dort zusätzlich zwei Meldungen zur Antenne. |
+| `CheckQuest` in `FernCheck` | 3 Meldungen zum Schluss im Dschungel: ein Affe fehlt beim Felsen und beim Schlafen, der Gorilla kommt nicht nach. Im Vergleichsstand 5 Meldungen, darunter dieselben. |
+| `CheckSettings` in `FernCheck` | 237 Meldungen zu Startwerten der Tiere. Im Vergleichsstand dieselbe Anzahl. |
+| Bildproben | Netz und Tempel, König, Sitz, UFO-Absturz, Terminal, Diamant, Schild, Drachenflug, Libelle, Zellenflug und Autoplanet angesehen |
+| `Game-Build/` | Kopie 28 Sekunden gestartet, ohne Skriptfehler im Protokoll |
+
+CPU-Zeit für das Zusammenstellen eines Bildes in dieser Umgebung: Dschungel 2,8 ms, Autoplanet 0,6 ms, Zellenflug 0,4 ms. Der Drachenflug braucht mit der stabilen Darstellung 3,0 bis 6,7 ms statt 2,4 bis 5,6 ms. Die Werte enthalten keine Grafikkartenzeit und ersetzen keine Messung auf dem Steam Deck.
+
+**Nicht abgeschlossen.** `FernTerminal` stürzt unter Wine in einer dort nicht vorhandenen Windows-Funktion ab, mit dem Vergleichsstand ebenso. `FernWelt` und `FernPerf` lieferten in dieser Umgebung innerhalb einer Minute kein Ergebnis. Editor-Build, Durchlauf von Hand, Hörprobe, Controller-Durchlauf und Messung auf einem Steam Deck stehen aus.
+
+**In den Prüfungen angepasst.** Der Figureneditor wird vor den Abläufen geschlossen. Der Test zum Umlenken legt die Angel weg. Der Jeti-Test setzt den Antennenbruch zurück. Bei der Ankunft im Ritteruniversum erwartet die Reiseprüfung jetzt Fäuste statt Handschuh (Punkt 17).
 
 ## Korrektur des Trollversatzes
 

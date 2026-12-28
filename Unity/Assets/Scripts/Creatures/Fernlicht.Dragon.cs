@@ -87,7 +87,7 @@ public sealed partial class Fernlicht
         BeginMystery();
         Sound("dragonRoar", .75f * cfg.dragonVolume);
         Remark("feedback.dragon", 4);
-        shake = Max(shake, .12f);
+        quakeTime = 0;
     }
 
     /// <summary>Zurück nach Hause, siehe MountDragon.</summary>
@@ -118,6 +118,7 @@ public sealed partial class Fernlicht
         if (!DragonBusy)
             return;
         dragonTime += dt;
+        TickQuake(dt);
         if (flyActive)
         {
             Cue(ExtraSound.RotorLoop,"rotorHum",dragonAt,true);
@@ -183,6 +184,11 @@ public sealed partial class Fernlicht
     {
         float flat = Dist(move.x, move.z),
             speed = move.magnitude / dt;
+        if (flyActive)
+        {
+            SteerRotor(flat, move, dt);
+            return;
+        }
         if (speed < .4f)
         {
             dragonPitch = Lerp(dragonPitch, 0, dt * 2);
@@ -252,7 +258,11 @@ public sealed partial class Fernlicht
             }
             case DragonCarries:
             {
-                dragonPace = Mathf.MoveTowards(dragonPace, flyActive ? cfg.flyVelocity : cfg.dragonSpeed, dt * 9);
+                dragonPace = Mathf.MoveTowards(
+                    dragonPace,
+                    flyActive ? cfg.flyVelocity : cfg.dragonSpeed,
+                    dt * (flyActive ? cfg.flyAccel : 9)
+                );
                 FollowPath(dt);
                 float left = PathLength - dragonWay;
                 flashWhite = Sat(1 - left / Max(6, dragonPace * .5f));

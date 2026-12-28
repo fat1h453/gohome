@@ -338,6 +338,8 @@ public sealed partial class Fernlicht
         e.leapSpan = 0;
         // Vom Baum fällt er weich auf den Boden seiner Werkstatt
         e.y = Mathf.MoveTowards(e.y, H(e.x, e.z), dt * 5);
+        if (BuildFraction > 0)
+            Cue(ExtraSound.Flutter, "flutterLoop", BenchPoint + Vector3.up * cfg.benchHeight, true);
         if (Research(e, near, dt)) return true;
         e.pace = Lerp(e.pace, 0, dt * 8);
         TickCraft(e, near, dt);
@@ -692,36 +694,59 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Schwebender Monitor neben dem Erfinder. Er zeigt die Teile nur als Symbole.</summary>
+    static readonly string[] FlutterWings = { "flutterWingA", "flutterWingB", "flutterWingC" };
+
+    /// <summary>Schmetterlinge halten den Monitor an dünnen Fäden. Beine hat er keine.</summary>
+    void DrawCarriers(Matrix4x4 screen)
+    {
+        int count = Mathf.Max(2, Whole(cfg.flyCount));
+        for (int i = 0; i < count; i++)
+        {
+            float part = count < 2 ? 0 : 2f * i / (count - 1) - 1,
+                own = clock * (1.3f + .2f * (i % 3)) + i * 2.1f;
+            Vector3 knot = screen.MultiplyPoint3x4(new Vector3(.62f * part, .36f, 0)),
+                at = screen.MultiplyPoint3x4(new Vector3(.86f * part, .82f - .2f * part * part, 0))
+                    + new Vector3(.05f * Sin(own * 1.7f), .05f * Sin(own * 2.3f), .06f * Cos(own));
+            Beam(knot.x, knot.y, knot.z, at.x, at.y, at.z, .006f);
+            float flap = 58 * Sin(clock * cfg.flyBeat * 6.283f + i * 1.9f) + 14;
+            Matrix4x4 body = Matrix4x4.TRS(
+                at,
+                Rotation(clock * .2f + i * 1.3f, -.35f + .15f * Sin(own), .2f * Sin(own * 1.4f)),
+                Vector3.one * cfg.flySize
+            );
+            parent = body;
+            Put("flutterBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                parent = body * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, s * flap), new Vector3(s, 1, 1));
+                Put(FlutterWings[i % 3], 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            }
+        }
+    }
+
     void DrawCraftMonitor(Animal e)
     {
         Vector3 foot = BenchPoint;
         float built = Curve(BuildFraction);
-        Vector3 at = foot + Vector3.up * (cfg.benchHeight * built);
-        ExtraPiece("benchPost", foot, Quaternion.identity, new Vector3(1, cfg.benchHeight * built, 1));
-        if (built < .25f) return;
+        // Die Schmetterlinge bringen das Terminal von oben
+        float bob = cfg.airBob * Sin(clock * 1.7f);
+        Vector3 at = foot + Vector3.up * (cfg.benchHeight + bob + cfg.airDrop * (1 - built))
+            + new Vector3(.7f * cfg.airDrop * Sq(1 - built), 0, 0);
         Matrix4x4 screen = Matrix4x4.TRS(
             at,
             Rotation(
                 Atan2(cx - at.x, cz - at.z) + cfg.benchTurn * Mathf.Deg2Rad,
-                (1 - built) * 1.5f,
-                .03f * Sin(clock * 1.3f)
+                .05f * Sin(clock * 1.1f),
+                .03f * Sin(clock * 1.3f) + .25f * (1 - built)
             ),
-            Vector3.one * (cfg.monitorSize * built)
+            Vector3.one * (cfg.monitorSize * Sat(built * 4))
         );
         BeginBright();
         parent = screen;
         Put("inventScreen", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-        for (int s = -1; s <= 1; s += 2)
-        {
-            parent =
-                screen
-                * Matrix4x4.TRS(
-                    new Vector3(.7f * s, .39f, -.17f),
-                    Quaternion.Euler(0, clock * 1500 * s * built, 0),
-                    Vector3.one
-                );
-            Put("inventProp", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-        }
+        EndBright();
+        DrawCarriers(screen);
+        BeginBright();
         if (craft == CraftNone) { EndBright(); return; }
         int count =
             craft == CraftDone ? 1

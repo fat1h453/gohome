@@ -46,7 +46,8 @@ public sealed partial class Fernlicht
         StoryShove = 21, // Magiestoß des Königs vor den Burgeingang
         StoryDeflect = 22, // der Stoß prallt am Schild ab, der Magnet der Elster fliegt heran
         StoryHurl = 23, // der König schleudert die Figur in ihr UFO
-        StoryUfoFall = 24; // Absturz am Wrack und ins Iglu
+        StoryUfoFall = 24, // Absturz am Wrack und ins Iglu
+        StoryCaged = 25; // im Netz vor dem Tempel, die Wachen laden nach
     const int PlaceCastle = 0,
         PlaceSea = 1,
         PlaceShip = 2,
@@ -76,7 +77,7 @@ public sealed partial class Fernlicht
         || story >= StoryToss && story <= StorySink
         || story >= StorySuck && story <= StoryWake
         || story == StoryShove && shoveFlies
-        || story >= StoryLeap && story != StoryWalk && story != StoryFree && story != StoryShove;
+        || story >= StoryLeap && story != StoryWalk && story != StoryFree && story != StoryShove && !KeyWaits;
 
     /// <summary>Abschnitte, die in der eigentlichen Welt spielen: Absturz und Rückflug mit dem wartenden UFO.</summary>
     bool HomeStory =>
@@ -266,14 +267,7 @@ public sealed partial class Fernlicht
         PoseBound();
         PoseSwim();
         PosePole();
-        if (story == StoryPortrait && keyFlight >= 0)
-        {
-            float receive = Curve(Sat(keyFlight * 2));
-            arms[1].swing.Aim(-.95f, receive);
-            arms[1].elbow.Aim(-1.1f, receive);
-            arms[1].spread.Aim(.15f, receive);
-            torsoLean.Aim(.22f * cfg.keyBow, Curve(Sat((keyFlight - .8f) * 5)));
-        }
+        PoseNet();
     }
 
     /// <summary>Kippt oder dreht die ganze Figur, zum Beispiel im Flug oder beim Schwimmen.</summary>
@@ -333,6 +327,15 @@ public sealed partial class Fernlicht
             turn = Quaternion.Euler(720 * Sat(storyTime / FallExit), 0, 0);
             return true;
         }
+        if (InNet)
+        {
+            // Liegt eingerollt auf der Seite und schaukelt mit dem Netz
+            pivot = cfg.netPivot;
+            float sway = (story == StoryLanding || story == StoryWarp ? 5 : 1.5f) * Sin(clock * 1.7f);
+            turn = Rotation(dir, 0, 0) * Quaternion.Euler(0, 0, cfg.netRoll + sway)
+                * Quaternion.Inverse(Rotation(dir, 0, 0));
+            return true;
+        }
         if (story == StoryPole)
         {
             pivot = 1.05f;
@@ -390,7 +393,7 @@ public sealed partial class Fernlicht
             ("Pirate ship", StoryPlace == PlaceShip && InRealm, () => JumpToStory(StoryWake)),
             ("Koalas overboard", false, ClearCrew),
             ("Captured on the UFO", story == StoryNet, () => JumpToStory(StoryNet)),
-            ("Gorilla planet", story == StoryPole, () => JumpToStory(StoryLanding)),
+            ("Gorilla planet", story == StoryPole || story == StoryCaged, () => JumpToStory(StoryLanding)),
             ("Exhibition room", story == StoryPortrait, () => JumpToStory(StoryWalk)),
             ("Flight back with the UFO", story == StoryRide, () => JumpToStory(StoryFree)),
             ("Back to the castle", InKnightLand, () =>

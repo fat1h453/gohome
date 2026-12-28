@@ -99,14 +99,47 @@ public sealed partial class Fernlicht
             "banana" => new Vector3(.02f, -.1f, -.37f),
             "antenna" => new Vector3(.09f, .75f, -.36f),
             "shield" => new Vector3(-.42f, .1f, .1f),
+            "diamond" => new Vector3(0, .84f, -.44f), // schwebt über dem Rückengerät
             _ => new Vector3(0, .3f, -.4f),
         };
 
     Vector3 StowPoint(string item) => torsoMatrix.MultiplyPoint3x4(StowPlace(item));
 
     /// <summary>Zeichnet die fliegenden Gegenstände auf einem Bogen, der sich um die Figur legt.</summary>
+    bool PackShowsGem =>
+        craft == CraftDone && craftAct == ActNone && !Stowing("diamond") && returnStage < GemGiven && courtScene == 0;
+
+    /// <summary>Der Diamant im Inventar schwebt sichtbar über dem Rucksack, dreht sich, glänzt und blitzt.</summary>
+    void DrawPackJewel()
+    {
+        if (!PackShowsGem || cfg.gemSize <= 0)
+            return;
+        Vector3 at = StowPoint("diamond")
+            + Vector3.up * (cfg.gemHigh + cfg.gemBob * Sin(clock * 2.2f));
+        BeginBright();
+        parent = Matrix4x4.TRS(
+            at,
+            Quaternion.Euler(0, clock * cfg.gemTurn, 0) * Quaternion.Euler(9, 0, 0),
+            Vector3.one * cfg.gemSize
+        );
+        Put("taleDiamond", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        EndBright();
+        DrawGlow(at, 2.6f * cfg.gemSize, .5f * cfg.gemShine, new Color(.45f, .85f, 1));
+        // Kurze Blitze an wechselnden Kanten, ohne Blitzlicht nur ein ruhiges Funkeln
+        for (int i = 0; i < 3; i++)
+        {
+            float beat = clock * cfg.gemSparkle + i * .37f,
+                q = beat - Mathf.Floor(beat),
+                flash = flashes ? Mathf.Pow(Sat(1 - q * 3.2f), 2) : .22f;
+            float a = 6.283f * Scatter(Whole(beat) % 97 + 13 * i);
+            Vector3 edge = at + new Vector3(Cos(a), .25f * Sin(a * 3), Sin(a)) * (.42f * cfg.gemSize);
+            DrawGlow(edge, (.5f + 1.1f * flash) * cfg.gemSize, 1.5f * flash * cfg.gemShine, Color.white);
+        }
+    }
+
     void DrawStow()
     {
+        DrawPackJewel();
         foreach (StowFlight flight in stowFlights)
         {
             float t = Curve(Sat(flight.time));
@@ -158,6 +191,9 @@ public sealed partial class Fernlicht
                     break;
                 case "diamond":
                     Put("taleDiamond", at.x, at.y, at.z, turn, 0, 0, .3f, .3f, .3f, false);
+                    break;
+                case "ufoKey":
+                    ShowUfoKey(at, cfg.keySize * (1 - .55f * t));
                     break;
                 case "boots":
                     for (int side = -1; side <= 1; side += 2)

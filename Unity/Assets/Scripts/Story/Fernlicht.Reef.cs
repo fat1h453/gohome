@@ -163,7 +163,7 @@ public sealed partial class Fernlicht
             eelBite = 2.5f;
             Sound("eelZap", .6f);
             Burst(at.x, at.y, at.z, "kitGlowSpark", 14, .12f);
-            Pain(cfg.eelShock);
+            Assault("eel", at, cfg.eelShock);
             Vector3 away = (body - at).normalized;
             u += away.x * 3;
             w += away.z * 3;

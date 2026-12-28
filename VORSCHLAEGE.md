@@ -23,3 +23,11 @@ Eine Reihe abgeknickter Masten weist zum unteren Ende der Rutsche. Auf der Fahrt
 ## Rückflug und Schlussbild
 
 Der erste Schatten der Libelle zeigt den großen Rotor, bevor die Maschine ins Bild sinkt. In der Burg spiegelt sich die Eiszelle kurz im eingesetzten Diamanten. Nach der Landung stellt die Schlusskamera ein Bobbycar direkt neben das Rad eines LKWs. Der Größenunterschied trägt die letzte Einstellung. Die Szene endet dort.
+
+## Leben auf dem Autoplaneten
+
+Die Autos an der Grenze könnten kurz hupen, wenn die Schranke für einen reichen Wagen aufgeht und danach wieder schließt. Ein Bettlerauto schiebt seinen Becher bis an den Kraterrand. So trägt der Unterschied zwischen beiden Hälften schon die nächste Etappe, ohne dass ein Text nötig wird.
+
+## Terminal in der Luft
+
+Bei Regen könnten sich die Schmetterlinge unter dem Monitor sammeln und ihn tiefer halten. Nach dem Diamanten fliegen sie mit einer kleinen Verbeugung davon und kehren erst beim nächsten Besuch zurück.

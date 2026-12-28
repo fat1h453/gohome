@@ -22,6 +22,7 @@ public static partial class FernGear
         try
         {
             game = FernCheck.NewWorld(42);
+            Set("characterEditorOpen", false); // sonst gelten Schild, Handschuh und Angel als abgelegt
             cfg = Get("cfg");
             Set("state", 1);
             Set("dayMode", 1);
@@ -290,6 +291,7 @@ public static partial class FernGear
 
     static void PrepareAim()
     {
+        Set("rodInHand", false); // mit der Angel in der Hand ist der Schild nicht bereit
         Call("JumpBeforeKing");
         for (int i = 0; i < 40; i++)
         {

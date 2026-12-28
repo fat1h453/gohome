@@ -304,7 +304,7 @@ public sealed partial class Fernlicht
         {
             figureMoved = true;
             Vector3 pivot = foot + Vector3.up*(InCapsule ? .95f : 0);
-            Quaternion q = InCapsule ? podTurn : boardRotation * Quaternion.Inverse(Rotation(bodyFace,0,0));
+            Quaternion q = InCapsule ? RiderTurn(0) : boardRotation * Quaternion.Inverse(Rotation(bodyFace,0,0));
             figureTurn = Matrix4x4.Translate(pivot)*Matrix4x4.Rotate(q)*Matrix4x4.Translate(-pivot);
         }
         LayFigure(a, h, c);

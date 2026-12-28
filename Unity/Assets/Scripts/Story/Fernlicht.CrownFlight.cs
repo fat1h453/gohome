@@ -21,7 +21,7 @@ public sealed partial class Fernlicht
     Vector3 QueenStand => new Vector3(RealmX+.8f,.84f,KeepZ-ThroneStand);
     Vector3 AudiencePoint => QueenStand+Vector3.forward*cfg.courtOffset;
     Vector3 LandingSpot => new Vector3(RealmX+cfg.podLandX,PodScale*1.14f+Max(0,cfg.podLandY),6500+cfg.podLandZ);
-    Vector3 PodFoot(int i) => podCentre + podTurn*occupant[i] - Vector3.up*.95f;
+    Vector3 PodFoot(int i) => podCentre + occupant[i] - Vector3.up*.95f;
 
     bool CanOffer()
     {
@@ -78,11 +78,13 @@ public sealed partial class Fernlicht
             heroCry=0; friendCry=cfg.podLag;
             Sound("royalToss",1);
         }
-        if (stage==SpaceScene) podCentre = LandingSpot + Vector3.up*cfg.podApproach;
+        if (stage==SpaceScene) StartTumble();
+        if (stage==DescentScene) { podCentre=DescentPoint(0); flashWhite=flashes?1:.25f; }
         if (stage==SkidScene)
         {
             impactStrength=cfg.podImpact;
             Cue(ExtraSound.PodCrash,"crash",HeroPoint);
+            HitCarPlanet();
             inertia[0]=new Vector3(1,-4,-1);
             inertia[1]=new Vector3(-1,-3,1);
         }
@@ -137,20 +139,23 @@ public sealed partial class Fernlicht
         }
         else if (courtScene==SpaceScene)
         {
+            TickTumble(dt);
             if (t>=cfg.podJourney) CourtPhase(DescentScene);
         }
         else if (courtScene==DescentScene)
         {
             float k=Sat(t/cfg.podDescent);
-            podCentre=LandingSpot+new Vector3(0,cfg.podApproach*(1-k*k),-cfg.skidLength*k);
+            podCentre=DescentPoint(k);
+            Cue(ExtraSound.HyperLoop,"hyperRoar",podCentre,true);
             if (k>=1) CourtPhase(SkidScene);
         }
         else if (courtScene==SkidScene)
         {
             float k=Sat(t/Max(.001f,cfg.podSkid));
-            podCentre=LandingSpot+new Vector3(0,Abs(Sin(10*k))*cfg.podHop*(1-k),-cfg.skidLength*Sq(1-k));
+            podCentre=LandingSpot+new Vector3(0,Abs(Sin(9.4f*k))*cfg.podHop*Sq(1-k),.35f*cfg.skidLength*Sq(1-k));
             if (k>=1) CourtPhase(FinalScene);
         }
+        else if (courtScene==FinalScene) TickCarWorld(dt);
         if (courtScene>=LaunchScene && courtScene<FinalScene) PodPhysics(dt);
         if (InCapsule)
         {
@@ -166,12 +171,9 @@ public sealed partial class Fernlicht
         float t=courtClock;
         float level=courtScene==LaunchScene ? Smooth01(t/cfg.podBoost) :
             courtScene==DescentScene ? 1-Smooth01(t/cfg.podDescent) : courtScene==SkidScene ? 0 : 1;
-        podTurn=Quaternion.Slerp(Quaternion.identity,
-            podTurn * Quaternion.Euler(new Vector3(cfg.podPitch,cfg.podYaw,cfg.podRoll)*dt),
-            courtScene==DescentScene?Mathf.Pow(level,dt*4):courtScene==SkidScene?0:1);
+        SpinPod(dt);
         float wob=t*cfg.podHz*6.283f;
         Vector3 shakeDir=new Vector3(Sin(wob),Sin(wob*.81f),Cos(wob*.6f));
-        if (courtScene==SpaceScene) podCentre=LandingSpot+Vector3.up*cfg.podApproach;
         podCentre+=shakeDir*(cfg.podWobble*level);
         impactStrength=Max(0,impactStrength-dt*3);
         slamPause-=dt;
@@ -196,23 +198,13 @@ public sealed partial class Fernlicht
                 if (speed>1 && slamPause<=0)
                 {
                     impactStrength=cfg.podImpact*Sat(speed/3);
-                    Cue(ExtraSound.PodSlam,"icecrack",HeroPoint);
+                    Cue(ExtraSound.PodSlam,"spaceHit",HeroPoint);
                     slamPause=cfg.podRestitutionDelay;
                 }
             }
         }
         SeparateRiders();
-        heroCry-=dt; friendCry-=dt;
-        if (heroCry<=0)
-        {
-            Cue(ExtraSound.HeroYell,"voyagerCry",HeroPoint);
-            heroCry=.87f+BetweenTimes(cfg.heroCryMin,cfg.heroCryMax);
-        }
-        if (friendCry<=0)
-        {
-            Cue(ExtraSound.InuitYell,"inuitAgony1",HeroPoint);
-            friendCry=.9f+BetweenTimes(cfg.inuitCryMin,cfg.inuitCryMax);
-        }
+        TickCries(dt);
     }
     // Bewegungsraum für die Mittelpunkte. Kopf, Schultern und Füße bleiben innerhalb der Eisfacetten.
     Vector3 PodBounds => new Vector3(PodScale-.88f,PodScale-1.27f,PodScale-.88f);

@@ -201,21 +201,4 @@ public sealed partial class Fernlicht
         TrailFX(ExtraFX.SteamFx,boardPos,Vector3.up*.8f-course.forward,Color.white,.4f,.24f);
     }
 
-    void SprayWater(Matrix4x4 head)
-    {
-        Vector3 start = head.MultiplyPoint3x4(new Vector3(cfg.sprayMouthX,.273f+cfg.sprayMouthY,cfg.sprayMouthZ));
-        Vector3 target = HeroPoint+Vector3.up*(OnShell?.64f:1.55f);
-        Vector3 delta = Vector3.ClampMagnitude(target-start,cfg.sprayReach);
-        float duration = delta.magnitude/cfg.spraySpeed;
-        int n = Mathf.CeilToInt(cfg.sprayDrops*duration);
-        for (int i=0;i<n;i++)
-        {
-            float t = Mathf.Repeat(clock/Max(.01f,duration)+i/(float)n,1);
-            float sweep = Sin((clock-t*duration)*6.283f*cfg.sprayHz);
-            Vector3 jet = Quaternion.Euler(0,cfg.sprayArc*(sweep*.33f+.28f*(Scatter(i)-.5f)),0)*delta;
-            Vector3 p = start + t*jet + Vector3.up*(t*(1-t)*.8f);
-            ExtraPiece("dropAqua",p,Quaternion.identity,Vector3.one*cfg.spraySize);
-        }
-        if (n>0) TrailFX(ExtraFX.PlumeFx,target,Vector3.down*.5f,Color.cyan,.17f,.22f);
-    }
 }

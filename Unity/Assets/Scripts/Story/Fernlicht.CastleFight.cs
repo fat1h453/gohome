@@ -341,7 +341,10 @@ public sealed partial class Fernlicht
         if (invul > 0 || state != StatePlaying)
             return;
         f.landed = true;
-        Pain(damage);
+        float let = ShieldPass(FolkSpecies(f), f.at);
+        Assault(FolkSpecies(f), f.at, damage);
+        push *= Lerp(cfg.blockPush, 1, let);
+        lift *= let;
         if (state != StatePlaying)
             return;
         // Rückstoß wie am Speicherknopf: Solange die Figur in der Luft ist, lenkt sie nicht dagegen

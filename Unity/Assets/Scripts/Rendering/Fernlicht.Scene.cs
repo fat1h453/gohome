@@ -173,9 +173,17 @@ public sealed partial class Fernlicht
     void DrawHomeland()
     {
         Obj("sea", 0, -1, 0, 0, 1);
+        bool aloft = Aloft;
+        AimSight();
         for (int i = 0; i < lands.Count; i++)
         {
             Thing p = lands[i];
+            if (aloft)
+            {
+                if (InSight(p.x, 0, p.z, LandReach))
+                    Obj(p.id, 0, 0, 0, p.a, 1);
+                continue;
+            }
             if (
                 Ahead(p.x, p.z) > -32
                 && Dist(p.x - cx, p.z - cz) < Reach(cfg.seeLand, LiteLand) * (1 + dragonView)
@@ -188,6 +196,11 @@ public sealed partial class Fernlicht
         for (int i = 0; i < props.Count; i++)
         {
             Thing t = props[i];
+            if (aloft && t.id != "wood" && t.id != "relay")
+            {
+                AddFromAbove(t);
+                continue;
+            }
             float dx = t.x - cx,
                 dz = t.z - cz;
             float range =
@@ -196,11 +209,11 @@ public sealed partial class Fernlicht
                     : (
                         t.id == "cloud" || t.id == "peak"
                             ? skySight
-                            : (t.id == "wood" ? StationSight : propSight)
+                            : (t.id == "wood" ? StationSight : aloft ? 999 : propSight)
                     );
             if (dx * dx + dz * dz > range * range)
                 continue;
-            if (Ahead(t.x, t.z) < -35 - Abs(pan) * 54)
+            if (!aloft && Ahead(t.x, t.z) < -35 - Abs(pan) * 54)
                 continue;
             if (t.id == "wood")
             {
@@ -252,11 +265,11 @@ public sealed partial class Fernlicht
         }
         if (!coat)
             Obj("chest", boxX, H(boxX, boxZ) - .06f, boxZ, .81f, 1);
-        if (D(nx, nz) < cfg.seePeople)
+        if (aloft || D(nx, nz) < cfg.seePeople)
             DrawInuitCamp();
         if (
             cfg.mastRise > .05f
-            && Dist(mastX - cx, mastZ - cz) < Reach(cfg.seeProps, LiteProps) + 40
+            && (aloft || Dist(mastX - cx, mastZ - cz) < Reach(cfg.seeProps, LiteProps) + 40)
         )
             Put("relayFoot", mastX, mastY, mastZ, 0, 0, 0, 1, cfg.mastRise / 6, 1, false);
         float flashBeacon = Sq(Sq(Max(0, Cos(clock * 4.25f)))),

@@ -29,7 +29,8 @@ public sealed partial class Fernlicht
     /// <summary>Prallt der Magiestoß am ausgerichteten Schild ab?</summary>
     bool DeflectShove()
     {
-        if (wrathKing == null || !ShieldFaces(wrathKing.at))
+        // Der Magnet am Schild kommt nur einmal, danach wirft der König die Figur immer vor das Tor
+        if (magnetState != MagnetNone || wrathKing == null || !ShieldFaces(wrathKing.at))
             return false;
         magpie = null;
         foreach (Folk f in knightFolk)
@@ -150,7 +151,8 @@ public sealed partial class Fernlicht
         }
         float rise = Sat((storyTime - HurlLands - .7f) / 2.2f);
         rideHigh = 1.2f * Sat((storyTime - HurlLands) * 1.5f) + 90 * rise * rise * rise;
-        fallTurn += dt * (1 + 9 * rise);
+        fallTurn += dt * (.4f + cfg.fallSpin * rise);
+        dir = fallTurn;
         storyVeil = new Color(.72f, .45f, 1, .75f * Sq(Sat((rise - .7f) / .3f)));
         HoldInDome();
         grounded = false;
@@ -208,6 +210,8 @@ public sealed partial class Fernlicht
             }
         );
         fallTouched = fallEnds = false;
+        fallSpin = cfg.fallSpin;
+        TimeFall();
         fallAt = TossPoint(0);
         fallWay = way;
         yaw = dir = Atan2(way.x, way.z);
@@ -217,6 +221,57 @@ public sealed partial class Fernlicht
         lastCameraTime = clock;
         Sound("ufoFall", 1);
         Remark("feedback.ufoFalls", 2.6f);
+    }
+
+    float fallSpin, // Drehung um die eigene Achse (rad/s)
+        fallTip = 13; // Ausschlag des Taumelns (Grad)
+    readonly float[] fallClock = new float[97];
+
+    /// <summary>
+    /// Zeitplan der Bahn nach dem Energiesatz: Bergab wird das UFO schneller, im Bogen oben langsamer. Die Gesamtdauer
+    /// bleibt cfg.ufoFallTime.
+    /// </summary>
+    void TimeFall()
+    {
+        fallTip = 13;
+        float top = TossPoint(0).y,
+            sum = 0;
+        for (int i = 0; i < fallClock.Length; i++)
+        {
+            float drop = top - TossPoint(tossLength * i / (fallClock.Length - 1)).y;
+            sum += 1 / Mathf.Sqrt(Max(90, 260 + 19.6f * cfg.fallGravity * drop));
+            fallClock[i] = sum;
+        }
+        for (int i = 0; i < fallClock.Length; i++)
+            fallClock[i] = (fallClock[i] - fallClock[0] * (1 - i / (fallClock.Length - 1f))) / sum;
+    }
+
+    float FallWay(float t)
+    {
+        for (int i = 1; i < fallClock.Length; i++)
+            if (fallClock[i] >= t)
+            {
+                float last = i == 1 ? 0 : fallClock[i - 1];
+                return tossLength * (i - 1 + (t - last) / Max(.00001f, fallClock[i] - last)) / (fallClock.Length - 1);
+            }
+        return tossLength;
+    }
+
+    /// <summary>Nach dem Einschlag wippt das UFO im Iglu gedämpft aus und sackt in den Schnee.</summary>
+    Matrix4x4 SettlingUfo
+    {
+        get
+        {
+            Matrix4x4 rest = WreckedUfo;
+            float t = story == StoryUfoFall && fallEnds ? storyTime : 9,
+                swing = cfg.crashWobble * Mathf.Exp(-2.4f * t);
+            if (t > 4)
+                return rest;
+            Vector3 push = IglooWound * (.55f * Mathf.Exp(-5 * t) * Cos(t * 15));
+            return Matrix4x4.Translate(push)
+                * rest
+                * Matrix4x4.Rotate(Quaternion.Euler(swing * Sin(t * 13), swing * .8f * Sin(t * 9), swing * .7f * Cos(t * 11)));
+        }
     }
 
     void SitInFall()
@@ -238,8 +293,9 @@ public sealed partial class Fernlicht
         }
         float t = Sat(storyTime / Max(1.5f, cfg.ufoFallTime));
         Vector3 before = fallAt;
-        fallAt = TossPoint(tossLength * t);
-        fallTurn += dt * 7;
+        fallAt = TossPoint(FallWay(t));
+        fallTurn += dt * fallSpin;
+        fallTip = Lerp(fallTip, 13, Sat(dt * 1.4f));
         SitInFall();
         yaw += Delta(Atan2(fallWay.x, fallWay.z) - yaw) * Sat(dt * 3);
         shake = Max(shake, .05f);
@@ -249,6 +305,9 @@ public sealed partial class Fernlicht
         {
             // Hier setzt es neben dem Wrack hart auf und springt weiter
             fallTouched = true;
+            // Der Rand schrammt über den Boden: Die Drehung bremst und kehrt sich um, das UFO taumelt stärker
+            fallSpin *= -cfg.fallGrip;
+            fallTip = cfg.fallTumble;
             shake = Max(shake, .3f);
             Sound("crash", .8f);
             for (int i = 0; i < 6; i++)
@@ -287,7 +346,18 @@ public sealed partial class Fernlicht
         float t = Sat(storyTime / FallExit);
         var goal = new Vector3(IglooX + 3.4f, 0, IglooZ + 7.6f);
         goal.y = H(goal.x, goal.z);
-        Vector3 at = Vector3.Lerp(hurlFrom, goal, t) + Vector3.up * (3.4f * Sin(t * 3.1415927f));
+        // Erst der hohe Bogen, dann ein kurzer Hüpfer durch den Schnee
+        float arc = Sat(t / .72f),
+            hop = Sat((t - .72f) / .28f);
+        Vector3 at = Vector3.Lerp(hurlFrom, goal, arc < 1 ? .84f * arc : .84f + .16f * hop);
+        if (arc >= 1)
+            at.y = H(at.x, at.z);
+        at.y += arc < 1 ? 3.4f * Sin(arc * 3.1415927f) : .55f * Sin(hop * 3.1415927f);
+        if (t >= .72f && Sat((storyTime - dt) / FallExit) < .72f)
+        {
+            Sound("thump", .7f);
+            Burst(at.x, at.y + .2f, at.z, "flake", 16, .12f);
+        }
         (x, y, z) = (at.x, at.y, at.z);
         camY = y;
         grounded = false;
@@ -449,8 +519,8 @@ public sealed partial class Fernlicht
             // Vor dem Aufprall schrumpft es auf die Größe, in der es im Iglu steckt
             float size = Lerp(1, cfg.wreckedSize, Curve(Sat((t - .5f) * 2)));
             Quaternion spin =
-                Quaternion.Euler(0, 0, 13 * Sin(clock * 6))
-                * Quaternion.Euler(9 * Cos(clock * 5), fallTurn * 57.3f, 0);
+                Quaternion.Euler(0, 0, fallTip * Sin(clock * 6))
+                * Quaternion.Euler(.7f * fallTip * Cos(clock * 5), fallTurn * 57.3f, 0);
             DrawUfoHull(
                 Matrix4x4.TRS(
                     fallAt,
@@ -461,7 +531,7 @@ public sealed partial class Fernlicht
             );
             for (int i = 1; i < 9; i++)
                 DrawGlow(
-                    TossPoint(tossLength * t - 2.2f * i),
+                    TossPoint(FallWay(t) - 2.2f * i),
                     (5.5f - .5f * i) * size,
                     .55f - .055f * i,
                     i % 2 == 0 ? new Color(.72f, .35f, 1) : new Color(1, .5f, .2f)
@@ -469,7 +539,7 @@ public sealed partial class Fernlicht
         }
         else if (ufoInIgloo && Dist(IglooX - cx, IglooZ - cz) < Max(90, cfg.seeProps))
         {
-            Matrix4x4 at = WreckedUfo;
+            Matrix4x4 at = SettlingUfo;
             DrawUfoHull(at, true, .35f);
             // Rauch und Funken aus dem Rumpf
             for (int i = 0; i < 6; i++)

@@ -170,7 +170,8 @@ public sealed partial class Fernlicht
             e.mood = Mood.Toward(e.mood,default,dt);
             return true;
         }
-        if (workshopStage == 2) return false;
+        // Erst untersucht er den Magneten, danach entsteht das schwebende Terminal
+        if (workshopStage == 2 || workshopStage == 1 && craft == CraftNone) return false;
         Vector3 look = workshopStage == 1 ? BenchPoint : WreckPoint(3*Cos(angle),3*Sin(angle));
         FaceFriend(e,look.x,look.z,dt);
         ShowSteps(e,0,dt);

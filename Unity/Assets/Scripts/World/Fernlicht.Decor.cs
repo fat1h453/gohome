@@ -302,6 +302,11 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet die nächstgelegene Dekoration und die Steppenläufer.</summary>
     void DrawDecor()
     {
+        if (Aloft)
+        {
+            DrawDecorFromAbove();
+            return;
+        }
         decorNear.Clear();
         float sight = Reach(cfg.seeDecor, LiteDecor);
         int limit = (int)Reach(cfg.decorLimit, LiteDecorCount);

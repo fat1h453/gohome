@@ -97,14 +97,24 @@ for s in [-1,1]:
     tube((0,.25,0),(.45*s,.1,0),.063,coal)
     tube((0,.62,0),(.25*s,.91,0),.039,teal)
 model('panicMask')
+# Aufgerissene Augen, kleine Pupillen, hochgezogene Brauen. Der Mund liegt in panicMouth und bewegt sich eigen.
 for s in [-1,1]:
-    oval((s*.082,.005,.184),(.048,.045,.02),white)
-    oval((s*.082,.005,.204),(.016,.022,.005),ink)
-    oval((s*.077,.015,.209),(.006,.006,.003),white,6,4)
-    tube((s*.039,.085,.189),(s*.127,.055,.174),.009,coal)
-oval((0,-.104,.175),(.049,.047,.022),coal)
-oval((0,-.125,.194),(.032,.015,.005),red)
-box(0,-.079,.194,.06,.012,.008,ivory)
+    oval((s*.088,.012,.178),(.068,.068,.026),(92,60,52),14,8)
+    oval((s*.088,.012,.186),(.061,.062,.027),white,14,8)
+    oval((s*.084,.01,.211),(.021,.024,.006),(66,112,140),10,6)
+    oval((s*.084,.01,.2145),(.011,.0125,.005),ink,10,6)
+    oval((s*.084-.007,.018,.218),(.005,.006,.003),(255,255,255),6,4)
+    for j in range(4):
+        a,b=j/4,(j+1)/4
+        arch=lambda q:(s*(.034+.112*q),.106+.034*sin(q*2.3)-.012*q,.196-.03*q*q)
+        tube(arch(a),arch(b),.0095-.001*j,(58,36,30),6)
+    tube((s*.05,-.055,.2),(s*.075,-.062,.194),.004,(150,92,78),5)
+model('panicMouth')
+oval((0,0,0),(.058,.074,.02),(128,62,58),14,8)
+oval((0,-.002,.006),(.049,.066,.02),(58,18,26),14,8)
+oval((0,-.038,.0165),(.033,.025,.012),(222,96,98),12,6)
+box(0,.044,.019,.056,.017,.012,(250,246,232))
+box(0,-.054,.017,.036,.01,.01,(236,230,214))
 for name,c in [('ashRail',coal),('ionRay',(158,231,255)),('rainLine',(142,193,248)),('mechArm',gold)]:
     model(name)
     tube((0,0,-.5),(0,0,.5),.5,c,7)
@@ -314,6 +324,397 @@ tube((0,.266,.231),(0,.48,.195),.034,white)
 ring((0,.487,.195),.134,.024,white,True)
 for s in [-1,1]:oval((s*.109,.264,.415),(.048,.04,.034),white,7,5)
 
+
+# ---------------------------------------------------------------- KI-PLAN: Sitz, Schmetterlinge, Trümmer, Schrottplatz
+
+def star(p,r,c,k=.42,n=5,d=.3):
+    rim=[(p[0]+r*(1 if i%2==0 else k)*sin(pi*i/n),p[1]+r*(1 if i%2==0 else k)*cos(pi*i/n),p[2]) for i in range(2*n)]
+    for i in range(2*n):
+        q=rim[(i+1)%(2*n)]
+        for z in (-1,1):face([(p[0],p[1],p[2]+z*d*r),rim[i],q],mix(c,.86+.2*(i%2)))
+
+def rock(p,r,c,n=9,m=6,rough=.28):
+    grid=[[1+rng.uniform(-rough,rough) for i in range(n)] for j in range(m+1)]
+    def at(i,j):
+        a,b=i*tau/n,j*pi/m
+        k=grid[0 if j==0 else m if j==m else j][0 if j in (0,m) else i%n]
+        return (p[0]+r[0]*k*sin(b)*cos(a),p[1]+r[1]*k*cos(b),p[2]+r[2]*k*sin(b)*sin(a))
+    for j in range(m):
+        for i in range(n):
+            pts=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)]
+            if j==0: pts.pop(0)
+            if j==m-1: pts.pop()
+            face(pts,mix(c,rng.uniform(.8,1.18)))
+
+def slab(points,z0,z1,c):
+    """Umriss in y und z, ausgezogen über x."""
+    lo=[(z0,*p) for p in points]; hi=[(z1,*p) for p in points]
+    face(lo,mix(c,.85)); face(hi,mix(c,.85))
+    for i in range(len(points)):
+        k=i-1
+        flat=abs(points[i][0]-points[k][0])<abs(points[i][1]-points[k][1])
+        face([lo[k],lo[i],hi[i],hi[k]],mix(c,1.08 if flat else .94))
+
+# Eine Hälfte des Pilotensitzes, +x-Seite. Ursprung in der Klappe, der Sitz hängt darunter, die Beine zeigen nach oben.
+model('ufoSeatHalf')
+leather,seam=(150,42,62),(206,78,84)
+box(.25,-.6,0,.48,.13,.86,leather)
+box(.25,-.69,0,.42,.07,.78,seam)
+box(.25,-1.1,-.42,.48,.92,.13,leather)
+for i in range(3):box(.25,-.86-.26*i,-.345,.41,.2,.05,seam)
+box(.22,-1.66,-.4,.34,.22,.14,seam)
+box(.55,-.86,.02,.1,.09,.74,gold)
+tube((.55,-.55,-.28),(.55,-.86,-.28),.035,chrome,8)
+oval((.55,-.94,.33),(.055,.06,.055),aqua,8,6)
+for z in (-.3,.3):
+    tube((.4,-.54,z),(.62,-.04,z*1.5),.04,chrome,8)
+    oval((.62,-.03,z*1.5),(.085,.045,.085),ink,8,5)
+tube((.4,-.3,-.3),(.4,-.3,.3),.026,gold,6)
+box(.012,-.6,0,.02,.12,.8,gold)
+
+for name,c,d in [('flutterWingA',(255,146,38),(60,26,40)),('flutterWingB',(72,186,255),(24,34,82)),('flutterWingC',(244,92,176),(74,22,74))]:
+    model(name)
+    # Ein Flügelpaar einer Seite, Gelenk am Ursprung, +x außen
+    up=[(0,0,.02),(.1,0,.17),(.24,0,.23),(.3,0,.15),(.24,0,.03),(.06,0,-.02)]
+    low=[(0,0,-.01),(.2,0,-.02),(.23,0,-.11),(.14,0,-.2),(.04,0,-.11)]
+    for shape in (up,low):
+        face(shape,d)
+        mid=[sum(q[i] for q in shape)/len(shape) for i in range(3)]
+        for h in (.004,-.004):face([(mid[0]+(q[0]-mid[0])*.74,h,mid[2]+(q[2]-mid[2])*.74) for q in shape],c)
+        for h in (.007,-.007):face([(mid[0]+(q[0]-mid[0])*.3+.03,h,mid[2]+(q[2]-mid[2])*.3) for q in shape],white)
+model('flutterBody')
+oval((0,0,0),(.02,.022,.1),ink,8,6)
+oval((0,.008,.105),(.026,.026,.026),(70,48,58),8,6)
+for s in (-1,1):
+    tube((s*.01,.02,.12),(s*.045,.075,.19),.004,ink,5)
+    oval((s*.045,.078,.192),(.009,.009,.009),gold,6,4)
+
+model('skyRock')
+rock((0,0,0),(1,.86,.94),(116,96,98))
+for i in range(6):
+    a,b=rng.uniform(0,tau),rng.uniform(-.8,.8)
+    q=(cos(a)*cos(b),sin(b),sin(a)*cos(b))
+    rock(tuple(t*.92 for t in q),(.22,.2,.22),(74,60,70),6,4)
+model('skyStar')
+star((0,0,0),1,(255,214,82))
+star((0,0,0),.72,(255,246,190),.42,5,.46)
+for s in (-1,1):
+    for z in (-1,1):oval((s*.13,.05,z*.37),(.04,.085,.03),ink,7,5)
+model('skyShip')
+oval((0,0,0),(1.1,.42,2.6),(206,214,226),16,8)
+oval((0,.3,.75),(.55,.36,.8),(72,190,226),12,7)
+for s in (-1,1):
+    face([(s*.8,0,.7),(s*2.7,-.12,-1.2),(s*2.7,-.12,-1.9),(s*.8,0,-1.4)],(226,74,60))
+    tube((s*2.68,-.12,-2.2),(s*2.68,-.12,-.6),.2,metal,10)
+    oval((s*2.68,-.12,-2.25),(.16,.16,.1),(120,236,255),8,5)
+    tube((s*.55,.05,-2.1),(s*.55,.05,-2.75),.3,ink,12)
+    oval((s*.55,.05,-2.76),(.23,.23,.1),fire,10,5)
+box(0,.62,-1.5,.12,.9,.9,(226,74,60))
+ring((0,-.1,0),1.18,.07,gold,True,20)
+
+# Lebendige Fahrzeuge. Vorne ist +z, die Lampen fehlen: Dort sitzen die Augen carEye.
+model('carEye')
+oval((0,0,0),(.2,.2,.13),(250,248,236),14,8)
+oval((0,0,.095),(.105,.115,.05),(58,150,196),12,7)
+oval((0,0,.128),(.058,.066,.026),ink,10,6)
+oval((-.032,.04,.146),(.02,.022,.012),(255,255,255),7,4)
+model('carLid')
+# Oberlid mit Braue, Drehpunkt in der Augenmitte
+for j in range(5):
+    a,b=pi*j/5,pi*(j+1)/5
+    face([(.225*cos(a),.225*sin(a),-.02),(.225*cos(b),.225*sin(b),-.02),(.16*cos(b),.225*sin(b)*.55,.15),(.16*cos(a),.225*sin(a)*.55,.15)],(116,112,120))
+tube((-.2,.13,.12),(.2,.13,.12),.035,coal,6)
+
+def grin(y,z,w,mood,c=ink):
+    for j in range(8):
+        a,b=j/4-1,(j+1)/4-1
+        tube((a*w,y+mood*a*a,z-.05*a*a),(b*w,y+mood*b*b,z-.05*b*b),.035,c,6)
+
+def rusty(x,y,z,w,h,d,c,n=5):
+    box(x,y,z,w,h,d,c)
+    for i in range(n):
+        s=rng.choice([-1,1])
+        box(x+s*w*.5,y+rng.uniform(-.3,.3)*h,z+rng.uniform(-.4,.4)*d,.03,rng.uniform(.2,.45)*h,rng.uniform(.08,.2)*d,rng.choice([rust,(88,48,38),(150,86,50)]))
+
+model('junkCar')
+pale=(118,138,122)
+for i,(px,pz) in enumerate([(-.8,1.15),(.8,1.15),(-.8,-1.15),(.8,-1.15)]):
+    if i==3:
+        box(px,.17,pz,.42,.34,.42,(150,104,62)) # vierter Reifen fehlt, dort liegt ein Holzklotz
+        continue
+    tube((px-.12,.31,pz),(px+.12,.31,pz),.31,rubber,11)
+    tube((px-.13,.31,pz),(px+.13,.31,pz),.15,rust,9)
+rusty(0,.6,0,1.68,.42,3.5,pale,9)
+rusty(0,.86,1.1,1.56,.14,1.24,(134,92,66),3)
+rusty(0,.86,-1.25,1.56,.14,.96,pale,3)
+slab([(.9,.62),(1.42,.2),(1.44,-.68),(.9,-.98)],-.7,.7,(84,98,98))
+for s in (-1,1):box(.705*s,1.14,-.2,.03,.36,.84,(42,50,60))
+for i in range(5):tube((-.2,1.2,.41),(-.2+.3*cos(i*1.3),1.2+.17*sin(i*1.3),.41-.06*sin(i*1.3)),.008,white,4)
+box(-.32,.92,1.12,.5,.02,.44,(172,166,150))
+box(.05,.47,1.8,1.8,.12,.1,metal)
+tube((-.86,.4,1.86),(.2,.5,1.86),.05,rust,6)
+grin(.62,1.79,.42,-.12)
+for s in (-1,1):tube((.55*s,.74,1.68),(.55*s,.74,1.78),.2,(76,66,68),12)
+tube((-.4,.3,-1.7),(-.4,.22,-2),.055,rust,7)
+box(.5,.93,-1.3,.3,.02,.24,(196,184,150))
+model('junkVan')
+for s in (-1,1):
+    for z in (-1.2,1.25):
+        tube((.8*s-.13,.35,z),(.8*s+.13,.35,z),.35,rubber,11)
+        tube((.8*s-.14,.35,z),(.8*s+.14,.35,z),.16,rust,9)
+rusty(0,1.05,-.35,1.8,1.35,3.1,(140,128,104),10)
+rusty(0,.8,1.55,1.74,.8,.9,(98,116,126),4)
+slab([(1.2,1.6),(1.72,1.15),(1.72,.9),(1.2,.9)],-.8,.8,(46,56,66))
+box(0,1.78,-.4,1.6,.12,2.6,(168,150,118))
+for i,c in enumerate([(120,82,52),(92,102,84),(160,120,70)]):box(-.4+.42*i,1.98,-.5+.3*i,.46,.34,.5,c)
+box(0,.46,2.02,1.86,.13,.1,rust)
+grin(.68,2.02,.4,-.13)
+for s in (-1,1):tube((.6*s,.95,1.96),(.6*s,.95,2.03),.21,(70,62,62),12)
+box(.5,1.15,-1.92,.6,.8,.04,(94,82,72))
+model('junkPlane')
+oval((0,.95,-.3),(.52,.5,2.1),(170,140,86),14,9)
+box(0,1.0,.55,4.6,.09,.86,(148,72,54))
+box(-1.45,1.05,.55,.7,.03,.5,(184,176,152))
+box(0,1.72,.55,3.7,.08,.8,(120,60,50))
+for s in (-1,1):
+    for z in (.3,.8):tube((s*1.3,1,z),(s*1.3,1.72,z),.03,metal,6)
+    tube((s*.35,.6,.75),(s*.62,.24,.8),.04,metal,6)
+    tube((s*.6,.24,.8),(s*.72,.24,.8),.24,rubber,10)
+    box(s*.55,1.0,-2.15,.95,.06,.46,(148,72,54))
+box(0,1.4,-2.2,.07,.75,.5,(148,72,54))
+box(0,1.38,-.5,.46,.2,.5,(52,62,70))
+tube((0,.95,1.62),(0,.95,1.86),.44,metal,14)
+grin(.68,1.8,.24,-.09)
+model('planeProp')
+tube((0,0,-.05),(0,0,.08),.07,chrome,8)
+for s in (-1,1):box(s*.42,0,0,.78,.13,.03,(112,70,42))
+model('coinCup')
+# Pappbecher mit Münzen
+for i in range(12):
+    a,b=i*tau/12,(i+1)*tau/12
+    for lo,hi,rl,rh,c in [(0,.1,.075,.088,(214,208,190)),(.1,.16,.088,.097,(202,66,58)),(.16,.25,.097,.11,(214,208,190))]:
+        face([(rl*cos(a),lo,rl*sin(a)),(rl*cos(b),lo,rl*sin(b)),(rh*cos(b),hi,rh*sin(b)),(rh*cos(a),hi,rh*sin(a))],c)
+tube((0,.18,0),(0,.2,0),.095,(70,54,50),12)
+for i in range(6):
+    a=i*2.1
+    tube((.05*cos(a),.2+.011*i,.05*sin(a)),(.05*cos(a),.212+.011*i,.05*sin(a)),.034,gold if i%3 else chrome,10)
+model('begBoard')
+tube((0,0,0),(0,.75,0),.025,(120,82,50),6)
+box(0,.86,.02,.78,.44,.03,(190,150,98))
+# Reine Bildsprache: Münze, Pfeil, Zapfsäule
+tube((-.25,.87,.03),(-.25,.87,.05),.09,gold,12)
+box(-.05,.87,.042,.16,.035,.01,ink)
+face([(.03,.93,.045),(.03,.81,.045),(.11,.87,.045)],ink)
+box(.24,.85,.042,.13,.23,.01,red)
+box(.24,.9,.05,.08,.06,.01,ivory)
+
+def racer(body,stripe,wing):
+    for s in (-1,1):
+        for z in (1.3,-1.25):
+            tube((.86*s-.17,.36,z),(.86*s+.17,.36,z),.36,rubber,16)
+            for r,c in ((.27,chrome),(.21,ink),(.08,gold)):tube((.86*s-.175-.004*(r<.2),.36,z),(.86*s+.175+.004*(r<.2),.36,z),r,c,14)
+            for k in range(5):
+                a=k*tau/5
+                tube((.86*s+.18*s,.36,z),(.86*s+.18*s,.36+.25*sin(a),z+.25*cos(a)),.022,chrome,5)
+    slab([(.22,2.15),(.42,2.24),(.6,1.95),(.78,.75),(.82,-1.3),(.86,-2.1),(.3,-2.12)],-.9,.9,body)
+    slab([(.76,.85),(1.16,.05),(1.18,-.62),(.86,-1.65)],-.66,.66,(24,34,52))
+    slab([(1.165,.06),(1.21,.02),(1.21,-.62),(1.17,-.64)],-.6,.6,body)
+    for s in (-1,1):
+        box(.22*s,.815,1.15,.13,.02,.9,stripe)
+        box(.22*s,1.215,-.3,.13,.02,.6,stripe)
+        box(.92*s,.42,0,.05,.17,1.7,stripe)
+        box(.62*s,.66,-2.13,.42,.08,.04,(255,60,50))
+        tube((.3*s,.34,-2.08),(.3*s,.34,-2.24),.07,chrome,10)
+        box(.95*s,.94,.42,.17,.1,.1,body)
+    if wing:
+        box(0,1.24,-1.95,1.84,.05,.42,ink)
+        for s in (-1,1):box(.6*s,1.03,-1.95,.06,.4,.2,ink)
+    box(0,.2,2.2,1.86,.05,.3,ink)
+    grin(.38,2.24,.4,.12,ivory)
+model('sportCar')
+racer((232,38,62),white,True)
+model('superCar')
+racer((255,190,20),ink,True)
+model('luxCar')
+racer((34,196,206),(255,255,255),False)
+model('jetPlane')
+oval((0,1,-.2),(.5,.48,2.5),(240,244,250),16,9)
+oval((0,1.33,.35),(.33,.26,.75),(40,120,170),12,7)
+for s in (-1,1):
+    face([(s*.3,.95,.9),(s*2.6,1.0,-.4),(s*2.6,1.0,-.9),(s*.3,.95,-.5)],(255,190,20))
+    face([(s*.2,1.1,-1.9),(s*1.05,1.12,-2.5),(s*1.05,1.12,-2.8),(s*.2,1.1,-2.5)],(255,190,20))
+    tube((s*.4,.6,.5),(s*.62,.22,.5),.035,chrome,6)
+    tube((s*.58,.2,.5),(s*.7,.2,.5),.2,rubber,12)
+slab([(1.3,-1.8),(2.2,-2.5),(2.2,-2.85),(1.2,-2.5)],-.04,.04,(232,38,62))
+tube((0,1,2.05),(0,1,2.34),.3,gold,14)
+grin(.76,2.16,.2,.07)
+
+# Schrottplatz
+model('scrapField')
+box(0,-.05,0,62,.1,74,(92,78,66))
+for i in range(120):
+    px,pz=rng.uniform(-30,30),rng.uniform(-36,36)
+    box(px,.012,pz,rng.uniform(.4,3.4),.02,rng.uniform(.4,3),rng.choice([(78,66,58),(108,90,72),(66,56,52),(122,92,66)]))
+for i in range(60):
+    px,pz=rng.uniform(-30,30),rng.uniform(-36,36)
+    if abs(px)<7 and abs(pz)<8:continue
+    c=rng.choice([rust,metal,coal,(150,86,50)])
+    if i%3:box(px,.08,pz,rng.uniform(.2,.6),.16,rng.uniform(.2,.7),c)
+    else:tube((px,.06,pz),(px,.2,pz),.3,rubber,9)
+model('richField')
+box(0,-.05,0,62,.1,74,(64,176,96))
+box(0,.02,0,13,.05,74,(38,40,58))
+for s in (-1,1):
+    box(6.4*s,.05,0,.3,.05,74,gold)
+    box(9*s,.045,0,4.6,.06,74,(232,226,212))
+for i in range(18):box(0,.05,4*i-34,.24,.02,2.1,white)
+for i in range(9):
+    for s in (-1,1):
+        pz=8*i-32
+        tube((10.6*s,0,pz),(10.6*s,2.8,pz),.12,(136,90,58),7)
+        for j in range(7):
+            a=j*tau/7
+            face([(10.6*s,2.8,pz),(10.6*s+.7*cos(a+.3),3.2,pz+.7*sin(a+.3)),(10.6*s+1.7*cos(a),2.5,pz+1.7*sin(a)),(10.6*s+.7*cos(a-.3),3.1,pz+.7*sin(a-.3))],(52,190,92))
+model('crashCrater')
+# Geschwärzte Mulde mit aufgeworfenem Rand
+n=28
+def rim(i,r,h):
+    k=1+.09*sin(i*5.1)+.07*sin(i*2.3+1)
+    a=i%n*tau/n
+    return (r*k*cos(a),h*(1+.3*sin(i%n*3.7)),r*k*sin(a))
+bands=[(0,.03),(.45,.05),(.78,.34),(.95,.62),(1.12,.36),(1.42,.012)]
+tones=[(34,26,30),(48,34,34),(86,56,44),(118,88,66),(96,76,62)]
+for j in range(5):
+    for i in range(n):
+        q=[rim(i,*bands[j]),rim(i+1,*bands[j]),rim(i+1,*bands[j+1]),rim(i,*bands[j+1])]
+        face(q[1:] if j==0 else q,mix(tones[j],rng.uniform(.85,1.12)))
+for i in range(22):
+    a=rng.uniform(0,tau); r=rng.uniform(.9,1.7)
+    rock((r*cos(a),.1,r*sin(a)),(rng.uniform(.03,.11),)*3,rng.choice([rust,(92,70,58),metal]),6,4)
+model('scrapHeap')
+rock((0,.4,0),(3.1,1.5,2.7),(86,66,56),12,6,.2)
+for i in range(110):
+    a=rng.uniform(0,tau); q=rng.random()
+    r=3*q**.6; h=1.9*(1-q**1.4)+.1
+    px,pz=r*cos(a),r*sin(a)*.86
+    kind=rng.random()
+    c=rng.choice([rust,metal,(150,86,50),(98,116,126),(186,64,52),(214,162,66),(118,138,122)])
+    if kind<.55:box(px,h,pz,rng.uniform(.25,1),rng.uniform(.1,.4),rng.uniform(.25,.9),c)
+    elif kind<.75:
+        t=rng.uniform(-.2,.2)
+        tube((px,h,pz),(px+.18,h+.1+t,pz+.1),.32,rubber,10)
+        tube((px-.005,h,pz),(px+.185,h+.1+t,pz+.1),.15,chrome,8)
+    else:tube((px,h,pz),(px+rng.uniform(-.9,.9),h+rng.uniform(.2,.9),pz+rng.uniform(-.9,.9)),.05,c,6)
+for s in (-1,1):
+    rusty(s*.9,1.75+.4*s,.2*s,1.4,.4,2.3,(98,116,126) if s>0 else (170,72,54),5)
+    box(s*.9,2.1+.4*s,.1*s,1.1,.36,1.1,(50,58,66))
+model('digBase')
+for s in (-1,1):
+    slab([(.1,1.7),(.5,1.95),(.86,1.6),(.86,-1.6),(.5,-1.95),(.1,-1.7)],s*1.05-.28,s*1.05+.28,ink)
+    for i in range(9):box(s*1.05,.88,i*.42-1.7,.6,.05,.17,metal)
+    for i in range(4):tube((s*1.34,.45,i*.8-1.2),(s*1.36,.45,i*.8-1.2),.24,metal,9)
+tube((0,.8,0),(0,1.1,0),.8,coal,16)
+box(0,1.6,-.4,2.3,1,2.7,(244,170,34))
+box(0,1.9,-1.55,2.2,.9,.6,coal)
+box(-.62,2.3,.35,.95,1.6,1.3,(244,170,34))
+box(-.62,2.45,.36,.99,.95,1.1,(48,86,108))
+box(-.62,2.5,1.01,.8,.95,.03,(60,110,134))
+model('digArm')
+# Ursprung am Gelenk des Auslegers
+yell=(244,170,34)
+for a,b,r in [((0,0,0),(0,2.4,2),.2),((0,2.4,2),(0,1.5,4.1),.16)]:tube(a,b,r,yell,6)
+tube((0,.4,.8),(0,1.8,1.9),.08,chrome,8)
+tube((0,2.7,2.2),(0,1.9,3.7),.06,chrome,8)
+oval((0,2.4,2),(.27,.27,.27),coal,8,6)
+slab([(1.65,3.9),(1.5,4.5),(.8,4.75),(.45,4.35),(.6,3.8)],-.5,.5,coal)
+for i in range(4):box(i*.28-.42,.43,4.3,.1,.2,.14,chrome)
+model('craneBase')
+for s in (-1,1):
+    for z in (-2.4,-1.3,1.4,2.5):
+        tube((s*1.05-.2,.5,z),(s*1.05+.2,.5,z),.5,rubber,12)
+        tube((s*1.05-.21,.5,z),(s*1.05+.21,.5,z),.22,yell,9)
+    for z in (-2,2):
+        box(s*1.9,.7,z,1.5,.16,.2,coal)
+        tube((s*2.5,0,z),(s*2.5,.75,z),.09,chrome,8)
+        tube((s*2.5,0,z),(s*2.5,.08,z),.3,ink,10)
+box(0,.95,0,2.3,.5,6.6,(226,74,48))
+box(0,1.6,2.75,2.2,1.1,1.1,(226,74,48))
+box(0,1.8,3.31,1.9,.6,.04,(52,92,116))
+tube((0,1.2,-.6),(0,1.55,-.6),.95,ink,16)
+box(.65,2.1,-.3,.85,1.1,1.3,(226,74,48))
+box(.65,2.2,-.28,.89,.6,1.1,(52,92,116))
+box(0,1.95,-2,1.7,.8,1,coal)
+model('craneBoom')
+# Gittermast ab Gelenk nach +z
+for sx in (-1,1):
+    for sy in (-1,1):tube((.34*sx,.34*sy,0),(.16*sx,.16*sy,11),.055,yell,6)
+for i in range(11):
+    k=1-.5*i/11; q=1-.5*(i+1)/11
+    for a,b in [((-1,-1),(1,-1)),((1,-1),(1,1)),((1,1),(-1,1)),((-1,1),(-1,-1))]:
+        tube((.34*k*a[0],.34*k*a[1],i),(.34*q*b[0],.34*q*b[1],i+1),.026,(226,74,48),5)
+box(0,0,11.1,.5,.5,.4,coal)
+model('craneClaw')
+tube((0,0,0),(0,-.35,0),.32,metal,10)
+for i in range(5):
+    a=i*tau/5
+    tube((.2*cos(a),-.25,.2*sin(a)),(.75*cos(a),-.7,.75*sin(a)),.07,coal,6)
+    tube((.75*cos(a),-.7,.75*sin(a)),(.42*cos(a),-1.35,.42*sin(a)),.06,coal,6)
+model('borderWall')
+box(0,1.3,0,.5,2.6,6,(150,146,140))
+for i in range(3):box(.262,1.3,i*2-2,.02,2.3,1.7,(176,170,160))
+for i in range(3):box(-.262,1.3,i*2-2,.02,2.3,1.7,(212,206,190))
+box(0,2.7,0,.7,.22,6,(116,110,108))
+for s in (-1,1):
+    tube((0,2.8,s*2.9),(-.3,3.6,s*2.9),.04,ink,6)
+for j in range(2):
+    for i in range(24):
+        f=lambda q:(-.12-.17*j+.13*sin(q*1.6),3.1+.3*j+.13*cos(q*1.6),q*.25-3)
+        tube(f(i),f(i+1),.014,chrome,4)
+model('borderGate')
+for s in (-1,1):
+    box(0,2.1,3.1*s,.95,4.2,.8,(116,110,108))
+    box(0,4.4,3.1*s,1.2,.4,1.1,gold)
+    oval((0,4.8,3.1*s),(.28,.28,.28),(255,64,46),10,7)
+    for i in range(4):box(-.49,.7+.9*i,3.1*s,.03,.45,.8,red if i%2 else white)
+# Schild: durchgestrichene Rostlaube
+for t in (-1,1):
+    tube((t*.0-.5*1,4.05,0),(-.56,4.05,0),.62,white,18)
+tube((-.56,4.05,0),(-.58,4.05,0),.62,red,18)
+tube((-.58,4.05,0),(-.6,4.05,0),.49,white,18)
+box(-.61,4,0,.03,.17,.62,rust)
+box(-.61,4.14,.02,.03,.16,.32,rust)
+for s in (-1,1):tube((-.6,3.9,s*.2),(-.635,3.9,s*.2),.08,ink,9)
+tube((-.64,3.68,-.4),(-.64,4.42,.4),.055,red,6)
+box(0,4.05,0,.3,.3,6.2,(116,110,108))
+model('gateBar')
+for i in range(10):box(0,0,.26+i*.52,.12,.18,.52,red if i%2 else white)
+box(0,0,-.35,.3,.5,.7,ink)
+for k,(name,c,glow) in enumerate([('richTowerA',(66,96,164),(255,226,130)),('richTowerB',(196,204,222),(120,240,255)),('richTowerC',(124,62,150),(255,140,214))]):
+    model(name)
+    levels=[(0,10,5),(10,17,3.9),(17,22,2.7)]
+    for lo,hi,w in levels:
+        box(0,(lo+hi)/2,0,w,hi-lo,w,c)
+        for y in range(int(lo)+1,int(hi)):
+            for s in (-1,1):
+                for i in range(4):
+                    if rng.random()<.2:continue
+                    q=(i-1.5)*w*.23
+                    box(q,y,s*w*.503,w*.15,.55,.03,glow)
+                    box(s*w*.503,y,q,.03,.55,w*.15,glow)
+        box(0,hi,0,w+.35,.25,w+.35,gold)
+    tube((0,22,0),(0,26,0),.1,chrome,6)
+    oval((0,26,0),(.3,.3,.3),glow,8,6)
+    ring((0,12,0),4.1+.3*k,.1,glow,True,20)
+model('fuelPalace')
+box(0,3.4,0,7,.35,5,white)
+box(0,3.65,0,7.3,.2,5.3,gold)
+for s in (-1,1):
+    for z in (-1,1):tube((3*s,0,2*z),(3*s,3.3,2*z),.17,gold,10)
+    box(1.2*s,.95,0,.7,1.8,.5,(232,38,62))
+    box(1.2*s,1.4,.26,.5,.45,.03,aqua)
+    tube((1.6*s,1.3,0),(1.75*s,.5,.3),.04,ink,6)
+star((0,4.6,0),.8,gold)
+
 folder=Path(__file__).resolve().parents[1]/'Unity/Assets/Resources'
 out=folder/'VoyageModels.bytes'
 with out.open('wb') as f:
@@ -329,23 +730,86 @@ def meta(filename,template):
     Path(str(folder/filename)+'.meta').write_text(re.sub('guid: [a-f0-9]+','guid: '+uuid.uuid5(uuid.NAMESPACE_URL,'gohome/'+filename).hex,content))
 meta(out.name,'WorkshopModels.bytes')
 
-# Eigenständiger, nichtsprachlicher Angstlaut der Spielfigur, Formanten und unregelmäßiger Atem.
+# Klänge. Alle entstehen hier aus Sinus, Rauschen und Hüllkurven, 24 kHz mono.
 rate=24000
-phase=0
-samples=[]
-for i in range(int(.87*rate)):
-    t=i/rate
-    fundamental=247+92*sin(t*4.4)+14*sin(47*t)+rng.uniform(-3,3)
-    phase+=tau*fundamental/rate
-    v=0
-    for j in range(1,13):
-        hz=j*fundamental
-        gain=.4/j+sum(w*exp(-((hz-f)/bw)**2) for f,bw,w in [(780,150,.36),(1290,260,.21),(2580,350,.105)])
-        v+=gain*sin(j*phase)
-    env=min(1,t/.052,(.87-t)/.17)*(.78+.14*sin(67*t)+.06*sin(77*t))
-    samples.append(int(17300*env*(v+rng.uniform(-.064,.064))))
-with wave.open(str(folder/'voyagerCry.wav'),'wb') as f:
-    f.setparams((1,2,rate,0,'NONE','not compressed'))
-    f.writeframes(pack('<%dh'%len(samples),*samples))
-meta('voyagerCry.wav','pain1.wav')
+def save(name,data,peak=.8):
+    top=max(1e-9,max(abs(v) for v in data))
+    with wave.open(str(folder/(name+'.wav')),'wb') as f:
+        f.setparams((1,2,rate,0,'NONE','not compressed'))
+        f.writeframes(pack('<%dh'%len(data),*[int(32767*peak*v/top) for v in data]))
+    meta(name+'.wav','pain1.wav')
+
+def low(data,hz):
+    k=1-exp(-tau*hz/rate); v=0; res=[]
+    for d in data:
+        v+=k*(d-v); res.append(v)
+    return res
+def noise(n):return [rng.uniform(-1,1) for _ in range(n)]
+def loop(data,fade):
+    """Überblendet das Ende in den Anfang, damit die Schleife nahtlos läuft."""
+    n=len(data)-fade
+    return [data[i]*(i/fade)**.5+data[n+i]*(1-i/fade)**.5 if i<fade else data[i] for i in range(n)]
+
+def ahhh(name,length,base,rise,fall,shiver):
+    """Geschlechtsneutraler Schrei auf "Ahhh": Grundton um 200 Hz, Formanten zwischen den üblichen Stimmlagen."""
+    n=int(length*rate); phase=0; res=[]; breath=low(noise(n),3400); jit=low(noise(n),18)
+    for i in range(n):
+        t=i/rate; q=t/length
+        glide=1+rise*sin(min(1,q/.34)*pi/2)-fall*max(0,(q-.34)/.66)**1.5
+        f0=base*glide*(1+shiver*sin(tau*6.2*t)*min(1,t*3)+.12*jit[i])
+        phase+=tau*f0/rate
+        open_=min(1,t/.11)
+        v=0
+        for j in range(1,20):
+            hz=j*f0
+            if hz>5200:break
+            gain=.05/j+sum(w*exp(-((hz-f)/bw)**2) for f,bw,w in [(560+250*open_,170,1),(1290,190,.62),(2650,300,.27),(3650,380,.13)])
+            v+=gain*sin(j*phase+.4*j*j)/j**.35
+        v=v/(1+.35*abs(v))
+        env=min(1,t/.05)*min(1,(length-t)/(.34*length))**1.3
+        res.append(env*(v*(1+.1*sin(tau*31*t))+.24*breath[i]))
+    save(name,res)
+ahhh('voyagerCry',1.35,196,.62,.5,.024)
+ahhh('ahhCryB',1.7,182,.78,.62,.03)
+ahhh('ahhCryC',.95,210,.5,.3,.018)
+ahhh('ahhCryD',2.1,188,.9,.75,.036)
+
+# Feuer am Wrack: tiefes Fauchen und unregelmäßiges Knistern, nahtlose Schleife
+n=int(6.5*rate)
+wind=low(noise(n),240); hiss=low(noise(n),2600); slow=low(noise(n),2.2)
+top=max(abs(v) for v in slow)
+data=[2.6*wind[i]*(1+.6*slow[i]/top)+.16*(hiss[i]-wind[i])*(1+.8*slow[i]/top) for i in range(n)]
+for k in range(120):
+    at=rng.randrange(0,n-2200); power=rng.uniform(.25,1.2)**2; ln=rng.randrange(120,1500)
+    hz=rng.uniform(900,4200)
+    for i in range(ln):data[at+i]+=power*exp(-i/(ln*.18))*(.7*rng.uniform(-1,1)+.3*sin(tau*hz*i/rate))
+save('wreckFire',loop(data,rate//2),.72)
+
+# Flügelschlag der Schmetterlinge, leise Schleife
+n=int(1.5*rate); air=low(noise(n),1500)
+save('flutterLoop',[air[i]*max(0,sin(tau*12*i/rate))**2*(.75+.25*sin(tau*2*i/rate)) for i in range(int(1.5*rate))],.4)
+# Aufprall im All: dumpfer Schlag mit Eisklirren
+n=int(.9*rate); rough=low(noise(n),900)
+save('spaceHit',[1.4*sin(tau*(48+90*exp(-i/900))*i/rate)*exp(-i/4200)+rough[i]*3*exp(-i/1500)
+    +sum(.16*sin(tau*hz*i/rate)*exp(-i/(2600-hz*.3)) for hz in (1870,2630,3410,4720)) for i in range(n)],.88)
+# Überschallflug: Brausen mit steigendem Pfeifen, Schleife
+n=int(3.4*rate); roar=low(noise(n),420); high=low(noise(n),3000)
+save('hyperRoar',loop([3*roar[i]*(1+.25*sin(tau*9*i/rate))+.35*high[i]+.12*sin(tau*430*i/rate+3*sin(tau*2*i/rate)) for i in range(n)],int(.4*rate)),.8)
+# Altersschwacher Motor, der sich verschluckt, Schleife
+n=int(2.4*rate); grit=low(noise(n),700); phase=0; data=[]
+for i in range(n):
+    t=i/rate; gap=.35 if (t%.8)>.66 else 1
+    phase+=tau*(23+5*sin(tau*t/1.2))/rate
+    pulse=max(0,sin(phase))**6
+    data.append(gap*(pulse*(1+2.4*grit[i])+.3*sin(phase*2)*pulse+.9*grit[i]*pulse))
+save('scrapMotor',low(loop(data,int(.2*rate)),1800),.7)
+# Müde Hupe
+n=int(.62*rate)
+save('carHorn',low([(sum(sin(tau*hz*j*(1-.05*(i/n)**2)*i/rate)/j for hz in (311,392) for j in (1,2,3,4)))*min(1,i/500)*min(1,(n-i)/3000) for i in range(n)],2600),.6)
+# Aufheulender Sportmotor
+n=int(1.9*rate); phase=0; data=[]; grit=low(noise(n),1400)
+for i in range(n):
+    q=i/n; phase+=tau*(70+210*sin(min(1,q/.6)*pi/2)-90*max(0,q-.6)/.4)/rate
+    data.append((sum(sin(phase*j+.3*j)/j for j in (1,1.5,2,3,4,6))+.8*grit[i])*min(1,i/900)*min(1,(1-q)/.3))
+save('sportMotor',low(data,3200),.62)
 print(len(models),'Modelle',sum(len(m[0]) for m in models.values()),'Vertices')

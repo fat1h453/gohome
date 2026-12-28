@@ -152,7 +152,7 @@ public sealed partial class Fernlicht
             Sound("bladeWhoosh", .4f);
             if (gap < 1.95f && Abs(y) < 1.2f)
             {
-                Pain(cfg.koalaDamage);
+                Assault("koala", HeroPoint - Rotation(k.dir, 0, 0) * Vector3.forward, cfg.koalaDamage);
                 u += Sin(k.dir) * 3;
                 w += Cos(k.dir) * 3;
             }
@@ -258,7 +258,7 @@ public sealed partial class Fernlicht
             {
                 ballTime = 0;
                 Burst(ballAt.x, ballAt.y, ballAt.z, "ember", 12, .16f);
-                Pain(cfg.captainDamage);
+                Assault("captain", ballAt, cfg.captainDamage);
             }
         }
         if (captainAim > 0 || shipLeft > 0 || story == StoryWake)

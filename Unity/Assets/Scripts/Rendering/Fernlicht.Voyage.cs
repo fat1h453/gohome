@@ -30,21 +30,29 @@ public sealed partial class Fernlicht
         if (courtScene==MagicScene || courtScene==SealScene)
             ChapterView(ExtraView.MagicView,Vector3.Lerp(QueenStand+Vector3.up, podCentre,.68f),
                 new Vector3(3.9f,2,6.1f),courtScene==MagicScene?EaseView(ExtraView.MagicView,courtClock):1);
-        if (courtScene>=LaunchScene && courtScene<=DescentScene)
+        if (courtScene==LaunchScene)
+            ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(new Vector3(5,3,10),new Vector3(1.2f,-.4f,3.4f*PodScale),Smooth01(courtClock*1.3f)),
+                EaseView(ExtraView.SpaceView,courtClock*2),.04f+.13f*impactStrength,.1f*Sin(courtClock*4));
+        if (courtScene==SpaceScene)
         {
-            float close = courtScene==SpaceScene && !mild ? .5f+.5f*Cos(courtClock*cfg.skyTurn+Mathf.PI) : 0;
-            Vector3 far = courtScene==LaunchScene ? new Vector3(5,3,10) :
-                new Vector3(4,3,9+4*Cos(courtClock*.6f));
-            Vector3 near = podTurn*new Vector3(0,.3f,Max(3.5f,2.1f*PodScale));
-            ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(far,near,close),
-                courtScene==LaunchScene ? EaseView(ExtraView.SpaceView,courtClock):1,
-                .04f+.13f*impactStrength,.13f*Sin(courtClock*2));
+            // Schnell heran an die Gesichter und wieder weit hinaus, die Hindernisse kommen von hinten ins Bild
+            float beat = courtClock*cfg.zoomRate,
+                close = mild ? .35f : Smooth01(Sat(.5f+1.35f*Sin(beat*6.283f-1.2f))),
+                hyper = Hyper;
+            Vector3 far = new Vector3(4.5f*Sin(courtClock*.7f),2.6f+1.6f*Cos(courtClock*.9f),-cfg.zoomFar-5*hyper),
+                near = new Vector3(.5f*Sin(courtClock*1.9f),.15f,-Max(PodScale+1.15f,cfg.zoomNear*PodScale));
+            ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(far,near,close),1,
+                .04f+.2f*impactStrength+.07f*hyper,cfg.zoomBank*Mathf.Deg2Rad*Sin(courtClock*2.1f)*(1-.6f*close));
+            if (!mild) fov += .3f*hyper*(1-close);
         }
+        if (courtScene==DescentScene)
+            ChapterView(ExtraView.SpaceView,Vector3.Lerp(podCentre,LandingSpot+Vector3.up*3,.25f),
+                LandingSpot+new Vector3(4.5f,.6f,-15)-Vector3.Lerp(podCentre,LandingSpot+Vector3.up*3,.25f),1,.16f*Sq(courtClock/cfg.podDescent));
         if (courtScene==SkidScene)
-            ChapterView(ExtraView.SpaceView,podCentre,new Vector3(4,3,13));
-        if (courtScene>=SkidScene)
-            ChapterView(ExtraView.GroundView,podCentre+Vector3.down*.5f,
-                new Vector3(.8f,3.8f,cfg.finalDistance),courtScene==SkidScene?EaseView(ExtraView.GroundView,courtClock):1,.2f*impactStrength);
+            ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(new Vector3(4.5f,2,-15),new Vector3(-.8f,3.8f,-cfg.finalDistance),
+                Smooth01(courtClock/Max(.01f,cfg.podSkid))),1,.5f*impactStrength);
+        if (courtScene==FinalScene)
+            TourCarPlanet();
     }
 
     void DrawCeremony()
@@ -90,11 +98,11 @@ public sealed partial class Fernlicht
     void DrawPodActors()
     {
         Person(x,y,z,dir,coat ? 1 : 0,false);
-        Vector3 centre=podCentre+podTurn*occupant[1];
+        Vector3 centre=podCentre+occupant[1];
         float sit=hostSeat, pace=hostPace, gun=guardBlend;
         hostSeat=hostPace=guardBlend=0;
         inPodNpc=figureMoved=true;
-        figureTurn=Matrix4x4.TRS(centre,podTurn,Vector3.one)*Matrix4x4.Translate(Vector3.down*.95f);
+        figureTurn=Matrix4x4.TRS(centre,RiderTurn(1),Vector3.one)*Matrix4x4.Translate(Vector3.down*.95f);
         DrawInuit(0,0,0,0);
         figureMoved=inPodNpc=false;
         hostSeat=sit; hostPace=pace; guardBlend=gun;
@@ -105,58 +113,14 @@ public sealed partial class Fernlicht
     {
         BeginFar();
         Vector3 eye=new Vector3(cx,cy,cz);
-        if (courtScene==SpaceScene || courtScene==DescentScene)
+        if (courtScene==SpaceScene) DrawTumbleSpace(eye);
+        if (courtScene>=DescentScene) DrawCarPlanet();
+        if (courtScene==DescentScene)
         {
-            ExtraPiece("spaceDome",eye,Quaternion.identity,Vector3.one*310);
-            float path=courtScene==SpaceScene?Sat(courtClock/cfg.podJourney):1;
-            Vector3 home=podCentre+new Vector3(-10-65*path,3,-48-135*path);
-            Obj("knightOrb",home.x,home.y,home.z,path,30/(1+5*path));
-            for (int i=0;i<Whole(cfg.planetCount);i++)
-            {
-                float k=(i+.45f)/Max(1,cfg.planetCount)-path;
-                Vector3 p=podCentre+new Vector3(19*(i%2==0?1:-1),9*Sin(i*7),-k*270);
-                Obj("passingOrb",p.x,p.y,p.z,i+path,4+4*Scatter(i));
-            }
-            Vector3 world=podCentre+new Vector3(9,-24,-175+135*path);
-            if (courtScene==SpaceScene) Obj("roadGlobe",world.x,world.y,world.z,.3f*path,12+16*path);
-            for (int i=0;i<Whole(cfg.starStreaks);i++)
-            {
-                float t=Mathf.Repeat(i*.618f+path*6,1);
-                Vector3 p=podCentre+new Vector3(Sin(i*7)*24,Cos(i*5)*17,10-85*t);
-                Bar("ionRay",p,p+Vector3.forward*(mild?.15f:cfg.starLength),.034f);
-            }
-        }
-        if (courtScene>=DescentScene)
-        {
-            Vector3 floor=LandingSpot-Vector3.up*(1.14f*PodScale+Max(0,cfg.podLandY));
-            ExtraPiece("motorLand",floor,Quaternion.identity,Vector3.one);
-            ShowFleet("littleCar",Whole(cfg.carCount),0,floor,new Vector3(cfg.carSetX,cfg.carSetY,cfg.carSetZ));
-            ShowFleet("bigRig",Whole(cfg.truckCount),1,floor,new Vector3(cfg.truckSetX,cfg.truckSetY,cfg.truckSetZ));
-            ShowFleet("motorBike",Whole(cfg.bikeCount),2,floor,new Vector3(cfg.bikeSetX,cfg.bikeSetY,cfg.bikeSetZ));
-            ShowFleet("rideToy",Whole(cfg.toyCount),3,floor,new Vector3(cfg.toySetX,cfg.toySetY,cfg.toySetZ));
-            if (courtScene==SkidScene)
-                TrailFX(ExtraFX.DustFx,podCentre-Vector3.up*PodScale,Vector3.up*2,Color.white,3,.65f);
+            Vector3 back=(DescentPoint(0)-DescentPoint(1)).normalized;
+            DrawFireTrail(1.4f,back,44,2.6f);
+            DrawGlow(podCentre,16,.6f,new Color(1,.5f,.18f));
         }
         EndFar();
-    }
-
-    void ShowFleet(string model,int count,int family,Vector3 origin,Vector3 offset)
-    {
-        float gap=Max(6.6f*cfg.vehicleScale,cfg.vehicleGap);
-        for (int i=0;i<count;i++)
-        {
-            int k=(i-1)*2+family%2;
-            float side=family<2?-1:1;
-            float strip=PodScale+2.55f+cfg.vehicleScale;
-            Vector3 p=i==0 ?
-                new Vector3(side*(family==0||family==2?strip:strip-.95f),0,
-                    (family==0?-5:family==1?.7f:family==2?-2:2.6f)*cfg.vehicleScale)
-                : new Vector3(side*(strip+(k%9)*gap),0,-12*cfg.vehicleScale-(k/9)*gap);
-            if (family==3 && i==0) p.x=strip-1.6f;
-            p+=offset;
-            if (Abs(p.x)<PodScale+1.3f) p.x=side*(PodScale+1.3f);
-            ExtraPiece(model,origin+p,Quaternion.Euler(0,-side*(i==0?32:55*Scatter(k)),0),
-                Vector3.one*cfg.vehicleScale);
-        }
     }
 }

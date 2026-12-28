@@ -257,8 +257,10 @@ public sealed partial class Fernlicht
             // Der Schildkrötenschild fängt die Keule ab, die Figur rutscht nur zurück
             bool blocked = ShieldFaces(trollAt);
             Sound(blocked ? "shieldBlock" : "trollBonk", .9f * cfg.trollVolume);
-            if (!blocked)
-                Pain(cfg.trollDamage);
+            if (!blocked || cfg.blockTroll < 100)
+                Assault("troll", trollAt, cfg.trollDamage);
+            else
+                shieldJolt = 1;
             if (state == StatePlaying)
                 Knock(way, blocked ? 5 : cfg.trollPush, blocked ? 1.6f : 4.2f);
         }

@@ -92,6 +92,7 @@ public sealed partial class Fernlicht
         Head(FaceModel());
         if (InCapsule && cfg.heroFear>0)
             Put("panicMask",0,.756f,.041f,headTurn.at,nod,headTilt.at,cfg.panicFace,(.6f+.004f*cfg.heroFear)*cfg.panicFace,1,true);
+        if (InCapsule && cfg.heroFear>0) DrawScream(headTurn.at,nod,headTilt.at,heroMouth);
         if (suit == 1)
         {
             Head("polarHood");
@@ -192,6 +193,7 @@ public sealed partial class Fernlicht
 
         if (inPodNpc && cfg.inuitFear>0)
             Put("panicMask",0,.756f,.041f,Sin(clock*1.3f)*.076f,nod,0,cfg.panicFace,(.6f+.004f*cfg.inuitFear)*cfg.panicFace,1,true);
+        if (inPodNpc && cfg.inuitFear>0) DrawScream(Sin(clock*1.3f)*.076f,nod,0,friendMouth);
         float aiming = ClipPose(47, guardBlend),
             recoil = ClipPose(71, 1 - inuitBeamTimer / .14f);
         for (int s = -1; s <= 1; s += 2)

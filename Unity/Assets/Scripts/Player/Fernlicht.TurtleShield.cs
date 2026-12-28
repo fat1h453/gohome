@@ -165,11 +165,11 @@ public sealed partial class Fernlicht
         if (SprayOn)
         {
             Vector3 headPos = parent.MultiplyPoint3x4(Vector3.zero);
-            Vector3 towardPlayer = HeroPoint + Vector3.up*(OnShell?.64f:1.55f) - headPos;
-            if (towardPlayer.sqrMagnitude > .0001f)
-                parent = Matrix4x4.TRS(headPos,
-                    Quaternion.FromToRotation(parent.MultiplyVector(Vector3.up),towardPlayer)*parent.rotation,
-                    parent.lossyScale);
+            // Der Kopf zeigt in die Wurfrichtung des Strahls, schräg nach oben zur Figur
+            SprayArc(headPos, out Vector3 launch, out _);
+            parent = Matrix4x4.TRS(headPos,
+                Quaternion.FromToRotation(parent.MultiplyVector(Vector3.up),launch)*parent.rotation,
+                parent.lossyScale);
             SprayWater(parent);
         }
         Put("turtHead", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);

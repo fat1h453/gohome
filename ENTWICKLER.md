@@ -2,7 +2,7 @@
 
 [Kontext](CLAUDE.md) · [Quellstand](BESTAND.md) · [Prüfkatalog](BUGFIXES.md)
 
-Der aktuelle Quellstand enthält die vier Kapitel. Die Pläne bleiben die Referenz für die Abnahme. Der Einstieg für die neuen Editorprüfungen ist `FernGear.CheckVoyageAlone`.
+Der aktuelle Quellstand enthält die vier Kapitel und die 20 Punkte aus [KI-PLAN.md](KI-PLAN.md). Einstieg für die Prüfungen sind `FernGear.CheckPlanAlone` für den Plan und `FernGear.CheckVoyageAlone` für die neue Etappe.
 
 | Aufgabe | Neue Datei unter `Unity/Assets/Scripts` |
 |---|---|
@@ -14,6 +14,13 @@ Der aktuelle Quellstand enthält die vier Kapitel. Die Pläne bleiben die Refere
 | Modelle, Kameras, Effekte und Ton | `Rendering/Fernlicht.Voyage.cs`, `Rendering/Fernlicht.ChapterEffects.cs` |
 | Ablauf, Rücksetzen und ältere Speicherstände | `Core/Fernlicht.Continuation.cs` |
 | Regler und Sprünge | `Debug/Fernlicht.ContinuationTuning.cs`, `Debug/Fernlicht.ChapterJumps.cs` |
+| Schadensanteile des Schilds | `Player/Fernlicht.ShieldBlock.cs` |
+| Wasserbogen der Schildkröte | `World/Fernlicht.TurtleShower.cs` |
+| Welt aus der Höhe im Drachenflug | `Rendering/Fernlicht.HighView.cs` |
+| Freiraum am Wrack, Beben, Fäuste, Flugverhalten der Libelle | `Creatures/Fernlicht.Approach.cs` |
+| Abpraller und Taumeln der Zelle | `Story/Fernlicht.CellTumble.cs` |
+| Schrottplatz, Fahrzeuge, Grenze und reiche Hälfte | `World/Fernlicht.CarPlanet.cs` |
+| 135 Regler zum Plan | `Debug/Fernlicht.PlanTuning.cs` |
 
 ## 1. Zuständigkeiten und Ablauf
 
@@ -62,15 +69,16 @@ Die Phasen vor der Übergabe des Funkgeräts, einzelne Kamerafahrten, Wetterpart
 
 ## 3. Debug-Menü P für alle Änderungen
 
-Das Menü enthält 503 neue Werte zusätzlich zu den bisherigen Werkzeugen. Jede Einstellung erhält einen `Cfg`-Eintrag. `Tools()` führt diese mit den bestehenden Seiten zusammen. Die Pfeiltasten am Rand des Fensters blättern in Gruppen zu höchstens 18 Kartenreitern. Die Schultertasten wechseln einzelne Seiten. Die Gruppen enthalten unter anderem folgende Einträge.
+Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich zu den bisherigen Werkzeugen. Jede Einstellung erhält einen `Cfg`-Eintrag. `Tools()` führt diese mit den bestehenden Seiten zusammen. Die Pfeiltasten am Rand des Fensters blättern in Gruppen zu höchstens 18 Kartenreitern. Die Schultertasten wechseln einzelne Seiten. Die Gruppen enthalten unter anderem folgende Einträge.
 
 - **Story shortcuts** bietet 16 Sprünge und zeigt den laufenden Fortschritt. Die Sprünge ersetzen den Testzustand und speichern das Spiel nicht.
 - **Inventor** enthält die Abstände am Wrack und den Trollsturz. **Gestures** regelt die vier Aktionen. **Duel Storm** und **Air details** ergänzen die regulären Flugeinstellungen.
 - **Turtle Spray** enthält auch den Hitzefaktor. **Lava Slide**, **Radio Station** und **Dragonfly** betreffen den Weg zur Burg. Die Bahn wird während der Fahrt festgehalten.
 - **Royal Audience**, **Cell Flight**, **Panic**, **Flight details** und **Car Planet** betreffen das Finale. Die Insassenplätze werden beim Öffnen der Zelle übernommen.
+- **Wreck and Flight**, **Turtle Shield**, **Net and Cross**, **Royal Portrait**, **UFO and Igloo**, **Workshop Air**, **Jewel on Pack**, **Cell Tumble**, **Panic Faces**, **Scrapyard**, **Living Cars** und **Rich and Poor** enthalten die 135 Regler zu KI-PLAN.md. Sie stehen in `PlanTuning.cs`: je Wert ein Feld in `Tuning` und eine Zeile in `PlanTools()`.
 - Die Seiten **XYZ**, **poses**, **Cam**, **SFX**, **FX** und **Story hints** regeln Details. Die englischen Hinweise sind unter **Texts** verfügbar. Sicherheitsschranken begrenzen die tatsächlich nutzbaren Maße etwa für Zellengröße, Rutschenlänge und Abstände. Lokale Modellkorrekturen verändern keine Fortschrittsbedingungen.
 
-Alle Tabellen in den [Plänen 1](KI-PLAN.md), [2](KI-PLAN2.md), [3](KI-PLAN3.md) und [4](KI-PLAN4.md) sind Teil des Reglerumfangs. Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugänglich machen. Bezugspunkt und Einheit im englischen Menü nennen. Neue Regler sollen bei Normalstellung das beschriebene Spiel ergeben.
+Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugänglich machen. Bezugspunkt und Einheit im englischen Menü nennen. Neue Regler sollen bei Normalstellung das beschriebene Spiel ergeben.
 
 | Gemeinsam geltender Umfang | Bedienelemente und Startbereich |
 |---|---|
@@ -87,7 +95,7 @@ Alle Tabellen in den [Plänen 1](KI-PLAN.md), [2](KI-PLAN2.md), [3](KI-PLAN3.md)
 
 ## 4. Modelle, Darstellung und Prüfung
 
-`Tools/build_voyage.py` erzeugt die Ressource `VoyageModels.bytes` und den synthetischen Ruf `voyagerCry.wav` mit der Python-Standardbibliothek. Die fertigen Dateien liegen in `Unity/Assets/Resources`.
+`Tools/build_voyage.py` erzeugt `VoyageModels.bytes` mit 74 Modellen und die synthetischen Klänge der Etappe (Schreie, Hupe, Motoren, Flattern, Überschall, Einschläge, Wrackfeuer) mit der Python-Standardbibliothek. Die fertigen Dateien liegen in `Unity/Assets/Resources`.
 
 Für die visuelle Abnahme vorhandene Bauteile aus `TaleModels.bytes`, `WorkshopModels.bytes`, `RealmModels.bytes` und den weiteren Ressourcen prüfen. Für neue Geometrie die vorhandenen Generatoren in `Blender/` oder `Tools/` ergänzen. Lupe, Stift und Block benötigen Handanker. Der Schlange getrennte Hälse, Mäuler und eine bewegliche Wölbung geben. Bei der Libelle Rotor und Greifer unabhängig führen. Im Diadem eine Fassung für das vorhandene Diamantmodell vorsehen. Bei neuen Ressourcen die Ladeliste in `Fernlicht.cs` ergänzen. Geometrie und Trefferflächen aus denselben Maßen ableiten.
 
@@ -104,10 +112,29 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 | Bestehender Einstieg | Vorgesehene Prüfung nach Umsetzung |
 |---|---|
 | `FernCheck.Run` | Fünf Referenzwelten, alte Routen und alle Werkzeuge |
+| `FernGear.CheckPlanAlone` | Die 20 Punkte aus KI-PLAN.md, soweit sie sich ohne Bild prüfen lassen |
 | `FernGear.CheckQuestAlone` | Trollort, Schild, Terminal und Rezept sowie neue Anschlussfälle |
 | `FernGear.CheckJourneyAlone` und `FernGear.CheckSagaAlone` | Bisherige Reise bis zur Rückkehr nach Hause |
 | `FernReload.Run` | Laden nach Tod, ohne `-quit` starten |
 | `FernUi.Run`, `FernGear.Run` und `FernShot.Run` | Menüseiten und Vergleichsbilder der Schlüsselposen über `FERN_OUT` und die jeweiligen Szenenlisten |
 | `FernSoak.Run` und `FernPerf.Run` | Dauerlauf und Bildzeit bei gleichzeitigem Wetter, Wasserfächer und Fahrzeugen |
 
-Ergebnisse je Fall mit Seed, Einstellungen und erstem fehlerhaftem Zustand festhalten. Die Liste legt Prüfaufgaben fest. In dieser Umgebung wurden keine Unity-Prüfungen ausgeführt.
+Ergebnisse je Fall mit Seed, Einstellungen und erstem fehlerhaftem Zustand festhalten. Den erreichten Stand führt [BUGFIXES.md](BUGFIXES.md).
+
+Die Prüfungen setzen voraus, dass `Awake` beim Anlegen der Komponente nicht von selbst läuft, wie im Editor ohne Spielmodus. Wer sie in einem gebauten Player ausführt, muss das Objekt inaktiv anlegen. Sonst entsteht zuerst eine Zufallswelt und Fingerabdrücke, Tierzahlen und Startwerte stimmen nicht.
+
+## 5. Windows-Stand ohne Unity-Editor
+
+Regulär baut `Unity-Windows-Build.cmd` mit Unity. Fehlt der Editor, erneuert dieses Werkzeug den vorhandenen Player.
+
+```bash
+python3 Tools/pack_windows.py
+```
+
+Es braucht das .NET SDK 8 und einen Mono-Player derselben Unity-Version in `Game-Build/`. Es übersetzt die Quellen mit Roslyn, ersetzt `Assembly-CSharp.dll` und trägt neue oder geänderte `.bytes`-, `.csv`- und `.wav`-Dateien in die Ressourcen ein. Shader, Texturen, Szene und Projekteinstellungen übernimmt es nicht. Nach Änderungen daran ist ein Editor-Build nötig.
+
+## 6. Steam Deck
+
+- Auflösung 1280 × 800, Ziel 60 Bilder/s. Autoplanet, Zellenflug und Höhenansicht zeichnen über dieselben gebündelten Aufrufe wie die übrige Welt. Entfernte Dekoration wird im Flug über Sichtweiten begrenzt (`flightSight`, `flightGrass`, `flightDecor`, `flightAnimals`).
+- Die neuen Szenen verlangen keine zusätzliche Taste. Schlüssel, Terminal und Übergaben lösen durch Annäherung aus. Zielen mit dem Schild nutzt die vorhandene Controller-Belegung.
+- Das Spiel läuft als Windows-Player über Proton. Auf einem echten Gerät sind Bildrate, Akkulaufzeit, Standby und Lesbarkeit noch zu prüfen.

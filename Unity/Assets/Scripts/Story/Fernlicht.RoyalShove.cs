@@ -86,7 +86,6 @@ public sealed partial class Fernlicht
 
     void StartShove()
     {
-        if (Audience) return;
         wrathKing = wrathQueen = null;
         foreach (Folk f in knightFolk)
             if (f.kind == FolkKing)

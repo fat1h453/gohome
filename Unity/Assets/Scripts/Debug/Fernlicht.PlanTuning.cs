@@ -1,0 +1,319 @@
+using System.Collections.Generic;
+
+// Regler zu KI-PLAN.md. Jede Zeile ist ein Feld in Tuning und ein Eintrag im Debug-Menü.
+public sealed partial class Fernlicht
+{
+    partial class Tuning
+    {
+        public float wreckSoundGain = .55f;
+        public float wreckSoundRange = 30f;
+        public float wreckGap = .35f;
+        public float quakePower = .42f;
+        public float quakeTime = 2.6f;
+        public float quakeFly = 0f;
+        public float flightStable = 1f;
+        public float flightSight = 300f;
+        public float flightGrass = 95f;
+        public float flightDecor = 170f;
+        public float flightAnimals = 130f;
+        public float flightSeam = .22f;
+        public float flyCamFree = 1f;
+        public float flyCamClear = 1.1f;
+        public float flyCamBlend = .8f;
+        public float flyAccel = 5f;
+        public float flyNose = 13f;
+        public float flyFlare = 12f;
+        public float flyBank = 24f;
+        public float flyTurn = 2.4f;
+        public float flySettle = 2.2f;
+        public float flySway = 3f;
+        public float realmFists = 1f;
+        public float reactorSkill = 1f;
+        public float sprayCool = 14f;
+        public float blockVolume = 1f;
+        public float blockSparks = 16f;
+        public float blockPush = .35f;
+        public float blockBee = 100f;
+        public float blockFox = 100f;
+        public float blockSquirrel = 100f;
+        public float blockBeetle = 100f;
+        public float blockWolf = 95f;
+        public float blockCrab = 100f;
+        public float blockFish = 100f;
+        public float blockGorilla = 75f;
+        public float blockLizard = 95f;
+        public float blockMonkey = 100f;
+        public float blockHusky = 95f;
+        public float blockRescueDog = 95f;
+        public float blockBear = 80f;
+        public float blockShark = 70f;
+        public float blockScorpion = 95f;
+        public float blockSnake = 100f;
+        public float blockFireDino = 85f;
+        public float blockWasp = 80f;
+        public float blockRubberOwl = 95f;
+        public float blockTireSnail = 95f;
+        public float blockYeti = 70f;
+        public float blockKingSquid = 85f;
+        public float blockBrownBear = 80f;
+        public float blockEel = 60f;
+        public float blockKoala = 90f;
+        public float blockCaptain = 75f;
+        public float blockTroll = 100f;
+        public float blockKnightLizard = 85f;
+        public float blockKnightBuffalo = 70f;
+        public float blockKnightFox = 95f;
+        public float spaceHitGain = .9f;
+        public float hyperGain = .6f;
+        public float scrapMotorGain = .5f;
+        public float scrapMotorRange = 45f;
+        public float carHornGain = .4f;
+        public float carHornPause = 5f;
+        public float apeMurmurGain = .5f;
+        public float flutterGain = .35f;
+        public float cageTime = 6.5f;
+        public float reloadTime = 2.6f;
+        public float netRoll = 84f;
+        public float netPivot = .36f;
+        public float netSize = 1.5f;
+        public float netShift = .62f;
+        public float poleView = -9f;
+        public float poleSide = 1.9f;
+        public float guardFront = 4.6f;
+        public float guardLane = 1.9f;
+        public float kingHurry = 2.4f;
+        public float keyReach = 2.2f;
+        public float seatSize = .92f;
+        public float seatApart = .86f;
+        public float seatTilt = 7f;
+        public float seatAboard = .6f;
+        public float hurlTilt = 14f;
+        public float fallSpin = 8f;
+        public float fallGravity = 1f;
+        public float fallGrip = .55f;
+        public float fallTumble = 31f;
+        public float crashWobble = 9f;
+        public float flyCount = 6f;
+        public float flySize = 1f;
+        public float flyBeat = 7f;
+        public float airBob = .05f;
+        public float airDrop = 3.2f;
+        public float gemSize = .34f;
+        public float gemHigh = 0f;
+        public float gemBob = .04f;
+        public float gemTurn = 95f;
+        public float gemShine = 1f;
+        public float gemSparkle = .8f;
+        public float hitCount = 11f;
+        public float hitWidth = 15f;
+        public float obstacleSize = 1f;
+        public float flightLong = 1500f;
+        public float flightRush = 1.9f;
+        public float spinStart = 1f;
+        public float spinGrow = 1.25f;
+        public float spinMax = 1300f;
+        public float hyperPart = .72f;
+        public float fireTrail = 1f;
+        public float hitSparks = 26f;
+        public float zoomRate = .42f;
+        public float zoomNear = 1.85f;
+        public float zoomFar = 15f;
+        public float zoomBank = 11f;
+        public float riderTumble = 46f;
+        public float mouthRest = .5f;
+        public float mouthScream = 1.15f;
+        public float craterSize = 1.75f;
+        public float craterSmoke = 1f;
+        public float heapCount = 6f;
+        public float heapSize = 1f;
+        public float diggerPace = 1f;
+        public float cranePace = .7f;
+        public float carEyes = 1.15f;
+        public float carBreath = .7f;
+        public float beggarCount = 6f;
+        public float begHop = 1f;
+        public float cupSize = 1.7f;
+        public float hornEvery = 6f;
+        public float borderAt = 14f;
+        public float borderTry = 13f;
+        public float glassTowers = 8f;
+        public float richCount = 7f;
+        public float richPace = 13f;
+        public float finalTour = 32f;
+    }
+
+    /// <summary>Anteil des Schadens in Prozent, den der Schild je Tierart abfängt.</summary>
+    float BlockShare(string kind) => kind switch
+    {
+        "bee" => cfg.blockBee,
+        "fox" => cfg.blockFox,
+        "squirrel" => cfg.blockSquirrel,
+        "beetle" => cfg.blockBeetle,
+        "wolf" => cfg.blockWolf,
+        "crab" => cfg.blockCrab,
+        "fish" => cfg.blockFish,
+        "gorilla" => cfg.blockGorilla,
+        "lizard" => cfg.blockLizard,
+        "monkey" => cfg.blockMonkey,
+        "husky" => cfg.blockHusky,
+        "rescueDog" => cfg.blockRescueDog,
+        "bear" => cfg.blockBear,
+        "shark" => cfg.blockShark,
+        "scorpion" => cfg.blockScorpion,
+        "snake" => cfg.blockSnake,
+        "fireDino" => cfg.blockFireDino,
+        "wasp" => cfg.blockWasp,
+        "rubberOwl" => cfg.blockRubberOwl,
+        "tireSnail" => cfg.blockTireSnail,
+        "yeti" => cfg.blockYeti,
+        "kingSquid" => cfg.blockKingSquid,
+        "brownBear" => cfg.blockBrownBear,
+        "eel" => cfg.blockEel,
+        "koala" => cfg.blockKoala,
+        "captain" => cfg.blockCaptain,
+        "troll" => cfg.blockTroll,
+        "knightLizard" => cfg.blockKnightLizard,
+        "knightBuffalo" => cfg.blockKnightBuffalo,
+        "knightFox" => cfg.blockKnightFox,
+        _ => 0
+    };
+
+    IEnumerable<Tool> PlanTools()
+    {
+        yield return Cfg("Wreck and Flight", nameof(Tuning.wreckSoundGain), "Fire sound at the wreck", "x", 0f, 2f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.wreckSoundRange), "Fire heard up to", "m", 5f, 80f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.wreckGap), "Animals keep clear of the wreck by", "m", -1f, 3f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.quakePower), "Quake when the dragon appears", "x", 0f, 1f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.quakeTime), "Quake fades after", "s", .1f, 6f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.quakeFly), "Quake for the robot dragonfly too", "", 0f, 1f, whole: true);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flightStable), "Stable view from the air", "", 0f, 1f, whole: true);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flightSight), "Plants and rocks seen from the air", "m", 80f, 440f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flightGrass), "Grass seen from the air", "m", 0f, 200f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flightDecor), "Small scenery seen from the air", "m", 40f, 300f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flightAnimals), "Animals seen from the air", "m", 40f, 250f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flightSeam), "Soft edge of the view", "x", .02f, .6f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flyCamFree), "Camera ignores trees and walls in flight", "", 0f, 1f, whole: true);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flyCamClear), "Camera above the ground in flight", "m", .3f, 5f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flyCamBlend), "Camera blend after the flight", "s", .05f, 3f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flyAccel), "Dragonfly acceleration", "m/s²", 1f, 20f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flyNose), "Dragonfly nose down at full speed", "°", 0f, 40f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flyFlare), "Dragonfly nose moves with acceleration", "°", 0f, 40f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flyBank), "Dragonfly bank in turns", "°", 0f, 50f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flyTurn), "Dragonfly turning", "x", .5f, 8f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flySettle), "Dragonfly tilt speed", "x", .5f, 8f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flySway), "Dragonfly sway while hovering", "°", 0f, 10f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.realmFists), "Fists on arrival in the knight universe", "", 0f, 1f, whole: true);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.reactorSkill), "Castle canister grants level points", "", 0f, 1f, whole: true);
+        yield return Cfg("Turtle Spray", nameof(Tuning.sprayCool), "Heat falls under the water", "1/s", 0f, 60f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockVolume), "Block sound", "x", 0f, 2f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockSparks), "Sparks on a block", "", 0f, 60f, whole: true);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockPush), "Pushback left after a block", "x", 0f, 1f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockBee), "Blocked: bee", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockFox), "Blocked: fox", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockSquirrel), "Blocked: squirrel", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockBeetle), "Blocked: beetle", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockWolf), "Blocked: wolf", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockCrab), "Blocked: crab", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockFish), "Blocked: fish", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockGorilla), "Blocked: gorilla", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockLizard), "Blocked: lizard", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockMonkey), "Blocked: monkey", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockHusky), "Blocked: husky", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockRescueDog), "Blocked: rescue dog", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockBear), "Blocked: polar bear", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockShark), "Blocked: shark", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockScorpion), "Blocked: scorpion", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockSnake), "Blocked: snake", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockFireDino), "Blocked: fire dino", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockWasp), "Blocked: wasp rocket", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockRubberOwl), "Blocked: rubber owl", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockTireSnail), "Blocked: tire snail", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockYeti), "Blocked: yeti", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockKingSquid), "Blocked: king squid", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockBrownBear), "Blocked: brown bear", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockEel), "Blocked: eel", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockKoala), "Blocked: koala pirate", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockCaptain), "Blocked: koala captain cannon", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockTroll), "Blocked: troll", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockKnightLizard), "Blocked: lizard knight", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockKnightBuffalo), "Blocked: buffalo knight", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockKnightFox), "Blocked: fox noble", "%", 0f, 100f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.spaceHitGain), "Impact sound in space", "x", 0f, 2f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.hyperGain), "Hypersonic roar", "x", 0f, 2f);
+        yield return Cfg("Scrapyard", nameof(Tuning.scrapMotorGain), "Engine sound", "x", 0f, 2f);
+        yield return Cfg("Scrapyard", nameof(Tuning.scrapMotorRange), "Engines heard up to", "m", 5f, 120f);
+        yield return Cfg("Living Cars", nameof(Tuning.carHornGain), "Horn sound", "x", 0f, 2f);
+        yield return Cfg("Living Cars", nameof(Tuning.carHornPause), "Pause between horns", "s", .5f, 30f);
+        yield return Cfg("Net and Cross", nameof(Tuning.apeMurmurGain), "Murmur of the gorillas", "x", 0f, 2f);
+        yield return Cfg("Workshop Air", nameof(Tuning.flutterGain), "Butterfly wings", "x", 0f, 2f);
+        yield return Cfg("Net and Cross", nameof(Tuning.cageTime), "Time in the net before the temple", "s", 1.5f, 15f);
+        yield return Cfg("Net and Cross", nameof(Tuning.reloadTime), "Harpoon reload", "s", .6f, 6f);
+        yield return Cfg("Net and Cross", nameof(Tuning.netRoll), "Embryo pose lies on its side", "°", -120f, 120f);
+        yield return Cfg("Net and Cross", nameof(Tuning.netPivot), "Embryo pose height", "m", 0f, 1.5f);
+        yield return Cfg("Net and Cross", nameof(Tuning.netSize), "Net size", "x", .5f, 2.5f);
+        yield return Cfg("Net and Cross", nameof(Tuning.netShift), "Net around the lying body", "m", -1.5f, 1.5f);
+        yield return Cfg("Net and Cross", nameof(Tuning.poleView), "Camera turned from the temple gate", "°", -60f, 60f);
+        yield return Cfg("Net and Cross", nameof(Tuning.poleSide), "Camera beside the cross", "m", -5f, 5f);
+        yield return Cfg("Net and Cross", nameof(Tuning.guardFront), "Guards in front of the gate", "m", 2f, 9f);
+        yield return Cfg("Net and Cross", nameof(Tuning.guardLane), "Gap for the king", "m", 1f, 4f);
+        yield return Cfg("Net and Cross", nameof(Tuning.kingHurry), "King hurries through the gate", "x", 1f, 4f);
+        yield return Cfg("Royal Portrait", nameof(Tuning.keyReach), "Take the UFO key within", "m", .6f, 5f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.seatSize), "Hanging pilot seat", "x", .3f, 1.4f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.seatApart), "Seat halves move apart", "m", 0f, 2f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.seatTilt), "Seat halves tilt", "°", -90f, 90f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.seatAboard), "Seat gap while riding", "x", 0f, 1f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.hurlTilt), "UFO sways in the king's magic", "°", 0f, 45f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.fallSpin), "UFO spin", "rad/s", 0f, 20f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.fallGravity), "Gravity along the crash path", "x", 0f, 3f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.fallGrip), "Spin left after the first bounce", "x", 0f, 1f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.fallTumble), "Tumble after the first bounce", "°", 0f, 60f);
+        yield return Cfg("UFO and Igloo", nameof(Tuning.crashWobble), "Wobble inside the igloo", "°", 0f, 30f);
+        yield return Cfg("Workshop Air", nameof(Tuning.flyCount), "Butterflies", "", 2f, 12f, whole: true);
+        yield return Cfg("Workshop Air", nameof(Tuning.flySize), "Butterfly size", "x", .3f, 2.5f);
+        yield return Cfg("Workshop Air", nameof(Tuning.flyBeat), "Wing beat", "Hz", 1f, 16f);
+        yield return Cfg("Workshop Air", nameof(Tuning.airBob), "Terminal bobbing", "m", 0f, .3f);
+        yield return Cfg("Workshop Air", nameof(Tuning.airDrop), "Terminal arrives from above", "m", 0f, 8f);
+        yield return Cfg("Jewel on Pack", nameof(Tuning.gemSize), "Diamond above the backpack", "x", 0f, 1.2f);
+        yield return Cfg("Jewel on Pack", nameof(Tuning.gemHigh), "Diamond height", "m", -0.4f, 1f);
+        yield return Cfg("Jewel on Pack", nameof(Tuning.gemBob), "Bobbing", "m", 0f, .3f);
+        yield return Cfg("Jewel on Pack", nameof(Tuning.gemTurn), "Rotation", "°/s", -360f, 360f);
+        yield return Cfg("Jewel on Pack", nameof(Tuning.gemShine), "Shine", "x", 0f, 3f);
+        yield return Cfg("Jewel on Pack", nameof(Tuning.gemSparkle), "Flashes", "/s", 0f, 4f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.hitCount), "Collisions in space", "", 1f, 24f, whole: true);
+        yield return Cfg("Cell Tumble", nameof(Tuning.hitWidth), "Sideways throw", "m", 2f, 40f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.obstacleSize), "Obstacle size", "x", .3f, 3f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.flightLong), "Flight distance", "m", 300f, 4000f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.flightRush), "Acceleration", "x", 1f, 4f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.spinStart), "First spin", "x", 0f, 4f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.spinGrow), "Spin gain per hit", "x", 1f, 2f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.spinMax), "Fastest spin", "°/s", 0f, 2400f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.hyperPart), "Hypersonic from", "part", .3f, 1f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.fireTrail), "Fire trail", "x", 0f, 3f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.hitSparks), "Sparks per hit", "", 0f, 80f, whole: true);
+        yield return Cfg("Cell Tumble", nameof(Tuning.zoomRate), "Camera zoom", "/s", 0f, 1.5f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.zoomNear), "Near distance", "x", 1.2f, 5f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.zoomFar), "Far distance", "m", 5f, 40f);
+        yield return Cfg("Cell Tumble", nameof(Tuning.zoomBank), "Camera roll", "°", 0f, 40f);
+        yield return Cfg("Panic Faces", nameof(Tuning.riderTumble), "Riders tumble", "°", 0f, 180f);
+        yield return Cfg("Panic Faces", nameof(Tuning.mouthRest), "Mouth between cries", "x", .1f, 2f);
+        yield return Cfg("Panic Faces", nameof(Tuning.mouthScream), "Mouth while crying", "x", .2f, 2.5f);
+        yield return Cfg("Scrapyard", nameof(Tuning.craterSize), "Crater", "x", .5f, 4f);
+        yield return Cfg("Scrapyard", nameof(Tuning.craterSmoke), "Crater smoke", "x", 0f, 3f);
+        yield return Cfg("Scrapyard", nameof(Tuning.heapCount), "Scrap heaps", "", 0f, 10f, whole: true);
+        yield return Cfg("Scrapyard", nameof(Tuning.heapSize), "Heap size", "x", .4f, 2f);
+        yield return Cfg("Scrapyard", nameof(Tuning.diggerPace), "Excavator pace", "x", 0f, 4f);
+        yield return Cfg("Scrapyard", nameof(Tuning.cranePace), "Crane pace", "x", 0f, 4f);
+        yield return Cfg("Living Cars", nameof(Tuning.carEyes), "Eye size", "x", .4f, 2.5f);
+        yield return Cfg("Living Cars", nameof(Tuning.carBreath), "Engine trembling", "x", 0f, 3f);
+        yield return Cfg("Living Cars", nameof(Tuning.beggarCount), "Begging vehicles", "", 0f, 8f, whole: true);
+        yield return Cfg("Living Cars", nameof(Tuning.begHop), "Pleading hops", "x", 0f, 3f);
+        yield return Cfg("Living Cars", nameof(Tuning.cupSize), "Coin cup", "x", .5f, 4f);
+        yield return Cfg("Living Cars", nameof(Tuning.hornEvery), "Horns every", "s", 1f, 30f);
+        yield return Cfg("Rich and Poor", nameof(Tuning.borderAt), "Border position", "m", 10f, 30f);
+        yield return Cfg("Rich and Poor", nameof(Tuning.borderTry), "Junker tries the border every", "s", 4f, 40f);
+        yield return Cfg("Rich and Poor", nameof(Tuning.glassTowers), "Rich towers", "", 0f, 16f, whole: true);
+        yield return Cfg("Rich and Poor", nameof(Tuning.richCount), "Sports cars on the road", "", 0f, 14f, whole: true);
+        yield return Cfg("Rich and Poor", nameof(Tuning.richPace), "Sports car pace", "m/s", 0f, 40f);
+        yield return Cfg("Rich and Poor", nameof(Tuning.finalTour), "Camera tour", "s", 0f, 90f);
+    }
+}

@@ -115,7 +115,7 @@ public sealed partial class Fernlicht
             if (BodyGap(b.at) < b.size + .2f)
             {
                 PopBubble(b);
-                Pain(AnimalDamage(b.owner, NightLevel()));
+                Assault(b.owner.id, b.at, AnimalDamage(b.owner, NightLevel()));
                 if (state != StatePlaying)
                 {
                     ClearBubbles();

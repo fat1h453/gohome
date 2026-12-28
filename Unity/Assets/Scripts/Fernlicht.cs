@@ -183,6 +183,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         TickDragon(dt);
         TickStory(dt);
         TickShield(dt);
+        TickWreckSound();
         TickFling(dt);
         TickVisitView(dt);
         if (Visiting)

@@ -50,7 +50,14 @@ public sealed partial class Fernlicht
         {
             Animal e = creatures[i];
             float done = BurrowOf(e);
-            if (done >= 1 || Ahead(e.x, e.z) < -3 || D(e.x, e.z) > cfg.seeAnimals)
+            if (done >= 1)
+                continue;
+            if (Aloft)
+            {
+                if (D(e.x, e.z) > cfg.flightAnimals || !InSight(e.x, e.y, e.z, 4))
+                    continue;
+            }
+            else if (Ahead(e.x, e.z) < -3 || D(e.x, e.z) > cfg.seeAnimals)
                 continue;
             WarningSign(e);
             SetAnimalGlow(e.id);

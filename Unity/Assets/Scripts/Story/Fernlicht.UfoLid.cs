@@ -14,7 +14,9 @@ public sealed partial class Fernlicht
     {
         get
         {
-            if (story == StoryBoard || story == StoryAlight || story == StoryHurl)
+            if (story == StoryHurl)
+                return storyTime < HurlLands + .15f; // sobald die Figur sitzt, schließen Dach und Sitz
+            if (story == StoryBoard || story == StoryAlight)
                 return true;
             if (!ufoKey || state != StatePlaying)
                 return false;
@@ -36,8 +38,33 @@ public sealed partial class Fernlicht
         lidOpen = Mathf.MoveTowards(lidOpen, open ? 1 : 0, dt / Max(.1f, cfg.lidTime));
     }
 
+    /// <summary>
+    /// Der Pilotensitz hängt kopfüber unter der Klappe, die Beine zeigen zum Glasdach. Öffnet sich das Dach, gleitet je
+    /// eine Hälfte zur Seite. Solange die Figur an Bord ist, bleibt ihr dazwischen Platz.
+    /// </summary>
+    void DrawUfoSeat(Matrix4x4 hull)
+    {
+        bool aboard = story == StoryRide || story == StoryUfoFall && !fallEnds
+            || story == StoryHurl && storyTime > HurlLands;
+        float apart = Max(Smooth01(lidOpen * 1.25f), aboard ? cfg.seatAboard : 0),
+            sway = aboard ? 4 * Sin(clock * 5) : 1.2f * Sin(clock * 1.1f);
+        for (int s = -1; s <= 1; s += 2)
+        {
+            parent =
+                hull
+                * Matrix4x4.TRS(
+                    new Vector3(s * cfg.seatApart * apart, LidHigh - .4f * apart, 0),
+                    Quaternion.Euler(sway, s > 0 ? 0 : 180, 0)
+                        * Quaternion.Euler(0, 0, cfg.seatTilt * apart),
+                    new Vector3(cfg.seatSize, cfg.seatSize, s * cfg.seatSize)
+                );
+            Put("ufoSeatHalf", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        }
+    }
+
     void DrawLid(Matrix4x4 hull)
     {
+        DrawUfoSeat(hull);
         Mesh glass = GlassMesh("ufoLidGlass", .42f, .3f);
         float swing = Curve(lidOpen);
         for (int s = -1; s <= 1; s += 2)

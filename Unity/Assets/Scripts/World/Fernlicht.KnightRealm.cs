@@ -170,6 +170,7 @@ public sealed partial class Fernlicht
         TickStarSky(dt);
         TickAntenna(dt);
         TickKnights(dt);
+        TickArrivalFists();
         TickCastleRules(dt);
         TickElves(dt);
         StoryMood(out float gold, out float wet);

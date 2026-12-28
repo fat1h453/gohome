@@ -22,18 +22,20 @@ public sealed partial class Fernlicht
         FollowFlight();
         FollowStory();
         float len = DragonCamera(cfg.distance - zoom * 1.6f);
-        float shoulder = cfg.shoulderOffset + .44f * zoom;
+        TickPoleView();
+        float shoulder = cfg.shoulderOffset + .44f * zoom + poleAside;
         float head = camY + 1.43f - crouch * .31f - injury * .125f;
         float ax = -Sin(yaw) * Cos(pitch) * len + Cos(yaw) * shoulder;
         float az = -Cos(yaw) * Cos(pitch) * len - Sin(yaw) * shoulder;
         float ay = Sin(pitch) * len;
         float ratio = 1;
+        TickSkyFree();
         for (int j = 4; j <= 16; j++)
         {
             float s = j / 16f;
             float a = x + ax * s,
                 c = z + az * s;
-            if (H(a, c) + .27f > head + s * ay)
+            if (skyFree < .5f && H(a, c) + .27f > head + s * ay)
             {
                 ratio = Max(.23f, s - .079f);
                 break;
@@ -46,6 +48,7 @@ public sealed partial class Fernlicht
         // Beim Rettungsflug über die Bäume würde jeder Ast die Kamera heranreißen
         if (state == StateRescue && rescueCarry && !grounded)
             ratio = Max(ratio, Sat((rescueTime - RescueCome - RescueLift) * 3));
+        ratio = Lerp(ratio, 1, Curve(skyFree)); // am Drachen und an der Libelle hält nur der Boden Abstand
         if (story == StoryUfoFall)
             ratio = 1; // ebenso beim Absturz des UFOs
         cameraReach = Min(ratio, Lerp(cameraReach, ratio, (clock - lastCameraTime) * 7));
@@ -55,6 +58,8 @@ public sealed partial class Fernlicht
         cx = x + ax * ratio;
         cz = z + az * ratio;
         cy = Max(-.53f, head + ay * ratio + tremor * .331f * Sin(clock * 81));
+        if (skyFree > 0)
+            cy = Max(cy, H(cx, cz) + cfg.flyCamClear * skyFree);
         ang = yaw;
         pan = pitch - .085f - (mild ? 0 : kick * cfg.kickScale);
         roll = mild

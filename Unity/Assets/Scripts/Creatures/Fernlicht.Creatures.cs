@@ -151,7 +151,9 @@ public sealed partial class Fernlicht
         {
             AnimalTuning tuning = animalTunings[0];
             float night = NightLevel();
-            Pain(
+            Assault(
+                "bee",
+                new Vector3(beeX, beeY, beeZ),
                 tuning.damage
                     * cfg.animalDamage
                     * Mathf.Lerp(1, tuning.nightDamage, night)
@@ -418,7 +420,10 @@ public sealed partial class Fernlicht
             );
         }
         foreach (Animal e in creatures)
+        {
             TickBlow(e, dt);
+            KeepOffWreck(e);
+        }
     }
 
     /// <summary>
@@ -602,8 +607,10 @@ public sealed partial class Fernlicht
     void Bite(Animal e, float nightLevel)
     {
         bool hurts = state == StatePlaying && invul <= 0 && grapple <= 0;
-        Pain(AnimalDamage(e, nightLevel));
-        if (hurts && e.id == "bear" && state == StatePlaying)
+        var from = new Vector3(e.x, e.y + .8f, e.z);
+        float let = ShieldPass(e.id, from);
+        Assault(e.id, from, AnimalDamage(e, nightLevel));
+        if (hurts && let > 0 && e.id == "bear" && state == StatePlaying)
             Ignite(e, nightLevel);
     }
 

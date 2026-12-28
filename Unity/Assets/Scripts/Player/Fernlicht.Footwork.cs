@@ -497,6 +497,7 @@ public sealed partial class Fernlicht
         else if (SaddleFoot(out front, out up, out pitch, ref side)) { }
         else if (SwimFoot(foot, out front, out up, out pitch))
             side = .08f;
+        else if (NetFoot(out front, out up, out pitch, ref side)) { }
         else if (PoleFoot(out front, out up, out pitch, ref side)) { }
         else if (BoostFoot(foot, out front, out up, out pitch))
             side = .075f;

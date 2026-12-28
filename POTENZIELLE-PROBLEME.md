@@ -18,6 +18,11 @@ Die folgenden Punkte ergeben sich aus dem Zusammenspiel der vorhandenen Systeme.
 | Mittel | Der Autoplanet erbt Gorillagelände, königliche Akteure oder falsche Musik. | Eigener Ort mit getrennten Zeichen- und Simulationswegen. Weltwechsel vor dem ersten Bild vollständig anwenden. A1. |
 | Mittel | Extreme Regler machen Anker unerreichbar, die Zelle zu klein oder den Rotor zu groß für den Landeplatz. | Freiraum gegen tatsächliche Modellmaße prüfen. Effektive Werte im Menü anzeigen und ungültige Kombinationen begrenzen. P1–P2. |
 | Mittel | Wetter, Spray, Rotor und Zellendrehung erschweren die Orientierung oder belasten die Darstellung. | Sicht auf Hände und Gesichter freihalten. Effekte nach Entfernung begrenzen, keine neuen Listen pro Bild anlegen. Bildzeit und Kameraruhe mit reduzierten Effekten vergleichen. D3 und Z3. |
+| Hoch | Der Windows-Stand wurde ohne Unity-Editor zusammengesetzt. Änderungen an Shadern, Szene oder Einstellungen fehlen darin. | Beim nächsten Editorzugang mit `Unity-Windows-Build.cmd` neu bauen und vergleichen. |
+| Mittel | Die Höhenansicht im Drachenflug zeichnet mehr Objekte als bisher. | CPU-Zeit in der Prüfung etwa ein Drittel höher als mit der alten Darstellung. Auf dem Steam Deck messen, bei Bedarf Sichtweiten unter **Wreck and Flight** senken. |
+| Mittel | Das Herausschieben am Wrack kann Tiere an Bäumen festhalten. | `wreckGap` klein halten. Jagd von Fuchs und Eidechse mitprüfen. |
+| Mittel | Ein Schild mit 100 % Abwehr macht einzelne Tierarten harmlos. | Anteile je Art unter **Turtle Shield** abstimmen. Schutz gilt nur in Blickrichtung. |
+| Niedrig | Blitzender Diamant, Überschallflug und Einschlag können empfindliche Spieler stören. | Optionen für Blitzlicht und reduzierte Bewegung dämpfen die Effekte. Beide Einstellungen im Flug prüfen. |
 
 ## Kritische Übergänge bei Abbruch
 

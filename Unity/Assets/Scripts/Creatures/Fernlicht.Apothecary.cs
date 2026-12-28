@@ -72,7 +72,8 @@ public sealed partial class Fernlicht
         {
             float healed = Min(maxLife - life, dt * cfg.reactorHealing);
             life += healed;
-            GainHpSkill(healed);
+            if (cfg.reactorSkill > .5f)
+                GainHpSkill(healed);
             reactorBreath -= dt;
             if (reactorBreath <= 0)
             {

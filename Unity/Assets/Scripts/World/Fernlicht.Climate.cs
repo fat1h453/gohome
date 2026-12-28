@@ -52,7 +52,10 @@ public sealed partial class Fernlicht
         if (biome == BiomeDesert && !DragonHolds)
         {
             water = Max(0, water - dt * cfg.thirst * (fast ? 2.45f : 1.55f));
-            heat = Min(100, heat + dt * cfg.heating);
+            // Unter dem Wasserbogen der Schildkröte steigt die Hitze nicht, sie fällt
+            heat = SprayOn
+                ? Max(0, heat - dt * cfg.sprayCool)
+                : Min(100, heat + dt * cfg.heating);
         }
         else
         {
@@ -85,13 +88,13 @@ public sealed partial class Fernlicht
                 return;
             }
         }
-        if (biome == BiomeDesert && heat >= 99 && pant <= 0)
+        if (biome == BiomeDesert && !SprayOn && heat >= 99 && pant <= 0)
         {
             Sound("burn", .29f);
             pant = 4.8f;
         }
         reactionTime -= dt;
-        if (reactionTime <= 0 && (biome == BiomeSnow || (biome == BiomeDesert && heat > 40)))
+        if (reactionTime <= 0 && (biome == BiomeSnow || (biome == BiomeDesert && !SprayOn && heat > 40)))
         {
             Sound(
                 biome == BiomeSnow ? (Rand(0, 1) < .5f ? "shiver" : "cold") : "panting",

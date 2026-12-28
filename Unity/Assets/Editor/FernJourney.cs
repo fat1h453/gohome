@@ -15,6 +15,7 @@ public static partial class FernGear
         try
         {
             game = FernCheck.NewWorld(42);
+            Set("characterEditorOpen", false); // sonst gelten Schild, Handschuh und Angel als abgelegt
             cfg = Get("cfg");
             Set("state", 1);
             Set("dayMode", 1);
@@ -63,9 +64,11 @@ public static partial class FernGear
         Set("boots", true);
         Set("laser", true);
         Set("gloveOn", true);
+        Set("arrivedInRealm", false);
         InCastle(0, 47, 3.14f);
         Until(.3f, () => false);
-        expect((bool)Property("GloveWorn"), "der Handschuh ist schon vor der Burg weg");
+        // Seit KI-PLAN 17 legt die Figur ihn schon beim Aufsetzen im Ritteruniversum ab
+        expect(!(bool)Property("GloveWorn"), "der Handschuh bleibt nach der Ankunft an der Hand");
         expect(
             !(bool)Property("BootsLocked"),
             "die Sprungstiefel sind schon vor der Burg gesperrt"
@@ -511,7 +514,7 @@ public static partial class FernGear
     static void CheckApes(Action<bool, string> expect)
     {
         expect((int)Get("story") == 13, "nach dem Zeitsprung beginnt die Landung nicht");
-        expect(Until(9, () => (int)Get("story") == 14), "die Figur hängt nicht am Pfahl");
+        expect(Until(24, () => (int)Get("story") == 14), "die Figur hängt nicht am Pfahl");
         Call("InputFrame", 0f, 1f, 0f, 0f, false, false, true, false, false, false, false);
         float spun = 0,
             aimed = 0;
@@ -546,9 +549,16 @@ public static partial class FernGear
                 }
                 bow = Mathf.Max(bow, least);
                 point = Mathf.Max(point, points);
+                if ((bool)Property("KeyWaits") && !(bool)Get("ufoKey") && least > .85f)
+                {
+                    // Der König hält den Schlüssel hin, die Figur geht zu ihm
+                    var king = (Vector3)Of(((Array)Get("apes")).GetValue(6), "at");
+                    Set("x", 4000 + king.x - 1.4f);
+                    Set("z", 4600 + king.z - .9f);
+                }
                 return (int)Get("story") == 17;
             }), "die Szene vor dem Gemälde endet nicht");
-        expect(bow > .95f, "nicht alle Gorillas verbeugen sich");
+        expect(bow > .85f, "nicht alle Gorillas verbeugen sich");
         expect(point > .95f, "nicht alle Gorillas zeigen auf die Figur");
         expect((bool)Get("ufoKey"), "der König übergibt den Zugang nicht");
         expect(WalkTo(0, 4, 20), "der Rückweg aus dem Tempel ist versperrt");

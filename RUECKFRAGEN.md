@@ -11,12 +11,24 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 | Worauf bezieht sich der Magnetradius? | Auf den Abstand zum Entwickler, auch wenn er gerade um das Wrack läuft. | So ist das Treffen mit dem Affen der Auslöser. Die spätere Reichweite der Werkstatt bleibt unabhängig. |
 | Wann ist links tatsächlich links? | Beim Blick von der Startseite auf das Wrack. | Diese Achse bleibt unabhängig von der frei drehbaren Kamera. |
 | Was bedeutet „frösteln“? | Sichtbares Zittern, Atem und zugehörige Geräusche im Gewitter. | Der bisherige Sturz bleibt garantiert. Es kommt kein zusätzlicher Kältetod im Flug hinzu. |
-| Welcher Klimaschaden bleibt? | `cfg.desert × cfg.exposure` pro Sekunde. Das Sprühen beseitigt bei Grundeinstellung den additiven Hitzeanteil vollständig. | Das entspricht der Trennung in `Climate`. Rechenbeispiel in [Plan 3](KI-PLAN3.md). |
+| Welcher Klimaschaden bleibt? | `cfg.desert × cfg.exposure` pro Sekunde. Das Sprühen beseitigt bei Grundeinstellung den additiven Hitzeanteil vollständig. | Das entspricht der Trennung in `Climate`. Rechenbeispiel in Kapitel 3. |
 | Ist vor dem Diamanten eine Fahrt möglich? | Ja, sobald der Schild im Inventar liegt. Erst der fertige, verstaute Diamant erlaubt den Auswurf. | Die Voraussetzung für die Fahrt bleibt unabhängig von der Voraussetzung für die Abholung. |
 | Wie hängen neue Antenne und Funkgerät zusammen? | Das Gerät hat eine ausklappbare Ersatzantenne. Es fliegt aus einem der beiden Mäuler direkt zum Spieler. | Ein gelungener Sprung reicht für den neuen Ruf. Kein zusätzliches Sammelobjekt. |
 | Wie lange dauert der zweite Ruf? | Zufällige 3–8 Sekunden bis zum Anflug als Startwert. Der Ablauf entspricht dem ersten Ruf. Beide Zeiten sind separat änderbar. | 100 HP geteilt durch 2,65 HP/s ergeben knapp 38 s ohne Heilung. Die bisherigen 2–7 Minuten wären am Fundort selbst mit Kühlung zu lang. |
 | Was bedeutet „für immer“ beim Troll? | Nach dem K. o. bleibt der Troll in dieser Partie dauerhaft an der Sturzstelle. Ein danach gesicherter Stand erhält sie über Neustarts. | Das bestehende Spiel speichert nur rechts am Wrack. Wer einen früheren Stand lädt, kehrt zu dessen Zeitpunkt zurück. Bei alten Daten ohne Sturzort ist einmalig ein Ersatzort nötig. |
 | Wie endet die Szene? | Der Spieler und der Inuit bleiben gemeinsam in der gelandeten Zelle. Eine englische Schlusszeile erscheint. Pause und Beenden bleiben möglich. | Die Geschichte nach der Landung ist ausdrücklich offen. |
+
+## Auslegungen zu KI-PLAN.md
+
+| Punkt | Arbeitsannahme | Begründung |
+|---|---|---|
+| 2 · Entwickler-Affe | Er darf dichter an das Wrack als andere Tiere. | Sonst könnte er es nicht untersuchen. |
+| 9 · Pilotensitz | „Kopfüber“ ist der gewünschte Zustand: Der Sitz hängt an der Kuppel und jede Hälfte trägt einen halben Sitz. Während des Flugs bleiben die Hälften leicht geteilt. | Der Sitz muss mit der Kuppel aufgehen. |
+| 11 · Magnetanalyse | Der Affe analysiert den Magneten zuerst in der Hand. Danach bringen Schmetterlinge das Terminal. | Damit steht vorher kein Terminal am Wrack. |
+| 13 · Schildwerte | Kleine Tiere werden vollständig abgewehrt, große teilweise. Alle Anteile sind je Art einstellbar. | Der Plan nennt keine Zahlen. |
+| 14 · Kühlung | Der Wasserbogen senkt die Hitze. Durst und Grundschaden der Wüste laufen weiter. | Entspricht der bisherigen Trennung in `Climate`. |
+| 18 · Levelpunkte | Vorgabe ist an, wie bisher. | Der Plan verlangt eine Option. |
+| 20 · Fahrzeuge | Alle Autos sind eigene Entwürfe ohne Marken. | Keine fremden Marken im Spiel. |
 
 ## Für die Fortsetzung zurückgestellt
 

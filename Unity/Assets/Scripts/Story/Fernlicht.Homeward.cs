@@ -173,7 +173,32 @@ public sealed partial class Fernlicht
     void DrawHomewardUfo()
     {
         bool rides = story == StoryRide || story == StoryAlight;
-        if (rides)
+        if (story == StoryHurl && storyTime > HurlLands)
+        {
+            // Die Königsmagie hebt das ganze UFO mit der Figur an
+            float loose = Sat(rideHigh / 14);
+            Quaternion tilt = Quaternion.Euler(
+                cfg.hurlTilt * loose * Sin(clock * 3.1f),
+                0,
+                cfg.hurlTilt * loose * Cos(clock * 2.3f)
+            );
+            Vector3 ship = rideAt + Vector3.up * rideHigh;
+            DrawUfoHull(
+                Matrix4x4.TRS(ship, tilt * Quaternion.Euler(0, .3f * 57.3f + fallTurn * 57.3f, 0), Vector3.one),
+                true
+            );
+            for (int i = 0; i < 10; i++)
+            {
+                float a = i * .6283f + clock * 4;
+                DrawGlow(
+                    ship + new Vector3(6.2f * Cos(a), -.6f + .5f * Sin(clock * 5 + i), 6.2f * Sin(a)),
+                    1.5f,
+                    .5f,
+                    new Color(.78f, .4f, 1)
+                );
+            }
+        }
+        else if (rides)
             DrawUfoAt(rideAt + Vector3.up * (story == StoryRide ? rideHigh : 0), .3f, true);
         else if (ufoParked && StoryPlace == PlaceCastle)
             DrawUfoAt(BoardSpot, .3f, true);

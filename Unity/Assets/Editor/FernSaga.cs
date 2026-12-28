@@ -505,6 +505,7 @@ public static partial class FernGear
 
     static void ShowCastle()
     {
+        Set("arrivedInRealm", false);
         InCastle(0, 47, 3.14f);
         Play(300);
         Snap(0, .12f, 6);

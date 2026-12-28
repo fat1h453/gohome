@@ -22,7 +22,7 @@ public sealed partial class Fernlicht
         public float analysisSpin = 85f;
         public float beakIcon = 1f;
         public float respawnCalm = 2f;
-        public float keyHold = 2.1f;
+        public float keyHold = 1.6f;
         public float keyTravel = 2.3f;
         public float keySalute = 1.45f;
         public float keyArc = 0.65f;
@@ -140,10 +140,9 @@ public sealed partial class Fernlicht
             Cfg(PagePrison, nameof(Tuning.analysisSpin), "Sample rotation", "deg/s", 0f, 360f),
             Cfg(PagePrison, nameof(Tuning.beakIcon), "Owl beak icon", "x", 0.7f, 1.15f),
             Cfg(PageRespawn, nameof(Tuning.respawnCalm), "Ignore pause after reload", "s", 0f, 8f),
-            Cfg(PageApes, nameof(Tuning.keyHold), "Key presentation", "s", 0.6f, 6f),
-            Cfg(PageApes, nameof(Tuning.keyTravel), "Key flight", "s", 0.5f, 6f),
-            Cfg(PageApes, nameof(Tuning.keySalute), "Final salute", "s", 0.5f, 5f),
-            Cfg(PageApes, nameof(Tuning.keyArc), "Key arc", "m", 0f, 2f),
+            Cfg(PageApes, nameof(Tuning.keyHold), "King holds out the key after the bow", "s", 0.6f, 6f),
+            Cfg(PageApes, nameof(Tuning.keySalute), "Bow lasts after the key is taken", "s", 0.5f, 5f),
+            Cfg(PageApes, nameof(Tuning.keyArc), "Key bobbing", "x", 0f, 2f),
             Cfg(PageApes, nameof(Tuning.keySize), "Ceremonial key size", "x", 0.6f, 3f),
             Cfg(PageApes, nameof(Tuning.keyGlow), "Key halo", "x", 0f, 2f),
             Cfg(PageApes, nameof(Tuning.keyTurn), "Key rotation", "rad/s", 0f, 6f),
