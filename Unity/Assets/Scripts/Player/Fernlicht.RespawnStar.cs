@@ -228,7 +228,7 @@ public sealed partial class Fernlicht
         {
             dropTime += dt;
             Vector3 way = new Vector3(x, y + 1.2f, z) - petAt;
-            if (dropTime > .9f && way.magnitude < 1.1f)
+            if (dropTime > .9f && (way.magnitude < 1.1f || MagnetCollects(petAt)))
                 TakeStar();
             else
             {

@@ -62,8 +62,8 @@ public sealed partial class Fernlicht
         float ca = Cos(WreckTurn),
             sa = Sin(WreckTurn);
         // Die Startseite des Wracks liegt auf seiner negativen x-Achse
-        float wantX = WreckX - ca * cfg.termSide + sa * cfg.termAhead,
-            wantZ = WreckZ + sa * cfg.termSide + ca * cfg.termAhead;
+        float wantX = WreckX - ca * Max(1, cfg.termSide) + sa * cfg.termAhead,
+            wantZ = WreckZ + sa * Max(1, cfg.termSide) + ca * cfg.termAhead;
         // Nur was in der Nähe steht, kann stören
         nearTerminal.Clear();
         foreach (Thing p in props)
@@ -81,6 +81,7 @@ public sealed partial class Fernlicht
         {
             float a = wantX + ring * .45f * Sin(step * .5235988f),
                 c = wantZ + ring * .45f * Cos(step * .5235988f);
+            if ((a - WreckX) * ca - (c - WreckZ) * sa > -.7f) continue;
             float cost = ring * .45f + 4 * TerminalTrouble(a, c) + 6 * Abs(H(a, c) - H(0, 0));
             if (cost >= best - .001f)
                 continue;

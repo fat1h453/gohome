@@ -90,15 +90,25 @@ public sealed partial class Fernlicht
         SwayCamera();
         RideCamera(aspect);
         FarewellCamera();
+        VoyageCamera();
         viewWidth = Mathf.Tan(fov * .5f * Mathf.Deg2Rad) * aspect;
         UpdateScreenEffects(aspect);
         Illuminate();
         View(cx, cy, cz, ang, pan, roll, fov);
         Obj("sky", cx, cy, cz, 0, 1);
+        if (BeyondCastle)
+        {
+            DrawDeepSpace();
+            DrawPodActors();
+            state = paused;
+            return;
+        }
         if (InRealm)
             DrawRealm();
         else
             DrawHomeland();
+        DrawCourse();
+        DrawStation();
         DrawDragon();
         DrawStory();
         DrawElves();
@@ -112,7 +122,12 @@ public sealed partial class Fernlicht
             || state == StateRescue
         )
         {
-            Person(x, y, z, dir, coat ? 1 : 0, false);
+            if (InCapsule) DrawPodActors();
+            else Person(x, y, z, dir, coat ? 1 : 0, false);
+            DrawCeremony();
+            // Beide Hände sind jetzt für dieses Bild bekannt.
+            if (story == StoryPortrait && keyFlight >= 0)
+                DrawUfoKey();
             DrawWrath();
             DrawSleepLetters();
             DrawStow();

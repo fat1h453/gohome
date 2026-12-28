@@ -37,6 +37,8 @@ public sealed partial class Fernlicht
     float poleRate;
     float padDrop; // Höhe des UFOs über seiner Grube (m)
     float portraitLight; // Licht auf dem Gemälde, 0 bis 1
+    Vector3 kingPalm;
+    Vector3 storyPalm;
     float keyFlight = -1; // Übergabe des Zugangs, 0 bis 1
     bool ufoKey; // die Figur hat den Zugang
     bool ufoParked; // das UFO steht vor der Holzburg und wartet
@@ -344,7 +346,9 @@ public sealed partial class Fernlicht
                 first || t > points + late && t < bows ? 1 : 0,
                 dt * 3
             );
-            e.bow = Mathf.MoveTowards(e.bow, t > bows + late && t < rises ? 1 : 0, dt * 1.3f);
+            bool salute = t >= hands && (!e.king || keyFlight >= 1);
+            float bow = salute ? cfg.keyBow : t > bows + late && t < rises ? 1 : 0;
+            e.bow = Mathf.MoveTowards(e.bow, bow, dt * 1.3f);
             if (first)
                 e.face = .9f * (e.at.x > 0 ? -1 : 1);
             else if (t > understand + .5f + late)
@@ -352,20 +356,34 @@ public sealed partial class Fernlicht
         }
         if (Reached(rises))
             ApeKing.goal = me + new Vector3(1.5f, 0, .6f);
-        if (Reached(hands))
-        {
-            Announce("feedback.ufoKey", 4.4f);
-            keyFlight = 0;
-        }
         if (t < hands)
             return;
-        keyFlight = Sat((t - hands) / 1.6f);
-        if (keyFlight < 1)
+        // Präsentieren, überreichen und zum Abschluss gemeinsam verbeugen.
+        if (keyFlight < 0)
+        {
+            Sound("apeAwe", cfg.keySound);
+            keyFlight = 0;
+        }
+        float release = hands + cfg.keyHold;
+        float arrival = release + cfg.keyTravel;
+        if (Reached(release))
+        {
+            Sound("keyShine", cfg.keySound);
+            Announce("feedback.ufoKey", cfg.keyTravel + cfg.keySalute);
+        }
+        if (!ufoKey)
+        {
+            keyFlight = Sat((t - release) / Max(.1f, cfg.keyTravel));
+            if (t < arrival)
+                return;
+            ufoKey = true;
+            keyFlight = 1;
+            Sound("reward", cfg.keySound);
+            Burst(x, 1.3f, z, "kitGlowFlake", Mathf.RoundToInt(cfg.keySparks), .1f);
+        }
+        if (t < arrival + cfg.keySalute)
             return;
-        ufoKey = true;
         keyFlight = -1;
-        Sound("keyShine", .8f);
-        Burst(x, 1.3f, z, "kitGlowFlake", 18, .1f);
         dragonView = 0;
         StartStory(StoryFree);
     }

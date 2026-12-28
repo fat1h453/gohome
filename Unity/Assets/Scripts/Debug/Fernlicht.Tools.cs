@@ -1585,6 +1585,7 @@ public sealed partial class Fernlicht
         };
         list.AddRange(HintTools());
         list.AddRange(TaleTools());
+        list.AddRange(ContinuationTools());
         foreach (AnimalTuning animal in animalTunings)
         {
             AnimalTuning a = animal;

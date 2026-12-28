@@ -78,6 +78,7 @@ public sealed partial class Fernlicht
     /// <summary>Er kommt von hinten aus dem Himmel.</summary>
     void CallDragon()
     {
+        if (greenDragonLost || mastBroken) return;
         dragonFrom = new Vector3(x - Sin(yaw + .5f) * 85, y + 58, z - Cos(yaw + .5f) * 85);
         dragonAt = dragonFrom;
         dragonDir = Atan2(x - dragonAt.x, z - dragonAt.z);
@@ -117,13 +118,16 @@ public sealed partial class Fernlicht
         if (!DragonBusy)
             return;
         dragonTime += dt;
-        TickWings(dt);
-        TickDragonVoice(dt);
+        if (flyActive)
+        {
+            Cue(ExtraSound.RotorLoop,"rotorHum",dragonAt,true);
+        }
+        else { TickWings(dt); TickDragonVoice(dt); }
         switch (dragonAct)
         {
             case DragonComes:
             {
-                float span = Max(1.5f, cfg.dragonComeTime),
+                float span = (flyActive ? cfg.flyApproach : Max(1.5f, cfg.dragonComeTime)),
                     t = Curve(Sat(dragonTime / span));
                 Vector3 goal = AboveFigure() + Vector3.up * .5f,
                     middle = Vector3.Lerp(dragonFrom, goal, .55f) + Vector3.up * 6,
@@ -137,7 +141,7 @@ public sealed partial class Fernlicht
                 dragonGrip = 0;
                 if (dragonTime < span)
                     return;
-                if (grounded && grapple <= 0 && !Visiting && !Flinging)
+                if (grounded && grapple <= 0 && !Visiting && !Flinging && (!flyActive || ClearForPickup()))
                     StartGrab();
                 break;
             }
@@ -150,8 +154,8 @@ public sealed partial class Fernlicht
                     + new Vector3(Sin(dragonDir) * far, far * .62f, Cos(dragonDir) * far);
                 Steer(dragonAt - before, dt);
                 dragonGrip = Max(0, dragonGrip - dt * 3);
-                if (dragonTime > 7)
-                    dragonAct = DragonNone;
+                if (dragonTime > (flyActive ? cfg.flyDepart : 7))
+                { dragonAct = DragonNone; flyActive = false; }
                 break;
             }
             case DragonRests:
@@ -226,7 +230,7 @@ public sealed partial class Fernlicht
                 break;
             case DragonGrabs:
             {
-                float t = Sat(dragonTime / .75f);
+                float t = Sat(dragonTime / (flyActive ? cfg.flyGrab : .75f));
                 dragonAt = Vector3.Lerp(dragonFrom, AboveFigure(), Curve(t));
                 dragonDir += Delta((InRealm ? 0 : dir) - dragonDir) * Sat(dt * 3);
                 dragonPitch = Lerp(dragonPitch, 0, dt * 4);
@@ -235,7 +239,8 @@ public sealed partial class Fernlicht
                 dragonGrip = Sat(t * 2.2f - 1.2f);
                 if (was < .5f && dragonGrip >= .5f)
                 {
-                    Sound("dragonGrab", .9f * cfg.dragonVolume);
+                    if (flyActive) Cue(ExtraSound.ServoGrip,"domeSlide",HeroPoint);
+                    else Sound("dragonGrab", .9f * cfg.dragonVolume);
                     shake = Max(shake, .16f);
                 }
                 if (t < 1)
@@ -247,7 +252,7 @@ public sealed partial class Fernlicht
             }
             case DragonCarries:
             {
-                dragonPace = Mathf.MoveTowards(dragonPace, cfg.dragonSpeed, dt * 9);
+                dragonPace = Mathf.MoveTowards(dragonPace, flyActive ? cfg.flyVelocity : cfg.dragonSpeed, dt * 9);
                 FollowPath(dt);
                 float left = PathLength - dragonWay;
                 flashWhite = Sat(1 - left / Max(6, dragonPace * .5f));
@@ -258,7 +263,7 @@ public sealed partial class Fernlicht
             case DragonCrosses:
             {
                 float left = PathLength - dragonWay;
-                dragonPace = Mathf.Clamp(left * .55f, 1.6f, cfg.dragonSpeed);
+                dragonPace = Mathf.Clamp(left * .55f, 1.6f, flyActive ? cfg.flyVelocity : cfg.dragonSpeed);
                 FollowPath(dt);
                 if (PathLength - dragonWay <= .12f || y <= H(x, z) + .03f)
                     SetDown();
@@ -295,8 +300,9 @@ public sealed partial class Fernlicht
             SeatFigure();
             return;
         }
-        x = dragonAt.x;
-        z = dragonAt.z;
+        float tug = RescueBlend * cfg.riderPull - RescueRecoil * cfg.riderSnap;
+        x = dragonAt.x + Cos(dragonDir) * tug;
+        z = dragonAt.z - Sin(dragonDir) * tug;
         y = dragonAt.y - ClawBelow - ClawHeight;
         camY = y;
         dir = dragonDir;
@@ -359,7 +365,7 @@ public sealed partial class Fernlicht
         {
             // Im Kreis über die vier äußeren Biome, dann über den Dschungel in der Mitte
             float start = Atan2(x, z),
-                high = cfg.dragonHeight;
+                high = flyActive ? Max(32,cfg.flyAltitude) : cfg.dragonHeight;
             for (int i = 1; i <= 9; i++)
             {
                 float turn = start + i * .7f;
@@ -452,8 +458,15 @@ public sealed partial class Fernlicht
         landing.speed += 1.2f;
         if (InRealm)
         {
-            StartAct(DragonRests);
-            GreetVisitor();
+            if (flyActive)
+            {
+                returnStage = AtCourt;
+                StartAct(DragonLeaves);
+                realmGreeted = true;
+                yaw = dir = Mathf.PI;
+                if (cfg.queenNotice>0) Remark("story.queen",cfg.queenNotice);
+            }
+            else { StartAct(DragonRests); GreetVisitor(); }
         }
         else
         {
@@ -533,6 +546,7 @@ public sealed partial class Fernlicht
     {
         if (!DragonBusy)
             return;
+        if (flyActive) { DrawDragonfly(); DrawDragonGate(); return; }
         Drake d = ownDrake;
         bool mounts = dragonRidden && dragonAct == DragonGrabs;
         float offer = Curve(dragonOffer);

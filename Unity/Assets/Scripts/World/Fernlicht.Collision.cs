@@ -244,6 +244,8 @@ public sealed partial class Fernlicht
                     c = e.z + (c - e.z) * width / ds;
                 }
             }
+        if (human && !InRealm && workshopStage == 2 && b < benchSpot.y + cfg.benchHeight + cfg.monitorSize)
+            PushFromBench(ref a, ref c, radius);
         solvedX = a;
         solvedZ = c;
     }

@@ -507,7 +507,7 @@ public sealed partial class Fernlicht
             "feedback.magnet",
             TextFeedback,
             "Magnet sticks to the shield",
-            "A magnet! It's stuck to my turtle."
+            "A magnet! Aim the shield at dropped items to pull them in."
         ),
         (
             "feedback.hurl",
@@ -552,6 +552,13 @@ public sealed partial class Fernlicht
             "That's all three. Back to the inventor!"
         ),
         ("feedback.brew", TextFeedback, "Inventor mixes", "What is he mixing there?"),
+        ("story.needShell", TextFeedback, "Lava entrance", "I need the turtle shield to ride the lava."),
+        ("story.findRadio", TextFeedback, "Desert signal", "My antenna is gone. Look for the lava slide by the third desert ledge."),
+        ("story.belly", TextFeedback, "Swallowed radio", "Something is blinking inside. Jump on the bulge!"),
+        ("story.waitRadio", TextFeedback, "Radio found", "Signal sent. A rotor in the distance!"),
+        ("story.clearSky", TextFeedback, "Pickup needs space", "Find open sky for the pickup."),
+        ("story.queen", TextFeedback, "The audience", "Take the diamond to the queen's throne."),
+        ("story.toBeContinued", TextFeedback, "Final title", "To be continued…"),
         ("feedback.diamond", TextFeedback, "The diamond", "The diamond! Now I can free the Inuit."),
         (
             "feedback.honour",

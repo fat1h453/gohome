@@ -65,6 +65,8 @@ public sealed partial class Fernlicht
             root + along * part + off * Mathf.Sqrt(Max(0, upperLength * upperLength - part * part));
         Bone(upper, root, joint, pole, side, sideways);
         Bone(lower, joint, root + along * span, pole, side, sideways);
+        if (keyFlight >= 0 && lower == "apeWrist" && side > 0)
+            storyPalm = parent.MultiplyPoint3x4(root + along * span);
     }
 
     /// <summary>Gorilla im Knöchelgang. Vor dem Schlag steht er auf, trommelt auf die Brust und hebt beide Fäuste.</summary>

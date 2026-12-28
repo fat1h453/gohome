@@ -73,6 +73,8 @@ public sealed partial class Fernlicht
         if (f.kind == FolkBuffalo)
             lean += .09f; // mächtiger Nacken, der Kopf hängt etwas vor
         CounterBody(f, ref jump, ref flip, ref lean);
+        if (f.kind == FolkQueen && Offering)
+            lean += .33f*Sin(Mathf.PI*Sat(courtClock/GemTransfer));
         Matrix4x4 ground = Matrix4x4.TRS(
             at + Vector3.up * jump,
             Rotation(dir + spin, 0, 0),
@@ -133,6 +135,9 @@ public sealed partial class Fernlicht
                 )
         );
 
+        if (f.kind == FolkQueen && courtScene > 0)
+            crownAt = parent.MultiplyPoint3x4(new Vector3(cfg.crownGemX,.39f+cfg.crownGemY,.09f+cfg.crownGemZ));
+        if (f.kind == FolkKing && courtScene > 0) kingWand = RodTip(f);
         for (int s = -1; s <= 1; s += 2)
         {
             Vector3 hip = pelvis.MultiplyPoint3x4(new Vector3(.13f * s * folkBulk, -.04f, 0)),
@@ -370,6 +375,18 @@ public sealed partial class Fernlicht
                 WrathHands(f, s, ref hand, ref point);
             else
                 PrisonHands(f, s, pelvis, size, ref hand);
+            if (f.kind == FolkQueen && Offering)
+            {
+                float lift = Smooth01((courtClock-GemTransfer)/cfg.courtCrown);
+                Vector3 goal = new Vector3(.09f*s,.48f,.44f);
+                hand = Vector3.Lerp(hand, Vector3.Lerp(goal,new Vector3(.08f*s,.98f,.15f),lift),
+                    Smooth01(courtClock/cfg.courtOffer));
+            }
+            if (f.kind == FolkKing && courtScene==MagicScene && s>0)
+            {
+                hand = new Vector3(.33f,.64f,.4f);
+                point = new Vector3(0,.64f,.76f);
+            }
             Vector3 shoulder = pelvis.MultiplyPoint3x4(new Vector3(.27f * s * folkBulk, .5f, 0)),
                 tip = pelvis.MultiplyPoint3x4(hand),
                 back = pelvis.MultiplyVector(new Vector3(.5f * s, -.35f, -1));
@@ -377,6 +394,8 @@ public sealed partial class Fernlicht
             float longest = .545f * size;
             if (way.magnitude > longest)
                 tip = shoulder + way.normalized * longest;
+            if (f.kind==FolkQueen && s>0 && Offering)
+                throneHand = tip + pelvis.MultiplyVector(new Vector3(-.07f+cfg.handRelayX,.06f+cfg.handRelayY,cfg.handRelayZ));
             FolkLimb(
                 name + "Arm",
                 name + "Fore",
@@ -400,7 +419,10 @@ public sealed partial class Fernlicht
                     f.phase * .13f + (s > 0 ? .5f : 0)
                 );
             else if (f.kind == FolkKing && s > 0)
+            {
                 Held("kingRod", tip, aim, pelvis.MultiplyVector(Vector3.forward), size);
+                if (courtScene==MagicScene) kingWand = tip + aim*size*.52f;
+            }
             else if (f.kind == FolkBuffalo)
                 DrawRevolver(f, s, pelvis, tip, aim, drawn, gunSpin, size);
         }

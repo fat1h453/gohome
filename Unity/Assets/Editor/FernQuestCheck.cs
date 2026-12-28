@@ -208,7 +208,7 @@ public static partial class FernGear
 
     static void CheckTroll(Action<bool, string> expect)
     {
-        Call("JumpToRealm");
+        Call("JumpToPrison"); // Burg nach dem UFO-Flug
         Set("dragonAct", 0);
         Until(.5f, () => false);
         // Faul am Feuer, bis er angegriffen wird
@@ -228,6 +228,11 @@ public static partial class FernGear
             }), "der Troll rennt nicht gegen den Baum, Zustand " + Get("trollAct"));
         Until(1, () => dropped |= (bool)Get("shieldDropped"));
         expect(dropped, "der Troll verliert den Schild nicht");
+        var knockedOut = (Vector3)Get("trollAt");
+        float facing = (float)Get("trollDir");
+        Call("ResetTroll");
+        expect((bool)Get("trollFixed") && knockedOut == (Vector3)Get("trollAt") &&
+            facing == (float)Get("trollDir"), "Troll beim Neuaufbau versetzt");
         var shield = (Vector3)Get("shieldDrop");
         Call("WarpTo", shield.x, shield.z + 1, 0);
         expect(
@@ -296,7 +301,9 @@ public static partial class FernGear
     /// <summary>Magnet zum Erfinder, drei Teile anziehen, Schnabel erbeuten, Diamant.</summary>
     static void CheckParts(Action<bool, string> expect)
     {
+        Set("ending", 3);
         object monkey = InventorMonkey();
+        Call("PlaceInventor", 0);
         void Visit()
         {
             Stand((float)Of(monkey, "x") + 2.2f, (float)Of(monkey, "z"));
@@ -407,6 +414,10 @@ public static partial class FernGear
         Set("magnetState", 2);
         Set("craft", 2);
         Set("partsHave", 13);
+        Set("workshopStage", 2);
+        Set("trollFixed", true);
+        Set("trollRestAt", new Vector3(3972, 0, 40));
+        Set("trollRestDir", 1.25f);
         Set("ufoInIgloo", true);
         Call("SaveSession");
         Call("ResetTale");
@@ -419,6 +430,10 @@ public static partial class FernGear
                 && (int)Get("magnetState") == 2
                 && (int)Get("craft") == 2
                 && (int)Get("partsHave") == 13
+                && (int)Get("workshopStage") == 2
+                && (bool)Get("trollFixed")
+                && (Vector3)Get("trollAt") == new Vector3(3972, 0, 40)
+                && (float)Get("trollDir") == 1.25f
                 && (bool)Get("ufoInIgloo"),
             "Schild, Magnet, Teile oder UFO fehlen nach dem Laden"
         );

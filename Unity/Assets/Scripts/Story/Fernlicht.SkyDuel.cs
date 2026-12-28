@@ -6,9 +6,12 @@ using UnityEngine;
 // Wasserplaneten. Alles folgt dem zurückgelegten Anteil der Flugbahn. Regler: Debug-Seite "Dragon Duel".
 public sealed partial class Fernlicht
 {
-    const float DuelStarts = .36f, // Anteil der Flugbahn, ab dem der Eisdrache kommt
-        DuelClose = .43f, // ab hier kämpfen sie
-        DuelFalls = .84f; // ineinander verkeilt stürzen sie ab
+    float DuelStarts => Min(.89f,cfg.skyArrival*.01f);
+    float DuelClose => Mathf.Clamp(cfg.skyBattle*.01f,DuelStarts+.015f,.91f);
+    float StrikePart => Mathf.Clamp(cfg.skyStrike*.01f,DuelClose+.015f,.93f);
+    float ReachPart => Mathf.Clamp(cfg.skyReach*.01f,StrikePart+.015f,.95f);
+    float SlipPart => Mathf.Clamp(cfg.skySlip*.01f,ReachPart+.015f,.97f);
+    float DuelFalls => Mathf.Clamp(cfg.skyPlunge*.01f,SlipPart+.015f,.99f);
     const float SeaTop = 10; // Wasserspiegel des Planeten
     const int SkyDrakes = 5,
         CloudHues = 7,
@@ -53,6 +56,7 @@ public sealed partial class Fernlicht
     {
         if (dragonAct == DragonDuels)
             dragonAct = DragonNone;
+        ClearSky();
         duelTime = 0;
         riderShot = 9;
     }
@@ -80,6 +84,7 @@ public sealed partial class Fernlicht
         );
         dragonPace = 6;
         dragonGrip = 1;
+        ClearSky();
         duelBeat = -1;
         duelTime = 0;
         riderShot = 9;
@@ -125,6 +130,7 @@ public sealed partial class Fernlicht
         FollowPath(dt);
         invul = Max(invul, 1);
         v = -1;
+        StormStep(dt,part);
         TickSkyDrakes(dt);
         TickSkyClouds();
         TickSkyRoars(dt);
@@ -215,7 +221,7 @@ public sealed partial class Fernlicht
             if (now != duelBeat)
             {
                 duelBeat = now;
-                if (tangled < .5f && now % 3 == 1)
+                if (part < ReachPart && tangled < .5f && now % 3 == 1)
                 {
                     riderShot = 0;
                     Sound("shot", .3f * cfg.dragonVolume);
@@ -224,11 +230,15 @@ public sealed partial class Fernlicht
             if (Crossed(dt, beat, .5f))
                 DuelHit(tangled);
         }
+        float mean = Lerp(cfg.duelGap, Min(cfg.duelGap, cfg.duelNear), Smooth01((part-DuelClose)/(ReachPart-DuelClose)));
         Vector3 goal = new Vector3(
-            Lerp(Lerp(12.5f, 5.6f, slam), 3.4f, tangled),
+            Max(2.8f, mean - (mean - 3) * .68f * slam * cfg.duelBlow),
             Lerp(.6f + 1.2f * Sin(duelTime * .8f), 1.6f, tangled),
             Lerp(1.5f + Sin(duelTime * .6f), .4f, tangled)
         );
+        // Der Reiter muss die Schulter der getragenen Figur erreichen können.
+        float saddle = cfg.dragonSize * cfg.iceDragonSize;
+        goal = Vector3.Lerp(goal,new Vector3(1.05f,-ClawBelow-ClawHeight+1.75f-1.6f*saddle,-.72f*saddle),RescueBlend);
         iceAt = Vector3.Lerp(iceAt, goal, Sat(dt * (arrive < 1 ? 1.4f : 6)));
         if (tangled > 0)
             shake = Max(shake, .1f * tangled);
@@ -285,7 +295,9 @@ public sealed partial class Fernlicht
     /// <summary>Die Drachen schlagen auf dem Wasserplaneten ein.</summary>
     void CrashIntoSea()
     {
-        flashWhite = 1;
+        greenDragonLost = true;
+        BreakMast();
+        flashWhite = flashes ? 1 : .15f;
         Sound("bigSplash", 1.1f * cfg.dragonVolume);
         Sound("crash", .6f);
         shake = .3f;
@@ -318,6 +330,7 @@ public sealed partial class Fernlicht
         if (story != StoryFlight)
             return;
         BeginFar();
+        DrawDuelWeather();
         DrawSeaGlobe();
         DrawColouredClouds();
         foreach (SkyDrake s in skyDrakes)
@@ -372,7 +385,7 @@ public sealed partial class Fernlicht
                 continue;
             // Wolken, in denen die Kamera steckt, lösen sich auf
             float gap = Vector3.Distance(c, new Vector3(cx, cy, cz)),
-                size = c.w * cfg.cloudSize * Curve(Sat((gap - 4.6f * c.w) / (2.2f * c.w)));
+                size = c.w * cfg.cloudSize * (DuelPart >= DuelStarts ? cfg.skyCloud : 1) * Curve(Sat((gap - 4.6f * c.w) / (2.2f * c.w)));
             if (size <= .01f)
                 continue;
             Put(cloudPaints[i % CloudHues], c.x, c.y, c.z, i, 0, 0, size, size * .8f, size, false);
@@ -393,9 +406,19 @@ public sealed partial class Fernlicht
         d.reach = 0;
         d.growl = spits || duelTime < 1.6f ? Sat(1.3f - Abs(duelBeatPart - .45f) * 3) : .1f;
         d.size = cfg.dragonSize * cfg.iceDragonSize;
+        if (RescueBlend>0)
+        {
+            // Der gemeinsame Griffpunkt bestimmt die letzte Annäherung des Sattels.
+            Quaternion mount = Rotation(d.dir,d.pitch,d.bank);
+            Quaternion lean = mount * Quaternion.Euler(cfg.riderLean*RescueBlend,-82*RescueBlend,0);
+            Vector3 shoulder = mount * new Vector3(0,.62f,.72f)*d.size
+                + lean * new Vector3(-.277f,.53f+.43f,0)*1.25f;
+            Vector3 aimAt = RescueHand + Rotation(dragonDir,0,0)*new Vector3(.49f,.31f,-.08f);
+            d.at = Vector3.Lerp(d.at,aimAt-shoulder,RescueBlend);
+        }
         DrawDrake(d);
         DrawRider(d);
-        if (!spits || tangled > .5f)
+        if (RescueBlend > 0 || !spits || tangled > .5f)
             return;
         // Strahl aus Eiskristallen vom Maul zum Burgdrachen
         Quaternion turn = Rotation(d.dir, d.pitch, d.bank);
@@ -442,12 +465,13 @@ public sealed partial class Fernlicht
         inuitWaves = Curve(Sat(duelTime * 1.5f)) * Curve(Sat(cfg.inuitWave - duelTime));
         guardBlend = Sat(1.5f - Abs(riderShot - .2f) * 1.4f) * (1 - inuitWaves);
         inuitBeamTimer = Max(0, .14f - riderShot);
+        if (RescueBlend > 0) guardBlend = inuitBeamTimer = inuitWaves = 0;
         inuitRides = figureMoved = true;
         // Er dreht sich im Sattel zum Gegner nach links
         figureTurn = Matrix4x4.TRS(
             body.MultiplyPoint3x4(new Vector3(0, .62f, .72f)),
             Rotation(d.dir, d.pitch, d.bank)
-                * Quaternion.Euler(0, -62 * Max(guardBlend, inuitWaves), 0),
+                * Quaternion.Euler(cfg.riderLean*RescueBlend, -82 * Max(RescueBlend,Max(guardBlend, inuitWaves)), 0),
             Vector3.one * 1.25f
         );
         DrawInuit(0, 0, 0, 0);
@@ -461,7 +485,7 @@ public sealed partial class Fernlicht
             aims,
             shot
         );
-        if (riderShot > .16f)
+        if (RescueBlend > 0 || riderShot > .16f)
             return;
         Beam(riderGun.x, riderGun.y, riderGun.z, dragonAt.x, dragonAt.y + .6f, dragonAt.z, .05f);
         DrawGlow(riderGun, 1.2f, 1.4f, new Color(.4f, .95f, 1));

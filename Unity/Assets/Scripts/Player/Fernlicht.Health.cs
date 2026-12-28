@@ -33,6 +33,7 @@ public sealed partial class Fernlicht
     /// </summary>
     void BeginDeath()
     {
+        AbortExcursion();
         burnLeft = 0;
         if (starOwned)
         {

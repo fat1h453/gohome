@@ -54,6 +54,7 @@ public sealed partial class Fernlicht
     /// <summary>Blendet die Musik über und taucht den Klang unter Wasser. Einmal pro Bild, auch in der Pause.</summary>
     void MixTunes(float dt)
     {
+        MixChapter(dt);
         int now = TuneNow;
         for (int i = 0; i < tunes.Length; i++)
         {

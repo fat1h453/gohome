@@ -100,7 +100,7 @@ public sealed partial class Fernlicht
     /// <summary>Hände von König, Königin und Büffel während der Folter. hand gilt im Raum des Beckens.</summary>
     void PrisonHands(Folk f, int s, Matrix4x4 pelvis, float size, ref Vector3 hand)
     {
-        if (!inuitJailed || f.counter != CounterNone)
+        if (courtScene != 0 || !inuitJailed || f.counter != CounterNone)
             return;
         var shoulder = new Vector3(.27f * s * folkBulk, .5f, 0);
         Vector3 root = pelvis.MultiplyPoint3x4(shoulder);
@@ -133,7 +133,7 @@ public sealed partial class Fernlicht
     void DrawPointing(Folk f, int s, Vector3 shoulder, Vector3 tip, float size)
     {
         if (
-            !inuitJailed
+            courtScene != 0 || !inuitJailed
             || f.role != RoleThrone
             || f.seat < .9f
             || f.counter != CounterNone
@@ -154,7 +154,7 @@ public sealed partial class Fernlicht
     /// <summary>Der König sieht zur Zelle, zwischendurch zum Büffel. Die Königin blickt zum Banner und zur Figur.</summary>
     void PrisonHead(Folk f, ref float look, ref float nod)
     {
-        if (!inuitJailed || f.counter != CounterNone || Wrathful(f))
+        if (courtScene != 0 || !inuitJailed || f.counter != CounterNone || Wrathful(f))
             return;
         if (f.role == RoleTorch)
         {
@@ -285,10 +285,10 @@ public sealed partial class Fernlicht
     /// <summary>Alles, was zur Gefangenschaft gehört, außer König, Königin und Büffel selbst.</summary>
     void DrawPrison()
     {
-        if (!inuitJailed || !InRealm || cz > 600)
+        if (courtScene>=MagicScene || !inuitJailed || !InRealm || cz > 600)
             return;
         Matrix4x4 before = parent;
-        DrawBanner();
+        if (!Offering) DrawBanner();
         Vector3 at = CellAt;
         if (Dist(at.x - cx, at.z - cz) > 80)
         {

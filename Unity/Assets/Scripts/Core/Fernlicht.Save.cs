@@ -217,6 +217,10 @@ public sealed partial class Fernlicht
     /// <summary>Setzt Tiere, Quest und Ausrüstung nach einem Speichercode zurück. 0 bedeutet neues Spiel.</summary>
     void ResetWorld(int code)
     {
+        lastBenchRequest = Vector3.zero;
+        workCacheValid = false;
+        studyPath.Clear();
+        routeRetry = 0;
         stage = code == 0 ? 0 : Whole(((code - 1) % 1000) / 10);
         ropes = code == 0 ? 0 : (code - 1) % 10;
         stinger = ropes >= 4 || stage >= 2;

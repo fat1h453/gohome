@@ -107,6 +107,7 @@ public sealed partial class Fernlicht
         KeyFlight();
         if (!BootJump(dt) && grounded && jump && !sneak)
         {
+            ascent = true; ascentTop = y;
             v = cfg.jumpForce;
             grounded = false;
             hopping = true;
@@ -127,7 +128,7 @@ public sealed partial class Fernlicht
             a = x;
             c = z;
         }
-        float h = Max(solvedFloor, H(a, c));
+        float h = DeckFloor(a,c,Max(solvedFloor,H(a,c)));
         if (
             h > y + .176f
             || ClimbsHill(a, c)
@@ -136,13 +137,20 @@ public sealed partial class Fernlicht
         {
             a = x;
             c = z;
-            h = Max(H(x, z), solvedFloor);
+            h = DeckFloor(x,z,Max(H(x, z), solvedFloor));
         }
         float covered = Dist(x - a, z - c);
         x = a;
         z = c;
         v -= cfg.gravity * dt;
+        float previousFoot = y;
         y += v * dt;
+        if (ascent) ascentTop = Max(ascentTop,y);
+        if (!InRealm && v < 0 && BellyContact(previousFoot,y))
+        {
+            ascent = false;
+            return;
+        }
         if (v > 0 && y > solvedRoof)
         {
             y = solvedRoof;
@@ -158,6 +166,7 @@ public sealed partial class Fernlicht
             y = h;
             v = 0;
             // Der Speicherknopf wirft die Figur gleich wieder hoch
+            ascent = false;
             grounded = !LandsOnKey(h);
         }
         else
@@ -212,6 +221,7 @@ public sealed partial class Fernlicht
     /// <summary>Versetzt die Spielfigur (Debug-Menü).</summary>
     void WarpTo(float a, float c, int stepIndex)
     {
+        AbortExcursion();
         x = a;
         z = c;
         y = H(x, z);

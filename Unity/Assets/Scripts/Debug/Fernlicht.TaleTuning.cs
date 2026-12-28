@@ -7,6 +7,32 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
+        public float trollEarly = 0f;
+        public float shieldGrip = 0.14f;
+        public float lootRange = 12f;
+        public float lootRadius = 1.65f;
+        public float lootAim = 0.85f;
+        public float lootHum = 0.55f;
+        public float coatFit = 1f;
+        public float coatLength = 1f;
+        public float analysisTime = 5.4f;
+        public float scopeSize = 1f;
+        public float scopeBob = 0.05f;
+        public float scopeSpeed = 2.8f;
+        public float analysisSpin = 85f;
+        public float beakIcon = 1f;
+        public float respawnCalm = 2f;
+        public float keyHold = 2.1f;
+        public float keyTravel = 2.3f;
+        public float keySalute = 1.45f;
+        public float keyArc = 0.65f;
+        public float keySize = 1.55f;
+        public float keyGlow = 1f;
+        public float keyTurn = 1.8f;
+        public float keyBow = 0.9f;
+        public float keySound = 0.8f;
+        public float keySparks = 20f;
+
         // Sprung auf den Drachen und in das UFO
         public float mountNear = 9; // ab hier neigt sich der Drache und senkt den Kopf (m)
         public float mountReach = 6.6f; // aus dieser Nähe trägt der Sprung auf seinen Rücken (m)
@@ -99,6 +125,31 @@ public sealed partial class Fernlicht
     IEnumerable<Tool> TaleTools() =>
         new[]
         {
+            Cfg(PageShield, nameof(Tuning.trollEarly), "Troll also on first visit", "", 0f, 1f, whole: true),
+            Cfg(PageShield, nameof(Tuning.shieldGrip), "Shield grip depth", "m", 0.10f, 0.21f),
+            Cfg(PageShield, nameof(Tuning.lootRange), "Magnet pickup range", "m", 0f, 45f),
+            Cfg(PageShield, nameof(Tuning.lootRadius), "Magnet pickup radius", "m", 0.1f, 6f),
+            Cfg(PageShield, nameof(Tuning.lootAim), "Magnet activation at shield raise", "x", 0.2f, 1f),
+            Cfg(PageShield, nameof(Tuning.lootHum), "Pickup hum", "x", 0f, 1f),
+            Cfg(PagePrison, nameof(Tuning.coatFit), "Lab coat width", "x", 0.98f, 1.15f),
+            Cfg(PagePrison, nameof(Tuning.coatLength), "Torn hem length", "x", 0.5f, 1.55f),
+            Cfg(PagePrison, nameof(Tuning.analysisTime), "Magnet analysis", "s", 3f, 16f),
+            Cfg(PagePrison, nameof(Tuning.scopeSize), "Microscope size", "x", 0.6f, 1.45f),
+            Cfg(PagePrison, nameof(Tuning.scopeBob), "Microscope hover height", "m", 0f, 0.18f),
+            Cfg(PagePrison, nameof(Tuning.scopeSpeed), "Microscope hover speed", "rad/s", 0f, 8f),
+            Cfg(PagePrison, nameof(Tuning.analysisSpin), "Sample rotation", "deg/s", 0f, 360f),
+            Cfg(PagePrison, nameof(Tuning.beakIcon), "Owl beak icon", "x", 0.7f, 1.15f),
+            Cfg(PageRespawn, nameof(Tuning.respawnCalm), "Ignore pause after reload", "s", 0f, 8f),
+            Cfg(PageApes, nameof(Tuning.keyHold), "Key presentation", "s", 0.6f, 6f),
+            Cfg(PageApes, nameof(Tuning.keyTravel), "Key flight", "s", 0.5f, 6f),
+            Cfg(PageApes, nameof(Tuning.keySalute), "Final salute", "s", 0.5f, 5f),
+            Cfg(PageApes, nameof(Tuning.keyArc), "Key arc", "m", 0f, 2f),
+            Cfg(PageApes, nameof(Tuning.keySize), "Ceremonial key size", "x", 0.6f, 3f),
+            Cfg(PageApes, nameof(Tuning.keyGlow), "Key halo", "x", 0f, 2f),
+            Cfg(PageApes, nameof(Tuning.keyTurn), "Key rotation", "rad/s", 0f, 6f),
+            Cfg(PageApes, nameof(Tuning.keyBow), "Court bow", "x", 0f, 1f),
+            Cfg(PageApes, nameof(Tuning.keySound), "Ceremony volume", "x", 0f, 1f),
+            Cfg(PageApes, nameof(Tuning.keySparks), "Key sparks", "", 0f, 60f, whole: true),
             Cfg(PageAntenna, nameof(Tuning.mountNear), "Dragon bows its back within", "m", 3, 25),
             Cfg(PageAntenna, nameof(Tuning.mountReach), "Dragon: jump on within", "m", 1.5f, 12),
             Cfg(PageAntenna, nameof(Tuning.callVolume), "Pickup: mysterious sounds", "x", 0, 2),

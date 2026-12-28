@@ -123,6 +123,7 @@ public sealed partial class Fernlicht
         if (!inAir)
             airBoosts = 0;
         grounded = false;
+        ascent = true; ascentTop = y;
         boosting = hopping = true;
         // In der Luft geht es aus der laufenden Drehung weiter
         spinFrom = Loop(TurnsNow(), 1);
@@ -299,6 +300,13 @@ public sealed partial class Fernlicht
                 * Matrix4x4.Rotate(Quaternion.Euler(0, 360 * TurnsNow(), 0))
                 * Matrix4x4.Translate(-foot);
         TurnForStory(a, h, c);
+        if (OnShell || InCapsule)
+        {
+            figureMoved = true;
+            Vector3 pivot = foot + Vector3.up*(InCapsule ? .95f : 0);
+            Quaternion q = InCapsule ? podTurn : boardRotation * Quaternion.Inverse(Rotation(bodyFace,0,0));
+            figureTurn = Matrix4x4.Translate(pivot)*Matrix4x4.Rotate(q)*Matrix4x4.Translate(-pivot);
+        }
         LayFigure(a, h, c);
     }
 

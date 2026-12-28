@@ -213,7 +213,7 @@ public static partial class FernGear
 
     static void ShowTroll()
     {
-        Call("JumpToRealm");
+        Call("JumpToPrison"); // Burg nach dem UFO-Flug
         Set("dragonAct", 0);
         Play(120);
         Vector3 troll = (Vector3)Get("trollAt"),

@@ -50,7 +50,7 @@ public sealed partial class Fernlicht
     const int PlaceCastle = 0,
         PlaceSea = 1,
         PlaceShip = 2,
-        PlaceApes = 3;
+        PlaceApes = 3, PlaceMotors = 4;
     const float SeaZ = 1700; // Mitte des Startbeckens auf dem Wasserplaneten
 
     int story;
@@ -63,7 +63,7 @@ public sealed partial class Fernlicht
         c < 850 ? PlaceCastle
         : c < 2500 ? PlaceSea
         : c < 3900 ? PlaceShip
-        : PlaceApes;
+        : c < 6000 ? PlaceApes : PlaceMotors;
 
     /// <summary>Ort der Reise, an dem die Figur ist. Nur innerhalb von InRealm von Bedeutung.</summary>
     int StoryPlace => PlaceAt(z);
@@ -83,7 +83,7 @@ public sealed partial class Fernlicht
         story == StoryUfoFall || ufoHome && (story == StoryBoard || story == StoryRide);
 
     /// <summary>Die Figur wird vom Drachen oder von der Handlung getragen.</summary>
-    bool Carried => DragonHolds || StoryHolds;
+    bool Carried => DragonHolds || StoryHolds || courtScene>0 || OnShell || ejecting;
 
     /// <summary>Fester Streuwert von 0 bis 1 zu einer Nummer, ohne die Zufallsfolge des Spiels zu berühren.</summary>
     static float Scatter(int number) => .5f + .5f * Jitter(number);
@@ -199,13 +199,13 @@ public sealed partial class Fernlicht
 
     /// <summary>Boden der Orte hinter der Burg.</summary>
     float StoryGround(float a, float c) =>
-        PlaceAt(c) == PlaceApes ? (Dist(a - RealmX, c - ApesZ - 8) < 41.5f ? 0 : -60)
+        PlaceAt(c) == PlaceMotors ? 0 : PlaceAt(c) == PlaceApes ? (Dist(a - RealmX, c - ApesZ - 8) < 41.5f ? 0 : -60)
         : PlaceAt(c) == PlaceSea ? SeaGround(a - RealmX, c - SeaZ)
         : ShipRail(a - RealmX, c - ShipZ) < .4f ? 0
         : -60;
 
     float StoryEdge(float a, float c) =>
-        PlaceAt(c) == PlaceApes ? ApesEdge(a - RealmX, c - ApesZ)
+        PlaceAt(c) == PlaceMotors ? -60 : PlaceAt(c) == PlaceApes ? ApesEdge(a - RealmX, c - ApesZ)
         : PlaceAt(c) == PlaceSea ? SeaEdge(a - RealmX, c - SeaZ)
         : ShipEdge(a - RealmX, c - ShipZ);
 
@@ -213,7 +213,7 @@ public sealed partial class Fernlicht
     /// Licht des Ortes: Unter Wasser ist es dämmrig, im Ritteruniversum immer Tag, egal wie spät es zu Hause ist.
     /// </summary>
     float ShownDaylight =>
-        !InRealm ? daylight
+        BeyondCastle ? (courtScene==SpaceScene?.3f:1) : !InRealm ? daylight
         : StoryPlace == PlaceSea ? cfg.seaLight
         : StoryPlace == PlaceShip ? cfg.shipLight
         : StoryPlace == PlaceApes ? cfg.apeLight
@@ -221,7 +221,7 @@ public sealed partial class Fernlicht
 
     /// <summary>Nebeldichte hinter der Burg. Im Anflug auf den Planeten bleibt die Sicht frei.</summary>
     float StoryFog =>
-        story == StoryFlight ? cfg.fog * cfg.dragonFog
+        BeyondCastle ? 0 : story == StoryFlight ? cfg.fog * cfg.dragonFog
         : StoryPlace == PlaceSea ? cfg.seaFog
         : StoryPlace == PlaceApes ? cfg.apeFog
         : cfg.shipFog;
@@ -266,6 +266,14 @@ public sealed partial class Fernlicht
         PoseBound();
         PoseSwim();
         PosePole();
+        if (story == StoryPortrait && keyFlight >= 0)
+        {
+            float receive = Curve(Sat(keyFlight * 2));
+            arms[1].swing.Aim(-.95f, receive);
+            arms[1].elbow.Aim(-1.1f, receive);
+            arms[1].spread.Aim(.15f, receive);
+            torsoLean.Aim(.22f * cfg.keyBow, Curve(Sat((keyFlight - .8f) * 5)));
+        }
     }
 
     /// <summary>Kippt oder dreht die ganze Figur, zum Beispiel im Flug oder beim Schwimmen.</summary>

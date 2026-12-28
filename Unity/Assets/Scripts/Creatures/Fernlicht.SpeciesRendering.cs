@@ -596,11 +596,17 @@ public sealed partial class Fernlicht
                     ground
                     * Matrix4x4.TRS(shoulder, Quaternion.Euler(0, 0, inward * s), Vector3.one)
                     * Matrix4x4.Translate(-shoulder);
+            if (genius && JunglePeace) ResearchHands(ground, s, ref hand);
             Limb("monkeyArm", "monkeyHand", shoulder, hand, .26f, .31f, -1, s);
             parent = ground;
         }
         parent = ground * trunk;
         Put("monkeyBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        if (genius)
+        {
+            Put("labCoat", 0, 0, 0, 0, 0, 0, cfg.coatFit, 1, cfg.coatFit, true);
+            Put("labHem", 0, -.18f, 0, 0, 0, 0, cfg.coatFit, cfg.coatLength, cfg.coatFit, true);
+        }
         Matrix4x4 body = Joint(
             "monkeyTail",
             0,

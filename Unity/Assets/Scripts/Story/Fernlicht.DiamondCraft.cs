@@ -21,8 +21,8 @@ public sealed partial class Fernlicht
         ActTinker = 2, // tüftelt an den drei Teilen
         ActBrew = 3, // mischt, tanzt, Explosion
         ActShow = 4; // der Diamant schwebt vor der Kamera
-    const float TuneSeconds = 4.6f,
-        TinkerSeconds = 6.5f,
+    float TuneSeconds => cfg.analysisTime;
+    const float TinkerSeconds = 6.5f,
         BrewDance = .4f, // Anteile von brewTime: Beginn des Tanzes
         BrewDuck = .8f, // er geht in die Hocke
         BrewBoom = .95f; // Explosion
@@ -66,11 +66,12 @@ public sealed partial class Fernlicht
 
     /// <summary>Ab dem Magneten bleibt der Erfinder als Freund bei seiner Werkstatt.</summary>
     bool Crafting(Animal e) =>
-        e != null && e == inventor && (magnetState != MagnetNone || craft != CraftNone);
+        e != null && e == inventor && JunglePeace;
 
     /// <summary>Vergisst die ganze Suche: neues Spiel oder Laden ohne Spielstand.</summary>
     void ResetTale()
     {
+        ResetContinuation();
         shieldOwned = shieldDropped = ufoInIgloo = ufoHome = false;
         magnetState = MagnetNone;
         craft = CraftNone;
@@ -114,10 +115,22 @@ public sealed partial class Fernlicht
             partFlies = -1;
             return;
         }
-        if (partDropped && Touches(partDrop, partDropClock))
+        if (partDropped && state == StatePlaying && clock - partDropClock > DropSeconds)
         {
-            partDropped = false;
-            GainPart(partKind, partDrop + Vector3.up * .6f);
+            Vector3 item = Hover(partDrop, partDropClock, out _, out _, out _) + Vector3.up * .3f;
+            if (WithinPickup(partDrop))
+            {
+                partDropped = false;
+                GainPart(partKind, item);
+            }
+            else if (MagnetCollects(item))
+            {
+                partDropped = false;
+                partFrom = item;
+                partFlies = partKind;
+                partTime = 0;
+                return;
+            }
         }
         int part = BiomePart;
         if (
@@ -125,6 +138,7 @@ public sealed partial class Fernlicht
             || shieldUp < .9f
             || part < 0
             || !NeedsPart(part)
+            || (partDropped && partKind == part)
             || Visiting
         )
         {
@@ -203,6 +217,7 @@ public sealed partial class Fernlicht
         if (
             part < 0
             || partDropped
+            || partFlies == part
             || !NeedsPart(part)
             || Random.Range(0f, 100f) >= PartChance(part)
         )
@@ -323,6 +338,7 @@ public sealed partial class Fernlicht
         e.leapSpan = 0;
         // Vom Baum fällt er weich auf den Boden seiner Werkstatt
         e.y = Mathf.MoveTowards(e.y, H(e.x, e.z), dt * 5);
+        if (Research(e, near, dt)) return true;
         e.pace = Lerp(e.pace, 0, dt * 8);
         TickCraft(e, near, dt);
         var goal = new Mood();
@@ -422,7 +438,7 @@ public sealed partial class Fernlicht
                     && craftTime < TuneSeconds - 1.2f
                 )
                     Tinker(e);
-                if (Reached(TuneSeconds - 1.1f))
+                if (craftTime >= TuneSeconds - 1.1f && magnetState != MagnetTuned)
                 {
                     magnetState = MagnetTuned;
                     Sound("magnetClang", .8f);
@@ -543,20 +559,24 @@ public sealed partial class Fernlicht
         Animal e = inventor;
         if (!Crafting(e) || InRealm || Dist(e.x - cx, e.z - cz) > Max(60, cfg.seeAnimals))
             return;
-        if (craft != CraftNone)
-            DrawCraftMonitor(e);
+        if (BuildFraction > 0) DrawCraftMonitor(e);
         Matrix4x4 bench = Matrix4x4.TRS(BenchAt(e), Rotation(e.dir, 0, 0), Vector3.one);
         if (craftAct == ActTune && craftTime < TuneSeconds - .6f)
         {
             float lifted =
                 Curve(Sat(craftTime * 2)) * (1 - Curve(Sat((craftTime - TuneSeconds + 1.2f) * 2)));
+            // Das Präparat schwebt zwischen Objekttisch und Objektiv.
+            float bob = cfg.scopeBob * Sin(craftTime * cfg.scopeSpeed);
+            float scale = cfg.scopeSize * lifted;
+            parent = bench;
+            Put("labScope", 0, .12f + bob, 0, 0, 0, 0, scale, scale, scale, true);
             BeginBright();
             DrawMagnet(
                 bench
                     * Matrix4x4.TRS(
-                        new Vector3(0, .12f, 0),
-                        Quaternion.Euler(0, 200 * craftTime, 90),
-                        Vector3.one * (1.1f * lifted)
+                        new Vector3(0, .12f + bob, 0),
+                        Quaternion.Euler(0, cfg.analysisSpin * craftTime, 90),
+                        Vector3.one * (.72f * scale)
                     ),
                 magnetState == MagnetTuned
             );
@@ -674,21 +694,19 @@ public sealed partial class Fernlicht
     /// <summary>Schwebender Monitor neben dem Erfinder. Er zeigt die Teile nur als Symbole.</summary>
     void DrawCraftMonitor(Animal e)
     {
-        float toEye = Atan2(cx - e.x, cz - e.z),
-            side = toEye + 1.35f;
-        Vector3 at = new Vector3(
-            e.x + Sin(side) * 1.25f,
-            e.y + 1.75f + .07f * Sin(clock * 1.6f),
-            e.z + Cos(side) * 1.25f
-        );
+        Vector3 foot = BenchPoint;
+        float built = Curve(BuildFraction);
+        Vector3 at = foot + Vector3.up * (cfg.benchHeight * built);
+        ExtraPiece("benchPost", foot, Quaternion.identity, new Vector3(1, cfg.benchHeight * built, 1));
+        if (built < .25f) return;
         Matrix4x4 screen = Matrix4x4.TRS(
             at,
             Rotation(
-                Atan2(cx - at.x, cz - at.z) + .08f * Sin(clock * .9f),
-                0,
+                Atan2(cx - at.x, cz - at.z) + cfg.benchTurn * Mathf.Deg2Rad,
+                (1 - built) * 1.5f,
                 .03f * Sin(clock * 1.3f)
             ),
-            Vector3.one * cfg.monitorSize
+            Vector3.one * (cfg.monitorSize * built)
         );
         BeginBright();
         parent = screen;
@@ -699,11 +717,12 @@ public sealed partial class Fernlicht
                 screen
                 * Matrix4x4.TRS(
                     new Vector3(.7f * s, .39f, -.17f),
-                    Quaternion.Euler(0, clock * 1500 * s, 0),
+                    Quaternion.Euler(0, clock * 1500 * s * built, 0),
                     Vector3.one
                 );
             Put("inventProp", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
+        if (craft == CraftNone) { EndBright(); return; }
         int count =
             craft == CraftDone ? 1
             : craft == CraftBeak ? PartKinds
@@ -726,13 +745,19 @@ public sealed partial class Fernlicht
                 parent = icon * Matrix4x4.Scale(Vector3.one * .4f);
                 Put("taleDiamond", 0, 0, 0, clock, 0, 0, 1, 1, 1, true);
             }
+            else if (i == PartBeak)
+            {
+                parent = icon;
+                float scale = cfg.beakIcon * blink;
+                Put("owlBadge", 0, 0, .08f, 0, 0, 0, scale, scale, 1, true);
+            }
             else
             {
                 parent =
                     icon
                     * Matrix4x4.TRS(
                         Vector3.zero,
-                        Quaternion.Euler(i == PartBeak ? 0 : 8, i == PartBeak ? 70 : 0, 0),
+                        Quaternion.Euler(8, 0, 0),
                         Vector3.one * ((count > 3 ? .33f : .42f) * blink)
                     );
                 Put(PartModels[i], 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
@@ -886,12 +911,14 @@ public sealed partial class Fernlicht
             LeaveRealm();
             dragonAct = DragonNone;
         }
+        ending = Mathf.Max(ending, EndingTold);
         ChooseInventor();
         if (inventor == null)
             return;
         EndCraft();
         shieldOwned = true;
         magnetState = step == CraftNone ? MagnetPlain : MagnetTuned;
+        PlaceInventor(step == CraftNone ? 0 : 2);
         craft = step;
         partsHave = have;
         partFlies = -1;

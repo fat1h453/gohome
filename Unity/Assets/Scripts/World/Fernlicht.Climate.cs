@@ -74,7 +74,7 @@ public sealed partial class Fernlicht
                             ? cfg.autumn
                             : (
                                 biome == BiomeDesert
-                                    ? cfg.desert + heat * .018f
+                                    ? DesertRate(heat, SprayOn)
                                     : (coat ? cfg.insulated * (1 - elfWarmth) : cfg.frost)
                             )
                     );

@@ -39,8 +39,7 @@ public sealed partial class Fernlicht
         DrawPortrait(at);
         if (story != StoryRide)
             DrawUfoAt(ApesPoint(PadSpot + Vector3.up * padDrop), 0, true);
-        if (keyFlight >= 0)
-            DrawUfoKey();
+
     }
 
     void DrawApeTorches(Vector3 at)
@@ -120,7 +119,7 @@ public sealed partial class Fernlicht
     void DrawApeFolk(ApeFolk e, Vector3 planet, bool lady)
     {
         Vector3 at = planet + e.at;
-        if (!InView(at.x, at.z, 3))
+        if (!(e.king && keyFlight >= 0) && !InView(at.x, at.z, 3))
             return;
         float size = e.king ? cfg.apeKingSize : 1;
         if (e.point > 0)
@@ -156,7 +155,18 @@ public sealed partial class Fernlicht
             dress = null;
             return;
         }
+        if (keyFlight >= 0)
+        {
+            float offer = 1 - Curve(Sat((keyFlight - .8f) / .2f));
+            apeAct = new ApeAct
+            {
+                upright = offer,
+                right = offer,
+                rightAt = new Vector3(.26f, 1.36f, 1.02f),
+            };
+        }
         DrawStoryApe(at, e.dir, mood, e.pace, e.step);
+        kingPalm = storyPalm;
         parent = apeHead;
         Put("bananaCrown", 0, .4f, .1f, 0, -.1f, 0, 1, 1, 1, true);
         parent = apeTrunk;
@@ -188,11 +198,20 @@ public sealed partial class Fernlicht
     void DrawUfoKey()
     {
         float t = Curve(keyFlight);
-        Vector3 from = ApesPoint(ApeKing.at) + new Vector3(0, 1.7f, 0),
-            at =
-                Vector3.Lerp(from, new Vector3(x, 1.25f, z), t)
-                + Vector3.up * (.5f * Sin(t * 3.1415927f));
-        Obj("ufoKey", at.x, at.y, at.z, clock * 3, 1.4f);
-        DrawGlow(at, 1.8f, 1, new Color(1, .85f, .35f));
+        Vector3 from = kingPalm + Vector3.up * .32f;
+        Vector3 goal = ropeHands[1] + Vector3.up * .09f;
+        Vector3 at = Vector3.Lerp(from, goal, t) + Vector3.up * (cfg.keyArc * Sin(t * Mathf.PI));
+        float spin = clock * cfg.keyTurn;
+        Obj("ufoKey", at.x, at.y, at.z, spin, cfg.keySize);
+        Color gold = new Color(1, .77f, .24f);
+        DrawGlow(at, 1.5f + .5f * Sin(t * Mathf.PI), cfg.keyGlow, gold);
+        if (cfg.keyGlow <= 0)
+            return;
+        for (int i = 0; i < 8; i++)
+        {
+            float a = spin + i * Mathf.PI / 4;
+            Vector3 spark = at + new Vector3(.31f * Cos(a), .14f * Sin(2 * a), .31f * Sin(a));
+            DrawGlow(spark, .11f, .85f * cfg.keyGlow, gold);
+        }
     }
 }

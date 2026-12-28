@@ -41,7 +41,56 @@ public sealed partial class Fernlicht
         PageTerminal,
         PageMenus,
         PageHologram,
+        "Story shortcuts",
+        "Inventor",
+        "Duel Storm",
+        "Turtle Spray",
+        "Lava Slide",
+        "Radio Station",
+        "Dragonfly",
+        "Royal Audience",
+        "Cell Flight",
+        "Panic",
+        "Car Planet",
+        "Tools XYZ",
+        "Court XYZ",
+        "World XYZ",
+        "Cam Strike",
+        "Cam Rescue",
+        "Cam Slide",
+        "Cam Radio",
+        "Cam Jewel",
+        "Cam Spell",
+        "Cam Flight",
+        "Cam Planet",
+        "SFX Storm",
+        "SFX Desert",
+        "SFX Court",
+        "FX Weather",
+        "FX Story",
+        "Story hints",
+        "Air details",
+        "Flight details",
+        "Tool poses",
+        "Ruin poses",
+        "Motor poses",
+        "Gestures",
+
     };
+    const int TabsPerGroup = 18;
+    static readonly string[][] toolGroups = SplitToolPages();
+
+    static string[][] SplitToolPages()
+    {
+        var groups = new string[(ToolPages.Length + TabsPerGroup - 1) / TabsPerGroup][];
+        for (int i = 0; i < groups.Length; i++)
+        {
+            int offset = i * TabsPerGroup;
+            groups[i] = new string[Math.Min(TabsPerGroup, ToolPages.Length - offset)];
+            Array.Copy(ToolPages, offset, groups[i], 0, groups[i].Length);
+        }
+        return groups;
+    }
     static readonly string[] BiomeNames = { "Jungle", "Autumn", "Desert", "Winter", "Water" };
 
     int toolPage; // geöffnete Seite im Debug-Menü
@@ -62,12 +111,18 @@ public sealed partial class Fernlicht
         FadePlates(debugAlpha);
         Write(At(150, 14, 640, 36), ToolStatus(), 18, theme.quiet);
 
-        int selected = MenuTabs(
-            At(24, 60, 912, 111),
-            toolPage,
-            ToolPages,
-            (ToolPages.Length + 2) / 3
+        int group = toolPage / TabsPerGroup;
+        int shift = menuTab;
+        int selected = group * TabsPerGroup + MenuTabs(
+            At(74, 60, 812, 111), toolPage % TabsPerGroup, toolGroups[group], 6
         );
+        if (shift != 0 && Event.current.type == EventType.Repaint)
+            selected = (toolPage + shift + ToolPages.Length) % ToolPages.Length;
+        if (PlateButton(At(24, 60, 44, 111), "<", false, 24))
+            selected = ((group + toolGroups.Length - 1) % toolGroups.Length) * TabsPerGroup;
+        if (PlateButton(At(892, 60, 44, 111), ">", false, 24))
+            selected = ((group + 1) % toolGroups.Length) * TabsPerGroup;
+        Write(At(800, 14, 108, 36), $"{group + 1} / {toolGroups.Length}", 17, theme.quiet);
         if (selected != toolPage)
         {
             toolPage = selected;
@@ -124,7 +179,7 @@ public sealed partial class Fernlicht
         Write(At(12, row, 252, 34), tool.label, 19, changed ? theme.edge : Cream);
         float shown = Mathf.Clamp(value, tool.low, high),
             next;
-        if (tool.whole && tool.high == 1)
+        if (tool.whole && tool.high == 1 && tool.low == 0)
             // So breit wie ein Regler, sonst überspringt die Auswahl per Steuerkreuz den Schalter
             next = MenuToggle(At(272, row + 3, 250, 28), shown > .5f) ? 1 : 0;
         else
@@ -247,6 +302,9 @@ public sealed partial class Fernlicht
                 break;
             case PagePrison:
                 DrawPrisonTools();
+                break;
+            case "Story shortcuts":
+                ContinuationButtons();
                 break;
             case PageShield:
                 DrawShieldTools();

@@ -176,6 +176,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         float focusTarget = dialog > 0 && D(nx, nz) < 4.3f && !HostAway ? 1 : 0;
         conversation = Lerp(conversation, focusTarget, dt * 6.38f);
 
+        if (!InRealm) SetCourse();
+        if (TickContinuation(dt)) return;
         bool beforeGround = grounded;
         TickHost(dt);
         TickDragon(dt);
@@ -187,6 +189,13 @@ public sealed partial class Fernlicht : MonoBehaviour
             TickVisit(dt);
         else
             Travel(dt);
+        if (!InRealm && !Carried && !Visiting) TryBoard();
+        if (OnShell || ejecting)
+        {
+            nearestFire = -1;
+            Climate(dt);
+            return;
+        }
         TickStar(dt);
         Swarm(dt);
         TickBeeLook(dt);
@@ -205,7 +214,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 safeYaw = yaw;
             }
         }
-        if (use)
+        if (use && !OnShell && !ejecting)
         {
             Interact();
             Nearby();
@@ -231,7 +240,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             }
             TickCast(dt);
             // Die Angel wirft je Tastendruck einmal aus, sonst angelte sie beim Halten von selbst
-            if ((RodWorn ? tap : shoot || tap) && conversation < .18f && !Visiting && !Flinging)
+            if (!OnShell && !ejecting && (RodWorn ? tap : shoot || tap) && conversation < .18f && !Visiting && !Flinging)
                 Combat();
             injury = Lerp(injury, Sat((95 - life) / 76), dt * 4);
             crouch = Lerp(crouch, sneak ? 1 : 0, dt * 11);
@@ -437,6 +446,8 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "StoryModels",
                 "ActModels",
                 "TaleModels",
+                "WorkshopModels",
+                "VoyageModels",
             }
         )
         {
@@ -457,9 +468,9 @@ public sealed partial class Fernlicht : MonoBehaviour
         sessionStored = resume;
         LoadSavedAt();
         StartGame(resume);
-        calmUntil = calmStart ? Time.realtimeSinceStartup + 2 : 0;
-        calmStart = false;
         LoadTuning();
+        calmUntil = calmStart ? Time.realtimeSinceStartup + cfg.respawnCalm : 0;
+        calmStart = false;
         if (characterEditorOpen)
             RandomizeLook();
         life = maxLife * .3f;
@@ -568,6 +579,7 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// Kurz nach "Loading last save". Ein beim Sterben gedrücktes Escape oder das Fenster, das beim Laden kurz den Fokus
     /// verliert, soll das Pausemenü nicht öffnen.
     /// </summary>
+    bool reloadRequested;
     bool CalmStart => Time.realtimeSinceStartup < calmUntil;
 
     /// <summary>Baut die Szene neu auf. Sie setzt den Spielstand fort, wenn es einen gibt.</summary>
@@ -737,8 +749,12 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
         if (loadingSave && state == StateDead && loadFade >= cfg.deathLoadTime)
         {
-            loadingSave = false;
-            ReloadSession();
+            // Bis zum ersten Bild der neuen Szene bleibt die Ladeblende aktiv.
+            if (!reloadRequested)
+            {
+                reloadRequested = true;
+                ReloadSession();
+            }
             return;
         }
         TickHologram(dt);

@@ -20,7 +20,7 @@ public sealed partial class Fernlicht
     Vector3 shieldAt; // Mitte des Schilds im letzten Bild
     Matrix4x4 shieldMatrix = Matrix4x4.identity;
 
-    bool ShieldReady => shieldOwned && !Stowing("shield") && !RodWorn && !characterEditorOpen;
+    bool ShieldReady => !OnShell && courtScene==0 && shieldOwned && !Stowing("shield") && !RodWorn && !characterEditorOpen;
 
     /// <summary>Der Schild ist ausgerichtet und zeigt zum Punkt from.</summary>
     bool ShieldFaces(Vector3 from) =>
@@ -62,11 +62,39 @@ public sealed partial class Fernlicht
         Burst(shieldDrop.x, shieldDrop.y + .5f, shieldDrop.z, "kitGlowSpark", 14, .08f);
     }
 
+    // Blickrichtung wie bei der Schulterkamera. Die Simulation benötigt keine Renderdaten.
+    Vector3 ShieldDirection
+    {
+        get
+        {
+            float tilt = Mathf.Clamp(pitch - .085f, -1.35f, 1.35f);
+            return new Vector3(Sin(yaw) * Cos(tilt), -Sin(tilt), Cos(yaw) * Cos(tilt));
+        }
+    }
+
+    bool MagnetCollects(Vector3 item)
+    {
+        if (state != StatePlaying || magnetState == MagnetNone || !ShieldReady
+            || !aim || shieldUp < cfg.lootAim || StoryHolds || Visiting || Carried
+            || Flinging || Swimming || craftAct == ActTune || cfg.lootRange <= 0)
+            return false;
+        Vector3 offset = item - new Vector3(x, y + 1.15f - crouch * .31f, z);
+        Vector3 axis = ShieldDirection;
+        float along = Vector3.Dot(offset, axis);
+        if (along <= 0 || offset.sqrMagnitude > Sq(cfg.lootRange)
+            || (offset - axis * along).sqrMagnitude > Sq(cfg.lootRadius))
+            return false;
+        Sound("magnetHum", cfg.lootHum);
+        Burst(item.x, item.y, item.z, "kitGlowSpark", 7, .05f);
+        return true;
+    }
+
     void TickShield(float dt)
     {
         bool front =
             ShieldReady
             && (story == StoryDeflect || aim && !Carried && !Visiting && !Swimming && !Flinging);
+        if (SprayOn) Cue(ExtraSound.SprayHiss,"drips",HeroPoint,true);
         if (front && shieldUp <= 0)
             Sound("turtleSqueak", .25f * cfg.turtleVolume);
         shieldUp = Mathf.MoveTowards(shieldUp, front ? 1 : 0, dt / Max(.05f, cfg.shieldRaise));
@@ -100,20 +128,16 @@ public sealed partial class Fernlicht
         Matrix4x4 torso = parent;
         float raised = Curve(shieldUp),
             size = cfg.shieldSize;
-        Vector3 at = Vector3.Lerp(
-                hand + new Vector3(-.13f, .13f, .02f),
-                hand + new Vector3(.05f, .06f, .17f - .1f * shieldJolt),
-                raised
-            ),
-            away = Vector3.Slerp(new Vector3(-1, .05f, .15f), new Vector3(.04f, 0, 1), raised);
-        // Ausgerichtet steht er senkrecht, auch wenn sich die Figur vorbeugt
-        Vector3 front = torso.MultiplyVector(away).normalized,
-            up = Vector3.Slerp(torso.MultiplyVector(Vector3.up), Vector3.up, raised);
-        shieldMatrix = Matrix4x4.TRS(
-            torso.MultiplyPoint3x4(at),
-            Quaternion.LookRotation(front, up),
-            Vector3.one * size
-        );
+        // Der Griff hat seinen Ursprung in der Hand. Rückstoß bewegt den ganzen Arm.
+        Vector3 grip = torso.MultiplyPoint3x4(hand);
+        Vector3 side = torso.MultiplyVector(new Vector3(-1, .05f, .15f)).normalized;
+        Vector3 front = Vector3.Slerp(side, ShieldDirection, raised);
+        Vector3 up = Vector3.Slerp(torso.MultiplyVector(Vector3.up), Vector3.up, raised);
+        Quaternion rotation = Quaternion.LookRotation(front, up);
+        float depth = cfg.shieldGrip;
+        parent = Matrix4x4.TRS(grip, rotation, new Vector3(1, 1, depth / .14f));
+        Put("shellHandle", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        shieldMatrix = Matrix4x4.TRS(grip + front * depth, rotation, Vector3.one * size);
         shieldAt = shieldMatrix.GetColumn(3);
         DrawTurtle(shieldMatrix, 1 + .8f * raised);
         DrawMagnetOnShield();
@@ -138,6 +162,16 @@ public sealed partial class Fernlicht
                     * Quaternion.Euler(0, 24 * Sin(t * .7f), 0),
                 Vector3.one
             );
+        if (SprayOn)
+        {
+            Vector3 headPos = parent.MultiplyPoint3x4(Vector3.zero);
+            Vector3 towardPlayer = HeroPoint + Vector3.up*(OnShell?.64f:1.55f) - headPos;
+            if (towardPlayer.sqrMagnitude > .0001f)
+                parent = Matrix4x4.TRS(headPos,
+                    Quaternion.FromToRotation(parent.MultiplyVector(Vector3.up),towardPlayer)*parent.rotation,
+                    parent.lossyScale);
+            SprayWater(parent);
+        }
         Put("turtHead", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         for (int s = -1; s <= 1; s += 2)
         for (int end = -1; end <= 1; end += 2)
@@ -173,12 +207,12 @@ public sealed partial class Fernlicht
 
     void DrawMagnetOnShield()
     {
-        if (magnetState == MagnetNone)
+        if (magnetState == MagnetNone || craftAct == ActTune && craftTime > .1f && craftTime < TuneSeconds - .8f)
             return;
         Matrix4x4 seat = shieldMatrix * MagnetSeat;
         DrawMagnet(seat, magnetState == MagnetTuned);
         DrawStuckParts(seat);
-        if (magnetState == MagnetTuned && shieldUp > .5f)
+        if (shieldUp > .5f && (cfg.lootRange > 0 || magnetState == MagnetTuned))
             DrawMagnetField(seat);
     }
 

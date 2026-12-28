@@ -13,8 +13,8 @@ public sealed partial class Fernlicht
         TrollOut = 4, // sitzt ausgeknockt da
         TrollRest = 5, // verschnauft nach einem Ansturm ins Leere
         TrollHome = 6; // trottet zurück ans Feuer
-    const float ClubFlies = 1.5f, // so lange ist die Keule nach dem Aufprall in der Luft (s)
-        TrollFalls = .7f; // so lange fällt er auf den Hintern
+    float ClubFlies => cfg.clubSeconds; // so lange ist die Keule nach dem Aufprall in der Luft (s)
+    float TrollFalls => cfg.fallSeconds; // so lange fällt er auf den Hintern
 
     static readonly Vector2 CampSpot = new Vector2(-20.5f, 49); // Feuerstelle, relativ zur Burg
     static readonly float CampTurn = Mathf.Atan2(-20.5f, 13); // der Troll steht dahinter und blickt zur Brücke
@@ -46,6 +46,15 @@ public sealed partial class Fernlicht
     /// <summary>Stellt den Troll ans Feuer. Wer seinen Schild schon hat, findet ihn weiter ausgeknockt vor.</summary>
     void ResetTroll()
     {
+        if (trollFixed)
+        {
+            trollAt = trollRestAt;
+            trollDir = trollRestDir;
+            trollPace = trollWalked = 0;
+            SetTroll(TrollOut);
+            trollTime = 99;
+            return;
+        }
         trollAt = TrollBed;
         trollDir = CampTurn + 3.1415927f;
         trollPace = trollWalked = 0;
@@ -60,12 +69,17 @@ public sealed partial class Fernlicht
         trollHit = false;
     }
 
+    // JailInuit wird beim Wechsel vom UFO zur Burg gesetzt und im Spielstand erhalten.
+    bool TrollPresent => trollFixed || inuitJailed || cfg.trollEarly > .5f;
+
     bool TrollFights => trollAct == TrollCharge || trollAct == TrollRush || trollAct == TrollRest;
 
     float TrollRoom => .42f * cfg.trollSize;
 
     bool PunchTroll()
     {
+        if (!TrollPresent)
+            return false;
         if (
             D(trollAt.x, trollAt.z) - TrollRoom > cfg.punchReach
             || Abs(trollAt.y - y) > 2.4f
@@ -78,6 +92,8 @@ public sealed partial class Fernlicht
 
     bool SnowballHitsTroll(Vector3 delta)
     {
+        if (!TrollPresent)
+            return false;
         Vector3 centre = trollAt + Vector3.up * (.85f * cfg.trollSize);
         if (!Crosses(snowballPosition, delta, centre, .62f * cfg.trollSize))
             return false;
@@ -98,6 +114,7 @@ public sealed partial class Fernlicht
 
     void ChargeTroll()
     {
+        if (trollFixed) return;
         SetTroll(TrollCharge);
         SoundAt("trollRoar", cfg.trollVolume, trollAt.x, trollAt.y + 2, trollAt.z);
         shake = Max(shake, .06f);
@@ -110,6 +127,8 @@ public sealed partial class Fernlicht
 
     void TickTroll(float dt)
     {
+        if (!TrollPresent)
+            return;
         trollTime += dt;
         float near = D(trollAt.x, trollAt.z),
             toFigure = Atan2(x - trollAt.x, z - trollAt.z),
@@ -192,7 +211,7 @@ public sealed partial class Fernlicht
             if (speed > 3 && near < 14)
                 shake = Max(shake, .05f);
         }
-        trollAt.y = Lerp(trollAt.y, H(trollAt.x, trollAt.z), dt * 14);
+        if (!trollFixed) trollAt.y = Lerp(trollAt.y, H(trollAt.x, trollAt.z), dt * 14);
         float room = TrollRoom + .3f;
         if (
             trollAct != TrollRush
@@ -306,7 +325,7 @@ public sealed partial class Fernlicht
         // Er taumelt vom Stamm zurück und schaut der Keule nach
         if (trollTime < .8f)
         {
-            float back = -1.5f * (1 - trollTime / .8f);
+            float back = -2.5f * cfg.trollBack * (1 - trollTime / .8f);
             trollAt.x += Sin(trollDir) * back * dt;
             trollAt.z += Cos(trollDir) * back * dt;
         }
@@ -316,12 +335,17 @@ public sealed partial class Fernlicht
             Vector3 top = trollAt + Vector3.up * (1.85f * cfg.trollSize);
             Burst(top.x, top.y, top.z, "kitGlowSpark", 14, .1f);
         }
-        if (Reached(ClubFlies + TrollFalls))
+        if (trollTime >= ClubFlies + TrollFalls)
         {
             SoundAt("trollStep", 1.2f * cfg.trollVolume, trollAt.x, trollAt.y, trollAt.z);
             SoundAt("trollGrunt", .8f * cfg.trollVolume, trollAt.x, trollAt.y + 1, trollAt.z);
             Burst(trollAt.x, trollAt.y + .1f, trollAt.z, "leafBit", 16, .12f);
             shake = Max(shake, .16f);
+            trollAt.y = H(trollAt.x, trollAt.z);
+            trollRestAt = trollAt;
+            trollRestDir = trollDir;
+            trollFixed = true;
+            trollPace = 0;
             DropShield();
             SetTroll(TrollOut);
         }
@@ -341,6 +365,8 @@ public sealed partial class Fernlicht
 
     void DrawTrollCamp()
     {
+        if (!TrollPresent)
+            return;
         if (!InRealm || cz > 600 || Dist(CampSpot.x + RealmX - cx, CampSpot.y - cz) > 110)
             return;
         Vector3 camp = CampAt;
@@ -471,7 +497,7 @@ public sealed partial class Fernlicht
         Put("trollBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
 
         // Kopf: Blick zum Braten, zur Figur oder benommen im Kreis
-        float dizzy = fallen * cfg.trollDizzy,
+        float dizzy = fallen * cfg.trollDizzy * cfg.trollHeadAngle / 5,
             look = .25f * Sin(t * .6f) * lazy + .5f * Sin(t * 2.3f) * dizzy,
             nod =
                 -lean

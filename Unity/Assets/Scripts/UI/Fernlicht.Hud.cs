@@ -222,6 +222,20 @@ public sealed partial class Fernlicht
     {
         DrawFlashWhite();
         DrawStoryVeil();
+        if (courtScene>0)
+        {
+            if (courtScene==FinalScene && courtClock>=cfg.finalDelay)
+            {
+                string title = Txt("story.toBeContinued");
+                if (!Blank(title))
+                {
+                    Rect band = new Rect(0,ScreenH*.78f,ScreenW,ScreenH*.13f);
+                    Fill(band,new Color(.025f,.055f,.09f,.78f));
+                    Write(band,title,32,Cream,TextAnchor.MiddleCenter,true);
+                }
+            }
+            return;
+        }
         HudElements();
         if (state == StatePlaying)
         {
@@ -301,6 +315,18 @@ public sealed partial class Fernlicht
                 );
         }
         DrawStarBearing(degrees);
+        if (!InRealm && returnStage==SeekingRadio && !OnShell && cfg.routeIcon>.5f)
+        {
+            Vector3 target = Vector3.Distance(HeroPoint,course.centre)<16 ? Serpent :
+                DX(x,z)<130 && y<14 ? course.start : course.entrance;
+            float bearing = Atan2(target.x-x,target.z-z)*Mathf.Rad2Deg;
+            float px = Mathf.Clamp(210+Mathf.DeltaAngle(degrees,bearing)*2.95f,18,402);
+            Color sand = new Color(1,.66f,.18f);
+            // Sanddüne mit geknicktem Funkmast
+            for (int i=0;i<6;i++) Fill(At(px-11+i*2,44-i,22-4*i,1.2f),sand);
+            Fill(At(px-1,31,2,9),sand);
+            for (int i=0;i<6;i++) Fill(At(px+3+i,28+i,2,2),sand);
+        }
         Fill(At(208.6f, 32, 2.8f, 20), Mint);
         Fill(At(204, 50, 12, 3), Mint);
         DrawPlate(At(177, 54, 66, 25), plateWell, .8f);

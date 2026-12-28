@@ -28,6 +28,17 @@ public sealed partial class Fernlicht
     [Serializable]
     class SessionData
     {
+        public int chapterVersion;
+        public int workshopStage;
+        public bool trollFixed;
+        public Vector3 trollRestAt;
+        public float trollRestDir;
+        public bool shieldDropped;
+        public Vector3 shieldDrop;
+        public bool mastBroken;
+        public bool greenDragonLost;
+        public int returnStage;
+        public float returnWait;
         public int seed;
         public Vector3 at; // Spielfigur
         public float yaw;
@@ -101,6 +112,17 @@ public sealed partial class Fernlicht
     {
         var data = new SessionData
         {
+            chapterVersion = 1,
+            workshopStage = workshopStage,
+            trollFixed = trollFixed,
+            trollRestAt = trollRestAt,
+            trollRestDir = trollRestDir,
+            shieldDropped = shieldDropped,
+            shieldDrop = shieldDrop,
+            mastBroken = mastBroken,
+            greenDragonLost = greenDragonLost,
+            returnStage = returnStage,
+            returnWait = returnWait,
             seed = worldSeed,
             at = landingPlace ?? new Vector3(x, y, z), // nach dem Sprung auf den Speicherknopf der Platz davor
             yaw = yaw,
@@ -238,6 +260,7 @@ public sealed partial class Fernlicht
         }
         petAt = PetPlace();
         RestoreAnimals(data.animals);
+        RestoreContinuation(data);
         RestoreGift(data.bananaGift);
         Nearby();
     }

@@ -56,6 +56,7 @@ public sealed partial class Fernlicht
     /// <summary>Liest die Eingaben zum Wechseln, einmal je Bild und nur im laufenden Spiel.</summary>
     void ReadWeaponSwitch()
     {
+        if (OnShell || courtScene>0 || ejecting) return;
         float cross = Input.GetAxisRaw("Pad DX"),
             wheel = wheelSwap && !Application.isMobilePlatform ? Input.mouseScrollDelta.y : 0;
         bool left = cross < -.5f && crossBefore >= -.5f,

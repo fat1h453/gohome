@@ -224,6 +224,15 @@ public sealed partial class Fernlicht
             // Geht die Figur hinter ihm vorbei, schaut er nach vorne, statt den Kopf von einer Schulter zur anderen zu reißen
             float side = Delta(Atan2(x - f.at.x, z - f.at.z) - f.dir);
             f.gaze = Lerp(f.gaze, Abs(side) > 2 ? 0 : Mathf.Clamp(side, -1.1f, 1.1f), dt * 5);
+            if (Audience && f.role == RoleThrone)
+            {
+                f.seat = 1;
+                f.at = QueenStand + (f.kind == FolkKing ? Vector3.left * 1.6f : Vector3.zero);
+                f.dir = f.pace = 0;
+                f.counter = CounterNone;
+                KeepApart(f,near);
+                continue;
+            }
             if (Wrathful(f))
                 TickWrathful(f, dt);
             else if (f.counter != CounterNone)

@@ -37,9 +37,10 @@ public sealed partial class Fernlicht
     bool Touches(Vector3 at, float droppedAt) =>
         state == StatePlaying
         && clock - droppedAt > DropSeconds
-        && D(at.x, at.z) < cfg.pickupReach
-        && y < at.y + 2.2f
-        && y > at.y - 2;
+        && (WithinPickup(at) || MagnetCollects(Hover(at, droppedAt, out _, out _, out _)));
+
+    bool WithinPickup(Vector3 at) =>
+        D(at.x, at.z) < cfg.pickupReach && y < at.y + 2.2f && y > at.y - 2;
 
     /// <summary>Hebt berührte Beute auf und bewegt alles, was gerade zum Rückengerät fliegt.</summary>
     void TickStow(float dt)

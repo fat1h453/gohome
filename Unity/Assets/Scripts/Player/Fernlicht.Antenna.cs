@@ -26,7 +26,7 @@ public sealed partial class Fernlicht
 
     void DropAntenna(Animal yeti)
     {
-        if (antennaOwned)
+        if (mastBroken || antennaOwned)
             return;
         ShedAntenna(new Vector3(yeti.x, yeti.y, yeti.z), yeti);
         Remark("feedback.yeti", 3);
@@ -35,6 +35,7 @@ public sealed partial class Fernlicht
     /// <summary>Lässt eine Antenne neben den Jeti fallen. Es liegt immer nur eine in der Welt, eine ältere verschwindet.</summary>
     void ShedAntenna(Vector3 at, Animal yeti)
     {
+        if (mastBroken) return;
         if (antennaDropped)
             Burst(antennaDrop.x, antennaDrop.y + .6f, antennaDrop.z, "kitGlowFlake", 16, .08f);
         (yeti.x, yeti.y, yeti.z) = (at.x, at.y, at.z);
@@ -68,7 +69,7 @@ public sealed partial class Fernlicht
         AntennaWorn
         && !InRealm
         && dragonAct < DragonGrabs
-        && (!realmVisited || cfg.dragonAgain >= .5f);
+        && (RadioReady || !mastBroken && !greenDragonLost && (!realmVisited || cfg.dragonAgain >= .5f));
 
     /// <summary>Helligkeit der LED: zwei kurze Blitze, dann eine Pause.</summary>
     float BeaconLight()
@@ -98,6 +99,7 @@ public sealed partial class Fernlicht
             beaconSky = cfg.antennaSkyEvery;
             SendSkySpark(beaconAt, cfg.starSkyHeight * 1.2f, "kitGlowBeacon", cfg.antennaSkySize);
         }
+        if (RadioReady) { AwaitFly(dt); return; }
         if (realmVisited && cfg.dragonAgain < .5f || DragonBusy)
             return;
         if (dragonWait < 0)

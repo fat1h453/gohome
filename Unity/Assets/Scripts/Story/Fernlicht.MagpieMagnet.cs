@@ -499,7 +499,7 @@ public sealed partial class Fernlicht
     void DrawShieldTools()
     {
         ToolNote(
-            "The troll drops the turtle shield. Aim it at the king: his magic bounces off, hits the magpie and her magnet sticks to the shield."
+            "The troll arrives on the UFO return trip. Aim his shield at the king to get the magnet. Aim at fallen loot to collect it."
         );
         DrawGrid(("Turtle shield", shieldOwned, () =>
             {

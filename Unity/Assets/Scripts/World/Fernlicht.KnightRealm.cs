@@ -51,7 +51,8 @@ public sealed partial class Fernlicht
         if (inuitJailed)
             dome = Max(dome, CellRadius + .35f - Dist(a - CellSpot.x, c - CellSpot.z) - 2.36f);
         // Das Lagerfeuer des Trolls
-        dome = Max(dome, 1.05f - Dist(a - CampSpot.x, c - CampSpot.y) - 2.36f);
+        if (TrollPresent)
+            dome = Max(dome, 1.05f - Dist(a - CampSpot.x, c - CampSpot.y) - 2.36f);
         float moat = bridge ? -9 : Min(far - 29.3f, 35.7f - far) - 2;
         return Max(dome, Max(far - 61, moat));
     }
