@@ -15,6 +15,11 @@ public sealed partial class Fernlicht
         hudChosen = Mathf.Clamp(hudChosen, 0, all.Length - 1);
         uiAlpha = 1;
         Fill(new Rect(0, 0, ScreenW, ScreenH), new Color(Petrol.r, Petrol.g, Petrol.b, .4f));
+        if (numberOpen)
+        {
+            DrawNumberEntry(1);
+            return;
+        }
         if (Event.current.type == EventType.Repaint)
             for (int i = 0; i < all.Length; i++)
             {
@@ -105,14 +110,19 @@ public sealed partial class Fernlicht
     )
     {
         Write(At(left, top, 120, 32), title, 19, Cream);
-        value = MenuSlider(At(left + 124, top + 4, width - 200, 25), value, low, high, factory);
-        Write(
-            At(left + width - 68, top, 68, 32),
-            Mathf.RoundToInt(value * 100) + " %",
-            18,
-            theme.quiet,
-            TextAnchor.MiddleRight
-        );
+        Rect slider = At(left + 124, top + 4, width - 200, 25);
+        value = MenuSlider(slider, value, low, high, factory);
+        bool ask = menuNumber && LastFocused;
+        if (TakeNumber(title, out int typed))
+        {
+            float before = value;
+            value = Mathf.Clamp(typed * .01f, low, high);
+            DialTurn(slider, (value - before) / (high - low));
+        }
+        int shown = Mathf.RoundToInt(value * 100);
+        Rect plate = At(left + width - 70, top + 1, 70, 30);
+        if (NumberPlate(plate, shown + " %", theme.quiet, TextAnchor.MiddleRight) || ask)
+            AskNumber(title, shown, Mathf.RoundToInt(low * 100), Mathf.RoundToInt(high * 100));
         return value;
     }
 

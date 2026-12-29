@@ -98,6 +98,8 @@ public sealed partial class Fernlicht
         Illuminate();
         View(cx, cy, cz, ang, pan, roll, fov);
         Obj("sky", cx, cy, cz, 0, 1);
+        if (!BeyondCastle)
+            DrawHeaven();
         if (BeyondCastle)
         {
             DrawDeepSpace();

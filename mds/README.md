@@ -1,8 +1,15 @@
+---
+tags:
+  - dokumentation
+  - go-home
+beschreibung: Einstieg
+---
+
 GO HOME / FERNLICHT
 Unity source and German implementation plans · 29 December 2026
 
 All documents are in the folder mds, which is also an Obsidian vault.
-Start with CLAUDE.md. The Unity source includes all four chapters.
+Start with [[CLAUDE]]. The Unity source includes all four chapters.
 Open Unity/ with Unity 6000.3.10f1 and load Assets/Scenes/Lumen.unity.
 Press P during play. Use the side arrows to reach Story shortcuts.
 The 18 shortcuts replace your current test state. Only the green button
@@ -10,7 +17,7 @@ next to the wreck writes game progress. Tuning has separate save controls.
 
 The search field at the top of the P menu filters all pages while it has
 text: controls, buttons and game texts. Press Ctrl+F or click it. On a
-controller select it, A types and X clears. Debugmenu.md describes every
+controller select it, A types and X clears. [[Debugmenu]] describes every
 page, control, button and text in German.
 
 A new game starts inside the belly of a capsule robot. After Start expedition
@@ -34,7 +41,23 @@ planet scenes, UFO, butterfly terminal, diamond, turtle shield, dragonfly,
 flight camera, cell flight and the car planet. 135 more tuning controls
 belong to them, starting with the page Wreck and Flight.
 
-The current request in KI-PLAN.md: after landing on their heads the
+The current request is [[KI-PLAN]]. Each of its eleven items has its own
+section in that file, which names its execution model (Sonnet for logic, Opus for
+models) and its acceptance check on the Steam Deck. The Android build is left
+out. The previous request is summarized at the end of the plan.
+
+Items 01 to 03 and 09 are in the source but not yet checked in Unity: a floating
+cook pot beside the igloo with two striking flints, a suction dial for the option
+sliders with typed number entry (Y on a controller), and two fixes (dark screen
+after changing the resolution, turtle shield against desert heat).
+
+Items 06 to 08, 10 and 11 are in the source, the build and pass their editor
+checks: the robot backflips onto the plane, the kangaroo hops on pogo sticks and
+boxes trees once it has lost its rope, the debug pages are grouped, and a rusty
+motorbike takes you over the scrapyard fence onto a highway to a glittering city.
+Steam Deck checks are still open.
+
+Before that: after landing on their heads the
 character and the Inuit stand up and rub their heads. From then on you walk
 freely through a fenced scrapyard full of car wrecks and steam. The Inuit
 follows you and a sad western guitar plays. He also fights wolves at his
@@ -54,7 +77,7 @@ Snail Reverse, Menu Hologram, Menu Touch, Monitors.
 Earlier came the redesign of the whole map: ground of
 all biomes, plants, rocks, world items, buildings, castle, reef and gorilla
 planet have new models (tuning page World Models). Layout, seeds and collision
-are unchanged. Not all checks were repeated, see BUGFIXES.md.
+are unchanged. Not all checks were repeated, see [[BUGFIXES]].
 
 Earlier requests, also in the source:
 Cell flight: war music while the fox king casts his spell, trumpets,
@@ -71,11 +94,14 @@ truck has eyes, parked vehicles never overlap. After the crash landing the
 crane pulls the bent cell out of the crater, a damaged tow car shoots its hook
 and rips the door off, the crane turns the cell upside down and both
 passengers land on their heads (pages Crane Rescue, Tow Hook, Head Landing).
+Sky: a slowly turning Earth stands on the horizon, with more stars, shooting
+stars, ships, planes, UFOs, probes, capsules and contrails. After the crash the
+traveler looks at the Earth and reaches for it (page Sky).
 
-BESTAND.md maps the existing systems. ENTWICKLER.md covers integration,
-tuning and persistence. BUGFIXES.md lists pending acceptance tests.
-RUECKFRAGEN.md records assumptions. POTENZIELLE-PROBLEME.md covers risks.
-VORSCHLAEGE.md contains optional staging ideas.
+[[BESTAND]] maps the existing systems. [[ENTWICKLER]] covers integration,
+tuning and persistence. [[BUGFIXES]] lists pending acceptance tests.
+[[RUECKFRAGEN]] records assumptions. [[POTENZIELLE-PROBLEME]] covers risks.
+[[VORSCHLAEGE]] contains optional staging ideas.
 
 To play on Windows start Game-Build/Fernlicht.exe. On Steam Deck add it as a
 non-Steam game and run it with Proton. The target is 1280 x 800 at 60 fps
@@ -94,8 +120,8 @@ Game-Build without the Unity editor by compiling the scripts and adding
 the new resources to the existing player. Use Unity-Windows-Build.cmd for a regular Unity build.
 The legacy Blender export scripts may reference the omitted browser game.
 
-BUGFIXES.md lists the checks that were run and those still pending.
+[[BUGFIXES]] lists the checks that were run and those still pending.
 Run FernGear.CheckPlanAlone, FernGear.CheckCapsuleAlone,
 FernGear.CheckCellAlone, FernGear.CheckGaitAlone,
 FernGear.CheckRescueAlone and FernGear.CheckVoyageAlone in separate
-batchmode editor sessions. See ENTWICKLER.md for the other checks.
+batchmode editor sessions. See [[ENTWICKLER]] for the other checks.

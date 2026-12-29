@@ -21,6 +21,16 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet das Pausemenü.</summary>
     void DrawOptions()
     {
+        if (quitAsk)
+        {
+            DrawQuitWarning(escapeScale);
+            return;
+        }
+        if (numberOpen)
+        {
+            DrawNumberEntry(escapeScale);
+            return;
+        }
         Rect window = Place(900, 690, escapeScale, new Vector2(.5f, .5f));
         DrawWindow(window, Txt("menu.paused"));
         for (int i = 0; i < optionTabs.Length; i++)
@@ -53,7 +63,7 @@ public sealed partial class Fernlicht
         if (MenuButton(At(315, 596, 270, 48), Txt("menu.restart")))
             RestartGame();
         if (MenuButton(At(602, 596, 270, 48), Txt("menu.quit")))
-            QuitGame();
+            AskQuit();
         DrawHints(At(40, 651, 820, 24), Txt("hint.pause.pad"), Txt("hint.pause.keys"));
     }
 
@@ -264,14 +274,19 @@ public sealed partial class Fernlicht
     float OptionRow(string title, float value, float low, float high, float factory)
     {
         Write(At(28, optionTop, 296, 42), title, 20, Cream);
-        value = MenuSlider(At(330, optionTop + 7, 430, 28), value, low, high, factory);
-        Write(
-            At(776, optionTop, 96, 42),
-            Mathf.RoundToInt(value * 100) + " %",
-            20,
-            Cream,
-            TextAnchor.MiddleRight
-        );
+        Rect slider = At(330, optionTop + 7, 430, 28);
+        value = MenuSlider(slider, value, low, high, factory);
+        bool ask = menuNumber && LastFocused;
+        if (TakeNumber(title, out int typed))
+        {
+            float before = value;
+            value = Mathf.Clamp(typed * .01f, low, high);
+            DialTurn(slider, (value - before) / (high - low));
+        }
+        int shown = Mathf.RoundToInt(value * 100);
+        Rect plate = At(772, optionTop + 4, 100, 34);
+        if (NumberPlate(plate, shown + " %", Cream, TextAnchor.MiddleRight) || ask)
+            AskNumber(title, shown, Mathf.RoundToInt(low * 100), Mathf.RoundToInt(high * 100));
         optionTop += 48;
         return value;
     }

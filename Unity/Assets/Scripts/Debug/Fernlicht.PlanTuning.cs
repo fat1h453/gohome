@@ -264,6 +264,10 @@ public sealed partial class Fernlicht
         public float botLieTilt = 0f;
         public float botLieHead = 48f;
         public float botLieThrust = 1f;
+        public float botFlips = 1f;
+        public float botFlipTime = 1.25f;
+        public float botFlipHigh = 2.2f;
+        public float botFlipTuck = 1f;
     }
 
     /// <summary>Anteil des Schadens in Prozent, den der Schild je Tierart abfängt.</summary>
@@ -558,6 +562,10 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Launch", nameof(Tuning.botLieTilt), "Raises the chest", "°", -20f, 40f);
         yield return Cfg("Robot Launch", nameof(Tuning.botLieHead), "Raises the head", "°", 0f, 80f);
         yield return Cfg("Robot Launch", nameof(Tuning.botLieThrust), "Robot thrusters", "x", 0f, 3f);
+        yield return Cfg("Robot Launch", nameof(Tuning.botFlips), "Backflips, 0 = plain jump", "", 0f, 3f);
+        yield return Cfg("Robot Launch", nameof(Tuning.botFlipTime), "Backflip lasts", "s", .8f, 2f);
+        yield return Cfg("Robot Launch", nameof(Tuning.botFlipHigh), "Backflip height", "m", 0f, 4f);
+        yield return Cfg("Robot Launch", nameof(Tuning.botFlipTuck), "Backflip tuck", "x", 0f, 1f);
         yield return Cfg("Robot Crash", nameof(Tuning.botScrapThrow), "Crash: parts fly", "x", 0f, 2.5f);
         yield return Cfg("Robot Crash", nameof(Tuning.botScrapTime), "Crash: parts burn up after", "s", .3f, 2.3f);
         yield return Cfg("Robot Crash", nameof(Tuning.botArmTime), "Crash: arm lands after", "s", .4f, 2.1f);

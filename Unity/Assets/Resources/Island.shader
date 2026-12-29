@@ -30,12 +30,20 @@ Shader "Fernlicht/Atmosphere" {
   _FogScale ("Fog density",Float) = 1
   _EyeRange ("Glowing eye range",Float) = 45
   _DrillCut ("Digging: cut height, on",Vector) = (0,0,0,0)
+  _SkyBall ("Celestial: smooth ball",Float) = 0
+  _SkyGlow ("Celestial: brightness",Float) = 1
+  _SkyDepth ("Celestial: depth scale",Float) = 0.01
+  [HideInInspector] _ZWrite ("ZWrite",Float) = 1
+  [HideInInspector] _Cull ("Cull",Float) = 0
+  [HideInInspector] _SrcBlend ("Source blend",Float) = 1
+  [HideInInspector] _DstBlend ("Target blend",Float) = 0
  }
  SubShader {
   Tags {"RenderType"="Opaque" "Queue"="Geometry"}
   Pass {
-   Cull Off
-   ZWrite On
+   Cull [_Cull]
+   ZWrite [_ZWrite]
+   Blend [_SrcBlend] [_DstBlend]
    CGPROGRAM
    #pragma vertex vert
    #pragma fragment frag
@@ -48,6 +56,7 @@ Shader "Fernlicht/Atmosphere" {
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
    float _NightLight, _Flash, _Downpour, _GlowRange, _CanisterShow, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
+   float _SkyBall, _SkyGlow, _SkyDepth, _SkyStars; float4 _SkySun;
 #ifdef FERN_LITE
  #define RAIN_LAYERS 1
  #define LIGHTS 4
@@ -128,9 +137,18 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     if(_DrillCut.y>.5)o.world.y=max(o.world.y,_DrillCut.x);
 #endif
     o.vertex=mul(UNITY_MATRIX_VP,float4(o.world,1));
+    // Himmelskoerper liegen hinter allem anderen, siehe Rendering/Fernlicht.Heaven.cs
+    if(_Kind==4){
+#if defined(UNITY_REVERSED_Z)
+     o.vertex.z*=_SkyDepth;
+#else
+     o.vertex.z=lerp(o.vertex.w,o.vertex.z,_SkyDepth);
+#endif
+    }
     o.col=v.color.rgb; if(abs(v.color.a*255-41)<.4)o.col*=_SkinTint.rgb; if(abs(v.color.a*255-82)<.4)o.col*=_HairTint.rgb; if(abs(v.color.a*255-120)<.4)o.col*=_PackTint.rgb;o.lensPos=v.vertex.xyz;
     // LEDs am Guertel: Alpha 100 bis 107 ist ihre Nummer, _Leds die Helligkeit. Dunkle Leuchten wirken wie totes Glas
     float led=round(v.color.a*255)-100; o.led=-1; if(led>=0&&led<8){o.led=_Leds[(int)led]; o.col*=.42;}
+    if(_Kind==4)o.led=v.color.a; // Deckkraft von Wolken und Schweifen, 200 = selbst leuchtend
     return o;
    }
    float4 frag(ToPixel i):SV_Target{
@@ -160,27 +178,28 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  // Daemmerung: warmer Horizont
  mist=lerp(mist,mist*float3(1.24,.86,.80)+float3(.13,.035,.0),_Dusk*.75);
  float daylight=dot(dir,normalize(float3(-.55,1.0,.62)));
+ // Erde und Flugobjekte: eigenes Sonnenlicht, kein Nebel, am Tag und bei Unwetter im Dunst des Himmels
+ if(_Kind==4){
+  float3 n=_SkyBall>.5?normalize(mul((float3x3)unity_ObjectToWorld,i.lensPos)):normalize(cross(ddx(pos),ddy(pos))+1e-7);
+  if(_SkyBall<.5&&dot(n,dir)>0.0)n=-n;
+  float lit=saturate(dot(n,_SkySun.xyz));
+  float3 body=i.col*(float3(.14,.18,.30)+lit*float3(1.02,.98,.92))*_SkyGlow;
+  float glows=step(abs(i.led*255.0-200.0),.6);
+  body=lerp(body,i.col*_SkyGlow,max(max(shine,glows),(1.0-_SkyBall)*.35));
+  if(_SkyBall>.5)body=lerp(body,float3(.38,.62,1.0)*(.25+lit),pow(1.0-saturate(-dot(dir,n)),3.0)*.75);
+  float3 air=lerp(mist,zenith,smoothstep(-.074,.678,saturate(dir.y)));
+  float haze=saturate(.22*_Daylight+.55*(1.0-smoothstep(0.0,.10,dir.y))+.45*max(_Mood.y,_Mood.z));
+  return float4(lerp(body,air,haze),glows>.5?1.0:i.led);
+ }
  if(_Kind==1){
   float t=clamp(dir.y,0.0,1.0);
   c=lerp(mist,zenith,smoothstep(-.074,.678,t));
   float2 dome=dir.xz/(1.0+dir.y*.87)*164.0;
   float seed=frac(sin(dot(floor(dome),float2(52.4,177.193)))*4712.0);
   float spark=length(frac(dome)-float2(.5,.5));
-  c+=float3(1.0,.93,.79)*smoothstep(.952,1.0,seed)*(1.0-smoothstep(.012,.196,spark))*(.78+.22*sin(_Phase*1.71+seed*316.0))*smoothstep(-.04,.26,dir.y)*(1.0-_Daylight);
+  c+=float3(1.0,.93,.79)*smoothstep(.952-.048*_SkyStars,1.0,seed)*(1.0-smoothstep(.012,.196,spark))*(.78+.22*sin(_Phase*1.71+seed*316.0))*smoothstep(-.04,.26,dir.y)*(1.0-_Daylight);
   c+=float3(.095,.123,.23)*pow(max(0.0,daylight),16.0)*_Daylight;
   c+=float3(.38,.319,.161)*smoothstep(.9967,.9972,daylight)*_Daylight;
-  float2 p=float2(dir.x-.354,dir.y-.346);
-  float radi=length(p);
-  float2 band=float2(p.x*.968+p.y*.251,-p.x*.251+p.y*.968);
-  float orbit=length(band*float2(1.0,4.5));
-  if(dir.z>.12&&radi<.203){
-   float glow=sqrt(max(0.0,1.0-radi*radi/.041209));
-   float3 planet=lerp(float3(.57,.48,.678),float3(1.0,.809,.61),clamp(glow*.9-p.x*2.0+p.y,0.0,1.0));
-   c=lerp(c,planet,.78);
-  }
-  if(dir.z>.12&&orbit>.241&&orbit<.41&&(radi>.203||band.y<0.0)){
-   c=lerp(c,float3(1.0,.86,.667),.6+.26*sin(orbit*156.0));
-  }
   if(_Mood.z>.01)c+=_Mood.z*float3(.1,.45,.37)*smoothstep(.03,.46,t)*pow(.5+.5*sin(7.0*dir.x+4.0*dir.z+sin(dir.y*7.0+_Phase*.13)),4.0);
   // Blitz am Himmel: heller Dunst am Horizont, am hellsten ueber dem Einschlag, Wolkenbaenke als Schatten davor
   float bank=.5+.5*sin(dir.x*9.0+dir.z*7.0+2.3*sin(dir.y*13.0+dir.x*5.0));

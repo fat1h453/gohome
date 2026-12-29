@@ -194,12 +194,34 @@ def botfore():
 def bothand():
     m=Mo("armHand");m.rbox((.215,0,0),(.40,.40,.21),.085,AR,8);m.rbox((.20,0,.085),(.24,.24,.07),.03,CR,6);m.torus((-.01,0,0),(1,0,0),.13,.036,JOD,32,10)
     for i in range(4):m.ell((.405,.155-.103*i,0),(.052,.050,.060),JO,18,12)
-    m.ell((.16,.23,-.02),(.07,.05,.07),JO,18,12);m.ell((.20,0,.122),(.03,.03,.012),RD,16,8)
+    m.ell((.165,.205,-.015),(.120,.065,.105),JO,20,12);m.ell((.20,0,.122),(.03,.03,.012),RD,16,8)
     return m
 def botfinger():
     m=Mo("armFinger");m.lathe((0,0,0),(1,0,0),[(-.004,.02),(.004,.040),(.02,.049),(.09,.050),(.125,.046),(.142,.034),(.147,.003)],AR,20);m.torus((.035,0,0),(1,0,0),.047,.010,CR,20,8);m.ell((.15,0,0),(.036,.036,.036),JO,14,10);return m
+# Daumen: (x, y, halbe Tiefe in x, halbe Breite in z). Das Grundglied lehnt leicht vor, das Endglied deutlich nach hinten (-x)
+THUMB_LOW=[(-.012,-.035,.060,.064),(-.010,-.012,.088,.090),(-.004,.030,.095,.097),(.006,.085,.090,.093),(.016,.135,.081,.088),(.020,.158,.070,.078)]
+THUMB_TOP=[(.019,.176,.066,.076),(.014,.195,.077,.088),(.001,.235,.079,.094),(-.017,.285,.075,.095),(-.033,.325,.066,.090),(-.046,.355,.050,.076),(-.055,.376,.029,.050),(-.059,.385,.006,.012)]
 def botthumb():
-    m=Mo("armThumb");m.lathe((0,0,0),(0,1,0),[(0,.03),(.01,.050),(.04,.057),(.15,.055),(.165,.04)],AR,22);m.ell((0,.185,0),(.040,.040,.040),JO,16,10);m.lathe((0,.20,0),(0,1,0),[(0,.04),(.01,.051),(.10,.052),(.15,.040),(.17,.02),(.175,.003)],AR,22);m.torus((0,.055,0),(0,1,0),.056,.010,CR,22,8);return m
+    m=Mo("armThumb");n=20;P=lambda v:math.copysign(abs(v)**.78,v)  # etwas kantig wie ein Gehaeuse
+    def part(keys):
+        K=[(y,x,a,b) for x,y,a,b in keys];rings=[]
+        for i in range(len(K)*2-1):
+            y=K[i//2][0] if i%2==0 else (K[i//2][0]+K[i//2+1][0])/2;x,a,b=cr(K,y)
+            rings.append([(x+a*P(cos(tau*k/n)),y,b*P(sin(tau*k/n))) for k in range(n)])
+        m.loft(rings,AR)
+    part(THUMB_LOW);part(THUMB_TOP)
+    # Knick: Scharnier quer zum Daumen, aussen mit Schraubenkappen
+    m.lathe((.020,.167,0),(0,0,1),[(-.088,.003),(-.088,.040),(-.082,.046),(.082,.046),(.088,.040),(.088,.003)],JO,20)
+    for s in(-1,1):m.lathe((.020,.167,s*.086),(0,0,s),[(0,.030),(.010,.028),(.012,.003)],CR,14)
+    # Nagelplatte auf dem Ruecken des Endglieds, mit dunklem Bett
+    K=[(y,x,a,b) for x,y,a,b in THUMB_TOP]
+    for grow,lift,col in((1,.003,JOD),(.80,.011,CR)):
+        rows=[]
+        for j in range(9):
+            q=-1+2*j/8;y=.300+.062*grow*q;x,a,b=cr(K,y);w=1.15*grow*max(.02,1-abs(q)**4)**.5
+            rows.append([(x-(a+lift)*P(cos(w*p)),y,(b+lift)*P(sin(w*p))) for p in(-1,-.6,-.2,.2,.6,1)])
+        m.loft(rows,col,(0,0),closed=False)
+    return m
 def botkey():
     m=Mo("armKey");m.m=T(0,-.045,0)
     m.lathe((0,0,0),(0,1,0),[(-.415,.10),(-.30,.10),(-.29,.13),(-.18,.15),(-.10,.27),(-.05,.42),(-.03,.47)],lambda j,i,p:JO if j<3 else (24,120,44),48)

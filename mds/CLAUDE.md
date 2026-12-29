@@ -1,40 +1,69 @@
-# Go Home · Projektkontext
+# Go Home · Steuerzentrale
 
-## Einstieg
+Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle Auftragsanforderungen stehen direkt in `mds/KI-PLAN.md`; jede neue Etappe ersetzt den alten Inhalt. Pro Punkt nur den relevanten Abschnitt lesen (Überschrift per `Grep`, dann `offset`/`limit`). `mds/` ist zugleich Obsidian-Vault; Pfade beziehen sich auf den Ordner darüber. Beim KI-Plan: Quellstand prüfen, nur Neues oder Geändertes umsetzen. Frühere Funktionen bleiben, sofern ihre Entfernung nicht verlangt ist.
 
-Lies zuerst [KI-PLAN.md](KI-PLAN.md): er ist der aktuelle Auftrag. Quellstand prüfen, nur neue oder geänderte Anforderungen umsetzen. Frühere Funktionen bleiben erhalten, sofern der Plan ihre Entfernung nicht verlangt. `mds/` ist zugleich Obsidian-Vault; Projektpfade beziehen sich auf den Ordner darüber.
+## Ausführung und Limit-Schutz (Claude Pro)
 
-## Spiel
+- Hauptagent immer `sonnet`: Steuerung, C#-Logik, UI/Debug-Menü, Unity-Tests, Doku.
+- Jede Modellier- oder Blender-Aufgabe zwingend an `blender-opus` (Blender-MCP). Der Hauptagent schreibt keinen Blender-Code.
+- Jedes Nachschlagen in großen `.md`-Dateien und jede Quellcode-Suche über `vault-reader` (Haiku).
+- Pro Aufgabe nur die direkt betroffenen Dateien lesen.
 
-Go Home heißt im Code Fernlicht: gemütliches, retro-futuristisches Survival-Spiel. Die Figur strandet im Dschungel, vier Außenbiome wechseln ihre Lage je Seed. Story: Ritteruniversum → Wasserplanet → Gorillaplanet → Autoplanet. Stand: [BESTAND.md](BESTAND.md).
+## Ablauf je Anforderung
 
-## Architektur
+1. Betroffene Stellen per `vault-reader` lokalisieren.
+2. Falls Modelle oder Assets nötig: `blender-opus` beauftragen.
+3. C# unter `Unity/Assets/Scripts/` umsetzen. Alle neuen Werte, Zeiten, Effekte, Lautstärken und englischen Texte im Debug-Menü P einstellbar machen und in [[Debugmenu]] ergänzen.
+4. Passende Einzeltests, danach Abschluss (unten).
 
-- Unity-Projekt in `Unity/`, Szene `Unity/Assets/Scenes/Lumen.unity`.
-- `Fernlicht` ist partielle Klasse unter `Unity/Assets/Scripts`; Hauptdatei und `.meta` beibehalten.
-- Bewegung und Zustände in Simulationsschritten. `Graphics.DrawMesh` zeichnet Modelle, Menüs laufen über IMGUI.
-- Einstiegspunkte: [ENTWICKLER.md](ENTWICKLER.md). Modelle kommen aus `Blender/` und werden als Ressourcen geladen.
-- Spieltexte auf Englisch in `UI/Fernlicht.Texts.cs`. Leere Texte dürfen den Ablauf nicht blockieren. Der Teilemonitor bleibt bildlich.
+## Spiel und Architektur
 
-## Feste Regeln
+- Go Home (im Code Fernlicht): gemütliches, retro-futuristisches Survival. Stand: [[BESTAND]].
+- Unity 6000.3.10f1, Szene `Unity/Assets/Scenes/Lumen.unity`. `Fernlicht` ist partielle Klasse; Hauptdatei und `.meta` beibehalten.
+- Bewegung und Zustände in Simulationsschritten. Modelle über `Graphics.DrawMesh`, Menüs über IMGUI.
+- Modelle aus `Blender/` als Ressourcen; `HeroModels.bytes` überschreibt gleichnamige.
+- Spieltexte: `UI/Fernlicht.Texts.cs`. Leere Texte dürfen den Ablauf nicht blockieren. Der Teilemonitor bleibt bildlich.
 
-- Zwischen `Roll` und Ende von `Layout` keine zusätzlichen `Rand`-Aufrufe. Reihenfolge der Weltdaten und Tierindizes erhalten.
-- Gespeicherte Konstanten, Optionsschlüssel, `companyName` und `productName` beibehalten.
-- Modelle mit passenden Drehpunkten und Kollisionsmaßen exportieren. Bei geänderten KEEP-Modellen die Fernmodelle nachziehen.
-- Nur der Knopf am Speicherterminal löst `SaveSession()` aus. Keine echten Spielstände löschen.
-- Neue Spiel-, Bild-, Ton- und Platzierungswerte im Debug-Menü P zugänglich machen. Optionen für Blitzlicht und reduzierte Bewegung respektieren.
-- Die Beine drehen beim Laufen weiterhin sofort mit.
+## Ziel und feste Regeln
 
-## Arbeitsweise
-
+- Steam Deck: 1280 × 800, 60 fps, volle Controller-Bedienung, keine neuen Pflichteingaben ohne Controller-Belegung. Kein Android-Build.
+- Keine zusätzlichen `Rand`-Aufrufe zwischen `Roll` und Ende von `Layout`; Reihenfolge der Weltdaten und Tierindizes erhalten.
+- Gespeicherte Konstanten, Optionsschlüssel, `companyName`, `productName` und bestehende Speicherstände wahren. Nur der Knopf am Speicherterminal löst `SaveSession()` aus.
+- Optionen für Blitzlicht und reduzierte Bewegung respektieren.
+- „Quit Game“ warnt zuerst mit dem letzten Speicherzeitpunkt. Im Optionsmenü ist der rechte Arm nur beim Drücken zu sehen. Die Beine drehen beim Laufen sofort mit.
 - Auf Deutsch kurz und klar antworten. Kommentare Deutsch, Spieltexte Englisch.
-- Unity 6000.3.10f1 und Blender 5.3.1 headless. Unity-Tests mit `-batchmode`, alle Tests stumm.
-- Fern-Prüfungen einzeln nacheinander, auch bei Projektkopien. Sie teilen Editor-PlayerPrefs.
-- Android nur auf ausdrücklichen Auftrag bauen. `Game-Build/` nach Codeänderungen erneuern, sobald ein Build verlangt ist.
-- Ziel bleibt Steam Deck: 1280 × 800, 60 Bilder/s, volle Controller-Bedienung. Keine neuen Pflichteingaben ohne Controller-Belegung.
-- CSharpier für C#, `Fernlicht.WorldData.*.cs` ausnehmen. Vor einem Push fragen.
+- CSharpier auf geänderte C#-Dateien (`Fernlicht.WorldData.*.cs` ausnehmen). Fehlt das Werkzeug oder .NET SDK, nichts installieren, sondern melden.
+- Vor `git push` immer fragen.
 
-## Dokumentation
+## Hintergrundprozesse (kein Raustabben aus Vollbildspielen)
 
-- [BESTAND.md](BESTAND.md) Architektur und Quellstand · [ENTWICKLER.md](ENTWICKLER.md) Integration, Modellpipeline, Builds · [BUGFIXES.md](BUGFIXES.md) Prüfungen und offene Fehler · [Debugmenu.md](Debugmenu.md) Regler, Schaltflächen, Texte · [RUECKFRAGEN.md](RUECKFRAGEN.md), [POTENZIELLE-PROBLEME.md](POTENZIELLE-PROBLEME.md), [VORSCHLAEGE.md](VORSCHLAEGE.md) für Entscheidungen, Risiken, Ideen.
-- Nach Änderungen die betroffenen Dokumente einschließlich README nachführen. Status erst nach tatsächlicher Umsetzung und Prüfung aktualisieren. Keine Test- oder Build-Ergebnisse erfinden.
+- Unity, Blender, Python und Builds immer unsichtbar ohne Fokus-Übernahme starten: PowerShell `Start-Process ... -WindowStyle Hidden`, Python `creationflags=0x08000000`.
+
+## Unity-Prüfungen
+
+- Editor `E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe`, Projektpfad `Unity`. Immer `-batchmode`, stumm.
+- Einzeln nacheinander, nie parallel (gemeinsame Editor-PlayerPrefs, auch bei Projektkopien). Projekt darf nicht im Editor offen sein.
+- OHNE `-quit` (beenden sich selbst): `FernHolo.*`, `FernReload.Run`. Alle anderen MIT `-quit`.
+- `-nographics` nur, wenn keine Bilder gerendert werden (nicht bei `FernHolo`, `Show*`, `FernShot`, `FernUi`, `FernMenu`, `FernSky`, `FernPerf`; im Zweifel weglassen).
+- Höchstens 180 s. Ein Timeout gilt nicht als bestanden.
+- Nur Tests zum geänderten Feature (Zuordnung: [[ENTWICKLER]] Abschnitt 4). `FernCheck.Run` und `FernPerf.Run` nur auf Wunsch oder am Ende größerer Etappen.
+
+Vom Projektstamm aus, Tool-Timeout mindestens 200000 ms:
+
+```powershell
+$p = Start-Process "E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe" -ArgumentList '-batchmode -quit -nographics -projectPath Unity -executeMethod FernGear.CheckVoyageAlone -logFile Unity\Logs\check.log' -WindowStyle Hidden -PassThru
+$null = $p.Handle
+if (-not $p.WaitForExit(180000)) { $p.Kill(); "TIMEOUT" } else { "Exit $($p.ExitCode)" }
+Select-String -Path Unity\Logs\check.log -Pattern "BESTANDEN|FEHLER|error CS|Exception:"
+```
+
+## Abschluss
+
+- [[BUGFIXES]] (und [[README]], falls betroffen) erst nach bestandener Prüfung aktualisieren. Keine Test- oder Build-Ergebnisse erfinden.
+- `Game-Build/` erneuern, sobald ein spielbarer Stand verlangt oder eine Etappe abgeschlossen ist:
+  - Regelfall: `py -3 Tools/pack_windows.py` (`python3` gibt es hier nicht; braucht .NET SDK 8).
+  - Bei Shader-, Textur-, Szenen- oder Einstellungsänderungen, oder ohne SDK: Editor-Build wie oben mit `-buildTarget Win64 -executeMethod FernBuild.Windows -logFile Unity-Build.log`, mit `-quit -nographics`, im Hintergrund ohne 180-s-Grenze. `Unity-Windows-Build.cmd` nicht unsichtbar starten (`pause` bei Fehlern, anderer Editor-Pfad).
+
+## Dokumente
+
+- [[BESTAND]] Architektur und Stand · [[ENTWICKLER]] Integration, Modellpipeline, Builds · [[BUGFIXES]] Prüfungen, offene Fehler · [[Debugmenu]] Regler, Texte · [[RUECKFRAGEN]], [[POTENZIELLE-PROBLEME]], [[VORSCHLAEGE]] Entscheidungen, Risiken, Ideen.

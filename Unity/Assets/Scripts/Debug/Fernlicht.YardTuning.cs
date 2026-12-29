@@ -8,6 +8,11 @@ public sealed partial class Fernlicht
         // Daumen hoch nach dem Speichern
         public float thumbAngle = 2; // Winkel zur Hand, um 0 steht er senkrecht über der Faust (Grad)
         public float thumbLong = 1.25f; // Größe des gestreckten Daumens
+        public float thumbPopDelay = .25f; // Pause der geschlossenen Faust, bevor der Daumen hochgeht (s)
+        public float thumbPopTime = .3f; // so lange braucht er nach oben (s)
+        public float thumbBounce = 14; // Nachfedern (Grad)
+        public float thumbFace = 1; // Faust dreht sich zum Betrachter, 0 = nicht
+        public float thumbFill = .5f; // Eigenlicht der Hand, hoch = flacher
 
         // Wölfe greifen den wachen Inuit an
         public float siegeCount = 3; // so viele Wölfe, 0 = aus
@@ -47,15 +52,19 @@ public sealed partial class Fernlicht
         public float fenceHigh = 1.15f;
 
         // Schrottplatz: Autoleichen und Schrott
-        public float wreckCount = 26;
+        public float wreckCount = 34;
         public float wreckGapWide = .45f; // Platz zum Durchgehen neben jeder Leiche (m)
-        public float scrapPiles = 24;
-        public float scrapDrums = 16;
+        public float scrapPiles = 34;
+        public float scrapDrums = 22;
+        public float carTowers = 9; // gestapelte Autoleichen
+        public float wreckNoses = 8; // Wracks, die mit der Front im Schrott stecken
+        public float girderPiles = 12; // Haufen aus Trägern und Rohren
+        public float tyreStacks = 10;
         public float steamPipes = 9;
 
         // Schrottplatz: Dampf
         public float yardSteam = .95f; // Deckkraft, 0 = aus
-        public float steamVents = 46; // Stellen, aus denen es dampft
+        public float steamVents = 70; // Stellen, aus denen es dampft
         public float steamHigh = 4.2f;
         public float steamSize = 1.6f;
         public float steamPace = 1.15f; // m/s nach oben
@@ -92,6 +101,11 @@ public sealed partial class Fernlicht
     {
         yield return Cfg(PageTerminal, nameof(Tuning.thumbAngle), "Robot arm: thumb angle", "°", -60, 60);
         yield return Cfg(PageTerminal, nameof(Tuning.thumbLong), "Robot arm: raised thumb size", "x", .6f, 2);
+        yield return Cfg(PageTerminal, nameof(Tuning.thumbPopDelay), "Robot arm: thumb waits", "s", 0, 2);
+        yield return Cfg(PageTerminal, nameof(Tuning.thumbPopTime), "Robot arm: thumb goes up in", "s", .05f, 1.5f);
+        yield return Cfg(PageTerminal, nameof(Tuning.thumbBounce), "Robot arm: thumb bounce", "°", 0, 40);
+        yield return Cfg(PageTerminal, nameof(Tuning.thumbFace), "Robot arm: fist turns to you", "x", 0, 1);
+        yield return Cfg(PageTerminal, nameof(Tuning.thumbFill), "Robot arm: hand self-light", "x", 0, 1.5f);
 
         yield return Cfg(PageGuard, nameof(Tuning.siegeCount), "Wolves attacking the camp", "", 0, 3, whole: true);
         yield return Cfg(PageGuard, nameof(Tuning.siegeRing), "Wolves circle at", "m", 2, 14);
@@ -128,6 +142,10 @@ public sealed partial class Fernlicht
         yield return Cfg("Yard Scrap", nameof(Tuning.scrapPiles), "Small scrap piles", "", 0, 50, whole: true);
         yield return Cfg("Yard Scrap", nameof(Tuning.scrapDrums), "Oil drums", "", 0, 40, whole: true);
         yield return Cfg("Yard Scrap", nameof(Tuning.steamPipes), "Steam pipes", "", 0, 25, whole: true);
+        yield return Cfg("Yard Scrap", nameof(Tuning.carTowers), "Stacked wrecks", "", 0, 30, whole: true);
+        yield return Cfg("Yard Scrap", nameof(Tuning.wreckNoses), "Wrecks nose down", "", 0, 30, whole: true);
+        yield return Cfg("Yard Scrap", nameof(Tuning.girderPiles), "Girder piles", "", 0, 30, whole: true);
+        yield return Cfg("Yard Scrap", nameof(Tuning.tyreStacks), "Tyre stacks", "", 0, 30, whole: true);
 
         yield return Cfg("Yard Steam", nameof(Tuning.yardSteam), "Steam density", "", 0, 1);
         yield return Cfg("Yard Steam", nameof(Tuning.steamVents), "Steaming spots", "", 0, 90, whole: true);

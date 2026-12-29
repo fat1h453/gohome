@@ -1,10 +1,87 @@
+---
+tags:
+  - dokumentation
+  - go-home
+beschreibung: Prüfungen und offene Fehler
+---
+
 # Prüfstand und offene Unity-Regressionstests
 
-[Kontext](CLAUDE.md) · [Testumgebung](ENTWICKLER.md) · [Risiken](POTENZIELLE-PROBLEME.md)
+[[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
 **Statische Prüfung vom 28.12.2026** · 503 zusätzliche Einstellwerte sind eindeutig registriert, mit Verwendung im Quellcode, passender Menüseite und Vorgabe im Wertebereich. Die damals 37 (inzwischen 81) Modelle in `VoyageModels.bytes` haben gültige Indizes und endliche Koordinaten. Alle neu referenzierten Modell- und Klangnamen wurden gefunden. Eine separate stumme Blender-Vorschau umfasste 20 Einzelmodelle. Die Asset-GUIDs wurden auf Duplikate geprüft.
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
+
+## Prüfstand zu KI-Auftrag 01, 02, 03 und 09
+
+29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander. Auf Wunsch nur geprüft, `Game-Build/` wurde nicht erneuert.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.HeatShield` (neu) | Bestanden. Wüste ohne Wasserbogen, Verlust je Sekunde: Schild unten 4,18 HP, oben 2,65 HP (Grundschaden, `sprayBlock` 100) |
+| `FernHolo.Dial` (neu) | Bestanden. Drehrichtung, Lösen des Reglers, Zahleneingabe mit Löschen, Grenzen, Vorzeichen, Abbrechen |
+| `FernGear.CheckPlanAlone`, `CheckVoyageAlone` | 80 und 32 Prüfungen erfolgreich, 0 Fehler |
+| `FernUi.Run` | Exit-Code 0 |
+| `FernHolo.Menu` | Bestanden. 108 Seiten, 2145 Regler, 334 Texte |
+| `FernMenu.Run` | Exit-Code 0 mit `-quit`. Bilder nicht angesehen |
+| `FernCheck.Run` | Zwei Läufe, je eine Meldung: „der Jeti wartet die kürzeste Zeit nicht ab“. Schon aus früheren Prüfständen bekannt, Ursache nicht untersucht. Während des zweiten Laufs wurde `StructureModels.bytes` neu gebaut |
+
+`FernMenu.Run` braucht wie `FernUi.Run` die Option `-quit`, sonst bleibt Unity offen.
+
+**Offen.** 01: Takt, Funken, Aussehen und Klang. 02: Lage und Aussehen des Reglers, Controller-Ablauf der Zahleneingabe, Klang. 03: Bildvergleich nach Apply. Für alle vier: Build und Steam Deck.
+
+## Prüfstand zu KI-Auftrag 05 (Himmel, Erde und Hand)
+
+29.12.2026, Unity 6000.3.10f1 unter Windows, Batchmodus, alle Läufe einzeln nacheinander. `Game-Build/` wurde dafür nicht erneuert.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernSky.Check` (neu) | 15 Prüfungen erfolgreich, 0 Fehler: alle 11 Modelle geladen, Blick nach dem Aufwachen zur Erde, Hand-Geste 1,6 bis 5,0 s. Bilder angesehen: Erde, Wolken, Sterne, Flugobjekte mit Streifen, erhobener Arm |
+| `FernGear.CheckCapsuleAlone`, `CheckVoyageAlone` | 165 und 32 Prüfungen erfolgreich, 0 Fehler |
+| `FernHolo.Menu` | Bestanden. 109 Seiten, 2162 Regler |
+| `FernCheck.Run` | Ohne Fehlermeldung |
+| `FernPerf.Run` | 3,9 bis 7,7 ms je Bild bei 1280 × 800 auf dem Entwicklungsrechner |
+
+Der gemalte Ringplanet im Himmelsshader ist entfernt. Die Erde steht in allen Außenwelten am Horizont, Bäume und Berge verdecken sie je nach Standort.
+
+**Offen.** Bildzeit auf einem Steam Deck, Drehsinn der Erde und Bewegungen am laufenden Spiel, Durchlauf von Hand, reduzierte Bewegung nach Augenschein.
+
+## Prüfstand zu KI-Auftrag 04 (Inuit)
+
+29.12.2026, Blender 5.3.1 headless und Unity 6000.3.10f1 unter Windows, Batchmodus, alle Unity-Läufe einzeln nacheinander. `Game-Build/` wurde dafür nicht erneuert.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Blender, alt gegen neu | Silhouette, Farben und Kleidung gleich, Flächen runder. Drehpunkte unverändert, Maße bis auf rund 2 cm gleich (`harness2` vorn 4 cm flacher). Von 29 Modellen in `StructureModels.bytes` weichen nur die 8 Inuit-Modelle ab |
+| Korrektur | Helle Büschel des Kragens stachen durch den Kinnbart. Kragen vorn bis zu 3 cm tiefer, neu exportiert |
+| `FernGear.CheckRescueAlone` | 143 Prüfungen erfolgreich, 0 Fehler |
+| `FernPerf.Run` | 4,1 bis 8,0 ms je Bild bei 1280 × 800 auf dem Entwicklungsrechner. Der Lauf stellt den Inuit nicht gezielt ins Bild |
+
+Der ganze Inuit hat jetzt 75.174 statt 6.798 Dreiecke (Figur im Schneeanzug rund 81.000). Ein Fernmodell hat er nicht.
+
+**Offen.** Bildzeit mit dem Inuit im Bild auf einem Steam Deck, Ansicht im Spiel samt Winken, Reiben und Rettungsarm. Reicht die Bildrate nicht, zuerst den Pelz in `inuit_forms.py` gröber teilen.
+
+## Prüfstand zu Daumen, Schrottbergen, Quit-Warnung und Menüarm
+
+29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.ThumbLive`, `FernHolo.Thumb` | Bilder angesehen: Der Daumen klappt sichtbar aus der Faust nach oben |
+| `FernHolo.QuitWarning` | Warnung mit „Last saved at“, Datum, Uhrzeit und beiden Knöpfen. Schließen des Menüs verwirft sie |
+| `FernHolo.Menu` | Im Ruhezustand kein Arm im Bild, beim Zusammenziehen Daumen und Zeigefinger. Debug-Menü 106 Seiten, 2115 Regler, 325 Texte |
+| `FernHolo.Yard`, `FernHolo.Wake` | Bestanden mit den neuen Schrottmodellen |
+| `FernHolo.Siege`, `Shield`, `Range`, `Eyes`, `Glow`, `Ape`, `Snail` | Bestanden. `Siege` brach einmal ohne Ausgabe beim Start ab und bestand bei der Wiederholung |
+| `FernHolo.Kangaroo` | Wacklig, auch auf dem unveränderten Stand: je drei Läufe alt und neu im Wechsel, alt 2 und neu 2 mit Fehlern |
+| `FernEnding.CheckAlone` | Einmal „bei der Begrüßung fehlt lizard“, die Wiederholung bestand, ebenso der unveränderte Stand. Ursache nicht untersucht |
+| `Check…Alone` in `FernGear`, `FernWild`, `FernBlows`, `FernNight`, `FernTerminal`, `FernCheck.Run` | Ohne Fehler |
+| `FernUi.Run` | Ende mit Exit-Code 0 |
+| `Game-Build/` | Mit `FernBuild.Windows` gebaut, 20 s mit `-batchmode` gestartet, keine Ausnahme im Protokoll |
+
+Hinweis für Prüfläufe: `FernWild`, `FernBlows`, `FernNight`, `FernTerminal`, `FernCheck.Run`, `FernEnding` und `FernUi.Run` brauchen `-quit`, sonst bleibt Unity nach bestandener Prüfung offen.
+
+Offen: Bildrate und Bedienung auf einem Steam Deck über Proton, ein Durchlauf von Hand mit Controller.
 
 ## Prüfstand zu Schrottplatz, Schild und Wölfen
 
@@ -298,7 +375,7 @@ Offen: In zwei dieser Welten war beim Dank nach 7 s noch eine Eidechse unterwegs
 
 ## Korrektur des Trollversatzes
 
-Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. Jetzt übernimmt die Methode zuerst die fixierte Lage samt Winkel und setzt `TrollOut`. `SessionData` enthält die drei Werte unabhängig vom Schildbesitz. Bei älteren Spielständen mit Schild dient einmalig die bisherige Lagerposition als Ersatz. Siehe [Plan 1](KI-PLAN.md).
+Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. Jetzt übernimmt die Methode zuerst die fixierte Lage samt Winkel und setzt `TrollOut`. `SessionData` enthält die drei Werte unabhängig vom Schildbesitz. Bei älteren Spielständen mit Schild dient einmalig die bisherige Lagerposition als Ersatz. Siehe [[KI-PLAN|Plan 1]].
 
 ## Wrack und Troll
 
@@ -364,3 +441,34 @@ Der erreichte Stand steht oben. Noch offen:
 - Prüfen, dass ausgenommene Modelle und ihre Animationen unverändert geladen werden.
 - Weltitems auf korrekte Darstellung und Aufhebbarkeit prüfen.
 - Bildzeit, Lesbarkeit und Controller-Bedienung auf Steam Deck prüfen. Android bleibt für diesen Auftrag ausgenommen.
+
+## KI-Auftrag · Bugs 03 und 09 (umgesetzt, Prüfung offen)
+
+- **03 · Auflösung macht dunkel** · Nach dem Apply wird jetzt Schattenbild und Schlüsselwort neu gesetzt (`KeepScreen` ruft `ApplyQuality` auf). Helligkeit noch nicht verglichen. Prüfung: Auflösung wechseln, übernehmen, Farben vergleichen.
+- **09 · Schild absorbiert Hitze nicht** · Der zusätzliche Wüstenhitzeschaden wird jetzt schon bei angehobenem Schild abgefangen (`ShieldRaised`), nicht erst beim Zielen mit Wasserbogen. `FernHolo.HeatShield` bestanden. Offen am Gerät: Schild hoch, Wasserspray, Schaden vergleichen.
+
+## KI-Auftrag · 01 Iglu und Kochtopf (umgesetzt, Prüfung offen)
+
+- **Modelle:** `cookPot`, `flintStone`, `potDisplay`, `potFish` in `Blender/world_sites.py`, neu gebaut in `WorldModels.bytes` (266 Modelle). Die Namen sind passend zum Code gebaut. Das Format `.bytes` enthält keine Kollision. Der Topf ist nach dem jetzigen Stand durchlaufbar, Kollisionsvorschlag: Quader 1,0 × 0,8 × 1,0 ab Topfunterseite.
+- **Leuchtfarben:** Die drei Modelle stehen in `GlowKinds()` beim Regler `glowIgloo`.
+- **Logik:** Hunger und Magenknurren, Feuer-Takt mit Funken und Feuerausbruch, schwebender Topf in `World/Fernlicht.IglooPot.cs`. Regler auf den Seiten "Inuit" und "Cook Pot". In Unity übersetzt, Ablauf am Iglu nicht angesehen.
+- **Offen:** Aussehen und Klang, Takt, Ansicht bei 1280 × 800 und Steam Deck. Mikrowellentür ist fest, eine Animation bräuchte ein eigenes Modell mit Scharnier. Fernmodelle fehlen. `Game-Build` nicht erneuert.
+
+## KI-Auftrag · 02 Drehregler und Zahleneingabe (umgesetzt, Prüfung offen)
+
+- **Modelle:** `dialKnob` und `dialArm` in `Blender/build_menu_touch.py`, exportiert nach `TouchModels.bytes` (27 Modelle).
+- **Logik:** `UI/Fernlicht.Dial.cs` (Ansaugen, Drehen, Knarren) und `UI/Fernlicht.NumberEntry.cs` (Zahleneingabe). Controller: Y öffnet, Steuerkreuz wählt, A drückt, X löscht, Y übernimmt, B oder Start bricht ab. Debug-Seite "Menu Dial".
+- **Nachgebessert:** Die Seiten "Cook Pot" und "Menu Dial" fehlten in `ToolPages` und wären im Menü P unsichtbar gewesen. Eingetragen.
+- **Geprüft:** Alle Scripts kompilieren mit dem csc aus Unity 6000.3.10f1. `FernHolo.Dial` bestanden.
+- **Offen:** Lage und Spiegelung des Reglers bei 1280 × 800 (gerechnet ragt er etwa 26 px ins Fenster), Klang, Controller-Ablauf im Spiel, Länge der Hinweiszeile, Steam Deck.
+
+## KI-Auftrag · 06, 07, 08, 10, 11 (umgesetzt, 29.12.2026)
+
+- **06 · Backflip** · Beim Start aus dem Figureneditor springt der Roboter mit Rückwärtssalto auf das Flugzeug, bei reduzierter Bewegung ohne Salto. Regler auf "Robot Launch". `FernGear.CheckCapsuleAlone` bestanden (168 Prüfungen), Testbilder angesehen.
+- **07 · Känguru** · Pogo-Stick-Füße (`build_kangaroo.py`), nach dem Rope Drop Boxtraining am Baum. Regler "Kangaroo Rope" und "Kangaroo Boxing". `FernHolo.Kangaroo` und `FernHolo.KangarooBoxing` bestanden.
+- **08 · Debug-Menü** · Seiten in Überpunkte sortiert. `FernHolo.DebugGroups` bestanden. Ohne Regler bleibt nur `keyTravel`, der Wert wird nirgends benutzt.
+- **09** war bereits umgesetzt, siehe oben.
+- **10 · Motorrad** · Abwürgen, Schläge mit Inuit, Drift, Aufsitzen, Rampe aus Motorhauben, Sprung über den Zaun (`Story/Fernlicht.Motorbike.cs`). `FernHolo.Motorbike` und `FernHolo.Yard` bestanden.
+- **11 · Highway und Großstadt** · Modelle in `HighwayModels.bytes` (`Blender/build_highway.py`), am Ende "To be continued", ein Knopf führt zurück auf den Schrottplatz.
+- **Gesamtabnahme:** `FernUi.Run` (155 Punkte ok), `FernCheck.Run` (alles in Ordnung, 350 s), `FernPerf.Run` (4,1 bis 7,9 ms je Bild am Entwicklungsrechner). `Game-Build/` neu gebaut und 20 s gestartet, keine Fehler im Protokoll.
+- **Offen:** Alles am Steam Deck (60 Bilder/s, Controller-Ablauf, Lesbarkeit), Klang von Motorrad und Boxen. Der Zustand des Motorrads wird nicht gespeichert. Highway und Stadt misst `FernPerf` nicht. CSharpier ist hier nicht installiert.

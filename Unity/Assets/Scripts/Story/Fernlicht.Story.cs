@@ -357,6 +357,8 @@ public sealed partial class Fernlicht
             PunchFolk();
         else if (story == StoryShip)
             PunchCrew();
+        else if (InYard)
+            PunchBike();
     }
 
     bool SnowballHitsStory(Vector3 delta) =>

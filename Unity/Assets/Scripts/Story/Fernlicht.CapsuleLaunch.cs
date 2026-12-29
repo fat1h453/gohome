@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Start aus dem Figureneditor: Der Kapselroboter schließt seinen Bauch, wählt am Unterarm das Flugzeug, salutiert,
-// legt sich bäuchlings auf das Dach und fliegt als zusätzliches Triebwerk mit. Danach beginnt die Absturzsequenz. Jede Taste überspringt den Ablauf. Gezeichnet in
+// springt per Rückwärtssalto bäuchlings auf das Dach und fliegt als zusätzliches Triebwerk mit. Danach beginnt die Absturzsequenz. Jede Taste überspringt den Ablauf. Gezeichnet in
 // Rendering/Fernlicht.CapsuleBot.cs, Regler: Debug-Seite Robot Launch.
 public sealed partial class Fernlicht
 {
@@ -13,6 +13,7 @@ public sealed partial class Fernlicht
     float BotSaluted => BotSalutes + cfg.botSaluteTime; // Hand ist wieder unten
     float BotShipCome => BotSaluted + .1f; // Flugzeug taucht auf
     float BotDocked => BotShipCome + 2; // Roboter liegt auf dem Dach
+    float BotJump => BotDocked - Mathf.Clamp(cfg.botFlipTime, .8f, 2); // Absprung zum Salto
     float BotLeave => BotDocked + .35f;
     float BotGone => BotLeave + 1.3f; // Bild ist dunkel, der Absturz beginnt
     const float BotShipYaw = -.75f; // Flugrichtung
@@ -60,6 +61,8 @@ public sealed partial class Fernlicht
             Sound("jet", .5f * cfg.botVolume * Min(1.5f, cfg.botLieThrust)); // seine eigenen Düsen
         if (Passed(BotShipCome + .3f))
             Sound("jet", .6f * cfg.botVolume);
+        if (Passed(BotJump))
+            Sound("botServo", .8f * cfg.botVolume);
         if (Passed(BotDocked))
             Sound("magnetClang", .6f * cfg.botVolume);
         bool pressed =
@@ -101,6 +104,8 @@ public sealed partial class Fernlicht
         LaunchCamera(home, focus, d, ship);
         View(cx, cy, cz, ang, pan, 0, fov);
         Obj("sky", cx, cy, cz, 0, 1);
+        if (!BeyondCastle)
+            DrawHeaven();
         UpdateScreenEffects(aspect);
         Vector3 key = DrawCapsuleBot(root, pose);
         if (launchTime < BotSealed)
@@ -120,7 +125,11 @@ public sealed partial class Fernlicht
         float t = launchTime,
             raise = LaunchPart(BotSealed, BotArmUp) * (1 - LaunchPart(BotCalled + .15f, BotCalled + .8f)),
             tap = LaunchPart(BotSealed + .3f, BotTaps[0] - .05f) * (1 - LaunchPart(BotCalled + .1f, BotCalled + .5f)),
-            turn = LaunchPart(BotDocked - 1.25f, BotDocked);
+            turn = LaunchPart(BotJump, BotDocked);
+        // Rückwärtssalto im Flug, bei reduzierter Bewegung nur der normale Sprung
+        float flips = mild ? 0 : Mathf.RoundToInt(cfg.botFlips),
+            flip = Smooth01(Sat((turn - .08f) / .84f)),
+            tuck = flips > 0 ? cfg.botFlipTuck * Sin(flip * 3.141593f) : 0;
         p.door = 1 - LaunchPart(.12f, BotSealed - .05f);
         p.blink *= 1 - Sat(t * 2);
         p.leg *= 1 - LaunchPart(BotDocked - .6f, BotDocked);
@@ -159,6 +168,10 @@ public sealed partial class Fernlicht
         p.right = Vector3.Lerp(p.right, lying.right, settle) + new Vector3(.4f, 0, 0) * Sin(settle * 3.141593f);
         p.headTurn = Lerp(p.headTurn, 0, settle);
         p.headTilt = Lerp(p.headTilt, lying.headTilt, settle);
+        // Im Salto zieht er Arme und Beine an den Rumpf
+        p.left = Vector3.Lerp(p.left, new Vector3(-.95f, 1.35f + BotRise, 1.25f), tuck);
+        p.right = Vector3.Lerp(p.right, new Vector3(.95f, 1.35f + BotRise, 1.25f), tuck);
+        p.leg = Lerp(p.leg, -2.4f, tuck);
 
         Quaternion course = Rotation(BotShipYaw, 0, 0);
         float come = 1 - Mathf.Pow(1 - Sat((t - BotShipCome) / (BotDocked - BotShipCome)), 2.2f),
@@ -178,10 +191,14 @@ public sealed partial class Fernlicht
         }
         // Er hebt ab, kippt nach vorne und sinkt auf den Platz, an dem das Flugzeug gleich steht
         Matrix4x4 bed = BotOnShip(Matrix4x4.TRS(dock, course, Vector3.one));
-        Quaternion upright = Rotation(3.141593f + (BotShipYaw + 3.141593f) * Sat(turn * 1.6f), 0, 0),
-            tilt = Quaternion.Slerp(upright, bed.rotation, Smooth01(Sat((turn - .3f) / .7f)));
+        Quaternion yaw = Rotation(3.141593f + (BotShipYaw + 3.141593f) * Sat(turn * 1.6f), 0, 0);
+        // Vorneigen in die Liegelage, davon abgezogen die ganzen Umdrehungen nach hinten
+        float lean = (90 - cfg.botLieTilt) * Smooth01(Sat((turn - .3f) / .7f));
+        Quaternion tilt = yaw * Quaternion.Euler(lean - 360 * flips * flip, 0, 0);
+        // Kurz in die Knie vor dem Absprung
+        float dip = mild ? 0 : .3f * Sin(LaunchPart(BotJump - .3f, BotJump + .05f) * 3.141593f);
         Vector3 middle = Vector3.Lerp(home + Vector3.up * BotMiddle, bed.MultiplyPoint3x4(Vector3.up * BotMiddle), turn)
-            + Vector3.up * (1.5f * Sin(turn * 3.141593f));
+            + Vector3.up * ((flips > 0 ? cfg.botFlipHigh : 1.5f) * Sin(turn * 3.141593f) - dip);
         root = Matrix4x4.TRS(middle, tilt, Vector3.one) * Matrix4x4.Translate(Vector3.down * BotMiddle);
     }
 

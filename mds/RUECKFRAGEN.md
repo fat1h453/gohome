@@ -1,6 +1,13 @@
+---
+tags:
+  - dokumentation
+  - go-home
+beschreibung: Entscheidungen und Annahmen
+---
+
 # Festlegungen und noch offene Entscheidungen
 
-[Kontext](CLAUDE.md) · [Aktueller Hauptplan](KI-PLAN.md) · [Technische Grenzen](ENTWICKLER.md)
+[[CLAUDE|Kontext]] · [[KI-PLAN|Aktueller Hauptplan]] · [[ENTWICKLER|Technische Grenzen]]
 
 Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere gestalterische Entscheidung. Alle Zahlen in den KI-Plänen sind einstellbare Ausgangswerte, sofern sie nicht ausdrücklich den vorhandenen Quellstand beschreiben.
 
@@ -120,3 +127,10 @@ KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt,
 - Gespeichert wird weiterhin nur am Terminal neben dem Wrack.
 - „To be continued“ erscheint nach der Freigabe für 5 s.
 - Die Westerngitarre beginnt schon mit der Bergung durch den Autokran.
+
+## Auslegungen zu Daumen, Warnung und Menühand
+
+- „Arm soll nicht zu sehen sein. Nur beim Klicken“: Zwischen zwei Eingaben ist keine Hand im Bild. Bei jeder Eingabe, auch mit dem Controller, kommt sie kurz. Das Schlagen nach Apply bleibt 3 s.
+- „Vollbild-Wischgeste“ meint die Zweifinger-Geste beim Umschalten von Fullscreen.
+- Die Warnung erscheint bei jedem Quit, auch direkt nach dem Speichern. Die Auswahl liegt zuerst auf „Oh sh#@“.
+- Punkt 9 des Auftrags war leer.

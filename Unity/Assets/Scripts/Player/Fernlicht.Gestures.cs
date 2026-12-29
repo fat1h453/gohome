@@ -15,9 +15,11 @@ public sealed partial class Fernlicht
     const int GestureGreet = 5; // dem Inuit winken
     const int GestureSnatch = 6; // Biene mit beiden Händen fangen
     const int GestureGive = 7; // Fisch überreichen
+    const int GestureEarth = 9; // nach der Bruchlandung die Hand zur Erde strecken
+    float earthWait = -1; // Sekunden bis dahin, negativ = steht nicht an
 
     // Dauer je Geste in Sekunden
-    static readonly float[] gestureSeconds = { 0, 1.15f, 1.9f, 2.2f, 2.8f, 1.3f, .8f, 1.7f, .9f };
+    static readonly float[] gestureSeconds = { 0, 1.15f, 1.9f, 2.2f, 2.8f, 1.3f, .8f, 1.7f, .9f, 3.4f };
 
     int gesture = GestureNone;
     float gestureClock = 0; // Sekunden seit Beginn der Geste
@@ -118,6 +120,7 @@ public sealed partial class Fernlicht
                 );
             }
         }
+        UpdateEarthReach(dt);
         UpdateFishing(dt, jumped);
         bodyHand = hand;
         bodyCatch = catchTime;
@@ -128,6 +131,24 @@ public sealed partial class Fernlicht
         bodyGlove = GloveWorn;
         bodyStinger = stinger;
     }
+
+    /// <summary>Startet nach dem Aufwachen die Geste zur Erde, sobald der erste Gruß vorbei ist.</summary>
+    void UpdateEarthReach(float dt)
+    {
+        if (earthWait < 0 || state != StatePlaying)
+            return;
+        earthWait = Max(0, earthWait - dt);
+        if (earthWait > 0 || gesture != GestureNone || !grounded)
+            return;
+        earthWait = -1;
+        if (cfg.earthReachTime <= 0)
+            return;
+        gestureSeconds[GestureEarth] = cfg.earthReachTime;
+        StartGesture(GestureEarth, EarthSpot(), null);
+    }
+
+    /// <summary>Punkt in Richtung der Erde, von der Schulter der Figur aus.</summary>
+    Vector3 EarthSpot() => new Vector3(bodyX, bodyY + 1.3f, bodyZ) + EarthWay() * 4;
 
     /// <summary>Wie weit der Handschuh über die Hand gezogen ist, 0 bis 1.</summary>
     float GlovePulled(float t) =>
@@ -267,6 +288,18 @@ public sealed partial class Fernlicht
                 hipFront.goal += .12f * snatch * still;
                 break;
             }
+            case GestureEarth:
+            {
+                float reach = Track(waveTrack, t);
+                // Etwas höher und nach außen als die Blickrichtung, sonst verdeckt der Körper den Arm von hinten
+                Vector3 toward = new Vector3(bodyX, bodyY + 1.3f, bodyZ)
+                    + SkyWay(cfg.earthBearing + cfg.earthReachSide, cfg.earthHeight + cfg.earthReachLift) * 4;
+                ReachFor(1, toward, reach);
+                torsoLean.goal -= .12f * reach * still;
+                torsoTwist.goal += turn * .5f * reach;
+                headNod.goal -= .22f * reach;
+                break;
+            }
             case GestureGive:
             {
                 float give = Track(giveTrack, t);
@@ -288,6 +321,11 @@ public sealed partial class Fernlicht
         {
             target = torsoMatrix.MultiplyPoint3x4(new Vector3(.13f, .3f, .6f));
             return t < .85f;
+        }
+        if (gesture == GestureEarth)
+        {
+            target = EarthSpot();
+            return t < .9f;
         }
         if (gesture == GestureSuit)
             return false;

@@ -634,6 +634,65 @@ public static partial class FernHolo
             NoLook();
         });
 
+    /// <summary>Nach dem Rope Drop boxt es an einem Baum, die Pogo-Füße bleiben über dem Boden.</summary>
+    public static void KangarooBoxing() =>
+        Play(() =>
+        {
+            Set("dayMode", 1);
+            Set("daylight", 1f);
+            object e = Beast("kangaroo");
+            Stand(F(e, "ox"), F(e, "oz") + 25, 3.14f);
+            Sim(.3f);
+            Set("ropeDropped", true);
+            Set("ropeCarrier", null);
+            var at = new Dictionary<string, Matrix4x4>();
+            Action<string, Matrix4x4> probe = (id, m) => at[id] = m;
+            Sim(12);
+            object tree = Of(e, "punchTree");
+            Expect(tree != null, "findet einen Baum");
+            Expect((bool)Of(e, "boxing"), "steht und boxt");
+            if (tree != null)
+            {
+                float gap = new Vector2(F(tree, "x") - F(e, "x"), F(tree, "z") - F(e, "z")).magnitude;
+                Expect(gap < 2.5f, $"steht {gap:0.00} m vor der Stammmitte");
+            }
+            var shots = new List<Color32[]>();
+            float low = 9;
+            for (int i = 0; i < 16; i++)
+            {
+                Sim(.14f);
+                Look(e, 1.4f, 3.2f);
+                typeof(Fernlicht).GetField("drawProbe", Any).SetValue(null, probe);
+                shots.Add(Render());
+                typeof(Fernlicht).GetField("drawProbe", Any).SetValue(null, null);
+                Expect(!at.ContainsKey("kangRope"), "kein Seil mehr");
+                float sole = at["kangPad"].MultiplyPoint3x4(new Vector3(0, -.05f, 0)).y;
+                low = Mathf.Min(low, sole - F(e, "y"));
+            }
+            Expect(low > -.06f && low < .12f, $"Gummifuß tiefstens {low * 100:0} cm über dem Boden");
+            Sheet("boxen", shots);
+            NoLook();
+        });
+
+    /// <summary>Jede Seite des Debug-Menüs steht in genau einem Überpunkt, keine unter Other.</summary>
+    public static void DebugGroups() =>
+        Play(() =>
+        {
+            var statics = BindingFlags.Static | BindingFlags.NonPublic;
+            var pages = (string[])typeof(Fernlicht).GetField("ToolPages", statics).GetValue(null);
+            var order = (int[])typeof(Fernlicht).GetField("toolOrder", statics).GetValue(null);
+            var groups = (Array)typeof(Fernlicht).GetField("toolGroups", statics).GetValue(null);
+            var seen = new HashSet<int>(order);
+            Expect(order.Length == pages.Length && seen.Count == pages.Length, $"{seen.Count} von {pages.Length} Seiten einsortiert");
+            foreach (object group in groups)
+            {
+                var type = group.GetType();
+                var title = (string)type.GetField("Item1").GetValue(group);
+                var inside = (int[])type.GetField("Item2").GetValue(group);
+                Expect(inside.Length <= 18 && !title.StartsWith("Other"), $"{title}: {inside.Length} Seiten");
+            }
+        });
+
     static void Look(object e, float turn, float gap)
     {
         float side = F(e, "dir") + turn;

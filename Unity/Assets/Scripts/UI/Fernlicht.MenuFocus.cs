@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Menüelemente, die mit Maus, Touch und Controller funktionieren.
 // Steuerkreuz oder linker Stick wählen aus, A bestätigt, links und rechts ändern Regler,
-// X setzt einen Regler zurück, die Schultertasten wechseln die Seite.
+// X setzt einen Regler zurück, Y tippt seinen Wert ein, die Schultertasten wechseln die Seite.
 public sealed partial class Fernlicht
 {
     List<Rect> menuItems = new List<Rect>(); // Elemente des letzten Bildes in Bildschirmpunkten
@@ -24,7 +24,7 @@ public sealed partial class Fernlicht
     /// <summary>Wertet Richtung und Tasten für Menüs aus, mit Wiederholung bei gehaltener Richtung.</summary>
     void ReadMenuPad(Vector2 direction, float dt)
     {
-        menuSubmit = menuReset = false;
+        menuSubmit = menuReset = menuNumber = false;
         menuAdjust = menuTab = 0;
         if (state == StatePlaying && !debugOpen)
         {
@@ -33,6 +33,7 @@ public sealed partial class Fernlicht
         }
         menuSubmit = Down(PadA);
         menuReset = Down(PadX);
+        menuNumber = Down(PadY);
         menuTab = (Down(PadRightBumper) ? 1 : 0) - (Down(PadLeftBumper) ? 1 : 0);
         Vector2 step =
             direction.magnitude < .5f ? Vector2.zero
@@ -106,6 +107,11 @@ public sealed partial class Fernlicht
         {
             menuPage = page;
             menuFocus = 0;
+            if (!numberOpen && numberReturn >= 0)
+            {
+                menuFocus = numberReturn; // nach der Zahleneingabe wieder auf der Zeile
+                numberReturn = -1;
+            }
             menuItems.Clear();
         }
         if (Event.current.type != EventType.Repaint)
@@ -125,7 +131,7 @@ public sealed partial class Fernlicht
         menuItems = menuBuild;
         menuBuild = swap;
         menuFocus = Mathf.Clamp(menuFocus, 0, Mathf.Max(0, menuItems.Count - 1));
-        menuSubmit = menuReset = false;
+        menuSubmit = menuReset = menuNumber = false;
         menuAdjust = menuTab = 0;
     }
 
@@ -245,23 +251,21 @@ public sealed partial class Fernlicht
         value = GUI.HorizontalSlider(area, value, low, high, GUIStyle.none, sliderKnob);
         if (integer && value != before)
             value = Mathf.Round(value);
-        Vector2 Grip(float at) =>
-            new Vector2(
-                area.x + (area.width - knob) * Mathf.InverseLerp(low, high, at) + knob * .5f,
-                area.center.y
-            );
-        if (value != before)
-            ShowTouch(TouchDrag, Grip(value), Grip(value));
+        DialTurn(area, (value - before) / (high - low));
         if (!focus)
             return value;
         DrawFocus(area);
         if (menuReset && factory.HasValue)
+        {
+            DialTurn(area, (factory.Value - value) / (high - low));
             return factory.Value;
+        }
         if (menuAdjust == 0)
             return value;
         float step = integer ? Max(1, Mathf.Round((high - low) * .025f)) : (high - low) * .025f;
+        before = value;
         value = Mathf.Clamp(value + menuAdjust * step, low, high);
-        ShowTouch(TouchDrag, Grip(before), Grip(value));
+        DialTurn(area, (value - before) / (high - low));
         return value;
     }
 

@@ -31,6 +31,11 @@ public sealed partial class Fernlicht
                 roll = .096f * Sin(clock * 38) * Sat(4.5f - sceneTime);
             return;
         }
+        if (InYard && OnBikeSeat)
+        {
+            BikeCamera();
+            return;
+        }
         FollowFlight();
         FollowStory();
         float len = DragonCamera(cfg.distance - zoom * 1.6f);

@@ -543,6 +543,111 @@ def branch():
     return m
 
 
+# ---------------------------------------------------------------- Schwebender Kochtopf neben dem Iglu
+def cook_pot():
+    """Kochtopf, Ursprung Mitte Unterseite, vorne +z. Oben eine schraege Mikrowellentuer (+20 Grad nach vorne), dahinter
+    bei (0, .70, -.29) der Sockel fuer potDisplay. Radius ohne Griffe .50, Hoehe .79. Gezeichnet in
+    World/Fernlicht.IglooPot.cs."""
+    m = W("cookPot", 41)
+    prof = [(0, .01), (0, .30), (.03, .38), (.10, .455), (.22, .495), (.36, .49), (.46, .465), (.48, .50), (.52, .505), (.55, .47), (.58, .40), (.60, .01)]
+    m.lathe((0, 0, 0), (0, 1, 0), prof, lambda j, i, p: DARK if j < 3 else mix(COPPER2, COPPER, .4) if j == 3 else TEAL if j < 7 else BRASS if j < 9 else TEAL2, 60)
+    m.torus((0, .13, 0), (0, 1, 0), .468, .022, COPPER, 60, 9)
+    for i in range(12): m.ell(polar((i + .5) * tau / 12, .503, .50), (.018, .018, .018), dim(BRASS, 1.1), 10, 7)
+    for s in (-1, 1):
+        for z in (-.11, .11): m.ell((s * .485, .36, z), (.045, .05, .045), COPPER, 14, 10)
+        m.tube(smooth([(s * .49, .36, -.11), (s * .60, .37, -.09), (s * .625, .375, 0), (s * .60, .37, .09), (s * .49, .36, .11)], 5), .024, BRASS, 12)
+    m.port((0, .29, .487), (0, 0, 1), .085, HOT, BRASS, .035)
+    m.lathe((0, .56, -.29), (0, 1, 0), [(0, .13), (.05, .12), (.09, .085), (.14, .08), (.14, .01)], lambda j, i, p: COPPER if j < 2 else BRASS, 30)
+    # Mikrowelle: Gehaeuse mit Tuer, Lochblech im Fenster, vom Betrachter vor dem Topf aus rechts (-x) Griff und Tasten
+    m.m = hf.T(0, .605, .10) @ hf.RX(.35)
+    m.rbox((0, -.025, 0), (.66, .21, .46), .035, CREAM, 5)
+    m.rbox((.075, .078, 0), (.47, .035, .41), .015, STEEL, 4)
+    m.rbox((.095, .093, 0), (.37, .022, .32), .010, DARK, 4)
+    m.rbox((.095, .101, 0), (.33, .014, .28), .006, (116, 62, 34), 3)
+    for a in range(9):
+        for b in range(7): m.ell((.095 + (a - 4) * .035, .108, (b - 3) * .036), (.010, .003, .010), HOT, 8, 5)
+    m.tube(smooth([(-.128, .09, -.15), (-.128, .135, -.13), (-.128, .14, 0), (-.128, .135, .13), (-.128, .09, .15)], 4), .014, BRASS, 11)
+    for z in (-.13, .13): m.tube([(.317, .083, z - .04), (.317, .083, z + .04)], .016, COPPER, 11)
+    m.rbox((-.240, .078, 0), (.125, .022, .39), .008, NAVY, 3)
+    m.rbox((-.240, .090, -.145), (.095, .012, .055), .005, GLOW, 3)
+    for a in (-1, 0, 1):
+        for b in range(3): m.rbox((-.240 + a * .032, .092, -.075 + b * .036), (.022, .014, .024), .004, CREAM, 2)
+    m.lathe((-.240, .085, .11), (0, 1, 0), [(0, .046), (.022, .042), (.028, .034), (.029, .01)], lambda j, i, p: COPPER, 26)
+    m.rbox((-.240, .117, .092), (.010, .008, .034), .003, CREAM, 2)
+    m.m = hf.T(0, 0, 0)
+    return m
+
+
+def flint_stone():
+    """Feuerstein, Ursprung in der Mitte, Schlagflaeche auf x = +.07. Das Spiel zeichnet ihn zweimal, einmal gewendet."""
+    m = W("flintStone", 42)
+    rows = [(-.085, .022), (-.070, .052), (-.030, .070), (.018, .066), (.052, .046), (.070, .026)]
+    rings = []
+    for j, (x, r) in enumerate(rows):
+        turn = .45 * (j % 2)
+        rings.append([(x, r * m.r.uniform(.86, 1.14) * sin(tau * i / 7 + turn), 1.12 * r * m.r.uniform(.86, 1.14) * cos(tau * i / 7 + turn)) for i in range(7)])
+    # Kreiderinde hinten, dunkler Feuerstein, helle Bruchkante an der Schlagflaeche
+    m.loft(rings, lambda j, i, p: CREAM if j == 0 else mix(CREAM, STEEL2, .45) if j == 1 else (142, 156, 170) if j == 5 else mix((54, 62, 80), (98, 112, 132), (i * 3 + j) % 4 / 3))
+    return m
+
+
+POT_FACE = hf.T(0, .34, -.29) @ hf.RX(-.20)  # Anzeige: Mitte ueber dem Drehpunkt, 11 Grad nach oben geneigt
+
+
+def pot_display():
+    """Rundes Display, schaut nach +z. Ursprung auf der Topfachse in Hoehe .70, der Hals steht hinten bei z = -.29."""
+    m = W("potDisplay", 44)
+    m.m = hf.T(0, 0, -.29)
+    m.tube(smooth([(0, -.02, 0), (0, .06, -.005), (0, .17, -.095), (0, .26, -.125), (0, .32, -.06)], 4), .042, COPPER, 18)
+    m.torus((0, .045, 0), (0, 1, 0), .05, .016, BRASS, 26, 8)
+    m.m = POT_FACE
+    m.lathe((0, 0, 0), (0, 0, 1), [(-.075, .01), (-.075, .13), (-.05, .22), (-.015, .272), (.02, .278), (.02, .24), (.012, .238), (.012, .01)], lambda j, i, p: TEAL if j < 3 else BRASS if j < 5 else (14, 26, 42), 64)
+    m.torus((0, 0, .018), (0, 0, 1), .258, .020, BRASS, 64, 10)
+    for i in range(8): m.ell((.258 * sin(tau * i / 8), .258 * cos(tau * i / 8), .037), (.010, .010, .006), COPPER2, 10, 6)
+    m.torus((0, 0, .014), (0, 0, 1), .226, .004, GLOW, 64, 6)
+    m.m = hf.T(0, 0, 0)
+    return m
+
+
+def pot_fish():
+    """Fischsymbol mit Fragezeichen auf potDisplay, gleicher Ursprung. Punkte (u, v): u nach rechts, v nach oben aus
+    Sicht des Betrachters, h aus der Scheibe heraus."""
+    m = W("potFish", 45)
+    m.m = POT_FACE
+
+    def flat(points, h, col):  # Flaeche mit Rand
+        m.loft([[(-u, v, h - .006) for u, v in points], [(-u, v, h) for u, v in points]], col, (0, 1))
+
+    # Fisch nach den Massen des Modells fish: laengs f (vorne +), quer v, Farben wie dort, Tuerkis leuchtet
+    K, U = .225, -.030
+    at = lambda f, v: (U + K * f, K * v - .004)
+    teal, deep, cream, coral = (30, 226, 232), (18, 104, 176), (255, 240, 189), (255, 115, 51)
+    keys = [(-.46, .06), (-.36, .095), (-.18, .185), (.04, .235), (.24, .205), (.40, .125), (.485, .05)]
+    half = lambda f: hf.cr(keys, f)[0]
+    F = [-.46 + .945 * i / 22 for i in range(23)]
+    band = lambda lo, hi, a, b: [at(f, lo * half(f)) for f in F if a <= f <= b] + [at(f, hi * half(f)) for f in reversed(F) if a <= f <= b]
+    lobe = [(.034, 0), (-.08, .10), (-.30, .252), (-.23, .10), (-.17, 0), (-.23, -.10), (-.328, -.252), (-.08, -.10)]
+    for q in (1, -1): flat([at(-.44 + f, q * abs(v)) for f, v in (lobe[:5] if q > 0 else [lobe[0], *lobe[:3:-1]])], .021, coral)
+    flat([at(f, v) for f, v in ((.16, .17), (.06, .33), (-.06, .355), (-.16, .29), (-.27, .24), (-.24, .10))], .021, coral)
+    flat([at(f, v) for f, v in ((-.06, -.16), (-.20, -.30), (-.26, -.11))], .021, coral)
+    flat(band(-1, 1, -.46, .485), .024, teal)
+    flat(band(.62, 1, -.40, .42), .027, deep)
+    flat(band(-1, -.45, -.40, .42), .027, cream)
+    flat(band(-1, 1, -.29, -.20), .029, coral)
+    flat([at(f, v) for f, v in ((.20, .13), (.12, .02), (.19, -.11), (.235, .0))], .030, coral)
+    flat([at(f, v) for f, v in ((.10, -.05), (-.10, -.15), (-.02, -.02))], .030, coral)
+    disc = lambda f, v, r: [(at(f, v)[0] + r * sin(tau * i / 16), at(f, v)[1] + r * cos(tau * i / 16)) for i in range(16)]
+    flat(disc(.335, .06, .0155), .031, BRASS)
+    flat(disc(.335, .06, .0125), .033, HOT)
+    flat(disc(.345, .06, .0060), .035, DARK)
+    # Fragezeichen rechts neben dem Fisch
+    curve = [(.106, .052), (.112, .088), (.142, .108), (.172, .088), (.174, .054), (.153, .024), (.142, -.004), (.142, -.030)]
+    m.tube([(-u, v, .022) for u, v in smooth(curve, 5)], .0135, HOT, 12)
+    m.ell((-.142, -.075, .022), (.018, .018, .0135), HOT, 16, 10)
+    m.m = hf.T(0, 0, 0)
+    return m
+
+
 # ---------------------------------------------------------------- Holzburg
 def wood_wall():
     m = W("woodWall", 11)
@@ -950,4 +1055,5 @@ def ape_temple():
 CLODS = (("kitClod", (74, 54, 44), (122, 90, 66), (98, 150, 76)), ("kitClodLeaf", (92, 54, 38), (156, 94, 54), (222, 116, 44)), ("kitClodSand", (164, 108, 64), (222, 170, 102), (196, 154, 88)), ("kitClodSnow", (150, 184, 222), (234, 242, 252), (150, 206, 236)), ("kitClodMud", (52, 72, 72), (98, 116, 104), (86, 150, 116)))  # fmt: skip
 SITES = [lamp, crate, jug, chest, dock, ruin, honeycomb, igloo, igloo_door, relay, relay_foot, plane, perch, chair, table, igloo_room, boulder, branch, wood_wall, wood_tower, wood_gate, wood_keep, wood_throne, wood_torch, wood_target, wood_barrel, realm_tree, realm_bridge, realm_land, sea_weed, ape_isle, ape_temple]  # fmt: skip
 SITES += [lambda i=i: cut_trunk(i) for i in range(3)] + [lambda k=k: coral(k) for k in "ABCD"] + [lambda c=c: clod(*c) for c in CLODS]
+SITES += [cook_pot, flint_stone, pot_display, pot_fish]
 SITES_FAR = [lamp, crate, ruin, honeycomb, jug]

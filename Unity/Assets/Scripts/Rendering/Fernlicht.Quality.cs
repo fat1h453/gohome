@@ -190,6 +190,7 @@ public sealed partial class Fernlicht
                 || Starts("locks")
                 || Starts("new")
                 || Starts("touch")
+                || Starts("pinch")
                 || Starts("jacket")
                 || id == "phones"
                 || id == "polarHood"

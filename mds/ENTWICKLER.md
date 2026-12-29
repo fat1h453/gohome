@@ -1,6 +1,13 @@
+---
+tags:
+  - dokumentation
+  - go-home
+beschreibung: Integration, Modellpipeline, Builds
+---
+
 # Entwicklung · Unity-Integration und Planstand
 
-[Kontext](CLAUDE.md) · [Quellstand](BESTAND.md) · [Prüfkatalog](BUGFIXES.md)
+[[CLAUDE|Kontext]] · [[BESTAND|Quellstand]] · [[BUGFIXES|Prüfkatalog]]
 
 ## Bisheriger Quellstand
 
@@ -75,7 +82,7 @@ Die Phasen vor der Übergabe des Funkgeräts, einzelne Kamerafahrten, Wetterpart
 
 ## 3. Debug-Menü P für alle Änderungen
 
-[Debugmenu.md](Debugmenu.md) beschreibt jede Seite, jeden Regler, jede Schaltfläche und jeden Text. Neue Einträge dort ergänzen.
+[[Debugmenu|Debugmenu.md]] beschreibt jede Seite, jeden Regler, jede Schaltfläche und jeden Text. Neue Einträge dort ergänzen.
 
 **Suche.** `ToolSearch.cs` ersetzt die Seite durch Treffer, sobald `toolSearch` Text enthält. `FindTools()` baut die Liste nur bei geändertem Begriff neu auf. Regler kommen aus `Tools()`, Texte aus der Textliste. Schaltflächen findet die Suche, indem sie `DrawToolHead` im Filtermodus aufruft. Dort dürfen Schaltflächen deshalb nur über `ToolNote`, `DrawGrid` und `GridButton` entstehen. Zeilen außerhalb des sichtbaren Bereichs werden nicht gezeichnet, bleiben aber für das Steuerkreuz angemeldet.
 
@@ -112,6 +119,10 @@ Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugän
 `Tools/build_voyage.py` erzeugt `VoyageModels.bytes` mit 81 Modellen und die synthetischen Klänge der Etappe (Schreie, Hupe, Motoren, Flattern, Überschall, Einschläge, Wrackfeuer, Kapselroboter) mit der Python-Standardbibliothek. Die fertigen Dateien liegen in `Unity/Assets/Resources`.
 
 `Blender/build_heroes.py` erzeugt `HeroModels.bytes` mit 159 Modellen: Spielfigur in beiden Anzügen, neu (`n_`) und zerrissen, fünf Gesichter je Geschlecht, je drei Stufen Narben (`scar`) und Schmutz (`grime`), Frisuren, Rückengerät, Kapselroboter, Speicherarm und Terminal. Die Formen stehen in `hero_forms.py`, `hero_player.py` und `hero_robot.py`. Die Datei steht am Ende der Ladeliste und ersetzt gleichnamige Modelle älterer Dateien. Wer Figur, Roboter oder Terminal ändert, ändert sie dort, nicht in `build_player_gear.py`, `build_saga_models.py`, `build_structures.py` oder `build_voyage.py`. `Q` und `WR` in `hero_forms.py` steuern die Zahl der Dreiecke.
+
+Der Inuit steht in `Blender/inuit_forms.py` (Formenbaukasten aus `hero_forms.py`) und wird von `build_structures.py` nach `StructureModels.bytes` gebaut.
+
+`Blender/build_sky.py` erzeugt `SkyModels.bytes` (Erde, Wolkenschale, acht Flugobjekte, Schweif). Gezeichnet wird in `Rendering/Fernlicht.Heaven.cs` mit `_Kind 4` aus `Island.shader`: ohne Nebel, Tiefenwerte hinter allem Gelände, Wolken und Schweife über die Vertex-Deckkraft, Alpha 200 leuchtet selbst. Die Himmelskuppel schreibt dafür keine Tiefe. Prüfung: `FernSky.Check`, Bilder nach `FERN_OUT`.
 
 `Blender/build_vehicles.py` erzeugt auf dieselbe Weise `VehicleModels.bytes` mit 42 Modellen: die Bewohner des Autoplaneten, Autokran mit Gabel, Abschleppauto mit Winde und Haken, die verbogene Zelle mit loser Tür, das Schrottfeld ohne Kisten in der Gasse der Bergung und 11 Fernmodelle mit angehängtem `~`. Die Datei steht in der Ladeliste hinter `VoyageModels` und ersetzt dessen Fahrzeuge. Wer Voyage-Modelle neu baut, baut danach auch die Fahrzeuge neu, weil das Schrottfeld daraus stammt. Augenplätze stehen in `BodyOf` in `CarPlanet.cs`, Türmaße oben in `CraneRescue.cs`. Beide müssen zum Modell passen.
 
@@ -152,7 +163,7 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 | `FernUi.Run`, `FernGear.Run` und `FernShot.Run` | Menüseiten und Vergleichsbilder der Schlüsselposen über `FERN_OUT` und die jeweiligen Szenenlisten |
 | `FernSoak.Run` und `FernPerf.Run` | Dauerlauf und Bildzeit bei gleichzeitigem Wetter, Wasserfächer und Fahrzeugen |
 
-Ergebnisse je Fall mit Seed, Einstellungen und erstem fehlerhaftem Zustand festhalten. Den erreichten Stand führt [BUGFIXES.md](BUGFIXES.md).
+Ergebnisse je Fall mit Seed, Einstellungen und erstem fehlerhaftem Zustand festhalten. Den erreichten Stand führt [[BUGFIXES|BUGFIXES.md]].
 
 Die Prüfungen setzen voraus, dass `Awake` beim Anlegen der Komponente nicht von selbst läuft, wie im Editor ohne Spielmodus. Wer sie in einem gebauten Player ausführt, muss das Objekt inaktiv anlegen. Sonst entsteht zuerst eine Zufallswelt und Fingerabdrücke, Tierzahlen und Startwerte stimmen nicht.
 
@@ -213,11 +224,11 @@ Die Bodenplatten enthalten nur Farbe und Relief über der Geländehöhe. `ShapeL
 
 **Gesten.** `ShowTap`, `ShowSwipe` und `ShowPinch` starten die Bewegung, `StartSlap` die Schläge. Sie verändern keine Einstellung und halten keine Eingabe auf.
 
-**Modelle.** `Blender/build_kangaroo.py` erzeugt `KangarooModels.bytes`, `Blender/build_menu_touch.py` erzeugt `TouchModels.bytes` mit Hand und Monitor. Beide laufen headless. Die neuen Klänge stammen aus `Tools/generate_sounds.py`.
+**Modelle.** `Blender/build_kangaroo.py` erzeugt `KangarooModels.bytes`, `Blender/build_menu_touch.py` erzeugt `TouchModels.bytes` mit Hand, Monitor und Drehregler (`dialKnob`, `dialArm`, Sitz des Reglers im Arm: `DIAL_SEAT`). Beide laufen headless. Die neuen Klänge stammen aus `Tools/generate_sounds.py`.
 
 **Speichern.** Die Monitorwahl liegt als Option unter `fernlicht.screen.monitor`. Am Spielstand ändert sich nichts.
 
-## Aktueller Auftrag · Schrottplatz, Schild und Wölfe
+## Früherer Auftrag · Schrottplatz, Schild und Wölfe
 
 - `returnStage` hat den neuen Wert 7 (`YardFree`): Die Figur läuft frei auf dem Schrottplatz. `courtScene` ist dabei 0, `InYard` fasst beides zusammen. Ein geladener Stand beginnt beim Aufstehen und gibt danach wieder frei. Mit **Playable after standing up** auf 0 bleibt das frühere Schlussbild.
 - `AbortExcursion` setzt beim Verlassen des Schrottplatzes auf das Kapitel vor der Königin zurück.
@@ -226,3 +237,20 @@ Die Bodenplatten enthalten nur Farbe und Relief über der Geländehöhe. `ShapeL
 - Das Metall des Panzers nimmt seine Normale aus dem Raum des Modells. Die Normale aus Weltkoordinaten rauscht weit vom Ursprung, zum Beispiel im Ritteruniversum.
 - Modelle: `blender --background --factory-startup --python Blender/build_scrapyard.py`. Klänge: `python Tools/generate_sounds.py musicRoyal musicWestern`.
 - Prüfungen in `Editor/FernYard.cs`, einzeln über `-executeMethod`: `FernHolo.Thumb`, `.Siege`, `.Shield`, `.Range`, `.Eyes`, `.Wake`, `.Yard`. Bilder nach `FERN_OUT`.
+
+## Aktueller Auftrag · Daumen, Warnung beim Beenden, Menühand
+
+- `HeroModels.bytes` wird nach `SagaModels.bytes` geladen und überschreibt `armThumb`, `armHand` und `armFinger`. Maßgeblich ist `Blender/hero_robot.py` mit `build_heroes.py`. `armRod` kommt nur aus `build_saga_models.py`.
+- „Quit Game“ ruft `AskQuit`, erst „I'm good“ ruft `QuitGame`. Das Fenster schließen über das Betriebssystem oder Steam geht an der Warnung vorbei.
+- `quitAsk` wird in `Toggle`, `Pause` und `CloseSubMenu` (Escape, B) verworfen.
+- Die Menühand zeichnet `DrawFloatingHand`, auch mit Rückengerät. `MenuArmHidden` unterdrückt den rechten Arm der Figur. Die Fingerglieder `pinchseg*` und `pinchtip*` sind .040 lang und werden in `PinchFinger` ausgerichtet. Neue Modellpräfixe mit Hautfarbe in `TraitOf` (`Rendering/Fernlicht.Quality.cs`) als Kopfmaterial eintragen.
+- Neue Regler: `Debug/Fernlicht.SaveTuning.cs` und `Fernlicht.YardTuning.cs`.
+- Blender MCP findet Blender erst, wenn beim MCP-Server `BLENDER_PATH` gesetzt ist. Ohne das laufen die Skripte mit `blender.exe --background`.
+- Prüfungen zusätzlich: `FernHolo.ThumbLive` (echter Druck, Spielkamera) und `.QuitWarning` in `Editor/FernPlanSave.cs`.
+
+## Aktueller Auftrag · Salto, Pogo-Känguru, Motorrad und Stadt
+
+- Neue Überpunkte im Debug-Menü: eine neue Seite in `ToolPages` auch in `ToolCategories` eintragen, sonst landet sie unter "Other" (`FernHolo.DebugGroups` prüft das).
+- Motorrad: Ablauf und Zustände in `Story/Fernlicht.Motorbike.cs`, Test `FernHolo.Motorbike` (Bilder `_motorrad`, `_stadt`).
+- Känguru: Tests `FernHolo.Kangaroo`, `FernHolo.KangarooBoxing`.
+- `FernCheck.Run` braucht länger als 180 s (hier 350 s).

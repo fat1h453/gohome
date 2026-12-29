@@ -190,6 +190,7 @@ public sealed partial class Fernlicht
         (x, y, z) = (me.x, CarFloor.y, me.z);
         (friendAt, friendDir, friendPace, friendWalks) = (new Vector3(friend.x, CarFloor.y, friend.z), WakeFace(1) * Mathf.Deg2Rad, 0, false);
         friendTrail.Clear();
+        ResetBike();
         dir = WakeFace(0) * Mathf.Deg2Rad;
         // Die Spielkamera beginnt auf der Seite, von der die Aufstehszene zuletzt schaute
         yaw = Atan2(-shot.offset.x, -shot.offset.z);
@@ -226,11 +227,14 @@ public sealed partial class Fernlicht
             (o.x, o.z, o.a) = (CarFloor.x + rover.x, CarFloor.z + rover.z, turn * Mathf.Deg2Rad);
             (o.ca, o.sa) = (Cos(o.a), Sin(o.a));
         }
+        TickBike(dt);
         TickFriend(dt);
     }
 
     void TickFriend(float dt)
     {
+        if (BikeHoldsFriend(dt))
+            return;
         Vector3 me = HeroPoint;
         Vector3 last = friendTrail.Count > 0 ? friendTrail[friendTrail.Count - 1] : friendAt;
         if (grounded && y < CarFloor.y + .3f && Dist(me.x - last.x, me.z - last.z) > .7f)
@@ -266,7 +270,7 @@ public sealed partial class Fernlicht
     void DrawFriend()
     {
         (float seat, float pace, float stride, float gun) = (hostSeat, hostPace, hostStride, guardBlend);
-        (hostSeat, hostPace, hostStride, guardBlend) = (0, friendPace, friendStride, 0);
+        (hostSeat, hostPace, hostStride, guardBlend) = (friendSeat, friendPace, friendStride, 0);
         friendFree = true;
         DrawInuit(friendAt.x, friendAt.y, friendAt.z, friendDir);
         friendFree = false;

@@ -5,7 +5,7 @@ Optional hinter "--": anderer Zielpfad.
 
 Autoleichen haben leere Lampentoepfe statt Augen, denn sie leben nicht mehr. Formen und Farben kommen aus
 build_vehicles.py. Aufgestellt wird alles in World/Fernlicht.ScrapYard.cs. Boden bei y = 0, z = vorne.
-Zu Autoleichen und Pressstapeln gibt es Fernmodelle mit "~" am Namen.
+Zu Autoleichen, Stapeln, Haufen und Zaun gibt es Fernmodelle mit "~" am Namen.
 """
 import os
 
@@ -281,6 +281,240 @@ def gate():
     barbed(car, -2.8, 2.8, 3.14, 0.0)
 
 
+def move(car, first, shift=(0, 0, 0), turn=(0, 0, 0)):
+    """Dreht alles ab Flaeche first um x, dann z, dann y und verschiebt es."""
+    m = Matrix.Rotation(turn[1], 3, "Y") @ Matrix.Rotation(turn[2], 3, "Z") @ Matrix.Rotation(turn[0], 3, "X")
+    for i in range(first, len(car.faces)):
+        points, color = car.faces[i]
+        car.faces[i] = ([m @ p + Vector(shift) for p in points], color)
+
+
+def ground(car, first=0):
+    """Wirft weg, was ganz im Boden steckt, und hebt den Rest auf den Boden."""
+    car.faces[first:] = [(points, color) for points, color in car.faces[first:] if max(p.y for p in points) > 0.0]
+    for points, _ in car.faces[first:]:
+        for p in points:
+            p.y = max(p.y, 0.0)
+
+
+def husk(car, tone, seed, crush, tyres=(), beat=0.10):
+    """Ausgeschlachtete Karosserie fuer Stapel, groeber geteilt als wreck_car. crush: Resthoehe des Dachs, 1 = heil."""
+    first = len(car.faces)
+    paint = corroded(tone, seed)
+    hollow = rgb(30, 28, 36)
+    car.hull([(-1.84, 0.30, 0.72, 0.70, 0.62), (-1.6, 0.20, 0.84, 0.80, 0.72), (-0.6, 0.18, 0.87, 0.84, 0.78), (0.5, 0.18, 0.86, 0.84, 0.78), (1.3, 0.21, 0.80, 0.79, 0.66), (1.72, 0.28, 0.65, 0.65, 0.48)],
+             lambda z, h, s, y: COAL if h < 0.10 or (h > 0.93 and 0.80 < z < 1.45 and abs(s) < 0.62) else paint(s, y, z), 28, 0.42, 0.24)
+    roof = lambda y: 0.76 + (y - 0.76) * crush
+    def shell(z, h, s, y):
+        gap = 0.16 < h < 0.76 and (abs(s) < 0.80 if z > 0.16 or z < -0.80 else not (-0.34 < z < -0.16))
+        return hollow if gap else paint(s, y + 0.2, z)
+    car.hull([(-1.12, 0.74, roof(0.92), 0.66, 0.60), (-0.86, 0.76, roof(1.22), 0.70, 0.56), (-0.3, 0.76, roof(1.30), 0.72, 0.56), (0.15, 0.76, roof(1.27), 0.72, 0.56), (0.62, 0.74, roof(0.90), 0.66, 0.60)], shell, 28, 0.40, 0.13)
+    dent(car, beat, seed, 0.12, first)
+    for i, (x, z) in enumerate([(-0.76, 1.15), (0.76, 1.15), (-0.76, -1.15), (0.76, -1.15)]):
+        car.fender(x, 0.26, z, 0.36, 0.14, DARK_RUST if (i + seed) % 3 == 0 else mix(tone, RUST, 0.5), lip=RUST)
+        dead_wheel(car, x, 0.26, z, 0.29, i in tyres)
+    car.lamp((0.52, 0.62, 1.68), 0.17, mix(tone, RUST, 0.5), DARK_RUST)
+    car.bumper(1.80, 0.36, 0.78, RUST, tilt=0.12 if seed % 2 else -0.10)
+    car.bumper(-1.88, 0.40, 0.76, STEEL, tilt=-0.08)
+
+
+def tyre(car, c, axis, r=0.34, wide=0.11, rim=None):
+    """Loser Reifen mit Profilkante. rim: Farbe der Felge, sonst ist die Mitte offen."""
+    side = [(wide * 0.75, r * 0.62), (wide, r * 0.80), (wide * 0.82, r * 0.95), (wide * 0.30, r), (-wide * 0.30, r), (-wide * 0.82, r * 0.95), (-wide, r * 0.80), (-wide * 0.75, r * 0.62)]
+    car.lathe(c, axis, [(a, q, RUBBER if 0 < i < 6 else COAL) for i, (a, q) in enumerate(side)] + [(wide * 0.75, r * 0.62, COAL)], 20)
+    if rim:
+        hub(car, c, axis, r * 0.63, rim, wide)
+
+
+def hub(car, c, axis, r, tone, wide=0.10):
+    """Felge mit Schuessel und Loechern."""
+    n = Vector(axis).normalized()
+    u = n.cross(Vector((0, 1, 0)) if abs(n.y) < 0.9 else Vector((0, 0, 1))).normalized()
+    w = n.cross(u)
+    car.lathe(c, axis, [(-wide * 0.8, 0.0, COAL), (-wide * 0.8, r * 0.95, tone), (-wide * 0.6, r * 0.82, tone), (wide * 0.6, r * 0.82, tone), (wide * 0.8, r, tone), (wide * 0.65, r * 0.86, tone), (wide * 0.15, r * 0.74, tone), (wide * 0.35, r * 0.36, tone), (wide * 0.55, r * 0.28, STEEL), (wide * 0.55, 0.0, STEEL)], 18)
+    for k in range(5):
+        e = u * math.cos(TAU * k / 5) + w * math.sin(TAU * k / 5)
+        car.ball(tuple(Vector(c) + e * r * 0.55 + n * wide * 0.24), r * 0.12, COAL, 6, 4)
+
+
+def girder(car, path, high, tone, turn=0.0):
+    """Doppel-T-Traeger entlang path, gebogen und um turn verdreht."""
+    path = [Vector(p) for p in path]
+    b, h, t = high * 0.36, high / 2, high * 0.07
+    shape = [(-b, -h), (b, -h), (b, -h + t * 1.6), (t, -h + t * 2), (t, h - t * 2), (b, h - t * 1.6), (b, h), (-b, h), (-b, h - t * 1.6), (-t, h - t * 2), (-t, -h + t * 2), (-b, -h + t * 1.6)]
+    rings = []
+    for i, p in enumerate(path):
+        d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+        u = d.cross(Vector((0, 1, 0)) if abs(d.y) < 0.95 else Vector((0, 0, 1))).normalized()
+        w = u.cross(d)
+        a = turn * (0.4 + i / max(1, len(path) - 1))
+        u, w = u * math.cos(a) + w * math.sin(a), w * math.cos(a) - u * math.sin(a)
+        rings.append([p + u * x + w * y for x, y in shape])
+    for i, (r, q) in enumerate(zip(rings, rings[1:])):
+        for k in range(12):
+            m = (k + 1) % 12
+            c = (r[k] + q[m]) / 2
+            car.raw([r[k], r[m], q[m], q[k]], DARK_RUST if soft(c.x * 3, c.y * 3, c.z * 3, k // 4) > 0.30 else tone)
+    for r in (rings[0], rings[-1]):  # Schnittflaechen: zwei Flansche und Steg
+        for quad in ((0, 1, 2, 11), (5, 6, 7, 8), (3, 4, 9, 10)):
+            car.raw([r[k] for k in quad], STEEL)
+
+
+def pipe(car, path, r, tone):
+    """Offenes Rohr mit dunklem Inneren."""
+    car.tube(path, r, tone, 12)
+    for a, b in ((path[0], path[1]), (path[-1], path[-2])):
+        n = (Vector(a) - Vector(b)).normalized()
+        car.lathe(a, tuple(n), [(-0.02, r * 1.02, tone), (0.02, r * 1.10, STEEL), (0.025, r * 0.80, COAL), (0.004, 0.0, COAL)], 12)
+
+
+def spring(car, a, b, r, tone, turns=6, thick=0.022):
+    a, b = Vector(a), Vector(b)
+    n = (b - a).normalized()
+    u = n.cross(Vector((0, 1, 0)) if abs(n.y) < 0.9 else Vector((1, 0, 0))).normalized()
+    w = n.cross(u)
+    count = turns * 9
+    car.tube([a + (b - a) * k / count + (u * math.cos(TAU * k / 9) + w * math.sin(TAU * k / 9)) * r for k in range(count + 1)], thick, tone, 5)
+
+
+def engine(car, shift, turn):
+    """Motorblock mit Zylinderkopf, Kruemmer, Riemenscheibe und Luftfilter."""
+    first = len(car.faces)
+    car.box((0, 0.22, 0), (0.44, 0.40, 0.66), STEEL)
+    car.box((0, 0.47, 0), (0.34, 0.12, 0.62), rgb(176, 62, 48))
+    car.box((0, 0.02, 0), (0.32, 0.14, 0.50), COAL)
+    for k in range(4):
+        z = -0.24 + 0.16 * k
+        car.ball((0, 0.54, z), (0.045, 0.035, 0.045), ZINC, 7, 5)
+        car.tube([(0.20, 0.36, z), (0.33, 0.34, z), (0.36, 0.20, z * 0.6)], 0.035, RUST, 7)
+    car.tube([(0.36, 0.20, -0.18), (0.36, 0.18, 0.18), (0.36, 0.02, 0.36)], 0.05, DARK_RUST, 8)
+    car.lathe((0, 0.18, 0.33), (0, 0, 1), [(0, 0.15, COAL), (0.03, 0.15, ZINC), (0.045, 0.12, COAL), (0.06, 0.15, ZINC), (0.08, 0.15, ZINC), (0.08, 0.05, COAL), (0.10, 0.0, STEEL)], 18)
+    car.lathe((-0.06, 0.54, -0.10), (0, 1, 0), [(0, 0.07, COAL), (0.06, 0.07, COAL), (0.06, 0.17, MUSTARD), (0.14, 0.17, MUSTARD), (0.15, 0.03, CHROME), (0.18, 0.0, CHROME)], 18)
+    move(car, first, shift, turn)
+
+
+def car_tower():
+    """Schiefer Stapel: unten ein Presspaket, darauf drei plattgedrueckte Autos."""
+    car = Car("carTower")
+    paint = corroded(TEAL, 14)
+    car.hull([(-1.62, 0.04, 0.62, 0.86, 0.84), (-1.4, 0.0, 0.70, 0.95, 0.92), (0.0, 0.0, 0.72, 0.96, 0.94), (1.4, 0.0, 0.70, 0.95, 0.92), (1.62, 0.04, 0.62, 0.86, 0.84)],
+             lambda z, h, s, y: COAL if math.sin(y * 37 + 3 * math.sin(z * 4)) > 0.84 else paint(s, 0.4, z * 1.6), 28, 0.30, 0.16)
+    for points, _ in car.faces:
+        for p in points:
+            x, y, z = p
+            p.x += 0.08 * soft(x * 2, y * 3, z * 2.4, 4)
+            p.z += 0.08 * soft(y * 3, z * 2, x * 2, 8)
+    ground(car)
+    for tone, seed, crush, tyres, shift, turn in (
+            (MUSTARD, 6, 0.50, (1,), (0.06, 0.52, 0.05), (0.02, -0.09, 0.03)),
+            (rgb(176, 62, 48), 3, 0.45, (2,), (-0.10, 1.38, -0.08), (-0.05, 0.11, -0.05)),
+            (SAGE, 8, 0.85, (0, 3), (0.07, 2.18, 0.04), (0.07, PI - 0.07, 0.07))):
+        first = len(car.faces)
+        husk(car, tone, seed, crush, tyres)
+        move(car, first, shift, turn)
+    # Was zwischen den Autos klemmt und herunterhaengt
+    tyre(car, (0.42, 1.52, 1.22), (0.2, 1, 0.1), 0.30, 0.10)
+    tyre(car, (-0.40, 2.34, -1.25), (-0.15, 1, 0.1), 0.30, 0.10, RUST)
+    car.sheet([(0.80, 1.62, -0.55), (1.00, 1.58, 0.15), (1.10, 0.86, 0.10), (1.00, 0.92, -0.50)], mix(MUSTARD, RUST, 0.5), 0.03, 0)
+    car.sheet([(-0.82, 2.46, 0.20), (-0.84, 2.44, 0.85), (-1.08, 1.86, 0.80), (-1.06, 1.90, 0.28)], ZINC, 0.03, 0)
+    for k in range(5):
+        x, z = -0.5 + 0.24 * k, 1.66 - 0.05 * (k % 2)
+        car.tube([(x, 2.62, z), (x + 0.03, 2.35, z + 0.17), (x - 0.04, 2.05 - 0.09 * k, z + 0.14)], 0.013, (RED, TEAL, MUSTARD, COAL, CREAM)[k], 5)
+
+
+def heap(car, rng, wide, deep, high, count, seed):
+    """Haufen aus dunklem Kern und losem Schrott."""
+    first = len(car.faces)
+    car.ball((0, 0, 0), (wide * 0.86, high * 0.80, deep * 0.86), lambda d: DARK_RUST if soft(d[0] * 5, d[1] * 4, d[2] * 5, seed) > 0 else COAL, 20, 12)
+    for points, _ in car.faces[first:]:  # zerklueftet statt glatter Kuppel
+        for p in points:
+            x, y, z = p
+            f = 1 + 0.13 * soft(x * 4, y * 4, z * 4, seed) + 0.07 * math.sin(x * 17 + seed) * math.sin(z * 15)
+            p.x, p.y, p.z = x * f, y * f, z * f
+    ground(car, first)
+    for i in range(count):
+        a, q = i * 2.4 + seed, math.sqrt((i + 0.5) / count) * 0.88
+        x, z = wide * q * math.cos(a), deep * q * math.sin(a)
+        y = high * 0.80 * math.sqrt(max(0, 1 - (q / 0.90) ** 2)) + 0.04
+        tone = rng.choice((RUST, DARK_RUST, STEEL, ZINC, TEAL, RED, MUSTARD, RUST))
+        near_edge = min(wide * 0.98 - abs(x), deep * 0.98 - abs(z))
+        size = max(0.14, min(0.36, near_edge))
+        if i % 3 == 0:
+            car.box((x, y, z), (size * rng.uniform(1.2, 1.8), 0.03, size * rng.uniform(1.0, 1.5)), tone, (rng.uniform(-0.6, 0.6), rng.uniform(0, PI), rng.uniform(-0.6, 0.6)))
+        elif i % 3 == 1:
+            d = Vector((rng.uniform(-1, 1), rng.uniform(0.1, 0.8), rng.uniform(-1, 1))).normalized() * size
+            car.bar((x - d.x, max(0.05, y - d.y * 0.5), z - d.z), (x + d.x, y + d.y, z + d.z), rng.uniform(0.022, 0.05), tone, 8)
+        else:
+            n = Vector((rng.uniform(-0.8, 0.8), 1, rng.uniform(-0.8, 0.8))).normalized()
+            hub(car, (x, y + 0.04, z), tuple(n), min(0.20, size * 0.8), tone, 0.07)
+
+
+def wreck_nose():
+    """Autoleiche, die mit der Front im Schrott steckt. Das Heck ragt nach -z in die Hoehe."""
+    car = Car("wreckNose")
+    husk(car, rgb(92, 126, 132), 12, 0.90, (2,), 0.08)
+    # Unterseite ist zu sehen: Auspuff, Achse, Kardanwelle und Tank
+    car.tube([(0.36, 0.16, 0.6), (0.40, 0.13, -0.7), (0.38, 0.15, -1.98)], 0.045, RUST, 8)
+    car.ball((0.39, 0.12, -1.35), (0.12, 0.08, 0.28), STEEL, 10, 7)
+    car.bar((-0.74, 0.24, -1.15), (0.74, 0.24, -1.15), 0.05, STEEL)
+    car.bar((0, 0.17, 0.8), (0, 0.22, -1.15), 0.04, DARK_RUST)
+    car.ball((0, 0.23, -1.15), 0.13, STEEL, 10, 7)
+    # Kofferklappe steht offen
+    car.sheet([(-0.54, 0.86, -1.18), (0.54, 0.86, -1.18), (0.50, 1.34, -1.62), (-0.52, 1.30, -1.66)], mix(rgb(92, 126, 132), RUST, 0.4), 0.03, 1)
+    car.box((0, 0.84, -1.45), (0.86, 0.05, 0.44), COAL)
+    move(car, 0, (0.05, 0.28, -0.08), (0.77, 0.0, 0.10))
+    ground(car)
+    first = len(car.faces)
+    heap(car, random.Random(17), 1.20, 0.84, 0.74, 34, 5)
+    move(car, first, (0, 0, 0.60))
+    tyre(car, (-0.72, 0.52, 0.96), (-0.4, 1, 0.5), 0.33, 0.11)
+    girder(car, [(0.98, 0.04, 1.05), (0.86, 0.52, 0.55), (0.92, 1.04, 0.10)], 0.15, RUST, 0.5)
+
+
+def girder_pile():
+    """Haufen aus verbogenen Traegern, Rohren, Blechen, Federn und einem Motorblock."""
+    car = Car("girderPile")
+    rng = random.Random(23)
+    heap(car, rng, 1.60, 1.60, 0.92, 48, 2)
+    for path, high, tone, turn in (
+            ([(-1.62, 0.12, -0.45), (-0.70, 0.62, -0.20), (0.30, 1.00, 0.05), (1.02, 1.22, 0.42)], 0.22, RUST, 0.3),
+            ([(1.40, 0.10, -0.95), (0.62, 0.66, -0.42), (-0.18, 0.94, 0.12), (-0.92, 0.86, 0.72), (-1.22, 0.52, 1.10)], 0.20, rgb(168, 92, 52), -0.5),
+            ([(0.42, 0.10, 1.64), (0.30, 0.60, 0.86), (0.05, 0.98, 0.0), (-0.22, 1.22, -0.72)], 0.18, STEEL, 0.6),
+            ([(-0.62, 0.10, -1.56), (-0.36, 0.56, -0.92), (0.12, 0.76, -0.30), (0.66, 0.60, 0.40), (1.10, 0.20, 0.96)], 0.16, rgb(120, 60, 48), -0.2),
+            ([(1.66, 0.09, 0.30), (0.98, 0.42, 0.38), (0.30, 0.86, 0.62)], 0.18, MUSTARD, 0.2)):
+        girder(car, [Vector(a).lerp(Vector(b), t / 3) for a, b in zip(path, path[1:]) for t in range(3)] + [path[-1]], high, tone, turn)
+    pipe(car, [(-1.50, 0.16, 0.62), (-0.76, 0.66, 0.46), (0.04, 1.02, 0.34)], 0.095, ZINC)
+    pipe(car, [(0.86, 0.14, -1.46), (0.56, 0.62, -0.86), (0.30, 1.16, -0.34)], 0.075, TEAL)
+    pipe(car, [(-1.16, 0.10, -1.16), (-0.86, 0.50, -0.60), (-0.44, 0.76, -0.42), (0.16, 0.80, -0.62)], 0.06, RUST)
+    for x0, x1, y1, tone, shift, turn in ((-0.42, 0.42, 1.0, ZINC, (1.12, 0.10, 0.62), (-0.95, 1.0, 0.1)), (-0.36, 0.36, 0.9, rgb(92, 126, 132), (-0.98, 0.16, 0.98), (-0.85, -0.75, -0.1))):
+        first = len(car.faces)
+        corrugated(car, x0, x1, 0, y1, tone, 27)
+        move(car, first, shift, turn)
+    engine(car, (-0.62, 0.50, -0.62), (-0.25, 0.7, 0.30))
+    spring(car, (0.60, 0.72, 0.52), (0.82, 1.06, 0.80), 0.085, RED)
+    spring(car, (-0.50, 0.80, 0.70), (-0.24, 1.12, 0.92), 0.075, STEEL, 5)
+    spring(car, (1.18, 0.34, -0.36), (1.44, 0.12, -0.60), 0.085, MUSTARD, 5)
+    tyre(car, (0.92, 0.50, -0.10), (0.7, 1, -0.2), 0.32, 0.10, RUST)
+
+
+def tyre_stack():
+    """Drei Reifenstapel mit einzelnen Felgen."""
+    car = Car("tyreStack")
+    rng = random.Random(31)
+    for (cx, cz), count in (((-0.36, -0.30), 6), ((0.42, -0.22), 4), ((-0.06, 0.44), 3)):
+        y = 0.0
+        for k in range(count):
+            wide, r = rng.uniform(0.095, 0.112), rng.uniform(0.32, 0.36)
+            lean = 0.05 * k / count
+            tyre(car, (cx + rng.uniform(-0.035, 0.035), y + wide, cz + rng.uniform(-0.035, 0.035)), (rng.uniform(-lean, lean), 1, rng.uniform(-lean, lean)), r, wide, (RUST, None, STEEL)[(k + count) % 3])
+            y += wide * 2
+    hub(car, (0.42, 0.91, -0.22), (0.15, 1, 0.1), 0.24, CHROME)
+    hub(car, (-0.05, 0.72, 0.44), (-0.2, 1, 0.15), 0.22, RUST)
+    tyre(car, (0.62, 0.31, 0.40), (0.70, 0.30, 0.62), 0.32, 0.10, ZINC)  # angelehnt
+    hub(car, (-0.68, 0.17, 0.36), (-0.7, 0.45, 0.6), 0.19, MUSTARD)
+    ground(car)
+
+
 wreck_car("wreckCar", SAGE, 1, (0,), True)
 wreck_car("wreckRed", rgb(176, 62, 48), 4, (1, 2), False)
 wreck_van()
@@ -291,6 +525,10 @@ drum()
 steam_pipe()
 fence()
 gate()
+car_tower()
+wreck_nose()
+girder_pile()
+tyre_stack()
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 target = args[0] if args else os.path.join(HOME, "..", "Unity", "Assets", "Resources", "ScrapyardModels.bytes")
@@ -301,7 +539,7 @@ import struct
 HERE = HOME
 with open(os.path.join(HOME, "build_far_models.py"), encoding="utf-8") as far:
     exec(compile(far.read().split("models = read(")[0], "build_far_models.py", "exec"))
-FAR = "wreckCar wreckRed wreckVan wreckRoof crushStack scrapFence".split()
+FAR = "wreckCar wreckRed wreckVan wreckRoof crushStack scrapFence carTower wreckNose girderPile tyreStack".split()
 near = read(target)
 rest = target + ".far"
 lumen.save(rest, [simplify(name, *near[name], 0.17) for name in FAR])

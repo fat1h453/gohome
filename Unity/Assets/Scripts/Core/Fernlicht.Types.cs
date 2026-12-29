@@ -39,6 +39,9 @@ public sealed partial class Fernlicht
         public float wind; // Restzeit des Ausholens vor dem Biss
         public float phase; // zufälliger Zeitversatz
         public float stride; // Schrittphase
+        public Thing punchTree, punchSkip; // Känguru: Baum zum Boxen, unerreichbarer Baum
+        public bool boxing; // Känguru steht und boxt
+        public float boxClock, boxStuck;
         public float pace; // Lauftempo 0 bis 1
         public float slope; // Neigung am Hang
         public float windSpan; // Gesamtdauer des Ausholens

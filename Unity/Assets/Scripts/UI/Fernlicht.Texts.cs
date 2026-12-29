@@ -666,6 +666,8 @@ public sealed partial class Fernlicht
         ("prompt.key", TextHud, "Use prompt: keyboard", "E"),
         ("prompt.pad", TextHud, "Use prompt: controller", "X"),
         ("prompt.sit", TextHud, "Use prompt: chair", "Sit down"),
+        ("bike.more", TextHud, "Highway: the end", "To be continued"),
+        ("bike.back", TextHud, "Highway: back to the yard", "Press any button to return"),
         ("prompt.next", TextHud, "Use prompt: next line", "Next"),
         ("prompt.follow", TextHud, "Use prompt: gorilla", "Follow me"),
         ("prompt.stay", TextHud, "Use prompt: gorilla follows", "Go home"),
@@ -701,6 +703,12 @@ public sealed partial class Fernlicht
         ("menu.resume", TextMenus, "Resume", "Resume"),
         ("menu.restart", TextMenus, "Restart", "Restart game"),
         ("menu.quit", TextMenus, "Quit", "Quit game"),
+        ("quit.title", TextMenus, "Quit warning: title", "WARNING"),
+        ("quit.last", TextMenus, "Quit warning: line above the time", "Last saved at"),
+        ("quit.never", TextMenus, "Quit warning: nothing saved", "Nothing saved yet"),
+        ("quit.unknown", TextMenus, "Quit warning: time unknown", "Unknown (saved with an older version)"),
+        ("quit.good", TextMenus, "Quit warning: quit", "I'm good"),
+        ("quit.back", TextMenus, "Quit warning: go back", "Oh sh#@"),
         ("menu.on", TextMenus, "Switch on", "On"),
         ("menu.off", TextMenus, "Switch off", "Off"),
         ("menu.pressKey", TextMenus, "Waiting for a key", "Press a key…"),
@@ -793,6 +801,26 @@ public sealed partial class Fernlicht
             "Vertical sync is off. Only the FPS limit applies, the picture may tear. Screen: {0} Hz."
         ),
         ("options.resetGraphics", TextOptions, "Reset graphics", "Reset graphics"),
+        // Zahleneingabe
+        ("number.range", TextMenus, "Number entry: limits, {0} and {1}", "Allowed: {0} to {1}"),
+        ("number.width", TextMenus, "Number entry: resolution", "(width)"),
+        ("number.unlimited", TextMenus, "Number entry: frame limit", "(0 = unlimited)"),
+        ("number.sign", TextMenus, "Number entry: sign", "+ / -"),
+        ("number.delete", TextMenus, "Number entry: delete", "Del"),
+        ("number.cancel", TextMenus, "Number entry: cancel", "Cancel"),
+        ("number.ok", TextMenus, "Number entry: confirm", "OK"),
+        (
+            "number.hint.pad",
+            TextHints,
+            "Number entry: controller",
+            "A  press    X  delete    Y  OK    B  cancel"
+        ),
+        (
+            "number.hint.keys",
+            TextHints,
+            "Number entry: keyboard",
+            "Type digits    Enter  OK    Esc  cancel"
+        ),
         // Tastenübersicht: Aktion, Tastatur, Controller
         ("controls.move", TextControls, "Move", "Move"),
         ("controls.move.keys", TextControls, "Move: keyboard", "W A S D"),
@@ -846,7 +874,7 @@ public sealed partial class Fernlicht
             "hint.pause.pad",
             TextHints,
             "Pause: controller",
-            "LB / RB  page      D-pad  select and change      A  confirm      X  reset      B  back"
+            "LB / RB  page    D-pad  select / change    A  confirm    X  reset    Y  type number    B  back"
         ),
         ("hint.pause.keys", TextHints, "Pause: keyboard", "Esc  back to the game"),
         ("hint.result.pad", TextHints, "End: controller", "D-pad  select      A  confirm"),
@@ -866,7 +894,7 @@ public sealed partial class Fernlicht
             "hint.hud.pad",
             TextHints,
             "Arrange: controller",
-            "LB / RB  element      D-pad  select and change      X  reset value      B  back"
+            "LB / RB  element    D-pad  select and change    X  reset value    Y  type number    B  back"
         ),
         (
             "hint.hud.keys",

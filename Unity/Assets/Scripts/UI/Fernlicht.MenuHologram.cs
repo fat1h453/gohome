@@ -315,8 +315,8 @@ public sealed partial class Fernlicht
             BuildMenuBeam(shown);
         DrawMenuMesh(menuMesh);
         DrawMonitors(shown);
-        if (!rideActive)
-            DrawFloatingHand();
+        DrawDial(shown);
+        DrawFloatingHand();
     }
 
     void DrawMenuMesh(Mesh mesh) =>

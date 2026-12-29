@@ -1,6 +1,13 @@
+---
+tags:
+  - dokumentation
+  - go-home
+beschreibung: Risiken
+---
+
 # Risiken bei der Unity-Abnahme
 
-[Kontext](CLAUDE.md) · [Integration](ENTWICKLER.md) · [Prüffälle](BUGFIXES.md)
+[[CLAUDE|Kontext]] · [[ENTWICKLER|Integration]] · [[BUGFIXES|Prüffälle]]
 
 Die folgenden Punkte ergeben sich aus dem Zusammenspiel der vorhandenen Systeme. Die Spalte rechts beschreibt die im Editor zu prüfende Absicherung.
 
@@ -92,3 +99,12 @@ Das Laden eines früheren Terminalstands stellt dessen Inhalt wieder her. Dieser
 | Hindernisse | Karosserien sind vereinfachte Quader, die Figur kann knapp neben dem Blech stehen. | `FernHolo.Yard` prüft Zaun und Festhängen bei Vorgabewerten. |
 | Winterlager | Der Kampf am Iglu ist dauerhaft zu hören, sobald die Figur in der Nähe ist. | **Wolves attacking the camp** auf 0 schaltet ihn ab. |
 | Regler | Extreme Werte für **Hand on head** können die Hand in die Kapuze schieben. | Vorgaben beibehalten. |
+
+## Risiken · Daumen, Warnung, Menühand, vollerer Schrottplatz
+
+| Bereich | Risiko | Gegenmaßnahme |
+|---|---|---|
+| Bildzeit | `carTower` hat 25.000 Dreiecke, dazu mehr Wracks, Schrott und Dampf. Auf dem Steam Deck nicht gemessen. | Fernmodelle vorhanden. Zuerst **Stacked wrecks**, dann **Steaming spots** und **Car wrecks** senken. |
+| Beenden | Schließen über Steam oder das Fenster zeigt keine Warnung. | Keine, das Betriebssystem beendet direkt. |
+| Menühand | Die Hand verdeckt während eines Drucks kurz einen Teil des Fensters. | **Hand leaves again** erhöhen. |
+| Gespeicherte Regler | Früher gespeicherte Werte im Debug-Menü übersteuern die neuen Vorgaben. | **Reset** je Zeile. |

@@ -22,6 +22,9 @@ public sealed partial class Fernlicht
 
     bool ShieldReady => !OnShell && courtScene==0 && shieldOwned && !Stowing("shield") && !RodWorn && !characterEditorOpen;
 
+    // Angehobener Schild fängt den zusätzlichen Wüstenhitzeschaden ab, auch ohne Zielen (Auftrag 09).
+    bool ShieldRaised => ShieldReady && shieldUp >= cfg.sprayRaise*.01f;
+
     /// <summary>Der Schild ist ausgerichtet und zeigt zum Punkt from.</summary>
     bool ShieldFaces(Vector3 from) =>
         ShieldReady

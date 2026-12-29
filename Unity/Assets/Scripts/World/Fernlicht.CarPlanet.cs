@@ -25,7 +25,7 @@ public sealed partial class Fernlicht
             "junkVan" => new LiveBody(.6f, .97f, 2.03f, 1.05f),
             "littleCar" => new LiveBody(.55f, .74f, 1.92f, .95f),
             "bigRig" => new LiveBody(.76f, 1.24f, 3.02f, 1.25f),
-            "motorBike" => new LiveBody(0, 1.02f, .72f, .95f),
+            "motorBike" or "bikeRust" => new LiveBody(0, 1.02f, .72f, .95f),
             "rideToy" => new LiveBody(.109f, .27f, .42f, .3f),
             "junkPlane" => new LiveBody(0, 1.02f, 1.98f, 1.6f),
             "craneBase" => new LiveBody(.66f, 1.18f, 3.3f, 1.3f),
@@ -105,7 +105,9 @@ public sealed partial class Fernlicht
     {
         float plea = Mathf.Repeat(clock * .4f + .37f * seed, 1),
             hop = .1f * Max(0, Sin(plea * 12.566f)) * Sat((.5f - plea) * 9) * cfg.begHop;
-        DrawLiveCar(model, at, turn, -1, seed, look, hop);
+        if (InYard)
+            hop = BikeCheers ? .22f * Abs(Sin(clock * 6 + seed)) : 0;
+        DrawLiveCar(model, at, turn, InYard && BikeCheers ? 1 : -1, seed, look, hop);
         Vector3 bonnet = model switch
         {
             "junkVan" => new Vector3(.2f, 1.2f, 1.72f),
@@ -153,6 +155,7 @@ public sealed partial class Fernlicht
         DrawYard(floor);
         DrawScrapyard(floor);
         DrawPoorFolk(floor, me);
+        DrawBike(floor);
         DrawBorder(floor);
         DrawRichFolk(floor);
         if (courtScene == SkidScene)
@@ -190,7 +193,11 @@ public sealed partial class Fernlicht
             Vector3 at = floor + p.at + Vector3.up * (p.crowd == Crowd.Beggar && !bike ? 0 : lift);
             if (p.crowd == Crowd.Poor)
             {
-                DrawLiveCar(p.model, at, p.turn, -.8f, p.seed, me);
+                // Auf dem Schrottplatz sind alle müde, bis der erste Motor läuft: dann hüpfen sie vor Freude
+                if (InYard && BikeCheers)
+                    DrawLiveCar(p.model, at, p.turn, 1, p.seed, floor + bikeAt + Vector3.up, .22f * Abs(Sin(clock * 6 + p.seed)));
+                else
+                    DrawLiveCar(p.model, at, p.turn, InYard ? -1 : -.8f, p.seed, InYard ? at + Quaternion.Euler(0, p.turn, 0) * new Vector3(0, -1, 4) : me);
                 continue;
             }
             // Alle schauen abwechselnd zur Zelle und zur Kamera
@@ -212,7 +219,7 @@ public sealed partial class Fernlicht
     /// <summary>Platz und Drehung der Rostlaube, relativ zu CarFloor.</summary>
     (Vector3 at, float turn) BorderRover()
     {
-        float q = Mathf.Repeat(clock / Max(4, cfg.borderTry), 1);
+        float q = InYard ? 0 : Mathf.Repeat(clock / Max(4, cfg.borderTry), 1);
         float drive = q < .3f ? Smooth01(q / .3f) : q < .62f ? 1 : 1 - Smooth01((q - .62f) / .3f),
             turnBack = q < .62f ? 0 : 180 * Smooth01((q - .62f) / .1f) - 180 * Smooth01((q - .94f) / .06f);
         return (new Vector3(Lerp(BorderX - 13, BorderX - 4.4f, drive), 0, GateZ), 90 + turnBack);

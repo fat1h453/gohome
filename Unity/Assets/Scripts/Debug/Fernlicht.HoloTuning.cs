@@ -50,6 +50,16 @@ public sealed partial class Fernlicht
         public float kangTurnPause = 8; // so oft sucht es sich eine neue Stelle (s)
         public float kangTurnSlow = .8f; // rad/s
         public float kangHopVolume = .5f;
+        public float kangPogoLift = .18f; // so viel höher steht es auf den Pogo-Sticks (m)
+        public float kangSpringRest = .1f; // entspannte Federlänge (m)
+        public float kangSpringSquash = .6f; // Anteil, um den die Feder beim Aufsetzen einfedert
+        public float kangBoxRange = 12; // Bäume so weit um seinen Platz (m)
+        public float kangBoxGap = .5f; // Abstand zur Rinde (m)
+        public float kangBoxHop = 1.8f; // Tempo auf dem Weg zum Baum (m/s)
+        public float kangBoxBeat = .55f; // ein Schlag (s)
+        public float kangBoxBounce = 1; // Federn beim Boxen
+        public float kangBoxVolume = .35f;
+        public float kangBoxDust = 3; // Rindenstücke je Treffer
 
         // Riesenschnecke
         public float snailReverse = .45f; // Anteil der Angriffe im Rückwärtsgang
@@ -143,6 +153,16 @@ public sealed partial class Fernlicht
         yield return Cfg("Kangaroo Rope", nameof(Tuning.kangTurnPause), "New spot every", "s", 1, 60);
         yield return Cfg("Kangaroo Rope", nameof(Tuning.kangTurnSlow), "Turns while calm", "rad/s", 0, 6);
         yield return Cfg("Kangaroo Rope", nameof(Tuning.kangHopVolume), "Hop volume", "x", 0, 2);
+        yield return Cfg("Kangaroo Rope", nameof(Tuning.kangPogoLift), "Pogo feet: stands higher by", "m", 0, .4f);
+        yield return Cfg("Kangaroo Rope", nameof(Tuning.kangSpringRest), "Pogo feet: spring length", "m", .04f, .2f);
+        yield return Cfg("Kangaroo Rope", nameof(Tuning.kangSpringSquash), "Pogo feet: spring squashes", "x", 0, .8f);
+        yield return Cfg("Kangaroo Boxing", nameof(Tuning.kangBoxRange), "Looks for trees within", "m", 0, 30);
+        yield return Cfg("Kangaroo Boxing", nameof(Tuning.kangBoxGap), "Stands this far from the bark", "m", .3f, 1.2f);
+        yield return Cfg("Kangaroo Boxing", nameof(Tuning.kangBoxHop), "Hops to the tree", "m/s", .2f, 5);
+        yield return Cfg("Kangaroo Boxing", nameof(Tuning.kangBoxBeat), "One punch takes", "s", .2f, 2);
+        yield return Cfg("Kangaroo Boxing", nameof(Tuning.kangBoxBounce), "Bounce while boxing", "x", 0, 2);
+        yield return Cfg("Kangaroo Boxing", nameof(Tuning.kangBoxVolume), "Punch volume", "x", 0, 2);
+        yield return Cfg("Kangaroo Boxing", nameof(Tuning.kangBoxDust), "Bark per punch", "", 0, 10);
         yield return Cfg("Snail Reverse", nameof(Tuning.snailReverse), "Attacks in reverse gear", "", 0, 1);
         yield return Cfg("Snail Reverse", nameof(Tuning.snailReverseSpeed), "Reverse speed", "x", .1f, 2);
         yield return Cfg("Snail Reverse", nameof(Tuning.snailBeep), "Reverse beep volume", "x", 0, 2);

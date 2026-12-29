@@ -1,6 +1,13 @@
+---
+tags:
+  - dokumentation
+  - go-home
+beschreibung: Regler, Schaltflächen, Texte
+---
+
 # Debug-Menü · alle Punkte
 
-**29.12.2026 · 106 Seiten, 2098 Regler und Schalter, 319 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**29.12.2026 · 112 Seiten.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -22,6 +29,25 @@ Das Menü hält das Spiel an. Beim Schließen werden geänderte Werte gespeicher
 | Fenster verschieben | Titelleiste ziehen | Regler unten im Fenster |
 
 Jede Zeile zeigt Name, Regler, Wert, Bereich, Vorgabe in Klammern und Reset. Ein farbiger Streifen links kennzeichnet noch nicht gespeicherte Änderungen. Die Titelzeile nennt Biom, Spielabschnitt, lebende Tiere, Position und Lebenspunkte.
+
+## Überpunkte
+
+Die Seiten sind nach Spielbereichen gruppiert. Die Pfeile am Fensterrand wechseln den Überpunkt, LB / RB blättern Seite für Seite in dieser Reihenfolge. Der Name des Überpunkts steht rechts in der Titelzeile.
+
+| Überpunkt | Inhalt |
+|---|---|
+| Figure | Figur, Fähigkeiten, Ausrüstung, Kampf, Schild, Gesten und Haltungen |
+| Animals | Tierarten, Inuit, Känguru, Schnecke, Libelle, Panik |
+| World | Welt, Klima, Wetter, Tag und Nacht, Fernsicht, Himmel, Modelle |
+| Story | Aufgaben, Drache, Ritter, Burg, Elfen, Wasser- und Gorillaplanet |
+| Gadgets | Erfinder, Funk, Zellflug, Wrack, UFO, Werkstatt |
+| Car planet | Autoplanet, Schrottplatz, Kran, Haken |
+| Robot | Roboter im Editor, beim Start und beim Absturz |
+| Camera | Kamera und Einstellungen der Szenen |
+| Sound | Lautstärken und Geräusche |
+| Menus | Menüs, Texte, Terminal, Hologramm, Monitore |
+
+Mehr als 18 Seiten eines Überpunkts werden auf nummerierte Gruppen verteilt.
 
 ## Suche
 
@@ -257,6 +283,9 @@ Verteidigung des Lagers und Schlaf des Inuit.
 | Beaten wolves return after | Zeit bis zur Wiederkehr | 1 bis 120 s | 5 |
 | Wolves return at a distance of | So weit entfernt tauchen sie wieder auf | 8 bis 30 m | 15 |
 | Wolves turn on you within | Kommt die Figur näher, wird sie zur Beute | 0 bis 15 m | 4,5 |
+| Hunger level, 0 = full | Hungerstufe, bestimmt wie oft der Magen knurrt | 0 bis 1 | 0,7 |
+| Stomach growls every | Mittlerer Abstand des Magenknurrens | 3 bis 60 s | 11 |
+| Stomach growl volume | Lautstärke des Knurrens | 0 bis 1,5 x | 0,8 |
 
 ### Breathing Canisters
 
@@ -1152,6 +1181,11 @@ Speicherterminal, Knopf und Roboterarm am Wrack.
 | Projection: date in words | Datum ausgeschrieben statt in Zahlen | aus / an | aus |
 | Robot arm: thumb angle | Winkel zur Hand, um 0 steht er senkrecht über der Faust | −60 bis 60 ° | 2 |
 | Robot arm: raised thumb size | Größe des gestreckten Daumens beim Zeigen | 0,6 bis 2 x | 1,25 |
+| Robot arm: thumb waits | So lange bleibt die Faust geschlossen, bevor der Daumen hochgeht | 0 bis 2 s | 0,25 |
+| Robot arm: thumb goes up in | So schnell richtet sich der Daumen auf | 0,05 bis 1,5 s | 0,3 |
+| Robot arm: thumb bounce | Nachfedern des Daumens | 0 bis 40 ° | 14 |
+| Robot arm: fist turns to you | Die Faust dreht sich zum Betrachter, 0 = nicht | 0 bis 1 x | 1 |
+| Robot arm: hand self-light | Eigenlicht der Hand, hohe Werte machen sie flach | 0 bis 1,5 x | 0,5 |
 
 ### Menus
 
@@ -1187,6 +1221,8 @@ Menüs, Bildschirm, Hinweis nach dem Intro, Beenden.
 | Quit: fade to black | Dauer des Abblendens danach | 0,1 bis 5 s | 1,2 |
 | Quit: snoring | Lautstärke des Schnarchens | 0 bis 2 x | 0,7 |
 | Quit: character sleeps | Beim Beenden legt sich die Figur schlafen | aus / an | an |
+| Quit: warn with last save | Warnung mit dem Zeitpunkt der letzten Speicherung, 0 = sofort beenden | 0 bis 1 | 1 |
+| Quit: warning size | Größe des Warnfensters | 0,6 bis 1,5 x | 1 |
 | Sprint toggle | Sprint rastet ein, statt gehalten zu werden · **Option** | aus / an | aus |
 | Crouch toggle | Ducken rastet ein, statt gehalten zu werden · **Option** | aus / an | aus |
 
@@ -2207,11 +2243,15 @@ Autoleichen und Schrott auf dem Gelände.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Car wrecks | Zahl der Autoleichen. Findet eine keinen Platz, bleibt sie weg | 0 bis 45 | 26 |
+| Car wrecks | Zahl der Autoleichen. Findet eine keinen Platz, bleibt sie weg | 0 bis 45 | 34 |
 | Path beside each wreck | Platz zum Durchgehen neben jeder Leiche | 0 bis 2 m | 0,45 |
-| Small scrap piles | Zahl der kleinen Schrotthaufen | 0 bis 50 | 24 |
-| Oil drums | Zahl der Ölfässer | 0 bis 40 | 16 |
+| Small scrap piles | Zahl der kleinen Schrotthaufen | 0 bis 50 | 34 |
+| Oil drums | Zahl der Ölfässer | 0 bis 40 | 22 |
 | Steam pipes | Zahl der Dampfrohre im Boden | 0 bis 25 | 9 |
+| Stacked wrecks | Türme aus gestapelten Autoleichen | 0 bis 30 | 9 |
+| Wrecks nose down | Wracks, die mit der Front im Schrott stecken | 0 bis 30 | 8 |
+| Girder piles | Haufen aus Trägern und Rohren | 0 bis 30 | 12 |
+| Tyre stacks | Reifenstapel | 0 bis 30 | 10 |
 
 ### Yard Steam
 
@@ -2220,7 +2260,7 @@ Dampf aus Wracks, Haufen und Rohren.
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
 | Steam density | Deckkraft, 0 = aus | 0 bis 1 | 0,95 |
-| Steaming spots | Stellen, aus denen es dampft | 0 bis 90 | 46 |
+| Steaming spots | Stellen, aus denen es dampft | 0 bis 90 | 70 |
 | Steam height | So hoch steigt der Dampf | 1 bis 12 m | 4,2 |
 | Steam cloud size | Größe der Dampfwolken | 0,3 bis 3 x | 1,6 |
 | Steam speed | Steigtempo | 0,2 bis 5 m/s | 1,15 |
@@ -2403,6 +2443,10 @@ Ruf, Salut und Lage auf dem Dach des Flugzeugs.
 | Raises the chest | Hebt im Liegen die Brust an | -20 bis 40 ° | 0 |
 | Raises the head | Hebt im Liegen den Kopf an | 0 bis 80 ° | 48 |
 | Robot thrusters | Größe der Flammen aus seinen Rückendüsen | 0 bis 3 x | 1 |
+| Backflips, 0 = plain jump | Rückwärtssalti beim Sprung auf das Flugzeug, 0 = normaler Sprung. Bei reduzierter Bewegung immer 0 | 0 bis 3 | 1 |
+| Backflip lasts | Dauer vom Absprung bis zur Landung | 0,8 bis 2 s | 1,25 |
+| Backflip height | Höhe des Sprungbogens mit Salto | 0 bis 4 m | 2,2 |
+| Backflip tuck | Wie stark er Arme und Beine im Flug anzieht | 0 bis 1 x | 1 |
 
 ### Robot Crash
 
@@ -2559,6 +2603,72 @@ Seilspringen und Umherwandern des Kängurus.
 | New spot every | So oft sucht es sich eine neue Stelle | 1 bis 60 s | 8 |
 | Turns while calm | Drehtempo in Ruhe | 0 bis 6 rad/s | 0,8 |
 | Hop volume | Lautstärke des Hop beim Abspringen | 0 bis 2 x | 0,5 |
+| Pogo feet: stands higher by | So viel höher steht es auf den Pogo-Sticks | 0 bis 0,4 m | 0,18 |
+| Pogo feet: spring length | Länge der entspannten Feder | 0,04 bis 0,2 m | 0,1 |
+| Pogo feet: spring squashes | Anteil, um den die Feder beim Aufsetzen einfedert | 0 bis 0,8 x | 0,6 |
+
+### Kangaroo Boxing
+
+Nach dem Rope Drop springt es nicht mehr Seil, sondern boxt an einem Baum.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Looks for trees within | Bäume bis so weit um seinen Platz | 0 bis 30 m | 12 |
+| Stands this far from the bark | Abstand zur Rinde beim Boxen | 0,3 bis 1,2 m | 0,5 |
+| Hops to the tree | Tempo auf dem Weg zum Baum | 0,2 bis 5 m/s | 1,8 |
+| One punch takes | Dauer eines Schlags, Folge links, rechts, beide, Pause | 0,2 bis 2 s | 0,55 |
+| Bounce while boxing | Federn auf der Stelle | 0 bis 2 x | 1 |
+| Punch volume | Lautstärke des Treffers | 0 bis 2 x | 0,35 |
+| Bark per punch | Rindenstücke je Treffer | 0 bis 10 | 3 |
+
+### Yard Bike
+
+Verrostetes Motorrad auf dem Schrottplatz: Startversuche, Teamwork mit dem Inuit, Drift, Aufsitzen und die Rampe aus Motorhauben.
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Bike: sideways | -30 bis 10 m | 1 |
+| Bike: front/back | 10 bis 45 m | 36 |
+| Bike: turn | -180 bis 360 ° | 200 |
+| Tries to start every | 1,5 bis 10 s | 3 |
+| Punches needed | 1 bis 20 | 6 |
+| Inuit helps from punch | 0 bis 10 | 3 |
+| Inuit punches every | 0,4 bis 3 s | 1,1 |
+| Teamwork window | 0,2 bis 3 s | 1 |
+| Punch reach | 1 bis 4 m | 2,3 |
+| Bike volume | 0 bis 1,5 x | 0,8 |
+| Drift lasts | 0,3 bis 5 s | 2 |
+| Drift sweeps out | 0 bis 8 m | 3 |
+| Jump onto seat within | 0,8 bis 4 m | 1,8 |
+| Seat height | 0,3 bis 1,6 m | 0,955 |
+| Seat: traveler | -1 bis 1 m | -0,22 |
+| Seat: Inuit | -1,2 bis 0,5 m | -0,7 |
+| Inuit jumps on after | 0 bis 3 s | 0,6 |
+| Chase camera distance | 3 bis 15 m | 7 |
+| Chase camera height | 1 bis 8 m | 3 |
+| One hood flies | 0,2 bis 3 s | 0,8 |
+| Ramp length | 5 bis 12 m | 9 |
+| Ramp height | 1 bis 4 m | 3 |
+| Ramp ends before the fence | 1 bis 6 m | 3,5 |
+
+### Highway
+
+Anlauf, Sprung über den Zaun, Highway und Großstadt. Texte `bike.more` und `bike.back` auf der Seite Texts.
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Run-up speed | 6 bis 25 m/s | 13 |
+| Acceleration | 2 bis 30 m/s² | 8 |
+| Jump arc | 1 bis 6 m | 3,2 |
+| Lands behind the fence | 6 bis 30 m | 12 |
+| Highway length | 60 bis 600 m | 220 |
+| Highway speed | 8 bis 45 m/s | 22 |
+| Lane steering | 0 bis 12 m/s | 5 |
+| Road drawn ahead | 40 bis 300 m | 140 |
+| City appears within | 40 bis 400 m | 190 |
+| City size | 0,4 bis 2 x | 1 |
+| Stop before the gate | 4 bis 60 m | 16 |
+| Rolls to a stop over | 4 bis 60 m | 24 |
 
 ### Snail Reverse
 
@@ -2612,16 +2722,39 @@ Handbewegungen der Figur zu jeder Eingabe im Pausemenü. Dauer 0 bei **Slaps aft
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
 | Character shows every input | Die Figur zeigt jede Eingabe mit der Hand | aus / an | an |
+| Hide the right arm in the menu | Der rechte Arm der Figur bleibt im Optionsmenü unsichtbar | 0 bis 1 | 1 |
+| Hand leaves again | So schnell zieht sich die Hand nach einem Druck zurück | 2 bis 30 1/s | 8 |
+| Pinch: tips together | Abstand von Daumen- und Zeigefingerkuppe geschlossen, Anteil der Tafelhöhe | 0 bis 0,15 x | 0,035 |
+| Pinch: tips apart | Abstand der Kuppen geöffnet | 0,08 bis 0,45 x | 0,24 |
+| Pinch: hand behind the tips | Wie weit die Hand hinter den Kuppen liegt | 0,01 bis 0,1 m | 0,036 |
+| Pinch: finger size | Größe der Finger bei dieser Geste | 0,6 bis 1,6 x | 1 |
 | Reach for the panel | Weg der Hand zur Tafel | 0 bis 1 s | 0,11 |
 | Tap | Dauer des Antippens | 0,02 bis 1 s | 0,1 |
 | Swipe | Dauer des Wischens nach links oder rechts | 0,05 bis 2 s | 0,22 |
 | Pinch and spread | Dauer der Geste mit zwei Fingern beim Vollbild | 0,05 bis 2 s | 0,4 |
-| Pinch: fingers apart | So weit gehen Daumen und Zeigefinger auseinander | 0,2 bis 1,6 x | 1 |
+| Pinch: fingers apart | Faktor auf den geöffneten Abstand der Kuppen | 0,2 bis 1,6 x | 1 |
 | Ripple at the finger | Welle am Finger | 0 bis 3 x | 1 |
 | Touch sounds | Lautstärke der Gesten | 0 bis 2 x | 1 |
 | Slaps after the new resolution | So lange schlägt die Figur nach Apply seitlich gegen die Tafel | 0 bis 15 s | 3 |
 | Slaps per second | Schläge je Sekunde | 0,5 bis 8 | 2,6 |
 | Slap shakes the panel | Ausschlag der Tafel je Schlag | 0 bis 3 x | 1 |
+
+### Menu Dial
+
+Drehregler am rechten Rand der Tafel für die Schieber der Optionen, dazu das Fenster der Zahleneingabe (Klick auf den Wert oder Y).
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Dial on the panel | Regler am Rand zeigen, das Knarren bleibt auch ohne | aus / an | an |
+| Ratchet volume | Lautstärke des Knarrens je Drehschritt | 0 bis 2 x | 0,8 |
+| Knob size | Breite des Knopfs in Menüpunkten | 30 bis 120 | 58 |
+| Right of the window | Mitte rechts neben dem Fenster, in Knopfbreiten | -0,5 bis 1,5 x | 0,5 |
+| Suction time | Ansaugen und Lösen | 0 bis 1 s | 0,1 |
+| Stays after the last step | So lange haftet er danach | 0,2 bis 5 s | 1,2 |
+| Slider travel per step | Reglerweg je Drehschritt | 0,5 bis 20 % | 2,5 |
+| Turn per step | Drehung je Schritt | 5 bis 90° | 30 |
+| Time between steps | Abstand zwischen zwei Schritten | 0,02 bis 0,3 s | 0,05 |
+| Number entry size | Größe des Eingabefensters | 0,6 bis 1,5 x | 1 |
 
 ### Monitors
 
@@ -2633,6 +2766,30 @@ Monitorauswahl auf der Seite Graphics im Pausemenü.
 | Stands out from the panel | So weit stehen sie vor der Tafel | 0 bis 0,5 x | 0,1 |
 | Monitor brightness | Helligkeit | 0,2 bis 2,5 x | 1 |
 | Invented monitors (0 = the real ones) | Erfundene Bildschirme zum Ausprobieren, 0 = die angeschlossenen | 0 bis 6 | 0 |
+
+### Sky
+
+Erde am Horizont, Sterne, Flugobjekte und die Hand zur Erde nach der Bruchlandung. Reduzierte Bewegung halbiert Zahl der Objekte und Erddrehung, bremst sie und lässt das Taumeln weg.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Earth direction | Richtung der Erde am Himmel | 0 bis 360° | 22 |
+| Earth above the horizon | Höhe ihrer Mitte | -10 bis 60° | 10 |
+| Earth size | Scheinbarer Halbmesser, 0 = aus | 0 bis 30° | 12 |
+| Earth rotation | Drehung je Sekunde | 0 bis 10°/s | 0,8 |
+| Earth axis tilt | Neigung der Achse | -45 bis 45° | 23 |
+| Side facing you at start | Zu Beginn sichtbare Seite | 0 bis 360° | 0 |
+| Earth and craft brightness | Helligkeit | 0,2 bis 2 x | 1 |
+| Extra stars at night | Zusätzliche Sterne | 0 bis 4 x | 1,2 |
+| Shooting stars per minute | Sternschnuppen | 0 bis 90 | 20 |
+| Flying objects at once | Zahl der Flugobjekte, 0 = keine | 0 bis 60 | 16 |
+| Flying speed | Tempo | 0,1 bis 4 x | 1 |
+| Flying object size | Scheinbare Größe | 0,5 bis 6° | 1,7 |
+| Contrail length | Länge der Streifen und Schweife | 0 bis 3 x | 1 |
+| Reach for Earth after | Pause nach dem Aufwachen | 1,4 bis 8 s | 1,6 |
+| Reach for Earth lasts | Dauer der Geste, 0 = aus | 0 bis 8 s | 3,4 |
+| Arm swung outwards | Arm zur Seite, damit er von hinten zu sehen ist | -30 bis 80° | 32 |
+| Arm raised above the Earth | Arm höher als die Blickrichtung | 0 bis 70° | 30 |
 
 ## Tierarten
 
@@ -3552,6 +3709,12 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Resume | Weiterspielen | `menu.resume` | Resume |
 | Restart | Neustart | `menu.restart` | Restart game |
 | Quit | Beenden | `menu.quit` | Quit game |
+| Quit warning: title | Überschrift der Warnung | `quit.title` | WARNING |
+| Quit warning: line above the time | Zeile über dem Zeitstempel | `quit.last` | Last saved at |
+| Quit warning: nothing saved | Noch nie gespeichert | `quit.never` | Nothing saved yet |
+| Quit warning: time unknown | Stand ohne Zeitstempel | `quit.unknown` | Unknown (saved with an older version) |
+| Quit warning: quit | Beendet das Spiel | `quit.good` | I'm good |
+| Quit warning: go back | Zurück ins Menü | `quit.back` | Oh sh#@ |
 | Switch on | Schalter an | `menu.on` | On |
 | Switch off | Schalter aus | `menu.off` | Off |
 | Waiting for a key | Wartet auf eine Taste | `menu.pressKey` | Press a key… |
@@ -3729,3 +3892,27 @@ Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe
 
 - Aussehen von Gelände, Pflanzen, Steinen und Dekoration: **World Models**.
 - Sichtweiten und Wechsel der übrigen Fernmodelle: **Distance**. Leuchten der Weltmodelle: **Glow**.
+
+### Cook Pot
+
+Schwebender Kochtopf neben dem Iglu mit zwei Feuersteinen und Feuer.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Floating cook pot | Kochtopf neben dem Iglu | aus / an | an |
+| Position: sideways | Versatz seitlich | -12 bis 12 m | 2,4 |
+| Position: front/back | Versatz vor und zurück | -12 bis 12 m | -2,2 |
+| Hover height | Schwebehöhe der Unterseite | 0,3 bis 3 m | 1,15 |
+| Hover bobbing | Auf und Ab | 0 bis 0,3 m | 0,06 |
+| Turn | Drehung der Vorderseite | -180 bis 180° | 0 |
+| Size | Größe | 0,4 bis 2,5 x | 1 |
+| Display height | Display über dem Topfboden | 0 bis 2 m | 0,7 |
+| Flint beat | Zeit von Schlag zu Schlag | 0,3 bis 3 s | 0,9 |
+| Flints below the pot | Feuersteine unter dem Topf | 0,1 bis 1,5 m | 0,5 |
+| Flint swing | Weitester Abstand je Stein | 0,05 bis 1 m | 0,28 |
+| Flint distance on strike | Abstand je Stein beim Schlag | 0 bis 0,3 m | 0,07 |
+| Sparks per strike | Funken je Schlag | 0 bis 30 | 9 |
+| Strike volume | Lautstärke des Schlags | 0 bis 1,5 x | 0,45 |
+| Strikes audible up to | Hörweite | 0 bis 40 m | 14 |
+| Fire size | Größe des Feuers, 0 = aus | 0 bis 2 x | 0,45 |
+| Fire burst fades in | Abklingzeit des Ausbruchs | 0,05 bis 2 s | 0,45 |

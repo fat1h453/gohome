@@ -68,6 +68,34 @@ public static partial class FernGear
             }
             Put(cfg, "botPace", 1f);
 
+            // Rückwärtssalto: unterwegs steht er kopfüber, die Landung sitzt ohne Sprung auf dem Dach
+            (float lowest, float gap) Flight(int flips)
+            {
+                Put(cfg, "botFlips", (float)flips);
+                OpenEditor();
+                float docked = (float)Property("BotDocked"),
+                    jump = (float)Property("BotJump");
+                Matrix4x4 At(float time)
+                {
+                    Set("launchTime", time);
+                    var args = new object[] { Vector3.zero, Matrix4x4.identity, Call("BotIdle"), null };
+                    Call("LaunchPose", args);
+                    return (Matrix4x4)args[1];
+                }
+                float low = 1;
+                for (float time = jump; time < docked; time += .02f)
+                    low = Mathf.Min(low, At(time).MultiplyVector(Vector3.up).normalized.y);
+                float jumpGap = Apart(At(docked - .001f), At(docked));
+                Set("launchTime", -1f);
+                return (low, jumpGap);
+            }
+            var flip = Flight(1);
+            var plain = Flight(0);
+            Put(cfg, "botFlips", 1f);
+            Require(flip.lowest < -.8f, "Beim Salto steht der Roboter nie kopfüber");
+            Require(plain.lowest > -.2f, "Ohne Salto überschlägt er sich trotzdem");
+            Require(flip.gap < .05f && plain.gap < .05f, $"Die Landung springt um {flip.gap:0.00}");
+
             CheckService(Require);
             CheckGearClear(Require);
             CheckFaceMarks(Require);
@@ -205,7 +233,7 @@ public static partial class FernGear
             Set("editorEdge", 0f);
             Set("gazeProbe", null);
             Call("LaunchCapsule");
-            foreach (float time in new[] { 1, 2.6f, 4.3f, 6.3f, 6.9f, 7.45f, 8, 8.5f })
+            foreach (float time in new[] { 1, 2.6f, 4.3f, 6.3f, 6.5f, 6.7f, 6.9f, 7.1f, 7.45f, 8, 8.5f })
             {
                 Tick(time - (float)Get("launchTime"));
                 Keep("start_" + time.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));

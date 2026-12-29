@@ -90,6 +90,7 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet den Inuit, wo er gerade ist, und die Tür des Iglus.</summary>
     void DrawInuitCamp()
     {
+        DrawIglooPot();
         if (inuitDoor < .95f && !inuitJailed)
         {
             Vector3 host = HostAt();

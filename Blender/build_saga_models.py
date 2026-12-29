@@ -94,8 +94,10 @@ def robot_arm():
         fore.torus((x, 0, 0), (1, 0, 0), 0.40 if x < 0.5 else 0.415, 0.018, DARK, 16, 4, 0.72)
     scarred(fore, [((0.98, 0.20, 0.20), (0.2, 1, 0.6), 0.075), ((0.36, 0.14, -0.41), (0, 0.4, -1), 0.085), ((0.72, 0.0, 0.47), (0, 0.2, 1), 0.07)])
 
-    rod = Model("armRod")  # Teleskop im Handgelenk, Laenge 1 nach -y, das Spiel streckt es
-    rod.tube([(0, 0, 0), (0, -1, 0)], 0.075, CHROME, 10)
+    rod = Model("armRod")  # Hydraulikstange im Handgelenk, Laenge 1 nach -y, das Spiel streckt sie
+    rod.tube([(0, 0, 0), (0, -1, 0)], 0.024, joint, 9)
+    for s, tone in zip(SIDES, (DARK, rust)):  # zwei Kabel, die sich leicht um die Stange winden
+        rod.tube([(0.033 * math.cos(1.2 * q + s * PI / 2), -q, 0.033 * math.sin(1.2 * q + s * PI / 2)) for q in (0, 0.2, 0.4, 0.6, 0.8, 1)], 0.009, tone, 5)
     hand = Model("armHand")  # Ursprung am Handgelenk, Finger nach +x, Daumenseite nach +y
     lathe(hand, (0, 0, 0), (1, 0, 0), [(-0.05, 0.0, joint), (-0.05, 0.15, joint), (0.05, 0.16, STEEL), (0.10, 0.13, joint)], 12)
     hand.box((0.24, 0.0, 0.0), (0.32, 0.42, 0.20), paint, taper=0.92)
@@ -103,12 +105,16 @@ def robot_arm():
     hand.box((0.24, 0.0, -0.105), (0.24, 0.32, 0.03), joint)
     for k in range(4):
         hand.ball((0.41, 0.155 - 0.103 * k, 0), (0.052, 0.050, 0.062), STEEL, 8, 5)
-    hand.ball((0.16, 0.21, -0.02), (0.075, 0.055, 0.075), STEEL, 8, 5)  # Daumengelenk
+    hand.ball((0.165, 0.200, -0.015), (0.120, 0.065, 0.100), STEEL, 10, 5)  # Daumengelenk
     finger = Model("armFinger")  # ein Glied, Laenge .15 nach +x
     finger.loft([((0.0, 0, 0), 0.044, 0.044, joint), ((0.03, 0, 0), 0.050, 0.048, paint), ((0.12, 0, 0), 0.044, 0.043, paint), ((0.15, 0, 0), 0.036, 0.036, joint)], 8)
     finger.ball((0.15, 0, 0), 0.040, STEEL, 7, 5)
     thumb = Model("armThumb")  # Daumen, zeigt nach +y
-    thumb.loft([((0, 0, 0), 0.055, 0.055, joint), ((0, 0.05, 0), 0.066, 0.064, paint), ((0, 0.18, 0), 0.058, 0.056, paint), ((0, 0.20, 0), 0.050, 0.050, joint), ((0, 0.22, 0), 0.062, 0.060, paint), ((0, 0.34, 0), 0.052, 0.050, paint), ((0, 0.385, 0), 0.025, 0.025, worn)], 9)
+    # Grundglied mit Ballen, Scharnier, breites Endglied, das nach hinten (-x) lehnt. Im Spiel gilt armThumb aus hero_robot.py
+    thumb.loft([((-0.012, -0.035, 0), 0.060, 0.064, joint), ((-0.010, -0.012, 0), 0.088, 0.090, paint), ((-0.004, 0.030, 0), 0.095, 0.097, paint), ((0.006, 0.085, 0), 0.090, 0.093, paint), ((0.020, 0.158, 0), 0.070, 0.078, joint)], 12)
+    thumb.loft([((0.019, 0.176, 0), 0.066, 0.076, joint), ((0.014, 0.195, 0), 0.077, 0.088, paint), ((0.001, 0.235, 0), 0.079, 0.094, paint), ((-0.017, 0.285, 0), 0.075, 0.095, paint), ((-0.033, 0.325, 0), 0.066, 0.090, paint), ((-0.046, 0.355, 0), 0.050, 0.076, paint), ((-0.057, 0.380, 0), 0.016, 0.026, paint)], 12)
+    lathe(thumb, (0.020, 0.167, -0.090), (0, 0, 1), [(0, 0.0, STEEL), (0, 0.044, joint), (0.18, 0.044, STEEL), (0.18, 0.0, STEEL)], 10)
+    thumb.ball((-0.088, 0.300, 0), (0.014, 0.055, 0.060), worn, 9, 5, Matrix.Rotation(0.32, 3, "Z"))  # Nagelplatte
 
     key = Model("armKey")  # Knopf: Trichter mit weichem Kissen, Oberseite bei y = 0, Halbmesser .5
     green, light, dark = (0.10, 0.78, 0.22), (0.45, 1.0, 0.40), (0.05, 0.36, 0.16)

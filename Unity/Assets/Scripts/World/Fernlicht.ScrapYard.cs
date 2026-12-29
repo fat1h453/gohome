@@ -41,7 +41,10 @@ public sealed partial class Fernlicht
     int YardPrint(int h)
     {
         h = Mix(Mix(Mix(Mix(h, cfg.wreckCount), cfg.wreckGapWide), cfg.scrapPiles), cfg.scrapDrums);
+        h = Mix(Mix(Mix(Mix(h, cfg.carTowers), cfg.wreckNoses), cfg.girderPiles), cfg.tyreStacks);
         h = Mix(Mix(Mix(Mix(h, cfg.steamPipes), cfg.yardWide), cfg.yardFront), cfg.yardBack);
+        h = Mix(Mix(Mix(Mix(h, cfg.bikeSpotX), cfg.bikeSpotZ), cfg.rampLong), cfg.rampHigh);
+        h = Mix(Mix(h, cfg.rampGap), RampBuilt ? 1 : 0);
         return Mix(h, PodScale * cfg.craneHigh);
     }
 
@@ -62,6 +65,11 @@ public sealed partial class Fernlicht
         yardScrap.Clear();
         for (int i = 0; i < Whole(cfg.wreckCount); i++)
             Park(WreckModels[i % WreckModels.Length], YardWish(i, .13f), 360 * Scatter(i + 300), 300 + i, Crowd.Dead, cfg.wreckGapWide);
+        // Die großen Stücke zuerst, solange noch Platz ist
+        ScatterScrap("carTower", Whole(cfg.carTowers), 2.1f, .19f);
+        ScatterScrap("girderPile", Whole(cfg.girderPiles), 1.8f, .57f);
+        ScatterScrap("wreckNose", Whole(cfg.wreckNoses), 1.7f, .83f);
+        ScatterScrap("tyreStack", Whole(cfg.tyreStacks), 1f, .91f);
         ScatterScrap("steamPipe", Whole(cfg.steamPipes), .4f, .47f);
         ScatterScrap("scrapBits", Whole(cfg.scrapPiles), 1.55f, .71f);
         ScatterScrap("oilDrum", Whole(cfg.scrapDrums), .36f, .29f);
@@ -195,6 +203,13 @@ public sealed partial class Fernlicht
         Vector3 cell = HangSpot - CarFloor;
         if (cell.y - 1.3f * PodScale < 2.1f) // hängt zu tief zum Unterlaufen
             YardRound(cell.x, cell.z, 1.05f * PodScale, cell.y + PodScale);
+        // Die fertige Rampe als flache Stufen, so kann man auch zu Fuß hinauf
+        if (RampBuilt)
+        {
+            int steps = Mathf.CeilToInt(cfg.rampHigh / .2f);
+            for (int i = 0; i < steps; i++)
+                YardBox(cfg.bikeSpotX, RampStart + cfg.rampLong * (i + .5f) / steps, 0, 1.8f, cfg.rampHigh * (i + 1) / steps, cfg.rampLong / steps);
+        }
         Vector3 tow = TowSpot(beats[BeatEnd]) - CarFloor;
         YardCar("towCar", tow, 90, 1);
         foreach (Parked p in parked)
@@ -202,6 +217,17 @@ public sealed partial class Fernlicht
                 YardCar(p.model, p.at, p.turn, size);
         foreach (YardThing t in yardScrap)
         {
+            if (t.model == "carTower") // höher als jeder Sprung, daher ein Kasten um den ganzen Stapel
+            {
+                YardBox(t.at.x, t.at.z, t.turn, 2.3f, 3.4f, 3.9f);
+                continue;
+            }
+            if (t.model == "wreckNose" || t.model == "girderPile" || t.model == "tyreStack")
+            {
+                bool nose = t.model == "wreckNose", tyres = t.model == "tyreStack";
+                YardRound(t.at.x, t.at.z, nose ? 1.15f : tyres ? .85f : 1.4f, nose ? 2.2f : tyres ? 1.25f : .9f);
+                continue;
+            }
             float round = t.model == "scrapBits" ? 1.05f * t.size : t.model == "oilDrum" ? .34f : .3f,
                 high = t.model == "scrapBits" ? .42f * t.size : t.model == "oilDrum" ? .9f : 1.05f;
             YardRound(t.at.x, t.at.z, round, high);
@@ -244,6 +270,9 @@ public sealed partial class Fernlicht
                 yardVents.Add(t.at + Vector3.up * 1.05f);
             else if (t.model == "scrapBits")
                 other.Add(t.at + Vector3.up * (.35f * t.size));
+        foreach (YardThing t in yardScrap)
+            if (t.model == "girderPile" || t.model == "carTower")
+                other.Add(t.at + Vector3.up * (t.model == "carTower" ? 2.6f : 1.1f));
         int n = 0;
         foreach (Parked p in parked)
         {
@@ -310,8 +339,8 @@ public sealed partial class Fernlicht
         foreach (YardThing t in yardScrap)
         {
             Vector3 at = floor + t.at;
-            if (InView(at.x, at.z, 2.5f))
-                ExtraPiece(t.model, at, Quaternion.Euler(0, t.turn, 0), Vector3.one * t.size);
+            if (InView(at.x, at.z, 3.5f))
+                ExtraPiece(YardModel(t.model, at), at, Quaternion.Euler(0, t.turn, 0), Vector3.one * t.size);
         }
         foreach (Parked p in parked)
         {

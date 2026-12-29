@@ -1,16 +1,23 @@
+---
+tags:
+  - dokumentation
+  - go-home
+beschreibung: Architektur und Quellstand
+---
+
 # Go Home · Was der Unity-Quellstand bereits mitbringt
 
-**28.12.2026 · Quellstand.** Die Übersicht beschreibt den Code und die Ressourcen der vier Kapitel. Prüfergebnisse stehen in [BUGFIXES.md](BUGFIXES.md). Einstieg über [CLAUDE.md](CLAUDE.md).
+**28.12.2026 · Quellstand.** Die Übersicht beschreibt den Code und die Ressourcen der vier Kapitel. Prüfergebnisse stehen in [[BUGFIXES|BUGFIXES.md]]. Einstieg über [[CLAUDE|CLAUDE.md]].
 
 ## Spielreihenfolge und Änderungsgrenzen
 
 | Abschnitt | Ausgangspunkt | Änderung im Projekt |
 |---|---|---|
-| Absturz und Dschungel | Zufallswelt mit festem Seed, Heimbiom am Wrack, Schlafen, Kämpfen, Känguru mit dem Seil, Gorillarettung und friedliche Tiere | [1](KI-PLAN.md) · Derselbe Affe untersucht ab dem Frieden das Wrack. |
+| Absturz und Dschungel | Zufallswelt mit festem Seed, Heimbiom am Wrack, Schlafen, Kämpfen, Känguru mit dem Seil, Gorillarettung und friedliche Tiere | [[KI-PLAN|1]] · Derselbe Affe untersucht ab dem Frieden das Wrack. |
 | Erste Antenne | Eisbanane für den Gorilla, Eisarme gegen den Jeti, Antenne am Rucksack, automatischer Ruf des Erddrachen und Lichtring zur Burg | Erster Ruf und ursprüngliche Wartezeit bleiben erhalten. |
 | Holzburg | Ein Angriff auf das Königspaar führt zum Wurf, der grüne Drache fängt die Figur. Der Inuit reitet den Eisdrachen. | Kapitel 2 · Gewitter, Antennenbruch und misslungener Rettungsgriff während des Flugs. |
 | Wasser und Gorillas | Absturz, versinkende Drachen, Schwimmen mit den Sprungstiefeln, Riff, Kugelfisch, Koalas, Gorillas, Tempel, Schlüssel und UFO | Ablauf erhalten. Der Tod des grünen Drachen sperrt seine spätere Wiederkehr. |
-| Zweiter Burgbesuch | Der Inuit sitzt in der Eiszelle. Ein Troll bewacht den lebenden Schild. Der König kann die Figur fortstoßen. | [1](KI-PLAN.md) · Der ausgeknockte Troll behält seine Lage über Ortswechsel hinweg. |
+| Zweiter Burgbesuch | Der Inuit sitzt in der Eiszelle. Ein Troll bewacht den lebenden Schild. Der König kann die Figur fortstoßen. | [[KI-PLAN|1]] · Der ausgeknockte Troll behält seine Lage über Ortswechsel hinweg. |
 | Magnet und Heimkehr | Schild lenkt Magie zur Elster, Magnet haftet am Panzer. Das UFO kracht ins Iglu. Ohne Magnet kann das UFO für eine Rückkehr warten. | Der Magnet löst erst am Entwickler den einmaligen Aufbau links aus. |
 | Diamant | Magnetanalyse, drei Teile, vierter Fund, Labor und Präsentation sind vorhanden. | Kapitel 3 · Nach dem Einstecken die Suche nach Ersatzfunk freigeben. |
 | Wüste | Rotierendes Wüstenplateau, Schlucht, Greifhakenroute, Hitze, Durst und bestehende Wildtiere | Sprühkühlung, Lavarutsche, verbrannte Zentrale, zweiköpfige Schlange und Funkgerät. |
@@ -43,7 +50,7 @@ Alle Pfade beginnen unter `Unity/Assets/Scripts`. Dateinamen mit gekürztem Stam
 | `CraftBeak = 2` | Schnabel der Nachteule im Herbst (Bit 8) | Bei vollständiger Maske 15 beginnt `ActBrew`. |
 | `CraftDone = 3` | Explosion bei der Herstellung | `ActShow` zeigt den Stein noch. Erst danach folgen `EndCraft` und `StartStow("diamond", …)`. |
 
-Die neue Geschichte setzt hier an. Eine spätere Übergabe an die Königin ändert den Rezeptstand nicht. Details zur Trennung von Besitz und Fortschritt stehen in [ENTWICKLER.md](ENTWICKLER.md).
+Die neue Geschichte setzt hier an. Eine spätere Übergabe an die Königin ändert den Rezeptstand nicht. Details zur Trennung von Besitz und Fortschritt stehen in [[ENTWICKLER|ENTWICKLER.md]].
 
 ## Kapselroboter vor dem Absturz
 
@@ -61,7 +68,7 @@ Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/R
 
 ## Suche im Debug-Menü
 
-Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md).
+Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [[Debugmenu|Debugmenu.md]].
 
 ## Umsetzung des früheren Plans mit 20 Punkten
 
@@ -127,7 +134,7 @@ Stand 29.12.2026.
 
 ## Früherer Auftrag · Kartenmodelle
 
-Stand 29.12.2026. `WorldModels.bytes` enthält 262 Modelle und ersetzt beim Laden die gleichnamigen älteren. Namen, Drehpunkte und Maße entsprechen den Vorgängern. Laufhöhe und Kollision rechnet der Code weiter selbst aus `H()` und den festen Hindernissen.
+Stand 29.12.2026. `WorldModels.bytes` enthält 266 Modelle und ersetzt beim Laden die gleichnamigen älteren. Namen, Drehpunkte und Maße entsprechen den Vorgängern. Laufhöhe und Kollision rechnet der Code weiter selbst aus `H()` und den festen Hindernissen.
 
 | Gruppe | Neu modelliert | Quelle in `Blender/` |
 |---|---|---|
@@ -142,7 +149,7 @@ Unverändert bleiben Spielfigur, Charaktere, Tiere, Kapselroboter, Terminal, Fah
 
 ## Früherer Auftrag · Känguru, Schnecke und Hologramm-Menü
 
-Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md).
+Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [[KI-PLAN|KI-PLAN.md]].
 
 | Nr. | Verhalten im Spiel | Quelle | Regler |
 |---|---|---|---|
@@ -157,7 +164,7 @@ Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLA
 | 10 | Nach Apply schlägt sie 3 s lang seitlich gegen die Tafel, das Bild wackelt. | `UI/MenuTouch` | Menu Touch |
 | 11 | Vollbild aus: zwei Finger ziehen sich zusammen. Vollbild an: sie gehen auseinander. | `UI/MenuTouch` | Menu Touch |
 
-## Aktueller Auftrag · Schrottplatz, Schild und Wölfe
+## Früherer Auftrag · Schrottplatz, Schild und Wölfe
 
 | Punkt | Umsetzung |
 |---|---|
@@ -171,3 +178,27 @@ Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLA
 | 7 · Burgmusik | `musicRoyal`: Krönungsmusik mit punktierten Trompeten, Orgel, Cembalo, Pauken und Chor, 91 s. |
 | 8 · Schrottplatzmusik | `musicWestern`: gezupfte Gitarre in a-Moll, 58 s, ab der Bergung zu hören. |
 | 9 · Autoaugen | `eyes()` in `Blender/build_vehicles.py`: Auge und Lid sind Kugelschalen um dieselbe Mitte. Der Propeller des Doppeldeckers sitzt auf einem Ring um das Auge. |
+
+## Aktueller Auftrag · Daumen, Warnung beim Beenden, Menühand
+
+| Punkt | Umsetzung |
+|---|---|
+| 1 · Daumen | Die Hand fährt als Faust hoch, dreht sich zum Betrachter, dann schnellt der Daumen sichtbar nach oben (`Rendering/Fernlicht.RobotArm.cs`). Neuer Daumen in `HeroModels.bytes` und `SagaModels.bytes`, dünne dunkle Stütze statt der hellen Stange. |
+| 2 bis 5 | Wölfe, Metallschild, grüner Blockeffekt und Büffel waren vorhanden und wurden erneut geprüft. |
+| 6 · Schrottplatz | Vier neue Modelle (`carTower`, `wreckNose`, `girderPile`, `tyreStack`) samt Fernmodellen, mehr Wracks, Schrott und Dampfstellen. Zaun, Aufstehen und Kopfreiben bleiben. |
+| 7 · Beenden | `UI/Fernlicht.QuitWarning.cs`: „Last saved at“ mit Datum, Uhrzeit und Zeitzone, Knöpfe „I'm good“ und „Oh sh#@“, auch auf dem Todesbildschirm. |
+| 8 · Menühand | Der rechte Arm ist im offenen Menü unsichtbar. Für jeden Druck kommt die Hand kurz aus der unteren rechten Ecke. Beim Vollbild liegen Daumen und Zeigefinger per inverser Kinematik auf der Tafel. |
+
+## Aktueller KI-PLAN · 05 Himmel, Erde und Hand
+
+`Rendering/Fernlicht.Heaven.cs` ersetzt den gemalten Ringplaneten: Erde mit Wolkenschale, Flugobjekte mit Streifen, Sternschnuppen, alles aus der Spielzeit ohne `Rand`. Modelle in `SkyModels.bytes` (`Blender/build_sky.py`). Nach der Bruchlandung schaut die Figur zur Erde und hebt die Hand (`Player/Fernlicht.Gestures.cs`). Regler auf der Seite Sky.
+
+## KI-Auftrag 06 bis 11 (29.12.2026)
+
+| Ort | Inhalt |
+|---|---|
+| `Story/CapsuleLaunch` | Rückwärtssalto auf das Flugzeug |
+| `Creatures/Kangaroo` | Pogo-Stick-Füße (`kangFoot`, `kangSpring`, `kangPad`), Boxtraining nach dem Rope Drop |
+| `Debug/DebugMenu` | Seiten nach Überpunkten (`ToolCategories`) |
+| `Story/Motorbike`, `Debug/BikeTuning` | Motorrad, Rampe, Highway, Stadt |
+| `Blender/build_highway.py` | `bikeRust`, `carHood`, `hwRoad`, `hwLamp`, `cityCore` in `HighwayModels.bytes` |

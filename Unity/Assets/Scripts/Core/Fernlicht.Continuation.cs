@@ -91,6 +91,13 @@ public sealed partial class Fernlicht
             return true;
         }
         if (InYard) TickYard(dt);
+        if (InYard && OnBikeSeat)
+        {
+            jump=use=tap=shoot=false;
+            nearestFire=-1;
+            Climate(dt);
+            return true;
+        }
         if (InRealm) return false;
         if (ejecting || OnShell)
         {

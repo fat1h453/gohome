@@ -21,13 +21,30 @@ public sealed partial class Fernlicht
             float k = t / HandRise;
             return 1 + 2.4f * (k - 1) * (k - 1) * (k - 1) + 1.4f * (k - 1) * (k - 1); // schießt kurz über das Ziel hinaus
         }
-        t -= HandRise + cfg.thumbTime;
+        t -= HandRise + ThumbHold;
         if (t <= 0)
             return 1;
         if (t < HandFall)
             return 1 - Sq(t / HandFall);
         float bounce = (t - HandFall) / .3f;
         return bounce < 1 ? .14f * Sin(bounce * 3.141593f) : 0;
+    }
+
+    /// <summary>So lange bleibt die Hand oben: Warten auf den Daumen, sein Hochschnellen und die Haltezeit.</summary>
+    float ThumbHold => cfg.thumbPopDelay + cfg.thumbPopTime + cfg.thumbTime;
+
+    /// <summary>Wie weit der Daumen aufgerichtet ist. Er bleibt an der Faust, bis die Hand oben ist.</summary>
+    float ThumbRaise()
+    {
+        float t = terminalSaved - HandDelay - HandRise - cfg.thumbPopDelay;
+        return Curve(Sat(t / Max(.01f, cfg.thumbPopTime))) * Sat(HandUp() * 3);
+    }
+
+    /// <summary>Nachfedern des Daumens direkt nach dem Hochschnellen (Grad).</summary>
+    float ThumbBounce()
+    {
+        float t = terminalSaved - HandDelay - HandRise - cfg.thumbPopDelay - cfg.thumbPopTime;
+        return t < 0 || t > .5f ? 0 : cfg.thumbBounce * Mathf.Exp(-7 * t) * Sin(t * 22);
     }
 
     /// <summary>
@@ -40,7 +57,7 @@ public sealed partial class Fernlicht
             return null;
         thumbBlock ??= new MaterialPropertyBlock();
         Color tint = Color.HSVToRGB(Mathf.Repeat(cfg.thumbGlowHue / 360, 1), .9f, 1);
-        thumbBlock.SetFloat("_Fill", 1.1f * lit);
+        thumbBlock.SetFloat("_Fill", cfg.thumbFill * lit);
         thumbBlock.SetColor("_CharacterTint", Color.Lerp(Color.white, tint, Sat(lit * 1.4f)));
         return thumbBlock;
     }
@@ -48,7 +65,7 @@ public sealed partial class Fernlicht
     /// <summary>Geräusch, wenn die Hand wieder auf dem Boden aufschlägt.</summary>
     void TickRobotArm()
     {
-        if (thumbDropped || terminalSaved < HandDelay + HandRise + cfg.thumbTime + HandFall)
+        if (thumbDropped || terminalSaved < HandDelay + HandRise + ThumbHold + HandFall)
             return;
         thumbDropped = true;
         Vector3 hand = KeySpot((1.5f - ArmKeyAt) * cfg.armSize);
@@ -128,19 +145,26 @@ public sealed partial class Fernlicht
         float turn = Sat(hand),
             lift = .62f * Max(0, hand);
         Vector3 wrist = new Vector3(1.25f + .05f * turn, lift + shiver, 0);
+        // Die Faust dreht sich zum Betrachter, damit Daumen und Finger als Zeichen zu lesen sind
+        Vector3 eye = arm.inverse.MultiplyPoint3x4(viewCamera.transform.position) - wrist;
+        float toward = Mathf.Atan2(-eye.x, -eye.z) * Mathf.Rad2Deg;
+        if (Mathf.Abs(toward) > 90) // sonst zeigt sie den Handrücken, das ist die kürzere Drehung
+            toward -= 180 * Mathf.Sign(toward);
         Matrix4x4 palm =
             arm
             * Matrix4x4.TRS(
                 wrist,
-                Quaternion.Euler(0, 0, Lerp(-13, 3 * Sin(clock * 9) * Sat(hand * 2 - 1), turn))
+                Quaternion.Euler(0, toward * cfg.thumbFace * Curve(turn), 0)
+                    * Quaternion.Euler(0, 0, Lerp(-13, 3 * Sin(clock * 9) * Sat(hand * 2 - 1), turn))
                     * Quaternion.Euler(Lerp(-82, -6, turn), 0, 0),
                 Vector3.one
             );
         if (lift > .02f)
             BotPiece("armRod", arm * Matrix4x4.TRS(wrist, Quaternion.identity, new Vector3(1, lift, 1)));
         forcedGlow = ThumbGlow(Sat(hand * 1.6f - .6f) * cfg.thumbGlow);
-        // Der Daumen löst sich früh von den Fingern und steht dann senkrecht über der Faust
-        DrawArmHand(palm, turn, false, Lerp(-62, cfg.thumbAngle, Curve(turn)), 1, Sat(hand * 3));
+        // Erst liegt der Daumen an der Faust, dann schnellt er sichtbar nach oben und federt nach
+        float raise = ThumbRaise();
+        DrawArmHand(palm, turn, false, Lerp(-62, cfg.thumbAngle, Curve(turn)) + ThumbBounce(), 1, raise);
         forcedGlow = null;
         return palm;
     }

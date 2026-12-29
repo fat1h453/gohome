@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "CLAUDE.md",
+                "file": "KI-PLAN.md",
                 "mode": "preview",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "CLAUDE"
+              "title": "KI-PLAN"
             }
           }
         ]
@@ -36,7 +36,7 @@
             "state": {
               "type": "localgraph",
               "state": {
-                "file": "CLAUDE.md",
+                "file": "KI-PLAN.md",
                 "options": {
                   "collapse-filter": true,
                   "search": "",
@@ -236,12 +236,19 @@
   },
   "active": "113da9eb02ef8607",
   "lastOpenFiles": [
+    "CLAUDE.md",
+    "README.md.tmp.34520.fb242d72f1c9",
+    "BUGFIXES.md.tmp.34520.f9fc66196aaf",
+    "Debugmenu.md.tmp.34520.dc54102cb17a",
+    "ENTWICKLER.md.tmp.34520.b0bdfdcfe3d2",
+    "BUGFIXES.md.tmp.41104.41c2aa66969d",
+    "ENTWICKLER.md.tmp.13204.8fc879b32441",
+    "sedLusg0K",
     "KI-PLAN.md",
     "sedfGvS4z",
     "BESTAND.md",
     "RUECKFRAGEN.md",
     "README.txt.md",
-    "CLAUDE.md",
     "README.txt"
   ]
 }

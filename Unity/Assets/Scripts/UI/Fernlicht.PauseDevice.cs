@@ -161,7 +161,7 @@ public sealed partial class Fernlicht
             swing = Sin(carry * 3.1415927f);
         torsoLean.Aim(.05f + .1f * swing, grab);
         torsoRoll.Aim(-.06f * swing, grab);
-        torsoTwist.Aim(.38f * swing + TouchBlend * Mathf.Clamp(touchNow.x - .35f, -1, .3f) * .45f, grab);
+        torsoTwist.Aim(.38f * swing, grab);
         // Sobald die Projektion steht, folgt der Blick dem Finger
         float watch = RidePart(.62f, .9f);
         headNod.Aim(Lerp(.1f + .34f * carry, .1f - .35f * touchNow.y, watch), grab);
@@ -169,7 +169,7 @@ public sealed partial class Fernlicht
         headTilt.Aim(0, grab);
         Matrix4x4 pack = PackPose(carry);
         // Rechts greift unter das Gerät und führt es um den Körper, links übernimmt es. Danach ist die rechte Hand frei
-        // und bedient das Hologramm, siehe AimTouch.
+        // und bleibt im Menü unsichtbar, siehe MenuArmHidden.
         float slide = Curve(Sat(carry * 1.6f));
         Vector3 right = Vector3.Lerp(
             new Vector3(.06f, .13f, -.28f),

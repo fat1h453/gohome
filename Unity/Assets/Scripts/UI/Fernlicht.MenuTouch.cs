@@ -3,18 +3,20 @@ using UnityEngine;
 // Touch-Bedienung des Hologramm-Menüs. Jeder Druck in den Optionen gilt sofort, die Figur stellt ihn danach nur dar:
 //   Schaltfläche, Schalter, Reiter, Monitor   der Zeigefinger tippt auf die Stelle
 //   Pfeile links und rechts                   der Finger wischt in die Richtung
-//   Regler                                    der Finger zieht den Griff mit
+//   Regler                                    die Hand dreht einen Drehregler am rechten Rand, siehe Fernlicht.Dial.cs
 //   Vollbild aus und an                       zwei Finger zusammen (herauszoomen) und auseinander (hineinzoomen)
 //   Apply                                     die flache Hand schlägt seitlich gegen die Tafel, bis slapTime Sekunden nach
 //                                             der neuen Auflösung
-// Mit Rückengerät ist es der rechte Arm der Figur, sonst eine Hand aus der unteren Bildecke. Die Uhr läuft in echter Zeit.
+// Die Hand kommt nur für den Druck aus der unteren rechten Bildecke und zieht sich danach wieder zurück. Der rechte Arm
+// der Figur ist im offenen Menü nicht zu sehen. Beim Zusammen- und Auseinanderziehen berühren Daumen und Zeigefinger die
+// Tafel, ihre Glieder werden auf die beiden Berührpunkte ausgerichtet. Die Uhr läuft in echter Zeit.
 // Hände und Finger baut Blender/build_menu_touch.py. Regler: Debug-Seite Menu Touch.
 public sealed partial class Fernlicht
 {
     const int TouchNone = 0,
         TouchTap = 1,
         TouchSwipe = 2,
-        TouchDrag = 3,
+        TouchDrag = 3, // Hand am Drehregler
         TouchPinchIn = 4,
         TouchPinchOut = 5;
 
@@ -31,7 +33,7 @@ public sealed partial class Fernlicht
     Vector3 touchStart, // Ort der Fingerspitze in Höhen der Tafel: x rechts, y oben, z vom Betrachter weg
         touchNow = new Vector3(.75f, -.6f, -.3f);
     float touchPinch; // Abstand von Daumen und Zeigefinger, 0 bis 1
-    float touchPair; // 1 = Daumen liegt mit auf der Tafel
+    bool pinchHand; // die Hand zeigt Daumen und Zeigefinger
     float touchFlat; // 1 = flache Hand
 
     float slapLeft; // Restzeit des Schlagens nach der neuen Auflösung (s)
@@ -57,6 +59,7 @@ public sealed partial class Fernlicht
             return;
         }
         touchKind = kind;
+        pinchHand = kind == TouchPinchIn || kind == TouchPinchOut;
         touchFrom = from;
         touchTo = to;
         touchClock = touchFresh = 0;
@@ -92,6 +95,7 @@ public sealed partial class Fernlicht
         slapLeft = 0;
         slapBeat = 0;
         touchKind = TouchNone; // der Schlag ersetzt das Antippen
+        pinchHand = false;
         touchCount++;
     }
 
@@ -101,8 +105,11 @@ public sealed partial class Fernlicht
         slapWait = -1;
         slapLeft = slapShake = touchFlat = 0;
         touchRing = 9;
-        touchNow = new Vector3(.75f, -.6f, -.3f);
+        pinchHand = false;
+        touchNow = TouchRest;
     }
+
+    static readonly Vector3 TouchRest = new Vector3(.95f, -.8f, -.35f); // außerhalb des Bildes
 
     Vector3 TouchSpot(Vector2 at, float lift = 0) =>
         new Vector3((at.x / ScreenW - .5f) * ScreenW / ScreenH, .5f - at.y / ScreenH, -lift);
@@ -116,6 +123,7 @@ public sealed partial class Fernlicht
     /// <summary>Treibt Finger, Schlag und Nachschwingen in echter Zeit voran, einmal je Bild.</summary>
     void TickTouch(float dt)
     {
+        TickDial(dt);
         if (!MenuProjected)
         {
             if (touchKind != TouchNone || Slapping || slapShake > 0)
@@ -126,14 +134,6 @@ public sealed partial class Fernlicht
         slapShake = Max(0, slapShake - dt * 3.2f);
         TickSlap(dt);
         float skin = MenuLift / Max(.01f, menuTall); // Höhe der Schaltflächen
-        Vector3 rest = rideActive
-            ? TouchSpot(new Vector2(menuWindow.xMax + 60 * Unit, menuWindow.yMax - 150 * Unit), .2f)
-            : new Vector3(.95f, -.8f, -.35f);
-        touchPair = Mathf.MoveTowards(
-            touchPair,
-            touchKind == TouchPinchIn || touchKind == TouchPinchOut ? 1 : 0,
-            dt * 10
-        );
         bool striking = Slapping && touchKind == TouchNone;
         touchFlat = Mathf.MoveTowards(touchFlat, striking ? 1 : 0, dt * 9);
         if (striking)
@@ -148,14 +148,14 @@ public sealed partial class Fernlicht
         }
         if (touchKind == TouchNone)
         {
-            touchNow = Vector3.Lerp(touchNow, rest, Sat(dt * 60 * .09f));
+            touchNow = Vector3.Lerp(touchNow, TouchRest, Sat(dt * cfg.touchLeave));
             touchPinch = Mathf.MoveTowards(touchPinch, 0, dt * 4);
             return;
         }
         touchClock += dt;
         touchFresh += dt;
-        bool held = GUIUtility.hotControl != 0;
-        if (touchKind == TouchDrag && touchFresh > (held ? 9 : .16f) && touchClock > cfg.touchReach + .1f)
+        // Die Hand bleibt am Griff, solange der Drehregler haftet
+        if (touchKind == TouchDrag && dialHold <= 0 && touchClock > cfg.touchReach + .1f)
         {
             touchKind = TouchNone;
             return;
@@ -245,35 +245,11 @@ public sealed partial class Fernlicht
         TouchIndex = { "touchindex00", "touchindex01", "touchindex10", "touchindex11" },
         TouchThumb = { "touchthumb00", "touchthumb01", "touchthumb10", "touchthumb11" };
 
-    /// <summary>Anteil, mit dem der rechte Arm der Figur dem Finger folgt.</summary>
-    float TouchBlend => rideActive && cfg.touchShow > .5f ? RidePart(.62f, .86f) : 0;
+    /// <summary>Im offenen Menü bleibt der rechte Arm der Figur ungezeichnet, sobald das Gerät sitzt.</summary>
+    bool MenuArmHidden => rideActive && cfg.menuArmHide > .5f && RidePart(.62f, .86f) > .5f;
 
     /// <summary>Ellbogen bis Fingerspitze oder Handfläche (m), Maße aus build_menu_touch.py.</summary>
     float TouchLength(float grown) => touchFlat > .5f ? ForeArm + .03f : .262f + .147f * grown;
-
-    /// <summary>Richtet den rechten Arm so aus, dass die Fingerspitze am Ziel liegt. Koordinaten des Oberkörpers.</summary>
-    void AimTouch(float shoulder, ref float swing, ref float bend, ref float spread)
-    {
-        float blend = TouchBlend;
-        if (blend <= 0)
-            return;
-        float grown = characterGender == 1 ? 1.04f : 1.17f,
-            length = TouchLength(grown),
-            high = touchFlat > .5f ? 0 : .036f * grown; // der Zeigefinger liegt über der Achse des Unterarms
-        Vector3 tip = parent.inverse.MultiplyPoint3x4(menuPlane.MultiplyPoint3x4(touchNow * menuTall)),
-            goal = tip;
-        float s = 0,
-            b = 0,
-            w = 0;
-        for (int i = 0; i < 3; i++)
-        {
-            SolveArm(1, goal, shoulder, length, out s, out b, out w);
-            goal = tip - Rotation(0, s + b, w) * new Vector3(0, 0, high);
-        }
-        swing = Lerp(swing, s, blend);
-        bend = Lerp(bend, b, blend);
-        spread = Lerp(spread, w, blend);
-    }
 
     /// <summary>Unterarm mit Zeigehand oder flacher Hand. at = Ellbogen, turn = Lage des Unterarms, ab parent.</summary>
     void DrawTouchHand(int look, Vector3 at, float turn, float spread)
@@ -292,27 +268,12 @@ public sealed partial class Fernlicht
             new Vector3(a * grown, -.262f + (b + .262f) * grown, c * grown);
         Vector3 index = Joint(.004f, -.325f, .034f),
             thumb = Joint(-.006f, -.285f, .034f);
-        // Finger auseinander: Zeigefinger senkt sich, Daumen spreizt nach oben ab
-        float pair = Curve(touchPair),
-            wide = 1 + .35f * pair; // beide Spitzen sollen die Tafel erreichen
-        Part(TouchIndex[look], index.x, index.y, index.z, cfg.touchSpread * .4f * touchPinch * pair, 0);
-        Put(
-            TouchThumb[look],
-            thumb.x,
-            thumb.y,
-            thumb.z,
-            0,
-            Lerp(.35f, .3f - cfg.touchSpread * 1.2f * touchPinch, pair),
-            0,
-            1,
-            wide,
-            1,
-            true
-        );
+        Part(TouchIndex[look], index.x, index.y, index.z, 0, 0);
+        Put(TouchThumb[look], thumb.x, thumb.y, thumb.z, 0, .35f, 0, 1, 1, 1, true);
         parent = before;
     }
 
-    /// <summary>Ohne Rückengerät kommt die Hand der Figur aus der unteren rechten Bildecke.</summary>
+    /// <summary>Die Hand der Figur kommt für jeden Druck aus der unteren rechten Bildecke.</summary>
     void DrawFloatingHand()
     {
         if (cfg.touchShow < .5f || touchKind == TouchNone && !Slapping && touchNow.y < -.72f)
@@ -321,21 +282,96 @@ public sealed partial class Fernlicht
             grown = characterGender == 1 ? 1.04f : 1.17f,
             length = TouchLength(grown);
         int look = characterGender * 2 + (coat ? 1 : 0);
-        Vector3 tip = menuPlane.MultiplyPoint3x4(touchNow * menuTall),
-            way = menuPlane.MultiplyVector(new Vector3(-.42f, .62f, .66f).normalized), // vom Ellbogen zur Spitze
-            up = Vector3.ProjectOnPlane(menuPlane.MultiplyVector(Vector3.up), way).normalized;
-        // Modell: Finger zeigen nach -y, der Daumen liegt bei +z
-        Quaternion turn = Quaternion.LookRotation(up, -way);
         Matrix4x4 before = parent;
-        parent = Matrix4x4.TRS(
-            tip - way * (length * scale) - up * ((touchFlat > .5f ? 0 : .036f * grown) * scale),
-            turn,
-            Vector3.one * scale
-        );
         renderingPlayer = true;
-        Part(UpperModels[look], 0, UpperArm, 0, 0, 0);
-        DrawTouchHand(look, Vector3.zero, 0, 0);
+        if (pinchHand && touchFlat <= .5f)
+            DrawPinchHand(look, scale, grown);
+        else
+        {
+            Vector3 tip = menuPlane.MultiplyPoint3x4(touchNow * menuTall),
+                way = menuPlane.MultiplyVector(new Vector3(-.42f, .62f, .66f).normalized), // vom Ellbogen zur Spitze
+                up = Vector3.ProjectOnPlane(menuPlane.MultiplyVector(Vector3.up), way).normalized;
+            // Modell: Finger zeigen nach -y, der Daumen liegt bei +z
+            Quaternion turn = Quaternion.LookRotation(up, -way);
+            parent = Matrix4x4.TRS(
+                tip - way * (length * scale) - up * ((touchFlat > .5f ? 0 : .036f * grown) * scale),
+                turn,
+                Vector3.one * scale
+            );
+            Part(UpperModels[look], 0, UpperArm, 0, 0, 0);
+            DrawTouchHand(look, Vector3.zero, 0, 0);
+        }
         renderingPlayer = false;
         parent = before;
+    }
+
+    // ---------------------------------------------------------------- Daumen und Zeigefinger
+
+    static readonly string[] PinchSegment = { "pinchseg00", "pinchseg01", "pinchseg10", "pinchseg11" },
+        PinchTip = { "pinchtip00", "pinchtip01", "pinchtip10", "pinchtip11" };
+    Vector3 pinchThumbAt,
+        pinchIndexAt; // Fingerkuppen in der Welt, für Prüfungen
+
+    /// <summary>
+    /// Handrücken zum Betrachter, Finger zur Tafel: Der Zeigefinger liegt oben rechts, der Daumen unten links. Beide Kuppen
+    /// liegen auf der Tafel und gehen um den Druckpunkt auseinander oder zusammen.
+    /// </summary>
+    void DrawPinchHand(int look, float scale, float grown)
+    {
+        Vector3 right = menuPlane.MultiplyVector(Vector3.right).normalized,
+            up = menuPlane.MultiplyVector(Vector3.up).normalized,
+            toViewer = -menuPlane.MultiplyVector(Vector3.forward).normalized,
+            middle = menuPlane.MultiplyPoint3x4(touchNow * menuTall),
+            axis = (right * .55f + up * .83f).normalized;
+        float apart = .5f * menuTall * Lerp(cfg.pinchClosed, cfg.pinchOpen * cfg.touchSpread, touchPinch),
+            size = grown * scale * cfg.pinchHandSize;
+        pinchIndexAt = middle + axis * apart;
+        pinchThumbAt = middle - axis * apart;
+
+        Vector3 fingers = (-right * .35f + up * .8f - toViewer * .45f).normalized,
+            back = Vector3.ProjectOnPlane(toViewer, fingers).normalized;
+        Quaternion turn = Quaternion.LookRotation(Vector3.Cross(back, -fingers), -fingers);
+        Vector3 Joint(Vector3 local) => new Vector3(local.x * grown, -.262f + (local.y + .262f) * grown, local.z * grown);
+        Vector3 index = Joint(new Vector3(.004f, -.325f, .034f)),
+            thumb = Joint(new Vector3(-.006f, -.285f, .034f)),
+            joints = middle + (right * cfg.pinchBack - up * (2.1f * cfg.pinchBack) + toViewer * (.7f * cfg.pinchBack)) * size,
+            elbow = joints - turn * ((index + thumb) * (.5f * scale));
+        parent = Matrix4x4.TRS(elbow, turn, Vector3.one * scale);
+        Matrix4x4 hand = parent;
+        Part(UpperModels[look], 0, UpperArm, 0, 0, 0);
+        Part(TouchFore[look], 0, 0, 0, 0, 0);
+        PinchFinger(look, hand.MultiplyPoint3x4(index), pinchIndexAt, .046f * size, .040f * size,
+            toViewer + (right + up) * .2f, back, size);
+        PinchFinger(look, hand.MultiplyPoint3x4(thumb), pinchThumbAt, .042f * size, .036f * size,
+            toViewer * .6f - right, back, size * 1.12f);
+    }
+
+    /// <summary>Zwei Glieder vom Grundgelenk zur Kuppe. bend: dorthin knickt das Mittelgelenk, nail: Seite des Nagels.</summary>
+    void PinchFinger(int look, Vector3 from, Vector3 to, float first, float second, Vector3 bend, Vector3 nail, float thick)
+    {
+        Vector3 way = to - from;
+        float far = Max(.0001f, way.magnitude),
+            stretch = Max(1, far / ((first + second) * .98f)); // reicht es nicht, streckt sich der Finger
+        first *= stretch;
+        second *= stretch;
+        way /= far;
+        float near = Mathf.Clamp((first * first + far * far - second * second) / (2 * first * far), -1, 1);
+        Vector3 knee = from + way * (first * near)
+            + Vector3.ProjectOnPlane(bend, way).normalized * (first * Sqrt(1 - near * near));
+        void Segment(string model, Vector3 a, Vector3 b)
+        {
+            Vector3 along = (b - a).normalized,
+                side = Vector3.ProjectOnPlane(nail, along).normalized;
+            // Modell: .04 lang entlang -y, der Nagel liegt bei +x
+            ExtraPiece(
+                model,
+                a,
+                Quaternion.LookRotation(Vector3.Cross(side, -along), -along),
+                new Vector3(thick, (b - a).magnitude / .04f, thick)
+            );
+        }
+        Segment(PinchSegment[look], from, knee);
+        // Die Kuppe endet genau am Berührpunkt
+        Segment(PinchTip[look], knee, knee + (to - knee).normalized * second);
     }
 }

@@ -36,6 +36,10 @@ public sealed partial class Fernlicht : MonoBehaviour
         sceneTime = 0;
         Spawn();
         LoadTuning();
+        // Die Figur schaut zur Erde und streckt kurz darauf die Hand nach ihr aus
+        yaw = dir = cfg.earthBearing * Mathf.Deg2Rad;
+        pitch = -.1f;
+        earthWait = cfg.earthReachDelay;
         life = maxLife * .3f;
         skillStatsOpen = true;
         Sound("breath", .63f);
@@ -45,6 +49,8 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Wechselt zwischen Spiel und Pause.</summary>
     void Pause()
     {
+        quitAsk = false;
+        DropNumber();
         if (state == StatePaused)
         {
             state = resumeState;
@@ -360,6 +366,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         depthPass = new UnityEngine.Rendering.CommandBuffer { name = "Fernlicht • Sonnenlicht" };
         foreach (AudioClip clip in Resources.LoadAll<AudioClip>(""))
             clips[clip.name] = clip;
+        MakeCampSounds();
+        MakeDialSounds();
         oldSave =
             !PlayerPrefs.HasKey("fernlicht.nacht") && PlayerPrefs.GetInt("fernlicht.wild", 0) > 0;
         stored = PlayerPrefs.GetInt(oldSave ? "fernlicht.wild" : "fernlicht.nacht", 0);
@@ -470,6 +478,8 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "VoyageModels",
                 "VehicleModels", // Bewohner des Autoplaneten, ersetzt die einfachen Formen aus VoyageModels
                 "ScrapyardModels", // Zaun, Autoleichen und Schrott auf dem Autoplaneten
+                "SkyModels", // Erde und Flugobjekte am Himmel
+                "HighwayModels", // Motorrad, Motorhaube, Highway und Großstadt
                 "HeroModels", // Spielfigur, Kapselroboter und Terminal, muss zuletzt kommen
                 "TouchModels", // Zeigehand und Monitor für das Hologramm-Menü, eigene Namen
             }
@@ -552,6 +562,8 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Öffnet oder schließt das Pausemenü, wenn möglich mit der Fahrt in UI/Fernlicht.PauseDevice.cs.</summary>
     void Toggle()
     {
+        quitAsk = false;
+        DropNumber();
         if (!SteerMenuRide())
             SwitchPause();
     }
@@ -694,6 +706,8 @@ public sealed partial class Fernlicht : MonoBehaviour
             (Down(KeyCode.P) || Down(PadView)) && (state == StatePlaying || state == StatePaused)
         )
             OpenTools();
+        else if (quitAsk && state == StateDead && (Down(KeyCode.Escape) || Down(PadB)))
+            CloseSubMenu();
         else if ((Down(statsKey) || Down(PadY)) && state == StatePlaying)
         {
             skillStatsOpen = !skillStatsOpen;

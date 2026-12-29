@@ -32,15 +32,16 @@ public sealed partial class Fernlicht
         UpdateBody(a, h, c, face);
         TurnFigure(a, h, c);
         float hip = h + SolveLegs(h);
-        if (OnShell)
+        bool mounted = InYard && OnBikeSeat;
+        if (OnShell || mounted)
         {
             hip = h;
             foreach (Foot leg in feet)
             {
                 leg.hip = new Vector3(a,h,c) + Rotation(bodyFace,0,0)*new Vector3(.13f*leg.side,-.05f,0);
-                leg.thigh = -1.78f;
-                leg.shin = -.44f;
-                leg.spread = leg.side*.28f;
+                leg.thigh = mounted ? -1.42f : -1.78f;
+                leg.shin = mounted ? .05f : -.44f;
+                leg.spread = leg.side*(mounted ? .34f : .28f);
             }
         }
         else if (!characterEditorOpen)
@@ -148,16 +149,13 @@ public sealed partial class Fernlicht
         }
         if (ejecting && side > 0) { swing = -.94f; bend = -.72f; spread = 0; }
         if (Offering) { swing = -1.12f; bend = -.72f; spread = -.35f*side; }
-        bool touching = side > 0 && TouchBlend > 0;
-        if (touching) AimTouch(shoulder, ref swing, ref bend, ref spread); // siehe UI/Fernlicht.MenuTouch.cs
+        if (side > 0 && MenuArmHidden) // im Optionsmenü verdeckt er das Fenster nicht, siehe UI/Fernlicht.MenuTouch.cs
+            return new Vector3(ShoulderX, shoulder, 0) + Bone(UpperArm, swing, spread) + Bone(ForeArm, swing + bend, spread);
         Part(UpperModels[Look(look, side)], ShoulderX * side, shoulder, 0, swing, spread);
         if (look % 2 == 1 && side == 1 && faceStage >= FaceWounded)
             Part(SleeveModels[characterGender], ShoulderX * side, shoulder, 0, swing, spread);
         Vector3 joint = new Vector3(ShoulderX * side, shoulder, 0) + Bone(UpperArm, swing, spread);
-        if (touching)
-            DrawTouchHand(look, joint, swing + bend, spread);
-        else
-            Part(ForeModels[Look(look, side)], joint.x, joint.y, joint.z, swing + bend, spread);
+        Part(ForeModels[Look(look, side)], joint.x, joint.y, joint.z, swing + bend, spread);
         return joint + Bone(ForeArm, swing + bend, spread);
     }
 
@@ -241,6 +239,11 @@ public sealed partial class Fernlicht
                 - .62f * hostSeat * (s == 1 ? 1 - speaking : 1);
             elbow -= .6f * hostSeat * (s == 1 ? 1 - speaking : 1);
             arm = Lerp(arm, (s == 1 ? -1.03f : -.89f) + guardPitch, aiming) + recoil;
+            if (friendFree && s == 1)
+            {
+                arm -= 1.5f * friendStrike;
+                elbow += .2f * friendStrike;
+            }
             elbow = Lerp(elbow, s == 1 ? -.53f : -.74f, aiming);
             side = Lerp(side, s == 1 ? .04f : .46f, aiming);
             if (s < 0 && inuitWaves > 0)

@@ -135,7 +135,11 @@ public sealed partial class Fernlicht
         PlayerPrefs.SetInt("fernlicht.screen.limit", frameLimit);
         PlayerPrefs.Save();
         if (resolution)
+        {
             ApplyResolution();
+            // Nach dem Apply Schattenbild und Schlüsselwort neu setzen, sonst bleibt das Licht dunkel (Auftrag 03)
+            ApplyQuality();
+        }
         ApplyFrames();
     }
 
@@ -204,9 +208,19 @@ public sealed partial class Fernlicht
         if (!ScreenFixed && !phone)
             screenFull = Screen.fullScreenMode != FullScreenMode.Windowed;
         float row = optionTop;
-        int way = OptionStep(Txt("options.resolution"), ResolutionName(screenDraft));
+        bool modes = screenModes.Count > 0;
+        int way = OptionStep(
+            Txt("options.resolution"),
+            ResolutionName(screenDraft),
+            screenDraft.x,
+            modes ? screenModes[0].x : screenDraft.x,
+            modes ? screenModes[screenModes.Count - 1].x : screenDraft.x,
+            Txt("number.width")
+        );
         if (way != 0)
             StepResolution(way);
+        if (TakeNumber(Txt("options.resolution"), out int width))
+            TypeResolution(width);
         bool open = screenDraft != screenMode;
         if (MenuButton(At(690, row + 3, 182, 36), Txt("options.apply"), open) && open)
         {
@@ -220,9 +234,18 @@ public sealed partial class Fernlicht
             SwitchFullscreen();
             ShowPinch(screenFull);
         }
-        way = OptionStep(Txt("options.limit"), LimitName());
+        way = OptionStep(
+            Txt("options.limit"),
+            LimitName(),
+            frameLimit,
+            0,
+            FrameLimits[FrameLimits.Length - 2],
+            Txt("number.unlimited")
+        );
         if (way != 0)
             StepLimit(way);
+        if (TakeNumber(Txt("options.limit"), out int limit))
+            TypeLimit(limit);
         if (!phone && OptionToggle(Txt("options.sync"), screenSync) != screenSync)
             SwitchSync();
         if (!phone)
@@ -246,25 +269,54 @@ public sealed partial class Fernlicht
             ResetScreen();
     }
 
-    /// <summary>Zeile mit Pfeilen links und rechts vom Wert. Liefert die gewählte Richtung: -1, 0 oder 1.</summary>
-    int OptionStep(string title, string value)
+    /// <summary>Wählt die Auflösung mit der nächstliegenden Breite, bei Gleichstand die nächstliegende Höhe.</summary>
+    void TypeResolution(int width)
+    {
+        int height = screenDraft.y,
+            best = int.MaxValue;
+        foreach (Vector2Int mode in screenModes)
+        {
+            int far = Mathf.Abs(mode.x - width) * 10000 + Mathf.Abs(mode.y - height);
+            if (far < best)
+            {
+                best = far;
+                screenDraft = mode;
+            }
+        }
+    }
+
+    /// <summary>Nächstliegendes wählbares Limit, 0 = ohne.</summary>
+    void TypeLimit(int typed)
+    {
+        int found = 0,
+            best = int.MaxValue;
+        foreach (int limit in FrameLimits)
+            if (limit > 0 && typed > 0 && Mathf.Abs(limit - typed) < best)
+            {
+                best = Mathf.Abs(limit - typed);
+                found = limit;
+            }
+        frameLimit = found;
+        KeepScreen(false);
+    }
+
+    /// <summary>
+    /// Zeile mit Pfeilen links und rechts vom Wert. Liefert die gewählte Richtung: -1, 0 oder 1. Der Wert lässt sich
+    /// eintippen: Klick darauf oder Y auf einem der Pfeile.
+    /// </summary>
+    int OptionStep(string title, string value, int number, int low, int high, string note)
     {
         Write(At(28, optionTop, 296, 42), title, 20, Cream);
         int way = 0;
         if (MenuButton(At(330, optionTop + 3, 44, 36), "<"))
             way = -1;
+        bool ask = menuNumber && LastFocused;
         Rect shown = At(380, optionTop + 3, 250, 36);
-        DrawPlate(shown, plateWell);
-        Write(
-            At(388, optionTop + 3, 234, 36),
-            value,
-            20,
-            theme.accent,
-            TextAnchor.MiddleCenter,
-            true
-        );
+        bool clicked = NumberPlate(shown, value, theme.accent);
         if (MenuButton(At(636, optionTop + 3, 44, 36), ">"))
             way = 1;
+        if (clicked || ask || menuNumber && LastFocused)
+            AskNumber(title, number, low, high, note);
         if (way != 0)
             ShowSwipe(shown, way);
         optionTop += 48;

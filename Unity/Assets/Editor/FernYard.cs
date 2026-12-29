@@ -275,6 +275,99 @@ public static partial class FernHolo
         Set("moveZ", 0f);
     }
 
+    /// <summary>Motorrad: Teamwork-Start, Drift, Aufsitzen, Rampe, Sprung über den Zaun, Highway, Stadt und zurück.</summary>
+    public static void Motorbike() =>
+        Play(() =>
+        {
+            Call("ChapterJump", 17);
+            object cfg = Get("cfg");
+            Sim(1);
+            Vector3 floor = V("CarFloor");
+            Func<string> stage = () => Get("bike").ToString();
+            Func<Vector3> bikeAt = () => (Vector3)Get("bikeAt");
+            var shots = new List<Color32[]>();
+            var approach = new List<Color32[]>();
+            void Stay(float dx, float dz)
+            {
+                Vector3 at = floor + bikeAt() + new Vector3(dx, 0, dz);
+                Set("x", at.x);
+                Set("y", floor.y);
+                Set("z", at.z);
+                float face = Mathf.Atan2(-dx, -dz);
+                Set("dir", face);
+                Set("yaw", face);
+            }
+            Expect(stage() == "Rusty" && (bool)Prop("InYard"), "Das Motorrad steht und würgt ab");
+            Stay(-1.6f, 0);
+            Sim(1);
+            shots.Add(Render());
+            int punches = 0;
+            while (stage() == "Rusty" && punches < 40)
+            {
+                if (punches == 0)
+                {
+                    Call("PunchBike");
+                    Expect(stage() == "Rusty", "Ein Schlag allein reicht nicht");
+                }
+                else
+                    Call("PunchBike");
+                punches++;
+                Sim(.45f);
+            }
+            float needed = (float)Of(cfg, "bikeHits");
+            Expect(stage() != "Rusty" && punches >= needed, $"Motor läuft nach {punches} Schlägen");
+            shots.Add(Render());
+            for (int i = 0; i < 500 && stage() != "Offer"; i++)
+                Call("Sim", 1f / 90);
+            Expect(stage() == "Offer", "Sitzangebot nach dem Drift");
+            shots.Add(Render());
+            Stay(-1.2f, 0);
+            Sim(.3f);
+            Set("jump", true);
+            for (int i = 0; i < 200 && stage() == "Offer"; i++)
+                Call("Sim", 1f / 90);
+            Set("jump", false);
+            Expect(stage() == "Seated", $"Sprung auf den Sitz ({stage()})");
+            float north = (float)Prop("YardNorth"),
+                top = ((Dictionary<string, Mesh>)Get("meshes"))["scrapFence"].bounds.max.y * (float)Of(cfg, "fenceHigh"),
+                over = 99,
+                off = 0;
+            var seen = new HashSet<string>();
+            float spent = 0;
+            while (stage() != "City" && spent < 60)
+            {
+                Vector3 before = bikeAt();
+                Sim(.05f);
+                spent += .05f;
+                Vector3 now = bikeAt();
+                if (before.z < north && now.z >= north)
+                    over = now.y - top;
+                if (stage() == "Ride" && Mathf.Abs(now.x - (float)Of(cfg, "bikeSpotX")) < .02f)
+                {
+                    float height = (float)Call("RampHeight", now.z);
+                    off = Mathf.Max(off, Mathf.Abs(now.y - height));
+                }
+                foreach (int gapTo in new[] { 170, 110, 60 })
+                    if (stage() == "Highway" && now.z > (float)Prop("CityZ") - gapTo && seen.Add("near" + gapTo))
+                        approach.Add(Render());
+                if (seen.Add(stage()) || stage() == "Building" && shots.Count < 9 && (int)(spent * 20) % 30 == 0 || stage() == "Jump" && (int)(spent * 20) % 6 == 0 && shots.Count < 13)
+                    shots.Add(Render());
+            }
+            Expect(stage() == "City", $"Stadt nach {spent:0.0} s ({string.Join(" ", seen)})");
+            Expect(over > .3f && over < 20, $"{over:0.00} m über dem Zaun");
+            Expect(off < .05f, $"Räder auf der Rampe, Abweichung {off * 100:0} cm");
+            Sim(3);
+            shots.Add(Render());
+            Call("LeaveCity");
+            Sim(1);
+            Expect(stage() == "Done" && (bool)Prop("InYard"), "Zurück auf dem Schrottplatz");
+            shots.Add(Render());
+            while (shots.Count > 16)
+                shots.RemoveAt(shots.Count - 3);
+            Sheet("motorrad", shots);
+            Sheet("stadt", approach);
+        });
+
     /// <summary>Freies Spiel: Rundgang, Zaun, Hindernisse, Begleiter, Musik und Verlassen.</summary>
     public static void Yard() =>
         Play(() =>

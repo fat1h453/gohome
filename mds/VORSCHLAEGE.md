@@ -1,6 +1,13 @@
+---
+tags:
+  - dokumentation
+  - go-home
+beschreibung: Ideen
+---
+
 # Optionale Inszenierung der neuen Etappe
 
-[Kontext](CLAUDE.md) · [Verbindliche Aufträge](KI-PLAN.md)
+[[CLAUDE|Kontext]] · [[KI-PLAN|Verbindliche Aufträge]]
 
 Die folgenden Ideen helfen, die Geschichte ohne lange Erklärungen zu erzählen. Sie bleiben als Ideen für die Abnahme und den weiteren Feinschliff erhalten. Falls eine Idee übernommen wird, erhalten auch ihre Zeiten, Abstände, Effekte und Lautstärken Regler unter P.
 
@@ -57,3 +64,7 @@ Der Arm am Wrack könnte beim ersten Speichern kurz den Rufton vom Start spielen
 - Ein kleiner Schraubenzieher aus dem Schrott könnte das Schloss am Tor öffnen und die nächste Etappe einleiten.
 - Die Rostlaube an der Grenze könnte die Figur als blinden Passagier mitnehmen.
 - Ein Autoradio in einem Wrack könnte die Gitarre leise mitspielen und so ihre Herkunft zeigen.
+
+## Optionale Ideen · Warnung beim Beenden
+
+- Unter dem Zeitstempel zusätzlich anzeigen, wie lange das her ist, etwa „7 minutes ago“.

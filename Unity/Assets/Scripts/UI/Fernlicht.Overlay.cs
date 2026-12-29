@@ -39,7 +39,9 @@ public sealed partial class Fernlicht
     int MenuKind() =>
         debugOpen ? (Searching ? 99 : 100 + toolPage)
         : characterEditorOpen ? (launchTime < 0 ? 50 : 51)
+        : numberOpen ? 71
         : hudEditing ? 60
+        : quitAsk ? 70
         : state * 10 + (state == StatePaused ? escapePage : 0);
 
     /// <summary>Zeichnet je nach Spielzustand Debug-Menü, Figureneditor, Endbildschirme, Optionen oder Anzeigen.</summary>
@@ -71,6 +73,7 @@ public sealed partial class Fernlicht
         {
             DrawHud();
             DrawCrashVeil();
+        DrawBikeOverlay();
         }
         else if (hudEditing)
         {
@@ -96,6 +99,11 @@ public sealed partial class Fernlicht
     void DrawResult(string title, string message, Color accent, string again)
     {
         Fill(new Rect(0, 0, ScreenW, ScreenH), new Color(Petrol.r, Petrol.g, Petrol.b, .45f));
+        if (quitAsk)
+        {
+            DrawQuitWarning(resultScale);
+            return;
+        }
         Rect window = Place(700, 380, resultScale, new Vector2(.5f, .5f));
         DrawWindow(window, null);
         Write(At(30, 46, 640, 74), title, 52, accent, TextAnchor.MiddleCenter, true);
@@ -106,7 +114,7 @@ public sealed partial class Fernlicht
         if (MenuButton(At(50, 250, 290, 58), again, true, 22))
             RestartGame();
         if (MenuButton(At(360, 250, 290, 58), Txt("result.quit"), false, 22))
-            QuitGame();
+            AskQuit();
         DrawHints(At(40, 328, 620, 24), Txt("hint.result.pad"), "");
     }
 
@@ -115,6 +123,17 @@ public sealed partial class Fernlicht
     {
         if (LeaveField())
             return true;
+        if (numberOpen)
+        {
+            CancelNumber();
+            return true;
+        }
+        if (quitAsk)
+        {
+            quitAsk = false;
+            Sound("uiBack", .5f);
+            return true;
+        }
         if (waitingForStatsKey || waitingForRespawnKey || waitingForWeaponKey > 0)
         {
             waitingForStatsKey = waitingForRespawnKey = false;

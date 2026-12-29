@@ -76,6 +76,7 @@ public sealed partial class Fernlicht
         "starHug",
         "starBye",
         "snore",
+        "stomach",
     };
 
     // Tiere und Umgebung, Regler "nature". Tierarten aus der speciesTable zählen immer dazu.

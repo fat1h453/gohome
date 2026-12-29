@@ -5,6 +5,9 @@ blender --background --factory-startup --python-exit-code 3 --python Blender/bui
 Masse in Spielkoordinaten (x rechts, y oben, z vorne, Meter). Ursprung jedes Modells ist sein Drehpunkt, die Glieder
 haengen im Ruhezustand nach unten. Zusammengesetzt und bewegt wird es in Creatures/Fernlicht.Kangaroo.cs. Die Masse
 THIGH, SHIN, ARM und HAND stehen dort ebenfalls und muessen zusammenpassen.
+
+Die Fuesse sind Pogo-Sticks aus drei Teilen untereinander: kangFoot (Knoechel bis -HOUSING), kangSpring (Laenge 1, der
+Code staucht y auf die Federlaenge) und kangPad (Sohle bei -PAD).
 """
 import os
 
@@ -15,6 +18,8 @@ exec(compile(source.split("# ---------------------------------------------------
 FUR, DEEP, CREAM = (0.80, 0.50, 0.29), (0.55, 0.31, 0.19), (0.98, 0.86, 0.68)
 RED, ROPE, ROPE2 = (0.90, 0.20, 0.17), (0.93, 0.74, 0.40), (0.70, 0.46, 0.22)
 THIGH, SHIN, ARM, HAND = 0.34, 0.37, 0.18, 0.19
+HOUSING, PAD = 0.14, 0.05
+RUBBER = (0.20, 0.20, 0.26)
 
 
 def body():
@@ -79,11 +84,6 @@ def limbs():
     shin = Model("kangShin")
     shin.loft([((0, 0.04, 0), 0.044, 0.048, FUR), ((0, -0.05, -0.012), 0.054, 0.062, FUR), ((0, -0.18, -0.008), 0.038, 0.040, FUR), ((0, -SHIN + 0.04, 0), 0.029, 0.031, DEEP), ((0, -SHIN, 0), 0.032, 0.034, DEEP)], 9)
     shin.torus((0, -0.255, -0.002), (0, 1, 0), 0.037, 0.013, RED, 12, 5)
-    foot = Model("kangFoot")  # Ursprung im Knoechel, langer Sprungfuss
-    foot.loft([((0, 0.012, -0.055), 0.026, 0.028, DEEP), ((0, -0.012, 0.0), 0.042, 0.040, DEEP), ((0, -0.028, 0.12), 0.046, 0.028, DEEP), ((0, -0.034, 0.25), 0.050, 0.025, DEEP), ((0, -0.038, 0.335), 0.036, 0.020, DEEP)], 9)
-    foot.ball((0, -0.044, 0.31), (0.056, 0.022, 0.062), mix(DEEP, DARK, 0.25), 9, 5)
-    for x, z, r in ((0.0, 0.365, 0.020), (-0.036, 0.330, 0.014), (0.036, 0.330, 0.014)):
-        foot.spike((x, -0.034, z - 0.02), (x * 1.1, -0.052, z + 0.050), r, DARK, None, 6)
     arm = Model("kangArm")
     arm.loft([((0, 0.04, 0), 0.040, 0.044, FUR), ((0, -0.03, 0), 0.048, 0.050, FUR), ((0, -ARM, 0), 0.030, 0.032, FUR)], 8)
     hand = Model("kangHand")
@@ -97,6 +97,48 @@ def limbs():
     tail.loft([((0, 0.02, 0.09), 0.10, 0.10, FUR), ((0, 0.0, 0.0), 0.115, 0.110, FUR), ((0, 0.0, -0.16), 0.086, 0.082, FUR), ((0, 0.0, -0.36), 0.062, 0.060, FUR)], 10)
     tip = Model("kangTip")
     tip.loft([((0, 0, 0.03), 0.060, 0.058, FUR), ((0, 0, -0.10), 0.053, 0.050, FUR), ((0, 0.006, -0.28), 0.038, 0.036, DEEP), ((0, 0.022, -0.44), 0.018, 0.018, DEEP), ((0, 0.030, -0.48), 0.003, 0.003, DEEP)], 9)
+
+
+def metal(name):
+    """Bauteil ohne Fell: kang steht in PELT, Metall und Gummi brauchen die glatten Grundformen."""
+    part = Model(name, 0.03)
+    part.pelt = None
+    return part
+
+
+def pogo():
+    foot = metal("kangFoot")  # Ursprung im Knoechel, haengt senkrecht nach unten
+    # Gepolsterte Manschette um das Schienbein
+    foot.loft([((0, 0.050, 0), 0.044, 0.046, DEEP), ((0, 0.040, 0), 0.054, 0.056, DEEP), ((0, -0.022, 0), 0.054, 0.056, DEEP), ((0, -0.034, 0), 0.044, 0.046, DEEP)], 12)
+    foot.torus((0, 0.010, 0), (0, 1, 0), 0.054, 0.010, RED, 14, 5)
+    foot.box((0, 0.010, 0.066), (0.030, 0.030, 0.014), BRASS)
+    # Federgehaeuse, der untere Kragen schliesst genau bei -HOUSING ab
+    foot.loft([((0, -0.030, 0), 0.036, 0.036, STEEL), ((0, -0.046, 0), 0.047, 0.047, RED), ((0, -0.118, 0), 0.047, 0.047, RED), ((0, -0.122, 0), 0.055, 0.055, BRASS), ((0, -HOUSING, 0), 0.055, 0.055, BRASS)], 12)
+    foot.torus((0, -0.060, 0), (0, 1, 0), 0.047, 0.006, BRASS, 14, 4)
+    foot.ball((0, -0.092, 0.046), (0.013, 0.013, 0.009), GLOW, 7, 4)
+    for s in SIDES:  # Trittbuegel mit Gummiauflage, hoechstens 0.105 breit, damit sich beide Fuesse nicht beruehren
+        for z in (-0.026, 0.026):
+            foot.tube([(s * 0.036, -0.104, z), (s * 0.070, -0.100, z), (s * 0.098, -0.086, z)], 0.0075, STEEL, 6)
+        foot.box((s * 0.077, -0.082, 0), (0.054, 0.016, 0.092), RUBBER, taper=0.92)
+        foot.box((s * 0.101, -0.076, 0), (0.008, 0.032, 0.092), BRASS)
+
+    spring = metal("kangSpring")  # Ursprung an der Federbasis, reicht von 0 bis -1
+    turns, steps, big, wire, tall = 5, 12, 0.037, 0.008, 0.050  # tall gleicht die Stauchung auf rund ein Zehntel aus
+    rings = []
+    for k in range(turns * steps + 1):
+        a, y = 2 * PI * k / steps, -tall - (1 - 2 * tall) * k / (turns * steps)
+        out = Vector((math.cos(a), 0, math.sin(a)))
+        rings.append([out * (big + wire * u) + Vector((0, y + tall * v, 0)) for u, v in ((1, 0), (0, 1), (-1, 0), (0, -1))])
+    for k in range(turns * steps):
+        for i in range(4):
+            j = (i + 1) % 4
+            spring.face([rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]], CHROME)
+    spring.face(rings[0][::-1], CHROME)
+    spring.face(rings[-1], CHROME)
+    spring.loft([((0, 0, 0), 0.016, 0.016, COPPER), ((0, -1, 0), 0.016, 0.016, COPPER)], 8)
+
+    pad = metal("kangPad")  # Ursprung oben an der Feder
+    pad.loft([((0, 0, 0), 0.048, 0.048, BRASS), ((0, -0.012, 0), 0.048, 0.048, BRASS), ((0, -0.014, 0), 0.052, 0.052, RUBBER), ((0, -0.030, 0), 0.060, 0.060, RUBBER), ((0, -0.044, 0), 0.060, 0.060, RUBBER), ((0, -PAD, 0), 0.054, 0.054, RUBBER)], 12)
 
 
 def rope():
@@ -115,5 +157,6 @@ def rope():
 body()
 head()
 limbs()
+pogo()
 rope()
 lumen.save(os.path.join(HERE, "..", "Unity", "Assets", "Resources", "KangarooModels.bytes"), [m.build() for m in models])

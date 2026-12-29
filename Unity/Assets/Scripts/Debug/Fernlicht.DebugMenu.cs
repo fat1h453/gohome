@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Debug-Menü. Die Regler stehen in Fernlicht.Tools.cs, die Schaltflächen der Seiten hier.
@@ -108,25 +109,149 @@ public sealed partial class Fernlicht
         "World Models",
         "Kangaroo",
         "Kangaroo Rope",
+        "Kangaroo Boxing",
         "Snail Reverse",
         "Menu Hologram",
         "Menu Touch",
         "Monitors",
+        "Cook Pot",
+        "Menu Dial",
+        "Sky",
+        "Yard Bike",
+        "Highway",
     };
     const int TabsPerGroup = 18;
-    static readonly string[][] toolGroups = SplitToolPages();
 
-    static string[][] SplitToolPages()
+    // Überpunkte nach Spielbereich. Die Reihenfolge von ToolPages bleibt, hier werden die Seiten nur einsortiert.
+    static readonly (string name, string[] pages)[] ToolCategories =
     {
-        var groups = new string[(ToolPages.Length + TabsPerGroup - 1) / TabsPerGroup][];
-        for (int i = 0; i < groups.Length; i++)
+        (
+            "Figure",
+            new[]
+            {
+                PagePlayer, PageCharacter, PageSkills, PageCombat, PageGear, PageActions, PageRespawn, PageShield,
+                "Turtle Shield", "Turtle Spray", "Gestures", "Tool poses", "Ruin poses", "Motor poses", "Footwork",
+                "Traveler Outfit", "Head Landing", "Jewel on Pack",
+            }
+        ),
+        (
+            "Animals",
+            new[]
+            {
+                PageWildlife, PageAnimals, PageGuard, "Kangaroo", "Kangaroo Rope", "Kangaroo Boxing",
+                "Snail Reverse", "Dragonfly", "Panic", "Panic Faces",
+            }
+        ),
+        (
+            "World",
+            new[]
+            {
+                PageWorld, PageClimate, PageWeather, PageDay, PageDistance, PageGlow, PageJungle, PageCanisters,
+                "Sky", "World Models", "World XYZ", "Air details", "FX Weather", "Lava Slide", "Cook Pot",
+            }
+        ),
+        (
+            "Story",
+            new[]
+            {
+                PageQuest, "Story shortcuts", "Story hints", "FX Story", PageAntenna, PageKnights, PageCastle,
+                PageDuel, "Duel Storm", "Court XYZ", "Royal Audience", "Royal Portrait", PageElves, PageSea,
+                PageShip, PageApes, PagePrison, "Net and Cross",
+            }
+        ),
+        (
+            "Gadgets",
+            new[]
+            {
+                "Inventor", "Radio Station", "Cell Flight", "Cell Tumble", "Flight details", "Wreck and Flight",
+                "UFO and Igloo", "Workshop Air", "Tools XYZ",
+            }
+        ),
+        (
+            "Car planet",
+            new[]
+            {
+                "Car Planet", "Scrapyard", "Yard Fence", "Yard Scrap", "Yard Steam", "Yard Wake", "Yard Play",
+                "Living Cars", "Rich and Poor", "Crane Rescue", "Tow Hook", "Yard Bike", "Highway",
+            }
+        ),
+        (
+            "Robot",
+            new[]
+            {
+                "Robot Stage", "Robot Gaze", "Robot Text", "Robot Dial", "Robot Punch", "Robot Launch",
+                "Robot Crash",
+            }
+        ),
+        (
+            "Camera",
+            new[]
+            {
+                PageCamera, "Cam Strike", "Cam Rescue", "Cam Slide", "Cam Radio", "Cam Jewel", "Cam Spell",
+                "Cam Flight", "Cam Planet",
+            }
+        ),
+        (
+            "Sound",
+            new[] { PageAudio, "SFX Storm", "SFX Desert", "SFX Court", "Cell Sound" }
+        ),
+        (
+            "Menus",
+            new[]
+            {
+                PageMenus, PageTexts, PageTerminal, PageHologram, "Menu Hologram", "Menu Touch", "Menu Dial",
+                "Monitors",
+            }
+        ),
+    };
+
+    // Seiten je Registerseite, höchstens TabsPerGroup. Vergessene Seiten landen unter Other.
+    static readonly (string title, int[] pages)[] toolGroups = SplitToolPages();
+    static readonly int[] toolOrder = FlattenToolGroups();
+
+    static (string, int[])[] SplitToolPages()
+    {
+        var left = new List<int>();
+        for (int i = 0; i < ToolPages.Length; i++)
+            left.Add(i);
+        var groups = new List<(string, int[])>();
+        void Add(string name, List<int> pages)
         {
-            int offset = i * TabsPerGroup;
-            groups[i] = new string[Math.Min(TabsPerGroup, ToolPages.Length - offset)];
-            Array.Copy(ToolPages, offset, groups[i], 0, groups[i].Length);
+            int count = (pages.Count + TabsPerGroup - 1) / TabsPerGroup;
+            for (int i = 0; i < count; i++)
+            {
+                int offset = i * TabsPerGroup;
+                groups.Add(
+                    (
+                        count > 1 ? $"{name} {i + 1}" : name,
+                        pages.GetRange(offset, Math.Min(TabsPerGroup, pages.Count - offset)).ToArray()
+                    )
+                );
+            }
         }
-        return groups;
+        foreach (var (name, pages) in ToolCategories)
+        {
+            var found = new List<int>();
+            foreach (string page in pages)
+            {
+                int index = Array.IndexOf(ToolPages, page);
+                if (index >= 0 && left.Remove(index))
+                    found.Add(index);
+            }
+            Add(name, found);
+        }
+        Add("Other", left);
+        return groups.ToArray();
     }
+
+    static int[] FlattenToolGroups()
+    {
+        var order = new List<int>();
+        foreach (var (_, pages) in toolGroups)
+            order.AddRange(pages);
+        return order.ToArray();
+    }
+
     static readonly string[] BiomeNames = { "Jungle", "Autumn", "Desert", "Winter", "Water" };
 
     int toolPage; // geöffnete Seite im Debug-Menü
@@ -145,7 +270,7 @@ public sealed partial class Fernlicht
         DragTools(window);
         DrawWindow(window, "DEBUG", debugAlpha);
         FadePlates(debugAlpha);
-        Write(At(150, 14, 640, 36), ToolStatus(), 18, theme.quiet);
+        Write(At(150, 14, 480, 36), ToolStatus(), 18, theme.quiet);
 
         ReleaseField();
         DrawSearchField();
@@ -163,18 +288,28 @@ public sealed partial class Fernlicht
     /// <summary>Kartenreiter und Inhalt der geöffneten Seite. Liefert die gewählte Tierart der Seite Animals.</summary>
     AnimalTuning DrawToolPage()
     {
-        int group = toolPage / TabsPerGroup;
+        int group = 0;
+        while (group < toolGroups.Length - 1 && Array.IndexOf(toolGroups[group].pages, toolPage) < 0)
+            group++;
+        int[] shown = toolGroups[group].pages;
+        var tabs = new string[shown.Length];
+        for (int i = 0; i < shown.Length; i++)
+            tabs[i] = ToolPages[shown[i]];
         int shift = menuTab;
-        int selected = group * TabsPerGroup + MenuTabs(
-            At(74, 100, 812, 111), toolPage % TabsPerGroup, toolGroups[group], 6
-        );
+        int selected = shown[MenuTabs(At(74, 100, 812, 111), Math.Max(0, Array.IndexOf(shown, toolPage)), tabs, 6)];
+        // Schultertasten blättern in der Reihenfolge der Überpunkte
         if (shift != 0 && Event.current.type == EventType.Repaint)
-            selected = (toolPage + shift + ToolPages.Length) % ToolPages.Length;
+            selected = toolOrder[(Array.IndexOf(toolOrder, toolPage) + shift + toolOrder.Length) % toolOrder.Length];
         if (PlateButton(At(24, 100, 44, 111), "<", false, 24))
-            selected = ((group + toolGroups.Length - 1) % toolGroups.Length) * TabsPerGroup;
+            selected = toolGroups[(group + toolGroups.Length - 1) % toolGroups.Length].pages[0];
         if (PlateButton(At(892, 100, 44, 111), ">", false, 24))
-            selected = ((group + 1) % toolGroups.Length) * TabsPerGroup;
-        Write(At(800, 14, 108, 36), $"{group + 1} / {toolGroups.Length}", 17, theme.quiet);
+            selected = toolGroups[(group + 1) % toolGroups.Length].pages[0];
+        Write(
+            At(640, 14, 270, 36),
+            $"{toolGroups[group].title} · {group + 1} / {toolGroups.Length}",
+            17,
+            theme.quiet
+        );
         if (selected != toolPage)
         {
             toolPage = selected;

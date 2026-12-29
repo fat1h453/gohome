@@ -203,6 +203,9 @@ public sealed partial class Fernlicht
             lots.Add(new Lot(TowerAt(i).x, TowerAt(i).z, 4));
         lots.Add(new Lot(PalaceAt.x, PalaceAt.z, 200, 3.9f, 3));
 
+        // Platz für das Motorrad, seine Rampe und den Anlauf
+        lots.Add(new Lot(cfg.bikeSpotX, cfg.bikeSpotZ, 2.8f));
+        lots.Add(new Lot(cfg.bikeSpotX, .5f * (cfg.bikeSpotZ + cfg.yardBack), 0, 2.2f, .5f * (cfg.yardBack - cfg.bikeSpotZ)));
         for (int i = 0; i < Whole(cfg.beggarCount); i++)
         {
             string model = (i % 4) switch { 1 => "junkVan", 2 => "motorBike", 3 => "junkPlane", _ => "junkCar" };

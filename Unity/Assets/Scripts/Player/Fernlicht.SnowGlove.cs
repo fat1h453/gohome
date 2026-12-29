@@ -103,7 +103,7 @@ public sealed partial class Fernlicht
     {
         bool putting = gesture == GestureGlove || gesture == GestureUnglove;
         float pulled = putting ? GlovePulled(gestureClock / gestureSeconds[gesture]) : 1;
-        if (!laser || !GloveReady() && !putting || pulled < .1f || TouchBlend > 0)
+        if (!laser || !GloveReady() && !putting || pulled < .1f || MenuArmHidden)
             return; // am Hologramm tippt die bloße Hand
         if (RubPart(0) > 0)
         {

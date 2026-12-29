@@ -229,6 +229,7 @@ public sealed partial class Fernlicht
         inuitBeamTimer = Max(0, inuitBeamTimer - dt);
         float nightLevel = NightLevel();
         TickInuitSleep(dt, nightLevel);
+        TickIglooPot(dt); // Magenknurren und Feuersteine
         if (InuitHome)
             Guard(dt, nightLevel);
         TickJungle(dt);
