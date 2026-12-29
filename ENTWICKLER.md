@@ -81,7 +81,7 @@ Die Phasen vor der Übergabe des Funkgeräts, einzelne Kamerafahrten, Wetterpart
 
 Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich zu den bisherigen Werkzeugen. Jede Einstellung erhält einen `Cfg`-Eintrag. `Tools()` führt diese mit den bestehenden Seiten zusammen. Die Pfeiltasten am Rand des Fensters blättern in Gruppen zu höchstens 18 Kartenreitern. Die Schultertasten wechseln einzelne Seiten. Die Gruppen enthalten unter anderem folgende Einträge.
 
-- **Story shortcuts** bietet 16 Sprünge und zeigt den laufenden Fortschritt. Die Sprünge ersetzen den Testzustand und speichern das Spiel nicht.
+- **Story shortcuts** bietet 17 Sprünge und zeigt den laufenden Fortschritt. Die Sprünge ersetzen den Testzustand und speichern das Spiel nicht.
 - **Inventor** enthält die Abstände am Wrack und den Trollsturz. **Gestures** regelt die vier Aktionen. **Duel Storm** und **Air details** ergänzen die regulären Flugeinstellungen.
 - **Turtle Spray** enthält auch den Hitzefaktor. **Lava Slide**, **Radio Station** und **Dragonfly** betreffen den Weg zur Burg. Die Bahn wird während der Fahrt festgehalten.
 - **Royal Audience**, **Cell Flight**, **Panic**, **Flight details** und **Car Planet** betreffen das Finale. Die Insassenplätze werden beim Öffnen der Zelle übernommen.
@@ -89,6 +89,7 @@ Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich z
 - **Traveler Outfit**, **Robot Stage**, **Robot Gaze**, **Robot Text**, **Robot Dial**, **Robot Punch**, **Robot Launch** und **Robot Crash** enthalten zusammen 62 Werte zu Kleidung und Kapselroboter.
 - **Cell Sound** und je einige Werte in **UFO and Igloo** und **Net and Cross** enthalten die 13 neuen Regler zum aktuellen KI-PLAN.md.
 - **Footwork** und drei Werte in **Robot Punch** enthalten die 11 neuen Regler zu KI-PLAN2.md.
+- **Crane Rescue**, **Tow Hook**, **Head Landing** und zwei Werte in **Living Cars** enthalten die 35 neuen Regler zu KI-PLAN3.md.
 - Die Seiten **XYZ**, **poses**, **Cam**, **SFX**, **FX** und **Story hints** regeln Details. Die englischen Hinweise sind unter **Texts** verfügbar. Sicherheitsschranken begrenzen die tatsächlich nutzbaren Maße etwa für Zellengröße, Rutschenlänge und Abstände. Lokale Modellkorrekturen verändern keine Fortschrittsbedingungen.
 
 Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugänglich machen. Bezugspunkt und Einheit im englischen Menü nennen. Neue Regler sollen bei Normalstellung das beschriebene Spiel ergeben.
@@ -111,6 +112,8 @@ Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugän
 `Tools/build_voyage.py` erzeugt `VoyageModels.bytes` mit 81 Modellen und die synthetischen Klänge der Etappe (Schreie, Hupe, Motoren, Flattern, Überschall, Einschläge, Wrackfeuer, Kapselroboter) mit der Python-Standardbibliothek. Die fertigen Dateien liegen in `Unity/Assets/Resources`.
 
 `Blender/build_heroes.py` erzeugt `HeroModels.bytes` mit 159 Modellen: Spielfigur in beiden Anzügen, neu (`n_`) und zerrissen, fünf Gesichter je Geschlecht, je drei Stufen Narben (`scar`) und Schmutz (`grime`), Frisuren, Rückengerät, Kapselroboter, Speicherarm und Terminal. Die Formen stehen in `hero_forms.py`, `hero_player.py` und `hero_robot.py`. Die Datei steht am Ende der Ladeliste und ersetzt gleichnamige Modelle älterer Dateien. Wer Figur, Roboter oder Terminal ändert, ändert sie dort, nicht in `build_player_gear.py`, `build_saga_models.py`, `build_structures.py` oder `build_voyage.py`. `Q` und `WR` in `hero_forms.py` steuern die Zahl der Dreiecke.
+
+`Blender/build_vehicles.py` erzeugt auf dieselbe Weise `VehicleModels.bytes` mit 42 Modellen: die Bewohner des Autoplaneten, Autokran mit Gabel, Abschleppauto mit Winde und Haken, die verbogene Zelle mit loser Tür, das Schrottfeld ohne Kisten in der Gasse der Bergung und 11 Fernmodelle mit angehängtem `~`. Die Datei steht in der Ladeliste hinter `VoyageModels` und ersetzt dessen Fahrzeuge. Wer Voyage-Modelle neu baut, baut danach auch die Fahrzeuge neu, weil das Schrottfeld daraus stammt. Augenplätze stehen in `BodyOf` in `CarPlanet.cs`, Türmaße oben in `CraneRescue.cs`. Beide müssen zum Modell passen.
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python-exit-code 3 --python Blender\build_heroes.py
@@ -140,6 +143,8 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 | `FernGear.CheckCellAlone` | Figur im Fangnetz und kopfüber im UFO-Sitz, gemessen an allen Eckpunkten der gezeichneten Modelle, sowie Musik, Explosionen und Brandgeräusch der Zelle |
 | `FernGear.CheckGaitAlone` | Handfläche am Roboterknopf, Bildrauschen, Random, Schuhe beim Gehen, Ducken und Rennen, Drehung beim Jump Boost |
 | `FernGear.ShowGaitAlone` | Bilder davon, Zielordner in `FERN_OUT` |
+| `FernGear.CheckRescueAlone` | Bergung der Zelle, Kopflandung an den gezeichneten Eckpunkten, alle Regler der drei Seiten an ihren Grenzen, Überschneidung aller Fahrzeuge bei sieben Einstellungen |
+| `FernGear.ShowRescueAlone` | Bilder davon, Zielordner in `FERN_OUT`, Zeitpunkte in Sekunden in `FERN_ONLY` |
 | `FernGear.CheckQuestAlone` | Trollort, Schild, Terminal und Rezept sowie neue Anschlussfälle |
 | `FernGear.CheckJourneyAlone` und `FernGear.CheckSagaAlone` | Bisherige Reise bis zur Rückkehr nach Hause |
 | `FernReload.Run` | Laden nach Tod, ohne `-quit` starten |
@@ -166,10 +171,13 @@ Es braucht das .NET SDK 8 und einen Mono-Player derselben Unity-Version in `Game
 - Die neuen Szenen verlangen keine zusätzliche Taste. Schlüssel, Terminal und Übergaben lösen durch Annäherung aus. Zielen mit dem Schild nutzt die vorhandene Controller-Belegung.
 - Das Spiel läuft als Windows-Player über Proton. Auf einem echten Gerät sind Bildrate, Akkulaufzeit, Standby und Lesbarkeit noch zu prüfen.
 
-## Neuer Auftrag · Planung
+## Aufträge KI-PLAN.md bis KI-PLAN3.md
 
-KI-PLAN.md ist umgesetzt: `UfoSeat.cs` legt Sitz- und Netzhaltung über `figureTurn` und `FoldLegs` fest, `CellSound.cs` wählt die Musik nach `courtScene`. Die Klänge erzeugt `Tools/generate_sounds.py` (`CELL_SOUNDS`), das Netz `capture_net()` in `Blender/build_story_models.py`. KI-PLAN2.md ist umgesetzt: `BotStatic.cs` zeichnet das Bildrauschen, `RollLook()` würfelt das Aussehen, `Ankle()` in `Footwork.cs` rollt den Schuh über seine Spitze, `TickSpin()` in `JumpBoots.cs` führt die Drehung getrennt von der Lenkung. Die folgenden Integrationspunkte sind für KI-PLAN3.md vorgesehen. Die bisherigen Angaben darunter dokumentieren den vorherigen Quellstand.
+KI-PLAN.md ist umgesetzt: `UfoSeat.cs` legt Sitz- und Netzhaltung über `figureTurn` und `FoldLegs` fest, `CellSound.cs` wählt die Musik nach `courtScene`. Die Klänge erzeugt `Tools/generate_sounds.py` (`CELL_SOUNDS`), das Netz `capture_net()` in `Blender/build_story_models.py`. KI-PLAN2.md ist umgesetzt: `BotStatic.cs` zeichnet das Bildrauschen, `RollLook()` würfelt das Aussehen, `Ankle()` in `Footwork.cs` rollt den Schuh über seine Spitze, `TickSpin()` in `JumpBoots.cs` führt die Drehung getrennt von der Lenkung. KI-PLAN3.md ist umgesetzt:
 
-- Fahrzeugmodelle, Freiräume und Bergungssequenz auf dem Autoplaneten aufeinander abstimmen. Kran, Zellentür und beide Insassen in derselben Sequenz führen.
+- `CraneRescue.cs` führt Kran, Zelle, Haken, Tür und beide Insassen. Alle Posen hängen nur von `RescueClock` ab, die Zeitpunkte setzt `BuildBeats()` aus den Reglern. Nach dem Laden oder einem Sprung steht die Uhr am Ende.
+- `courtScene` hat dafür den Wert 8 (`RescueScene`), das Schlussbild ist jetzt 9. Gespeichert wird weiterhin nur `returnStage`, alte Spielstände laden das Schlussbild.
+- `CarParking.cs` vergibt die Stellplätze. Neue feste Objekte auf dem Autoplaneten in `ParkVehicles()` als `Lot` eintragen, neue Regler mit Einfluss auf die Plätze in `ParkingPrint()`.
+- Die Klänge erzeugt `Tools/generate_sounds.py` (`RESCUE_SOUNDS`).
 - Neue Werte über die vorhandene Tuning-Struktur und Debug-Seiten anbieten. Windows über Proton und Controller-Bedienung für Steam Deck berücksichtigen. Keine Android-Builds für diesen Auftrag.
 

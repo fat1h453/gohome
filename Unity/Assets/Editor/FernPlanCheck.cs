@@ -368,9 +368,12 @@ public static partial class FernGear
         expect(fastest > spinAtFirst * 3, $"20: Drehung wächst nur von {spinAtFirst:0} auf {fastest:0} Grad/s");
         expect(late > early * 2, $"20: Tempo wächst nur von {early:0} auf {late:0} m/s");
         expect(hyper > .95f, "20: Kein Überschallflug");
+        // Sie liegt schief im Krater, danach kommt die Bergung aus KI-PLAN3 (FernGear.CheckRescueAlone)
+        Quaternion lies = (Quaternion)typeof(Fernlicht).GetField("CrashTurn", Any).GetValue(null);
+        expect(Quaternion.Angle((Quaternion)Get("podTurn"), lies) < 2, "20: Die Zelle dreht sich im Krater weiter");
+        Until(60, () => (int)Get("courtScene") == 9);
         Until(5, () => false);
-        expect((int)Get("courtScene") == 8 && (int)Get("returnStage") == 6, "20: Schlussbild instabil");
-        expect(Quaternion.Angle((Quaternion)Get("podTurn"), Quaternion.identity) < .1f, "20: Die Zelle steht schief");
+        expect((int)Get("courtScene") == 9 && (int)Get("returnStage") == 6, "20: Schlussbild instabil");
         var meshes = (IDictionary)Get("meshes");
         foreach (string id in new[] { "crashCrater", "digArm", "craneBoom", "coinCup", "carEye", "sportCar", "borderWall", "panicMouth" })
             expect(meshes.Contains(id), "20: Modell fehlt: " + id);

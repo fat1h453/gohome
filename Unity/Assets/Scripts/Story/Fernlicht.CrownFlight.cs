@@ -4,7 +4,7 @@ public sealed partial class Fernlicht
 {
     // Die Audienz und der Flug haben genau einen Besitzer der Spielerposition.
     const int OfferScene=1, MagicScene=2, SealScene=3, LaunchScene=4, SpaceScene=5,
-        DescentScene=6, SkidScene=7, FinalScene=8;
+        DescentScene=6, SkidScene=7, RescueScene=8, FinalScene=9;
     int courtScene;
     float courtClock, heroCry, friendCry, impactStrength, slamPause;
     bool crownLit, inPodNpc;
@@ -88,13 +88,14 @@ public sealed partial class Fernlicht
             inertia[0]=new Vector3(1,-4,-1);
             inertia[1]=new Vector3(-1,-3,1);
         }
+        if (stage==RescueScene) CraneStart();
         if (stage==FinalScene)
         {
+            // Nach dem Laden oder einem Sprung steht das Ende der Bergung sofort fest
             returnStage=CarWorld;
-            podTurn=Quaternion.identity;
-            podCentre=LandingSpot;
             impactStrength=0;
-            inertia[0]=inertia[1]=Vector3.zero;
+            heroMouth=friendMouth=0;
+            PoseRescue();
         }
     }
 
@@ -154,10 +155,15 @@ public sealed partial class Fernlicht
             float k=Sat(t/Max(.001f,cfg.podSkid));
             SkidBooms(Sat((t-dt)/Max(.001f,cfg.podSkid)),k);
             podCentre=LandingSpot+new Vector3(0,Abs(Sin(SkidHops*k))*cfg.podHop*Sq(1-k),.35f*cfg.skidLength*Sq(1-k));
-            if (k>=1) CourtPhase(FinalScene);
+            if (k>=1) CourtPhase(RescueScene);
         }
-        else if (courtScene==FinalScene) TickCarWorld(dt);
-        if (courtScene>=LaunchScene && courtScene<FinalScene) PodPhysics(dt);
+        else if (courtScene==RescueScene) TickCrane(dt);
+        else if (courtScene==FinalScene)
+        {
+            TickCarWorld(dt);
+            PoseRescue();
+        }
+        if (courtScene>=LaunchScene && courtScene<RescueScene) PodPhysics(dt);
         TickCellFire();
         if (InCapsule)
         {
@@ -262,7 +268,7 @@ public sealed partial class Fernlicht
     {
         float a=(npc?cfg.inuitArms:cfg.heroArms)*Mathf.Deg2Rad;
         float phase=clock*6.283f*(npc?cfg.inuitHz:cfg.heroHz)+side*1.8f+(npc?2.3f:0);
-        float fear=(npc?cfg.inuitFear:cfg.heroFear)*.01f*(courtScene==FinalScene?.08f:1);
+        float fear=(npc?cfg.inuitFear:cfg.heroFear)*.01f*RescueFear(npc);
         swing=Lerp(swing,-1.67f+a*.68f*Sin(phase)-impactStrength*.25f,fear);
         bend=Lerp(bend,-.68f+.48f*Cos(phase*.74f),fear);
         spread=Lerp(spread,side*(.66f+.48f*a*Cos(phase)),fear);

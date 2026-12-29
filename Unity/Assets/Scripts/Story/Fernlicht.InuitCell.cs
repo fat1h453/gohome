@@ -250,14 +250,15 @@ public sealed partial class Fernlicht
 
     // ---------------------------------------------------------------- Zelle und Banner
 
-    bool cellReady;
+    readonly System.Collections.Generic.HashSet<string> cellReady = new System.Collections.Generic.HashSet<string>();
 
     /// <summary>Eisflächen des Hologramms. Jede Fläche bekommt über die UVs ihre eigene Helligkeit.</summary>
-    Mesh CellShell()
+    Mesh CellShell() => IceShell("cellShell");
+
+    Mesh IceShell(string id)
     {
-        if (!meshes.TryGetValue("cellShell", out Mesh shell) || cellReady)
+        if (!meshes.TryGetValue(id, out Mesh shell) || !cellReady.Add(id))
             return shell;
-        cellReady = true;
         Vector3[] points = shell.vertices;
         int[] corners = shell.triangles;
         var shine = new Vector2[points.Length];

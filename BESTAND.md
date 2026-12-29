@@ -61,7 +61,7 @@ Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/R
 
 ## Suche im Debug-Menü
 
-Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen 89 Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md).
+Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen 94 Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md).
 
 ## Umsetzung des früheren Plans mit 20 Punkten
 
@@ -113,12 +113,14 @@ Stand 29.12.2026.
 | Gehen und Ducken | Der Schuh rollt über seine Spitze ab, hebt früher ab und schwingt frei nach vorne. | `Player/Footwork` | Footwork |
 | Jump Boost | Lenken unterbricht die Drehung nicht mehr. Bei der Landung schaut die Figur wieder nach vorne. | `Player/JumpBoots` | Footwork |
 
-## Neuer Planstand · Zuordnung zur Umsetzung
+## Umsetzung von KI-PLAN3.md
 
-Für den noch offenen Auftrag aus KI-PLAN3.md ist insbesondere dieser vorhandene Einstiegspunkt relevant.
+Stand 29.12.2026.
 
-| Bereich | Einstieg |
-|---|---|
-| Autoplanet | World/Fernlicht.CarPlanet.cs |
-
-Die neuen Modelle und Abläufe sind als Aufgaben in KI-PLAN3.md beschrieben. Ihre Umsetzung ist noch zu prüfen.
+| Punkt | Verhalten im Spiel | Quelle | Regler |
+|---|---|---|---|
+| Fahrzeuge | Alle Fahrzeuge des Autoplaneten haben neue, runde Modelle mit Rost, Beulen und Zierleisten. Autokran und Bagger haben jetzt auch Augen. Weit entfernte Autos nutzen Fernmodelle. | `Blender/build_vehicles.py`, `World/CarPlanet` | Living Cars |
+| Kein Clippen | Jedes stehende Fahrzeug sucht den nächsten freien Platz neben Krater, Haufen, Kran, Grenze, Straße und anderen Fahrzeugen. Auf der Straße gelten feste Abstände. | `World/CarParking` | Living Cars |
+| Bergung | Nach der Bruchlandung greift der Autokran die verbogene Zelle mit einer Gabel, hebt sie aus dem Krater und schwenkt sie zur Seite. | `Story/CraneRescue` | Crane Rescue |
+| Abschlepphaken | Ein beschädigtes Abschleppauto fährt vor, schießt den Haken in den Ring der Zellentür und reißt sie ab. | `Story/CraneRescue` | Tow Hook |
+| Kopflandung | Der Kran dreht die Zelle kopfüber. Figur und Inuit rutschen heraus, landen auf dem Kopf, strampeln und kippen auf den Rücken. Danach folgt die Kamerafahrt mit „to be continued“. | `Story/CraneRescue` | Head Landing |

@@ -6,6 +6,29 @@
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand zu KI-PLAN3.md: Fahrzeuge und Bergung auf dem Autoplaneten
+
+29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckRescueAlone` (neu) | 143 Prüfungen erfolgreich, 0 Fehler. Ablauf in 22,6 s, die Zelle dreht sich um 180°, beide fallen durch die Türöffnung und landen auf dem Kopf (tiefster Punkt 1,9 bis 2,5 cm im Boden). Alle Regler der drei neuen Seiten an beiden Grenzen. |
+| Überschneidung der Fahrzeuge | 0,0 cm bei sieben Einstellungen mit 31 bis 99 Fahrzeugen, darunter doppelte Größe, kleinster Abstand, Höchstzahl und nahe Grenze |
+| `CheckVoyageAlone`, `CheckPlanAlone`, `CheckCellAlone`, `CheckCapsuleAlone`, `CheckGaitAlone` | 31, 80, 167, 165 und 159 Prüfungen erfolgreich, 0 Fehler. Die ersten beiden erwarten jetzt die Bergung vor dem Schlussbild. |
+| `CheckJourneyAlone`, `CheckQuestAlone`, `CheckSagaAlone` | „alles in Ordnung“ |
+| `FernUi.Run` | Ohne Fehler |
+| `FernCheck.Run` | Vier Läufe, zwei „alles in Ordnung“ (einer davon mit dem endgültigen Stand). Zwei brachen mit je einer anderen Meldung ab: „Affe: greift vom Baum aus nicht an“ und „der Jeti wartet die kürzeste Zeit nicht ab“. |
+
+Beide Meldungen betreffen Tiere, deren Verhalten an nicht festgelegtem Zufall hängt. KI-PLAN3 ändert weder `Creatures` noch `Core`, und die Meldung zum Jeti steht schon in älteren Prüfständen. Wahrscheinlich schwankt also die Prüfung selbst. Ein Vergleich mit dem Stand davor fehlt.
+
+`CheckCapsuleAlone`, `CheckGaitAlone`, `CheckJourneyAlone` und `CheckQuestAlone` liefen vor dem Einbau der Fernmodelle, alle anderen danach.
+
+Bildzeit im Schlussbild bei 1280 × 800 auf dem Entwicklungsrechner, samt Auslesen des Bildes: 14,8 ms ohne und 14,7 ms mit Fernmodellen. Die Fernmodelle senken die einzeln gezeichneten Dreiecke von 872.000 auf 571.000. Das ersetzt keine Messung auf dem Steam Deck.
+
+**Bildproben.** Bergung von der Bruchlandung bis zur Kopflandung und die Kamerafahrt danach angesehen. Die vier neuen Klänge sind nur gemessen, nicht angehört.
+
+**Offen.** Schwankende Tierprüfungen in `FernCheck.Run`, Durchlauf von Hand, Controller in der Hand und Messung auf einem Steam Deck.
+
 ## Prüfstand zu KI-PLAN2.md: Roboterknopf, Random, Tiere, Gang und Jump Boost
 
 29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.
@@ -259,5 +282,4 @@ Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. J
 
 Die folgenden Fälle stammen aus dem Auftrag und sind noch nicht als behoben bestätigt.
 
-- Autoplanet: Fahrzeugaugen, Überschneidungen, Kranbergung, Öffnen der Tür und Landung beider Figuren prüfen.
 - Steam Deck: Bildrate, Eingabe und Lesbarkeit bei 1280 × 800 prüfen. Android ist für diesen Auftrag ausgenommen.

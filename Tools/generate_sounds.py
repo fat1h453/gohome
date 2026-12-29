@@ -3223,6 +3223,81 @@ def cellBurn(r):
 CELL_SOUNDS = [musicWar, musicTrumpets, cellBoom0, cellBoom1, cellBoom2, cellBurn]
 
 
+# ---------------------------------------------------------------- Bergung auf dem Autoplaneten (KI-PLAN3)
+
+
+def craneMotor(r):
+    """Kranwinde: tiefer Diesel, darueber das Singen der Seiltrommel. Nahtlose Schleife von 3 s, alle Toene in ganzen Hertz-Dritteln."""
+    n, over = int(3 * SR), int(0.4 * SR)
+    m = n + over
+    rough = svf(noise(m, r), 190, 0.7)
+    x = []
+    for i in range(m):
+        t = i / SR
+        beat = 0.62 + 0.38 * max(0.0, math.sin(TAU * 13 * t)) ** 2
+        diesel = math.tanh(1.7 * (math.sin(TAU * 39 * t) + 0.6 * math.sin(TAU * 78 * t + 0.7) + 0.35 * math.sin(TAU * 117 * t)))
+        whine = math.sin(TAU * 312 * t + 0.9 * math.sin(TAU * 3 * t)) + 0.4 * math.sin(TAU * 624 * t)
+        x.append(0.5 * diesel * beat + 0.10 * whine + 1.4 * rough[i])
+    for k in range(12):  # Klacken der Trommel
+        add(x, bell([900 + 60 * (k % 3)], 0.03, r, 0.0008), 0.16, 0.25 * k)
+    out = x[:n]
+    for i in range(over):
+        a = i / over * math.pi / 2
+        out[i] = x[i] * math.sin(a) + x[n + i] * math.cos(a)
+    mean = sum(out) / n
+    top = max(abs(v) for v in out)
+    return [(v - mean) * 0.72 / top for v in out]
+
+
+def hookShot(r):
+    """Abschlepphaken: Pressluft knallt, das Seil surrt hinterher, der Haken schlaegt in den Ring."""
+    out = [0.0] * int(1.5 * SR)
+    add(out, burst(0.09, r, 3800, 700, 0.6, [(0, 0), (0.001, 1), (0.09, 0)]), 1.4)
+    add(out, knock([92, 158, 240], 0.16, r, 0.6), 1.2, 0.002)
+    n = int(0.42 * SR)
+    whirr = svf(noise(n, r), curve([(0, 700), (0.35, 2300), (0.42, 2500)], n), 2.2, "bp")
+    add(out, mul(whirr, curve([(0, 0), (0.04, 1), (0.34, 0.7), (0.42, 0)], n)), 1.1, 0.03)
+    add(out, bell([610, 1327, 2210, 3480], 0.55, r, 0.001), 0.7, 0.36)
+    add(out, knock([210, 395], 0.09, r, 0.8), 0.9, 0.36)
+    return finish(reverb(out, 0.2, 0.7, tail=0.2), 0.9, 0.02, 1.7)
+
+
+def doorRip(r):
+    """Die Zellentuer reisst auf: gequaeltes Metall, brechendes Eis, dann ein harter Schlag."""
+    out = [0.0] * int(2.1 * SR)
+    n, phase = int(0.8 * SR), 0.0
+    pitch, scream = wander(n, r, 0.05, 230, 430), []
+    for i in range(n):
+        phase += TAU * pitch[i] * (1 + 0.5 * i / n) / SR
+        scream.append(math.tanh(2.4 * (math.sin(phase) + 0.6 * math.sin(2.76 * phase) + 0.3 * math.sin(5.4 * phase))))
+    add(out, mul(scream, curve([(0, 0), (0.12, 0.5), (0.6, 1), (0.8, 0)], n)), 0.42)
+    for k in range(34):
+        at = 0.25 + 1.1 * r.random()
+        add(out, bell([r.uniform(1700, 5200)], 0.07, r, 0.0006), 0.2, at)
+        add(out, burst(0.02, r, 5200, 1900, 0.9, [(0, 1), (0.02, 0)]), 0.3, at)
+    add(out, knock([68, 121, 203], 0.24, r, 0.9), 1.6, 0.74)
+    add(out, bell([288, 501, 830, 1390], 0.8, r, 0.001), 0.6, 0.74)
+    return finish(reverb(out, 0.25, 0.75, tail=0.25), 0.92, 0.02, 2.2)
+
+
+def headBonk(r):
+    """Kopflandung: hohler Schlag, Blech scheppert nach, dazu ein federnder Nachklang."""
+    out = [0.0] * int(1.2 * SR)
+    add(out, knock([148, 262, 455], 0.13, r, 0.5), 1.6)
+    add(out, burst(0.16, r, 900, 240, 0.7, [(0, 0), (0.004, 1), (0.16, 0)]), 0.9)
+    add(out, bell([740, 1190, 1985], 0.32, r, 0.001), 0.34, 0.01)
+    n, phase, spring = int(0.75 * SR), 0.0, []
+    for i in range(n):
+        t = i / SR
+        phase += TAU * (215 + 60 * math.sin(TAU * 15 * t) * math.exp(-3 * t)) / SR
+        spring.append(math.sin(phase) * math.exp(-5.5 * t))
+    add(out, spring, 0.42, 0.05)
+    return finish(reverb(out, 0.15, 0.6, tail=0.2), 0.92, 0.02, 1.3)
+
+
+RESCUE_SOUNDS = [craneMotor, hookShot, doorRip, headBonk]
+
+
 # ---------------------------------------------------------------- Dateien und Messung
 
 
@@ -3287,7 +3362,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS + CELL_SOUNDS] + list(LEAF_STEPS)
+        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS + CELL_SOUNDS + RESCUE_SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

@@ -116,7 +116,7 @@ public sealed partial class Fernlicht
         {
             float k = Sat(courtClock / Max(.01f, cfg.podSkid));
             podSpin *= Mathf.Exp(-3.2f * dt);
-            podTurn = Quaternion.Slerp(podTurn, Quaternion.identity, Sat(dt * 9 * Sq(k)));
+            podTurn = Quaternion.Slerp(podTurn, CrashTurn, Sat(dt * 9 * Sq(k)));
         }
         else
             podSpin = Lerp(podSpin, wanted, Sat(dt * 5));
@@ -129,6 +129,8 @@ public sealed partial class Fernlicht
     /// <summary>Die Insassen taumeln eigenständig in der Zelle, ihr Gesicht bleibt meist zur Kamera gewandt.</summary>
     Quaternion RiderTurn(int i)
     {
+        if (AfterCrash)
+            return rescueTurn[i];
         float wild =
             courtScene == LaunchScene ? .4f * Sat(courtClock)
             : courtScene == SpaceScene ? .45f + .55f * Sat(courtClock / Max(.1f, cfg.podJourney))

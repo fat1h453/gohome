@@ -111,6 +111,9 @@ public sealed partial class Fernlicht
             float beat = hostStride + (s > 0 ? 0 : 3.1415927f),
                 thigh = Lerp(-.078f - .42f * Sin(beat) * hostPace, -1.42f, sit),
                 shin = Lerp(.075f + .7f * Max(0, Cos(beat)) * hostPace, .02f, sit) + thigh * (1 - sit) * hostPace * .5f;
+            float apart = 0;
+            if (inPodNpc)
+                KickLegs(true, s, ref thigh, ref shin, ref apart);
             Part("thigh2", .127f * s, -.051f, 0, thigh, 0);
             Part("shin2", .127f * s, -.051f - .413f * Cos(thigh), -.413f * Sin(thigh), shin, 0);
         }

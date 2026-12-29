@@ -1,6 +1,6 @@
 # Debug-Menü · alle Punkte
 
-**29.12.2026 · 91 Seiten, 1897 Regler und Schalter, 317 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**29.12.2026 · 94 Seiten, 1932 Regler und Schalter, 317 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -1202,7 +1202,7 @@ Hologramm V-tistics mit Vorschau unten im Fenster.
 
 ### Story shortcuts
 
-16 Sprünge in die Geschichte. Sie ersetzen den Testzustand und speichern nichts.
+17 Sprünge in die Geschichte. Sie ersetzen den Testzustand und speichern nichts.
 
 Über den Schaltflächen steht der Fortschritt von Werkstatt, Troll, Antenne, Funkgerät und Eiszelle. Änderungen an der Rutsche gelten nach dem Absteigen, Änderungen an den Sitzplätzen beim nächsten Abschuss.
 
@@ -1223,7 +1223,8 @@ Hologramm V-tistics mit Vorschau unten im Fenster.
 | Queen's throne | Vor dem Sitz der Königin |
 | Cell launch | Abschuss der Eiszelle |
 | Deep space | Flug durch das All |
-| Car planet | Ankunft auf dem Autoplaneten |
+| Car planet | Schlussbild auf dem Autoplaneten, die Bergung ist schon vorbei |
+| Crane rescue | Bruchlandung und danach die Bergung durch den Autokran |
 
 ### Inventor
 
@@ -2154,7 +2155,7 @@ Schrottplatz auf dem Autoplaneten.
 | Scrap heaps | Zahl der Schrotthaufen | 0 bis 10 | 6 |
 | Heap size | Größe der Schrotthaufen | 0,4 bis 2 x | 1 |
 | Excavator pace | Tempo des Baggers | 0 bis 4 x | 1 |
-| Crane pace | Tempo des Krans | 0 bis 4 x | 0,7 |
+| Crane pace | Tempo, mit dem der wartende Autokran seine Gabel pendeln lässt | 0 bis 4 x | 0,7 |
 
 ### Living Cars
 
@@ -2170,6 +2171,8 @@ Lebendige Schrottautos und bettelnde Fahrzeuge.
 | Pleading hops | Höhe der bittenden Hüpfer | 0 bis 3 x | 1 |
 | Coin cup | Größe des Münzbechers | 0,5 bis 4 x | 1,7 |
 | Horns every | Abstand der Hupsignale | 1 bis 30 s | 6 |
+| Space between vehicles | Mindestabstand zwischen stehenden Fahrzeugen. Zu eng stehende rücken auf den nächsten freien Platz | 0 bis 3 m | 0,4 |
+| Detailed cars up to | Weiter entfernte Fahrzeuge zeichnet das Spiel mit einem Sechstel der Dreiecke | 5 bis 80 m | 20 |
 
 ### Rich and Poor
 
@@ -2335,6 +2338,60 @@ Füße beim Gehen, Ducken und Rennen sowie die Drehung beim Jump Boost.
 | Crouching: toes down when landing | Neigung des Schuhs beim Aufsetzen, negativ = Ferse zuerst | -0,3 bis 0,4 rad | 0,05 |
 | Shoe rolls over its tip, 0 = over the ball | Drehpunkt des Schuhs beim Abrollen. 0 drückt die Spitze wie früher in den Boden | 0 bis 1 x | 1 |
 | Jump Boost: spin ignores steering | Drehung beim Jump Boost läuft auch beim Lenken weiter | an oder aus | an |
+
+### Crane Rescue
+
+Der Autokran zieht die Eiszelle aus dem Krater und dreht sie kopfüber.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Crane starts after the crash landing | Pause zwischen Bruchlandung und Kran | 0,2 bis 10 s | 1,4 |
+| Boom swings over the crater for | Dauer, bis die Gabel an der Zelle sitzt | 0,5 bis 10 s | 2,8 |
+| Lifts the cell out within | Dauer des Hebens | 0,4 bis 10 s | 1,9 |
+| Swings the cell aside within | Dauer des Schwenks neben den Krater | 0,5 bis 10 s | 2,6 |
+| Cell hangs at height | Höhe der hängenden Zelle, bei großer Zelle mindestens so hoch, dass sie frei hängt | 3,2 bis 8 m | 4,6 |
+| Turns the cell upside down within | Dauer der halben Drehung | 0,4 bis 10 s | 2,6 |
+| Tips further until the door points down | Winkel, um den der Kran danach weiterkippt | 25 bis 80 ° | 45 |
+| Tipping further takes | Dauer dieses Kippens | 0,2 bis 5 s | 1,1 |
+| Cell hangs sideways at | Seitlicher Ort der hängenden Zelle, vom Krater aus | −20 bis −8,5 m | −9,6 |
+| Cell hangs in depth at | Ort der hängenden Zelle in der Tiefe | −6 bis 3 m | −0,8 |
+| Crane sideways | Seitlicher Standplatz des Autokrans. Rückt die Grenze heran, weicht er weiter aus | −14 bis 2 m | −6,2 |
+| Crane in depth | Standplatz des Autokrans in der Tiefe | 6,5 bis 16 m | 7,6 |
+| Rescue camera zoom | Größer = Kamera näher am Geschehen | 0,5 bis 2 x | 1 |
+| Crane sound | Lautstärke von Winde und Motor | 0 bis 2 x | 0,8 |
+
+### Tow Hook
+
+Das beschädigte Abschleppauto schießt seinen Haken in den Ring der Zellentür.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Tow car stops this far from the cell | Abstand beim Schuss | 5,5 bis 14 m | 7 |
+| Drives up and aims for | Dauer des Zielens | 0,3 bis 6 s | 1,7 |
+| Hook flies for | Flugzeit des Hakens | 0,1 bis 2 s | 0,36 |
+| Pulls at the door for | So lange zerrt das Auto, bevor die Tür abreißt | 0,2 bis 4 s | 0,95 |
+| Torn door flies for | Flugzeit der Tür bis zum Boden | 0,2 bis 3 s | 0,75 |
+| Recoil of the shot | Rückstoß des Autos | 0 bis 1,5 m | 0,35 |
+| Hook shot sound | Lautstärke des Schusses | 0 bis 2 x | 1 |
+| Tearing door sound | Lautstärke der reißenden Tür | 0 bis 2 x | 1 |
+
+### Head Landing
+
+Figur und Inuit fallen aus der Zelle und landen auf dem Kopf.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Inuit falls after the player by | Abstand zwischen beiden Stürzen | 0,2 bis 3 s | 0,65 |
+| Slides out at | Tempo beim Herausrutschen | 0,5 bis 5 m/s | 2 |
+| Stands on the head for | Dauer des Kopfstands | 0 bis 8 s | 1,9 |
+| Headstand wobbles by | Schwanken im Kopfstand | 0 bis 30 ° | 11 |
+| Falls onto the back within | Dauer des Umkippens | 0,2 bis 3 s | 0,75 |
+| Lies above the ground by | Höhe der liegenden Körper | 0 bis 0,8 m | 0,3 |
+| Kicking legs | Strampeln im Fall und im Kopfstand | 0 bis 1,5 x | 1 |
+| Panic inside the hanging cell | Rudern der Arme, solange beide in der Zelle hängen | 0 bis 1 x | 0,3 |
+| Dizzy stars, 0 = off | Größe der kreisenden Sterne | 0 bis 3 x | 1 |
+| Pause before the camera tour | Ruhe nach der Landung | 0 bis 10 s | 1,2 |
+| Head landing sound | Lautstärke der Kopflandung | 0 bis 2 x | 1 |
 
 ## Tierarten
 
@@ -3398,13 +3455,8 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 
 Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe ergänzen. Die Suche findet sie ohne weiteres Zutun, solange sie über `Tools()`, `DrawToolHead` und die Textliste laufen.
 
-## Geplante Ergänzungen zu KI-PLAN.md bis KI-PLAN3.md
+## Regler zu KI-PLAN.md bis KI-PLAN3.md
 
-Die folgenden Einträge sind Anforderungen für die Umsetzung. Sie beschreiben noch keine vorhandenen Regler.
-
-- Zellflug: Musik, Aufprallklänge und Brandgeräusche.
-- Roboter: Armhaltung beim Knopfschlag und Dauer des Bildrauschens.
-- Figuren: Fußbewegung, Eigenrotation beim Jump Boost, UFO-Sitz und Netzpassform.
-- Modelle und Autoplanet: Tier- und Fahrzeugdarstellung sowie Ablauf der Kranbergung.
-
-Neue Regler nach der bestehenden Tuning-Struktur eintragen und nach der Umsetzung hier mit Namen, Einheit und Vorgabe dokumentieren.
+- Zellflug: **Cell Sound**. UFO-Sitz und Netz: **UFO and Igloo**, **Net and Cross**.
+- Roboterknopf und Bildrauschen: **Robot Punch**. Gang und Jump Boost: **Footwork**.
+- Autoplanet: **Crane Rescue**, **Tow Hook**, **Head Landing** und zwei Werte in **Living Cars**.

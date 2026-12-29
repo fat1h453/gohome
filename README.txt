@@ -4,7 +4,7 @@ Unity source and German implementation plans · 29 December 2026
 Start with CLAUDE.md. The Unity source includes all four chapters.
 Open Unity/ with Unity 6000.3.10f1 and load Assets/Scenes/Lumen.unity.
 Press P during play. Use the side arrows to reach Story shortcuts.
-The 16 shortcuts replace your current test state. Only the green button
+The 17 shortcuts replace your current test state. Only the green button
 next to the wreck writes game progress. Tuning has separate save controls.
 
 The search field at the top of the P menu filters all pages while it has
@@ -43,6 +43,11 @@ shows static (page Robot Punch), the character screen has a Random button (X
 on a controller, R on a keyboard), all animals have new models, feet no longer
 stick to the ground when walking or crouching and steering keeps the Jump
 Boost spin going (page Footwork).
+KI-PLAN3.md is done: new models for all vehicles on the car planet, the crane
+truck has eyes, parked vehicles never overlap. After the crash landing the
+crane pulls the bent cell out of the crater, a damaged tow car shoots its hook
+and rips the door off, the crane turns the cell upside down and both
+passengers land on their heads (pages Crane Rescue, Tow Hook, Head Landing).
 
 BESTAND.md maps the existing systems. ENTWICKLER.md covers integration,
 tuning and persistence. BUGFIXES.md lists pending acceptance tests.
@@ -56,13 +61,14 @@ with full controller support. A test on real hardware is still pending.
 Tools/build_voyage.py generates VoyageModels.bytes and the sounds of the
 journey. Blender/build_heroes.py generates HeroModels.bytes: the player,
 the capsule robot and the save terminal. Blender/build_creatures.py and the
-other build scripts share beast_forms.py for the animals. Tools/pack_windows.py refreshes
+other build scripts share beast_forms.py for the animals.
+Blender/build_vehicles.py generates VehicleModels.bytes for the car planet. Tools/pack_windows.py refreshes
 Game-Build without the Unity editor by compiling the scripts and adding
 the new resources to the existing player. Use Unity-Windows-Build.cmd for a regular Unity build.
 The legacy Blender export scripts may reference the omitted browser game.
 
 BUGFIXES.md lists the checks that were run and those still pending.
 Run FernGear.CheckPlanAlone, FernGear.CheckCapsuleAlone,
-FernGear.CheckCellAlone, FernGear.CheckGaitAlone and
-FernGear.CheckVoyageAlone in separate
+FernGear.CheckCellAlone, FernGear.CheckGaitAlone,
+FernGear.CheckRescueAlone and FernGear.CheckVoyageAlone in separate
 batchmode editor sessions. See ENTWICKLER.md for the other checks.

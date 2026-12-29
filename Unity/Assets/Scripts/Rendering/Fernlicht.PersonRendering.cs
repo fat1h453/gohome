@@ -45,6 +45,11 @@ public sealed partial class Fernlicht
         }
         else if (!characterEditorOpen)
             hip = FoldLegs(h, hip);
+        if (AfterCrash)
+            hip = LimpLegs(h, hip);
+        if (InCapsule)
+            foreach (Foot leg in feet)
+                KickLegs(false, leg.side, ref leg.thigh, ref leg.shin, ref leg.spread);
         UpdateFace();
         UpdateLeds();
         int look = characterGender * 2 + suit;

@@ -420,6 +420,8 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet die Angel auf dem Rücken oder in den Händen. Bezugspunkt ist der Oberkörper.</summary>
     void DrawRod()
     {
+        if (AfterCrash)
+            return; // Bei der Bruchlandung verloren, im Kopfstand steckte sie sonst im Boden
         RodPlace(out Vector3 place, out Quaternion turn);
         if (Flinging)
         {

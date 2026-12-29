@@ -61,7 +61,7 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 
 ## Für die Fortsetzung zurückgestellt
 
-Wer die Zelle öffnet, ob sie sich überhaupt öffnet und welche Rolle die Fahrzeuge spielen, bleibt unentschieden. Für diesen Abschnitt weder eine Befreiungssequenz noch eine neue Quest oder einen weiteren Planeten anlegen.
+KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt, wie es nach der Kopflandung weitergeht. Bis dahin weder eine neue Quest noch einen weiteren Planeten anlegen.
 
 ## Auslegungen zum aktuellen KI-PLAN.md
 
@@ -77,7 +77,13 @@ Wer die Zelle öffnet, ob sie sich überhaupt öffnet und welche Rolle die Fahrz
 - Als Tiere gelten auch Reittiere, Hofstaat, Elf und Troll mit Tierkopf. Proportionen, Farben und Ausrüstung bleiben, neu sind Form, Oberfläche und Augen.
 - Der Schuh rollt über seine Spitze statt über den Ballen. Deshalb hebt die Ferse etwas weniger, dafür steckt die Spitze nicht mehr im Boden.
 
-## Neuer Plan · Offene Entscheidungen
+## Auslegungen zu KI-PLAN3.md
 
-- Der Auftrag legt keine konkreten Modellmaße für die neuen Fahrzeuge fest. Bestehende Proportionen und Eigenheiten als Ausgangspunkt verwenden.
+- Die Fahrzeuge behalten Größe, Farben und Eigenheiten. Neu sind Form, Oberfläche und Details.
+- Der Bagger hat ebenfalls Augen bekommen, damit er neben dem Autokran nicht als einziges Fahrzeug leblos wirkt.
+- Der Kran hebt kein Schrottauto mehr, er wartet auf die Zelle.
+- Die Tür reißt ganz ab und bleibt am Haken liegen.
+- Beide kippen nach dem Kopfstand auf den Rücken und bleiben mit Sternen liegen. Wie sie aufstehen, gehört zur späteren Geschichte.
+- Die Angel geht bei der Bruchlandung scheinbar verloren und wird nicht mehr gezeichnet, im Kopfstand steckte sie sonst im Boden. Der Besitz bleibt erhalten.
+- Ist auf dem Schrottplatz kein Platz mehr frei, bleiben überzählige Fahrzeuge weg.
 

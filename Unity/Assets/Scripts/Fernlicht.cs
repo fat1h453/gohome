@@ -466,6 +466,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "TaleModels",
                 "WorkshopModels",
                 "VoyageModels",
+                "VehicleModels", // Bewohner des Autoplaneten, ersetzt die einfachen Formen aus VoyageModels
                 "HeroModels", // Spielfigur, Kapselroboter und Terminal, muss zuletzt kommen
             }
         )

@@ -36,6 +36,12 @@ Die folgenden Punkte ergeben sich aus dem Zusammenspiel der vorhandenen Systeme.
 - Gespeicherte Regler behalten alte Werte. Wer Kamera, Schlagdauer oder Klackwinkel des Roboters schon gespeichert hat, setzt die Seiten Robot Stage, Robot Dial und Robot Punch einmal zurück.
 - Das Gehäuse des Terminals ist tiefer als der frühere Rahmen. Sein Hindernis reicht deshalb hinten 0,64 m weit.
 
+## Autoplanet und Bergung
+
+- Die neuen Fahrzeuge haben je 7.000 bis 21.000 Dreiecke statt 1.400 bis 3.300. Ab 20 m zeichnet das Spiel Fernmodelle. Reicht die Bildrate auf dem Steam Deck nicht, **Detailed cars up to** oder die Zahl der Fahrzeuge senken.
+- Extreme Werte bei Standplatz und Zelle können den Ausleger durch Schrotthaufen oder den Kraterrand führen. Die Prüfung stellt nur Ablauf, Boden und Landung sicher.
+- Bei sehr großen Fahrzeugen und vielen Autos bleiben einige weg, weil der Platz fehlt.
+
 ## Kritische Übergänge bei Abbruch
 
 | Zeitpunkt | Sicherer Wiederanlauf in derselben Partie |

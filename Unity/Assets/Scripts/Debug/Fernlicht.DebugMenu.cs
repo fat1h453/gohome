@@ -97,6 +97,9 @@ public sealed partial class Fernlicht
         "Robot Crash",
         "Cell Sound",
         "Footwork",
+        "Crane Rescue",
+        "Tow Hook",
+        "Head Landing",
     };
     const int TabsPerGroup = 18;
     static readonly string[][] toolGroups = SplitToolPages();

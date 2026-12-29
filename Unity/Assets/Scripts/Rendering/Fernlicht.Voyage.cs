@@ -51,6 +51,14 @@ public sealed partial class Fernlicht
         if (courtScene==SkidScene)
             ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(new Vector3(4.5f,2,-15),new Vector3(-.8f,3.8f,-cfg.finalDistance),
                 Smooth01(courtClock/Max(.01f,cfg.podSkid))),1,.5f*impactStrength);
+        if (courtScene==RescueScene)
+        {
+            var shot=RescueShotAt(courtClock);
+            // Der erste Blick kommt weich aus der Einstellung der Bruchlandung
+            float arrive=Smooth01(courtClock/1.4f);
+            ChapterView(ExtraView.GroundView,Vector3.Lerp(podCentre,shot.focus,arrive),
+                Vector3.Lerp(new Vector3(-.8f,3.8f,-cfg.finalDistance),shot.offset,arrive),1,.3f*impactStrength);
+        }
         if (courtScene==FinalScene)
             TourCarPlanet();
     }
@@ -106,7 +114,8 @@ public sealed partial class Fernlicht
         DrawInuit(0,0,0,0);
         figureMoved=inPodNpc=false;
         hostSeat=sit; hostPace=pace; guardBlend=gun;
-        DrawCellIce(courtScene==SealScene?Smooth01(courtClock/cfg.podClose):1);
+        if (courtScene>=SkidScene) DrawBentCell();
+        else DrawCellIce(courtScene==SealScene?Smooth01(courtClock/cfg.podClose):1);
     }
 
     void DrawDeepSpace()

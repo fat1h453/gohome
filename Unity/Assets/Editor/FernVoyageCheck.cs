@@ -84,8 +84,9 @@ public static partial class FernGear
             Require(Until(8, () => Flag("crownLit")), "Diadem bleibt leer");
             Require(Until(12, () => Phase() == 5), "Zelle startet nicht");
             Require(Until(45, () => Phase() == 6), "Landung fehlt");
+            Require(Until(60, () => (int)Get("courtScene") == 9), "Bergung endet nicht");
             Until(3, () => false);
-            Require(Phase() == 6 && (int)Get("courtScene") == 8, "Schlussbild instabil");
+            Require(Phase() == 6 && (int)Get("courtScene") == 9, "Schlussbild instabil");
             Debug.Log($"FernVoyage: {checks} Prüfungen erfolgreich");
         }
         finally
