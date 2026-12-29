@@ -18,6 +18,7 @@ Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zuga
 | `CheckJourneyAlone`, `CheckQuestAlone`, `CheckSagaAlone` | „alles in Ordnung“ |
 | `FernUi.Run` | Ohne Fehler |
 | `FernCheck.Run` | Vier Läufe, zwei „alles in Ordnung“ (einer davon mit dem endgültigen Stand). Zwei brachen mit je einer anderen Meldung ab: „Affe: greift vom Baum aus nicht an“ und „der Jeti wartet die kürzeste Zeit nicht ab“. |
+| `Game-Build/` | Regulär mit `FernBuild.Windows` gebaut, enthält KI-PLAN.md bis KI-PLAN3.md. 20 Sekunden ohne Fenster gestartet, ohne Skriptfehler im Protokoll |
 
 Beide Meldungen betreffen Tiere, deren Verhalten an nicht festgelegtem Zufall hängt. KI-PLAN3 ändert weder `Creatures` noch `Core`, und die Meldung zum Jeti steht schon in älteren Prüfständen. Wahrscheinlich schwankt also die Prüfung selbst. Ein Vergleich mit dem Stand davor fehlt.
 
