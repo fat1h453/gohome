@@ -149,14 +149,28 @@ public static class FernCheck
         Set(game, "state", 1);
         Act(game, 7);
         Expect(!(bool)Get(game, "laser"), "Quest: Handschuh gibt es schon ohne Schneeanzug");
-        // Ein besiegter Affe verliert das Seil, dazu kommt der Stachel
+        // Das Känguru verliert das Seil nach einem Schlag von hinten, dazu kommt der Stachel
         Set(Get(game, "cfg"), "ropeChance", 100f);
-        object monkey = FindAnimal(game, "monkey");
-        ThrowAt(game, monkey, .6f);
-        Expect((float)Get(monkey, "health") <= 0, "Quest: Affe lässt sich nicht besiegen");
-        Set(game, "ropeCarrier", monkey); // nur einer trägt das Seil
+        object kangaroo = FindAnimal(game, "kangaroo");
         Call(game, "TickDrops", 1f / 90);
-        Expect((bool)Get(game, "ropeDropped"), "Quest: Affe lässt das Seil nicht fallen");
+        Expect(Get(game, "ropeCarrier") == kangaroo, "Quest: Das Känguru trägt das Seil nicht");
+        ThrowAt(game, kangaroo, .6f);
+        Expect((float)Get(kangaroo, "health") > 0, "Quest: Ein Schneeball besiegt das Känguru");
+        float back = (float)Get(kangaroo, "dir");
+        StandAt(
+            game,
+            (float)Get(kangaroo, "x") - 1.2f * Mathf.Sin(back),
+            (float)Get(kangaroo, "y"),
+            (float)Get(kangaroo, "z") - 1.2f * Mathf.Cos(back)
+        );
+        // Der Schlag geht dorthin, wohin die Kamera blickt
+        Set(game, "yaw", back);
+        Set(game, "dir", back);
+        Set(game, "ang", back);
+        Call(game, "Impact", 0);
+        Expect((float)Get(kangaroo, "health") <= 0, "Quest: Känguru übersteht den Schlag von hinten");
+        Call(game, "TickDrops", 1f / 90);
+        Expect((bool)Get(game, "ropeDropped"), "Quest: Känguru lässt das Seil nicht fallen");
         var rope = (Vector3)Get(game, "ropeDrop");
         StandAt(game, rope.x + 3, rope.y, rope.z);
         Touch(game);
@@ -328,7 +342,7 @@ public static class FernCheck
             if (
                 !(bool)Get(tool, "live")
                 && !(bool)Get(tool, "shared")
-                && Array.IndexOf(new[] { "Camera", "Menus", "Hologram" }, (string)Get(tool, "page"))
+                && Array.IndexOf(new[] { "Camera", "Menus", "Hologram", "Menu Hologram", "Menu Touch", "Monitors" }, (string)Get(tool, "page"))
                     < 0
             )
                 Expect(

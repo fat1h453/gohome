@@ -646,26 +646,43 @@ def jet_plane():
 
 # ---------------------------------------------------------------- Augen
 
+EYE = 0.2  # Radius des Augapfels. Er ist eine echte Kugel: Beim Drehen aendert sich sein Umriss nicht, also stoesst er nirgends an
+
+
 def eyes():
     ball = Car("carEye")
-    first = [(0.0, INK), (20, INK), (27, INK), (33, rgb(120, 200, 224)), (43, rgb(58, 150, 196)), (50, rgb(26, 66, 92)), (68, WHITE), (92, WHITE)]
+    on = lambda a, j, seg, r=EYE: Vector((r * math.sin(math.radians(a)) * math.cos(TAU * j / seg), r * math.sin(math.radians(a)) * math.sin(TAU * j / seg), r * math.cos(math.radians(a))))
+    first = [(0, INK), (20, INK), (27, INK), (33, rgb(120, 200, 224)), (43, rgb(58, 150, 196)), (50, rgb(26, 66, 92))] + [(a, WHITE) for a in (62, 76, 90, 106, 124, 146, 180)]
     for (a0, _), (a1, tone) in zip(first, first[1:]):
         for k in range(24):
-            at = lambda a, j: Vector((0.2 * math.sin(math.radians(a)) * math.cos(TAU * j / 24), 0.2 * math.sin(math.radians(a)) * math.sin(TAU * j / 24), 0.16 * math.cos(math.radians(a))))
-            quad = [at(a0, k), at(a0, k + 1), at(a1, k + 1), at(a1, k)]
-            ball.raw(quad if a0 else quad[1:], tone)
-    ball.lathe((0, 0, 0), (0, 0, 1), [(0, 0.2, WHITE), (-0.07, 0.17, WHITE), (-0.12, 0.0, WHITE)], 24)
-    ball.ball((-0.045, 0.055, 0.148), (0.028, 0.030, 0.012), WHITE, 9, 6)
-    ball.ball((0.040, -0.040, 0.150), (0.013, 0.014, 0.008), WHITE, 7, 5)
-    lid = Car("carLid")  # Oberlid mit Braue, Drehpunkt in der Augenmitte
+            quad = [on(a0, k, 24), on(a0, k + 1, 24), on(a1, k + 1, 24), on(a1, k, 24)]
+            ball.raw(quad[1:] if a0 == 0 else quad[:3] if a1 == 180 else quad, tone)
+    # Glanzlichter liegen als Kappen auf der Kugel, unter der Innenseite des Lids
+    for x, y, wide in ((-0.050, 0.062, 9), (0.044, -0.044, 4.5)):
+        n = Vector((x, y, math.sqrt(EYE * EYE - x * x - y * y))).normalized()
+        u = n.cross(Vector((0, 1, 0))).normalized()
+        w = n.cross(u)
+        edge = [(n * math.cos(math.radians(wide)) + (u * math.cos(TAU * k / 12) + w * math.sin(TAU * k / 12)) * math.sin(math.radians(wide))) * 0.2035 for k in range(12)]
+        for k in range(12):
+            ball.raw([n * 0.2045, edge[k], edge[(k + 1) % 12]], WHITE)
+    # Oberlid: Kugelschale um denselben Mittelpunkt. Das Spiel dreht sie um die x-Achse, bei Winkel 0 liegt die Kante auf
+    # Hoehe der Pupille, geschlossen reicht die Schale weit genug nach hinten.
+    lid = Car("carLid")
     tone = rgb(126, 120, 126)
-    for j in range(10):
-        a, b = PI * j / 10, PI * (j + 1) / 10
-        rows = [(0.228, 1.0, -0.03), (0.226, 0.92, 0.06), (0.205, 0.74, 0.13), (0.17, 0.55, 0.165)]
-        for (r0, f0, z0), (r1, f1, z1) in zip(rows, rows[1:]):
-            lid.raw([(r0 * math.cos(a), r0 * math.sin(a) * f0, z0), (r0 * math.cos(b), r0 * math.sin(b) * f0, z0), (r1 * math.cos(b), r1 * math.sin(b) * f1, z1), (r1 * math.cos(a), r1 * math.sin(a) * f1, z1)], tone)
-    lid.tube([(0.17 * math.cos(PI * k / 8), 0.17 * math.sin(PI * k / 8) * 0.55, 0.165) for k in range(9)], 0.012, mix(tone, INK, 0.4), 7)
-    lid.tube([(-0.21, 0.13, 0.09), (-0.10, 0.185, 0.13), (0.10, 0.185, 0.13), (0.21, 0.13, 0.09)], [0.018, 0.034, 0.034, 0.018], COAL, 9)
+    shell = lambda r, t, p: Vector((r * math.cos(t), r * math.sin(t) * math.sin(p), r * math.sin(t) * math.cos(p)))
+    inner, outer, wide, deep = 0.208, 0.217, 20, 14
+    for i in range(wide):
+        t0, t1 = PI * i / wide, PI * (i + 1) / wide
+        for j in range(deep):
+            p0, p1 = math.radians(150 * j / deep), math.radians(150 * (j + 1) / deep)
+            for r in (inner, outer):
+                quad = [shell(r, t0, p0), shell(r, t1, p0), shell(r, t1, p1), shell(r, t0, p1)]
+                lid.raw(quad[1:] if i == 0 else quad[:3] if i == wide - 1 else quad, tone)
+        for p in (0, math.radians(150)):
+            lid.raw([shell(inner, t0, p), shell(inner, t1, p), shell(outer, t1, p), shell(outer, t0, p)], mix(tone, INK, 0.4))
+    line = [PI * k / 12 for k in range(1, 12)]
+    lid.tube([shell(outer, t, 0.03) for t in line], 0.008, mix(tone, INK, 0.4), 7)
+    lid.tube([shell(outer + 0.006, t, 0.42 + 0.10 * math.sin(t)) for t in line[1:-1]], [0.012, 0.018, 0.024, 0.027, 0.027, 0.027, 0.024, 0.018, 0.012], COAL, 9)
 
 
 # ---------------------------------------------------------------- Bagger und Autokran

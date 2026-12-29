@@ -60,7 +60,21 @@ public sealed partial class Fernlicht
                 Vector3.Lerp(new Vector3(-.8f,3.8f,-cfg.finalDistance),shot.offset,arrive),1,.3f*impactStrength);
         }
         if (courtScene==FinalScene)
-            TourCarPlanet();
+        {
+            if (WakeScene)
+            {
+                var wake=WakeShot();
+                ChapterView(ExtraView.GroundView,wake.focus,wake.offset);
+            }
+            else
+                TourCarPlanet();
+        }
+        if (InYard && yardClock<cfg.yardBlend)
+        {
+            // Von der Aufstehszene weich in die Spielkamera
+            var wake=WakeShot();
+            ChapterView(ExtraView.GroundView,wake.focus,wake.offset,1-yardClock/Max(.01f,cfg.yardBlend));
+        }
     }
 
     void DrawCeremony()

@@ -259,17 +259,17 @@ public static class FernWild
         Stand(0, 0);
         Run(Step);
         object carrier = Get("ropeCarrier");
-        expect(carrier != null, "Seil: kein Affe trägt es");
+        expect(carrier != null, "Seil: niemand trägt es");
         foreach (object e in (IList)Get("creatures"))
-            if ((string)Of(e, "id") == "monkey" && e != carrier)
+            if ((string)Of(e, "id") is "monkey" or "lizard")
                 Beat(e, 60);
         Run(Step * 2);
-        expect(!(bool)Get("ropeDropped"), "Seil: ein Affe ohne Seil lässt eins fallen");
+        expect(!(bool)Get("ropeDropped"), "Seil: ein Affe lässt eins fallen");
         Beat(carrier, 60);
         Run(Step * 2);
         expect(
             (bool)Get("ropeDropped") && Get("ropeCarrier") == null,
-            "Seil: der Affe mit dem Seil verliert es nicht"
+            "Seil: das Känguru verliert es nicht"
         );
         Set("ropeDropped", false);
     }
@@ -339,7 +339,6 @@ public static class FernWild
         Put(Get("cfg"), "monkeyHang", 1.5f);
         Fresh(monkey);
         Put(monkey, "playPause", 0f);
-        Set("ropeCarrier", monkey);
         Vector3 home = At(monkey);
         Stand(Mathf.Clamp(home.x + 24, -50, 50), Mathf.Clamp(home.z + 24, -50, 50));
         for (int i = 0; i < 3000 && (int)Of(monkey, "play") != 2; i++)
@@ -412,7 +411,7 @@ public static class FernWild
 
     static void ShowLoot(string target)
     {
-        object monkey = Find("monkey"),
+        object monkey = Find("kangaroo"),
             ape = Find("gorilla");
         var strip = new List<Color[]>();
         foreach (object e in new[] { monkey, ape })

@@ -88,10 +88,11 @@ public static partial class FernGear
     }
 
     // Nur die letzte Niederlage zählt, wie im Kampf mit laufendem Todesablauf
+    /// <summary>Erstes Tier dieser Art. Der Entwickler-Affe arbeitet im Frieden am Wrack und zählt dann nicht.</summary>
     static object Beast(int kind)
     {
         foreach (object e in (IList)Get("creatures"))
-            if ((int)Of(e, "kind") == kind)
+            if ((int)Of(e, "kind") == kind && !(bool)Call("Crafting", e))
                 return e;
         return null;
     }

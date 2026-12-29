@@ -6,7 +6,7 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 
 | Frage | Arbeitsannahme | Begründung |
 |---|---|---|
-| Wer ist der Entwickler-Affe? | Der vorhandene Erfinder und frühere Seilträger. | Er ist bereits mit Magnetanalyse und Herstellung verbunden. |
+| Wer ist der Entwickler-Affe? | Der vorhandene Erfinder. Das Seil trägt jetzt das Känguru. | Er ist bereits mit Magnetanalyse und Herstellung verbunden. |
 | Was ist das Inventory Terminal? | Der vorhandene Monitor mit Rezept- und Teilesymbolen erhält ein festes Gehäuse links am Wrack. | Im Spielcode ist dafür `DrawCraftMonitor` vorhanden. Ein zusätzliches Inventarsystem würde die gewünschte Logik ändern. |
 | Worauf bezieht sich der Magnetradius? | Auf den Abstand zum Entwickler, auch wenn er gerade um das Wrack läuft. | So ist das Treffen mit dem Affen der Auslöser. Die spätere Reichweite der Werkstatt bleibt unabhängig. |
 | Wann ist links tatsächlich links? | Beim Blick von der Startseite auf das Wrack. | Diese Achse bleibt unabhängig von der frei drehbaren Kamera. |
@@ -98,3 +98,14 @@ KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt,
 - Himmel, Meer und Lichteffekte sind keine Modelle der Karte und bleiben unverändert.
 - Die Größenregler ändern nur das Bild und nicht die Kollision.
 
+## Auslegungen zu Känguru, Schnecke und Hologramm-Menü
+
+- Es gibt genau ein Känguru je Welt. Im Dschungelfrieden wird es wie die anderen Tiere friedlich und springt weiter.
+- Der Schlag wirkt nur aus dem toten Winkel hinter dem Känguru. Vorne prallt er ab und der Tritt folgt.
+- Fängt der Schildkrötenschild den Tritt ab, bleibt ein Teil des Rückstoßes.
+- Überfahrene Tiere liegen platt da und verschwinden dann wie andere besiegte Tiere.
+- Fehlt neben der Figur der Platz für die Kamera, schwebt die Tafel direkt vor der Kamera. Das Menü öffnet sich also immer.
+- Tastatur und Controller lösen dieselben Gesten aus wie die Maus. Die Eingabe wirkt sofort, die Hand zeigt sie nur.
+- Bei reduzierter Bewegung blendet die Kamera über, statt zu fahren.
+- Die Auflösung gilt sofort nach Apply, danach laufen die 3 Sekunden.
+- Das Steam Deck meldet ohne Dock einen Bildschirm. Dann steht dort ein einzelner Monitor.

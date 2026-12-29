@@ -58,6 +58,7 @@ public static class FernUi
     {
         size = new Vector2Int(1280, 800);
         Set("uiTestSize", size);
+        Set("uiFlatTest", true); // die Klicks gelten den Optionen selbst, nicht ihrer Tafel in der Welt
         var screen = new RenderTexture(size.x, size.y, 24);
         RenderTexture.active = screen;
         Set("introTime", 99f);
@@ -130,6 +131,7 @@ public static class FernUi
         CheckReach();
         Set("usingPad", false);
         Set("state", 1);
+        Set("uiFlatTest", false);
         RenderTexture.active = null;
         UnityEngine.Object.DestroyImmediate(screen);
     }

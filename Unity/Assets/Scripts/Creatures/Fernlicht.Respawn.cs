@@ -10,7 +10,14 @@ public sealed partial class Fernlicht
     float RespawnOf(AnimalTuning tuning) => tuning.respawn > 0 ? tuning.respawn : cfg.respawnTime;
 
     /// <summary>Beginnt die Wartezeit eines besiegten Tiers. Flucht und Eingraben zählen mit.</summary>
-    void StartRespawn(Animal e) => e.respawn = Max(RespawnOf(e), e.death);
+    void StartRespawn(Animal e)
+    {
+        if (e.kind == KindKangaroo && e.death > 0)
+            e.death = BurrowSeconds + cfg.kangOut; // liegt erst KO da, bevor es flieht
+        e.respawn = Max(RespawnOf(e), e.death);
+        if (SiegeWolf(e) && InuitHome)
+            e.respawn = Min(e.respawn, e.death + Max(.1f, cfg.siegeBack)); // der Nächste greift bald wieder an
+    }
 
     float BeeRespawnTime() => Max(RespawnOf(animalTunings[0]), BurrowSeconds);
 

@@ -269,6 +269,8 @@ public sealed partial class Fernlicht
                 );
                 e.breathTimer = Rand(1.7f, 3.2f);
             }
+            if (KangarooLife(i, e, dis, nightLevel, dt))
+                continue;
             if (TickFriend(i, e, dis, nightLevel, dt))
                 continue;
             if (dis > Max(57, cfg.seeAnimals)) // wer zu sehen ist, soll sich auch bewegen
@@ -299,7 +301,11 @@ public sealed partial class Fernlicht
                 WaspFly(i, e, species, dis, nightLevel, dt);
                 continue;
             }
-            Notice(e, species, dis, nightLevel);
+            bool sieges = Besieges(e, dis);
+            if (sieges)
+                e.angry = false;
+            else
+                Notice(e, species, dis, nightLevel);
             e.alert = Max(0, e.alert - dt);
             if (e.kind == KindCrab && biome == BiomeWater)
                 e.angry = true;
@@ -334,9 +340,11 @@ public sealed partial class Fernlicht
                         speed *= .4f;
                 }
             }
+            if (sieges)
+                Siege(i, e, species, ref tx, ref tz, ref speed, dt); // siehe Fernlicht.WolfSiege.cs
             bool shooed = Shoo(e, dis, ref tx, ref tz, ref speed);
             e.recovery = Max(0, e.recovery - dt);
-            bool hunts = Hunts(e, dis, dt);
+            bool hunts = !sieges && Hunts(e, dis, dt);
             if (e.wind > 0)
             {
                 e.wind -= dt;
@@ -351,6 +359,7 @@ public sealed partial class Fernlicht
                 }
                 if (
                     e.wind <= 0
+                    && !sieges
                     && dis < cfg.bite + species.reach
                     && Abs(y - e.y) < 1.86f
                     && Segment(e.x, e.y + .77f, e.z, x - e.x, y - e.y, z - e.z, .06f, false) > .99f
@@ -382,7 +391,7 @@ public sealed partial class Fernlicht
             float turnRate = cfg.turnRate * species.turn;
             if (e.kind == KindLizard && LizardsJerk && !shooed)
                 DartHunter(e, dis, ref tx, ref tz, ref speed, ref turnRate, dt);
-            else if (!e.angry && !shooed && Sin(t * .937f) > .69f)
+            else if (!e.angry && !shooed && !sieges && Sin(t * .937f) > .69f)
                 speed = 0;
             if (hunts && !shooed)
                 CatchUp(e, species, dis, ref tx, ref tz, ref speed, ref turnRate);
@@ -582,7 +591,8 @@ public sealed partial class Fernlicht
         for (int j = 0; j < creatures.Count; j++)
         {
             Animal other = creatures[j];
-            if (j == index || other.health <= 0 || other.kind == KindFish)
+            // Vor der heranrasenden Schnecke weicht niemand von selbst aus
+            if (j == index || other.health <= 0 || other.kind == KindFish || RunsOver(other))
                 continue;
             // Wespen schweben über den Bodentieren
             if (e.kind == KindWasp != (other.kind == KindWasp))
@@ -656,7 +666,8 @@ public sealed partial class Fernlicht
         e.z = e.oz;
         e.y = HomeHeight(e);
         e.angry = false;
-        e.rising = false;
+        e.rising = e.flat = false;
+        e.kick = 0;
         e.play = PlayNone;
         e.mood.hang = e.mood.grip = e.mood.cling = 0;
         ClearBlow(e);

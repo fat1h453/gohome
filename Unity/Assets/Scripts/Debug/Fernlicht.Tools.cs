@@ -469,11 +469,11 @@ public sealed partial class Fernlicht
                 .4f
             ),
             Cfg(PageGear, nameof(Tuning.inventorSize), "Inventor monkey: size", "x", .5f, 2),
-            Cfg(PageGear, nameof(Tuning.ropeChance), "Rope carrier drops it", "%", 0, 100, 80, 35),
+            Cfg(PageGear, nameof(Tuning.ropeChance), "Kangaroo drops the rope", "%", 0, 100, 80, 35),
             Cfg(
                 PageGear,
                 nameof(Tuning.ropeCertain),
-                "Rope at the latest from monkey",
+                "Rope at the latest on knockout",
                 "",
                 0,
                 20,
@@ -1225,7 +1225,9 @@ public sealed partial class Fernlicht
                 1.5f,
                 .75f
             ),
-            Cfg(PageCanisters, nameof(Tuning.glowStation), "Glow distance", "m", 5, 2000),
+            Cfg(PageCanisters, nameof(Tuning.glowStation), "Glow distance", "m", 5, 5000),
+            Cfg(PageCanisters, nameof(Tuning.canisterThrough), "Far glow through hills and trees", "", 0, 2),
+            Cfg(PageCanisters, nameof(Tuning.canisterThroughFrom), "Through hills from", "m", 0, 400),
             Cfg(PageCanisters, nameof(Tuning.canisterClear), "Glow through the fog", "", 0, 1),
             Cfg(PageCanisters, nameof(Tuning.canisterHalo), "Size of the far glow", "x", 0, 4),
             Cfg(PageCanisters, nameof(Tuning.healing), "Healing", "HP/s", 0, 50, 18, 9),
@@ -1308,6 +1310,7 @@ public sealed partial class Fernlicht
                 v => dayMode = Mathf.RoundToInt(v),
                 presetKey: "aurora.mode"
             ),
+            Cfg(PageDistance, nameof(Tuning.cameraFar), "Camera distance, at least", "m", 100, 5000),
             Cfg(PageDistance, nameof(Tuning.lodDetail), "Detailed models up to", "m", 5, 400),
             Cfg(PageDistance, nameof(Tuning.seeProps), "Trees, rocks, plants up to", "m", 20, 500),
             Cfg(PageDistance, nameof(Tuning.seeGrass), "Grass up to", "m", 10, 300),
@@ -1545,10 +1548,10 @@ public sealed partial class Fernlicht
             Cfg(PageMenus, nameof(Tuning.menuOpenTime), "Opening time", "s", 0, 3),
             Cfg(PageMenus, nameof(Tuning.menuCloseTime), "Closing time", "s", 0, 3),
             Cfg(PageMenus, nameof(Tuning.menuMildTime), "Time with reduced motion", "x", 0, 1),
-            Cfg(PageMenus, nameof(Tuning.menuHoldFront), "Display: distance", "m", .4f, .7f),
-            Cfg(PageMenus, nameof(Tuning.menuHoldHeight), "Display: height", "m", .2f, .6f),
-            Cfg(PageMenus, nameof(Tuning.menuHoldTilt), "Display: tilt", "°", 0, 60),
-            Cfg(PageMenus, nameof(Tuning.menuFov), "Field of view at the display", "°", 30, 70),
+            Cfg(PageMenus, nameof(Tuning.menuHoldFront), "Display: distance", "m", .2f, .7f),
+            Cfg(PageMenus, nameof(Tuning.menuHoldHeight), "Display: height", "m", 0, .6f),
+            Cfg(PageMenus, nameof(Tuning.menuHoldTilt), "Display: tilt", "°", 0, 100),
+            Cfg(PageMenus, nameof(Tuning.menuFov), "Field of view at the hologram", "°", 25, 70),
             Cfg(PageMenus, nameof(Tuning.noticeTime), "Message after intro (0 = off)", "s", 0, 20),
             Cfg(PageMenus, nameof(Tuning.noticeSize), "Message text size", "", 16, 60),
             Cfg(PageMenus, nameof(Tuning.quitLieTime), "Quit: lying down", "s", .5f, 10),
@@ -1591,6 +1594,8 @@ public sealed partial class Fernlicht
         list.AddRange(TaleTools());
         list.AddRange(ContinuationTools());
         list.AddRange(PlanTools());
+        list.AddRange(HoloTools());
+        list.AddRange(YardTools());
         list.AddRange(WorldTools());
         foreach (AnimalTuning animal in animalTunings)
         {
@@ -1698,8 +1703,12 @@ public sealed partial class Fernlicht
                         true
                     )
                 );
-            AddBehaviour(list, a);
-            AddBlow(list, a);
+            // Das Känguru bewegt sich nach eigenen Werten auf den Seiten Kangaroo und Kangaroo Rope
+            if (a.id != "kangaroo")
+            {
+                AddBehaviour(list, a);
+                AddBlow(list, a);
+            }
             AddSpecials(list, a);
         }
         return tools = list.ToArray();
@@ -2167,7 +2176,12 @@ public sealed partial class Fernlicht
 
     /// <summary>Seiten, die Geschmackssache sind und nichts mit der Schwierigkeit zu tun haben.</summary>
     static bool IsTaste(string page) =>
-        page == PageCamera || page == PageMenus || page == PageHologram;
+        page == PageCamera
+        || page == PageMenus
+        || page == PageHologram
+        || page == "Menu Hologram"
+        || page == "Menu Touch"
+        || page == "Monitors";
 
     /// <summary>Öffnet das Debug-Menü und hält das Spiel an.</summary>
     void OpenTools()

@@ -31,7 +31,7 @@ public sealed partial class Fernlicht
         LoadQuality();
         bool deck = OnSteamDeck(),
             phone = Application.isMobilePlatform;
-        var native = new Vector2Int(Display.main.systemWidth, Display.main.systemHeight);
+        Vector2Int native = NativeSize();
         screenModes = phone ? PhoneModes(native) : UsableModes(Screen.resolutions, native);
         screenMode = new Vector2Int(
             PlayerPrefs.GetInt("fernlicht.screen.width", 0),
@@ -48,6 +48,7 @@ public sealed partial class Fernlicht
         ApplyFrames();
         if (chosen || deck || phone || PlayerPrefs.HasKey("fernlicht.screen.full"))
             ApplyResolution();
+        ReturnToMonitor(); // siehe UI/Fernlicht.Monitors.cs
     }
 
     /// <summary>Jede Größe einmal, aufsteigend. Zu kleine fallen weg, weil die Menüs dort unlesbar wären.</summary>
@@ -142,7 +143,7 @@ public sealed partial class Fernlicht
     {
         bool deck = OnSteamDeck(),
             phone = Application.isMobilePlatform;
-        var native = new Vector2Int(Display.main.systemWidth, Display.main.systemHeight);
+        Vector2Int native = NativeSize();
         screenMode = screenDraft = phone
             ? PhoneMode(screenModes)
             : StandardMode(screenModes, native, deck);
@@ -208,16 +209,24 @@ public sealed partial class Fernlicht
             StepResolution(way);
         bool open = screenDraft != screenMode;
         if (MenuButton(At(690, row + 3, 182, 36), Txt("options.apply"), open) && open)
+        {
             TakeResolution();
+            StartSlap();
+        }
         if (OptionToggle(Txt("options.lite"), liteGraphics) != liteGraphics)
             SwitchQuality();
         if (!phone && OptionToggle(Txt("options.fullscreen"), screenFull) != screenFull)
+        {
             SwitchFullscreen();
+            ShowPinch(screenFull);
+        }
         way = OptionStep(Txt("options.limit"), LimitName());
         if (way != 0)
             StepLimit(way);
         if (!phone && OptionToggle(Txt("options.sync"), screenSync) != screenSync)
             SwitchSync();
+        if (!phone)
+            DrawMonitorOptions(128);
         FramePlan(frameLimit, screenSync, RefreshRate(), out int every, out _);
         string note =
             phone ? "options.liteNote"
@@ -225,7 +234,7 @@ public sealed partial class Fernlicht
             : every == 0 ? "options.syncYields"
             : "options.syncOn";
         Write(
-            At(28, optionTop + 8, 844, 60),
+            At(28, optionTop + 4, 556, 66),
             Txt(note, Mathf.RoundToInt(RefreshRate())),
             18,
             theme.quiet,
@@ -244,7 +253,8 @@ public sealed partial class Fernlicht
         int way = 0;
         if (MenuButton(At(330, optionTop + 3, 44, 36), "<"))
             way = -1;
-        DrawPlate(At(380, optionTop + 3, 250, 36), plateWell);
+        Rect shown = At(380, optionTop + 3, 250, 36);
+        DrawPlate(shown, plateWell);
         Write(
             At(388, optionTop + 3, 234, 36),
             value,
@@ -255,6 +265,8 @@ public sealed partial class Fernlicht
         );
         if (MenuButton(At(636, optionTop + 3, 44, 36), ">"))
             way = 1;
+        if (way != 0)
+            ShowSwipe(shown, way);
         optionTop += 48;
         return way;
     }

@@ -1,6 +1,6 @@
 # Debug-Menü · alle Punkte
 
-**29.12.2026 · 95 Seiten, 1944 Regler und Schalter, 317 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**29.12.2026 · 101 Seiten, 2038 Regler und Schalter, 319 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -43,7 +43,7 @@ Das Suchfeld steht über den Reitern. Sobald etwas darin steht, ersetzen die Tre
 | Reset hits | Ersetzt Reset page während einer Suche |
 | Discard | Verwirft alles seit dem letzten Speichern |
 | Save | Speichert die Werte sofort |
-| Cozy, Standard, Hard | Fertige Schwierigkeitsgrade. Laufende Werte, Optionen, Camera, Menus und Hologram bleiben unberührt |
+| Cozy, Standard, Hard | Fertige Schwierigkeitsgrade. Laufende Werte, Optionen, Camera, Menus, Hologram, Menu Hologram, Menu Touch und Monitors bleiben unberührt |
 | Store my own | Legt alle Werte als eigenes Preset ab |
 | Load my own | Lädt dieses Preset |
 | Resume | Schließt das Menü |
@@ -262,7 +262,9 @@ Atmungskanister: Häufigkeit, Leuchten, Heilung.
 | Frequency: Desert | Häufigkeit der Kanister in der Wüste | 0 bis 3 x | 0 |
 | Frequency: Winter | Häufigkeit der Kanister im Winterbiom | 0 bis 3 x | 1 |
 | Frequency: Water | Häufigkeit der Kanister im Wasserbiom | 0 bis 3 x | 1 |
-| Glow distance | Ab hier leuchten Licht, Ring und Schein der Atmungskanister | 5 bis 2000 m | 120 |
+| Glow distance | Ab hier leuchten Licht, Ring und Schein der Atmungskanister | 5 bis 5000 m | 120 |
+| Far glow through hills and trees | So stark leuchtet der ferne Schein durch Hügel und Wald, 0 = aus | 0 bis 2 | 0,8 |
+| Through hills from | Erst ab diesem Abstand zur Kamera | 0 bis 400 m | 70 |
 | Glow through the fog | So stark durchdringt das Leuchten den Nebel | 0 bis 1 | 0,75 |
 | Size of the far glow | Größe des Scheins aus der Ferne | 0 bis 4 x | 1 |
 | Healing | Heilung pro Sekunde | 0 bis 50 HP/s | 13 |
@@ -352,6 +354,7 @@ Sichtweiten und Detailgrad, wichtig für die Bildrate.
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
 | Detailed models up to | Ab hier genügt das vereinfachte Fernmodell | 5 bis 400 m | 70 |
+| Camera distance, at least | So weit zeichnet die Kamera mindestens. Größere Leuchtweiten ziehen sie von selbst mit | 100 bis 5000 m | 420 |
 | Trees, rocks, plants up to | Sichtweite für Bäume, Felsen und Pflanzen | 20 bis 500 m | 110 |
 | Grass up to | Sichtweite für Gras | 10 bis 300 m | 85 |
 | Terrain up to | Sichtweite für Gelände | 60 bis 1000 m | 220 |
@@ -478,7 +481,8 @@ Ausrüstung geben, zu Bossen und Orten springen.
 | Wreck | Zum Wrack |
 | Gorilla | Zum Gorilla |
 | Bee | Zum Bienenstock |
-| Monkey | Zum Affen mit dem Seil |
+| Monkey | Zum Entwickler-Affen |
+| Kangaroo (behind it) | Hinter das Känguru mit dem Seil |
 | Rod trunks | Zu den Baumstämmen der Angel |
 | Inuit | Zum Inuit |
 | Fishing pond | Zum Angelteich |
@@ -523,8 +527,8 @@ Fundstücke, Handschuh, Greifhaken, Kombinieren und Boostsprung.
 | Glove at the trousers: side | Abstand von der Körpermitte nach rechts | 0,1 bis 0,4 m | 0,235 |
 | Glove at the trousers: height | Höhe über der Hüfte | −0,3 bis 0,4 m | 0,1 |
 | Inventor monkey: size | Erfinder-Affe: Größe | 0,5 bis 2 x | 1,12 |
-| Rope carrier drops it | Wahrscheinlichkeit, dass der Affe mit dem Seil es verliert | 0 bis 100 % | 100 |
-| Rope at the latest from monkey | Spätestens dieser Affe hat eins, 0 = keine Garantie | 0 bis 20 | 4 |
+| Kangaroo drops the rope | Wahrscheinlichkeit, dass das besiegte Känguru sein Seil verliert | 0 bis 100 % | 100 |
+| Rope at the latest on knockout | Spätestens beim so vielten K. o. fällt es, 0 = keine Garantie | 0 bis 20 | 4 |
 | Pick up by touch within | So nah berührt die Figur ein Fundstück | 0,4 bis 4 m | 1,15 |
 | Flight to the backpack | Flug an den Platz am Rückengerät, 0 = sofort | 0 bis 3 s | 0,75 |
 | Switch fists and glove | Dauer beim Wechsel zwischen Fäusten und Handschuh | 0,2 bis 3 s | 0,9 |
@@ -1156,14 +1160,14 @@ Menüs, Bildschirm, Hinweis nach dem Intro, Beenden.
 | Menu color | Flächen, Schrift und Füllungen | 0 bis 360 ° | 48 |
 | Slider and frame color | Farbe von Rahmen, Reglergriffen und geänderten Werten | 0 bis 360 ° | 188 |
 | Menu sounds | Lautstärke der Menügeräusche | 0 bis 2 x | 1 |
-| Menu on the backpack | Pausemenü auf dem Rückengerät, 0 = sofort in 2D | aus / an | an |
-| Opening time | Dauer der Fahrt in das Display | 0 bis 3 s | 0,9 |
-| Closing time | Dauer der Fahrt aus dem Display zurück | 0 bis 3 s | 0,6 |
+| Menu on the backpack | Figur nimmt das Rückengerät ab und das Display projiziert das Menü. Aus = die Tafel schwebt sofort vor der Kamera | aus / an | an |
+| Opening time | Dauer der Fahrt vor das Hologramm | 0 bis 3 s | 0,9 |
+| Closing time | Dauer der Fahrt zurück | 0 bis 3 s | 0,6 |
 | Time with reduced motion | Anteil dieser beiden Zeiten bei reduzierter Kamerabewegung | 0 bis 1 x | 0,45 |
-| Display: distance | Abstand der Scheibe vor der Hüftachse | 0,4 bis 0,7 m | 0,54 |
-| Display: height | Höhe der Scheibe über der Hüfte | 0,2 bis 0,6 m | 0,42 |
-| Display: tilt | Neigung zum Gesicht | 0 bis 60 ° | 32 |
-| Field of view at the display | Bildwinkel vor der Scheibe | 30 bis 70 ° | 50 |
+| Display: distance | Abstand der Scheibe vor der Hüftachse | 0,2 bis 0,7 m | 0,42 |
+| Display: height | Höhe der Scheibe über der Hüfte | 0 bis 0,6 m | 0,16 |
+| Display: tilt | Neigung, 90 strahlt senkrecht nach oben | 0 bis 100 ° | 66 |
+| Field of view at the hologram | Bildwinkel vor dem Hologramm | 25 bis 70 ° | 42 |
 | Message after intro (0 = off) | Dauer des Hinweises nach dem Intro, 0 = aus | 0 bis 20 s | 5,5 |
 | Message text size | Schriftgröße des Hinweises | 16 bis 60 | 34 |
 | Quit: lying down | So lange legt sich die Figur beim Beenden hin | 0,5 bis 10 s | 3 |
@@ -1257,6 +1261,10 @@ Erfinder-Affe am Wrack, Werkstatt und Sturz des Trolls.
 | Fall seconds | So lange fällt der Troll auf den Hintern | 0,1 bis 4 s | 0,7 |
 | Troll back | Rückwärtsbewegung des Trolls nach dem Aufprall | 0 bis 2 m | 0,6 |
 | Troll head angle | Winkel, um den sein Kopf benommen kreist | 0 bis 20 ° | 5 |
+| Brain glass: up | Glas mit dem Gehirn: Verschiebung nach oben | −0,3 bis 0,3 m | 0 |
+| Brain glass: forward | Glas: Verschiebung nach vorne | −0,3 bis 0,3 m | 0 |
+| Brain glass: right | Glas: Verschiebung nach rechts | −0,3 bis 0,3 m | 0 |
+| Brain glass: size | Glas: Größe | 0,3 bis 2 x | 1 |
 
 ### Duel Storm
 
@@ -2013,6 +2021,7 @@ Abwehr mit dem Schild und Schadensanteil je Gegner.
 | Blocked: gorilla | Gorilla: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 75 |
 | Blocked: lizard | Eidechse: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
 | Blocked: monkey | Affe: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
+| Blocked: kangaroo kick | Känguru: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 100 |
 | Blocked: husky | Husky: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
 | Blocked: rescue dog | Lawinenhund: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
 | Blocked: polar bear | Eisbär: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 80 |
@@ -2340,6 +2349,11 @@ Füße beim Gehen, Ducken und Rennen sowie die Drehung beim Jump Boost.
 | Crouching: toes down when landing | Neigung des Schuhs beim Aufsetzen, negativ = Ferse zuerst | -0,3 bis 0,4 rad | 0,05 |
 | Shoe rolls over its tip, 0 = over the ball | Drehpunkt des Schuhs beim Abrollen. 0 drückt die Spitze wie früher in den Boden | 0 bis 1 x | 1 |
 | Jump Boost: spin ignores steering | Drehung beim Jump Boost läuft auch beim Lenken weiter | an oder aus | an |
+| Shoe follows the shin | Anteil, mit dem der Schuh dem Schienbein folgt. 0 = Schuh bewegt sich wie früher unabhängig | 0 bis 1 | 1 |
+| Ankle: toes up at most | Zehen höchstens so weit zum Schienbein | 5 bis 90 ° | 32 |
+| Ankle: more while it carries | So viel mehr, solange der Fuß Gewicht trägt | 0 bis 60 ° | 14 |
+| Ankle: toes down at most | Zehen höchstens so weit gestreckt | 5 bis 90 ° | 48 |
+| Fastest knee bend | Schnellste Beugung des Knies. Kleiner = weicher, der Fuß folgt später | 5 bis 80 rad/s | 32 |
 
 ### Crane Rescue
 
@@ -2411,6 +2425,118 @@ Aussehen der neu modellierten Karte. Die Regler ändern nur das Bild. Laufhöhe,
 | Rocks and crystals: visual size | Felsen, Eiskristalle, Felsnadeln | 0,9 bis 1,1 x | 1 |
 | Soft decoration: visual size | Leuchtfarn, Schilf, Pilze, Laub- und Asthaufen, Schneewehen | 0,7 bis 1,4 x | 1 |
 | Detailed decoration up to | Ab diesem Abstand zeigt die Dekoration ihr Fernmodell | 4 bis 60 m | 18 |
+
+### Kangaroo
+
+Aufmerksamkeit, Tritt und K. o. des Kängurus im Dschungel. Leben, Schaden und Wiederkehr stehen unter **Animals**.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Sees you from | Ab hier sieht es die Figur | 1 bis 25 m | 6,5 |
+| Hears you unless you sneak | Ab hier hört es sie, wenn sie nicht schleicht | 0 bis 25 m | 4,5 |
+| Blind spot behind it, one punch works there | Toter Winkel hinter ihm. Nur von dort wirkt der Schlag | 20 bis 340 ° | 150 |
+| Follows this far from home | So weit um seinen Platz folgt es der Figur | 0 bis 60 m | 18 |
+| Speed towards you | Tempo auf die Figur zu | 0 bis 12 m/s | 3,4 |
+| Turns towards you | Drehtempo auf die Figur zu | 0,5 bis 15 rad/s | 5 |
+| Kick: reach | Reichweite des Tritts | 0,8 bis 6 m | 2,1 |
+| Kick: warning | Ausholen vor dem Tritt | 0,1 bis 3 s | 0,5 |
+| Kick: pause after it | Pause nach dem Tritt | 0 bis 10 s | 1,1 |
+| Kick: throws you back | Schwung nach hinten | 0 bis 30 m/s | 10 |
+| Kick: throws you up | Schwung nach oben | 0 bis 15 m/s | 6 |
+| Kick: steering in flight | Lenkung der Figur im Flug nach dem Tritt | 0 bis 1 x | 0,05 |
+| Kick: throw left behind the shield | Anteil des Schwungs, wenn der Schild den Tritt abfängt | 0 bis 1 x | 0,45 |
+| Kick: volume | Lautstärke des Fußballtritts | 0 bis 2 x | 1 |
+| Knocked out for | So lange liegt es k. o., bevor es verschwindet | 0 bis 15 s | 2,6 |
+
+### Kangaroo Rope
+
+Seilspringen und Umherwandern des Kängurus.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| One jump takes | Dauer eines Sprungs | 0,3 bis 3 s | 0,78 |
+| Jump height | Sprunghöhe | 0,1 bis 2 m | 0,5 |
+| Rope length below the hands | Länge des Seilbogens unter den Händen | 0,5 bis 2,5 m | 1,36 |
+| Kangaroo size | Größe des Kängurus | 0,4 bis 3 x | 1,12 |
+| Wanders while jumping | Tempo beim Umherspringen | 0 bis 5 m/s | 0,7 |
+| Wanders this far from home | Umkreis um seinen Platz | 0 bis 20 m | 4 |
+| New spot every | So oft sucht es sich eine neue Stelle | 1 bis 60 s | 8 |
+| Turns while calm | Drehtempo in Ruhe | 0 bis 6 rad/s | 0,8 |
+| Hop volume | Lautstärke des Hop beim Abspringen | 0 bis 2 x | 0,5 |
+
+### Snail Reverse
+
+Riesenschnecke im Rückwärtsgang und beim Überfahren anderer Tiere.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Attacks in reverse gear | Anteil der Angriffe, die sie rückwärts driftend fährt. 0 = nie | 0 bis 1 | 0,45 |
+| Reverse speed | Tempo dabei im Verhältnis zu vorwärts | 0,1 bis 2 x | 0,85 |
+| Reverse beep volume | Lautstärke des Rückfahrpiepsens | 0 bis 2 x | 0,6 |
+| Runs over other animals | Sie überfährt andere Tiere | aus / an | an |
+| Runs over: from speed | Erst ab diesem Tempo | 0 bis 10 m/s | 2,2 |
+| Runs over: reach | So weit vor ihrer Mitte | 0,3 bis 4 m | 1,6 |
+| Runs over: flat for | So lange liegt das Tier platt da | 0 bis 6 s | 1 |
+| Runs over: volume | Lautstärke dabei | 0 bis 2 x | 0,8 |
+
+### Menu Hologram
+
+Pausemenü als Hologramm in der Karte. Fertige Schwierigkeitsgrade lassen diese Seite, **Menu Touch** und **Monitors** unberührt.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Panel: height | Höhe der Tafel | 0,2 bis 1,5 m | 0,56 |
+| Panel: right | Mitte der Tafel nach rechts | −0,6 bis 0,8 m | 0,33 |
+| Panel: further right in the snow suit | Mit Schneeanzug zusätzlich nach rechts, damit die Kapuze nichts verdeckt | 0 bis 0,5 m | 0,16 |
+| Panel: up | Mitte der Tafel über der Hüfte | 0 bis 1,4 m | 0,56 |
+| Panel: forward | Abstand vor der Hüfte | 0,3 bis 1,5 m | 0,56 |
+| Panel: turned | Drehung gegen die Kamera, macht die Tiefe sichtbar | −35 bis 35 ° | 7 |
+| Panel: leans back | Neigung nach hinten | −30 bis 30 ° | 4 |
+| Display: right | Lage des Displays in der linken Hand, seitlich | −0,4 bis 0,4 m | −0,13 |
+| Camera: to the right | Kamera steht so weit rechts | −40 bis 60 ° | 16 |
+| Camera: up | Kamera steht so weit oben | −15 bis 50 ° | 13 |
+| Panel fills the picture | Tafel im Verhältnis zur Bildhöhe | 0,4 bis 1,2 x | 1 |
+| Without backpack: distance | Ohne Rückengerät: Abstand vor der Kamera | 0,15 bis 2 m | 0,36 |
+| Without backpack: opening time | Ohne Rückengerät: Dauer des Aufbaus | 0 bis 2 s | 0,28 |
+| Buttons stand out | So weit stehen Schaltflächen hervor | 0 bis 40 mm | 9 |
+| Panel thickness | Dicke der Tafel | 0 bis 60 mm | 16 |
+| Opacity of dark areas | Deckkraft der dunklen Flächen. Der Rest zeigt die Karte | 0 bis 1 | 0,78 |
+| Brightness | Helligkeit | 0,3 bis 2 x | 1,05 |
+| Scan lines | Bildzeilen | 0 bis 0,6 x | 0,07 |
+| Edge light | Leuchten des Rands | 0 bis 4 x | 1 |
+| Flicker | Flackern. Bei abgeschaltetem Blitzlicht aus | 0 bis 3 x | 0,5 |
+| Light beam from the display | Lichtstrahl aus dem Display | 0 bis 2 x | 0,55 |
+| Hides the picture rim | Nimmt den Bildrand des Bioms zurück | 0 bis 1 | 1 |
+| Hides plants and animals within | Blendet Pflanzen und Tiere um Kamera und Tafel aus | 0 bis 4 m | 1,3 |
+
+### Menu Touch
+
+Handbewegungen der Figur zu jeder Eingabe im Pausemenü. Dauer 0 bei **Slaps after the new resolution** schaltet das Schlagen ab.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Character shows every input | Die Figur zeigt jede Eingabe mit der Hand | aus / an | an |
+| Reach for the panel | Weg der Hand zur Tafel | 0 bis 1 s | 0,11 |
+| Tap | Dauer des Antippens | 0,02 bis 1 s | 0,1 |
+| Swipe | Dauer des Wischens nach links oder rechts | 0,05 bis 2 s | 0,22 |
+| Pinch and spread | Dauer der Geste mit zwei Fingern beim Vollbild | 0,05 bis 2 s | 0,4 |
+| Pinch: fingers apart | So weit gehen Daumen und Zeigefinger auseinander | 0,2 bis 1,6 x | 1 |
+| Ripple at the finger | Welle am Finger | 0 bis 3 x | 1 |
+| Touch sounds | Lautstärke der Gesten | 0 bis 2 x | 1 |
+| Slaps after the new resolution | So lange schlägt die Figur nach Apply seitlich gegen die Tafel | 0 bis 15 s | 3 |
+| Slaps per second | Schläge je Sekunde | 0,5 bis 8 | 2,6 |
+| Slap shakes the panel | Ausschlag der Tafel je Schlag | 0 bis 3 x | 1 |
+
+### Monitors
+
+Monitorauswahl auf der Seite Graphics im Pausemenü.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Monitor size | Größe der Monitore in der Zeile | 0,4 bis 1 x | 1 |
+| Stands out from the panel | So weit stehen sie vor der Tafel | 0 bis 0,5 x | 0,1 |
+| Monitor brightness | Helligkeit | 0,2 bis 2,5 x | 1 |
+| Invented monitors (0 = the real ones) | Erfundene Bildschirme zum Ausprobieren, 0 = die angeschlossenen | 0 bis 6 | 0 |
 
 ## Tierarten
 
@@ -2677,6 +2803,21 @@ Vorgaben und besondere Werte je Art:
 | Strike motion time | 1 x |
 | Follow-through | 1 x |
 | Strike strength | 1 x |
+
+### Kangaroo
+
+Tempo, Aufmerksamkeit, Tritt und Seilspringen stehen auf den Seiten **Kangaroo** und **Kangaroo Rope**.
+
+| Regler | Vorgabe |
+|---|---|
+| Damage | 7 HP |
+| Damage at night | 1,55 x |
+| Health | 2 HP |
+| Health at night | 1 x |
+| Glow distance | 1 x |
+| Respawn after (0 = Wildlife) | 0 s |
+| Item drop by day (-1 = global) | −1 % |
+| Item drop at night (-1 = global) | −1 % |
 
 ### Husky
 
@@ -3224,7 +3365,7 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Dragon arrives | Drache erscheint | `feedback.dragon` | Is that... a dragon in armor? |
 | Arrival in the knight universe | Ankunft im Ritteruniversum | `feedback.realm` | A castle. And foxes. This is not home. |
 | In front of the king and queen | Vor dem Königspaar | `feedback.king` | Your Majesties! I just want to go home. |
-| Monkey loot (voice) | Affe verliert das Seil | `feedback.monkey` | That inventor monkey had a rope! He must have built the gorilla's jump boots, too. |
+| Kangaroo loot (voice) | Känguru verliert das Seil | `feedback.kangaroo` | Out cold! Sorry, kangaroo. I need that jump rope more than you do. |
 | Jump boots found (voice) | Sprungstiefel gefunden | `feedback.boots` | Spring boots! If I jump again as I land, they push me off. |
 | Suit found (voice) | Winteranzug gefunden | `feedback.suit` | A snow suit! |
 | Gorilla loot (voice) | Gorilla verliert etwas | `feedback.gorilla` | The gorilla dropped something! |
@@ -3374,6 +3515,8 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Resolution of the screen | Auflösung des Bildschirms | `options.native` | Screen default |
 | Apply resolution | Auflösung übernehmen | `options.apply` | Apply |
 | Fullscreen | Vollbild | `options.fullscreen` | Fullscreen |
+| Monitor | Zeile mit der Monitorauswahl | `options.monitor` | Monitor |
+| Monitor without a name | Name, wenn das System keinen meldet, {0} = Nummer | `options.monitorName` | Display {0} |
 | Frame rate limit | Bildgrenze | `options.limit` | FPS limit |
 | Frame rate | Bildrate, {0} = Zahl | `options.fps` | {0} FPS |
 | No frame rate limit | Keine Bildgrenze | `options.unlimited` | Unlimited |
@@ -3484,4 +3627,3 @@ Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe
 
 - Aussehen von Gelände, Pflanzen, Steinen und Dekoration: **World Models**.
 - Sichtweiten und Wechsel der übrigen Fernmodelle: **Distance**. Leuchten der Weltmodelle: **Glow**.
-

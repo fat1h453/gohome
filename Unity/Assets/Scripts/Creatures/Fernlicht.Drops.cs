@@ -1,8 +1,8 @@
 using UnityEngine;
 
-// Beute der Tiere für die Quest: Ein Affe lässt das Seil fallen, der Gorilla die Sprungstiefel. Beides sieht man schon
-// am lebenden Tier. Das Seil trägt immer nur ein Affe (ropeCarrier), die anderen haben keins. Am Boden schwebt, dreht
-// und leuchtet jedes Fundstück.
+// Beute der Tiere für die Quest: Das Känguru lässt das Seil fallen, der Gorilla die Sprungstiefel. Beides sieht man
+// schon am lebenden Tier: Das Känguru springt damit Seil (ropeCarrier). Am Boden schwebt, dreht und leuchtet jedes
+// Fundstück.
 // TickDrops sieht nach, welche Tiere gerade besiegt wurden. Der Ablauf des Sterbens spielt dabei keine Rolle:
 // Wer ihn umbaut, ruft DropLoot auf, sobald das Tier seine Beute verlieren soll. Mehrfach schadet nicht.
 public sealed partial class Fernlicht
@@ -13,8 +13,8 @@ public sealed partial class Fernlicht
     Vector3 ropeDrop; // Fundort des Seils, am Boden
     Vector3 ropeFrom; // von hier fällt es
     float ropeDropClock = 0; // Zeitpunkt des Fallenlassens (Spieluhr)
-    int emptyMonkeys = 0; // besiegte Affen ohne Seil seit dem letzten Fund
-    Animal ropeCarrier; // dieser Affe trägt das Seil sichtbar bei sich
+    int emptyMonkeys = 0; // so oft entkam der Träger mit dem Seil (Name aus alten Spielständen)
+    Animal ropeCarrier; // springt mit dem Seil
 
     bool bootsDropped = false; // die Sprungstiefel liegen in der Welt
     Vector3 bootsDrop;
@@ -106,7 +106,7 @@ public sealed partial class Fernlicht
             return;
         e.looted = true;
         DropPart(e);
-        if (e.kind == KindMonkey)
+        if (e.kind == KindKangaroo)
             MaybeDropRope(e);
         else if (e.kind == KindGorilla)
             DropBoots(e);
@@ -117,12 +117,12 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Der Affe mit dem Seil verliert es. Es liegt immer nur eins in der Welt, und wer eins hat, braucht kein zweites.
-    /// Unter 100 % kann er damit entkommen, dann trägt es ein anderer. Nach einigen Fehlversuchen fällt es sicher.
+    /// Das Känguru verliert das Seil. Es liegt immer nur eins in der Welt, und wer eins hat, braucht kein zweites.
+    /// Unter 100 % kann es damit entkommen. Nach einigen Fehlversuchen fällt es sicher.
     /// </summary>
-    void MaybeDropRope(Animal monkey)
+    void MaybeDropRope(Animal owner)
     {
-        if (ropes > 0 || ropeDropped || cfg.ropeChance <= 0 || monkey != ropeCarrier)
+        if (ropes > 0 || ropeDropped || cfg.ropeChance <= 0 || owner != ropeCarrier)
             return;
         ropeCarrier = null;
         bool certain = cfg.ropeCertain > 0 && emptyMonkeys + 1 >= cfg.ropeCertain;
@@ -133,15 +133,15 @@ public sealed partial class Fernlicht
         }
         emptyMonkeys = 0;
         ropeDropped = true;
-        ropeFrom = new Vector3(monkey.x, monkey.y + 1, monkey.z);
-        ropeDrop = LootPlace(monkey);
+        ropeFrom = new Vector3(owner.x, owner.y + 1, owner.z);
+        ropeDrop = LootPlace(owner);
         ropeDropClock = clock;
         Sound("reward", .4f);
-        Burst(monkey.x, monkey.y + 1, monkey.z, "light", 14, .1f);
-        Feedback(Txt("feedback.monkey"), 2.2f, true);
+        Burst(owner.x, owner.y + 1, owner.z, "light", 14, .1f);
+        Feedback(Txt("feedback.kangaroo"), 2.2f, true);
     }
 
-    /// <summary>Gibt das Seil einem lebenden Affen, dem nächsten bei der Spielfigur. Er behält es, bis er besiegt ist.</summary>
+    /// <summary>Gibt das Seil dem Känguru. Es behält es, bis es besiegt ist.</summary>
     void ChooseCarrier()
     {
         if (ropes > 0 || ropeDropped || cfg.ropeChance <= 0)
@@ -154,7 +154,7 @@ public sealed partial class Fernlicht
         float nearest = 1e9f;
         foreach (Animal e in creatures)
         {
-            if (e.kind != KindMonkey || e.health <= 0 || D(e.x, e.z) >= nearest)
+            if (e.kind != KindKangaroo || e.health <= 0 || D(e.x, e.z) >= nearest)
                 continue;
             nearest = D(e.x, e.z);
             ropeCarrier = e;

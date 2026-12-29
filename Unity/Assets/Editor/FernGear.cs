@@ -463,7 +463,7 @@ public static partial class FernGear
 
     static void CheckRopes()
     {
-        object monkey = Find("monkey");
+        object kangaroo = Find("kangaroo");
         int Drops(int count, float chance, float certain)
         {
             Put(cfg, "ropeChance", chance);
@@ -473,7 +473,7 @@ public static partial class FernGear
             for (int i = 0; i < count; i++)
             {
                 Set("ropeDropped", false);
-                Defeat(monkey);
+                Defeat(kangaroo);
                 found += (bool)Get("ropeDropped") ? 1 : 0;
             }
             return found;
@@ -482,19 +482,19 @@ public static partial class FernGear
         Expect(Drops(50, 100, 0) == 50, "Seil: fällt bei 100 % nicht immer");
         int half = Drops(2000, 50, 0);
         Expect(half > 900 && half < 1100, $"Seil: 50 % ergeben {half} von 2000");
-        Expect(Drops(400, .001f, 4) >= 100, "Seil: spätestens der vierte Affe hat keins");
+        Expect(Drops(400, .001f, 4) >= 100, "Seil: fällt nicht spätestens beim vierten KO");
         // Liegt eins da oder ist es eingesammelt, fällt kein zweites
         Set("ropeDropped", true);
         var place = (Vector3)Get("ropeDrop");
-        Put(monkey, "x", (float)Of(monkey, "x") + 5);
+        Put(kangaroo, "x", (float)Of(kangaroo, "x") + 5);
         Put(cfg, "ropeChance", 100f);
-        Defeat(monkey);
+        Defeat(kangaroo);
         Expect((Vector3)Get("ropeDrop") == place, "Seil: ein zweites fällt, obwohl eins daliegt");
         Set("ropeDropped", false);
         foreach (int have in new[] { 1, 3 })
         {
             Set("ropes", have);
-            Defeat(monkey);
+            Defeat(kangaroo);
             Expect(!(bool)Get("ropeDropped"), "Seil: fällt, obwohl die Figur eins hat");
         }
         // Mit Greifhaken gibt es auch keinen Stachel mehr
@@ -544,7 +544,7 @@ public static partial class FernGear
     static void Defeat(object animal)
     {
         Put(animal, "health", 1f);
-        Set("ropeCarrier", animal); // nur dieser Affe hat das Seil
+        Set("ropeCarrier", animal); // trägt das Seil
         Call("TickDrops", Step);
         Put(animal, "health", 0f);
         Put(animal, "death", 3.24f);

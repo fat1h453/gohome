@@ -18,6 +18,7 @@ public sealed partial class Fernlicht
         public float yaw; // Richtung der Zehen
         public float pitch; // positiv = Ferse oben, negativ = Zehen oben
         public float slope; // Neigung des Bodens
+        public float roll; // so weit rollt der Schuh zusätzlich ab, damit der Knöchel nicht überdehnt, siehe FollowShin
         public bool swinging; // Fuß ist in der Luft auf dem Weg zum nächsten Stand
         public float t; // Fortschritt des Schritts von 0 bis 1
         public Vector3 drift; // Abweichung vom vorgesehenen Platz, klingt schnell ab
@@ -46,8 +47,7 @@ public sealed partial class Fernlicht
         HipDrop = .051f, // Hüftgelenk unter dem Drehpunkt des Oberkörpers
         BallFront = .14f, // Fußballen vor dem Knöchel
         ToeFront = .222f, // vordere Kante der Sohle, darüber rollt der starre Schuh ab
-        HeelBack = .122f, // hintere Kante der Sohle
-        KneeSpeed = 26; // schnellste Beugung des Knies in rad/s
+        HeelBack = .122f; // hintere Kante der Sohle
 
     readonly Foot[] feet = { new Foot(-1), new Foot(1) };
     float stepPhase = 0; // Schrittphase, bei 0 setzt der rechte Fuß auf, bei Pi der linke
@@ -584,6 +584,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < 2; i++)
         {
             Foot foot = feet[i];
+            foot.roll = 0;
             Vector3 joint = HipJoint(foot),
                 ankle = Ankle(foot);
             // Auch der schwingende Fuß zählt: So senkt sich die Hüfte schon vor dem Aufsetzen und nicht mit einem Ruck
@@ -603,7 +604,7 @@ public sealed partial class Fernlicht
                 : drop;
         height = Max(.3f, height - legDrop);
         foreach (Foot foot in feet)
-            SolveLeg(foot, h + height);
+            FollowShin(foot, h + height);
         return height;
     }
 
@@ -620,13 +621,47 @@ public sealed partial class Fernlicht
     /// <summary>Knöchel in der Welt. Die Ferse hebt über der Schuhspitze ab, die Zehen heben über der Ferse ab.</summary>
     Vector3 Ankle(Foot foot)
     {
-        float tilt = foot.pitch + foot.slope,
+        float pitch = foot.pitch + foot.roll,
+            tilt = pitch + foot.slope,
             // Der Schuh ist starr: Über dem Ballen gedreht, steckte seine Spitze im Boden
-            pivot = foot.pitch > 0 ? Lerp(BallFront, ToeFront, cfg.stepRoll * Sat(foot.pitch * 5)) : -HeelBack;
+            pivot = pitch > 0 ? Lerp(BallFront, ToeFront, cfg.stepRoll * Sat(pitch * 5)) : -HeelBack;
         // Drehpunkt auf dem geneigten Boden, dann zurück zum Knöchel
         float front = pivot * Cos(foot.slope) - pivot * Cos(tilt) + AnkleHeight * Sin(tilt),
             up = -pivot * Sin(foot.slope) + pivot * Sin(tilt) + AnkleHeight * Cos(tilt);
         return foot.at + new Vector3(front * Sin(foot.yaw), up, front * Cos(foot.yaw));
+    }
+
+    /// <summary>
+    /// Löst das Bein und lässt den Schuh dem Schienbein folgen. Ein Knöchel beugt nur begrenzt: Neigt sich das
+    /// Schienbein weiter, zum Beispiel beim geduckten Laufen, hebt sich die Ferse mit. Der Schuh blieb hier früher
+    /// waagerecht stehen und hing dem Bein sichtbar hinterher. Das Abrollen hebt den Knöchel und ändert damit wieder das
+    /// Schienbein, deshalb nähert sich die Rechnung in wenigen Schritten.
+    /// </summary>
+    void FollowShin(Foot foot, float hipWorld)
+    {
+        float before = foot.knee;
+        SolveLeg(foot, hipWorld);
+        if (cfg.stepFollow <= 0 || visitSeat > 0 || characterEditorOpen)
+            return;
+        // Unter Last gibt der Knöchel weiter nach, sonst stünde die Figur geduckt nur auf den Zehen
+        float load = foot.swinging ? Sat(1 - foot.t * 4) + Sat((foot.t - .75f) * 4) : 1,
+            up = (cfg.stepFlex + cfg.stepLoad * load) * Mathf.Deg2Rad,
+            down = cfg.stepPoint * Mathf.Deg2Rad;
+        for (int i = 0; i < 6; i++)
+        {
+            float bend = foot.pitch + foot.roll + foot.slope - foot.shin,
+                over = bend < -up ? -up - bend : bend > down ? down - bend : 0;
+            if (Abs(over) < .01f)
+                break;
+            foot.roll = Mathf.Clamp(foot.roll + .7f * over, -.9f, 1.4f);
+            foot.knee = before;
+            SolveLeg(foot, hipWorld);
+        }
+        if (cfg.stepFollow >= 1)
+            return;
+        foot.roll *= cfg.stepFollow;
+        foot.knee = before;
+        SolveLeg(foot, hipWorld);
     }
 
     /// <summary>Zwei-Knochen-Kette von der Hüfte zum Knöchel, das Knie zeigt nach vorne.</summary>
@@ -647,10 +682,12 @@ public sealed partial class Fernlicht
             wanted = Dist(dy, dz),
             reach = Max(.28f, Stretch(wanted, upper + lower)), // Knie höchstens 135 Grad gebeugt
             bend = KneeAngle(upper, lower, reach);
-        if (frameTime > 0 && Abs(bend - foot.knee) > KneeSpeed * frameTime)
+        // Schnellste Beugung des Knies in rad/s
+        float most = Max(1, cfg.stepKnee) * frameTime;
+        if (frameTime > 0 && Abs(bend - foot.knee) > most)
         {
             // Ein gestrecktes Bein knickt sonst in einem einzigen Bild ein. Der Fuß folgt dafür etwas später.
-            bend = foot.knee + (bend < foot.knee ? -1 : 1) * KneeSpeed * frameTime;
+            bend = foot.knee + (bend < foot.knee ? -1 : 1) * most;
             reach = Sqrt(upper * upper + lower * lower - 2 * upper * lower * Cos(bend));
         }
         foot.knee = bend;
@@ -711,7 +748,7 @@ public sealed partial class Fernlicht
             DrawBoot(
                 FootModels[look],
                 ankle,
-                Rotation(Delta(foot.yaw - heading), foot.pitch + foot.slope, 0),
+                Rotation(Delta(foot.yaw - heading), foot.pitch + foot.roll + foot.slope, 0),
                 Rotation(0, foot.shin, foot.spread)
             );
             return;
@@ -722,7 +759,7 @@ public sealed partial class Fernlicht
             ankle.y,
             ankle.z,
             Delta(foot.yaw - heading),
-            foot.pitch + foot.slope,
+            foot.pitch + foot.roll + foot.slope,
             0,
             1,
             1,

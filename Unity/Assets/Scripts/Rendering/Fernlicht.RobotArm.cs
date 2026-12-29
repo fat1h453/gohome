@@ -139,7 +139,8 @@ public sealed partial class Fernlicht
         if (lift > .02f)
             BotPiece("armRod", arm * Matrix4x4.TRS(wrist, Quaternion.identity, new Vector3(1, lift, 1)));
         forcedGlow = ThumbGlow(Sat(hand * 1.6f - .6f) * cfg.thumbGlow);
-        DrawArmHand(palm, turn, false, Lerp(-62, 6, turn));
+        // Der Daumen löst sich früh von den Fingern und steht dann senkrecht über der Faust
+        DrawArmHand(palm, turn, false, Lerp(-62, cfg.thumbAngle, Curve(turn)), 1, Sat(hand * 3));
         forcedGlow = null;
         return palm;
     }

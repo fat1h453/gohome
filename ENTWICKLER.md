@@ -145,6 +145,7 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 | `FernGear.ShowGaitAlone` | Bilder davon, Zielordner in `FERN_OUT` |
 | `FernGear.CheckRescueAlone` | Bergung der Zelle, Kopflandung an den gezeichneten Eckpunkten, alle Regler der drei Seiten an ihren Grenzen, Überschneidung aller Fahrzeuge bei sieben Einstellungen |
 | `FernGear.ShowRescueAlone` | Bilder davon, Zielordner in `FERN_OUT`, Zeitpunkte in Sekunden in `FERN_ONLY` |
+| `FernHolo.Glow`, `.Ape`, `.Shoes`, `.Kangaroo`, `.Snail`, `.Menu` | Je ein Teil des aktuellen Auftrags mit Messung und Bildern in `FERN_OUT`. Ohne `-quit` starten. `FERN_COAT=1` prüft das Menü mit Schneeanzug |
 | `FernGear.CheckQuestAlone` | Trollort, Schild, Terminal und Rezept sowie neue Anschlussfälle |
 | `FernGear.CheckJourneyAlone` und `FernGear.CheckSagaAlone` | Bisherige Reise bis zur Rückkehr nach Hause |
 | `FernReload.Run` | Laden nach Tod, ohne `-quit` starten |
@@ -182,7 +183,7 @@ KI-PLAN.md ist umgesetzt: `UfoSeat.cs` legt Sitz- und Netzhaltung über `figureT
 - Neue Werte über die vorhandene Tuning-Struktur und Debug-Seiten anbieten. Windows über Proton und Controller-Bedienung für Steam Deck berücksichtigen. Keine Android-Builds für diesen Auftrag.
 
 
-## Aktueller Auftrag · Neugestaltung der Karte
+## Früherer Auftrag · Neugestaltung der Karte
 
 `Blender/build_world.py` erzeugt `WorldModels.bytes` aus `world_land.py`, `world_nature.py` und `world_sites.py`, die Formen stehen in `world_forms.py`. Als Argumente gehen Zieldatei und auf Wunsch einzelne Modellnamen. Die Datei steht in der Ladeliste vor `WorkshopModels`, damit Werkstatt, Reise, Fahrzeuge und Figuren ihre Modelle behalten. Fernmodelle entstehen mit denselben Funktionen, `FAR` vergröbert dabei alle Grundformen.
 
@@ -195,3 +196,23 @@ Die Bodenplatten enthalten nur Farbe und Relief über der Geländehöhe. `ShapeL
 - Windows/Proton bei 1280 × 800 und Controller-Bedienung für Steam Deck berücksichtigen. Keine Android-Builds für diesen Auftrag.
 - Die Abschnitte zu früheren KI-Plänen beschreiben den bisherigen Stand.
 
+## Aktueller Auftrag · Känguru, Schnecke und Hologramm-Menü
+
+| Aufgabe | Datei unter `Unity/Assets/Scripts` |
+|---|---|
+| Känguru: Verhalten, Tritt, Seilspringen, Darstellung | `Creatures/Fernlicht.Kangaroo.cs` |
+| Leuchtweite und Kameradistanz | `Rendering/Fernlicht.Glow.cs` |
+| Tafel, Projektion, Umrechnung der Maus | `UI/Fernlicht.MenuHologram.cs` |
+| Gesten der rechten Hand, Schläge nach Apply | `UI/Fernlicht.MenuTouch.cs` |
+| Monitorauswahl | `UI/Fernlicht.Monitors.cs` |
+| Alle neuen Regler | `Debug/Fernlicht.HoloTuning.cs` |
+
+**Tafel.** `DrawPauseMenu()` zeichnet die Optionen beim Neuzeichnen in `menuPicture`. `DrawPlate` meldet dabei jede Schaltfläche, daraus baut `BuildMenuMesh` die erhabenen Flächen. `DrawMenuProjection()` stellt das Netz am Ende von `DrawScene` in die Karte. Für alle anderen Ereignisse rechnet `MenuPoint` die Maus auf das flache Bild um. Neue Optionen brauchen dafür nichts Zusätzliches. Prüfungen mit festen Bildpunkten setzen `uiFlatTest`.
+
+**Skalierung.** Im Editor rechnet Unity nach dem Wechsel in das eigene Bild die Anzeigeskalierung von Windows ein. `DrawPauseMenu` gleicht das nur im Editor aus.
+
+**Gesten.** `ShowTap`, `ShowSwipe` und `ShowPinch` starten die Bewegung, `StartSlap` die Schläge. Sie verändern keine Einstellung und halten keine Eingabe auf.
+
+**Modelle.** `Blender/build_kangaroo.py` erzeugt `KangarooModels.bytes`, `Blender/build_menu_touch.py` erzeugt `TouchModels.bytes` mit Hand und Monitor. Beide laufen headless. Die neuen Klänge stammen aus `Tools/generate_sounds.py`.
+
+**Speichern.** Die Monitorwahl liegt als Option unter `fernlicht.screen.monitor`. Am Spielstand ändert sich nichts.

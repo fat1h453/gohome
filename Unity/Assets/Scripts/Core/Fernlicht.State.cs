@@ -40,6 +40,7 @@ public sealed partial class Fernlicht
         new AnimalTuning("tireSnail", "Tire snail (night)", 12f, 7f),
         new AnimalTuning("yeti", "Yeti (night)", 18f, 9f),
         new AnimalTuning("kingSquid", "King squid (night)", 4f, 8f),
+        new AnimalTuning("kangaroo", "Kangaroo", 7f, 2f),
     };
     List<Particle> motes = new List<Particle>(); // Partikelvorrat, wird reihum wiederverwendet
     int state = StateEditor; // Spielzustand, siehe State-Konstanten

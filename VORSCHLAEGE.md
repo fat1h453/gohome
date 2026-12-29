@@ -47,3 +47,7 @@ Der Arm am Wrack könnte beim ersten Speichern kurz den Rufton vom Start spielen
 - Für jedes Biom eine wiedererkennbare Form- und Farbpalette für Terrain und Umgebung verwenden.
 - Umgesetzt: Dekoration wechselt ab 18 m auf Fernmodelle, siehe Seite **World Models**.
 
+## Optionale Ideen · Känguru und Hologramm-Menü
+
+- Das Känguru könnte nach dem Dschungelfrieden der Figur das Seilspringen beibringen.
+- Vorbeiziehende Tiere könnten neugierig auf die leuchtende Tafel schauen, sobald das Spiel im Menü nicht mehr vollständig steht.

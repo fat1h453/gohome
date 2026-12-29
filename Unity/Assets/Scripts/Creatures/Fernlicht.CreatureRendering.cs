@@ -50,7 +50,7 @@ public sealed partial class Fernlicht
         {
             Animal e = creatures[i];
             float done = BurrowOf(e);
-            if (done >= 1)
+            if (done >= 1 || HiddenByMenu(e.x, e.z))
                 continue;
             if (Aloft)
             {

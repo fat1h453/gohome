@@ -242,8 +242,6 @@ public sealed partial class Fernlicht
         if (data.inventor >= 0 && data.inventor < creatures.Count)
         {
             inventor = creatures[data.inventor];
-            if (ropes == 0 && !ropeDropped)
-                ropeCarrier = inventor;
         }
         ropeDropped = data.ropeDropped && ropes == 0;
         ropeDrop = ropeFrom = data.ropeDrop;
@@ -267,8 +265,8 @@ public sealed partial class Fernlicht
 
     void RestoreAnimals(AnimalMoment[] saved)
     {
-        if (saved == null || saved.Length != creatures.Count)
-            return; // eine andere Version des Spiels kannte andere Tiere
+        if (saved == null || saved.Length > creatures.Count || saved.Length < creatures.Count - 1)
+            return; // eine andere Version des Spiels kannte andere Tiere. Nur das Känguru am Ende darf fehlen.
         for (int i = 0; i < saved.Length; i++)
         {
             Animal e = creatures[i];

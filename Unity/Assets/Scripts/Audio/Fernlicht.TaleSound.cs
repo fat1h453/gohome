@@ -10,8 +10,9 @@ public sealed partial class Fernlicht
         TuneEpic = 1,
         TunePirate = 2,
         TuneWar = 3, // der Fuchskönig zaubert die Figur in die Zelle
+        TuneWestern = 5, // traurige Gitarre auf dem Schrottplatz
         TuneTrumpets = 4; // die Zelle fliegt durch das Universum
-    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate", "musicWar", "musicTrumpets" };
+    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate", "musicWar", "musicTrumpets", "musicWestern" };
 
     readonly AudioSource[] tunes = new AudioSource[TuneClips.Length];
     readonly float[] tuneLevel = new float[TuneClips.Length];
@@ -38,6 +39,7 @@ public sealed partial class Fernlicht
     /// <summary>Musik des Ortes: königlich ab der Ankunft, episch im Wurf und Flug, danach die der Piraten.</summary>
     int TuneNow =>
         !InRealm ? TuneNone
+        : InYard ? TuneWestern
         : courtScene >= MagicScene ? CellTune
         : story == StoryToss || story == StoryFlight ? TuneEpic
         : StoryPlace == PlaceCastle ? TuneRoyal
@@ -54,6 +56,7 @@ public sealed partial class Fernlicht
         : tune == TuneEpic ? 1.35f * cfg.epicMusic
         : tune == TuneWar ? cfg.warMusic
         : tune == TuneTrumpets ? cfg.trumpetMusic
+        : tune == TuneWestern ? cfg.westernMusic
         : cfg.pirateMusic;
 
     /// <summary>Blendet die Musik über und taucht den Klang unter Wasser. Einmal pro Bild, auch in der Pause.</summary>

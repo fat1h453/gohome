@@ -271,6 +271,8 @@ public sealed partial class Fernlicht
     {
         if (Event.current.type != EventType.Repaint)
             return;
+        if (menuCapture)
+            RaisePlate(area, plate);
         Color old = GUI.color;
         GUI.color = new Color(1, 1, 1, alpha * uiAlpha * plateFade);
         plate.Draw(area, false, false, false, false);

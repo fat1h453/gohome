@@ -313,7 +313,7 @@ public sealed partial class Fernlicht
         foreach (DecorItem item in decor)
         {
             float distance = Dist(item.x - cx, item.z - cz);
-            if (distance > item.kind.range * sight || Ahead(item.x, item.z) < -3)
+            if (distance > item.kind.range * sight || Ahead(item.x, item.z) < -3 || HiddenByMenu(item.x, item.z))
                 continue;
             int place = decorNear.Count;
             while (

@@ -85,6 +85,11 @@ public sealed partial class Fernlicht
         "Cell Tumble",
         "Panic Faces",
         "Scrapyard",
+        "Yard Fence",
+        "Yard Scrap",
+        "Yard Steam",
+        "Yard Wake",
+        "Yard Play",
         "Living Cars",
         "Rich and Poor",
         "Traveler Outfit",
@@ -101,6 +106,12 @@ public sealed partial class Fernlicht
         "Tow Hook",
         "Head Landing",
         "World Models",
+        "Kangaroo",
+        "Kangaroo Rope",
+        "Snail Reverse",
+        "Menu Hologram",
+        "Menu Touch",
+        "Monitors",
     };
     const int TabsPerGroup = 18;
     static readonly string[][] toolGroups = SplitToolPages();
@@ -462,6 +473,7 @@ public sealed partial class Fernlicht
             ("Gorilla", false, () => WarpTo(apeX, apeZ + 5, 0)),
             ("Bee", false, () => WarpTo(hiveX, hiveZ + 5, 0)),
             ("Monkey", false, WarpToMonkey),
+            ("Kangaroo (behind it)", false, WarpToKangaroo),
             ("Rod trunks", false, WarpToTrunks),
             ("Inuit", false, () => WarpTo(nx, nz + 2, 0)),
             ("Fishing pond", false, () =>
@@ -878,7 +890,7 @@ public sealed partial class Fernlicht
         yaw = dir = away + 3.1415927f;
     }
 
-    /// <summary>Legt ein Seil vor die Figur, als wäre dort ein Affe besiegt worden.</summary>
+    /// <summary>Legt ein Seil vor die Figur, als wäre dort das Känguru besiegt worden.</summary>
     void DropRopeHere()
     {
         if (HasGrapple || ropes > 0 || ropeDropped)

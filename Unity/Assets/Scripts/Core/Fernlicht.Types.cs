@@ -97,6 +97,8 @@ public sealed partial class Fernlicht
         public Vector3 leapTo;
         public Animal leapFoe; // Begleiter: Dieses Tier trifft er bei der Landung
         public float stuck; // Wespe: Zeit, seit der sie an einem Hindernis festhängt
+        public float kick; // Känguru: Zeit im laufenden Tritt, 0 = keiner, siehe Fernlicht.Kangaroo.cs
+        public bool flat; // von der Riesenschnecke überfahren, siehe Fernlicht.NightCreatures.cs
         public NightState night; // nur bei Nachttieren, siehe Fernlicht.NightCreatures.cs
 
         // Sichtbarer Angriff, siehe Fernlicht.Blows.cs

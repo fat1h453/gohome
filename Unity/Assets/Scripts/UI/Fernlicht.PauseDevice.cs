@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Pausemenü in der Spielwelt: Die Figur nimmt das Rückengerät samt HP-Kugel ab, hält es vor sich und schaut auf das
-// ausgeklappte Display. Die Kamera fährt hinein, dann erscheinen die Optionen in 2D. Schließen läuft rückwärts.
+// Pausemenü in der Spielwelt: Die Figur nimmt das Rückengerät samt HP-Kugel ab und hält es vor sich. Das ausgeklappte
+// Display wirft die Optionen als Hologramm in die Karte, die Kamera fährt über die rechte Schulter davor. Schließen läuft
+// rückwärts. Die Projektion steht in Fernlicht.MenuHologram.cs, die Touch-Bedienung in Fernlicht.MenuTouch.cs.
 //
 // Ab dem Druck auf Escape gilt StatePaused, die Spieluhr steht. Die Fahrt läuft in echter Zeit über menuRide.
 // Damit sich die Figur trotzdem bewegt, bekommt sie beim Zeichnen eine eigene Uhr, siehe DrawMenuPose.
-// In der Luft, am Seil, beim Angeln, in engen Räumen und in Zwischensequenzen erscheinen die Optionen sofort.
+// In der Luft, am Seil, beim Angeln, in engen Räumen und in Zwischensequenzen schwebt das Hologramm sofort vor der Kamera.
 // Das Display baut Blender/build_menu_device.py, das Rückengerät ist das der Figur (harness0 und harness1).
 public sealed partial class Fernlicht
 {
@@ -70,15 +71,27 @@ public sealed partial class Fernlicht
         for (float ahead = .4f; ahead < 1; ahead += .4f)
             if (H(x + si * ahead, z + co * ahead) > y + .75f)
                 return false;
+        // Die Kamera steht am Ende rechts hinter der Figur
+        MenuView(out Vector3 eye, out Vector3 centre, out _, out _);
+        float head = y + 1.35f;
         return Segment(x, y + 1.15f, z, si * .95f, 0, co * .95f, .2f, false) >= 1
-            && Segment(x, y + 1.15f, z, co * .65f, 0, -si * .65f, .15f, false) >= 1;
+            && Segment(x, head, z, eye.x - x, eye.y - head, eye.z - z, .15f, true) >= 1
+            && Segment(eye.x, eye.y, eye.z, centre.x - eye.x, centre.y - eye.y, centre.z - eye.z, .15f, true) >= 1
+            && H(eye.x, eye.z) < eye.y - .25f;
     }
 
     /// <summary>Treibt die Fahrt in echter Zeit voran, einmal je Bild.</summary>
     void TickMenuRide(float dt)
     {
+        menuFloat =
+            MenuProjected && !rideActive ? Sat(menuFloat + dt / Max(.01f, cfg.menuFloatTime)) : 0;
+        TickTouch(Min(dt, .05f));
         if (!rideActive)
+        {
+            if (MenuProjected)
+                rideClock += Min(dt, .05f); // Zeilen und Flackern der schwebenden Tafel
             return;
+        }
         // Eine neue Welt oder das Debug-Menü kann die Pause an der Fahrt vorbei beenden
         if (state != StatePaused)
         {
@@ -148,12 +161,15 @@ public sealed partial class Fernlicht
             swing = Sin(carry * 3.1415927f);
         torsoLean.Aim(.05f + .1f * swing, grab);
         torsoRoll.Aim(-.06f * swing, grab);
-        torsoTwist.Aim(.38f * swing, grab);
-        headNod.Aim(.1f + .34f * carry, grab);
-        headTurn.Aim(.3f * swing, grab);
+        torsoTwist.Aim(.38f * swing + TouchBlend * Mathf.Clamp(touchNow.x - .35f, -1, .3f) * .45f, grab);
+        // Sobald die Projektion steht, folgt der Blick dem Finger
+        float watch = RidePart(.62f, .9f);
+        headNod.Aim(Lerp(.1f + .34f * carry, .1f - .35f * touchNow.y, watch), grab);
+        headTurn.Aim(Lerp(.3f * swing, .22f + .3f * touchNow.x, watch), grab);
         headTilt.Aim(0, grab);
         Matrix4x4 pack = PackPose(carry);
-        // Rechts greift unter das Gerät und führt es um den Körper, links fasst vorne mit an
+        // Rechts greift unter das Gerät und führt es um den Körper, links übernimmt es. Danach ist die rechte Hand frei
+        // und bedient das Hologramm, siehe AimTouch.
         float slide = Curve(Sat(carry * 1.6f));
         Vector3 right = Vector3.Lerp(
             new Vector3(.06f, .13f, -.28f),
@@ -170,7 +186,7 @@ public sealed partial class Fernlicht
         Quaternion.Euler(cfg.menuHoldTilt * carry, 0, 0) * Quaternion.Euler(0, -180 * carry, 0);
 
     /// <summary>Ort der Scheibe vor der Brust, im Koordinatensystem des Oberkörpers.</summary>
-    Vector3 GlassPlace => new Vector3(0, cfg.menuHoldHeight, cfg.menuHoldFront);
+    Vector3 GlassPlace => new Vector3(cfg.menuHoldSide, cfg.menuHoldHeight, cfg.menuHoldFront);
 
     /// <summary>
     /// Lage des Rückengeräts im Koordinatensystem des Oberkörpers. 0 = auf dem Rücken, 1 = vor der Brust.
@@ -282,47 +298,27 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Kamerafahrt, läuft direkt nach CameraPose: über die rechte Schulter vor die Scheibe, bis sie das Bild füllt.
-    /// Mit "Reduce camera motion" bleibt die Kamera stehen, dafür blendet das Menü über, siehe DrawPauseMenu.
+    /// Kamerafahrt, läuft direkt nach CameraPose: über die rechte Schulter vor das Hologramm.
+    /// Mit "Reduce camera motion" springt die Kamera in der Mitte der Fahrt hinter einer Blende, siehe DrawMenuVeil.
     /// </summary>
     void RideCamera(float aspect)
     {
-        float q = rideActive && !mild ? RidePart(.2f, 1) : 0;
+        float q = !rideActive || InGameView ? 0 : mild ? (menuRide >= .5f ? 1 : 0) : RidePart(.12f, .92f);
         if (q <= 0)
             return;
+        MenuView(out Vector3 end, out Vector3 centre, out float heading, out float tilt);
+        menuClearing = (end + centre) * .5f;
         fov = Lerp(fov, cfg.menuFov, q);
-        float half = Mathf.Tan(cfg.menuFov * .5f * Mathf.Deg2Rad),
-            near = Min(GlassHeight, GlassWidth / aspect) * .5f / half * .97f;
-        Vector3 centre = torsoMatrix.MultiplyPoint3x4(GlassPlace),
-            toFace = torsoMatrix.MultiplyVector(
-                Quaternion.Euler(cfg.menuHoldTilt, 0, 0) * Vector3.back
-            ),
-            start = new Vector3(cx, cy, cz),
-            end = centre + toFace * near;
-        // Wegpunkt rechts vor dem Kopf, weit genug weg für Kapuze und Mütze (Abstand überall über 13 cm). Er dreht
-        // sich nicht mit dem Oberkörper, sonst schwankt die Kamera mit.
-        Quaternion steady = Rotation(yaw, 0, 0);
-        Vector3 beside = new Vector3(x, y + .876f, z) + steady * new Vector3(.66f, .95f, .3f),
-            along = steady * new Vector3(-.1f, -.2f, .6f);
-        const float split = .62f;
-        Vector3 at =
-            q < split
-                ? Hermite(
-                    start,
-                    (beside - start) * .7f,
-                    beside,
-                    along * (split / (1 - split)),
-                    q / split
-                )
-                : Hermite(beside, along, end, toFace * -.3f, (q - split) / (1 - split));
+        Vector3 start = new Vector3(cx, cy, cz),
+            way = end - start,
+            at = Hermite(start, way * .6f, end, (centre - end) * .9f, q);
+        at.y = Max(at.y, H(at.x, at.z) + .2f);
         cx = at.x;
         cy = at.y;
         cz = at.z;
-        Vector3 way = centre - at;
-        float look = Curve(Sat(q * 1.7f));
-        ang += Delta(Atan2(way.x, way.z) - ang) * look;
-        pan = Lerp(pan, Atan2(-way.y, Dist(way.x, way.z)), look);
-        roll *= 1 - look;
+        ang += Delta(heading - ang) * q;
+        pan = Lerp(pan, tilt, q);
+        roll *= 1 - q;
     }
 
     /// <summary>Weiche Kurve von a nach b mit den Geschwindigkeiten goA und goB an den Enden.</summary>
@@ -334,67 +330,5 @@ public sealed partial class Fernlicht
             + (t3 - 2 * t2 + t) * goA
             + (3 * t2 - 2 * t3) * b
             + (t3 - t2) * goB;
-    }
-
-    /// <summary>
-    /// Zeichnet die Optionen. Auf den letzten Metern der Fahrt liegen sie schon auf dem Display und wachsen mit ihm,
-    /// lassen sich aber erst bedienen, wenn die Kamera angekommen ist.
-    /// </summary>
-    void DrawPauseMenu()
-    {
-        UseTheme(menuTheme);
-        if (!rideActive || rideWay == 0)
-        {
-            if (rideActive && mild)
-                CoverWithGlass(1);
-            DrawOptions();
-            return;
-        }
-        float shown = RidePart(mild ? .6f : .78f, 1);
-        if (shown <= 0 || Event.current.type != EventType.Repaint)
-            return;
-        // Während der Fahrt darf kein Druck durchkommen
-        menuSubmit = menuReset = false;
-        menuAdjust = menuTab = 0;
-        Matrix4x4 before = GUI.matrix;
-        if (mild)
-            CoverWithGlass(shown);
-        else
-            GUI.matrix = before * GlassOnScreen();
-        uiAlpha = shown;
-        DrawOptions();
-        uiAlpha = 1;
-        GUI.matrix = before;
-    }
-
-    void CoverWithGlass(float alpha)
-    {
-        Color glass = Tone(cfg.menuHue, .72f, .055f);
-        glass.a = alpha * .94f;
-        Fill(new Rect(0, 0, ScreenW, ScreenH), glass);
-    }
-
-    /// <summary>Bildet den ganzen Bildschirm auf die Scheibe ab, wie die Kamera sie gerade sieht.</summary>
-    Matrix4x4 GlassOnScreen()
-    {
-        Vector3 up = new Vector3(0, GlassHeight * .5f, 0),
-            middle = viewCamera.WorldToViewportPoint(glassWorld.MultiplyPoint3x4(GlassCentre)),
-            top = viewCamera.WorldToViewportPoint(glassWorld.MultiplyPoint3x4(GlassCentre + up)),
-            bottom = viewCamera.WorldToViewportPoint(glassWorld.MultiplyPoint3x4(GlassCentre - up));
-        if (middle.z <= 0)
-            return Matrix4x4.identity;
-        // Am Ziel ragt die Scheibe etwas über das Bild hinaus. Dort muss genau die Größe 1 herauskommen.
-        float aspect = ScreenW / ScreenH,
-            full = Max(1, GlassHeight / (GlassWidth / aspect)) / .97f,
-            size = Mathf.Clamp((top.y - bottom.y) / full, .02f, 1.2f);
-        var centre = new Vector3(ScreenW * .5f, ScreenH * .5f);
-        var place = new Vector3(middle.x * ScreenW, (1 - middle.y) * ScreenH);
-        // Der letzte Rest gleitet auf die Bildmitte, damit die fertige Ansicht nicht springt
-        float settle = Curve(Sat((menuRide - .9f) * 10));
-        place = Vector3.Lerp(place, centre, settle);
-        size = Lerp(size, 1, settle);
-        return Matrix4x4.Translate(place)
-            * Matrix4x4.Scale(new Vector3(size, size, 1))
-            * Matrix4x4.Translate(-centre);
     }
 }

@@ -5,11 +5,12 @@ public sealed partial class Fernlicht
 {
     int cellBooms; // Explosionen seit dem Start der Zelle
 
-    /// <summary>Musik ab dem Zauber. Nach dem Einschlag gehört das Bild den Fahrzeugen.</summary>
+    /// <summary>Musik ab dem Zauber. Nach dem Einschlag spielt auf dem Schrottplatz eine einsame Westerngitarre.</summary>
     int CellTune =>
         courtScene <= LaunchScene ? TuneWar
         : courtScene <= DescentScene ? TuneTrumpets
-        : TuneNone;
+        : courtScene <= SkidScene ? TuneNone
+        : TuneWestern;
 
     /// <summary>Tempo der Überblendung. Dramatische Musik setzt schnell ein, der Einschlag schneidet die Trompeten ab.</summary>
     float TunePace(int tune, bool rises) =>
@@ -17,6 +18,7 @@ public sealed partial class Fernlicht
         : tune == TuneWar && rises ? 1.6f / Max(.05f, cfg.warMusicFade)
         : tune == TuneTrumpets && rises ? 1.6f / Max(.05f, cfg.trumpetMusicFade)
         : tune == TuneTrumpets && courtScene >= SkidScene ? 7
+        : tune == TuneWestern && rises ? 1.6f / Max(.05f, cfg.westernFade)
         : tune != TuneWar && courtScene >= MagicScene ? 4
         : 1.7f;
 

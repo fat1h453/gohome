@@ -39,6 +39,7 @@ public sealed partial class Fernlicht
 
     // Nachttiere, siehe Fernlicht.NightCreatures.cs
     const int KindBee = 17; // Biene, nur für das Eingraben, siehe Fernlicht.Burrow.cs
+    const int KindKangaroo = 18; // Känguru mit dem Springseil, siehe Fernlicht.Kangaroo.cs
     const int KindOwl = 31; // Eule mit Gummifüßen
     const int KindSnail = 32; // Riesenschnecke auf vier Reifen
     const int KindYeti = 33; // Jeti auf dem Schwebebrett

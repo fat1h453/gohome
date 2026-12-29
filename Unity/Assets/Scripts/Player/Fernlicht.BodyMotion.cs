@@ -876,18 +876,35 @@ public sealed partial class Fernlicht
         if (weight <= .001f)
             return;
         Arm arm = arms[(side + 1) / 2];
+        SolveArm(side, local, ShoulderY, ForeArm, out float swing, out float bend, out float spread);
+        arm.swing.Aim(swing, weight);
+        arm.elbow.Aim(bend, weight);
+        arm.spread.Aim(spread, weight);
+    }
+
+    /// <summary>Winkel eines Arms, dessen Unterarm der Länge foreArm am Punkt local endet. spread nach außen positiv.</summary>
+    void SolveArm(
+        int side,
+        Vector3 local,
+        float shoulder,
+        float foreArm,
+        out float swing,
+        out float elbow,
+        out float spread
+    )
+    {
         float dx = local.x - ShoulderX * side,
-            dy = local.y - ShoulderY,
+            dy = local.y - shoulder,
             dz = local.z;
         float length = Dist(dx, Dist(dy, dz)),
-            limit = Min(1, (UpperArm + ForeArm) * .99f / Max(.01f, length));
+            limit = Min(1, (UpperArm + foreArm) * .99f / Max(.01f, length));
         dx *= limit;
         dy *= limit;
         dz *= limit;
-        float spread = Mathf.Asin(Mathf.Clamp(dx * side / (UpperArm + ForeArm), -.8f, .95f)),
-            shrink = Cos(spread),
+        spread = Mathf.Asin(Mathf.Clamp(dx * side / (UpperArm + foreArm), -.8f, .95f));
+        float shrink = Cos(spread),
             upper = UpperArm * shrink,
-            fore = ForeArm * shrink,
+            fore = foreArm * shrink,
             reach = Mathf.Clamp(Dist(dy, dz), Abs(upper - fore) + .06f, (upper + fore) * .995f);
         float line = Atan2(-dz, -dy);
         if (line > 1.9f) // über Kopf nach hinten statt unter der Schulter hindurch
@@ -906,8 +923,7 @@ public sealed partial class Fernlicht
                     1
                 )
             );
-        arm.swing.Aim(line + open, weight);
-        arm.elbow.Aim(bend - 3.14159f, weight);
-        arm.spread.Aim(spread, weight);
+        swing = line + open;
+        elbow = bend - 3.14159f;
     }
 }

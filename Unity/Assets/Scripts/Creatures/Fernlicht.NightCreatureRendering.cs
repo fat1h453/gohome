@@ -212,6 +212,7 @@ public sealed partial class Fernlicht
         NightState n = e.night;
         float windup = n.phase == NightWindup ? Curve(Sat(PhasePart(n, NightWindup) * 1.6f)) : 0;
         float charge = n.phase == NightStrike ? 1 : 0;
+        float gear = 1 - 2 * n.back; // im Rückwärtsgang nickt sie andersherum
         float buzz = Sat(Abs(n.spinRate) / 30);
         float hit = Sat(n.jolt * 3);
         NightStand(e, p, 0, .7f, 0, sink, .88f);
@@ -226,14 +227,14 @@ public sealed partial class Fernlicht
             );
         // Der Aufbau federt: Heck runter beim Gasgeben, Schräglage im Drift
         float nose =
-            -.09f * windup - .05f * charge + .14f * hit + .015f * Sin(p.step * .8f) * p.pace;
+            -.09f * windup * gear - .05f * charge * gear + .14f * hit + .015f * Sin(p.step * .8f) * p.pace;
         parent =
             ground
             * Matrix4x4.TRS(
                 new Vector3(
                     0,
                     .5f + bump * .8f + .014f * Sin(clock * 53) * buzz + .012f * Sin(p.time * 2),
-                    -.16f * windup
+                    -.16f * windup * gear
                 ),
                 Rotation(0, nose, n.lean),
                 Vector3.one
@@ -247,7 +248,9 @@ public sealed partial class Fernlicht
             0,
             .46f,
             1.22f - .14f * windup + .1f * charge,
-            n.steer * .8f + .3f * Sin(p.time * .8f) * p.still * (1 - p.angry),
+            n.steer * .8f
+                + .3f * Sin(p.time * .8f) * p.still * (1 - p.angry)
+                + 1.15f * Curve(n.back), // Schulterblick
             .2f * windup
                 - .08f * charge
                 + .4f * hit

@@ -72,6 +72,13 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet das komplette Bild. Alle Modelle werden je Bild direkt gezeichnet, es gibt keine GameObjects dafür.</summary>
     void DrawScene(float aspect)
     {
+        menuSeen = MenuShown; // solange die Welt gezeichnet wird, gilt der Zustand vor der Pause
+        DrawWorldScene(aspect);
+        DrawMenuProjection(); // Optionen als Hologramm, siehe UI/Fernlicht.MenuHologram.cs
+    }
+
+    void DrawWorldScene(float aspect)
+    {
         int paused = state;
         if (state == StatePaused)
             state = resumeState;
@@ -98,7 +105,9 @@ public sealed partial class Fernlicht
             state = paused;
             return;
         }
-        if (InRealm)
+        if (InYard)
+            DrawYardWorld();
+        else if (InRealm)
             DrawRealm();
         else
             DrawHomeland();
@@ -153,6 +162,8 @@ public sealed partial class Fernlicht
                     Obj("light", f.x, f.y, f.z, clock * 1.7f, f.size * Sat(f.ttl * 2.7f));
                     renderingCanister = false;
                 }
+                else if (f.id == "turtSpark")
+                    DrawGlow(new Vector3(f.x, f.y, f.z), 2.6f * f.size * Sat(f.ttl * 3), 1.6f, BlockColor);
                 else
                     Obj(f.id, f.x, f.y, f.z, clock, f.size * Sat(f.ttl * 3));
             }
@@ -232,7 +243,10 @@ public sealed partial class Fernlicht
             else if (t.id == "relay") // steht auf dem hohen Fuß, siehe unten
                 Put("relay", t.x, t.y + Max(0, cfg.mastRise), t.z, t.a, 0, 0, 1, 1, 1, false);
             else
-                AddToBatch(t, Sqrt(dx * dx + dz * dz));
+            {
+                if (!HiddenByMenu(t.x, t.z))
+                    AddToBatch(t, Sqrt(dx * dx + dz * dz));
+            }
         }
         FlushBatches();
         DrawCrashSite();
@@ -433,7 +447,9 @@ public sealed partial class Fernlicht
             meshes.TryGetValue(worn, out model);
         Trait trait = TraitOf(id);
         Material mat;
-        if (trait.kit)
+        if (renderingMetal)
+            mat = ShieldMetal();
+        else if (trait.kit)
             mat = QuestMaterial(id);
         else if (renderingPlayer)
             mat =

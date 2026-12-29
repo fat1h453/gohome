@@ -260,7 +260,10 @@ public sealed partial class Fernlicht
             if (!blocked || cfg.blockTroll < 100)
                 Assault("troll", trollAt, cfg.trollDamage);
             else
+            {
                 shieldJolt = 1;
+                BlockFlash(Vector3.Lerp(HeroPoint + Vector3.up * 1.1f, trollAt + Vector3.up * 1.4f, .3f));
+            }
             if (state == StatePlaying)
                 Knock(way, blocked ? 5 : cfg.trollPush, blocked ? 1.6f : 4.2f);
         }

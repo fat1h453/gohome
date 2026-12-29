@@ -66,7 +66,9 @@ public sealed partial class Fernlicht
     {
         float since = BurrowSeconds - e.death,
             was = BurrowOf(e);
-        if (since < FleeSeconds)
+        if (since < 0)
+            e.pace = 0; // liegt noch benommen oder platt da
+        else if (since < FleeSeconds)
             Flee(index, e, since, dt);
         else
             e.pace = Lerp(e.pace, 0, dt * 12);
@@ -200,7 +202,8 @@ public sealed partial class Fernlicht
             e.y = HomeHeight(e);
         else
             e.y = H(e.x, e.z) + (e.kind == KindWasp ? .4f : 0);
-        e.rising = false;
+        e.rising = e.flat = false;
+        e.kick = 0;
         ClearBlow(e);
     }
 
@@ -212,6 +215,8 @@ public sealed partial class Fernlicht
         e.dir = Random.Range(0, 6.283f);
         e.x = e.ox;
         e.z = e.oz;
+        if (PlaceSiege(e))
+            return;
         // Der befreundete Gorilla taucht an seinem Bananenbaum wieder auf
         if (e.kind == KindGorilla && ending == EndingFreed)
         {
@@ -524,7 +529,7 @@ public sealed partial class Fernlicht
         p.leap *= calm;
         p.bite *= calm;
         p.recoil *= Sat(1 - since * 4);
-        if (e.death <= 0 || since > FleeSeconds + .3f)
+        if (e.death <= 0 || since < 0 || since > FleeSeconds + .3f)
             return;
         BurrowShape(e, out float half, out float radius, out float foot);
         bool creature = creatureRendering;

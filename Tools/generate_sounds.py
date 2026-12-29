@@ -2956,33 +2956,167 @@ class Score:
         return [math.tanh(v * rms / level / 0.85) * 0.85 for v in x]
 
 
+ORGAN = [1, 0.9, 0.35, 0.75, 0.18, 0.28, 0.08, 0.42, 0.04, 0.12, 0.03, 0.14]  # Prinzipale in 8, 4, 2 2/3 und 2 Fuss
+CEMBALO = [0.7, 1, 0.9, 0.75, 0.8, 0.55, 0.6, 0.4, 0.42, 0.3, 0.28, 0.2, 0.18, 0.12]
+
+
 def musicRoyal(r):
-    """Einzug bei Hofe, D-Dur: Blechblaeser ueber Streichern, Harfe und Pauken."""
-    s = Score(64, 104)
-    brass, strings, harp, flute = table(BRASS), table(STRINGS), table(HARP), table(FLUTE)
-    wide = dict(attack=0.18, release=0.35, detune=(0.996, 1, 1.004))
-    theme = (
-        "D4:1 A4:1.5 G4:.25 F#4:.25 A4:1 B4:1 G4:1 E4:2 "
-        "F#4:1 D5:1.5 C#5:.25 B4:.25 A4:1 B4:.5 C#5:.5 D5:1 A4:2 "
-        "B4:1 G4:1 D5:1.5 B4:.5 A4:1 F#4:1 A4:2 "
-        "G4:.5 A4:.5 B4:1 E4:1 G4:1 F#4:1.5 E4:.5 D4:2"
+    """Kroenungsmusik im Stil einer franzoesischen Ouvertuere, D-Dur: scharf punktierte Trompeten mit Trillern,
+    Orgel, Cembalo, Streicher, Pauken, beim zweiten Mal mit Chor und Oberstimme."""
+    s = Score(128, 84)
+    trumpet, organ, cembalo = table(TRUMPET), table(ORGAN), table(CEMBALO)
+    strings, choir, flute = table(STRINGS), table(CHOIR), table(FLUTE)
+
+    def trill(main, above, beats):
+        return " ".join("%s:.125 %s:.125" % (above, main) for _ in range(int(beats * 4)))
+
+    theme = " ".join((
+        "D5:1.5 E5:.25 F#5:.25 F#5:1.5 E5:.25 D5:.25",
+        "E5:1.5 F#5:.25 G5:.25 E5:1 A4:1",
+        "D5:1.5 C#5:.25 B4:.25 C#5:1.5 D5:.25 E5:.25",
+        "D5:1.5 B4:.25 C#5:.25 D5:1 A4:1",
+        "G5:1.5 F#5:.25 E5:.25 C#5:1 A5:1",
+        "F#5:1.5 G5:.25 A5:.25 B5:1.5 A5:.25 G5:.25",
+        "E5:1 C#5:1", trill("B4", "C#5", 1.5), "A4:.5",
+        "A4:2 -:.5 A4:.5 B4:.5 C#5:.5",
+        "D5:1.5 C#5:.25 D5:.25 F#5:2",
+        "F#5:1 E5:.5 C#5:.5 Bb4:1.5 F#4:.5",
+        "D5:1 B4:1 G#5:1.5 F#5:.25 E5:.25",
+        "A5:1.5 G5:.25 F#5:.25 F#5:2",
+        "B5:1.5 A5:.25 G5:.25 A5:1 D5:1",
+        "G5:1 F#5:.5 E5:.5 E5:1.5 A4:.5",
+        "F#5:1 G5:1", trill("E5", "F#5", 1.5), "D5:.5",
+        "D5:3 -:1",
+    ))
+    # Generalbass: je halber Takt Basston und Akkord darueber
+    D, A, Bm, Fm, G, Em, E, F = (62, 66, 69), (61, 64, 69), (59, 62, 66), (61, 66, 69), (59, 62, 67), (59, 64, 67), (59, 64, 68), (58, 61, 66)
+    walk = [(38, D), (38, D), (37, A), (37, A), (35, Bm), (33, Fm), (43, G), (42, D), (40, Em), (45, A), (38, D), (43, G), (45, A), (40, E), (33, A), (45, A),
+            (35, Bm), (35, Bm), (42, F), (42, F), (35, Bm), (40, E), (33, A), (38, D), (43, G), (42, D), (40, Em), (45, A), (42, D), (45, A), (38, D), (38, D)]
+    low, high = knock([73, 110, 146], 0.42, r, 0.12), knock([55, 82, 110], 0.48, r, 0.12)
+    cymbal = burst(1.8, r, 7400, 5000, 0.7, [(0, 0), (0.006, 1), (0.35, 0.35), (1.8, 0)])
+    for turn in range(2):
+        start = 64 * turn
+        for k, (bass, chord) in enumerate(walk):
+            at = start + 2 * k
+            wide = dict(attack=0.05, release=0.3, detune=(0.998, 1, 1.002))
+            s.note(organ, bass, at, 1.95, 0.42, attack=0.03, release=0.25)
+            s.note(organ, bass - 12 if bass > 40 else bass, at, 1.95, 0.30, attack=0.04, release=0.25)
+            for m in chord:
+                s.note(organ, m, at, 1.95, 0.13, attack=0.03, release=0.25)
+                s.note(strings, m, at, 1.9, 0.13, **wide)
+                if turn:
+                    s.note(choir, m, at, 1.95, 0.15, attack=0.16, release=0.4, detune=(0.994, 1, 1.006), shake=(5, 0.004))
+            # Punktierte Baesse: lang, kurz
+            s.note(strings, bass, at, 1.35, 0.36, attack=0.02, release=0.12, detune=(0.997, 1.003))
+            s.note(strings, bass + (7 if k % 2 else 12), at + 1.75, 0.22, 0.30, attack=0.01, release=0.06, detune=(0.997, 1.003))
+            # Cembalo bricht den Akkord nach oben
+            for j, m in enumerate((bass + 12,) + chord + (chord[0] + 12, chord[1] + 12)):
+                s.note(cembalo, m, at + 0.045 * j, 1.2, 0.10, attack=0.002, decay=0.55, release=0.1)
+            for j in range(4):
+                s.note(cembalo, chord[(j + k) % 3] + 12, at + 0.5 + 0.375 * j, 0.4, 0.075, attack=0.002, decay=0.3, release=0.08)
+            drum = low if bass in (38, 42, 35, 43) else high
+            s.put(drum, 0.62 if k % 2 == 0 else 0.38, at)
+            s.put(drum, 0.30, at + 1.75)
+            if k % 16 in (14, 15):  # Wirbel zur Kadenz
+                for j in range(8):
+                    s.put(high if k % 16 == 14 else low, 0.10 + 0.035 * j, at + 1 + j * 0.125)
+        s.put(cymbal, 0.30, start)
+        s.put(cymbal, 0.20, start + 32)
+        ring = dict(attack=0.018, release=0.09, detune=(0.998, 1, 1.002), shake=(5.2, 0.003))
+        s.line(trumpet, theme, 0.62 if turn else 0.54, start, legato=0.86, **ring)
+        s.line(strings, theme, 0.26, start, legato=0.95, attack=0.03, release=0.12, detune=(0.996, 1.004))
+        if turn:
+            s.line(flute, theme, 0.20, start, 12, attack=0.03, release=0.1, shake=(5.4, 0.004))
+            descant = "A5:4 A5:4 B5:2 A5:2 G5:2 F#5:2 B5:2 C#6:2 D6:2 D6:2 C#6:2 B5:2 C#6:4 D6:4 C#6:4 D6:2 E6:2 E6:2 D6:2 D6:2 D6:2 B5:2 C#6:2 D6:2 C#6:2 D6:3 -:1"
+            s.line(trumpet, descant, 0.22, start, **ring)
+    return s.finish(0.19, 0.40, 0.88)
+
+
+def pluck(midi, dur, r, bright=0.5, slide=0.0, shake=0.0):
+    """Gezupfte Stahlsaite nach Karplus und Strong. slide = Halbtoene, aus denen der Ton herangezogen wird."""
+    f = 440 * 2 ** ((midi - 69) / 12)
+    n = int(dur * SR) + int(0.05 * SR)
+    period = SR / f - (0.5 - 0.3 * bright)  # das Filter in der Schleife verzoegert selbst um diesen Bruchteil
+    size = int(period)
+    line = [r.uniform(-1, 1) for _ in range(size + 1)]
+    for _ in range(1 if bright > 0.6 else 3):  # weicher Daumen oder harter Fingernagel
+        line = [0.5 * (line[i] + line[i - 1]) for i in range(size + 1)]
+    pick = max(1, int(size * 0.18))  # Anschlag nahe am Steg nimmt Obertoene weg
+    line = [line[i] - 0.7 * line[i - pick] for i in range(size + 1)]
+    keep = 0.5 ** (period / SR / (1.9 if midi < 55 else 1.25))
+    raw_, at, last = [0.0] * n, 0, 0.0
+    part = period - size
+    for i in range(n):
+        value = line[at]
+        raw_[i] = value
+        mixed = keep * ((0.5 + 0.3 * bright) * value + (0.5 - 0.3 * bright) * last)
+        last = value
+        line[at] = mixed
+        at = (at + 1) % (size + (1 if (i * part) % 1 > 1 - part else 0) or 1)
+        if at >= len(line):
+            at = 0
+    out, pos = [0.0] * n, 0.0
+    for i in range(n):
+        t = i / SR
+        bend = -slide * max(0.0, 1 - t / 0.11) + shake * min(1, max(0, t - 0.35) * 2) * math.sin(TAU * 5.1 * t)
+        k = int(pos)
+        if k + 1 >= n:
+            break
+        out[i] = (raw_[k] + (raw_[k + 1] - raw_[k]) * (pos - k)) * min(1, (n - i) / (0.05 * SR))
+        pos += 2 ** (bend / 12)
+    top = max(map(abs, out)) or 1
+    return [v / top for v in out]
+
+
+def musicWestern(r):
+    """Einsame Westerngitarre auf dem Schrottplatz, a-Moll, langsam: gezupfte Begleitung, darueber eine klagende
+    Melodie mit angezogenen Toenen, dazu ein tiefer Bass und leiser Wind."""
+    s = Score(64, 66)
+    cache = {}
+
+    def play(midi, at, beats, gain, bright, slide=0.0, shake=0.0):
+        key = (midi, beats, bright, slide, shake)
+        if key not in cache:
+            cache[key] = pluck(midi, beats * s.beat, r, bright, slide, shake)
+        # Von Hand gespielt sitzt kein Ton genau auf dem Schlag
+        s.put(cache[key], gain * r.uniform(0.86, 1.08), at + r.uniform(0, 0.022))
+
+    Am, F, E, C, G, Dm = (57, 60, 64), (57, 60, 65), (56, 59, 64), (55, 60, 64), (55, 59, 62), (57, 62, 65)
+    bars = [(45, Am), (43, Am), (41, F), (40, E), (45, Am), (48, C), (43, G), (40, E), (41, F), (48, C), (50, Dm), (45, Am), (41, F), (50, Dm), (40, E), (45, Am)]
+    for bar, (bass, chord) in enumerate(bars):
+        at = bar * 4
+        play(bass, at, 3.6, 0.62, 0.35)
+        play(bass + 7 if bass < 48 else bass - 5, at + 2, 1.9, 0.42, 0.35)
+        for k, m in enumerate((0, 1, 2, 1, 2, 1)):
+            play(chord[m] + (12 if k == 2 and bar % 2 else 0), at + (0.5, 1, 1.5, 2.5, 3, 3.5)[k], 1.6, (0.27, 0.24, 0.30, 0.24, 0.27, 0.20)[k], 0.45)
+        if bar in (3, 7, 14):  # langsam durchgestrichener Akkord
+            for k, m in enumerate((bass, *chord, chord[0] + 12)):
+                play(m, at + 3 + 0.07 * k, 1.4, 0.22, 0.4)
+    song = (
+        "-:1 E5:1.5 D5:.5 C5:1 B4:.5 C5:.5 A4:2.5 -:.5 -:.5 A4:.5 C5:1 F5:1.5 E5:.5 D5:.5 C5:.5 B4:2.5 -:.5 "
+        "-:1 E5:1 A5:1.5 G5:.5 G5:.5 E5:2.5 -:1 -:.5 D5:.5 D5:.5 E5:.5 D5:1 B4:1 G#4:3 -:1 "
+        "-:.5 C5:.5 A5:1.5 G5:.5 F5:1 E5:1 G5:.5 E5:1.5 -:1 F5:1 E5:.5 D5:1 C5:.5 D5:1 C5:.5 B4:.5 A4:2 -:1 "
+        "-:1 A4:.5 C5:.5 F5:1 E5:1 D5:1.5 C5:.5 A4:1 F4:1 E4:.5 G#4:.5 B4:1 D5:1 C5:.5 B4:.5 A4:3 -:1"
     )
-    s.line(brass, theme, 0.5, attack=0.045, release=0.12, detune=(0.998, 1.002))
-    s.line(brass, theme, 0.42, 32, attack=0.045, release=0.12, detune=(0.998, 1.002))
-    s.line(flute, theme, 0.34, 32, 12, attack=0.05, shake=(5.2, 0.004))
-    chords = [(50, 54, 57), (43, 47, 50), (50, 54, 57), (45, 49, 52), (43, 47, 50), (50, 54, 57), (40, 43, 47), (45, 50, 54)]
-    for bar in range(16):
-        chord = chords[bar % 8]
-        for m in chord:
-            s.note(strings, m + 12, bar * 4, 3.9, 0.17, **wide)
-        s.note(strings, chord[0] - 12 if chord[0] > 45 else chord[0], bar * 4, 3.9, 0.3, **wide)
-        for k in range(8):
-            s.note(harp, chord[(k * 2 if k < 4 else 7 - k) % 3] + 12 * (2 + k % 3 // 2), bar * 4 + k * 0.5, 0.5, 0.16, attack=0.003, decay=0.45, release=0.3)
-        s.put(knock([73 if bar % 2 == 0 else 55, 110], 0.22, r, 0.15), 0.5, bar * 4)
-        if bar % 4 == 3:
-            for k in range(6):
-                s.put(knock([55, 83], 0.1, r, 0.15), 0.12 + 0.06 * k, bar * 4 + 2.5 + 0.25 * k)
-    return s.finish(0.17, 0.32, 0.84)
+    at = 0.0
+    for word in song.split():
+        name, length = word.split(":")
+        length = float(length)
+        if name != "-":
+            step = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}[name[0]] + (1 if name[1] == "#" else 0)
+            midi = 12 * (int(name[-1]) + 1) + step
+            long_ = length >= 1.5
+            play(midi, at, max(1.2, length * 1.25), 0.74 if long_ else 0.62, 0.72, 1.0 if long_ else 0.0, 0.16 if length >= 1 else 0.0)
+            if long_:
+                play(midi - 12, at + 0.03, length, 0.16, 0.5)
+        at += length
+    n = len(s.out)
+    wind = svf(noise(n, r), curve([(0, 420), (n / SR * 0.3, 760), (n / SR * 0.6, 380), (n / SR * 0.8, 620), (n / SR, 420)], n), 2.2, "bp")
+    level = max(map(abs, wind)) or 1
+    fade = int(2 * SR)
+    for i, v in enumerate(wind):
+        s.out[i] += v / level * 0.05 * min(1, i / fade, (n - i) / fade)
+    return s.finish(0.135, 0.34, 0.86)
 
 
 def musicEpic(r):
@@ -3295,7 +3429,105 @@ def headBonk(r):
     return finish(reverb(out, 0.15, 0.6, tail=0.2), 0.92, 0.02, 1.3)
 
 
-RESCUE_SOUNDS = [craneMotor, hookShot, doorRip, headBonk]
+RESCUE_SOUNDS = [craneMotor, hookShot, doorRip, headBonk, musicWestern]
+
+
+# ---------------------------------------------------------------- Kaenguru, Schnecke und Hologramm-Menue
+
+
+def kangaroo(r):  # kurzes, heiseres Schnalzen und Schnauben
+    out = [0.0] * int(0.5 * SR)
+    for k, at in enumerate((0.0, 0.13, 0.24)):
+        add(out, voice(0.11, [(0, 210 - 18 * k), (0.11, 150)], [(620, 480, 5, 1), (1500, 1200, 6, 0.5)], [(0, 0), (0.012, 1), (0.11, 0)], r, 0.55, 0.5), 0.8, at)
+        add(out, knock([720, 1650], 0.012, r, 0.8), 0.25, at)
+    return finish(reverb(out, 0.12, tail=0.1), 0.6)
+
+
+def kangarooAtk(r):  # drohendes Fauchen vor dem Tritt
+    out = voice(0.55, [(0, 120), (0.2, 190), (0.55, 105)], [(520, 900, 4, 1), (1700, 2100, 5, 0.6)], [(0, 0), (0.08, 0.8), (0.3, 1), (0.55, 0)], r, 0.8, 0.8)
+    add(out, burst(0.5, r, 900, 2600, 1.0, [(0, 0), (0.25, 0.8), (0.5, 0)]), 0.4)
+    return finish(reverb(out, 0.12, tail=0.1), 0.7)
+
+
+def kangHop(r):  # "Hop": federnder Absprung, der Ton schnellt nach oben
+    out = [0.0] * int(0.34 * SR)
+    add(out, sweep(0.24, [(0, 165), (0.05, 215), (0.24, 560)], [(0, 0), (0.012, 1), (0.1, 0.65), (0.24, 0)], (1, 0.34, 0.12, 0.05)), 0.8)
+    add(out, rubber(r, 0.22, [(0, 190), (0.22, 430)], [(0, 0.8), (0.1, 0.4), (0.22, 0)], (31, 0.16)), 0.35)
+    add(out, burst(0.05, r, 900, 260, 1, [(0, 1), (0.05, 0)]), 0.5)
+    return finish(reverb(out, 0.08, tail=0.06), 0.62)
+
+
+def kangLand(r):  # beide Fuesse setzen auf, das Seil streift den Boden
+    out = [0.0] * int(0.22 * SR)
+    add(out, knock([92, 170], 0.035, r, 0.9), 0.8)
+    add(out, burst(0.09, r, 3200, 900, 1, [(0, 0), (0.01, 1), (0.09, 0)]), 0.28, 0.01)
+    return finish(out, 0.42)
+
+
+def kangKick(r):  # wie ein satt getroffener Fussball: Klatschen, tiefer Knall, der Ball schwingt kurz nach
+    out = [0.0] * int(0.62 * SR)
+    add(out, burst(0.03, r, 5200, 1500, 0.9, [(0, 1), (0.03, 0)]), 1.0)
+    add(out, sweep(0.26, [(0, 235), (0.035, 128), (0.26, 74)], [(0, 0), (0.003, 1), (0.08, 0.62), (0.26, 0)], (1, 0.35, 0.1)), 1.35)
+    add(out, knock([182, 366, 540, 905], 0.045, r, 0.9), 0.75, 0.002)
+    add(out, sweep(0.3, [(0, 420), (0.3, 385)], [(0, 0), (0.006, 0.5), (0.3, 0)], (1, 0.2)), 0.16, 0.01)
+    add(out, burst(0.4, r, 1500, 380, 1.4, [(0, 0), (0.05, 1), (0.4, 0)]), 0.22, 0.03)
+    return finish(reverb(out, 0.1, 0.6, tail=0.12), 0.95, 0.004, 1.7)
+
+
+def kangOut(r):  # taumelt: drei fallende Toene, darueber Zwitschern
+    out = [0.0] * int(1.25 * SR)
+    for k, f in enumerate((620, 500, 390)):
+        add(out, sweep(0.26, [(0, f), (0.26, f * 0.72)], [(0, 0), (0.03, 1), (0.26, 0)], (1, 0.25, 0.1)), 0.5, 0.17 * k)
+    for k in range(5):
+        add(out, sweep(0.09, [(0, 2300 + 240 * (k % 2)), (0.05, 2900), (0.09, 2500)], [(0, 0), (0.02, 1), (0.09, 0)], (1, 0.1)), 0.16, 0.5 + 0.13 * k)
+    return finish(reverb(out, 0.2, tail=0.2), 0.6)
+
+
+def snailBeep(r):  # Rueckwaertsgang: drei Warntoene wie bei einem Lastwagen
+    out = [0.0] * int(1.15 * SR)
+    for k in range(3):
+        add(out, sweep(0.2, [(0, 1010), (0.2, 1010)], [(0, 0), (0.01, 1), (0.18, 0.9), (0.2, 0)], (1, 0, 0.3, 0, 0.12)), 0.6, 0.37 * k)
+    return finish(reverb(out, 0.15, tail=0.15), 0.5)
+
+
+def snailSquash(r):  # Reifen rumpeln ueber ein Tier: Quietschente und zwei dumpfe Stoesse
+    out = [0.0] * int(0.6 * SR)
+    for at in (0.0, 0.16):
+        add(out, knock([78, 150, 260], 0.05, r, 0.9), 0.9, at)
+    add(out, rubber(r, 0.3, [(0, 520), (0.1, 980), (0.3, 430)], [(0, 0), (0.03, 1), (0.3, 0)], (23, 0.25)), 0.6, 0.04)
+    return finish(reverb(out, 0.1, tail=0.1), 0.8)
+
+
+def touchTap(r):  # Fingerspitze auf dem Hologramm: heller, kurzer Glastropfen
+    out = [0.0] * int(0.2 * SR)
+    add(out, sweep(0.12, [(0, 1480), (0.03, 1760), (0.12, 1720)], [(0, 0), (0.004, 1), (0.12, 0)], (1, 0.3, 0.12)), 0.6)
+    add(out, burst(0.02, r, 3800, 1800, 1, [(0, 1), (0.02, 0)]), 0.25)
+    return finish(reverb(out, 0.16, tail=0.08), 0.42)
+
+
+def touchSwipe(r):  # Wischen: Luftzug mit gleitendem Ton
+    out = burst(0.24, r, 1200, 4800, 2.2, [(0, 0), (0.08, 1), (0.24, 0)])
+    add(out, sweep(0.22, [(0, 700), (0.22, 1500)], [(0, 0), (0.05, 0.7), (0.22, 0)], (1, 0.2)), 0.35)
+    return finish(reverb(out, 0.16, tail=0.08), 0.4)
+
+
+def touchPinch(r):  # Zoomen: zwei Toene laufen auseinander
+    out = [0.0] * int(0.42 * SR)
+    add(out, sweep(0.36, [(0, 660), (0.36, 1320)], [(0, 0), (0.06, 1), (0.36, 0)], (1, 0.2)), 0.4)
+    add(out, sweep(0.36, [(0, 660), (0.36, 330)], [(0, 0), (0.06, 1), (0.36, 0)], (1, 0.2)), 0.4)
+    return finish(reverb(out, 0.2, tail=0.1), 0.42)
+
+
+def tabletSlap(r):  # flache Hand klatscht seitlich gegen das Geraet, innen klappert es
+    out = [0.0] * int(0.4 * SR)
+    add(out, burst(0.035, r, 3600, 1100, 0.9, [(0, 1), (0.035, 0)]), 0.9)
+    add(out, knock([210, 520, 1180], 0.03, r, 0.9), 0.8)
+    for at in (0.06, 0.10, 0.15):
+        add(out, knock([2300, 3400], 0.008, r, 0.7), 0.12, at)
+    return finish(reverb(out, 0.1, tail=0.08), 0.75)
+
+
+HOLO_SOUNDS = [kangaroo, kangarooAtk, kangHop, kangLand, kangKick, kangOut, snailBeep, snailSquash, touchTap, touchSwipe, touchPinch, tabletSlap]
 
 
 # ---------------------------------------------------------------- Dateien und Messung
@@ -3362,7 +3594,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS + CELL_SOUNDS + RESCUE_SOUNDS] + list(LEAF_STEPS)
+        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS + CELL_SOUNDS + RESCUE_SOUNDS + HOLO_SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

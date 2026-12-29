@@ -2,26 +2,25 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Der Erfinder unter den Affen: dick, schwarzes Fell, auf dem offenen Schädel ein Glasbehälter, in dem sein großes
-// Gehirn schwimmt. Er trägt das Seil bei sich und hat die Sprungstiefel des Gorillas gebaut.
+// Gehirn schwimmt. Er hat die Sprungstiefel des Gorillas gebaut.
 // Modelle: Blender/build_tale_models.py, Funktion inventor.
 public sealed partial class Fernlicht
 {
-    Animal inventor; // bleibt derselbe, auch wenn er das Seil schon verloren hat
+    Animal inventor; // bleibt derselbe, solange die Welt besteht
     Dictionary<string, string> inventorDress;
     readonly HashSet<string> glassReady = new HashSet<string>();
 
-    /// <summary>Wer das Seil trägt, ist der Erfinder. Ohne Seil bleibt es der letzte Träger.</summary>
+    /// <summary>Der nächste Affe wird zum Erfinder und bleibt es. Das Seil hat jetzt das Känguru.</summary>
     void ChooseInventor()
     {
-        if (ropeCarrier != null && !Crafting(inventor))
-            inventor = ropeCarrier;
         if (inventor != null)
             return;
+        float nearest = 1e9f;
         foreach (Animal e in creatures)
-            if (e.kind == KindMonkey)
+            if (e.kind == KindMonkey && D(e.x, e.z) < nearest)
             {
+                nearest = D(e.x, e.z);
                 inventor = e;
-                return;
             }
     }
 
@@ -60,6 +59,11 @@ public sealed partial class Fernlicht
     void DrawBrain(Matrix4x4 head, Pose p)
     {
         Matrix4x4 before = parent;
+        head *= Matrix4x4.TRS(
+            new Vector3(cfg.brainSide, cfg.brainHeight, cfg.brainFront),
+            Quaternion.identity,
+            Vector3.one * Max(.05f, cfg.brainSize)
+        );
         parent = head;
         Part("brainCap", 0, 0, 0, 0, 0);
         float think = 1 + .035f * Sin(clock * 5.2f) + .06f * p.charge * Sin(clock * 21);

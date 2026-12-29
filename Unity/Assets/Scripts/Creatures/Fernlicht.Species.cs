@@ -140,6 +140,18 @@ public sealed partial class Fernlicht
                 width = .6f,
                 punchable = true,
             },
+            // Springt Seil und tritt mit beiden Beinen, siehe Fernlicht.Kangaroo.cs
+            ["kangaroo"] = new Species
+            {
+                kind = KindKangaroo,
+                biome = BiomeJungle,
+                radius = .42f,
+                width = .62f,
+                room = 1.1f,
+                centre = .95f,
+                hitRadius = .75f,
+                punchable = true,
+            },
             // Schnee
             ["husky"] = Dog(),
             ["rescueDog"] = Dog(),
@@ -415,7 +427,34 @@ public sealed partial class Fernlicht
         PlaceGroup("wasp", 4);
         layoutState = 0;
         PlaceNightCreatures();
+        PlaceKangaroo();
         PlaceIglooDoor();
+    }
+
+    /// <summary>Das Känguru steht hinter allen anderen Tieren in der Liste und hat eine eigene Zufallsfolge.</summary>
+    void PlaceKangaroo()
+    {
+        layoutState = (int)((worldSeed * 4871L + 5915587) % 2147483646) + 1;
+        // Rundum frei: Man muss von hinten herankommen, und das Seil braucht Platz. Sonst gilt der beste Platz.
+        float best = -1,
+            homeX = 0,
+            homeZ = 0;
+        for (int attempt = 0; attempt < 240 && best < 3; attempt++)
+        {
+            if (!FindHome(speciesTable["kangaroo"], out float a, out float c))
+                continue;
+            float free = 3;
+            foreach (Thing solid in solids)
+                free = Min(free, Dist(a - solid.x, c - solid.z) - solid.r);
+            if (free <= best)
+                continue;
+            best = free;
+            homeX = a;
+            homeZ = c;
+        }
+        if (best >= 0)
+            AddAnimal("kangaroo", homeX, homeZ);
+        layoutState = 0;
     }
 
     void PlaceGroup(string id, int count)

@@ -73,3 +73,12 @@ Das Laden eines früheren Terminalstands stellt dessen Inhalt wieder her. Dieser
 - Detaillierte Vegetation und Terrain können die Bildzeit auf Steam Deck erhöhen. Die neuen Modelle haben oft das Zwei- bis Dreifache an Dreiecken, gemessen ist die Bildzeit nicht. Zuerst **Detailed decoration up to** (World Models) und die Werte auf **Distance** senken.
 - Zweige der Tannen und dicke Stämme können dicht vor der Kamera stehen und die Figur verdecken.
 
+## Risiken · Hologramm-Menü und Känguru
+
+| Bereich | Risiko | Gegenmaßnahme |
+|---|---|---|
+| Optionen als Bild | Die Optionen werden in ein eigenes Bild gezeichnet und auf die Tafel gelegt. Das kostet im Pausemenü einen zusätzlichen Durchgang. | Nur im offenen Menü aktiv. Bildzeit auf dem Steam Deck messen. |
+| Mauszeiger | Die Tafel steht schräg, Klicks müssen zurückgerechnet werden. | `FernHolo.Menu` misst die Abweichung am Rucksack und in der Luft. |
+| Monitorwechsel | Unity verschiebt das Fenster nur unter Windows, Linux und macOS. Unter Proton meldet das System die Bildschirme eventuell anders. | Bei nur einem gemeldeten Bildschirm bleibt die Wahl ohne Wirkung. Am Dock prüfen. |
+| Große Leuchtweite | Eine weit gezogene Kamera senkt die Genauigkeit der Tiefe. | Vorgabe bleibt 120 m, die Kamera folgt nur höheren Werten. |
+| Seil | Ohne besiegtes Känguru gibt es kein Seil für den Greifhaken. | Das Känguru kehrt wie andere Tiere zurück. **Drop rope here** im Debug-Menü bleibt. |

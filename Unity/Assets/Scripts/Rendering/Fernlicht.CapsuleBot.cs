@@ -257,9 +257,13 @@ public sealed partial class Fernlicht
         return lower;
     }
 
-    /// <summary>Hand des Roboterarms. turn: 0 offen, 1 Faust. point streckt den Zeigefinger.</summary>
-    void DrawArmHand(Matrix4x4 palm, float turn, bool point, float thumb, float grown = 1)
+    /// <summary>
+    /// Hand des Roboterarms. turn: 0 offen, 1 Faust. point streckt den Zeigefinger. raise hält den Daumen aus der Faust
+    /// heraus nach oben, sonst liegt er quer vor den Fingern.
+    /// </summary>
+    void DrawArmHand(Matrix4x4 palm, float turn, bool point, float thumb, float grown = 1, float raise = 0)
     {
+        float across = point ? 0 : Sat((turn - .3f) / .7f) * (1 - Sat(raise));
         BotPiece("armHand", palm);
         if (grown < .02f)
             return;
@@ -276,12 +280,11 @@ public sealed partial class Fernlicht
         }
         BotPiece(
             "armThumb",
-            // In der Faust liegt der Daumen quer vor den Fingern
             palm
                 * Matrix4x4.TRS(
-                    Vector3.Lerp(new Vector3(.16f, .25f, -.02f), new Vector3(.27f, .21f, -.17f), point ? 0 : Sat((turn - .3f) / .7f)),
-                    Quaternion.Slerp(Quaternion.Euler(0, 0, thumb), Quaternion.Euler(0, 0, -148), point ? 0 : Sat((turn - .3f) / .7f)),
-                    Vector3.one * grown
+                    Vector3.Lerp(new Vector3(.16f, .25f, -.02f), new Vector3(.27f, .21f, -.17f), across),
+                    Quaternion.Slerp(Quaternion.Euler(0, 0, thumb), Quaternion.Euler(0, 0, -148), across),
+                    Vector3.one * (grown * Lerp(1, cfg.thumbLong, Sat(raise)))
                 )
         );
     }

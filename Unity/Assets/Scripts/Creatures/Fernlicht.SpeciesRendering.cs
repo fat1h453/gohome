@@ -92,6 +92,9 @@ public sealed partial class Fernlicht
             case KindMonkey:
                 DrawMonkey(e, p, sink);
                 break;
+            case KindKangaroo:
+                DrawKangaroo(e, p, sink);
+                break;
             case KindShark:
                 DrawShark(e, p, sink);
                 break;
@@ -133,6 +136,12 @@ public sealed partial class Fernlicht
             size * (1 + .04f * p.mood.sleep * (SleepBreath(e) - .4f) + .07f * p.angry * cfg.threat)
         );
         MoodRoot(e, p.mood, size);
+        if (e.flat)
+        {
+            // Platt gefahren wie eine Briefmarke, dann springt es federnd zurück in Form
+            float flat = DazeOf(e, cfg.snailFlat);
+            parent *= Matrix4x4.Scale(new Vector3(1 + .35f * flat, 1 - .86f * flat, 1 + .35f * flat));
+        }
     }
 
     /// <summary>Zeichnet ein Teil und macht sein Gelenk zum neuen Bezugspunkt. Liefert den vorigen Bezugspunkt.</summary>
@@ -618,7 +627,7 @@ public sealed partial class Fernlicht
             .2f * Sin(p.time * 1.1f)
         );
         parent = body;
-        Matrix4x4 head = Joint(
+        Joint(
             "monkeyHead",
             0,
             .24f,
@@ -632,11 +641,9 @@ public sealed partial class Fernlicht
         if (genius)
         {
             dress = null;
-            DrawBrain(head, p);
+            DrawBrain(parent, p); // Joint liefert den Rumpf, der Bezugspunkt ist jetzt der Kopf
         }
         parent = ground * trunk;
-        if (e == ropeCarrier) // man sieht ihm an, dass er das Seil hat
-            Put("rope", 0, .02f, -.27f, 0, 1.5f, .35f, .46f, .46f, .46f, true);
         parent = body;
     }
 

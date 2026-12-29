@@ -117,6 +117,12 @@ public sealed partial class Fernlicht
                 snowballFlying = false;
                 return;
             }
+            if (target.kind == KindKangaroo)
+            {
+                StartleKangaroo(target); // das kreisende Seil fegt den Ball weg
+                snowballFlying = false;
+                return;
+            }
             float damage = SnowballDamage(SpeciesOf(target).biome);
             target.angry = true;
             if (damage <= 0) // Wintertiere kennen Schnee: Der Ball zerplatzt nur
@@ -272,6 +278,8 @@ public sealed partial class Fernlicht
             return;
         // Den Jeti besiegt nur der Gorilla mit den Eisarmen
         if (LaughAtSnowball(enemy))
+            return;
+        if (!PunchLands(enemy))
             return;
         if (tier == 0 && !SpeciesOf(enemy).punchable)
         {

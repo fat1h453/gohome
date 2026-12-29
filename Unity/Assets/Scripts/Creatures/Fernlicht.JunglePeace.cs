@@ -67,6 +67,7 @@ public sealed partial class Fernlicht
                 e.kind == KindGorilla
                 || e.kind == KindLizard
                 || e.kind == KindMonkey
+                || e.kind == KindKangaroo // tritt nicht mehr, springt aber weiter
                 || e.kind == KindBird && biome == BiomeJungle
             );
 
@@ -99,7 +100,7 @@ public sealed partial class Fernlicht
         {
             Animal e = creatures[i];
             // Der Entwickler-Affe bleibt bei seiner Arbeit am Wrack
-            if (!Peaceful(e) || Crafting(e) || e.kind == KindGorilla && apeFollows)
+            if (!Peaceful(e) || Crafting(e) || e.kind == KindKangaroo || e.kind == KindGorilla && apeFollows)
                 continue;
             if (e.health <= 0)
             {

@@ -33,10 +33,10 @@ PELT = {
     "snail": ("skin", 0.044), "ember": ("skin", 0.030), "scorp": ("shell", 0.026), "beetle": ("shell", 0.036),
     "bug": ("shell", 0.026), "crab": ("shell", 0.032), "pincer": ("shell", 0.028), "bee": ("fur", 0.018),
     "wasp": ("shell", 0.028), "koala": ("fur", 0.028), "captain": ("fur", 0.040), "seaFish": ("scale", 0.040),
-    "seaEel": ("skin", 0.045), "puffer": ("skin", 0.050),
+    "seaEel": ("skin", 0.045), "puffer": ("skin", 0.050), "kang": ("fur", 0.021),
 }
 # Diese Teile sind Geraet, Zeichen oder Einrichtung und bleiben, wie sie sind
-PLAIN = ("apeIsle", "apeTemple", "apeRelic", "apeTorch", "apeCape", "magShackle", "inventScreen", "inventProp", "captainCannon", "koalaBlade", "koalaPeg", "apeFlower", "beeHive", "kingRod", "magDagger", "lizHilt", "lizBlade", "bufGun", "bufHolster", "squidFace", "squidBubble", "elfHearth", "emberFlame", "trollFire", "trollRoast", "trollClub", "waspRocket", "waspJet", "fireTree", "bearShoe", "bearKnuckle", "owlFrame", "owlBlade", "snailLink", "snailRig", "snailGear", "snailWheel", "yetiBoard", "yetiSpin")
+PLAIN = ("kangRope", "apeIsle", "apeTemple", "apeRelic", "apeTorch", "apeCape", "magShackle", "inventScreen", "inventProp", "captainCannon", "koalaBlade", "koalaPeg", "apeFlower", "beeHive", "kingRod", "magDagger", "lizHilt", "lizBlade", "bufGun", "bufHolster", "squidFace", "squidBubble", "elfHearth", "emberFlame", "trollFire", "trollRoast", "trollClub", "waspRocket", "waspJet", "fireTree", "bearShoe", "bearKnuckle", "owlFrame", "owlBlade", "snailLink", "snailRig", "snailGear", "snailWheel", "yetiBoard", "yetiSpin")
 
 
 def pelt_of(name):

@@ -206,7 +206,7 @@ public sealed partial class Fernlicht
         : -60;
 
     float StoryEdge(float a, float c) =>
-        PlaceAt(c) == PlaceMotors ? -60 : PlaceAt(c) == PlaceApes ? ApesEdge(a - RealmX, c - ApesZ)
+        PlaceAt(c) == PlaceMotors ? YardEdge(a, c) : PlaceAt(c) == PlaceApes ? ApesEdge(a - RealmX, c - ApesZ)
         : PlaceAt(c) == PlaceSea ? SeaEdge(a - RealmX, c - SeaZ)
         : ShipEdge(a - RealmX, c - ShipZ);
 
@@ -214,7 +214,7 @@ public sealed partial class Fernlicht
     /// Licht des Ortes: Unter Wasser ist es dämmrig, im Ritteruniversum immer Tag, egal wie spät es zu Hause ist.
     /// </summary>
     float ShownDaylight =>
-        BeyondCastle ? (courtScene==SpaceScene?.3f:1) : !InRealm ? daylight
+        BeyondCastle || InYard ? (courtScene==SpaceScene?.3f:1) : !InRealm ? daylight
         : StoryPlace == PlaceSea ? cfg.seaLight
         : StoryPlace == PlaceShip ? cfg.shipLight
         : StoryPlace == PlaceApes ? cfg.apeLight
@@ -222,7 +222,7 @@ public sealed partial class Fernlicht
 
     /// <summary>Nebeldichte hinter der Burg. Im Anflug auf den Planeten bleibt die Sicht frei.</summary>
     float StoryFog =>
-        BeyondCastle ? 0 : story == StoryFlight ? cfg.fog * cfg.dragonFog
+        BeyondCastle ? 0 : InYard ? cfg.yardFog : story == StoryFlight ? cfg.fog * cfg.dragonFog
         : StoryPlace == PlaceSea ? cfg.seaFog
         : StoryPlace == PlaceApes ? cfg.apeFog
         : cfg.shipFog;
@@ -232,6 +232,7 @@ public sealed partial class Fernlicht
     {
         gold =
             StoryPlace == PlaceCastle || story == StoryFlight ? cfg.realmGold
+            : StoryPlace == PlaceMotors ? cfg.yardGold
             : StoryPlace == PlaceApes ? cfg.apeGold
             : 0;
         wet = StoryPlace == PlaceSea && story != StoryFlight ? 1 : 0;

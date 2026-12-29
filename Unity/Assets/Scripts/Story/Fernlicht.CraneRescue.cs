@@ -42,10 +42,10 @@ public sealed partial class Fernlicht
     float rescueSide = 1; // 1 = Figur auf der +x-Seite der Zelle
 
     bool InRescue => courtScene == RescueScene;
-    bool AfterCrash => courtScene >= RescueScene;
+    bool AfterCrash => courtScene >= RescueScene || InYard;
 
     /// <summary>Uhr der Bergung. Im Schlussbild ist sie abgelaufen, alles bleibt am Ende stehen.</summary>
-    float RescueClock => InRescue ? courtClock : courtScene > RescueScene ? beats[BeatEnd] : 0;
+    float RescueClock => InRescue ? courtClock : courtScene > RescueScene || InYard ? beats[BeatEnd] : 0;
 
     /// <summary>So schief liegt die Zelle im Krater. Die Achse der Krangabel bleibt dabei waagerecht.</summary>
     static readonly Quaternion CrashTurn = Quaternion.Euler(-13, 0, 0);
@@ -303,7 +303,7 @@ public sealed partial class Fernlicht
             land = beats[BeatLand + i];
         return t < beats[BeatLoose + i] ? cfg.rescueFear
             : t < land + cfg.headStand ? 1
-            : Lerp(1, .06f, Between(t, land + cfg.headStand, land + cfg.headStand + cfg.toppleTime));
+            : Lerp(1, .06f, Between(t, land + cfg.headStand, land + cfg.headStand + cfg.toppleTime)) * (1 - Sat(3 * WakePart(i)));
     }
 
     /// <summary>
@@ -330,7 +330,7 @@ public sealed partial class Fernlicht
     /// <summary>Strampelnde Beine im Fall und im Kopfstand.</summary>
     void KickLegs(bool npc, int side, ref float thigh, ref float shin, ref float spread)
     {
-        if (!AfterCrash)
+        if (!AfterCrash || WakeLegs(npc ? 1 : 0, side, ref thigh, ref shin, ref spread))
             return;
         int i = npc ? 1 : 0;
         float t = RescueClock,
@@ -370,7 +370,7 @@ public sealed partial class Fernlicht
         podTurn = CellTurn(t);
         for (int i = 0; i < 2; i++)
         {
-            var (at, turn) = RiderPose(i, t);
+            var (at, turn) = WakeScene ? WakePose(i) : RiderPose(i, t);
             occupant[i] = at - podCentre;
             rescueTurn[i] = turn;
         }
@@ -582,7 +582,7 @@ public sealed partial class Fernlicht
     /// <summary>Sterne kreisen nach der Kopflandung um beide Köpfe.</summary>
     void DrawDizzyStars()
     {
-        if (!AfterCrash || cfg.dizzyStars <= 0)
+        if (!AfterCrash || InYard || cfg.dizzyStars <= 0)
             return;
         for (int i = 0; i < 2; i++)
         {
@@ -592,11 +592,16 @@ public sealed partial class Fernlicht
             // Im Kopfstand kreisen sie auf Kniehöhe über dem Boden, im Liegen über dem Gesicht
             float lies = Between(since, cfg.headStand, cfg.headStand + cfg.toppleTime);
             Vector3 middle = HeadSpot(i) + new Vector3(-.12f * lies, Lerp(.32f, .72f, lies), 0);
+            // Beim Aufstehen kreisen sie über dem Kopf mit und verlieren sich
+            float woke = WakePart(i),
+                gone = WakeScene ? 1 - Between(courtClock, WakeSecondsAll - 1.2f, WakeSecondsAll) : 1;
+            if (woke > 0)
+                middle = Vector3.Lerp(middle, podCentre + occupant[i] + rescueTurn[i] * new Vector3(0, 1.22f, 0), Smooth01(woke * 4));
             for (int k = 0; k < 4; k++)
             {
                 float a = clock * (mild ? 1 : 3.2f) + k * 1.5708f + i;
                 Vector3 at = middle + new Vector3(.46f * Cos(a), .05f * Sin(2 * a), .46f * Sin(a));
-                ExtraPiece("skyStar", at, Quaternion.Euler(0, 180 + 60 * Sin(a), 0), Vector3.one * (.085f * cfg.dizzyStars * Sat(since * 5)));
+                ExtraPiece("skyStar", at, Quaternion.Euler(0, 180 + 60 * Sin(a), 0), Vector3.one * (.085f * cfg.dizzyStars * gone * Sat(since * 5)));
             }
         }
     }

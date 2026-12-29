@@ -1,6 +1,6 @@
 # Go Home · Kontext für die nächste Unity-Session
 
-**Quellstand vom 29.12.2026.** Die Neugestaltung der Karte ist umgesetzt, offene Prüfungen stehen im Abschnitt „Aktueller Auftrag“ am Ende. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
+**Quellstand vom 29.12.2026.** Känguru, rückwärts driftende Schnecke und Hologramm-Menü sind umgesetzt, offene Prüfungen stehen im Abschnitt „Aktueller Auftrag“ am Ende. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
 
 Der Windows-Stand in `Game-Build/` ist seit den neuen Modellen für Figur, Roboter und Terminal ein regulärer Build mit dem Unity-Editor unter Windows. Frühere Stände entstanden mit `Tools/pack_windows.py` und wurden unter Wine geprüft. CSharpier stand nicht zur Verfügung. Ein Durchlauf von Hand und die Bildrate auf einem Steam Deck stehen aus. Den Prüfstand dokumentiert [BUGFIXES.md](BUGFIXES.md).
 
@@ -33,10 +33,20 @@ Die Nummern gliedern die Arbeit. Im Spiel findet der Trollkampf nach dem Drachen
 
 
 
-## Aktueller Auftrag · Kartenmodelle
+## Aktueller Auftrag · Känguru, Schnecke und Hologramm-Menü
 
-Verbindlich ist [KI-PLAN.md](KI-PLAN.md). Terrain, Weltitems und Umgebung aller Biome sollen neu modelliert werden. Bereits neu modellierte Inhalte sowie Charaktere, Tiere, Roboter, Autos und Figuren-Ausrüstung bleiben erhalten.
+Verbindlich ist [KI-PLAN.md](KI-PLAN.md) mit elf Punkten. Alle sind im Quellstand, Einzelheiten in [BESTAND.md](BESTAND.md) und [ENTWICKLER.md](ENTWICKLER.md).
+
+- **Känguru** (`Creatures/Fernlicht.Kangaroo.cs`): springt im Dschungel mit dem Seil, tritt die Figur weg, geht nach einem Schlag von hinten k. o. und verliert das Seil. Der Entwickler-Affe hat kein Seil mehr.
+- **ESC-Menü** (`UI/Fernlicht.MenuHologram.cs`): das Display des Rucksacks projiziert die Optionen als 2.5D-Tafel in die Karte. Die rechte Hand der Figur tippt, wischt und zieht (`UI/Fernlicht.MenuTouch.cs`). Neue Optionen weiter wie bisher in IMGUI zeichnen, die Tafel übernimmt sie von selbst.
+- **Monitorauswahl** (`UI/Fernlicht.Monitors.cs`) auf der Seite Graphics, je Bildschirm ein Monitormodell.
+- Riesenschnecke, Schuhe, Affenglas und Leuchtweite der Kanister: Punkte 1, 2, 4 und 5 in [BESTAND.md](BESTAND.md).
+- Regler in `Debug/Fernlicht.HoloTuning.cs`, Seiten **Kangaroo**, **Kangaroo Rope**, **Snail Reverse**, **Menu Hologram**, **Menu Touch**, **Monitors**. Prüfungen in `Editor/FernHolo.cs`.
+
+Offen: Bildzeit und Bedienung auf einem Steam Deck über Proton, Wechsel zwischen echten Monitoren, Durchlauf von Hand, siehe [BUGFIXES.md](BUGFIXES.md).
+
+## Früherer Auftrag · Kartenmodelle
 
 Umgesetzt: 262 Modelle in `WorldModels.bytes` aus `Blender/build_world.py`, Gelände über `ShapeLand` in `World/Fernlicht.LandForms.cs`, Regler auf der Seite **World Models**, Windows-Stand erneuert. Einzelheiten in [BESTAND.md](BESTAND.md) und [ENTWICKLER.md](ENTWICKLER.md).
 
-Offen: `FernCheck.Run` nach den letzten Korrekturen, die Questprüfungen, die Bildzeit und der Test auf dem Steam Deck über Proton, siehe [BUGFIXES.md](BUGFIXES.md). Blender im Headless-Modus verwenden, Android ignorieren.
+Blender im Headless-Modus verwenden, Android ignorieren.

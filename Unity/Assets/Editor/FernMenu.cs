@@ -198,7 +198,7 @@ public static class FernMenu
             "Batchmode: Bildrate wurde verändert"
         );
         CheckPhone();
-        foreach (string key in new[] { "width", "height", "full", "sync", "limit", "lite", "auto" })
+        foreach (string key in new[] { "width", "height", "full", "sync", "limit", "lite", "auto", "monitor" })
             PlayerPrefs.DeleteKey("fernlicht.screen." + key);
         Call("LoadScreen");
     }

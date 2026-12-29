@@ -6,7 +6,7 @@
 
 | Abschnitt | Ausgangspunkt | Änderung im Projekt |
 |---|---|---|
-| Absturz und Dschungel | Zufallswelt mit festem Seed, Heimbiom am Wrack, Schlafen, Kämpfen, Seilträger, Gorillarettung und friedliche Tiere | [1](KI-PLAN.md) · Derselbe Affe untersucht ab dem Frieden das Wrack. |
+| Absturz und Dschungel | Zufallswelt mit festem Seed, Heimbiom am Wrack, Schlafen, Kämpfen, Känguru mit dem Seil, Gorillarettung und friedliche Tiere | [1](KI-PLAN.md) · Derselbe Affe untersucht ab dem Frieden das Wrack. |
 | Erste Antenne | Eisbanane für den Gorilla, Eisarme gegen den Jeti, Antenne am Rucksack, automatischer Ruf des Erddrachen und Lichtring zur Burg | Erster Ruf und ursprüngliche Wartezeit bleiben erhalten. |
 | Holzburg | Ein Angriff auf das Königspaar führt zum Wurf, der grüne Drache fängt die Figur. Der Inuit reitet den Eisdrachen. | Kapitel 2 · Gewitter, Antennenbruch und misslungener Rettungsgriff während des Flugs. |
 | Wasser und Gorillas | Absturz, versinkende Drachen, Schwimmen mit den Sprungstiefeln, Riff, Kugelfisch, Koalas, Gorillas, Tempel, Schlüssel und UFO | Ablauf erhalten. Der Tod des grünen Drachen sperrt seine spätere Wiederkehr. |
@@ -22,7 +22,7 @@ Alle Pfade beginnen unter `Unity/Assets/Scripts`. Dateinamen mit gekürztem Stam
 
 | Quelle | Verhalten im neuen Quellstand |
 |---|---|
-| `Core/Ending`, `Creatures/Inventor`, `Creatures/Creatures` | `JunglePeace` entspricht `ending >= EndingTold`. `ChooseInventor` wählt den Seilträger. `TickInventor` läuft vor dem normalen Tierverhalten. |
+| `Core/Ending`, `Creatures/Inventor`, `Creatures/Creatures` | `JunglePeace` entspricht `ending >= EndingTold`. `ChooseInventor` wählt den Entwickler-Affen. Das Seil trägt seit dem 29.12.2026 das Känguru (`Creatures/Kangaroo`). `TickInventor` läuft vor dem normalen Tierverhalten. |
 | `Creatures/FieldResearch`, `Story/DiamondCraft` | Ab Dschungelfrieden untersucht der Affe das Wrack. `workshopStage` trennt Rundgang, Montage und fertigen Monitor. Der Aufbau beginnt erst nach der Magnetanalyse. Der linke Standort bleibt fest, die Anzeige wendet sich der Kamera zu. |
 | `World/Terminal`, `World/SaveButton` | Flugzeug bei x = −7, z = 9 mit Drehung 2,6 rad. Das Speicherterminal sucht einen freien Ort und verschiebt Hindernis und Knopf. Nur der Knopf ruft `SaveSession` auf. |
 | `Creatures/Troll`, `Creatures/Knights` | `TickTrollCrash` bewegt den Troll nach dem Aufprall noch zurück. `PopulateRealm` ruft `ResetTroll` auf. Bei `trollFixed` übernimmt der Neuaufbau Position und Winkel aus der letzten Sturzphase. |
@@ -61,7 +61,7 @@ Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/R
 
 ## Suche im Debug-Menü
 
-Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen 94 Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md).
+Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md).
 
 ## Umsetzung des früheren Plans mit 20 Punkten
 
@@ -90,9 +90,9 @@ Die Nummern entsprechen den Abschnitten des Plans vom 28.12.2026 (im Verlauf von
 | 19 | Der König stößt die Figur auch mit Diamant im Gepäck vor das Tor, wenn sie ihn angreift. | `Story/RoyalShove` | bestehende Werte |
 | 20 | Die Zelle prallt an Himmelskörpern ab, taumelt, wird überschallschnell und schlägt mit Krater ein. Auf dem Autoplaneten: Schrottplatz mit Bagger und Kran, lebende Autos, Bettler mit Bechern, Grenze und reiche Hälfte. Beide Insassen schreien mit verzerrten Gesichtern. | `Story/CrownFlight`, `Story/CellTumble`, `World/CarPlanet`, `Rendering/Voyage`, `Rendering/PersonRendering` | Cell Tumble, Panic Faces, Scrapyard, Living Cars, Rich and Poor |
 
-## Umsetzung von KI-PLAN.md
+## Umsetzung des Plans zu Zellflug und Figuren
 
-Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md), Stand 29.12.2026.
+Die Nummern entsprechen einem früheren Stand von KI-PLAN.md im Verlauf, 29.12.2026.
 
 | Nr. | Verhalten im Spiel | Quelle | Regler |
 |---|---|---|---|
@@ -125,7 +125,7 @@ Stand 29.12.2026.
 | Abschlepphaken | Ein beschädigtes Abschleppauto fährt vor, schießt den Haken in den Ring der Zellentür und reißt sie ab. | `Story/CraneRescue` | Tow Hook |
 | Kopflandung | Der Kran dreht die Zelle kopfüber. Figur und Inuit rutschen heraus, landen auf dem Kopf, strampeln und kippen auf den Rücken. Danach folgt die Kamerafahrt mit „to be continued“. | `Story/CraneRescue` | Head Landing |
 
-## Aktueller Auftrag · Kartenmodelle
+## Früherer Auftrag · Kartenmodelle
 
 Stand 29.12.2026. `WorldModels.bytes` enthält 262 Modelle und ersetzt beim Laden die gleichnamigen älteren. Namen, Drehpunkte und Maße entsprechen den Vorgängern. Laufhöhe und Kollision rechnet der Code weiter selbst aus `H()` und den festen Hindernissen.
 
@@ -139,3 +139,20 @@ Stand 29.12.2026. `WorldModels.bytes` enthält 262 Modelle und ersetzt beim Lade
 | Fernmodelle | 32 Modelle mit angehängtem `~`, darunter alle großen Dekorationen | alle drei |
 
 Unverändert bleiben Spielfigur, Charaktere, Tiere, Kapselroboter, Terminal, Fahrzeuge und Autoplanet, Werkstatt und Wüstenzentrale (`WorkshopModels`, `VoyageModels`) sowie die Figuren-Ausrüstung mit Greifhaken, Seil, Angel, Stachel, Handschuh und Stiefeln.
+
+## Aktueller Auftrag · Känguru, Schnecke und Hologramm-Menü
+
+Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md).
+
+| Nr. | Verhalten im Spiel | Quelle | Regler |
+|---|---|---|---|
+| 1 | Die Kamera zeichnet mindestens 420 m weit und folgt größeren Leuchtweiten. Der ferne Schein der Kanister dringt durch Hügel und Wald. Einstellbar bis 5000 m. | `Rendering/Glow`, `Resources/Hologram.shader` | Breathing Canisters, Distance |
+| 2 | Das Glas mit dem Gehirn sitzt auf dem Kopf und macht jede Kopfbewegung mit. | `Creatures/Inventor`, `Creatures/SpeciesRendering` | Inventor |
+| 3 | Ein Känguru springt im Dschungel Tag und Nacht Seil. Es sieht und hört die Figur und tritt sie mit beiden Beinen weg. Von hinten reicht ein Schlag, dann liegt es k. o. da und das Seil fällt. Von vorne prallen Schläge ab. | `Creatures/Kangaroo`, `Blender/build_kangaroo.py` | Kangaroo, Kangaroo Rope |
+| 4 | Der Schuh folgt dem Schienbein, das Knie beugt sich ohne Sprünge. | `Player/Footwork` | Footwork |
+| 5 | Die Riesenschnecke greift auch rückwärts driftend an und piepst dabei. Tiere in ihrer Spur liegen kurz platt da. | `Creatures/NightCreatures`, `Creatures/NightCreatureRendering` | Snail Reverse |
+| 6 | Die Figur nimmt den Rucksack ab, das Display wirft eine schräg stehende Tafel mit erhabenen Schaltflächen in die Karte. Ohne Platz oder ohne Rucksack in der Hand schwebt die Tafel vor der Kamera. | `UI/MenuHologram`, `UI/PauseDevice`, `Resources/MenuHologram.shader` | Menu Hologram, Menus |
+| 7, 9 | Zeile **Monitor** auf der Seite Graphics. Je Bildschirm ein Monitormodell mit Namen, ein Druck verschiebt das Spiel dorthin. Die Wahl bleibt gespeichert. | `UI/Monitors`, `Blender/build_menu_touch.py` | Monitors |
+| 8 | Antippen, Wischen und Ziehen mit der rechten Hand, auch bei Tastatur und Controller. | `UI/MenuTouch` | Menu Touch |
+| 10 | Nach Apply schlägt sie 3 s lang seitlich gegen die Tafel, das Bild wackelt. | `UI/MenuTouch` | Menu Touch |
+| 11 | Vollbild aus: zwei Finger ziehen sich zusammen. Vollbild an: sie gehen auseinander. | `UI/MenuTouch` | Menu Touch |

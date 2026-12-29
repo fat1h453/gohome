@@ -132,6 +132,12 @@ public sealed partial class Fernlicht
         "bubblePop",
         "rocketHit",
         "flameFist",
+        "kangHop",
+        "kangLand",
+        "kangKick",
+        "kangOut",
+        "snailBeep",
+        "snailSquash",
     };
 
     /// <summary>Erkennt Tier- und Umgebungsklänge. "Atk" am Ende steht für den Angriffslaut einer Tierart.</summary>

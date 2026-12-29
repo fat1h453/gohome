@@ -43,6 +43,7 @@ public sealed partial class Fernlicht
         public float blockGorilla = 75f;
         public float blockLizard = 95f;
         public float blockMonkey = 100f;
+        public float blockKangaroo = 100f;
         public float blockHusky = 95f;
         public float blockRescueDog = 95f;
         public float blockBear = 80f;
@@ -278,6 +279,7 @@ public sealed partial class Fernlicht
         "gorilla" => cfg.blockGorilla,
         "lizard" => cfg.blockLizard,
         "monkey" => cfg.blockMonkey,
+        "kangaroo" => cfg.blockKangaroo,
         "husky" => cfg.blockHusky,
         "rescueDog" => cfg.blockRescueDog,
         "bear" => cfg.blockBear,
@@ -341,6 +343,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Turtle Shield", nameof(Tuning.blockGorilla), "Blocked: gorilla", "%", 0f, 100f);
         yield return Cfg("Turtle Shield", nameof(Tuning.blockLizard), "Blocked: lizard", "%", 0f, 100f);
         yield return Cfg("Turtle Shield", nameof(Tuning.blockMonkey), "Blocked: monkey", "%", 0f, 100f);
+        yield return Cfg("Turtle Shield", nameof(Tuning.blockKangaroo), "Blocked: kangaroo kick", "%", 0f, 100f);
         yield return Cfg("Turtle Shield", nameof(Tuning.blockHusky), "Blocked: husky", "%", 0f, 100f);
         yield return Cfg("Turtle Shield", nameof(Tuning.blockRescueDog), "Blocked: rescue dog", "%", 0f, 100f);
         yield return Cfg("Turtle Shield", nameof(Tuning.blockBear), "Blocked: polar bear", "%", 0f, 100f);

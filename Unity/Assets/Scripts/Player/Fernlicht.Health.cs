@@ -33,7 +33,10 @@ public sealed partial class Fernlicht
     /// </summary>
     void BeginDeath()
     {
+        bool yard = InYard;
         AbortExcursion();
+        if (yard && starOwned)
+            returnStage = YardFree; // der Kanister hilft an Ort und Stelle
         burnLeft = 0;
         if (starOwned)
         {

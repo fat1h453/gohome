@@ -158,6 +158,7 @@ public sealed partial class Fernlicht
             shown = Sat((far - 14) / 26) * Glow(cfg.glowStation, station.x, station.z);
         if (shown <= .01f || cfg.canisterHalo <= 0)
             return;
+        DrawStationBeacon(station, far, shown);
         Obj(
             "light",
             station.x,
@@ -170,6 +171,43 @@ public sealed partial class Fernlicht
                 * (1 + .1f * Sin(clock * 2.1f + station.x))
         );
     }
+
+    /// <summary>
+    /// Leuchtfeuer eines weit entfernten Kanisters. Hügel und Wald verdeckten ab etwa 120 m fast jeden Kanister, ein
+    /// größerer Leuchtabstand änderte deshalb nichts. Dieser Schein ist auch durch die Landschaft hindurch zu sehen.
+    /// </summary>
+    void DrawStationBeacon(Thing station, float far, float shown)
+    {
+        float power = cfg.canisterThrough * shown * Sat((far - cfg.canisterThroughFrom) / 40);
+        if (power <= .01f || holoMaterials == null || Aloft)
+            return;
+        if (!beaconGlow)
+        {
+            beaconGlow = new Material(holoMaterials[HoloGlow]) { hideFlags = HideFlags.HideAndDontSave };
+            beaconGlow.SetFloat("_Depth", (float)UnityEngine.Rendering.CompareFunction.Always);
+        }
+        holoBlock.Clear();
+        holoBlock.SetFloat("_Power", power * (.9f + .1f * Sin(clock * 2.1f + station.x)));
+        holoBlock.SetFloat("_FogScale", 0);
+        holoBlock.SetColor("_Tint", new Color(.25f, 1, .92f, 1));
+        Graphics.DrawMesh(
+            holoQuad,
+            Matrix4x4.TRS(
+                new Vector3(station.x, station.y + 1.15f, station.z),
+                viewCamera.transform.rotation,
+                Vector3.one * (cfg.canisterHalo * (.6f + .03f * far))
+            ),
+            beaconGlow,
+            0,
+            viewCamera,
+            0,
+            holoBlock,
+            UnityEngine.Rendering.ShadowCastingMode.Off,
+            false
+        );
+    }
+
+    Material beaconGlow;
 
     /// <summary>Leuchtabstand eines Modells für den Zeichenaufruf, null = leuchtet immer.</summary>
     MaterialPropertyBlock GlowBlock(string id)

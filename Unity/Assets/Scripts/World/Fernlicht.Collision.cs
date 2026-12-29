@@ -156,11 +156,12 @@ public sealed partial class Fernlicht
         float startA = a,
             startC = c;
         bool near = SolidsNear(a, c, radius, out int[] list, out int from, out int to);
+        List<Thing> pool = SolidPool(ref list, ref from, ref to, ref near);
         for (int pass = 0; pass < 2; pass++)
         {
             for (int j = from; j < to; j++)
             {
-                Thing o = solids[list[j]];
+                Thing o = pool[list[j]];
                 if (
                     Abs(a - o.x) > o.r + radius
                     || Abs(c - o.z) > o.r + radius
@@ -263,10 +264,11 @@ public sealed partial class Fernlicht
     )
     {
         float fraction = 1;
-        SolidsNear(a, c, Max(Abs(dx), Abs(dz)) + radius, out int[] list, out int from, out int to);
+        bool near = SolidsNear(a, c, Max(Abs(dx), Abs(dz)) + radius, out int[] list, out int from, out int to);
+        List<Thing> pool = SolidPool(ref list, ref from, ref to, ref near);
         for (int j = from; j < to; j++)
         {
-            Thing o = solids[list[j]];
+            Thing o = pool[list[j]];
             if (
                 Abs(o.x - a) > Abs(dx) + o.r + radius
                 || Abs(o.z - c) > Abs(dz) + o.r + radius

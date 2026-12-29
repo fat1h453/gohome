@@ -33,7 +33,15 @@ planet scenes, UFO, butterfly terminal, diamond, turtle shield, dragonfly,
 flight camera, cell flight and the car planet. 135 more tuning controls
 belong to them, starting with the page Wreck and Flight.
 
-The current request in KI-PLAN.md is the redesign of the whole map: ground of
+The current request in KI-PLAN.md: a kangaroo in the jungle skips with the
+rope you need for the grapple. It kicks anyone it notices. Sneak up from
+behind and punch it once. The giant snail also attacks in reverse and runs
+over animals. The pause menu is now a hologram that the backpack projects
+into the map. The character taps, swipes and pinches it with one hand. The
+Graphics page has a monitor selection. Tuning pages: Kangaroo, Kangaroo Rope,
+Snail Reverse, Menu Hologram, Menu Touch, Monitors.
+
+Before that came the redesign of the whole map: ground of
 all biomes, plants, rocks, world items, buildings, castle, reef and gorilla
 planet have new models (tuning page World Models). Layout, seeds and collision
 are unchanged. Not all checks were repeated, see BUGFIXES.md.
@@ -68,7 +76,9 @@ journey. Blender/build_heroes.py generates HeroModels.bytes: the player,
 the capsule robot and the save terminal. Blender/build_creatures.py and the
 other build scripts share beast_forms.py for the animals.
 Blender/build_vehicles.py generates VehicleModels.bytes for the car planet.
-Blender/build_world.py generates WorldModels.bytes for the map. Tools/pack_windows.py refreshes
+Blender/build_world.py generates WorldModels.bytes for the map,
+Blender/build_kangaroo.py KangarooModels.bytes and Blender/build_menu_touch.py
+TouchModels.bytes (hand and monitor of the pause menu). Tools/pack_windows.py refreshes
 Game-Build without the Unity editor by compiling the scripts and adding
 the new resources to the existing player. Use Unity-Windows-Build.cmd for a regular Unity build.
 The legacy Blender export scripts may reference the omitted browser game.

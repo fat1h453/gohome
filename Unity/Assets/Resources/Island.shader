@@ -23,6 +23,9 @@ Shader "Fernlicht/Atmosphere" {
   _Canister ("Canister fog",Float) = 0
   _SnowGlove ("Snow glove",Float) = 0
   _Chrome ("Chrome",Range(0,1)) = 0
+  _Metal ("Coloured metal",Range(0,1)) = 0
+  _MetalShine ("Metal shine",Float) = 1
+  _MetalTint ("Metal tint",Color) = (1,1,1,1)
   _Fill ("Fill light",Range(0,1)) = 0
   _FogScale ("Fog density",Float) = 1
   _EyeRange ("Glowing eye range",Float) = 45
@@ -41,7 +44,7 @@ Shader "Fernlicht/Atmosphere" {
    #pragma multi_compile __ FERN_LITE // einfache Grafik fuer Tablets, siehe Fernlicht.Quality.cs
    #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
-   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow, _DrillCut; float4 station;
+   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Metal, _MetalShine, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow, _DrillCut, _MetalTint; float4 station;
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
    float _NightLight, _Flash, _Downpour, _GlowRange, _CanisterShow, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
@@ -245,6 +248,15 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
    float low=min(col.r,min(col.g,col.b)),high=max(col.r,max(col.g,col.b));
    float metal=_Chrome*smoothstep(.45,.62,low)*(1.0-smoothstep(.10,.20,high-low));
    c=lerp(c,chromeColor(dir,norm,lightDir,mist,zenith,sun)*(.55+.5*col),metal);
+  }
+  if(_Metal>.001){
+   // Gefaerbtes Metall: Spiegelung wie Chrom, aber in der Farbe des Modells, dunkle Fugen bleiben matt
+   float3 plate=col*_MetalTint.rgb;
+   float bright=max(plate.r,max(plate.g,plate.b));
+   float3 hue=plate/max(bright,.05);
+   float3 mirror=chromeColor(dir,norm,lightDir,mist,zenith,sun);
+   float3 steel=mirror*lerp(float3(1.0,1.0,1.0),hue,.62)*(.42+.85*bright)*_MetalShine;
+   c=lerp(c,steel,_Metal*(.35+.65*smoothstep(.22,.42,bright)));
   }
   float igloo=length(pos.xz-(station.xz+float2(6.0,5.0)));
   c+=float3(.496,.21,.067)*exp(-igloo*igloo*.087)*_IglooGlow;

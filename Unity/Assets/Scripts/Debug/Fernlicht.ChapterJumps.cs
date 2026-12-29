@@ -25,7 +25,8 @@ public sealed partial class Fernlicht
             ("Cell launch",false,()=>ChapterJump(13)),
             ("Deep space",false,()=>ChapterJump(14)),
             ("Car planet",false,()=>ChapterJump(15)),
-            ("Crane rescue",false,()=>ChapterJump(16)));
+            ("Crane rescue",false,()=>ChapterJump(16)),
+            ("Scrapyard walk",InYard,()=>ChapterJump(17)));
     }
 
     void ChapterJump(int id)
@@ -121,5 +122,6 @@ public sealed partial class Fernlicht
         CourtPhase(MagicScene);
         CourtPhase(id==13?LaunchScene:id==14?SpaceScene:id==16?SkidScene:FinalScene);
         TickCourt(0);
+        if (id==17) OpenYard();
     }
 }

@@ -606,10 +606,10 @@ public sealed partial class Fernlicht
             "Your Majesties! I just want to go home."
         ),
         (
-            "feedback.monkey",
+            "feedback.kangaroo",
             TextFeedback,
-            "Monkey loot (voice)",
-            "That inventor monkey had a rope! He must have built the gorilla's jump boots, too."
+            "Kangaroo loot (voice)",
+            "Out cold! Sorry, kangaroo. I need that jump rope more than you do."
         ),
         (
             "feedback.boots",
@@ -764,6 +764,8 @@ public sealed partial class Fernlicht
         ("options.limit", TextOptions, "Frame rate limit", "FPS limit"),
         ("options.fps", TextOptions, "Frame rate", "{0} FPS"),
         ("options.unlimited", TextOptions, "No frame rate limit", "Unlimited"),
+        ("options.monitor", TextOptions, "Monitor", "Monitor"),
+        ("options.monitorName", TextOptions, "Monitor without a name", "Display {0}"),
         ("options.lite", TextOptions, "Simple graphics", "Simple graphics"),
         (
             "options.liteNote",

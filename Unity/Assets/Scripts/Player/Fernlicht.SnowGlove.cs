@@ -26,6 +26,29 @@ public sealed partial class Fernlicht
         System.Array.Resize(ref materials, questMaterial + 1);
         materials[questMaterial] = new Material(materials[0]);
         materials[questMaterial].SetFloat("_Fill", .42f);
+        metalMaterial = materials.Length;
+        System.Array.Resize(ref materials, metalMaterial + 1);
+        materials[metalMaterial] = new Material(materials[0]);
+    }
+
+    int metalMaterial; // spiegelnder Panzer des Schildkrötenschilds
+    bool renderingMetal;
+
+    /// <summary>Metall in der Farbe des Modells. Regler: Debug-Seite "Turtle Shield".</summary>
+    Material ShieldMetal()
+    {
+        Material metal = materials[metalMaterial];
+        metal.SetFloat("_Metal", Sat(cfg.shieldMetal));
+        metal.SetFloat("_MetalShine", cfg.shieldShine);
+        metal.SetColor(
+            "_MetalTint",
+            Color.Lerp(
+                Color.white,
+                Color.HSVToRGB(Mathf.Repeat(cfg.shieldMetalHue / 360, 1), Sat(cfg.shieldMetalColor), 1),
+                Sat(cfg.shieldMetalColor * 2)
+            )
+        );
+        return metal;
     }
 
     /// <summary>Material der Modelle aus QuestModels.bytes: kitGlow leuchtet, alle anderen kit-Modelle nicht.</summary>
@@ -80,8 +103,8 @@ public sealed partial class Fernlicht
     {
         bool putting = gesture == GestureGlove || gesture == GestureUnglove;
         float pulled = putting ? GlovePulled(gestureClock / gestureSeconds[gesture]) : 1;
-        if (!laser || !GloveReady() && !putting || pulled < .1f)
-            return;
+        if (!laser || !GloveReady() && !putting || pulled < .1f || TouchBlend > 0)
+            return; // am Hologramm tippt die bloße Hand
         Arm arm = arms[1];
         float swing = arm.swing.at + arm.elbow.at,
             spread = arm.spread.at;

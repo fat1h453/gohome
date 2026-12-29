@@ -30,8 +30,8 @@ public sealed partial class Fernlicht
         lensMaterial.SetFloat(
             "_Strength",
             characterEditorOpen ? 0
-                : InRealm ? screenEffects * cfg.realmRim
-                : screenEffects
+                : (InRealm ? screenEffects * cfg.realmRim : screenEffects)
+                    * (1 - cfg.menuRimOff * menuSeen) // freie Sicht auf das Hologramm
         );
         lensMaterial.SetFloat("_Phase", clock);
         lensMaterial.SetFloat("_Aspect", aspect);

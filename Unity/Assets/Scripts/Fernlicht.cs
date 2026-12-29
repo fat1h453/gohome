@@ -458,6 +458,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "FarModels",
                 "QuestModels",
                 "NightModels",
+                "KangarooModels",
                 "MenuModels",
                 "SagaModels",
                 "RealmModels",
@@ -468,7 +469,9 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "WorkshopModels",
                 "VoyageModels",
                 "VehicleModels", // Bewohner des Autoplaneten, ersetzt die einfachen Formen aus VoyageModels
+                "ScrapyardModels", // Zaun, Autoleichen und Schrott auf dem Autoplaneten
                 "HeroModels", // Spielfigur, Kapselroboter und Terminal, muss zuletzt kommen
+                "TouchModels", // Zeigehand und Monitor für das Hologramm-Menü, eigene Namen
             }
         )
         {
@@ -528,6 +531,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             Destroy(padPrompt);
         ReleaseHud();
         ReleaseTerminal();
+        ReleaseMenuHologram();
         ReleaseDigitalFont();
         if (shadowMap)
         {
@@ -660,7 +664,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
         if (viewCamera)
             viewCamera.farClipPlane = Mathf.Max(
-                420,
+                cfg.cameraFar,
                 StationSight + 60,
                 cfg.seeSky + 60,
                 cfg.seeLand + 60

@@ -29,7 +29,42 @@ public sealed partial class Fernlicht
         Sound("shieldBlock", .75f * cfg.blockVolume);
         Sound("turtleSqueak", .35f * cfg.turtleVolume);
         Vector3 at = Vector3.Lerp(HeroPoint + Vector3.up * 1.1f, from, .3f);
-        Burst(at.x, at.y, at.z, "kitGlowSpark", Whole(cfg.blockSparks), .07f);
+        BlockFlash(at);
+    }
+
+    float blockTime = 9; // Sekunden seit dem letzten abgefangenen Schlag
+    Vector3 blockAt; // dort traf er den Schild
+
+    /// <summary>Farbe des Blockeffekts, ab Werk das Grün der Schildkröte.</summary>
+    Color BlockColor =>
+        Color.HSVToRGB(Mathf.Repeat(cfg.blockHue / 360, 1), Sat(cfg.blockSaturation), 1);
+
+    /// <summary>Grüne Funken und eine grüne Welle über dem Panzer.</summary>
+    void BlockFlash(Vector3 at)
+    {
+        blockTime = 0;
+        blockAt = at;
+        Burst(at.x, at.y, at.z, "turtSpark", Whole(cfg.blockSparks), .07f * cfg.blockSparkSize);
+    }
+
+    /// <summary>Zeichnet die Welle: Der Panzer leuchtet grün auf, sein Umriss dehnt sich aus und verblasst.</summary>
+    void DrawBlockFlash()
+    {
+        float span = Max(.05f, cfg.blockFade),
+            t = blockTime / span;
+        if (t >= 1 || cfg.blockGlow <= 0 || holoMaterials == null)
+            return;
+        float power = cfg.blockGlow * Sq(1 - t) * (flashes ? 1 : .5f);
+        if (meshes.TryGetValue("turtShell", out Mesh shell))
+            for (int i = 0; i < 2; i++)
+                DrawHolo(
+                    HoloShell,
+                    shell,
+                    shieldMatrix * Matrix4x4.Scale(Vector3.one * (1.04f + (mild ? .1f : .55f) * (i + .4f) * Curve(t))),
+                    power * (i == 0 ? .9f : .45f),
+                    BlockColor
+                );
+        DrawGlow(Vector3.Lerp(shieldAt, blockAt, .5f), .7f + 1.5f * t, .8f * power, BlockColor);
     }
 
     static string FolkSpecies(Folk f) =>

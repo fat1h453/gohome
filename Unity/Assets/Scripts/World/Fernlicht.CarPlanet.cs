@@ -34,6 +34,9 @@ public sealed partial class Fernlicht
             _ => new LiveBody(.6f, .6f, 2.1f, .86f), // Sportwagen
         };
 
+    /// <summary>Größere Augen rücken nach vorn, damit sie nicht in die Karosserie wachsen.</summary>
+    float EyeShift(LiveBody face) => .1f * face.size * (cfg.carEyes - 1);
+
     Vector3 CarFloor => LandingSpot - Vector3.up * (1.14f * PodScale + Max(0, cfg.podLandY));
     float BorderX => cfg.borderAt;
     float GateZ => 9;
@@ -49,7 +52,7 @@ public sealed partial class Fernlicht
             return;
         hornWait = Max(1, cfg.hornEvery) * BetweenTimes(.7f, 1.3f);
         // Arme Autos hupen müde, drüben heult ein Sportwagen auf
-        bool rich = Whole(courtClock) % 2 == 0;
+        bool rich = Whole(clock) % 2 == 0;
         Cue(ExtraSound.CarHorn, rich ? "sportMotor" : "carHorn", CarFloor + new Vector3(rich ? BorderX + 6 : -4, 1, 4));
     }
 
@@ -76,16 +79,17 @@ public sealed partial class Fernlicht
             eyes = shape.size * cfg.carEyes;
         for (int s = shape.eye.x == 0 ? 1 : -1; s <= 1; s += 2)
         {
-            var place = new Vector3(s * shape.eye.x, shape.eye.y, shape.eye.z);
+            var place = new Vector3(s * shape.eye.x, shape.eye.y, shape.eye.z + EyeShift(shape));
             Vector3 aim = body.inverse.MultiplyPoint3x4(look) - place;
             float side = Mathf.Clamp(Mathf.Atan2(aim.x, Max(.1f, aim.z)) * Mathf.Rad2Deg, -34, 34),
                 high = Mathf.Clamp(Mathf.Atan2(aim.y, Max(.4f, Dist(aim.x, aim.z))) * Mathf.Rad2Deg, -22, 26);
-            parent = body * Matrix4x4.TRS(place, Quaternion.Euler(-high, side, 0), new Vector3(eyes, eyes * Max(.08f, blink), eyes));
+            parent = body * Matrix4x4.TRS(place, Quaternion.Euler(-high, side, 0), Vector3.one * eyes);
             Put("carEye", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-            // Traurige Lider hängen außen, stolze sinken lässig
+            // Das Lid ist eine Kugelschale um den Augapfel und dreht sich um dessen Mitte, so stößt es nie an ihn. Traurige
+            // Lider hängen außen, stolze sinken lässig. Geschlossen liegt die Kante weit unten.
             float slant = shape.eye.x == 0 ? 0 : s * mood * 20,
-                droop = mood < 0 ? .02f : .05f;
-            parent = body * Matrix4x4.TRS(place + Vector3.up * (-droop * eyes), Quaternion.Euler(mood < 0 ? 8 : 16, 0, slant), Vector3.one * eyes);
+                lid = Lerp(70, mood < 0 ? -cfg.lidSad : -cfg.lidProud, blink);
+            parent = body * Matrix4x4.TRS(place, Quaternion.Euler(0, 0, slant) * Quaternion.Euler(lid, 0, 0), Vector3.one * eyes);
             Put("carLid", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
         if (model == "junkPlane")
@@ -119,8 +123,8 @@ public sealed partial class Fernlicht
     void DrawCarPlanet()
     {
         Vector3 floor = CarFloor,
-            me = podCentre;
-        bool hit = courtScene > DescentScene;
+            me = InYard ? HeroPoint + Vector3.up * 1.5f : podCentre;
+        bool hit = courtScene > DescentScene || InYard;
         ExtraPiece("motorLand", floor + Vector3.down * .16f, Quaternion.identity, Vector3.one);
         ExtraPiece("scrapField", floor + new Vector3(BorderX - 31, .02f, 20), Quaternion.identity, Vector3.one);
         ExtraPiece("richField", floor + new Vector3(BorderX + 15.8f, .02f, 20), Quaternion.identity, new Vector3(.5f, 1, 1));
@@ -146,6 +150,7 @@ public sealed partial class Fernlicht
             }
         }
         ParkVehicles();
+        DrawYard(floor);
         DrawScrapyard(floor);
         DrawPoorFolk(floor, me);
         DrawBorder(floor);
@@ -178,7 +183,7 @@ public sealed partial class Fernlicht
     {
         foreach (Parked p in parked)
         {
-            if (p.crowd == Crowd.Rich)
+            if (p.crowd == Crowd.Rich || p.crowd == Crowd.Dead)
                 continue;
             bool bike = p.model == "motorBike";
             float lift = bike ? cfg.bikeSetY : p.model == "bigRig" ? cfg.truckSetY : p.model == "rideToy" ? cfg.toySetY : cfg.carSetY;
@@ -200,15 +205,22 @@ public sealed partial class Fernlicht
         }
         // Eine Rostlaube versucht es immer wieder an der Grenze
         float q = Mathf.Repeat(clock / Max(4, cfg.borderTry), 1);
+        var (rover, roverTurn) = BorderRover();
+        DrawLiveCar("littleCar", floor + rover, roverTurn, -1, 77, floor + new Vector3(BorderX + 10, 2, GateZ), q > .32f && q < .6f ? .05f * Abs(Sin(clock * 11)) : 0);
+    }
+
+    /// <summary>Platz und Drehung der Rostlaube, relativ zu CarFloor.</summary>
+    (Vector3 at, float turn) BorderRover()
+    {
+        float q = Mathf.Repeat(clock / Max(4, cfg.borderTry), 1);
         float drive = q < .3f ? Smooth01(q / .3f) : q < .62f ? 1 : 1 - Smooth01((q - .62f) / .3f),
             turnBack = q < .62f ? 0 : 180 * Smooth01((q - .62f) / .1f) - 180 * Smooth01((q - .94f) / .06f);
-        Vector3 car = floor + new Vector3(Lerp(BorderX - 13, BorderX - 4.4f, drive), 0, GateZ);
-        DrawLiveCar("littleCar", car, 90 + turnBack, -1, 77, floor + new Vector3(BorderX + 10, 2, GateZ), q > .32f && q < .6f ? .05f * Abs(Sin(clock * 11)) : 0);
+        return (new Vector3(Lerp(BorderX - 13, BorderX - 4.4f, drive), 0, GateZ), 90 + turnBack);
     }
 
     void DrawBorder(Vector3 floor)
     {
-        for (int i = -4; i < 9; i++)
+        for (int i = -5; i < 9; i++)
         {
             float z = GateZ + 6.5f * (i + .5f) * .96f + (i < 0 ? -.7f : .7f);
             if (Abs(z - GateZ) > 3.3f)

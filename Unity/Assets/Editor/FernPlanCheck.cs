@@ -333,6 +333,7 @@ public static partial class FernGear
     /// <summary>20: Wurf, Zusammenstöße, wachsende Drehung, Überschall, Krater und stabiles Schlussbild.</summary>
     static void PlanCell(Action<bool, string> expect)
     {
+        Put(cfg, "yardOpen", 0f); // hier zählt das frühere, ruhende Schlussbild
         Call("ChapterJump", 13);
         float spinAtFirst = 0,
             fastest = 0,

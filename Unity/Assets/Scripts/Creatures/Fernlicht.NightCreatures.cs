@@ -46,6 +46,8 @@ public sealed partial class Fernlicht
         public float jolt; // Restzeit eines Stoßes: Aufprall oder Überrollen
         public float laugh; // Jeti: Restzeit des Lachens
         public int sent; // Tintenfisch: Blasen dieses Angriffs
+        public bool reverse; // Schnecke: greift rückwärts an
+        public float back; // Anteil des Schulterblicks dabei
         public bool moving; // Jeti: gräbt sich ein, um bei der Figur wieder aufzutauchen
     }
 
@@ -198,6 +200,8 @@ public sealed partial class Fernlicht
     void CalmDown(Animal e)
     {
         NightState n = e.night;
+        if (e.kind == KindSnail)
+            PickGear(n);
         e.wind = 0;
         n.phase = NightCalm;
         n.time = 0;
@@ -332,11 +336,11 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Zählt das Ausholen herunter und richtet das Tier aus. Liefert true, wenn der Schlag beginnt.</summary>
-    bool TickWindup(Animal e, float turn, float dt)
+    bool TickWindup(Animal e, float turn, float dt, float offset = 0)
     {
         NightState n = e.night;
         if (n.time < NightAimed * n.span)
-            TurnTo(e, Atan2(x - e.x, z - e.z), turn, dt);
+            TurnTo(e, Atan2(x - e.x, z - e.z) + offset, turn, dt);
         e.wind = Max(0, n.span - n.time);
         return n.time >= n.span;
     }
@@ -589,7 +593,11 @@ public sealed partial class Fernlicht
     )
     {
         NightState n = e.night;
-        var way = new Vector2(Sin(e.dir), Cos(e.dir));
+        // Rückwärts: Das Heck zeigt zur Figur, alles andere läuft gleich
+        float heading = n.reverse ? -1 : 1,
+            rear = n.reverse ? 3.1415927f : 0;
+        n.back = Mathf.MoveTowards(n.back, n.reverse && e.angry ? 1 : 0, dt * 2.5f);
+        var way = new Vector2(Sin(e.dir), Cos(e.dir)) * heading;
         float push = 0, // Antrieb in Blickrichtung (m/s)
             pull = 2.6f, // so schnell nimmt sie das Tempo auf
             grip = 3.4f; // so schnell endet das Rutschen zur Seite
@@ -599,9 +607,9 @@ public sealed partial class Fernlicht
             // Bremse getreten, die Ketten drehen durch
             pull = 7;
             grip = 8;
-            n.spinRate = Lerp(n.spinRate, 46, dt * 4);
+            n.spinRate = Lerp(n.spinRate, 46 * heading, dt * 4);
             Smoke(e, .07f, dt);
-            if (TickWindup(e, 3.4f, dt))
+            if (TickWindup(e, 3.4f, dt, rear))
             {
                 Enter(n, NightStrike, cfg.snailChargeTime);
                 SoundAt("tireDrift", .8f, e.x, e.y + .5f, e.z);
@@ -610,8 +618,8 @@ public sealed partial class Fernlicht
         }
         else if (n.phase == NightStrike)
         {
-            TurnTo(e, Atan2(x - e.x, z - e.z), dis > 3 ? cfg.snailSteer : 0, dt);
-            push = cfg.snailCharge;
+            TurnTo(e, Atan2(x - e.x, z - e.z) + rear, dis > 3 ? cfg.snailSteer : 0, dt);
+            push = cfg.snailCharge * (n.reverse ? -cfg.snailReverseSpeed : 1);
             pull = 6;
             grip = 6;
             Smoke(e, .12f, dt);
@@ -628,7 +636,10 @@ public sealed partial class Fernlicht
             grip = .9f;
             Smoke(e, .06f, dt);
             if (n.time >= n.span)
+            {
                 Enter(n, NightCalm, 0);
+                PickGear(n);
+            }
         }
         else
         {
@@ -636,6 +647,13 @@ public sealed partial class Fernlicht
             float bearing = Atan2(goal.x - e.x, goal.y - e.z);
             float off = Abs(Delta(bearing - e.dir));
             push = (e.angry ? species.speed : species.stroll) * rush;
+            // Im Rückwärtsgang dreht sie der Figur das Heck zu
+            bool backs = n.reverse && e.angry && !(dis < 4.2f && e.timer > 0);
+            if (backs)
+            {
+                bearing += rear;
+                off = Abs(Delta(bearing - e.dir));
+            }
             // Zu nah zum Anfahren: Ohne neuen Anlauf bliebe sie für immer in der Figur stehen
             if (e.angry && dis <= 2.2f && e.timer <= 0)
                 e.timer = 1.2f;
@@ -656,10 +674,12 @@ public sealed partial class Fernlicht
             )
             {
                 BeginWindup(e, species, nightLevel);
+                if (n.reverse)
+                    SoundAt("snailBeep", cfg.snailBeep, e.x, e.y + 1, e.z);
                 return;
             }
             // Wie ein Panzer: erst auf der Stelle drehen, die Ketten laufen gegeneinander, dann geradeaus anfahren
-            push *= Sat((cfg.snailPivot - off) / Max(.1f, cfg.snailPivot * .6f));
+            push *= Sat((cfg.snailPivot - off) / Max(.1f, cfg.snailPivot * .6f)) * (backs ? -cfg.snailReverseSpeed : 1);
             TurnTo(e, bearing, cfg.snailTurn * cfg.turnRate, dt);
             pull = 1.7f;
             grip = cfg.snailGrip * 9; // Ketten rutschen nicht zur Seite
@@ -667,6 +687,7 @@ public sealed partial class Fernlicht
                 push *= .3f;
         }
         Drive(index, e, species, push, pull, grip, dt, out float moved);
+        RunOverAnimals(index, e, n);
         float along = Vector2.Dot(n.speed, new Vector2(Sin(e.dir), Cos(e.dir)));
         float turned = Delta(e.dir - oldDir) / dt;
         if (n.phase != NightWindup)
@@ -705,9 +726,54 @@ public sealed partial class Fernlicht
                 n.speed *= -.3f;
                 shake = Max(shake, .16f * Sat(1 - dis / 16));
                 SoundAt("thump", .8f, e.x, e.y + 1, e.z);
-                GroundPuff(e, 14, .2f, -1);
+                GroundPuff(e, 14, .2f, -heading);
                 StartDrift(e, 1.9f);
             }
+        }
+    }
+
+    /// <summary>Entscheidet nach jedem Angriff, ob sie den nächsten vorwärts oder im Rückwärtsgang fährt.</summary>
+    void PickGear(NightState n) => n.reverse = Rand(0, 1) < cfg.snailReverse;
+
+    /// <summary>
+    /// Die Schnecke achtet nicht auf andere Tiere: Wer ihr im Weg steht, wird platt gefahren und flieht danach in den
+    /// Boden. Verschont bleiben Freunde, Gorilla, Erfinder und der Träger des Seils, damit keine Quest darunter leidet.
+    /// </summary>
+    void RunOverAnimals(int index, Animal e, NightState n)
+    {
+        float speed = n.speed.magnitude;
+        if (cfg.snailSquash < .5f || speed < cfg.snailSquashSpeed)
+            return;
+        Vector2 way = n.speed / speed;
+        for (int i = 0; i < creatures.Count; i++)
+        {
+            Animal other = creatures[i];
+            if (
+                i == index
+                || other.health <= 0
+                || other.night != null
+                || other.kind is KindFish or KindShark or KindWasp or KindBird or KindGorilla
+                || other == inventor
+                || other == ropeCarrier
+                || Peaceful(other)
+                || Abs(other.y - e.y) > 1
+            )
+                continue;
+            float dx = other.x - e.x,
+                dz = other.z - e.z,
+                ahead = dx * way.x + dz * way.y,
+                beside = Abs(dx * way.y - dz * way.x);
+            if (ahead < -.4f || ahead > cfg.snailSquashReach || beside > .95f)
+                continue;
+            other.health = 0;
+            other.flat = true;
+            other.wind = other.recovery = 0;
+            other.death = BurrowSeconds + cfg.snailFlat;
+            StartRespawn(other);
+            n.jolt = Max(n.jolt, .4f);
+            SoundAt("snailSquash", cfg.snailSquashVolume, other.x, other.y + .4f, other.z);
+            SoundAt(other.id, .5f, other.x, other.y + .5f, other.z);
+            Burst(other.x, other.y + .3f, other.z, "coal", 10, .1f);
         }
     }
 
@@ -715,6 +781,8 @@ public sealed partial class Fernlicht
     {
         NightState n = e.night;
         n.side = Delta(Atan2(x - e.x, z - e.z) - e.dir) < 0 ? -1 : 1;
+        if (n.reverse)
+            n.side = -n.side; // wirft die Schnauze herum wie bei einer Rückwärtswende
         Enter(n, NightReturn, span);
         SoundAt("tireDrift", .6f, e.x, e.y + .5f, e.z);
     }

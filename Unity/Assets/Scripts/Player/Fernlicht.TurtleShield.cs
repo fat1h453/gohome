@@ -99,6 +99,7 @@ public sealed partial class Fernlicht
             Sound("turtleSqueak", .25f * cfg.turtleVolume);
         shieldUp = Mathf.MoveTowards(shieldUp, front ? 1 : 0, dt / Max(.05f, cfg.shieldRaise));
         shieldJolt = Max(0, shieldJolt - dt * 2.2f);
+        blockTime += dt;
     }
 
     /// <summary>Der linke Arm hält den Schild vor den Körper.</summary>
@@ -149,6 +150,7 @@ public sealed partial class Fernlicht
         shieldAt = shieldMatrix.GetColumn(3);
         DrawTurtle(shieldMatrix, 1 + .8f * raised);
         DrawMagnetOnShield();
+        DrawBlockFlash();
         parent = torso;
     }
 
@@ -158,7 +160,9 @@ public sealed partial class Fernlicht
         Matrix4x4 before = parent;
         float t = clock * cfg.turtleKick * (.7f + .5f * lively);
         parent = at;
+        renderingMetal = true; // der Panzer ist aus Metall, deshalb hält der Magnet daran
         Put("turtShell", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        renderingMetal = false;
         // Der Kopf streckt sich, schaut sich um und zuckt zurück
         float peek = .5f + .5f * Sin(t * .9f),
             shy = Curve(Sat(Sin(t * .37f) * 5 - 3.6f));

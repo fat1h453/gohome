@@ -162,6 +162,11 @@ public sealed partial class Fernlicht
         {
             TickCarWorld(dt);
             PoseRescue();
+            if (WakeScene)
+            {
+                TickWake(dt);
+                if (InYard) return; // ab jetzt gehört die Figur dem Spieler
+            }
         }
         if (courtScene>=LaunchScene && courtScene<RescueScene) PodPhysics(dt);
         TickCellFire();

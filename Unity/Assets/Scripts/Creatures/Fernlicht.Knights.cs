@@ -34,6 +34,8 @@ public sealed partial class Fernlicht
         public int kind;
         public int look; // Kleid der Adeligen, sonst 0
         public int role;
+        public bool offPost; // Büffel: nicht an seinem Platz am Schießstand oder nicht zur Scheibe gedreht
+        public float postTime; // so lange ist er schon auf dem Rückweg (s)
         public int index; // Nummer am Schießstand oder Partner im Kampf (0 oder 1)
         public Vector3 at;
         public Vector3 before;
@@ -251,7 +253,7 @@ public sealed partial class Fernlicht
                         Spar(f, dt);
                         break;
                     case RoleRange:
-                        ShootTargets(f);
+                        ShootTargets(f, dt);
                         break;
                     case RoleTorch:
                         AimFireTree(f, dt);
@@ -400,7 +402,55 @@ public sealed partial class Fernlicht
             SoundAt("swordSwing", .35f * cfg.realmVolume, f.at.x, f.at.y + 1.4f, f.at.z);
     }
 
-    float DrillTime(Folk f) => Mathf.Repeat(clock + f.index * 2.9f, DrillSeconds);
+    /// <summary>Zeit im Durchgang. Abseits seines Platzes steht der Büffel mit leeren Händen da.</summary>
+    float DrillTime(Folk f) => f.offPost ? 0 : Mathf.Repeat(clock + f.index * 2.9f, DrillSeconds);
+
+    /// <summary>
+    /// Führt den Büffel nach einem Gegenangriff an seinen Platz zurück und dreht ihn zur Scheibe. Erst zu Beginn des
+    /// nächsten Durchgangs zieht er wieder. Liefert true, solange er damit beschäftigt ist.
+    /// </summary>
+    bool ReturnsToRange(Folk f, float dt)
+    {
+        const float toTarget = 1.5707963f;
+        float a = RealmX + 9.4f - f.at.x,
+            c = RangeTarget(f.index).z - f.at.z,
+            far = Dist(a, c),
+            speed = 0;
+        f.postTime = far > .12f ? f.postTime + dt : 0;
+        if (far > .12f)
+        {
+            f.offPost = true;
+            float home = Atan2(a, c);
+            if (far > .5f)
+            {
+                f.dir += Delta(home - f.dir) * Sat(dt * cfg.rangeTurn);
+                speed = cfg.rangeWalk * Sat(1.3f - Abs(Delta(home - f.dir)));
+            }
+            else // die letzten Schritte geht er schon mit Blick zur Scheibe
+            {
+                f.dir += Delta(toTarget - f.dir) * Sat(dt * cfg.rangeTurn);
+                speed = Min(cfg.rangeWalk, far * 3 + .15f);
+            }
+            StepFolk(f, home, Min(speed, far / dt), dt);
+            // Versperrt ihm jemand dauerhaft den Weg, steht er trotzdem wieder an seinem Platz
+            if (f.postTime > 12 && D(f.at.x, f.at.z) > 3)
+            {
+                f.at.x += a;
+                f.at.z += c;
+            }
+        }
+        else
+            f.dir += Delta(toTarget - f.dir) * Sat(dt * cfg.rangeTurn);
+        f.pace = Lerp(f.pace, speed, dt * 9);
+        f.walked += f.pace * dt;
+        if (f.pace < .02f)
+            f.pace = 0;
+        if (Abs(Delta(toTarget - f.dir)) > .06f)
+            f.offPost = true;
+        else if (far <= .12f && Mathf.Repeat(clock + f.index * 2.9f, DrillSeconds) < .5f)
+            f.offPost = false;
+        return f.offPost;
+    }
 
     /// <summary>Welcher der sechs Schüsse zuletzt fiel (0 bis 5) und wie lange er her ist. -1 = keiner.</summary>
     static int LastShot(float drill, out float since)
@@ -414,8 +464,10 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Die Büffel ziehen, schießen sechsmal abwechselnd links und rechts und wirbeln die Revolver ein.</summary>
-    void ShootTargets(Folk f)
+    void ShootTargets(Folk f, float dt)
     {
+        if (ReturnsToRange(f, dt))
+            return;
         float drill = DrillTime(f);
         int shot = LastShot(drill, out float since);
         if (shot < 0 || since >= 1 / 90f)

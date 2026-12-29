@@ -61,6 +61,7 @@ public static partial class FernGear
         Set("state", 1);
         Call("Spawn");
         Set("fade", 0f);
+        Put(cfg, "yardOpen", 0f); // hier zählt das ruhende Schlussbild, das Aufstehen prüft FernHolo.Wake
         Call("ChapterJump", 16);
         Until(20, () => (int)Get("courtScene") == 8);
     }

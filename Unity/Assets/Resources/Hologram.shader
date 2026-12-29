@@ -3,7 +3,7 @@
 Shader "Fernlicht/Hologram" {
  Properties {
   _MainTex ("Digits",2D) = "black" {}
-  _Mode ("0 screen, 1 text, 2 light cone, 3 button, 4 glow, 5 spark",Float) = 0
+  _Mode ("0 screen, 1 text, 2 light cone, 3 button, 4 glow, 5 spark, 6 steam, 7 shell",Float) = 0
   _Power ("Brightness",Range(0,4)) = 1
   _Phase ("Time",Float) = 0
   _Flicker ("Flicker",Range(0,3)) = 1
@@ -11,6 +11,7 @@ Shader "Fernlicht/Hologram" {
   _FogScale ("Fog density",Float) = 1
   _Tint ("Tint",Color) = (1,1,1,1)
   _Size ("Screen size",Vector) = (2,1.2,0,0)
+  [HideInInspector] _Depth ("Depth test",Float) = 4
   [HideInInspector] _To ("To",Float) = 10
   [HideInInspector] _Write ("Write",Float) = 0
  }
@@ -19,6 +20,7 @@ Shader "Fernlicht/Hologram" {
   Pass {
    Blend One [_To]
    ZWrite [_Write]
+   ZTest [_Depth]
    Cull Off
    CGPROGRAM
    #pragma vertex vert
@@ -93,6 +95,21 @@ Shader "Fernlicht/Hologram" {
     if(_Mode<4.5){ // runder Schein
      float g=saturate(1.0-length(r)); 
      return float4(_Tint.rgb*g*g*_Tint.a*power,0.0);
+    }
+    if(_Mode>6.5){ // Huelle: am Umriss hell, in der Mitte durchsichtig
+     float3 n=normalize(cross(ddx(i.world),ddy(i.world))+1e-7);
+     float face=abs(dot(n,normalize(_WorldSpaceCameraPos-i.world)));
+     return float4(_Tint.rgb*(.22+.95*pow(1.0-face,1.6))*power,0.0);
+    }
+    if(_Mode>5.5){ // Dampf: weiche, ausgefranste Wolke, _Press ist ihr Startwert
+     float2 s=i.uv*3.1+_Press+float2(0.0,-_Phase*.22), c0=floor(s), f=frac(s); f=f*f*(3.0-2.0*f);
+     float a=lerp(lerp(hash(c0),hash(c0+float2(1,0)),f.x),lerp(hash(c0+float2(0,1)),hash(c0+1.0),f.x),f.y);
+     float2 s2=s*2.3+7.1, c1=floor(s2), g=frac(s2); g=g*g*(3.0-2.0*g);
+     float b=lerp(lerp(hash(c1),hash(c1+float2(1,0)),g.x),lerp(hash(c1+float2(0,1)),hash(c1+1.0),g.x),g.y);
+     float puff=smoothstep(0.0,.75,1.0-length(r)-.42*(.62*a+.38*b));
+     // Am Boden und dicht vor der Kamera loest sich die Wolke auf
+     puff*=saturate(i.world.y*2.2)*saturate((dist-.8)*.6)*saturate(power);
+     return float4(_Tint.rgb*(.86+.2*a)*puff,puff);
     }
     // Funke: Strich mit hellem Kopf
     float body=saturate(1.0-abs(r.x))*smoothstep(-1.0,.7,r.y)*(1.0-smoothstep(.8,1.0,r.y));

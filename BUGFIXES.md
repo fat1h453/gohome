@@ -6,6 +6,34 @@
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand zu Känguru, Schnecke und Hologramm-Menü
+
+29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.Glow` | Kanister jenseits von 120 m erscheinen bei höherer Glow distance, vorher ohne Wirkung |
+| `FernHolo.Ape` | Glas sitzt in vier Haltungen auf dem Kopf |
+| `FernHolo.Shoes` | Abstand des Schuhs vom geplanten Fußpunkt im Mittel höchstens 0,2 cm. Beim Gehen höchstens 0,5 cm, beim Rennen 4,2 cm, geduckt 4,8 cm in einzelnen Bildern |
+| `FernHolo.Kangaroo` | Tritt wirft 8,2 m weit. Schlag von vorne prallt ab, von hinten reicht einer. Seil fällt. Es springt nachts weiter, das Seil läuft 6 cm über dem Boden durch |
+| `FernHolo.Snail` | Angriffe im Rückwärtsgang treffen, eine Eidechse wird überfahren |
+| `FernHolo.Menu`, auch mit Schneeanzug | Maus trifft die Tafel ohne Abweichung, alle Gesten, Auswahl des dritten Monitors mit einem Druck, Schlagen endet 2,92 s nach Apply. Das Spiel steht dabei |
+| `FernUi.Run` | Ohne Fehler, jedes Element der Optionen und aller 101 Seiten im Debug-Menü mit dem Steuerkreuz erreichbar |
+| `FernMenu.Run` | Bilder der Fahrt bei 1280 × 800 und 1920 × 1080 angesehen, auch reduzierte Bewegung und Beenden |
+| `CheckQuestAlone`, `CheckTaleAlone`, `CheckActsAlone`, `CheckJourneyAlone`, `CheckSagaAlone`, `CheckPlanAlone`, `CheckVoyageAlone`, `CheckCapsuleAlone`, `CheckCellAlone`, `CheckRescueAlone`, `CheckGaitAlone` | Ohne Fehler |
+| `FernBlows`, `FernWild`, `FernEnding`, `FernNight` und `FernTerminal`, je `CheckAlone` | Ohne Fehler |
+| `FernCheck.Run` | Letzter Lauf mit einer Meldung: „der Jeti wartet die kürzeste Zeit nicht ab“. Sie steht schon in älteren Prüfständen und fehlte im Lauf davor, hängt also am Zufall. Ursache nicht untersucht. Alle fünf Referenzwelten stimmen |
+| `Game-Build/` | Regulär mit `FernBuild.Windows` gebaut, 20 s mit `-batchmode` gestartet, keine Skriptfehler im Protokoll. Mit `-nographics` meldet jeder Build Fehler beim Zeichnen, auch der vorige |
+| Hologramm im Windows-Player | Mit einem getrennten Testbuild fotografiert, 1280 × 800: Tafel richtig herum und lesbar, drei echte Monitore mit Namen. 120 Bilder/s am eingestellten Limit auf dem Entwicklungsrechner |
+
+Dabei gefunden und behoben:
+
+- Das Känguru stand in manchen Welten direkt vor einem Hindernis, von hinten kam niemand heran. Es sucht jetzt einen freien Platz. In 20 geprüften Welten gibt es immer eines, der Abstand zum nächsten Hindernis beträgt 1,5 bis 6,5 m.
+- Seitliche Schritte mit dem Steuerkreuz sprangen im Debug-Menü teils in eine andere Zeile. Sie bleiben jetzt zuerst in derselben.
+- Im Editor war das Bild der Optionen bei skalierter Windows-Anzeige zu groß. Der Build war nicht betroffen.
+
+**Offen.** Bildzeit, Bedienung und Proton auf einem Steam Deck, Wechsel zwischen echten Monitoren samt gespeicherter Wahl, die neuen Klänge anhören, ein Durchlauf von Hand. `FernGear.Run`, `FernSoak` und `FernPerf` liefen nicht.
+
 ## Prüfstand zur Neugestaltung der Karte
 
 29.12.2026, Unity 6000.3.10f1 unter Windows, stumm. Auf Wunsch wurden nach dem ersten Lauf von `FernCheck.Run` keine weiteren automatischen Prüfungen ausgeführt.
@@ -248,7 +276,7 @@ Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. J
 
 | ID | Vorgehen | Erwartung |
 |---|---|---|
-| W1 | Vor dem Frieden Seilträger beobachten, Seil erhalten, Dschungelfrieden auslösen und zurückkehren. | Bis zum Frieden übliche Affenreaktionen. Danach untersucht genau derselbe Affe die Teile mit Lupe, Recherche, Notizen und Kopfkratzen. |
+| W1 | Seil vom Känguru holen, Dschungelfrieden auslösen und zurückkehren. | Bis zum Frieden übliche Affenreaktionen. Danach untersucht der Entwickler-Affe die Teile mit Lupe, Recherche, Notizen und Kopfkratzen. |
 | W2 | Ohne Magnet nahe herangehen. Dann mit Magnet bei Radius + 0,01 m, exakt am Radius und direkt daneben testen. Während der Montage mehrfach ein- und austreten. | Ohne Magnet und außerhalb kein Bau. Auf der Grenze startet ein einziger Aufbau, ohne Zielen oder Taste. |
 | W3 | Zwei Layouts mit Hindernissen testen. Beim Bau und nach Fertigstellung rechts speichern und laden. Alle Teile abgeben. | Links ein fester Monitor, Mitte Wrack, rechts funktionierender Knopf. Symbolfolge 3 → Schnabel → Diamant. Nur rechts ändert sich der Speicherzeitpunkt. |
 | T1 | Troll an unterschiedlichen Bäumen zu Fall bringen. Nach dem letzten Rückschritt Position und Winkel aufzeichnen. Gegen ihn laufen und ihn treffen. | Keine Änderung der Körpertransformation, kein erneuter Angriff, genau ein Schild. |
@@ -303,10 +331,8 @@ Die folgenden Fälle stammen aus dem Auftrag und sind noch nicht als behoben bes
 
 Der erreichte Stand steht oben. Noch offen:
 
-- `FernCheck.Run` mit den ergänzten Leuchteinträgen wiederholen, danach die übrigen Prüfungen aus ENTWICKLER.md.
 - Terrain und Umgebung in allen Biomen auf Lücken, Überlappungen und unpassende Kollisionen prüfen.
 - Greifhakenroute, Questpositionen und Interaktionspunkte in einem Durchlauf prüfen.
 - Prüfen, dass ausgenommene Modelle und ihre Animationen unverändert geladen werden.
 - Weltitems auf korrekte Darstellung und Aufhebbarkeit prüfen.
 - Bildzeit, Lesbarkeit und Controller-Bedienung auf Steam Deck prüfen. Android bleibt für diesen Auftrag ausgenommen.
-

@@ -71,14 +71,14 @@ public sealed partial class Fernlicht
         public float menuHue = 48; // Flächen, Schrift und Füllungen
         public float menuTrimHue = 188; // Rahmen, Reglergriffe, geänderte Werte
         public float menuVolume = 1; // Menügeräusche
-        public float menuRide = 1; // Pausemenü auf dem Rückengerät, 0 = sofort in 2D
-        public float menuOpenTime = .9f; // Fahrt in das Display (s)
+        public float menuRide = 1; // Rückengerät abnehmen, 0 = Hologramm schwebt sofort vor der Kamera
+        public float menuOpenTime = .9f; // Fahrt vor das Hologramm (s)
         public float menuCloseTime = .6f; // Rückweg (s)
         public float menuMildTime = .45f; // Anteil dieser Zeiten bei reduzierter Kamerabewegung
-        public float menuHoldFront = .54f; // Abstand der Scheibe vor der Hüftachse (m)
-        public float menuHoldHeight = .42f; // Höhe der Scheibe über der Hüfte (m)
-        public float menuHoldTilt = 32; // Neigung zum Gesicht (Grad)
-        public float menuFov = 50; // Bildwinkel vor der Scheibe
+        public float menuHoldFront = .42f; // Abstand der Scheibe vor der Hüftachse (m)
+        public float menuHoldHeight = .16f; // Höhe der Scheibe über der Hüfte (m)
+        public float menuHoldTilt = 66; // Neigung, 90 = strahlt senkrecht nach oben (Grad)
+        public float menuFov = 42; // Bildwinkel vor dem Hologramm
         public float noticeTime = 5.5f; // Dauer des Hinweises nach dem Intro (s), 0 = aus
         public float noticeSize = 34.0f; // Schriftgröße des Hinweises
         public float quitSleep = 1.0f; // beim Beenden legt sich die Figur schlafen (1 = ja)
@@ -420,8 +420,8 @@ public sealed partial class Fernlicht
         public float starFall = 4.0f; // aus dieser Höhe fällt die Figur noch zu Boden, sonst wird sie getragen (m)
 
         // Greifhaken und Beute, Debug-Seite Gear
-        public float ropeChance = 100.0f; // Wahrscheinlichkeit, dass der Affe mit dem Seil es verliert (%)
-        public float ropeCertain = 4; // spätestens dieser Affe hat eins, 0 = keine Garantie
+        public float ropeChance = 100.0f; // Wahrscheinlichkeit, dass das Känguru das Seil verliert (%)
+        public float ropeCertain = 4; // spätestens beim so vielten KO fällt es, 0 = keine Garantie
         public float grappleGround = 1; // so viele Hügel sind vom Wüstenboden aus erreichbar, von unten gezählt
         public float fuseTime = 5.6f; // Kombinieren: Dauer bis zum fertigen Gegenstand (s), 0 = ohne Vorführung
         public float fuseSize = 0.3f; // Kombinieren: Größe der Gegenstände (Anteil der Bildhöhe)

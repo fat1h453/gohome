@@ -87,6 +87,7 @@ public sealed partial class Fernlicht
         public float pace,
             stride,
             slope,
+            kick,
             death;
         public BlowPose look;
     }
@@ -97,6 +98,7 @@ public sealed partial class Fernlicht
             pace = e.pace,
             stride = e.stride,
             slope = e.slope,
+            kick = e.kick,
             death = e.death,
             look = e.look,
         };
@@ -124,6 +126,8 @@ public sealed partial class Fernlicht
         e.pace = Lerp(a.pace, e.pace, part);
         e.stride = Lerp(a.stride, e.stride, part);
         e.slope = Lerp(a.slope, e.slope, part);
+        if (e.kick > a.kick)
+            e.kick = Lerp(a.kick, e.kick, part);
         if (a.death >= e.death) // sonst ist es in diesem Schritt gestorben
             e.death = Lerp(a.death, e.death, part);
         e.look = BlowPose.Mix(a.look, e.look, part);
@@ -139,6 +143,7 @@ public sealed partial class Fernlicht
         Back(ref e.pace, e.shownStance.pace, e.nowStance.pace);
         Back(ref e.stride, e.shownStance.stride, e.nowStance.stride);
         Back(ref e.slope, e.shownStance.slope, e.nowStance.slope);
+        Back(ref e.kick, e.shownStance.kick, e.nowStance.kick);
         Back(ref e.death, e.shownStance.death, e.nowStance.death);
         e.look = e.nowStance.look;
     }

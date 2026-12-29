@@ -50,6 +50,11 @@ public sealed partial class Fernlicht
         if (InCapsule)
             foreach (Foot leg in feet)
                 KickLegs(false, leg.side, ref leg.thigh, ref leg.shin, ref leg.spread);
+        if (RubPart(0) > 0)
+        {
+            headTilt.at = Lerp(headTilt.at, RubTilt(0), RubPart(0));
+            headNod.at = Lerp(headNod.at, RubNod(0), RubPart(0));
+        }
         UpdateFace();
         UpdateLeds();
         int look = characterGender * 2 + suit;
@@ -105,9 +110,9 @@ public sealed partial class Fernlicht
                 if (i < cfg.faceScars)
                     Head(ScarModels[characterGender * 3 + i]);
             }
-        if (InCapsule && cfg.heroFear>0)
+        if (InCapsule && !Waking && cfg.heroFear>0)
             Put("panicMask",0,.756f,.041f,headTurn.at,nod,headTilt.at,cfg.panicFace,(.6f+.004f*cfg.heroFear)*cfg.panicFace,1,true);
-        if (InCapsule && cfg.heroFear>0) DrawScream(headTurn.at,nod,headTilt.at,heroMouth);
+        if (InCapsule && !Waking && cfg.heroFear>0) DrawScream(headTurn.at,nod,headTilt.at,heroMouth);
         if (suit == 1)
         {
             Put("polarHood", 0, .756f + cfg.hoodHigh, .041f, headTurn.at, nod, headTilt.at, 1, 1, 1, true);
@@ -129,6 +134,9 @@ public sealed partial class Fernlicht
             shoulder = ShoulderY + .03f * Max(SkyCold, Max(poseCold, poseWet)) + .5f * poseHeat * breath;
         float bend = arm.elbow.at;
         if (InCapsule) PanicArm(false,side,ref swing,ref bend,ref spread);
+        if (side > 0 && RubPart(0) > 0)
+            return DrawRubArm(0, side, UpperModels[Look(look,side)], ForeModels[Look(look,side)],
+                new Vector3(ShoulderX,shoulder,0), ForeArm, swing, bend, spread, look % 2 == 1 ? cfg.rubHood : 0);
         if (side > 0 && RescueBlend > 0)
         {
             Vector3 root = new Vector3(ShoulderX,shoulder,0);
@@ -140,11 +148,16 @@ public sealed partial class Fernlicht
         }
         if (ejecting && side > 0) { swing = -.94f; bend = -.72f; spread = 0; }
         if (Offering) { swing = -1.12f; bend = -.72f; spread = -.35f*side; }
+        bool touching = side > 0 && TouchBlend > 0;
+        if (touching) AimTouch(shoulder, ref swing, ref bend, ref spread); // siehe UI/Fernlicht.MenuTouch.cs
         Part(UpperModels[Look(look, side)], ShoulderX * side, shoulder, 0, swing, spread);
         if (look % 2 == 1 && side == 1 && faceStage >= FaceWounded)
             Part(SleeveModels[characterGender], ShoulderX * side, shoulder, 0, swing, spread);
         Vector3 joint = new Vector3(ShoulderX * side, shoulder, 0) + Bone(UpperArm, swing, spread);
-        Part(ForeModels[Look(look, side)], joint.x, joint.y, joint.z, swing + bend, spread);
+        if (touching)
+            DrawTouchHand(look, joint, swing + bend, spread);
+        else
+            Part(ForeModels[Look(look, side)], joint.x, joint.y, joint.z, swing + bend, spread);
         return joint + Bone(ForeArm, swing + bend, spread);
     }
 
@@ -204,11 +217,12 @@ public sealed partial class Fernlicht
             + (dialog > 0 ? .19f * Sin(clock * 5) : 0);
         if (speechTimer > .25f && speaker == 1)
             nod += .053f * Sin(clock * 14);
-        Put("head2", 0, .756f, .041f, Sin(clock * 1.3f) * .076f, nod, -rock * .56f, 1, 1, 1, true);
+        bool rubs = inPodNpc && RubPart(1) > 0;
+        Put("head2", 0, .756f, .041f, Sin(clock * 1.3f) * .076f, nod + (rubs ? RubNod(1) : 0), -rock * .56f + (rubs ? RubTilt(1) : 0), 1, 1, 1, true);
 
-        if (inPodNpc && cfg.inuitFear>0)
+        if (inPodNpc && !Waking && cfg.inuitFear>0)
             Put("panicMask",0,.756f,.041f,Sin(clock*1.3f)*.076f,nod,0,cfg.panicFace,(.6f+.004f*cfg.inuitFear)*cfg.panicFace,1,true);
-        if (inPodNpc && cfg.inuitFear>0) DrawScream(Sin(clock*1.3f)*.076f,nod,0,friendMouth);
+        if (inPodNpc && !Waking && cfg.inuitFear>0) DrawScream(Sin(clock*1.3f)*.076f,nod,0,friendMouth);
         float aiming = ClipPose(47, guardBlend),
             recoil = ClipPose(71, 1 - inuitBeamTimer / .14f);
         for (int s = -1; s <= 1; s += 2)
@@ -244,10 +258,15 @@ public sealed partial class Fernlicht
                 continue;
             }
             if (inPodNpc) PanicArm(true,s,ref arm,ref elbow,ref side);
+            if (rubs && s > 0)
+            {
+                DrawRubArm(1, s, "upper2", "fore2", new Vector3(.277f,.43f,0), .285f, arm, elbow, side, cfg.rubHood);
+                continue;
+            }
             Part("upper2", .277f * s, .43f, 0, arm, side);
             Vector3 joint = new Vector3(.277f * s, .43f, 0) + Bone(.297f, arm, side);
             Part("fore2", joint.x, joint.y, joint.z, arm + elbow, side);
-            if (s == 1 && !inPodNpc && (!inuitRides || RescueBlend <= 0) && (hostSeat <= .5f || inuitRides)) // im Iglu lehnt sie an der Wand
+            if (s == 1 && !inPodNpc && !friendFree && (!inuitRides || RescueBlend <= 0) && (hostSeat <= .5f || inuitRides)) // im Iglu lehnt sie an der Wand
                 DrawInuitWeapon(joint, arm + elbow, side, aiming);
         }
     }

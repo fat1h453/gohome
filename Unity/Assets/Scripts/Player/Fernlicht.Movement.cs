@@ -102,8 +102,11 @@ public sealed partial class Fernlicht
         speed *= 1 - injury * .154f;
         if (aim)
             speed *= cfg.aimSpeed;
-        u = Lerp(u, moveX * speed, dt * cfg.accel);
-        w = Lerp(w, moveZ * speed, dt * cfg.accel);
+        // Nach dem Tritt des Kängurus trägt der Schwung, bis die Figur landet
+        kickAir = grounded ? 0 : Max(0, kickAir - dt);
+        float hold = dt * cfg.accel * (kickAir > 0 ? cfg.kangSteer : 1);
+        u = Lerp(u, moveX * speed, hold);
+        w = Lerp(w, moveZ * speed, hold);
         KeyFlight();
         if (!BootJump(dt) && grounded && jump && !sneak)
         {
@@ -197,7 +200,8 @@ public sealed partial class Fernlicht
         {
             // Mit Eingabe gilt die gewünschte Richtung, die Geschwindigkeit folgt ihr erst mit Verzögerung
             bool steering = Dist(moveX, moveZ) > .1f;
-            dir += Delta(Atan2(steering ? moveX : u, steering ? moveZ : w) - dir) * Sat(dt * 24);
+            if (kickAir <= 0)
+                dir += Delta(Atan2(steering ? moveX : u, steering ? moveZ : w) - dir) * Sat(dt * 24);
             gait += (u * Sin(dir) + w * Cos(dir) < -.1f ? -1 : 1) * dt * GaitRate(sp);
             foot -= dt;
             if (grounded && foot <= 0)

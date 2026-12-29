@@ -85,6 +85,9 @@ public sealed partial class Fernlicht
             if (i == menuFocus || along < 4)
                 continue;
             float cost = along + across * 2;
+            // Zur Seite geht es zuerst in derselben Zeile weiter, auch wenn die Knöpfe darunter anders stehen
+            if (step.y == 0 && across > 8)
+                cost += 2000;
             if (cost < best)
             {
                 best = cost;
@@ -178,7 +181,10 @@ public sealed partial class Fernlicht
             }
         }
         if (hit)
+        {
             Sound("uiOk", .5f);
+            ShowTap(area);
+        }
         return hit;
     }
 
@@ -239,6 +245,13 @@ public sealed partial class Fernlicht
         value = GUI.HorizontalSlider(area, value, low, high, GUIStyle.none, sliderKnob);
         if (integer && value != before)
             value = Mathf.Round(value);
+        Vector2 Grip(float at) =>
+            new Vector2(
+                area.x + (area.width - knob) * Mathf.InverseLerp(low, high, at) + knob * .5f,
+                area.center.y
+            );
+        if (value != before)
+            ShowTouch(TouchDrag, Grip(value), Grip(value));
         if (!focus)
             return value;
         DrawFocus(area);
@@ -247,7 +260,9 @@ public sealed partial class Fernlicht
         if (menuAdjust == 0)
             return value;
         float step = integer ? Max(1, Mathf.Round((high - low) * .025f)) : (high - low) * .025f;
-        return Mathf.Clamp(value + menuAdjust * step, low, high);
+        value = Mathf.Clamp(value + menuAdjust * step, low, high);
+        ShowTouch(TouchDrag, Grip(before), Grip(value));
+        return value;
     }
 
     /// <summary>Schalter für Ja und Nein.</summary>
@@ -286,7 +301,10 @@ public sealed partial class Fernlicht
             }
         }
         if (hit)
+        {
             Sound("uiOk", .5f);
+            ShowTap(track);
+        }
         return hit ? !value : value;
     }
 
@@ -307,12 +325,23 @@ public sealed partial class Fernlicht
                 height - gap
             );
             if (PlateButton(tab, names[i], i == before, 18))
+            {
                 selected = i;
+                ShowTap(tab);
+            }
         }
         if (Event.current.type == EventType.Repaint && menuTab != 0)
         {
             selected = (selected + menuTab + names.Length) % names.Length;
             menuTab = 0;
+            ShowTap(
+                new Rect(
+                    area.x + selected % columns * width,
+                    area.y + selected / columns * height,
+                    width - gap,
+                    height - gap
+                )
+            );
         }
         if (selected != before)
             Sound("uiMove", .5f);

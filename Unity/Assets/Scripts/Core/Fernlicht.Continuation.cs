@@ -6,6 +6,12 @@ public sealed partial class Fernlicht
     {
         if (OnShell) { sliding=0; shieldUp=0; entryLocked=true; }
         ascent=ejecting=false;
+        if (returnStage==YardFree && courtScene==0)
+        {
+            // Der Schrottplatz ist verlassen, das Kapitel beginnt wieder bei der Königin
+            crownLit=false;
+            returnStage=AtCourt;
+        }
         if (courtScene!=0)
         {
             courtScene=0;
@@ -72,7 +78,7 @@ public sealed partial class Fernlicht
                 CourtPhase(MagicScene);
                 if (returnStage==Departed) CourtPhase(SpaceScene);
             }
-            if (returnStage==CarWorld) CourtPhase(FinalScene);
+            if (returnStage>=CarWorld) CourtPhase(FinalScene);
         }
     }
 
@@ -84,6 +90,7 @@ public sealed partial class Fernlicht
             TickCourt(dt);
             return true;
         }
+        if (InYard) TickYard(dt);
         if (InRealm) return false;
         if (ejecting || OnShell)
         {

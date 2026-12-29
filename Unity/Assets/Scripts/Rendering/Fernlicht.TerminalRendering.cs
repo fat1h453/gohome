@@ -12,7 +12,9 @@ public sealed partial class Fernlicht
         HoloCone = 2,
         HoloButton = 3,
         HoloGlow = 4,
-        HoloSpark = 5;
+        HoloSpark = 5,
+        HoloPuff = 6, // Dampfwolke, deckt den Hintergrund ab
+        HoloShell = 7; // leuchtende Hülle um ein Modell
     const float ScreenWidth = 2.12f, // Größe der Projektion bei Größe 1
         ScreenHeight = 1.26f,
         LineRoom = 1.92f, // so breit darf eine Zeile werden
@@ -53,7 +55,7 @@ public sealed partial class Fernlicht
     void InitializeTerminal()
     {
         holoBlock = new MaterialPropertyBlock();
-        holoMaterials = new Material[6];
+        holoMaterials = new Material[8];
         var shader = Resources.Load<Shader>("Hologram");
         BuildHoloAtlas();
         for (int i = 0; i < holoMaterials.Length; i++)
@@ -78,7 +80,8 @@ public sealed partial class Fernlicht
             material.SetFloat("_Write", solid ? 1 : 0);
             // Reihenfolge hinter dem Knopf: Schein, Lichtkegel, Projektion, Schrift, Funken
             int order =
-                i == HoloGlow ? 1
+                i == HoloPuff ? 0
+                : i == HoloGlow ? 1
                 : i == HoloCone ? 2
                 : i == HoloScreen ? 3
                 : i == HoloText ? 4

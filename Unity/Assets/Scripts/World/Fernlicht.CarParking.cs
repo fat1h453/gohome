@@ -55,6 +55,7 @@ public sealed partial class Fernlicht
         Beggar,
         Poor,
         Rich,
+        Dead, // Autoleiche, siehe World/Fernlicht.ScrapYard.cs
     }
 
     readonly struct Parked
@@ -87,7 +88,12 @@ public sealed partial class Fernlicht
             1 => new Vector3(-27, 0, 20),
             2 => new Vector3(6.5f, 0, 28),
             3 => new Vector3(-6, 0, 33),
-            _ => new Vector3(-32 - 7.5f * (i - 4), 0, 5 + 12 * Scatter(i)),
+            4 => new Vector3(-36, 0, 6),
+            5 => new Vector3(-38, 0, 35),
+            6 => new Vector3(-20, 0, 45),
+            7 => new Vector3(-39, 0, 49),
+            8 => new Vector3(-3, 0, 48),
+            _ => new Vector3(8, 0, 45),
         };
 
     float HeapScale(int i) => cfg.heapSize * (1 + .4f * Scatter(i + 5));
@@ -109,7 +115,7 @@ public sealed partial class Fernlicht
         Bounds box = mesh.bounds;
         LiveBody face = BodyOf(model);
         float size = cfg.vehicleScale,
-            front = Max(box.max.z, face.eye.z + .2f * face.size * cfg.carEyes) * size,
+            front = Max(box.max.z, face.eye.z + EyeShift(face) + .24f * face.size * cfg.carEyes) * size,
             back = -box.min.z * size,
             wide = Max(Max(box.max.x, -box.min.x), face.eye.x + .23f * face.size * cfg.carEyes) * size,
             air = .5f * Max(0, cfg.parkGap) + .03f * size,
@@ -135,7 +141,9 @@ public sealed partial class Fernlicht
             float far = .42f * Mathf.Sqrt(step) * 1.6f,
                 a = step * 2.39996f + seed;
             Vector3 at = wish + new Vector3(far * Cos(a), 0, far * Sin(a));
-            if (at.z < -13 || at.z > 54 || (rich ? at.x < BorderX : at.x > BorderX) || at.x < BorderX - 58 || at.x > BorderX + 30)
+            if (crowd == Crowd.Dead && !InsideYard(at, 2.6f))
+                continue;
+            if (at.z < (crowd == Crowd.Dead ? -30 : -13) || at.z > 54 || (rich ? at.x < BorderX : at.x > BorderX) || at.x < BorderX - 58 || at.x > BorderX + 30)
                 continue;
             Lot lot = Footprint(model, at, turn, extra);
             if (!LotFree(lot))
@@ -158,7 +166,7 @@ public sealed partial class Fernlicht
         h = Mix(Mix(Mix(Mix(h, cfg.bikeSetX), cfg.bikeSetZ), cfg.toySetX), cfg.toySetZ);
         h = Mix(Mix(Mix(h, cfg.beggarCount), cfg.borderAt), cfg.glassTowers);
         h = Mix(Mix(Mix(Mix(h, cfg.rescueX), cfg.rescueZ), cfg.craneX), cfg.craneZ);
-        return Mix(Mix(h, cfg.towFar), parked.Capacity > 0 ? 1 : 0);
+        return YardPrint(Mix(Mix(h, cfg.towFar), parked.Capacity > 0 ? 1 : 0));
     }
 
     /// <summary>Verteilt alle stehenden Fahrzeuge neu, sobald sich eine Einstellung ändert.</summary>
@@ -219,6 +227,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < 3; i++)
             Park(RichCars[(i + 1) % 3], new Vector3(BorderX + 6.6f, 0, 1.5f + 4.4f * i + (i > 0 ? 8 : 0)), 205, 130 + i, Crowd.Rich);
         Park("jetPlane", new Vector3(BorderX + 24, 0, 5), 215, 140, Crowd.Rich);
+        FillYard();
     }
 
     void ParkRow(string model, int count, int family, Vector3 shift)
