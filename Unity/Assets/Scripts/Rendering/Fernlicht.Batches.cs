@@ -13,6 +13,7 @@ public sealed partial class Fernlicht
         public Material material;
         public bool shadow; // wirft Schatten
         public Batch far; // Stapel des Fernmodells oder null
+        public int group = -1; // Größenregler, siehe World/Fernlicht.LandForms.cs
         public int visible; // Anzahl sichtbarer Objekte
         public int shading; // Anzahl Objekte im Schattenbild
         public Matrix4x4[] visibleAt = new Matrix4x4[BatchSize];
@@ -42,7 +43,7 @@ public sealed partial class Fernlicht
         if (distance < 16 || InView(thing.x, thing.z, 11 * Max(1, thing.s)))
         {
             Batch batch = distance > Reach(cfg.lodDetail, LiteDetail) && near.far != null ? near.far : near;
-            batch.visibleAt[batch.visible++] = thing.matrix;
+            batch.visibleAt[batch.visible++] = Sized(near, thing.matrix);
             if (batch.visible == BatchSize)
                 FlushVisible(batch);
         }
@@ -50,7 +51,7 @@ public sealed partial class Fernlicht
         {
             // Im groben Schattenbild fällt die Vereinfachung schon früher nicht mehr auf
             Batch batch = distance > Reach(cfg.lodShadow, LiteShadowModel) && near.far != null ? near.far : near;
-            batch.shadingAt[batch.shading++] = thing.matrix;
+            batch.shadingAt[batch.shading++] = Sized(near, thing.matrix);
             if (batch.shading == BatchSize)
                 FlushShading(batch);
         }
@@ -68,6 +69,7 @@ public sealed partial class Fernlicht
             mesh = mesh,
             material = materials[IsPlant(id.TrimEnd('~')) ? 3 : 0],
             shadow = CastsShadow(id),
+            group = ModelGroup(id),
         };
         if (meshes.ContainsKey(id + "~"))
             batch.far = BatchOf(id + "~");

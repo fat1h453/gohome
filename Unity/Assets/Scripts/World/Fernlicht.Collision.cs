@@ -327,21 +327,9 @@ public sealed partial class Fernlicht
         SettleIgloo();
         worldRoot = new GameObject("Seed " + worldSeed);
         worldRoot.transform.SetParent(transform, false);
+        ShapeLand();
         foreach (var land in lands)
         {
-            if (land.r != BiomeAutumn)
-            {
-                var tile = meshes[land.id];
-                var vertices = tile.vertices;
-                for (int q = 0; q < vertices.Length; q++)
-                {
-                    var p = vertices[q];
-                    int zone = (int)land.r;
-                    vertices[q].y = H(RX(zone, p.x, p.z), RZ(zone, p.x, p.z));
-                }
-                tile.vertices = vertices;
-                tile.RecalculateBounds();
-            }
             var surface = Body(land.id);
             surface.transform.rotation = Quaternion.Euler(0, land.a * Mathf.Rad2Deg, 0);
             surface.AddComponent<MeshCollider>().sharedMesh = meshes[land.id];

@@ -343,7 +343,12 @@ public sealed partial class Fernlicht
             DrawPuddle(item);
             return;
         }
-        Obj(id, item.x, item.y - .03f * s, item.z, item.turn, s);
+        // Ab hier genügt das Fernmodell. Es hat denselben Umriss
+        string far = DecorFar(id);
+        if (far != null && Dist(item.x - cx, item.z - cz) > cfg.decorDetail)
+            id = far;
+        Obj(id, item.x, item.y - .03f * s, item.z, item.turn, s * DecorSize(item.kind.id));
+        id = item.kind.id;
         if (id == "signalMast")
         {
             // Langsames Blinken, jeder Mast im eigenen Takt

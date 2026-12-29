@@ -100,6 +100,7 @@ public sealed partial class Fernlicht
         "Crane Rescue",
         "Tow Hook",
         "Head Landing",
+        "World Models",
     };
     const int TabsPerGroup = 18;
     static readonly string[][] toolGroups = SplitToolPages();

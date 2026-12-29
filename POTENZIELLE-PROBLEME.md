@@ -70,5 +70,6 @@ Das Laden eines früheren Terminalstands stellt dessen Inhalt wieder her. Dieser
 - Ein geänderter Zufallsaufruf kann die Seed-Welt verschieben. Die Reihenfolge der Generierung erhalten und Referenzwelten vergleichen.
 - Neue Geometrie kann Wege, Questanker oder Interaktionen verdecken. Modellmaße und Kollisionen gemeinsam prüfen.
 - Gemeinsame Ressourcen oder überschreibende Ladefolgen können ausgenommene Modelle verändern. Modellnamen und Quellen vor dem Export zuordnen.
-- Detaillierte Vegetation und Terrain können die Bildzeit auf Steam Deck erhöhen. Sichtweite, Geometriedichte und Controller-Lesbarkeit prüfen.
+- Detaillierte Vegetation und Terrain können die Bildzeit auf Steam Deck erhöhen. Die neuen Modelle haben oft das Zwei- bis Dreifache an Dreiecken, gemessen ist die Bildzeit nicht. Zuerst **Detailed decoration up to** (World Models) und die Werte auf **Distance** senken.
+- Zweige der Tannen und dicke Stämme können dicht vor der Kamera stehen und die Figur verdecken.
 

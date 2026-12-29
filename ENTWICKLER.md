@@ -184,6 +184,10 @@ KI-PLAN.md ist umgesetzt: `UfoSeat.cs` legt Sitz- und Netzhaltung über `figureT
 
 ## Aktueller Auftrag · Neugestaltung der Karte
 
+`Blender/build_world.py` erzeugt `WorldModels.bytes` aus `world_land.py`, `world_nature.py` und `world_sites.py`, die Formen stehen in `world_forms.py`. Als Argumente gehen Zieldatei und auf Wunsch einzelne Modellnamen. Die Datei steht in der Ladeliste vor `WorkshopModels`, damit Werkstatt, Reise, Fahrzeuge und Figuren ihre Modelle behalten. Fernmodelle entstehen mit denselben Funktionen, `FAR` vergröbert dabei alle Grundformen.
+
+Die Bodenplatten enthalten nur Farbe und Relief über der Geländehöhe. `ShapeLand` in `World/LandForms` addiert `H()` und legt Ufer und Gesteinsbänder darüber. Deshalb passen Boden und Füße für jeden Seed zusammen. Wer eine alte Bodenplatte mit absoluter Höhe lädt, bekommt die Höhe doppelt. Leuchtfarben neuer Modelle brauchen eine Zeile in `GlowKinds()`, `FernWelt` prüft das.
+
 - Modellbestand nach Terrain, Weltitems, Umgebung und ausgenommenen Assets aufteilen. Quellen und Ressourcen der bestehenden Blender- und Unity-Pipeline zuordnen.
 - Terrain und Umgebungsobjekte im Headless-Modus bearbeiten. Bereits neu modellierte Inhalte und die ausdrücklich ausgenommene Figuren-Ausrüstung nicht überschreiben.
 - Bei neuen Modellen Ladefolge, Namen, Maßstab, Drehpunkte, Material und Kollision mit den bisherigen Verwendungen abgleichen. Seed-Reihenfolge, Wege und Interaktionspunkte erhalten.

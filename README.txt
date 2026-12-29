@@ -33,17 +33,22 @@ planet scenes, UFO, butterfly terminal, diamond, turtle shield, dragonfly,
 flight camera, cell flight and the car planet. 135 more tuning controls
 belong to them, starting with the page Wreck and Flight.
 
-The current requests are in KI-PLAN.md, KI-PLAN2.md and KI-PLAN3.md.
-KI-PLAN.md is done: war music while the fox king casts his spell, trumpets,
+The current request in KI-PLAN.md is the redesign of the whole map: ground of
+all biomes, plants, rocks, world items, buildings, castle, reef and gorilla
+planet have new models (tuning page World Models). Layout, seeds and collision
+are unchanged. Not all checks were repeated, see BUGFIXES.md.
+
+Earlier requests, also in the source:
+Cell flight: war music while the fox king casts his spell, trumpets,
 explosions and burning sounds during the cell flight (page Cell Sound), the
 player sits upside down in the UFO seat (page UFO and Igloo) and lies
 completely inside a closed net (page Net and Cross).
-KI-PLAN2.md is done: the robot hits its button with the palm and its screen
+Characters and animals: the robot hits its button with the palm and its screen
 shows static (page Robot Punch), the character screen has a Random button (X
 on a controller, R on a keyboard), all animals have new models, feet no longer
 stick to the ground when walking or crouching and steering keeps the Jump
 Boost spin going (page Footwork).
-KI-PLAN3.md is done: new models for all vehicles on the car planet, the crane
+Car planet: new models for all vehicles on the car planet, the crane
 truck has eyes, parked vehicles never overlap. After the crash landing the
 crane pulls the bent cell out of the crater, a damaged tow car shoots its hook
 and rips the door off, the crane turns the cell upside down and both
@@ -62,7 +67,8 @@ Tools/build_voyage.py generates VoyageModels.bytes and the sounds of the
 journey. Blender/build_heroes.py generates HeroModels.bytes: the player,
 the capsule robot and the save terminal. Blender/build_creatures.py and the
 other build scripts share beast_forms.py for the animals.
-Blender/build_vehicles.py generates VehicleModels.bytes for the car planet. Tools/pack_windows.py refreshes
+Blender/build_vehicles.py generates VehicleModels.bytes for the car planet.
+Blender/build_world.py generates WorldModels.bytes for the map. Tools/pack_windows.py refreshes
 Game-Build without the Unity editor by compiling the scripts and adding
 the new resources to the existing player. Use Unity-Windows-Build.cmd for a regular Unity build.
 The legacy Blender export scripts may reference the omitted browser game.

@@ -127,6 +127,15 @@ Stand 29.12.2026.
 
 ## Aktueller Auftrag · Kartenmodelle
 
-Der neue Auftrag in [KI-PLAN.md](KI-PLAN.md) betrifft Terrain, Weltitems und Umgebungsobjekte aller Biome. Die bisherigen Abschnitte dokumentieren den vorherigen Quellstand.
+Stand 29.12.2026. `WorldModels.bytes` enthält 262 Modelle und ersetzt beim Laden die gleichnamigen älteren. Namen, Drehpunkte und Maße entsprechen den Vorgängern. Laufhöhe und Kollision rechnet der Code weiter selbst aus `H()` und den festen Hindernissen.
 
-Vor der Bearbeitung die Modellquellen, Ressourcen und Ladefolge erfassen. Bereits neu modellierte Assets sowie Charaktere, Tiere, Roboter, Autos und Figuren-Ausrüstung aus der Bearbeitung ausschließen. Weltgenerierung, Seed-Reihenfolge, Kollisionsmaße und Questanker beim Austausch vergleichen.
+| Gruppe | Neu modelliert | Quelle in `Blender/` |
+|---|---|---|
+| Terrain | 145 Bodenplatten aller fünf Biome mit gemalten Flächen, kleinem Relief, Kieseln, Laub und Eissplittern | `world_land.py`, im Spiel `World/LandForms` |
+| Natur | Bäume, Palmen, Tannen, Bananenstauden, Farne, Gras je Biom, Blumen, Seerosen, Kakteen, Felsen, Eis, Felsnadeln, Wolken, Berge, Pfützen, Wasserfall und die Dekoration | `world_nature.py` |
+| Weltitems | Atmungskanister, Laterne, Kiste, Truhe, Erdklumpen, Felsbrocken, Fass, Fackel, Zielscheibe | `world_sites.py` |
+| Bauten der Insel | Wrack, Iglu mit Einrichtung und Tür, Funkmast, Ruine, Greifhakenstation, Waben, Baumstämme, Felsturm und Ast der Angelroute | `world_sites.py` |
+| Andere Orte | Holzburg samt Insel, Brücke und Bäumen, Korallen, Tang, Insel und Tempel des Gorillaplaneten | `world_sites.py` |
+| Fernmodelle | 32 Modelle mit angehängtem `~`, darunter alle großen Dekorationen | alle drei |
+
+Unverändert bleiben Spielfigur, Charaktere, Tiere, Kapselroboter, Terminal, Fahrzeuge und Autoplanet, Werkstatt und Wüstenzentrale (`WorkshopModels`, `VoyageModels`) sowie die Figuren-Ausrüstung mit Greifhaken, Seil, Angel, Stachel, Handschuh und Stiefeln.

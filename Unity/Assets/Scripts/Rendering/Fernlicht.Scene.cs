@@ -168,6 +168,7 @@ public sealed partial class Fernlicht
     void DrawHomeland()
     {
         Obj("sea", 0, -1, 0, 0, 1);
+        UpdateLand();
         bool aloft = Aloft;
         AimSight();
         for (int i = 0; i < lands.Count; i++)

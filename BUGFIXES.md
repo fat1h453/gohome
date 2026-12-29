@@ -6,6 +6,20 @@
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand zur Neugestaltung der Karte
+
+29.12.2026, Unity 6000.3.10f1 unter Windows, stumm. Auf Wunsch wurden nach dem ersten Lauf von `FernCheck.Run` keine weiteren automatischen Prüfungen ausgeführt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernCheck.Run`, ein Lauf | Nicht fehlerfrei. Alle fünf Referenzwelten stimmen mit den gespeicherten Fingerabdrücken überein. Gemeldet wurden acht leuchtende Modelle ohne Eintrag in `GlowKinds()` und „der Jeti wartet die kürzeste Zeit nicht ab“. |
+| Leuchteinträge | Danach ergänzt, der Lauf wurde nicht wiederholt. Die Meldung zum Jeti steht schon in älteren Prüfständen und wurde nicht weiter untersucht. |
+| Durchgänge und Standflächen | An den Modellen gemessen: Ruine, Iglu, Burgtor, Halle, Tempel, Landegrube, Brücke, Stämme, Felsturm, Fangring. Dabei gefunden und behoben: verschlossene Landegrube auf dem Gorillaplaneten, zu enge Sockel an Tempel und Ruine, Stämme im Hallendach. |
+| `Game-Build/` | Regulär mit `FernBuild.Windows` gebaut |
+| Kurzer Gang durch den fertigen Build | Figureneditor, Wrack, Debug-Seite World Models, Burg, Gorillaplanet, Tempelhalle und Riff angesehen, ohne Skriptfehler im Protokoll |
+
+Herbst, Wüste, Schnee und Wasserbiom wurden als Bilder aus dem Editor angesehen, nicht im fertigen Build. Offen sind Questprüfungen, ein vollständiger Durchlauf, die Bildzeit und das Steam Deck.
+
 ## Prüfstand zu KI-PLAN3.md: Fahrzeuge und Bergung auf dem Autoplaneten
 
 29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.
@@ -287,10 +301,11 @@ Die folgenden Fälle stammen aus dem Auftrag und sind noch nicht als behoben bes
 
 ## Offene Prüfungen · Kartenmodelle
 
-Für den neuen Plan sind noch keine Ergebnisse bestätigt.
+Der erreichte Stand steht oben. Noch offen:
 
+- `FernCheck.Run` mit den ergänzten Leuchteinträgen wiederholen, danach die übrigen Prüfungen aus ENTWICKLER.md.
 - Terrain und Umgebung in allen Biomen auf Lücken, Überlappungen und unpassende Kollisionen prüfen.
-- Seed-Referenzen, Greifhakenroute, Questpositionen und Interaktionspunkte mit dem bisherigen Stand vergleichen.
+- Greifhakenroute, Questpositionen und Interaktionspunkte in einem Durchlauf prüfen.
 - Prüfen, dass ausgenommene Modelle und ihre Animationen unverändert geladen werden.
 - Weltitems auf korrekte Darstellung und Aufhebbarkeit prüfen.
 - Bildzeit, Lesbarkeit und Controller-Bedienung auf Steam Deck prüfen. Android bleibt für diesen Auftrag ausgenommen.

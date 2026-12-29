@@ -1,6 +1,6 @@
 # Debug-Menü · alle Punkte
 
-**29.12.2026 · 94 Seiten, 1932 Regler und Schalter, 317 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**29.12.2026 · 95 Seiten, 1944 Regler und Schalter, 317 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -403,6 +403,8 @@ Abstand zur Figur, ab dem etwas leuchtet.
 | Cacti | Ab hier leuchten die Kakteen | 5 bis 500 m | 160 |
 | Ice crystals | Ab hier leuchten Eiskristalle | 5 bis 500 m | 160 |
 | Rock spires | Ab hier leuchten Felsnadeln | 5 bis 500 m | 160 |
+| Castle windows | Ab hier leuchten Fenster und Zierrat der Holzburg | 5 bis 500 m | 160 |
+| Gorilla temple | Ab hier leuchten Tempel und Kristalle des Gorillaplaneten | 5 bis 500 m | 160 |
 | Fireflies | Ab hier leuchten Glühwürmchen, sie schweben bis rund 25 m | 2 bis 60 m | 40 |
 | Sun dust in autumn | Ab hier leuchtet der Sonnenstaub im Herbst | 2 bis 60 m | 40 |
 | Desert sparks | Ab hier leuchten Funken in der Wüste | 2 bis 60 m | 40 |
@@ -2393,6 +2395,23 @@ Figur und Inuit fallen aus der Zelle und landen auf dem Kopf.
 | Pause before the camera tour | Ruhe nach der Landung | 0 bis 10 s | 1,2 |
 | Head landing sound | Lautstärke der Kopflandung | 0 bis 2 x | 1 |
 
+### World Models
+
+Aussehen der neu modellierten Karte. Die Regler ändern nur das Bild. Laufhöhe, Hindernisse und Greifpunkte bleiben gleich, deshalb sind die Bereiche für Bäume und Felsen eng.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Ground relief, stones, leaves | Kleine Wellen, Kiesel und Laub auf den Bodenplatten, 0 = glatter Boden | 0 bis 2,5 x | 1 |
+| Shore colour | Einfärbung von Ufer und Meeresboden | 0 bis 1 x | 1 |
+| Shore starts at height | Geländehöhe, unter der die Uferfarbe beginnt | -1 bis 0,5 m | -0,15 |
+| Rock bands on cliffs | Gesteinsbänder an Steilhängen | 0 bis 1 x | 1 |
+| Trees: visual size | Laubbäume, Palmen, Tannen, Bananenstauden | 0,85 bis 1,2 x | 1 |
+| Ferns, flowers, cacti: visual size | Farne, Leuchtblumen, Seerosen, Kakteen | 0,7 bis 1,4 x | 1 |
+| Grass: visual size | Grasbüschel | 0,5 bis 1,6 x | 1 |
+| Rocks and crystals: visual size | Felsen, Eiskristalle, Felsnadeln | 0,9 bis 1,1 x | 1 |
+| Soft decoration: visual size | Leuchtfarn, Schilf, Pilze, Laub- und Asthaufen, Schneewehen | 0,7 bis 1,4 x | 1 |
+| Detailed decoration up to | Ab diesem Abstand zeigt die Dekoration ihr Fernmodell | 4 bis 60 m | 18 |
+
 ## Tierarten
 
 Diese Werte kommen bei mehreren Arten vor. Fehlt einer bei einer Art, hat er dort keine Bedeutung.
@@ -3461,7 +3480,8 @@ Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe
 - Roboterknopf und Bildrauschen: **Robot Punch**. Gang und Jump Boost: **Footwork**.
 - Autoplanet: **Crane Rescue**, **Tow Hook**, **Head Landing** und zwei Werte in **Living Cars**.
 
-## Geplante Ergänzungen · Kartenmodelle
+## Regler · Kartenmodelle
 
-Der neue Plan verlangt konfigurierbare Werte für die überarbeitete Welt. Bestehende Regler für Terrain, Platzierung und Umgebungsdarstellung berücksichtigen. Neue Regler nach der Umsetzung mit Bereich, Einheit und Vorgabe ergänzen. Die bisherigen Menüs bleiben als Beschreibung des Quellstands erhalten.
+- Aussehen von Gelände, Pflanzen, Steinen und Dekoration: **World Models**.
+- Sichtweiten und Wechsel der übrigen Fernmodelle: **Distance**. Leuchten der Weltmodelle: **Glow**.
 

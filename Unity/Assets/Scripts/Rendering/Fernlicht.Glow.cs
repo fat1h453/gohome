@@ -36,7 +36,7 @@ public sealed partial class Fernlicht
             Kind(() => cfg.glowLampGlass, "lamp"),
             Kind(() => cfg.glowBloomPetals, "bloom"),
             Kind(() => cfg.glowRuinStone, "ruin"),
-            Kind(() => cfg.glowIgloo, "igloo"),
+            Kind(() => cfg.glowIgloo, "igloo", "iglooDoor"),
             Kind(() => cfg.glowMast, "relay"),
             Kind(() => cfg.glowHive, "honeycomb"),
             Kind(() => cfg.glowWreck, "plane", "kitGlowFire", "shuttle"),
@@ -61,7 +61,9 @@ public sealed partial class Fernlicht
             Kind(() => cfg.glowTrees, "canopy0", "canopy1", "canopy2", "palm", "pine"),
             Kind(() => cfg.glowCactus, "cactus"),
             Kind(() => cfg.glowCrystals, "ice", "icicles"),
-            Kind(() => cfg.glowSpires, "spire"),
+            Kind(() => cfg.glowSpires, "spire", "kitPerch"),
+            Kind(() => cfg.glowCastle, "woodTower", "woodGate", "woodKeep", "woodThrone"),
+            Kind(() => cfg.glowTemple, "apeTemple", "apeIsle"),
         };
 
     static GlowKind Kind(Func<float> range, params string[] models) =>

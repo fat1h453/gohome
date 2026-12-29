@@ -1,6 +1,6 @@
 # Go Home · Kontext für die nächste Unity-Session
 
-**Bisheriger Quellstand vom 29.12.2026.** Der neue Auftrag steht im Abschnitt „Aktueller Auftrag“ am Ende. Der aktuelle Plan beschreibt die Neugestaltung der Karte. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
+**Quellstand vom 29.12.2026.** Die Neugestaltung der Karte ist umgesetzt, offene Prüfungen stehen im Abschnitt „Aktueller Auftrag“ am Ende. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
 
 Der Windows-Stand in `Game-Build/` ist seit den neuen Modellen für Figur, Roboter und Terminal ein regulärer Build mit dem Unity-Editor unter Windows. Frühere Stände entstanden mit `Tools/pack_windows.py` und wurden unter Wine geprüft. CSharpier stand nicht zur Verfügung. Ein Durchlauf von Hand und die Bildrate auf einem Steam Deck stehen aus. Den Prüfstand dokumentiert [BUGFIXES.md](BUGFIXES.md).
 
@@ -37,4 +37,6 @@ Die Nummern gliedern die Arbeit. Im Spiel findet der Trollkampf nach dem Drachen
 
 Verbindlich ist [KI-PLAN.md](KI-PLAN.md). Terrain, Weltitems und Umgebung aller Biome sollen neu modelliert werden. Bereits neu modellierte Inhalte sowie Charaktere, Tiere, Roboter, Autos und Figuren-Ausrüstung bleiben erhalten.
 
-Blender im Headless-Modus verwenden. Android ignorieren und Steam Deck als Ziel berücksichtigen. Die früheren Aufgaben zu Zellflug, Figurenanimationen und Kranbergung sind im bisherigen Quellstand dokumentiert. Den neuen Auftrag erst nach tatsächlicher Umsetzung und Prüfung als erledigt kennzeichnen.
+Umgesetzt: 262 Modelle in `WorldModels.bytes` aus `Blender/build_world.py`, Gelände über `ShapeLand` in `World/Fernlicht.LandForms.cs`, Regler auf der Seite **World Models**, Windows-Stand erneuert. Einzelheiten in [BESTAND.md](BESTAND.md) und [ENTWICKLER.md](ENTWICKLER.md).
+
+Offen: `FernCheck.Run` nach den letzten Korrekturen, die Questprüfungen, die Bildzeit und der Test auf dem Steam Deck über Proton, siehe [BUGFIXES.md](BUGFIXES.md). Blender im Headless-Modus verwenden, Android ignorieren.

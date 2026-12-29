@@ -464,6 +464,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "StoryModels",
                 "ActModels",
                 "TaleModels",
+                "WorldModels", // neue Karte, ersetzt alle älteren Weltmodelle davor
                 "WorkshopModels",
                 "VoyageModels",
                 "VehicleModels", // Bewohner des Autoplaneten, ersetzt die einfachen Formen aus VoyageModels

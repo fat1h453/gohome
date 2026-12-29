@@ -1355,6 +1355,8 @@ public sealed partial class Fernlicht
             Cfg(PageGlow, nameof(Tuning.glowCactus), "Cacti", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowCrystals), "Ice crystals", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowSpires), "Rock spires", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowCastle), "Castle windows", "m", 5, 500),
+            Cfg(PageGlow, nameof(Tuning.glowTemple), "Gorilla temple", "m", 5, 500),
             Cfg(PageGlow, nameof(Tuning.glowFireflies), "Fireflies", "m", 2, 60),
             Cfg(PageGlow, nameof(Tuning.glowSunDust), "Sun dust in autumn", "m", 2, 60),
             Cfg(PageGlow, nameof(Tuning.glowSparks), "Desert sparks", "m", 2, 60),
@@ -1589,6 +1591,7 @@ public sealed partial class Fernlicht
         list.AddRange(TaleTools());
         list.AddRange(ContinuationTools());
         list.AddRange(PlanTools());
+        list.AddRange(WorldTools());
         foreach (AnimalTuning animal in animalTunings)
         {
             AnimalTuning a = animal;

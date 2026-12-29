@@ -58,6 +58,8 @@ public sealed partial class Fernlicht
         public float glowCactus = GlowFar;
         public float glowCrystals = GlowFar; // Eis
         public float glowSpires = GlowFar; // Felsnadeln
+        public float glowCastle = GlowFar; // Fenster der Holzburg
+        public float glowTemple = GlowFar; // Tempel und Kristalle des Gorillaplaneten
         public float glowAnimals = GlowFar; // Leuchtmuster der Tiere, mal Faktor der Art
         public float glowFlames = GlowFar; // Flammen und Düsen der Tiere, mal Faktor der Art
         public float glowFireflies = 40; // Glühwürmchen, sie schweben nur bis rund 25 m

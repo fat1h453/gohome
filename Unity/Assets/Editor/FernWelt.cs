@@ -24,6 +24,7 @@ public static class FernWelt
         "StructureModels",
         "PlayerModels",
         "FarModels",
+        "WorldModels",
     };
 
     // Leuchtende Modelle ohne eigenen Regler: Himmel und Boden, reine Effekte (dort wirkt der Regler des Objekts auf

@@ -45,5 +45,5 @@ Der Arm am Wrack könnte beim ersten Speichern kurz den Rufton vom Start spielen
 ## Optionale Ideen · Kartenmodelle
 
 - Für jedes Biom eine wiedererkennbare Form- und Farbpalette für Terrain und Umgebung verwenden.
-- Unterschiede zwischen nahen und entfernten Modellen für die Steam-Deck-Leistung nutzen, sofern die bestehende Pipeline dies unterstützt.
+- Umgesetzt: Dekoration wechselt ab 18 m auf Fernmodelle, siehe Seite **World Models**.
 

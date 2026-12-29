@@ -90,5 +90,11 @@ KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt,
 
 ## Arbeitsannahme · Kartenmodelle
 
-„Heute bereits neu modelliert“ umfasst die zuletzt überarbeiteten Assets aus dem vorherigen Stand. Diese vor dem Umbau anhand der Modellquellen und des Bestands abgrenzen. Figuren-Ausrüstung bleibt auch dann ausgenommen, wenn sie in der Welt liegt. Bei unklarer Zuordnung die betroffenen Modelle gesondert festhalten.
+„Heute bereits neu modelliert“ umfasst die Assets aus `HeroModels`, `VehicleModels`, `WorkshopModels` und `VoyageModels` sowie die neuen Tiere. Figuren-Ausrüstung bleibt auch dann ausgenommen, wenn sie in der Welt liegt.
+
+- Greifhaken, Seil, Angel, Stachel, Fanggeschirr, Handschuh und Stiefel zählen als Ausrüstung.
+- Zur Karte zählen auch Holzburg, Riff und Gorillaplanet, weil der Spieler sie betritt.
+- Das Feuer der Elfen und der brennende Baum, den Figuren tragen, bleiben unverändert.
+- Himmel, Meer und Lichteffekte sind keine Modelle der Karte und bleiben unverändert.
+- Die Größenregler ändern nur das Bild und nicht die Kollision.
 

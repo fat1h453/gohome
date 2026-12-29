@@ -64,7 +64,7 @@ public sealed partial class Fernlicht
         batch.visibleAt[batch.visible++] = Matrix4x4.TRS(
             new Vector3(thing.x, thing.y, thing.z),
             Rotation(thing.a, 0, 0),
-            Vector3.one * (thing.s * grown)
+            Vector3.one * (thing.s * grown * ModelSize(batch.group))
         );
         if (batch.visible == BatchSize)
             FlushVisible(batch);
