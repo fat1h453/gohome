@@ -6,14 +6,15 @@ public sealed partial class Fernlicht
     partial class Tuning
     {
         // Daumen hoch nach dem Speichern
-        public float thumbAngle = 80; // Winkel zur Hand, 90 = senkrecht über der Faust (Grad)
+        public float thumbAngle = 2; // Winkel zur Hand, um 0 steht er senkrecht über der Faust (Grad)
         public float thumbLong = 1.25f; // Größe des gestreckten Daumens
 
         // Wölfe greifen den wachen Inuit an
         public float siegeCount = 3; // so viele Wölfe, 0 = aus
         public float siegeRing = 5.2f; // Abstand, in dem sie ihn umkreisen (m)
         public float siegeFrom = 15; // so weit entfernt tauchen sie wieder auf (m)
-        public float siegeBack = 7; // Zeit bis zur Wiederkehr (s)
+        public float siegeShots = 8; // so viele Schüsse hält ein Wolf dort aus
+        public float siegeBack = 5; // Zeit bis zur Wiederkehr (s)
         public float siegePace = 4.6f; // Lauftempo (m/s)
         public float siegeEvery = 4.5f; // so oft stößt ein Wolf vor (s)
         public float siegeTurn = 4.5f; // kommt die Figur näher, wird sie zur Beute (m)
@@ -53,10 +54,10 @@ public sealed partial class Fernlicht
         public float steamPipes = 9;
 
         // Schrottplatz: Dampf
-        public float yardSteam = .62f; // Deckkraft, 0 = aus
-        public float steamVents = 34; // Stellen, aus denen es dampft
+        public float yardSteam = .95f; // Deckkraft, 0 = aus
+        public float steamVents = 46; // Stellen, aus denen es dampft
         public float steamHigh = 4.2f;
-        public float steamSize = 1;
+        public float steamSize = 1.6f;
         public float steamPace = 1.15f; // m/s nach oben
         public float steamWind = 1.4f;
         public float steamFar = 48; // Sichtweite (m)
@@ -72,14 +73,14 @@ public sealed partial class Fernlicht
         public float rubX = 0;
         public float rubY = 0;
         public float rubZ = 0;
-        public float rubHood = .05f; // so viel höher liegt die Hand auf der Kapuze (m)
+        public float rubHood = .41f; // Abstand der Hand von der Mitte der Kapuze (m)
 
         // Freies Spiel auf dem Schrottplatz
         public float yardOpen = 1; // 0 = Schlussbild mit Kamerafahrt wie früher
         public float yardBlend = 1.8f; // Übergang zur Spielkamera (s)
         public float yardNotice = 5; // so lange steht „To be continued“ (s)
         public float yardFog = 0;
-        public float yardGold = .55f; // warmes, staubiges Licht
+        public float yardGold = .3f; // warmes, staubiges Licht
         public float friendFollow = 1;
         public float friendNear = 2.3f; // Abstand des Inuit (m)
         public float friendRun = 7; // Höchsttempo (m/s)
@@ -89,13 +90,14 @@ public sealed partial class Fernlicht
 
     IEnumerable<Tool> YardTools()
     {
-        yield return Cfg(PageTerminal, nameof(Tuning.thumbAngle), "Robot arm: thumb angle", "°", 0, 130);
+        yield return Cfg(PageTerminal, nameof(Tuning.thumbAngle), "Robot arm: thumb angle", "°", -60, 60);
         yield return Cfg(PageTerminal, nameof(Tuning.thumbLong), "Robot arm: raised thumb size", "x", .6f, 2);
 
         yield return Cfg(PageGuard, nameof(Tuning.siegeCount), "Wolves attacking the camp", "", 0, 3, whole: true);
         yield return Cfg(PageGuard, nameof(Tuning.siegeRing), "Wolves circle at", "m", 2, 14);
         yield return Cfg(PageGuard, nameof(Tuning.siegeEvery), "Wolf lunges every", "s", 1.5f, 20);
         yield return Cfg(PageGuard, nameof(Tuning.siegePace), "Wolf speed at the camp", "m/s", 1, 9);
+        yield return Cfg(PageGuard, nameof(Tuning.siegeShots), "Shots a wolf survives", "", 1, 30, whole: true);
         yield return Cfg(PageGuard, nameof(Tuning.siegeBack), "Beaten wolves return after", "s", 1, 120);
         yield return Cfg(PageGuard, nameof(Tuning.siegeFrom), "Wolves return at a distance of", "m", 8, 30);
         yield return Cfg(PageGuard, nameof(Tuning.siegeTurn), "Wolves turn on you within", "m", 0, 15);
@@ -145,7 +147,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Yard Wake", nameof(Tuning.rubX), "Hand on head: side", "m", -.2f, .2f);
         yield return Cfg("Yard Wake", nameof(Tuning.rubY), "Hand on head: height", "m", -.2f, .2f);
         yield return Cfg("Yard Wake", nameof(Tuning.rubZ), "Hand on head: front", "m", -.2f, .2f);
-        yield return Cfg("Yard Wake", nameof(Tuning.rubHood), "Hand above the hood", "m", -.1f, .25f);
+        yield return Cfg("Yard Wake", nameof(Tuning.rubHood), "Hand distance on the hood", "m", .2f, .5f);
 
         yield return Cfg("Yard Play", nameof(Tuning.yardOpen), "Playable after standing up", "", 0, 1, whole: true);
         yield return Cfg("Yard Play", nameof(Tuning.yardBlend), "Blend to the game camera", "s", 0, 6);

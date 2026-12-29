@@ -572,10 +572,11 @@ def junk_plane():
 
 def plane_prop():
     prop = Car("planeProp")
-    prop.lathe((0, 0, 0), (0, 0, 1), [(-0.05, 0.0, CHROME), (-0.05, 0.08, CHROME), (0.0, 0.085, CHROME), (0.05, 0.05, CHROME), (0.08, 0.0, CHROME)], 16)
+    # Die Nabe ist ein Ring um das Auge (Lid 0,35 m), so schneidet kein Blatt hinein
+    prop.lathe((0, 0, 0), (0, 0, 1), [(-0.05, 0.375, CHROME), (-0.05, 0.43, CHROME), (0.0, 0.445, CHROME), (0.05, 0.43, CHROME), (0.05, 0.375, CHROME), (-0.05, 0.375, CHROME)], 32)
     wood = rgb(150, 96, 56)
     for s in SIDES:
-        prop.loft([((s * 0.05, 0, 0), 0.035, 0.035, wood), ((s * 0.25, 0.01 * s, 0), 0.018, 0.065, wood), ((s * 0.6, 0, 0), 0.014, 0.070, wood), ((s * 0.72, 0, 0), 0.012, 0.058, CREAM), ((s * 0.80, 0, 0), 0.006, 0.02, CREAM)], 10)
+        prop.loft([((s * 0.42, 0, 0), 0.035, 0.035, wood), ((s * 0.56, 0.01 * s, 0), 0.018, 0.065, wood), ((s * 0.82, 0, 0), 0.014, 0.070, wood), ((s * 0.94, 0, 0), 0.012, 0.058, CREAM), ((s * 1.02, 0, 0), 0.006, 0.02, CREAM)], 10)
 
 
 # ---------------------------------------------------------------- Reiche Autos

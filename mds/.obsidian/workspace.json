@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "BESTAND.md",
+                "file": "CLAUDE.md",
                 "mode": "preview",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "BESTAND"
+              "title": "CLAUDE"
             }
           }
         ]
@@ -36,7 +36,7 @@
             "state": {
               "type": "localgraph",
               "state": {
-                "file": "BESTAND.md",
+                "file": "CLAUDE.md",
                 "options": {
                   "collapse-filter": true,
                   "search": "",
@@ -237,6 +237,7 @@
   "active": "113da9eb02ef8607",
   "lastOpenFiles": [
     "KI-PLAN.md",
+    "sedfGvS4z",
     "BESTAND.md",
     "RUECKFRAGEN.md",
     "README.txt.md",

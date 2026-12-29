@@ -254,7 +254,12 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
    float3 plate=col*_MetalTint.rgb;
    float bright=max(plate.r,max(plate.g,plate.b));
    float3 hue=plate/max(bright,.05);
-   float3 mirror=chromeColor(dir,norm,lightDir,mist,zenith,sun);
+   // Normale aus dem Raum des Modells: Weit vom Ursprung der Welt rauscht die aus pos. Halb gerundet wie gehaemmertes Blech
+   float3 flat3=normalize(mul((float3x3)unity_ObjectToWorld,cross(ddx(i.lensPos),ddy(i.lensPos)))+1e-7);
+   if(dot(flat3,dir)>0.0)flat3=-flat3;
+   float3 round3=normalize(mul((float3x3)unity_ObjectToWorld,i.lensPos+float3(0,0,.25)));
+   if(dot(round3,dir)>0.0)round3=flat3;
+   float3 mirror=chromeColor(dir,normalize(lerp(flat3,round3,.6)),lightDir,mist,zenith,sun);
    float3 steel=mirror*lerp(float3(1.0,1.0,1.0),hue,.62)*(.42+.85*bright)*_MetalShine;
    c=lerp(c,steel,_Metal*(.35+.65*smoothstep(.22,.42,bright)));
   }

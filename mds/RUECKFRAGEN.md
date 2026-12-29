@@ -83,7 +83,7 @@ KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt,
 - Der Bagger hat ebenfalls Augen bekommen, damit er neben dem Autokran nicht als einziges Fahrzeug leblos wirkt.
 - Der Kran hebt kein Schrottauto mehr, er wartet auf die Zelle.
 - Die Tür reißt ganz ab und bleibt am Haken liegen.
-- Beide kippen nach dem Kopfstand auf den Rücken und bleiben mit Sternen liegen. Wie sie aufstehen, gehört zur späteren Geschichte.
+- Beide kippen nach dem Kopfstand auf den Rücken und bleiben kurz mit Sternen liegen. Danach stehen sie auf.
 - Die Angel geht bei der Bruchlandung scheinbar verloren und wird nicht mehr gezeichnet, im Kopfstand steckte sie sonst im Boden. Der Besitz bleibt erhalten.
 - Ist auf dem Schrottplatz kein Platz mehr frei, bleiben überzählige Fahrzeuge weg.
 
@@ -109,3 +109,14 @@ KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt,
 - Bei reduzierter Bewegung blendet die Kamera über, statt zu fahren.
 - Die Auflösung gilt sofort nach Apply, danach laufen die 3 Sekunden.
 - Das Steam Deck meldet ohne Dock einen Bildschirm. Dann steht dort ein einzelner Monitor.
+
+## Auslegungen zu Schrottplatz, Schild und Wölfen
+
+- „Stets am Wölfe bekämpfen“ heißt: Solange der Inuit wach vor dem Iglu steht, greifen ihn Wölfe an und er wehrt sie ab. Die Wölfe können ihn nicht besiegen. Schläft er, ist er gefangen oder unterwegs, ruht der Kampf.
+- Kommt die Figur einem Wolf näher als 4,5 m, wird sie zur Beute.
+- Auf dem Schrottplatz läuft die Figur frei, Aufgaben gibt es dort noch nicht. Der Zaun ist unüberwindbar, das Tor bleibt verschlossen.
+- Der Inuit folgt der Figur unbewaffnet. Seine Waffe blieb in der Burg.
+- Nach einem Tod auf dem Schrottplatz beginnt das Kapitel wieder bei der Königin, außer ein Kanister rettet die Figur an Ort und Stelle.
+- Gespeichert wird weiterhin nur am Terminal neben dem Wrack.
+- „To be continued“ erscheint nach der Freigabe für 5 s.
+- Die Westerngitarre beginnt schon mit der Bergung durch den Autokran.

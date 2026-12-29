@@ -44,7 +44,7 @@ public static partial class FernHolo
                 for (int i = 0; i < 4; i++)
                 {
                     float a = i * 1.57f + .4f;
-                    LookFrom(hand + new Vector3(1.5f * Mathf.Sin(a), .55f, 1.5f * Mathf.Cos(a)), hand + Vector3.up * .15f);
+                    LookFrom(hand + new Vector3(2.2f * Mathf.Sin(a), 1.1f, 2.2f * Mathf.Cos(a)), hand + Vector3.up * .65f);
                     shots.Add(Render());
                 }
                 Sheet("daumen_" + (t > 9 ? "liegt" : "hoch"), shots);
@@ -60,6 +60,7 @@ public static partial class FernHolo
             Set("daylight", 1f);
             float nx = (float)Get("nx"), nz = (float)Get("nz");
             Stand(nx + 9, nz + 9, 3.9f);
+            float aims = 0;
             int beaten = 0, busy = 0, seconds = 60, near = 0;
             var alive = new Dictionary<object, bool>();
             var shots = new List<Color32[]>();
@@ -69,6 +70,9 @@ public static partial class FernHolo
                 Set("life", 100f);
                 Set("daylight", 1f);
                 bool any = false;
+                if ((float)Get("guardBlend") > .5f)
+                    aims++;
+                string line = "";
                 foreach (object e in (IList)Get("creatures"))
                 {
                     if ((string)Of(e, "id") != "wolf")
@@ -77,9 +81,13 @@ public static partial class FernHolo
                     if (alive.TryGetValue(e, out bool before) && before && !now)
                         beaten++;
                     alive[e] = now;
+                    if (F(e, "ox") != 0)
+                        line += $" {F(e, "health"):0.0}@{F(e, "x") - nx:0.0},{F(e, "z") - nz:0.0},{F(e, "y") - (float)Call("H", nx, nz):0.0}/{F(e, "hunt"):0.0}";
                     if (now && new Vector2(F(e, "x") - nx, F(e, "z") - nz).magnitude < 13)
                         any = true;
                 }
+                if (i % 6 == 0)
+                    Debug.Log($"FernHolo: t{i / 3} Ziel {Get("guardBlend"):0.0}{line}");
                 if (any)
                     near++;
                 if (i % 15 == 14 && shots.Count < 12)
@@ -90,6 +98,7 @@ public static partial class FernHolo
                     NoLook();
                 }
             }
+            Expect(aims / (seconds * 3) > .7f, $"Inuit zielt in {aims / (seconds * 3) * 100:0} % der Zeit");
             busy = near * 100 / (seconds * 3);
             Expect(beaten >= 5, $"Inuit besiegt {beaten} Wölfe in {seconds} s");
             Expect(busy > 60, $"in {busy} % der Zeit ist ein Wolf in seiner Nähe");
@@ -232,12 +241,13 @@ public static partial class FernHolo
                 if (i % (steps / 16) == 0 && shots.Count < 16)
                 {
                     shots.Add(Render());
-                    Vector3 mid = .5f * (last[0] + last[1]);
-                    LookFrom(mid + new Vector3(-3.4f, .9f, -2.4f), mid);
+                    Put(cfg, "wakeView", .5f);
                     close.Add(Render());
-                    NoLook();
+                    Put(cfg, "wakeView", 1f);
+                    if (shots.Count == 11)
+                        Render("reiben");
                 }
-                Sim(1f / 90);
+                Call("Sim", 1f / 90);
             }
             Sheet("aufstehen", shots);
             Sheet("aufstehen_nah", close);
@@ -304,7 +314,7 @@ public static partial class FernHolo
             NoLook();
             // Nach allen Seiten laufen: Niemand kommt durch den Zaun, und nirgends steckt die Figur dauerhaft fest
             var random = new System.Random(5);
-            float widest = 0, sink = 0, friend = 0;
+            float widest = -99, sink = 0, friend = 0;
             int stuck = 0, inside = 0;
             float x0 = (float)Get("x"), z0 = (float)Get("z"), travelled = 0;
             float heading = 0;

@@ -105,6 +105,11 @@ public sealed partial class Fernlicht
         float pulled = putting ? GlovePulled(gestureClock / gestureSeconds[gesture]) : 1;
         if (!laser || !GloveReady() && !putting || pulled < .1f || TouchBlend > 0)
             return; // am Hologramm tippt die bloße Hand
+        if (RubPart(0) > 0)
+        {
+            RescuePiece("kitGlove", parent * rubFore); // die Hand reibt den Kopf, ohne Schneeball
+            return;
+        }
         Arm arm = arms[1];
         float swing = arm.swing.at + arm.elbow.at,
             spread = arm.spread.at;
@@ -131,7 +136,7 @@ public sealed partial class Fernlicht
                 * Curve(Sat(pulled * 3 - 2))
                 * (rideActive ? 1 - RidePart(0, .2f) : 1),
             size = SnowballRadius * ready;
-        if (size < .01f || rodHold > .3f)
+        if (size < .01f || rodHold > .3f || WakeScene)
             return;
         Quaternion turn = Rotation(0, swing, spread);
         Vector3 palm = parent.MultiplyPoint3x4(elbow + turn * new Vector3(0, -.345f, .115f));

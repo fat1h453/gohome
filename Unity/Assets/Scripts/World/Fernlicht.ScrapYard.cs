@@ -288,7 +288,7 @@ public sealed partial class Fernlicht
                         high * t,
                         .35f * cfg.steamWind * t * t + .3f * t * Cos(clock * .6f + 2 * i)
                     );
-                float power = cfg.yardSteam * push * fade * Sat(t * 7) * Sq(1 - t);
+                float power = cfg.yardSteam * push * fade * Sat(t * 7) * (1 - t);
                 // _Press ist der Startwert der Wolkenform
                 DrawHolo(
                     HoloPuff,

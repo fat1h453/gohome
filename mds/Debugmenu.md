@@ -1,6 +1,6 @@
 # Debug-Menü · alle Punkte
 
-**29.12.2026 · 101 Seiten, 2038 Regler und Schalter, 319 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**29.12.2026 · 106 Seiten, 2098 Regler und Schalter, 319 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -249,6 +249,14 @@ Verteidigung des Lagers und Schlaf des Inuit.
 | Snoring volume | Lautstärke des Schnarchens | 0 bis 1 x | 0,8 |
 | Snoring text visible up to | So weit ist "zZzZzZz" zu sehen | 0 bis 50 m | 16 |
 | Radio mast: extra height | So viel höher als 12,9 m ragt der Funkmast des Inuit | 0 bis 40 m | 9 |
+| Wolves attacking the camp | So viele Wölfe, 0 = aus | 0 bis 3 | 3 |
+| Wolves circle at | Abstand, in dem die Wölfe den Inuit umkreisen | 2 bis 14 m | 5,2 |
+| Wolf lunges every | So oft stößt ein Wolf vor | 1,5 bis 20 s | 4,5 |
+| Wolf speed at the camp | Lauftempo | 1 bis 9 m/s | 4,6 |
+| Shots a wolf survives | So viele Schüsse hält ein Wolf dort aus | 1 bis 30 | 8 |
+| Beaten wolves return after | Zeit bis zur Wiederkehr | 1 bis 120 s | 5 |
+| Wolves return at a distance of | So weit entfernt tauchen sie wieder auf | 8 bis 30 m | 15 |
+| Wolves turn on you within | Kommt die Figur näher, wird sie zur Beute | 0 bis 15 m | 4,5 |
 
 ### Breathing Canisters
 
@@ -689,6 +697,8 @@ Burgbewohner, Licht und Reaktorkanister.
 | Reactor canister: hiss every | Abstand, in dem der Reaktorkanister zischt | 0,2 bis 10 s | 1,5 |
 | Reactor canister: volume | Lautstärke des Reaktorkanisters | 0 bis 2 x | 1 |
 | Royal music | Lautstärke der Königsmusik | 0 bis 2 x | 1 |
+| Buffalo walk back to the range | Tempo auf dem Rückweg | 0,5 bis 5 m/s | 1,7 |
+| Buffalo turn to the target | So schnell drehen sie sich zur Scheibe | 1 bis 15 x | 5 |
 
 ### Castle Fight
 
@@ -1140,6 +1150,8 @@ Speicherterminal, Knopf und Roboterarm am Wrack.
 | Robot arm: halo size | Roboterarm: Größe des Scheins | 0 bis 3 x | 1 |
 | Robot arm: glow color | Farbe des Leuchtens, 50 = gelb | 0 bis 360 ° | 50 |
 | Projection: date in words | Datum ausgeschrieben statt in Zahlen | aus / an | aus |
+| Robot arm: thumb angle | Winkel zur Hand, um 0 steht er senkrecht über der Faust | −60 bis 60 ° | 2 |
+| Robot arm: raised thumb size | Größe des gestreckten Daumens beim Zeigen | 0,6 bis 2 x | 1,25 |
 
 ### Menus
 
@@ -1208,7 +1220,7 @@ Hologramm V-tistics mit Vorschau unten im Fenster.
 
 ### Story shortcuts
 
-17 Sprünge in die Geschichte. Sie ersetzen den Testzustand und speichern nichts.
+18 Sprünge in die Geschichte. Sie ersetzen den Testzustand und speichern nichts.
 
 Über den Schaltflächen steht der Fortschritt von Werkstatt, Troll, Antenne, Funkgerät und Eiszelle. Änderungen an der Rutsche gelten nach dem Absteigen, Änderungen an den Sitzplätzen beim nächsten Abschuss.
 
@@ -1229,8 +1241,9 @@ Hologramm V-tistics mit Vorschau unten im Fenster.
 | Queen's throne | Vor dem Sitz der Königin |
 | Cell launch | Abschuss der Eiszelle |
 | Deep space | Flug durch das All |
-| Car planet | Schlussbild auf dem Autoplaneten, die Bergung ist schon vorbei |
+| Car planet | Autoplanet nach der Bergung: Figur und Inuit liegen am Boden und stehen gleich auf |
 | Crane rescue | Bruchlandung und danach die Bergung durch den Autokran |
+| Scrapyard walk | Frei auf dem Schrottplatz, das Aufstehen ist schon vorbei |
 
 ### Inventor
 
@@ -2042,6 +2055,15 @@ Abwehr mit dem Schild und Schadensanteil je Gegner.
 | Blocked: lizard knight | Eidechsenritter: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 85 |
 | Blocked: buffalo knight | Büffelritter: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 70 |
 | Blocked: fox noble | Fuchsadliger: Anteil des Schadens, den der Schild abfängt | 0 bis 100 % | 95 |
+| Shell metal | 0 = matt wie früher | 0 bis 1 | 0,85 |
+| Shell shine | Helligkeit der Spiegelung auf dem Panzer | 0,3 bis 2,5 x | 1,15 |
+| Shell tint hue | Farbton | 0 bis 360 ° | 110 |
+| Shell tint strength | So stark färbt er das Metall, 0 = Farben des Modells | 0 bis 1 | 0 |
+| Block effect hue | Farbton | 0 bis 360 ° | 104 |
+| Block effect saturation | Farbsättigung des Blockeffekts | 0 bis 1 | 0,72 |
+| Block effect brightness | Helligkeit der grünen Welle, 0 = aus | 0 bis 3 x | 1,1 |
+| Block effect duration | Dauer der Welle | 0,1 bis 2 s | 0,5 |
+| Block spark size | Größe der grünen Funken | 0,3 bis 4 x | 1,4 |
 
 ### Net and Cross
 
@@ -2168,6 +2190,78 @@ Schrottplatz auf dem Autoplaneten.
 | Excavator pace | Tempo des Baggers | 0 bis 4 x | 1 |
 | Crane pace | Tempo, mit dem der wartende Autokran seine Gabel pendeln lässt | 0 bis 4 x | 0,7 |
 
+### Yard Fence
+
+Größe des umzäunten Schrottplatzes. Zaun und Hindernisse rücken sofort mit.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Width up to the border | Vom Zaun links bis zur Grenzmauer | 50 bis 70 m | 61 |
+| Front fence distance | Zaun vorne, Abstand zum Krater | 16 bis 30 m | 18,5 |
+| Rear fence distance | Zaun hinten, Abstand zum Krater | 50 bis 62 m | 56,5 |
+| Fence height | Höhe des Zauns im Bild | 0,5 bis 2 x | 1,15 |
+
+### Yard Scrap
+
+Autoleichen und Schrott auf dem Gelände.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Car wrecks | Zahl der Autoleichen. Findet eine keinen Platz, bleibt sie weg | 0 bis 45 | 26 |
+| Path beside each wreck | Platz zum Durchgehen neben jeder Leiche | 0 bis 2 m | 0,45 |
+| Small scrap piles | Zahl der kleinen Schrotthaufen | 0 bis 50 | 24 |
+| Oil drums | Zahl der Ölfässer | 0 bis 40 | 16 |
+| Steam pipes | Zahl der Dampfrohre im Boden | 0 bis 25 | 9 |
+
+### Yard Steam
+
+Dampf aus Wracks, Haufen und Rohren.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Steam density | Deckkraft, 0 = aus | 0 bis 1 | 0,95 |
+| Steaming spots | Stellen, aus denen es dampft | 0 bis 90 | 46 |
+| Steam height | So hoch steigt der Dampf | 1 bis 12 m | 4,2 |
+| Steam cloud size | Größe der Dampfwolken | 0,3 bis 3 x | 1,6 |
+| Steam speed | Steigtempo | 0,2 bis 5 m/s | 1,15 |
+| Steam drift | So weit treibt der Wind den Dampf zur Seite | −6 bis 6 m | 1,4 |
+| Steam visible up to | Sichtweite | 10 bis 90 m | 48 |
+
+### Yard Wake
+
+Aufstehen und Kopfreiben nach der Kopflandung.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Lying after the fall | So lange liegen beide noch | 0 bis 6 s | 0,9 |
+| Standing up | Dauer des Aufstehens | 0,8 bis 8 s | 2,6 |
+| Rubbing the head | So lange reiben sich beide den Kopf | 1 bis 15 s | 4,6 |
+| Turn toward the camera | Drehung zur Kamera | −90 bis 120 ° | 40 |
+| Camera distance | Abstand der Kamera beim Aufstehen | 0,5 bis 2 x | 1 |
+| Hand circles per second | Kreise je Sekunde | 0,2 bis 4 | 1,15 |
+| Hand circle size | Radius der kreisenden Hand | 0 bis 0,15 m | 0,06 |
+| Hand on head: side | Lage der Hand auf dem Kopf: seitlich | −0,2 bis 0,2 m | 0 |
+| Hand on head: height | Lage der Hand auf dem Kopf: Höhe | −0,2 bis 0,2 m | 0 |
+| Hand on head: front | Lage der Hand auf dem Kopf: nach vorne | −0,2 bis 0,2 m | 0 |
+| Hand distance on the hood | Abstand der Hand von der Mitte der Kapuze | 0,2 bis 0,5 m | 0,41 |
+
+### Yard Play
+
+Freies Spiel auf dem Schrottplatz, Begleiter und Musik.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Playable after standing up | 0 = Schlussbild mit Kamerafahrt wie früher | aus / an | an |
+| Blend to the game camera | Übergang zur Spielkamera | 0 bis 6 s | 1,8 |
+| Show "To be continued" for | So lange steht „To be continued“ | 0 bis 20 s | 5 |
+| Fog | Stärke des Nebels auf dem Schrottplatz | 0 bis 2 x | 0 |
+| Warm light | Warmes, staubiges Licht | 0 bis 1 | 0,3 |
+| Inuit follows | Der Inuit folgt der Figur | aus / an | an |
+| Inuit keeps a distance of | Abstand des Inuit | 1 bis 10 m | 2,3 |
+| Inuit top speed | Höchsttempo | 2 bis 14 m/s | 7 |
+| Western guitar volume | Lautstärke der Westerngitarre | 0 bis 2 x | 0,9 |
+| Western guitar fade in | Einblenden | 0,1 bis 10 s | 2,5 |
+
 ### Living Cars
 
 Lebendige Schrottautos und bettelnde Fahrzeuge.
@@ -2184,6 +2278,8 @@ Lebendige Schrottautos und bettelnde Fahrzeuge.
 | Horns every | Abstand der Hupsignale | 1 bis 30 s | 6 |
 | Space between vehicles | Mindestabstand zwischen stehenden Fahrzeugen. Zu eng stehende rücken auf den nächsten freien Platz | 0 bis 3 m | 0,4 |
 | Detailed cars up to | Weiter entfernte Fahrzeuge zeichnet das Spiel mit einem Sechstel der Dreiecke | 5 bis 80 m | 20 |
+| Eyelid opening, sad | Lidkante über der Augenmitte | −20 bis 70 ° | 26 |
+| Eyelid opening, proud | Dasselbe bei stolzen Fahrzeugen | −20 bis 70 ° | 14 |
 
 ### Rich and Poor
 
@@ -3622,6 +3718,12 @@ Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe
 - Zellflug: **Cell Sound**. UFO-Sitz und Netz: **UFO and Igloo**, **Net and Cross**.
 - Roboterknopf und Bildrauschen: **Robot Punch**. Gang und Jump Boost: **Footwork**.
 - Autoplanet: **Crane Rescue**, **Tow Hook**, **Head Landing** und zwei Werte in **Living Cars**.
+
+## Regler · Schrottplatz, Schild und Wölfe
+
+- Schrottplatz: **Yard Fence**, **Yard Scrap**, **Yard Steam**, **Yard Wake**, **Yard Play**.
+- Metallpanzer und grüner Blockeffekt: **Turtle Shield**. Wölfe am Iglu: **Inuit**. Büffel am Schießstand: **Knights**.
+- Daumen am Speicherarm: **Terminal**. Lidöffnung der Autos: **Living Cars**. Lautstärke der Burgmusik wie bisher über die Musikregler der Burg.
 
 ## Regler · Kartenmodelle
 

@@ -94,7 +94,7 @@ public sealed partial class Fernlicht
         }
         if (model == "junkPlane")
         {
-            parent = body * Matrix4x4.TRS(new Vector3(0, .95f, 1.88f), Quaternion.Euler(0, 0, 25 * Sin(clock * 3 + seed)), Vector3.one);
+            parent = body * Matrix4x4.TRS(new Vector3(0, shape.eye.y, shape.eye.z + EyeShift(shape) - .14f), Quaternion.Euler(0, 0, 25 * Sin(clock * 3 + seed)), Vector3.one);
             Put("planeProp", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
         return body;

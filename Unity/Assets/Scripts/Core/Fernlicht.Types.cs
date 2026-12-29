@@ -52,6 +52,7 @@ public sealed partial class Fernlicht
         public float climb; // Wespe: zusätzliche Flughöhe über Hindernissen
         public float circling; // Wespe: Drehsinn beim Umkreisen, 1 oder -1
         public Mood mood; // Körpersprache friedlicher Tiere, siehe Fernlicht.JunglePeace.cs
+        public float siegeLag; // Wolf am Iglu: so lange kommt er schon nicht voran (s), siehe Fernlicht.WolfSiege.cs
         public float slot; // Platz im Halbkreis vor der Figur (rad)
         public float moodClock; // Zeit in der Folge der Gesten
         public bool arrived; // steht an seinem Platz

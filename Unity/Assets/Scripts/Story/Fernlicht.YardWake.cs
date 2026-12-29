@@ -47,7 +47,7 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Blickrichtung nach dem Aufstehen in Grad.</summary>
-    float WakeFace(int i) => 270 - cfg.wakeTurn * (i == 0 ? 1 : .55f);
+    float WakeFace(int i) => 270 - cfg.wakeTurn * (i == 0 ? 1 : .9f);
 
     Quaternion WakeRotation(int i, float k)
     {
@@ -100,11 +100,17 @@ public sealed partial class Fernlicht
     {
         float a = clock * 6.283f * cfg.rubPace + i,
             wide = cfg.rubCircle;
-        var top = new Vector3(side * (.12f + cfg.rubX), .99f + cfg.rubY + hood, .03f + cfg.rubZ);
+        // Mit Kapuze liegt die Hand außen schräg oben darauf, sonst auf dem Scheitel. hood ist ihr Abstand von der Mitte
+        var top = hood > 0
+            ? new Vector3(side * hood * .82f, .80f + hood * .62f, .05f)
+            : new Vector3(side * .12f, .99f, .03f);
+        top += new Vector3(side * cfg.rubX, cfg.rubY, cfg.rubZ);
         float dx = side * wide * Cos(a),
             dz = wide * Sin(a);
         return top + new Vector3(dx, -.8f * Abs(dx) * (dx * side > 0 ? 1 : 0), dz);
     }
+
+    Matrix4x4 rubFore = Matrix4x4.identity; // Unterarm der Figur beim Reiben, im Raum des Oberkörpers
 
     /// <summary>Zeichnet den reibenden Arm und liefert die Handmitte.</summary>
     Vector3 DrawRubArm(int i, int side, string upper, string fore, Vector3 root, float foreLong, float swing, float bend, float spread, float hood)
@@ -113,9 +119,20 @@ public sealed partial class Fernlicht
         Vector3 relaxed = root + Bone(UpperArm, swing, spread) + Bone(foreLong, swing + bend, spread),
             tip = Vector3.Lerp(relaxed, RubSpot(i, side, hood), part);
         // Auf halbem Weg führt der Bogen außen am Gesicht vorbei
-        tip += new Vector3(side * .22f, 0, .16f) * Sin(part * Mathf.PI);
-        Reach(upper, fore, root, tip, UpperArm, foreLong, new Vector3(side, .1f, .25f), Vector3.zero, 1, false);
-        return root + Vector3.ClampMagnitude(tip - root, UpperArm + foreLong);
+        tip += new Vector3(side * .26f, 0, .16f) * Sin(part * Mathf.PI);
+        root += new Vector3(-.02f * side, .05f, 0) * part; // die Schulter geht mit hoch
+        var bow = new Vector3(side, .1f, .25f);
+        Reach(upper, fore, root, tip, UpperArm, foreLong, bow, Vector3.zero, 1, false);
+        // Ellbogen wie in Reach, daran hängt der Handschuh
+        Vector3 along = (tip - root).normalized,
+            off = (bow - along * Vector3.Dot(bow, along)).normalized;
+        float span = Mathf.Clamp((tip - root).magnitude, Abs(UpperArm - foreLong) + .01f, (UpperArm + foreLong) * .998f),
+            joint = (UpperArm * UpperArm + span * span - foreLong * foreLong) / (2 * span);
+        Vector3 elbow = root + along * joint + off * Mathf.Sqrt(Max(0, UpperArm * UpperArm - joint * joint)),
+            hand = root + along * span;
+        if (i == 0)
+            rubFore = Matrix4x4.TRS(elbow, Quaternion.FromToRotation(Vector3.down, hand - elbow), Vector3.one);
+        return hand;
     }
 
     /// <summary>Kopf neigt sich beim Reiben zur Hand und wackelt leicht.</summary>

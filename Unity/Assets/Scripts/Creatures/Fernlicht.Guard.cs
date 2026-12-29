@@ -27,7 +27,9 @@ public sealed partial class Fernlicht
             guardBlend = Lerp(guardBlend, 0, dt * 10); // im Iglu und auf dem Weg dorthin zielt er nicht
             return;
         }
-        Animal wolf = null;
+        Animal wolf = null,
+            watched = null; // belagernder Wolf ohne freie Schusslinie, er behält ihn im Visier
+        float nearest = range;
         if (cfg.guardEnabled > .5f)
             foreach (Animal target in creatures)
             {
@@ -37,6 +39,11 @@ public sealed partial class Fernlicht
                     dz = target.z - nz,
                     d = Dist(dx, dz),
                     dy = target.y + SpeciesOf(target).centre - eye;
+                if (d < nearest && SiegeWolf(target))
+                {
+                    watched = target;
+                    nearest = d;
+                }
                 if (d >= range)
                     continue;
                 float f = Min(.98f, 1.02f / Max(.01f, d));
@@ -72,12 +79,15 @@ public sealed partial class Fernlicht
             }
         if (inuitBeamTimer > 0)
             return;
-        float goal = wolf == null ? Atan2(x - nx, z - nz) : Atan2(wolf.x - nx, wolf.z - nz);
+        Animal aimed = wolf ?? watched;
+        float goal = aimed == null ? Atan2(x - nx, z - nz) : Atan2(aimed.x - nx, aimed.z - nz);
         guardYaw += Delta(goal - guardYaw) * Sat(dt * cfg.guardTurn);
-        guardBlend = Lerp(guardBlend, wolf == null ? 0 : 1, dt * 10);
+        guardBlend = Lerp(guardBlend, aimed == null ? 0 : 1, dt * 10);
+        if (aimed == null)
+            return;
+        guardPitch = Lerp(guardPitch, Atan2(eye - aimed.y - SpeciesOf(aimed).centre, Max(1, wolf == null ? nearest : range)), dt * 12);
         if (wolf == null)
             return;
-        guardPitch = Lerp(guardPitch, Atan2(eye - wolf.y - SpeciesOf(wolf).centre, range), dt * 12);
         if (guardBlend < .91f || Abs(Delta(goal - guardYaw)) > .11f || inuitShotCooldown > 0)
             return;
         inuitShotCooldown = cfg.guardInterval;
@@ -85,7 +95,8 @@ public sealed partial class Fernlicht
         inuitBeamX = wolf.x;
         inuitBeamY = wolf.y + SpeciesOf(wolf).centre;
         inuitBeamZ = wolf.z;
-        wolf.health -= cfg.guardDamage / (1 + cfg.armor * night);
+        // Belagernde Wölfe halten eine feste Zahl Schüsse aus, sonst wäre der Kampf nach einem Augenblick vorbei
+        wolf.health -= SiegeWolf(wolf) ? wolf.life / Max(1, cfg.siegeShots) + .001f : cfg.guardDamage / (1 + cfg.armor * night);
         wolf.flash = .18f;
         if (D(nx, nz) < 45)
         {

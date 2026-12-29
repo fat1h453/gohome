@@ -140,7 +140,7 @@ Stand 29.12.2026. `WorldModels.bytes` enthält 262 Modelle und ersetzt beim Lade
 
 Unverändert bleiben Spielfigur, Charaktere, Tiere, Kapselroboter, Terminal, Fahrzeuge und Autoplanet, Werkstatt und Wüstenzentrale (`WorkshopModels`, `VoyageModels`) sowie die Figuren-Ausrüstung mit Greifhaken, Seil, Angel, Stachel, Handschuh und Stiefeln.
 
-## Aktueller Auftrag · Känguru, Schnecke und Hologramm-Menü
+## Früherer Auftrag · Känguru, Schnecke und Hologramm-Menü
 
 Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md).
 
@@ -156,3 +156,18 @@ Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLA
 | 8 | Antippen, Wischen und Ziehen mit der rechten Hand, auch bei Tastatur und Controller. | `UI/MenuTouch` | Menu Touch |
 | 10 | Nach Apply schlägt sie 3 s lang seitlich gegen die Tafel, das Bild wackelt. | `UI/MenuTouch` | Menu Touch |
 | 11 | Vollbild aus: zwei Finger ziehen sich zusammen. Vollbild an: sie gehen auseinander. | `UI/MenuTouch` | Menu Touch |
+
+## Aktueller Auftrag · Schrottplatz, Schild und Wölfe
+
+| Punkt | Umsetzung |
+|---|---|
+| 1 · Daumen | `DrawArmHand` legte den Daumen beim Zeigen wie bei einer Faust quer vor die Finger. Beim Zeigen steht er jetzt senkrecht über der Faust. |
+| 2 · Wölfe | `Creatures/Fernlicht.WolfSiege.cs`: Bis zu drei Wölfe kommen vor das Iglu, umkreisen den Inuit und stoßen vor. Ein Wolf hält dort acht Schüsse aus, besiegte kehren nach wenigen Sekunden zurück. Wer an einem Hindernis hängt, gräbt sich ein und kommt woanders heraus. Ohne freie Schusslinie behält der Inuit den Wolf im Visier. |
+| 3 · Metallschild | `_Metal` in `Island.shader`: Spiegelung in der Farbe des Panzers. Kopf und Beine bleiben matt. |
+| 4 · Blockeffekt | `DrawBlockFlash` in `Player/Fernlicht.ShieldBlock.cs`: grüne Hülle, die sich vom Panzer löst, dazu grüne Funken. Gilt auch beim Block gegen den Troll. |
+| 5 · Büffel | `ReturnsToRange` in `Creatures/Fernlicht.Knights.cs`: zurück an den Platz, zur Scheibe drehen, erst dann schießen. |
+| 6 · Schrottplatz | `World/Fernlicht.ScrapYard.cs`, Modelle in `ScrapyardModels.bytes` aus `Blender/build_scrapyard.py`. Zaun an drei Seiten mit verschlossenem Tor, rechts die Grenzmauer. Vorgabe 26 Autoleichen, davon finden 25 Platz. |
+| 6 · Aufstehen | `Story/Fernlicht.YardWake.cs`: liegen, aufstehen, Kopf reiben, Freigabe. Danach folgt der Inuit der Figur auf ihrer eigenen Spur. |
+| 7 · Burgmusik | `musicRoyal`: Krönungsmusik mit punktierten Trompeten, Orgel, Cembalo, Pauken und Chor, 91 s. |
+| 8 · Schrottplatzmusik | `musicWestern`: gezupfte Gitarre in a-Moll, 58 s, ab der Bergung zu hören. |
+| 9 · Autoaugen | `eyes()` in `Blender/build_vehicles.py`: Auge und Lid sind Kugelschalen um dieselbe Mitte. Der Propeller des Doppeldeckers sitzt auf einem Ring um das Auge. |

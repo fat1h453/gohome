@@ -196,7 +196,7 @@ Die Bodenplatten enthalten nur Farbe und Relief über der Geländehöhe. `ShapeL
 - Windows/Proton bei 1280 × 800 und Controller-Bedienung für Steam Deck berücksichtigen. Keine Android-Builds für diesen Auftrag.
 - Die Abschnitte zu früheren KI-Plänen beschreiben den bisherigen Stand.
 
-## Aktueller Auftrag · Känguru, Schnecke und Hologramm-Menü
+## Früherer Auftrag · Känguru, Schnecke und Hologramm-Menü
 
 | Aufgabe | Datei unter `Unity/Assets/Scripts` |
 |---|---|
@@ -216,3 +216,13 @@ Die Bodenplatten enthalten nur Farbe und Relief über der Geländehöhe. `ShapeL
 **Modelle.** `Blender/build_kangaroo.py` erzeugt `KangarooModels.bytes`, `Blender/build_menu_touch.py` erzeugt `TouchModels.bytes` mit Hand und Monitor. Beide laufen headless. Die neuen Klänge stammen aus `Tools/generate_sounds.py`.
 
 **Speichern.** Die Monitorwahl liegt als Option unter `fernlicht.screen.monitor`. Am Spielstand ändert sich nichts.
+
+## Aktueller Auftrag · Schrottplatz, Schild und Wölfe
+
+- `returnStage` hat den neuen Wert 7 (`YardFree`): Die Figur läuft frei auf dem Schrottplatz. `courtScene` ist dabei 0, `InYard` fasst beides zusammen. Ein geladener Stand beginnt beim Aufstehen und gibt danach wieder frei. Mit **Playable after standing up** auf 0 bleibt das frühere Schlussbild.
+- `AbortExcursion` setzt beim Verlassen des Schrottplatzes auf das Kapitel vor der Königin zurück.
+- Auf dem Schrottplatz benutzen `Resolve` und `Segment` die Liste `yardSolids` statt `solids`. Neue feste Objekte dort in `BuildYardSolids()` eintragen, neue Regler mit Einfluss auf die Plätze in `YardPrint()`.
+- `Hologram.shader` kennt zwei weitere Arten: 6 Dampf (deckt den Hintergrund ab) und 7 Hülle (leuchtender Rand um ein Modell ohne UV).
+- Das Metall des Panzers nimmt seine Normale aus dem Raum des Modells. Die Normale aus Weltkoordinaten rauscht weit vom Ursprung, zum Beispiel im Ritteruniversum.
+- Modelle: `blender --background --factory-startup --python Blender/build_scrapyard.py`. Klänge: `python Tools/generate_sounds.py musicRoyal musicWestern`.
+- Prüfungen in `Editor/FernYard.cs`, einzeln über `-executeMethod`: `FernHolo.Thumb`, `.Siege`, `.Shield`, `.Range`, `.Eyes`, `.Wake`, `.Yard`. Bilder nach `FERN_OUT`.

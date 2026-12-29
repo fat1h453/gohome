@@ -82,3 +82,13 @@ Das Laden eines früheren Terminalstands stellt dessen Inhalt wieder her. Dieser
 | Monitorwechsel | Unity verschiebt das Fenster nur unter Windows, Linux und macOS. Unter Proton meldet das System die Bildschirme eventuell anders. | Bei nur einem gemeldeten Bildschirm bleibt die Wahl ohne Wirkung. Am Dock prüfen. |
 | Große Leuchtweite | Eine weit gezogene Kamera senkt die Genauigkeit der Tiefe. | Vorgabe bleibt 120 m, die Kamera folgt nur höheren Werten. |
 | Seil | Ohne besiegtes Känguru gibt es kein Seil für den Greifhaken. | Das Känguru kehrt wie andere Tiere zurück. **Drop rope here** im Debug-Menü bleibt. |
+
+## Risiken · Schrottplatz, Schild und Wölfe
+
+| Bereich | Risiko | Gegenmaßnahme |
+|---|---|---|
+| Bildzeit | Viele Wracks und durchsichtiger Dampf kosten auf dem Steam Deck Zeit, dort nicht gemessen. | Wracks und Zaun haben Fernmodelle, einfache Grafik halbiert den Dampf. Zuerst **Steaming spots** und **Car wrecks** senken. |
+| Sackgasse | Der Schrottplatz hat keinen Ausgang und das Terminal steht im Dschungel. | Kapitelsprünge im Debug-Menü. Die nächste Etappe muss einen Weg hinaus bekommen. |
+| Hindernisse | Karosserien sind vereinfachte Quader, die Figur kann knapp neben dem Blech stehen. | `FernHolo.Yard` prüft Zaun und Festhängen bei Vorgabewerten. |
+| Winterlager | Der Kampf am Iglu ist dauerhaft zu hören, sobald die Figur in der Nähe ist. | **Wolves attacking the camp** auf 0 schaltet ihn ab. |
+| Regler | Extreme Werte für **Hand on head** können die Hand in die Kapuze schieben. | Vorgaben beibehalten. |

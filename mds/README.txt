@@ -1,10 +1,11 @@
 GO HOME / FERNLICHT
 Unity source and German implementation plans · 29 December 2026
 
+All documents are in the folder mds, which is also an Obsidian vault.
 Start with CLAUDE.md. The Unity source includes all four chapters.
 Open Unity/ with Unity 6000.3.10f1 and load Assets/Scenes/Lumen.unity.
 Press P during play. Use the side arrows to reach Story shortcuts.
-The 17 shortcuts replace your current test state. Only the green button
+The 18 shortcuts replace your current test state. Only the green button
 next to the wreck writes game progress. Tuning has separate save controls.
 
 The search field at the top of the P menu filters all pages while it has
@@ -33,7 +34,16 @@ planet scenes, UFO, butterfly terminal, diamond, turtle shield, dragonfly,
 flight camera, cell flight and the car planet. 135 more tuning controls
 belong to them, starting with the page Wreck and Flight.
 
-The current request in KI-PLAN.md: a kangaroo in the jungle skips with the
+The current request in KI-PLAN.md: after landing on their heads the
+character and the Inuit stand up and rub their heads. From then on you walk
+freely through a fenced scrapyard full of car wrecks and steam. The Inuit
+follows you and a sad western guitar plays. He also fights wolves at his
+igloo whenever he is awake. The turtle shield is made of metal and flashes
+green when it blocks. The castle has new coronation music. Tuning pages:
+Yard Fence, Yard Scrap, Yard Steam, Yard Wake, Yard Play, plus new controls on
+Inuit, Knights, Terminal, Turtle Shield and Living Cars.
+
+Before that: a kangaroo in the jungle skips with the
 rope you need for the grapple. It kicks anyone it notices. Sneak up from
 behind and punch it once. The giant snail also attacks in reverse and runs
 over animals. The pause menu is now a hologram that the backpack projects
@@ -41,7 +51,7 @@ into the map. The character taps, swipes and pinches it with one hand. The
 Graphics page has a monitor selection. Tuning pages: Kangaroo, Kangaroo Rope,
 Snail Reverse, Menu Hologram, Menu Touch, Monitors.
 
-Before that came the redesign of the whole map: ground of
+Earlier came the redesign of the whole map: ground of
 all biomes, plants, rocks, world items, buildings, castle, reef and gorilla
 planet have new models (tuning page World Models). Layout, seeds and collision
 are unchanged. Not all checks were repeated, see BUGFIXES.md.
@@ -75,7 +85,8 @@ Tools/build_voyage.py generates VoyageModels.bytes and the sounds of the
 journey. Blender/build_heroes.py generates HeroModels.bytes: the player,
 the capsule robot and the save terminal. Blender/build_creatures.py and the
 other build scripts share beast_forms.py for the animals.
-Blender/build_vehicles.py generates VehicleModels.bytes for the car planet.
+Blender/build_vehicles.py generates VehicleModels.bytes for the car planet,
+Blender/build_scrapyard.py ScrapyardModels.bytes for the scrapyard.
 Blender/build_world.py generates WorldModels.bytes for the map,
 Blender/build_kangaroo.py KangarooModels.bytes and Blender/build_menu_touch.py
 TouchModels.bytes (hand and monitor of the pause menu). Tools/pack_windows.py refreshes

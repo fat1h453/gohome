@@ -51,3 +51,9 @@ Der Arm am Wrack könnte beim ersten Speichern kurz den Rufton vom Start spielen
 
 - Das Känguru könnte nach dem Dschungelfrieden der Figur das Seilspringen beibringen.
 - Vorbeiziehende Tiere könnten neugierig auf die leuchtende Tafel schauen, sobald das Spiel im Menü nicht mehr vollständig steht.
+
+## Optionale Ideen · Schrottplatz
+
+- Ein kleiner Schraubenzieher aus dem Schrott könnte das Schloss am Tor öffnen und die nächste Etappe einleiten.
+- Die Rostlaube an der Grenze könnte die Figur als blinden Passagier mitnehmen.
+- Ein Autoradio in einem Wrack könnte die Gitarre leise mitspielen und so ihre Herkunft zeigen.

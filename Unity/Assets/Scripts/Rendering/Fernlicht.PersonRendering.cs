@@ -258,7 +258,7 @@ public sealed partial class Fernlicht
                 continue;
             }
             if (inPodNpc) PanicArm(true,s,ref arm,ref elbow,ref side);
-            if (rubs && s > 0)
+            if (rubs && s > 0) // auf der anderen Seite steht die Figur davor
             {
                 DrawRubArm(1, s, "upper2", "fore2", new Vector3(.277f,.43f,0), .285f, arm, elbow, side, cfg.rubHood);
                 continue;

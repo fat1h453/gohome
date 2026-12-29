@@ -58,6 +58,18 @@ public sealed partial class Fernlicht
         (tx, tz) = (goal.x, goal.y);
         float left = Dist(tx - e.x, tz - e.z);
         speed = Min(cfg.siegePace, left * 2.5f);
+        // Hängt er an einem Hindernis fest, gräbt er sich ein und kommt an einer freien Stelle wieder heraus
+        e.siegeLag = left > 2 && e.pace < .25f && e.flash <= 0 ? e.siegeLag + dt : 0;
+        if (e.siegeLag > 1.5f)
+        {
+            e.siegeLag = 0;
+            e.health = 0;
+            e.wind = e.recovery = 0;
+            e.death = BurrowSeconds;
+            e.respawn = BurrowSeconds + RiseSeconds + .1f;
+            speed = 0;
+            return;
+        }
         if (left < .5f)
         {
             // Am Platz schaut er den Inuit an

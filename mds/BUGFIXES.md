@@ -6,6 +6,34 @@
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand zu Schrottplatz, Schild und Wölfen
+
+29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.Thumb` | Bilder angesehen: Der Daumen steht senkrecht über der Faust |
+| `FernHolo.Siege` | In 60 s zielt der Inuit durchgehend auf einen Wolf und besiegt 8 |
+| `FernHolo.Shield` | Bilder angesehen: Panzer spiegelt wie Metall, Blockeffekt grün (104 Grad) |
+| `FernHolo.Range` | Alle drei Büffel schießen nach 3 bis 4 s wieder, höchstens 0,11 m neben ihrem Platz und zur Scheibe gedreht |
+| `FernHolo.Eyes` | Nahaufnahmen der lebenden Fahrzeuge angesehen, Auge, Lid und Karosserie schneiden sich dort nicht sichtbar |
+| `FernHolo.Wake` | Aufstehen ohne Sprung (höchstens 0,9 m/s), beide reiben sich den Kopf, danach ist der Schrottplatz frei |
+| `FernHolo.Yard` | 195 m Zufallslauf in 120 s: Der Zaun hält, kein Einsinken, der Inuit bleibt höchstens 3,9 m entfernt, Abbruch führt sauber zurück |
+| `CheckRescueAlone`, `CheckCapsuleAlone`, `CheckPlanAlone`, `CheckVoyageAlone`, `CheckCellAlone`, `CheckGaitAlone`, `CheckTaleAlone`, `CheckQuestAlone`, `CheckActsAlone`, `CheckJourneyAlone` | Ohne Fehler |
+| `CheckSagaAlone` | Eine Meldung: „der Jeti wartet die kürzeste Zeit nicht ab“, bekannt aus früheren Prüfständen, Ursache nicht untersucht |
+| `FernUi.Run`, `FernCheck.Run`, `CheckAlone` von `FernWild`, `FernBlows`, `FernNight`, `FernEnding`, `FernTerminal` | Ohne Fehler |
+| Klänge | Kein Übersteuern, kein Sprung am Schleifenpunkt der Gitarre gemessen. Gezupfte Töne höchstens 9 Cent verstimmt |
+| `Game-Build/` | Regulär mit `FernBuild.Windows` gebaut, 25 s mit `-batchmode` gestartet, keine Ausnahme im Protokoll |
+
+Dabei gefunden und behoben:
+
+- Zwei Wölfe blieben an Hindernissen hängen und der dritte fiel nach zwei Schüssen, der Inuit kämpfte nur 7 % der Zeit.
+- Der Propeller des Doppeldeckers schnitt durch dessen Auge.
+- Das Metall des Panzers flimmerte im Ritteruniversum.
+- `CheckCellAlone` verlangte Stille nach der Landung und erwartet jetzt die Westerngitarre. `CheckRescueAlone` und `CheckPlanAlone` prüfen das ruhende Schlussbild mit **Playable after standing up** auf 0.
+
+Offen: Bildzeit und Bedienung auf einem Steam Deck über Proton, ein Durchlauf von Hand mit Controller, Musik nach Gehör. CSharpier stand nicht zur Verfügung.
+
 ## Prüfstand zu Känguru, Schnecke und Hologramm-Menü
 
 29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.

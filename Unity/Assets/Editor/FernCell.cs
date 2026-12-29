@@ -256,7 +256,7 @@ public static partial class FernGear
         bool Only(int part, int tune) => tunes.TryGetValue(part, out HashSet<int> heard) && heard.SetEquals(new[] { tune });
         require(Only(2, 3) && Only(3, 3) && Only(4, 3), "keine Kriegsmusik beim Zauber des Königs");
         require(Only(5, 4) && Only(6, 4), "keine Trompeten beim Flug durch das Universum");
-        require(Only(8, -1), "nach der Landung spielt noch Musik");
+        require(Only(8, 5), "nach der Landung spielt nicht die Westerngitarre");
         require(hits == (int)Property("HitCount"), "die Zelle trifft nicht alle Himmelskörper");
         require((int)Get("cellBooms") == hits + 3, $"{Get("cellBooms")} statt {hits + 3} Explosionen bis zum Stillstand");
         require(burnt && !gap && !early, "die Brandgeräusche haben Lücken oder beginnen zu früh");
