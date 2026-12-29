@@ -10,3 +10,6 @@
 
 # Lokale Logs. Der fertige Build in Game-Build/ gehört ins Repository, damit man das Spiel direkt starten kann.
 /Unity-Build.log
+
+# Lokale Obsidian-Einstellungen
+/.obsidian/
