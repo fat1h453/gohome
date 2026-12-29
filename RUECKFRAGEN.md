@@ -38,8 +38,8 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 | Mitflug | Er legt sich mit der Figur im Bauch bäuchlings auf das Dach, Kopf nach vorne, Düsen nach hinten. | Auftrag vom 28.12.2026: Er dient als zusätzliches Triebwerk und ist beim Absturz dabei. |
 | Rechte Seite | Zahnrad und roter Knopf sitzen auf der rechten Seite des Roboters, im Bild also links. | Auftrag vom 28.12.2026: seine rechte Seite, seine rechte Hand. |
 | Welche Auswahl | Der Schlag gilt für Modell, Haut, Frisur, Farben und Winteransicht, nicht für die Nahansicht. | Nur diese Auswahlen ändern die Figur. |
-| Schlag | Kein Ausholen. Die Faust trifft 0,04 s nach dem Klick, rund zwei bis drei Bilder. 0 ist einstellbar. | Auftrag vom 28.12.2026: direkt. Mit wenigen Bildern Weg springt der Arm nicht. |
-| Schnelle Klicks | Jeder Klick löst einen Treffer aus, die Faust federt dafür kurz vom Knopf zurück. | Der Klang gehört direkt zur Auswahl. |
+| Schlag | Kein Ausholen. Die Handfläche trifft 0,04 s nach dem Klick, rund zwei bis drei Bilder. 0 ist einstellbar. | Auftrag vom 28.12.2026: direkt. Mit wenigen Bildern Weg springt der Arm nicht. |
+| Schnelle Klicks | Jeder Klick löst einen Treffer aus, die Hand federt dafür kurz vom Knopf zurück. | Der Klang gehört direkt zur Auswahl. |
 | Narben | Verheilende Schnitte, zwei davon genäht. Die Augen bleiben frei. Sie heilen im Spiel nicht. | Das Gesicht bleibt lesbar und erwachsen, die Verletzungsstufen nach HP kommen dazu. |
 | Bauchhöhe | 0,24 m höher. Schultern, Hals und Kopf rücken mit, das Zahnrad bleibt unten. Die Kamera steht dafür 0,4 m weiter weg. | Der ganze Roboter bleibt bei 1280 × 800 im Bild. |
 | Neue Kleidung | Auch LEDs, HP-Anzeige und Antenne sind im Editor heil. | Nagelneu gilt für die ganze Ausrüstung. |
@@ -70,8 +70,14 @@ Wer die Zelle öffnet, ob sie sich überhaupt öffnet und welche Rolle die Fahrz
 - Die Figur springt mit einem Kopfsprung ein, damit sie nicht im Sitz umklappt. Beim Aussteigen dreht sie sich zurück.
 - Der Schildkrötenschild bleibt im Netz bei der Figur und liegt auf ihrer Hüfte. Unter ihr wäre kein Platz.
 
+## Auslegungen zu KI-PLAN2.md
+
+- Das Bildrauschen dauert 0,4 s und ersetzt solange Gesicht und Text. Ohne Blitzlicht bleibt es ein ruhiges Bild.
+- Random würfelt alles, was der Editor anbietet. Der Roboter schlägt dafür einmal auf den Knopf. Zusätzlich zum Knopf im Fenster gelten X am Controller und R auf der Tastatur.
+- Als Tiere gelten auch Reittiere, Hofstaat, Elf und Troll mit Tierkopf. Proportionen, Farben und Ausrüstung bleiben, neu sind Form, Oberfläche und Augen.
+- Der Schuh rollt über seine Spitze statt über den Ballen. Deshalb hebt die Ferse etwas weniger, dafür steckt die Spitze nicht mehr im Boden.
+
 ## Neuer Plan · Offene Entscheidungen
 
-- Für die Intensität und Dauer des digitalen Bildrauschens sind keine festen Werte vorgegeben. Im Debug-Menü abstimmen.
-- Der Auftrag legt keine konkreten Modellmaße für die neuen Tiere und Fahrzeuge fest. Bestehende Proportionen und Eigenheiten als Ausgangspunkt verwenden.
+- Der Auftrag legt keine konkreten Modellmaße für die neuen Fahrzeuge fest. Bestehende Proportionen und Eigenheiten als Ausgangspunkt verwenden.
 

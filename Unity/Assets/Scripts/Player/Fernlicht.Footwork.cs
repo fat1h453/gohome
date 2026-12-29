@@ -45,7 +45,8 @@ public sealed partial class Fernlicht
         AnkleHeight = .08f,
         HipDrop = .051f, // Hüftgelenk unter dem Drehpunkt des Oberkörpers
         BallFront = .14f, // Fußballen vor dem Knöchel
-        HeelBack = .11f, // Ferse hinter dem Knöchel
+        ToeFront = .222f, // vordere Kante der Sohle, darüber rollt der starre Schuh ab
+        HeelBack = .122f, // hintere Kante der Sohle
         KneeSpeed = 26; // schnellste Beugung des Knies in rad/s
 
     readonly Foot[] feet = { new Foot(-1), new Foot(1) };
@@ -260,13 +261,13 @@ public sealed partial class Fernlicht
             heading = bodyFace + hipTurn.at,
             vigor = Sat(speed * .7f), // am Umkehrpunkt nur kleine, flache Schritte
             touch = Lerp(-.24f, -.12f, runness) * (1 - poseSnow); // Zehen beim Aufsetzen oben
-        touch = vigor * Lerp(touch, .22f, Max(bodyLow, poseWet * .8f)); // schleichend und im Wasser zuerst die Zehen
+        touch = vigor * Lerp(touch, cfg.stepTouchLow, Max(bodyLow, poseWet * .8f)); // schleichend und im Wasser fast flach
         Vector3 place = StepPlace(foot, phase, duty, seconds, heading);
         if (phase < duty)
         {
             foot.swinging = false;
             float stand = phase / duty,
-                push = vigor * Lerp(.72f, 1, runness) * (1 - .35f * bodyLow) * (1 - .3f * poseHeat),
+                push = vigor * Lerp(Lerp(cfg.stepPush, cfg.stepPushLow, bodyLow), 1, runness) * (1 - .3f * poseHeat),
                 pitch = touch * (1 - Sat(stand / .2f)) + push * Curve(Sat((stand - .58f) / .42f));
             if (!foot.aimed)
                 foot.drift = foot.at - place;
@@ -286,15 +287,17 @@ public sealed partial class Fernlicht
             foot.t = t;
         }
         float lift =
-            Lerp(.075f, .3f, runness)
+            Lerp(Lerp(cfg.stepLift, cfg.stepLiftLow, bodyLow), .3f, runness)
             + .11f * poseSnow * (1 - runness)
             + .1f * poseWet * (1 - runness)
             - .03f * poseHeat
             + .02f * poseEase;
         lift *= (foot.side == 1 ? 1 - .5f * injury : 1) * Lerp(.4f, 1, vigor);
         lift *= 1 - .7f * Sat(-landing.at * 9); // tief eingefedert bleibt kein Platz unter der Hüfte
-        float arc = Sin(3.1415927f * Mathf.Pow(t, .8f));
-        place.y = FootGround(place.x, place.z, h) + lift * arc * (.35f + .65f * arc);
+        // Beim Gehen kommt der ganze Fuß früh vom Boden, erst danach schwingt er nach vorne
+        float arc = Sin(3.1415927f * Mathf.Pow(t, Lerp(cfg.stepEarly, .8f, runness))),
+            low = Lerp(.75f, .35f, runness);
+        place.y = FootGround(place.x, place.z, h) + lift * arc * (low + (1 - low) * arc);
         // Was der Fuß beim Abheben von seinem Platz abwich, verliert sich bis zum Aufsetzen
         if (!foot.aimed)
             foot.drift = foot.at - place;
@@ -306,9 +309,10 @@ public sealed partial class Fernlicht
         float turn = Delta(heading + foot.side * .09f - foot.yaw);
         foot.yaw += Mathf.Clamp(turn * Ease(17, dt), -15 * dt, 15 * dt);
         foot.pitch = Lerp(
-            Lerp(foot.fromPitch, vigor * Lerp(.8f, 1.3f, runness), Curve(Sat(t * 2.7f))),
+            Lerp(foot.fromPitch, vigor * Lerp(Lerp(cfg.stepPush, cfg.stepPushLow, bodyLow), 1.3f, runness), Curve(Sat(t * 2.7f))),
             touch,
-            Curve(Sat((t - .34f) / .6f))
+            // Im Gehen senkt sich die Ferse schon beim Vorschwingen, der Fuß hängt nicht mit den Zehen nach unten
+            Curve(Sat((t - Lerp(.1f, .34f, runness)) / Lerp(.55f, .6f, runness)))
         );
         foot.slope = Lerp(foot.slope, FootSlope(foot, h), Curve(t));
     }
@@ -613,11 +617,12 @@ public sealed partial class Fernlicht
         return new Vector3(a + side * Cos(heading), 0, c - side * Sin(heading));
     }
 
-    /// <summary>Knöchel in der Welt. Die Ferse hebt über dem Ballen ab, die Zehen heben über der Ferse ab.</summary>
-    static Vector3 Ankle(Foot foot)
+    /// <summary>Knöchel in der Welt. Die Ferse hebt über der Schuhspitze ab, die Zehen heben über der Ferse ab.</summary>
+    Vector3 Ankle(Foot foot)
     {
         float tilt = foot.pitch + foot.slope,
-            pivot = foot.pitch > 0 ? BallFront : -HeelBack;
+            // Der Schuh ist starr: Über dem Ballen gedreht, steckte seine Spitze im Boden
+            pivot = foot.pitch > 0 ? Lerp(BallFront, ToeFront, cfg.stepRoll * Sat(foot.pitch * 5)) : -HeelBack;
         // Drehpunkt auf dem geneigten Boden, dann zurück zum Knöchel
         float front = pivot * Cos(foot.slope) - pivot * Cos(tilt) + AnkleHeight * Sin(tilt),
             up = -pivot * Sin(foot.slope) + pivot * Sin(tilt) + AnkleHeight * Cos(tilt);

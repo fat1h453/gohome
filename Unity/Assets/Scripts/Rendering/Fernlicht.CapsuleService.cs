@@ -14,7 +14,8 @@ public sealed partial class Fernlicht
         PinionRadius = .1313f * BotArm,
         PinionReach = .8f * BotArm, // vom Handgelenk zur Achse des Ritzels
         DialGear = 28f / 8, // Zähne am Regler zu Zähnen am Ritzel
-        FistReach = .37f; // vom Handgelenk zu den Knöcheln der Faust
+        PalmReach = .27f * BotArm, // vom Handgelenk zur Mitte der Handfläche
+        PalmThick = .15f * BotArm; // von der Handmitte zur Innenseite
 
     float botDial, // Stellung des Zahnrads
         botDialSeen = float.NaN, // Drehung der Figur im letzten Bild
@@ -25,7 +26,7 @@ public sealed partial class Fernlicht
     int botCreakTurn;
     static readonly string[] botCreaks = { "botCreakA", "botCreakB", "botCreakC" };
     float punchTime = -1, // Sekunden seit der Auswahl, -1 = Ruhe
-        punchFrom, // so nah war die Faust dem Knopf bei der Auswahl schon
+        punchFrom, // so nah war die Hand dem Knopf bei der Auswahl schon
         joltTime = 99; // Zeit seit dem letzten Aufprall
     float botGaze, // 0 = schaut sich um, 1 = folgt dem Mauszeiger
         botGazeTurn,
@@ -67,7 +68,7 @@ public sealed partial class Fernlicht
     {
         if (!characterEditorOpen || launchTime >= 0 || cfg.botPunchTime < .05f)
             return;
-        // Die Faust ist noch unterwegs, dieser Treffer gilt für beide Klicks
+        // Die Hand ist noch unterwegs, dieser Treffer gilt für beide Klicks
         if (punchTime >= 0 && !punchLanded)
             return;
         punchFrom = punchTime < 0 ? 0 : Min(PunchReach(), .8f); // vom Knopf federt sie für den nächsten Schlag kurz zurück
@@ -84,7 +85,7 @@ public sealed partial class Fernlicht
         BotSound("botSmash", cfg.botPunchGain);
     }
 
-    /// <summary>Weg der Faust: 0 = Ruhehaltung, 1 = auf dem Knopf.</summary>
+    /// <summary>Weg der Hand: 0 = Ruhehaltung, 1 = auf dem Knopf.</summary>
     float PunchReach()
     {
         float hit = Max(0, cfg.botPunchHit),
@@ -209,13 +210,18 @@ public sealed partial class Fernlicht
         Vector3 outside = head.MultiplyVector(Vector3.right).normalized;
         p.punch = Sat((grab - .9f) * 10);
         Vector3 face = head.MultiplyPoint3x4(BotButton + Vector3.right * (.18f - ButtonTravel * p.punch)),
-            hit = face + outside * FistReach,
+            fingers = (Vector3.ProjectOnPlane(new Vector3(0, .9f, -.4f), outside).normalized + outside * .2f).normalized,
+            palm = Vector3.ProjectOnPlane(-outside, fingers).normalized,
+            // Die offene Handfläche liegt mitten auf dem Knopf, die Finger zeigen nach oben
+            // und leicht vom Kopf weg
+            hit = face + outside * PalmThick - fingers * PalmReach,
             side = hit + outside * (.5f * cfg.botPunchSwing) + new Vector3(0, -.42f * cfg.botPunchSwing, .3f * cfg.botPunchSwing);
         // Bogen von der Ruhehaltung außen am Kopf vorbei zum Knopf, zurück auf demselben Weg
         p.right = Vector3.Lerp(Vector3.Lerp(p.right, side, grab), Vector3.Lerp(side, hit, grab), grab);
-        p.rightTurn = AlongX(-outside, Vector3.up);
+        p.rightTurn = Quaternion.LookRotation(palm, Vector3.Cross(palm, fingers));
         p.rightAim = Sat(grab * 1.4f);
-        p.rightCurl = Lerp(.22f, 1, Sat(grab * 2));
+        p.rightCurl = Lerp(.22f, -.28f, Sat(grab * 2));
+        p.elbow = cfg.botPunchFront * Smooth01(Sat(grab * 1.5f));
         p.tool = 0;
         p.blink = Max(p.blink, .85f * p.punch);
     }

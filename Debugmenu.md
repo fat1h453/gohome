@@ -1,6 +1,6 @@
 # Debug-Menü · alle Punkte
 
-**29.12.2026 · 90 Seiten, 1886 Regler und Schalter, 316 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**29.12.2026 · 91 Seiten, 1897 Regler und Schalter, 317 Texte.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -2260,15 +2260,18 @@ Zahnrad auf seiner rechten Seite. Es dreht sich mit der Figur.
 
 ### Robot Punch
 
-Faustschlag auf den roten Knopf bei jeder Auswahl, ohne Ausholen und mit blechernem Klang. Weniger Bewegung dämpft das Wackeln auf ein Viertel.
+Schlag mit der Handfläche auf den roten Knopf bei jeder Auswahl, ohne Ausholen und mit blechernem Klang. Der Arm ist dabei nach vorne angewinkelt, der Bildschirm zeigt kurz digitales Bildrauschen. Ohne Blitzlicht bleibt das Rauschen ein ruhiges, dunkleres Bild. Weniger Bewegung dämpft das Wackeln auf ein Viertel.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
 | Punch lasts | Dauer vom Klick, bis die Hand wieder unten ist | 0,2 bis 2 s | 0,5 |
 | Hits the button after | Zeit vom Klick bis zum Treffer mit Klang und Wackeln, 0 = im selben Bild | 0 bis 0,5 s | 0,04 |
-| Fist stays on the button | So lange bleibt die Faust auf dem Knopf | 0 bis 1 s | 0,1 |
+| Hand stays on the button | So lange bleibt die Handfläche auf dem Knopf | 0 bis 1 s | 0,1 |
 | Arm swings outward by | Weite des Bogens außen am Kopf vorbei | 0 bis 1,6 x | 1 |
-| Button depth | So tief drückt die Faust den Knopf ein | 0 bis 1,4 x | 1 |
+| Elbow swings forward by | So weit steht der Ellbogen beim Schlag vor dem Körper, 0 = seitlich | 0 bis 1 x | 1 |
+| Button depth | So tief drückt die Hand den Knopf ein | 0 bis 1,4 x | 1 |
+| Screen static lasts, 0 = off | Dauer des Bildrauschens ab dem Treffer | 0 bis 2 s | 0,4 |
+| Static changes | So oft wechselt das Rauschbild | 1 bis 60 Hz | 24 |
 | Impact sound | Lautstärke des Aufpralls | 0 bis 2 x | 1 |
 | Robot and figure tilt | Neigung von Roboter und Figur nach dem Treffer | 0 bis 15 ° | 5 |
 | Robot and figure slide | Seitlicher Ruck | 0 bis 0,4 m | 0,11 |
@@ -2317,6 +2320,21 @@ Musik und Geräusche von der Königsmagie bis zum Krater.
 | Explosion on every impact | Lautstärke der Explosion bei jedem Aufprall | 0 bis 2 x | 1 |
 | Burning cell | Lautstärke des Brandgeräuschs, solange die Zelle Feuer zieht | 0 bis 2 x | 1,1 |
 | Burning fades within | Ein- und Ausblendzeit des Brandgeräuschs | 0,05 bis 3 s | 0,5 |
+
+### Footwork
+
+Füße beim Gehen, Ducken und Rennen sowie die Drehung beim Jump Boost.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Walking: foot lifts by | Höhe des Fußes in der Mitte des Schritts | 0,02 bis 0,25 m | 0,1 |
+| Crouching: foot lifts by | Dasselbe geduckt | 0,02 bis 0,25 m | 0,12 |
+| Walking: foot leaves the ground, small = early | Zeitpunkt, zu dem der Fuß abhebt. Klein hebt die Spitze früher vom Boden | 0,4 bis 1,2 x | 0,68 |
+| Walking: heel rises at push-off | Winkel der Ferse beim Abstoßen | 0 bis 1,2 rad | 0,58 |
+| Crouching: heel rises at push-off | Dasselbe geduckt | 0 bis 1,2 rad | 0,3 |
+| Crouching: toes down when landing | Neigung des Schuhs beim Aufsetzen, negativ = Ferse zuerst | -0,3 bis 0,4 rad | 0,05 |
+| Shoe rolls over its tip, 0 = over the ball | Drehpunkt des Schuhs beim Abrollen. 0 drückt die Spitze wie früher in den Boden | 0 bis 1 x | 1 |
+| Jump Boost: spin ignores steering | Drehung beim Jump Boost läuft auch beim Lenken weiter | an oder aus | an |
 
 ## Tierarten
 
@@ -3342,6 +3360,7 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Show portrait | Nahansicht | `look.portrait` | Portrait |
 | Show full body | Ganze Figur | `look.fullBody` | Full body |
 | Winter view | Ansicht im Winteranzug | `look.winter` | Winter view |
+| Random | Würfelt ein neues Aussehen | `look.random` | Random |
 | Start button | Startknopf | `look.start` | Start expedition |
 | Robot screen | Text auf dem Bildschirm des Roboters, Punkte am Ende laufen mit | `look.terminal` | // Initializing Traveler ... |
 | Skip the launch | Hinweis zum Überspringen des Starts | `launch.skip` | Press any button to skip |
@@ -3353,8 +3372,8 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Pause: controller | Pausemenü: Controller | `hint.pause.pad` | LB / RB  page      D-pad  select and change      A  confirm      X  reset      B  back |
 | Pause: keyboard | Pausemenü: Tastatur | `hint.pause.keys` | Esc  back to the game |
 | End: controller | Endbild: Controller | `hint.result.pad` | D-pad  select      A  confirm |
-| Character: controller | Figureneditor: Controller | `hint.look.pad` | D-pad  select    A  confirm    Right stick  rotate |
-| Character: mouse | Figureneditor: Maus | `hint.look.keys` | Drag the explorer or use the arrow keys to rotate |
+| Character: controller | Figureneditor: Controller | `hint.look.pad` | A  confirm    X  random    Right stick  rotate |
+| Character: mouse | Figureneditor: Maus | `hint.look.keys` | Drag or arrow keys  rotate    R  random look |
 | Arrange: controller | Anordnen: Controller | `hint.hud.pad` | LB / RB  element      D-pad  select and change      X  reset value      B  back |
 | Arrange: mouse | Anordnen: Maus | `hint.hud.keys` | Drag an element to move it      Mouse wheel changes its size      Esc  back |
 

@@ -38,6 +38,11 @@ KI-PLAN.md is done: war music while the fox king casts his spell, trumpets,
 explosions and burning sounds during the cell flight (page Cell Sound), the
 player sits upside down in the UFO seat (page UFO and Igloo) and lies
 completely inside a closed net (page Net and Cross).
+KI-PLAN2.md is done: the robot hits its button with the palm and its screen
+shows static (page Robot Punch), the character screen has a Random button (X
+on a controller, R on a keyboard), all animals have new models, feet no longer
+stick to the ground when walking or crouching and steering keeps the Jump
+Boost spin going (page Footwork).
 
 BESTAND.md maps the existing systems. ENTWICKLER.md covers integration,
 tuning and persistence. BUGFIXES.md lists pending acceptance tests.
@@ -50,12 +55,14 @@ with full controller support. A test on real hardware is still pending.
 
 Tools/build_voyage.py generates VoyageModels.bytes and the sounds of the
 journey. Blender/build_heroes.py generates HeroModels.bytes: the player,
-the capsule robot and the save terminal. Tools/pack_windows.py refreshes
+the capsule robot and the save terminal. Blender/build_creatures.py and the
+other build scripts share beast_forms.py for the animals. Tools/pack_windows.py refreshes
 Game-Build without the Unity editor by compiling the scripts and adding
 the new resources to the existing player. Use Unity-Windows-Build.cmd for a regular Unity build.
 The legacy Blender export scripts may reference the omitted browser game.
 
 BUGFIXES.md lists the checks that were run and those still pending.
 Run FernGear.CheckPlanAlone, FernGear.CheckCapsuleAlone,
-FernGear.CheckCellAlone and FernGear.CheckVoyageAlone in separate
+FernGear.CheckCellAlone, FernGear.CheckGaitAlone and
+FernGear.CheckVoyageAlone in separate
 batchmode editor sessions. See ENTWICKLER.md for the other checks.

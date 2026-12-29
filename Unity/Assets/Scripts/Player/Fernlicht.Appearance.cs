@@ -79,8 +79,19 @@ public sealed partial class Fernlicht
     /// </summary>
     void RandomizeLook()
     {
-        if (cfg.randomLook < .5f)
-            return;
+        if (cfg.randomLook >= .5f)
+            RollLook();
+    }
+
+    /// <summary>Der Zufallsknopf im Editor: neue Figur, der Roboter bestätigt wie bei jeder Auswahl.</summary>
+    void RandomLookPressed()
+    {
+        RollLook();
+        SmashButton();
+    }
+
+    void RollLook()
+    {
         int[] counts =
         {
             modelNames.Length,

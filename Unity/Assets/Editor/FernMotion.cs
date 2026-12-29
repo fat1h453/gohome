@@ -53,9 +53,12 @@ public static class FernMotion
             aim = aim,
         };
 
+    static Leg Low(float time, float a) => new Leg { time = time, a = a, low = true };
+
     static readonly Dictionary<string, Leg[]> Plans = new Dictionary<string, Leg[]>
     {
         ["walk"] = new[] { L(.3f, 0), L(3, 1) },
+        ["crouch"] = new[] { Low(.3f, 0), Low(3, 1) },
         ["startstop"] = new[] { L(.3f, 0), L(.8f, 1), L(.7f, 0), L(.45f, 1), L(.7f, 0) },
         ["backforth"] = new[] { L(.3f, 0), L(.9f, 1), L(.9f, -1), L(.75f, 1), L(.75f, -1) },
         ["quickturns"] = new[] { L(.4f, 1), L(.35f, -1), L(.35f, 1), L(.35f, -1), L(.8f, 1) },

@@ -835,6 +835,7 @@ public sealed partial class Fernlicht
         ("look.portrait", TextLook, "Show portrait", "Portrait"),
         ("look.fullBody", TextLook, "Show full body", "Full body"),
         ("look.winter", TextLook, "Winter view", "Winter view"),
+        ("look.random", TextLook, "Random look", "Random"),
         ("look.start", TextLook, "Start button", "Start expedition"),
         ("look.terminal", TextLook, "Robot screen", "// Initializing Traveler ..."),
         ("launch.skip", TextLook, "Skip the launch", "Press any button to skip"),
@@ -851,13 +852,13 @@ public sealed partial class Fernlicht
             "hint.look.pad",
             TextHints,
             "Character: controller",
-            "D-pad  select    A  confirm    Right stick  rotate"
+            "A  confirm    X  random    Right stick  rotate"
         ),
         (
             "hint.look.keys",
             TextHints,
             "Character: mouse",
-            "Drag the explorer or use the arrow keys to rotate"
+            "Drag or arrow keys  rotate    R  random look"
         ),
         (
             "hint.hud.pad",

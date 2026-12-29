@@ -51,7 +51,7 @@ Die neue Geschichte setzt hier an. Eine spätere Übergabe an die Königin ände
 |---|---|---|
 | Figureneditor | Der Roboter schwebt im All. Die Figur steht in seinem offenen Bauch. Sein Kopf ist das noch heile Speicherterminal, Augen und Mund leuchten auf der Bildröhre. Rumpf breit und hoch, Arme und Beine kurz. Über den Haaren der Figur bleibt in der Kabine Luft. Darunter steht einstellbarer Text. Der Kopf folgt der Maus, mit Controller schaut er sich um. | `Rendering/CapsuleBot`, `Rendering/CapsuleService`, `Story/CapsuleLaunch` |
 | Drehen | Dreht sich die Figur, formt der Roboter die rechte Hand zum Werkzeug und dreht am Zahnrad mit. Die Hand steigt hinter dem Rad hoch, geht darüber nach vorne und greift von oben in die Zähne, zurück genauso. An jedem Zahn klackt eine Sperrklinke. | `Rendering/CapsuleService` |
-| Auswahl | Bei jeder Auswahl schlägt er ohne Ausholen mit der Faust auf den roten Knopf an seinem Kopf, es scheppert blechern. Jeder Klick löst einen Treffer aus. Roboter und Figur wackeln einmal gemeinsam. | `Rendering/CapsuleService`, `UI/CharacterEditor` |
+| Auswahl | Bei jeder Auswahl schlägt er ohne Ausholen mit der Handfläche auf den roten Knopf an seinem Kopf, der Arm ist nach vorne angewinkelt. Es scheppert blechern, der Bildschirm zeigt kurz Bildrauschen. Jeder Klick löst einen Treffer aus. Roboter und Figur wackeln einmal gemeinsam. | `Rendering/CapsuleService`, `Rendering/BotStatic`, `UI/CharacterEditor` |
 | Kleidung | Im Editor fabrikneu. Nach der Bruchlandung zerrissen: Unterarmdisplay gesprungen, Rückengerät zerkratzt, linker Atembehälter schräg abgerissen, HP-Glas mit Sprung, Schneeanzug geflickt und fleckig. | `Rendering/CapsuleService`, `Blender/hero_player.py` |
 | Gesicht | Im Editor sauber. Nach der Bruchlandung genähte Narben an Stirn und Wange, Schnitte an Braue, Nase, Schläfe und Kinn, dazu Schmutz und Ruß. Das gilt für alle Ausdrücke, auch im Schlaf und unter der Kapuze. | `Player/Expression`, `Rendering/PersonRendering`, `Blender/hero_player.py` |
 | Start | Beide Türhälften schließen, der linke Unterarm kommt hoch, der rechte Zeigefinger drückt dreimal den grünen Knopf. Danach salutiert er. Das Flugzeug kommt, der Roboter legt sich bäuchlings auf das Dach und zündet seine Rückendüsen. Rund 9 s, jede Taste überspringt. | `Story/CapsuleLaunch` |
@@ -101,15 +101,24 @@ Die Nummern entsprechen den Abschnitten in [KI-PLAN.md](KI-PLAN.md), Stand 29.12
 | 3 | Die Figur springt kopfüber in die Kuppel und sitzt mit angewinkelten Beinen kopfüber im Pilotensitz. Die Sitzhälften schließen sich um sie. Sie folgt dem Rumpf im Flug, im Griff der Königsmagie und im Absturz. | `Story/UfoSeat`, `Story/UfoLid` | UFO and Igloo |
 | 4 | Das Fangnetz ist ein geschlossener, oben verschnürter Beutel. Die Figur liegt eingerollt ganz darin, der Schildkrötenschild liegt auf ihr. | `Story/UfoSeat`, `Blender/build_story_models.py` | Net and Cross |
 
+## Umsetzung von KI-PLAN2.md
+
+Stand 29.12.2026.
+
+| Punkt | Verhalten im Spiel | Quelle | Regler |
+|---|---|---|---|
+| Roboterknopf | Die Handfläche trifft den Knopf, der Ellbogen steht vor dem Körper. Danach rauscht der Bildschirm 0,4 s digital. | `Rendering/CapsuleService`, `Rendering/CapsuleBot`, `Rendering/BotStatic` | Robot Punch |
+| Charaktereditor | Der Knopf **Random** würfelt Modell, Haut, Frisur und Farben. Mausklick, Controller über Steuerkreuz und A oder direkt X, Tastatur R. | `UI/CharacterEditor`, `Player/Appearance`, `Input/Gamepad` | Texts |
+| Tiere | Alle Tiere, Reittiere und Tierköpfe haben runde Formen, Fell-, Schuppen- oder Federstruktur, feinere Augen, weiche Schatten und genähte Flicken. Namen, Drehpunkte und Außenmaße bleiben. | `Blender/beast_forms.py`, `Blender/build_creatures.py`, `Blender/face_sculpt.py` | Tierseiten |
+| Gehen und Ducken | Der Schuh rollt über seine Spitze ab, hebt früher ab und schwingt frei nach vorne. | `Player/Footwork` | Footwork |
+| Jump Boost | Lenken unterbricht die Drehung nicht mehr. Bei der Landung schaut die Figur wieder nach vorne. | `Player/JumpBoots` | Footwork |
+
 ## Neuer Planstand · Zuordnung zur Umsetzung
 
-Für die noch offenen Aufträge aus KI-PLAN2.md und KI-PLAN3.md sind insbesondere diese vorhandenen Einstiegspunkte relevant.
+Für den noch offenen Auftrag aus KI-PLAN3.md ist insbesondere dieser vorhandene Einstiegspunkt relevant.
 
 | Bereich | Einstieg |
 |---|---|
-| Roboterschlag und Bild | Rendering/Fernlicht.CapsuleService.cs |
-| Charaktereditor | UI/Fernlicht.CharacterEditor.cs und Player/Fernlicht.Appearance.cs |
 | Autoplanet | World/Fernlicht.CarPlanet.cs |
-| Jump Boost | Player/Fernlicht.JumpBoots.cs |
 
-Die neuen Modelle, Posen und Abläufe sind als Aufgaben in KI-PLAN2.md und KI-PLAN3.md beschrieben. Ihre Umsetzung ist noch zu prüfen.
+Die neuen Modelle und Abläufe sind als Aufgaben in KI-PLAN3.md beschrieben. Ihre Umsetzung ist noch zu prüfen.

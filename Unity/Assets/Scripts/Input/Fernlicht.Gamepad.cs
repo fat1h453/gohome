@@ -61,7 +61,11 @@ public sealed partial class Fernlicht
             usingPad = false;
         ReadMenuPad(cross.sqrMagnitude > .25f ? cross : padMove, dt);
         if (characterEditorOpen)
+        {
             TurnFigureByKeys(padLook.x, dt);
+            if (launchTime < 0 && !debugOpen && (Down(PadX) || Down(KeyCode.R)))
+                RandomLookPressed();
+        }
     }
 
     /// <summary>Stick mit rundem Ruhebereich, damit langsames Gehen möglich bleibt.</summary>

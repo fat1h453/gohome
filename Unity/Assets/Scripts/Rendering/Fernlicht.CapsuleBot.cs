@@ -41,11 +41,12 @@ public sealed partial class Fernlicht
         public float press; // Knopf am Unterarm eingedrückt
         public Quaternion rightTurn; // Richtung der rechten Hand, x zeigt zu den Fingern
         public float rightAim, // so stark gilt rightTurn
-            rightCurl, // 0 flache Hand, 1 Faust
+            rightCurl, // 0 lockere Hand, 1 Faust, unter 0 gestreckte Finger
             tool, // 0 Hand, 1 Werkzeug mit Ritzel
             pinion, // Drehung des Ritzels
             dial, // Drehung des Zahnrads an seiner Seite
-            punch; // Schlagknopf am Kopf eingedrückt
+            punch, // Schlagknopf am Kopf eingedrückt
+            elbow; // 1 = rechter Ellbogen vor dem Körper statt außen
         public Vector2 eyes; // die Augen wandern auf dem Bildschirm mit dem Blick
     }
 
@@ -151,6 +152,8 @@ public sealed partial class Fernlicht
         BotPiece("botHead", head);
         BotPiece("botButton", head * Matrix4x4.Translate(BotButton + Vector3.left * (ButtonTravel * p.punch)));
         Vector3 look = p.eyes;
+        if (DrawBotStatic(head))
+            return;
         BeginBright();
         for (int s = -1; s <= 1; s += 2)
             BotPiece(
@@ -197,6 +200,8 @@ public sealed partial class Fernlicht
             away = Sqrt(Max(0, upper * upper - along * along));
         // Der Ellbogen weicht nach außen aus, weg vom Rumpf
         Vector3 pole = new Vector3(side, -.1f, -.25f);
+        if (side > 0)
+            pole = Vector3.Lerp(pole, new Vector3(.45f, -.35f, 1), p.elbow); // zum Schlag beugt sich der Arm nach vorne
         pole = (pole - dir * Vector3.Dot(pole, dir)).normalized;
         Vector3 elbow = shoulder + dir * along + pole * away;
         wrist = shoulder + dir * span;
@@ -235,7 +240,7 @@ public sealed partial class Fernlicht
             // Zum Werkzeug schließt er die Faust, zieht die Finger ein und fährt die Gabel mit dem Ritzel aus
             float fold = Sat(p.tool * 2),
                 grown = Sat(p.tool * 2 - 1);
-            DrawArmHand(hand, Max(p.rightCurl, fold), false, -35, 1 - grown);
+            DrawArmHand(hand, fold > 0 ? Max(p.rightCurl, fold) : p.rightCurl, false, -35, 1 - grown);
             if (grown > .01f)
             {
                 var size_ = new Vector3(grown, Lerp(.6f, 1, grown), Lerp(.6f, 1, grown));
@@ -260,7 +265,7 @@ public sealed partial class Fernlicht
             return;
         for (int i = 0; i < 4; i++)
         {
-            float curl = point && i == 0 ? 0 : Lerp(17 + 5 * i, 84, turn);
+            float curl = point && i == 0 ? 0 : Mathf.LerpUnclamped(17 + 5 * i, 84, turn); // unter 0 ganz gestreckt
             Matrix4x4 joint = palm * Matrix4x4.Translate(new Vector3(.41f - .1f * (1 - grown), .155f - .103f * i, 0)) * Matrix4x4.Scale(Vector3.one * grown);
             for (int k = 0; k < 3; k++)
             {

@@ -32,9 +32,11 @@ public sealed partial class Fernlicht
         LookRow(210, Txt("look.hair"), ref characterHairStyle, hairNames);
         LookRow(332, Txt("look.hairColor"), ref characterHairTone, null, HairToneColors);
         LookRow(406, Txt("look.pack"), ref characterPack, null, PackColors);
-        if (MenuButton(At(28, 492, 213, 42), Txt(portrait ? "look.fullBody" : "look.portrait")))
+        if (MenuButton(At(28, 492, 139, 42), Txt(portrait ? "look.fullBody" : "look.portrait")))
             portrait = !portrait;
-        if (MenuButton(At(249, 492, 213, 42), Txt("look.winter"), previewWinter))
+        if (MenuButton(At(323, 492, 139, 42), Txt("look.random")))
+            RandomLookPressed();
+        if (MenuButton(At(175, 492, 140, 42), Txt("look.winter"), previewWinter))
         {
             previewWinter = !previewWinter;
             SmashButton();

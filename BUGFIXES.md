@@ -6,6 +6,33 @@
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand zu KI-PLAN2.md: Roboterknopf, Random, Tiere, Gang und Jump Boost
+
+29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckGaitAlone` (neu) | 159 Prüfungen erfolgreich, 0 Fehler. Handfläche auf dem Knopf, Bildrauschen, Random mit Maus, Taste und Controller, Schrittbild, Drehung beim Jump Boost trotz Lenken. |
+| `CheckCapsuleAlone`, `CheckCellAlone`, `CheckPlanAlone`, `CheckVoyageAlone` | 165, 167, 80 und 30 Prüfungen erfolgreich, 0 Fehler |
+| `CheckJourneyAlone`, `CheckQuestAlone`, `CheckSagaAlone` | „alles in Ordnung“ |
+| `FernUi.Run` | Ohne Fehler. Der Figureneditor ist bei 1280 × 800 mit dem Knopf Random lesbar. |
+| `FernCheck.Run` | „alles in Ordnung“ |
+| `FernMotion.Run` | Gehen, Anhalten, Rennen, Wenden und Ducken bei 60 Bildern/s, Filmstreifen angesehen |
+
+Schuhe, gemessen an den gezeichneten Eckpunkten. Früher heißt: dieselben Regler auf den alten Werten.
+
+| Gang | Tiefste Stelle im Boden | Fußspitze hebt | Spitze schleift am Boden |
+|---|---|---|---|
+| Gehen | 5,6 → 1,1 cm | 12,2 → 13,2 cm | 21 → 3 % der Schwungzeit |
+| Ducken | 4,0 → 1,1 cm | 6,1 → 11,1 cm | 41 → 10 % |
+| Rennen | 5,9 → 1,1 cm | 21,3 → 27,6 cm | 9 → 4 % |
+
+Bildzeit mit `FernPerf.Run` auf dem Entwicklungsrechner, Vorgaben ohne Wetter, alte gegen neue Tiermodelle: Biom 0 7,23 → 7,17 ms, Biom 1 6,16 → 6,17 ms, Biom 2 3,89 → 3,61 ms, Biom 3 4,87 → 4,96 ms, Biom 4 6,18 → 6,36 ms. Das liegt in der Streuung einzelner Läufe und ersetzt keine Messung auf dem Steam Deck.
+
+**Bildproben.** 26 Tiere und Köpfe vorher und nachher im Spiel aufgenommen. Husky, Rettungshund und Eisbär verdeckt dort eine Eispflanze, sie sind nur als Modell verglichen.
+
+**Offen.** Durchlauf von Hand, Controller in der Hand und Messung auf einem Steam Deck.
+
 ## Prüfstand zu KI-PLAN.md: Musik, Zellflug, UFO-Sitz und Fangnetz
 
 29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander.
@@ -132,7 +159,7 @@ Offen: Durchlauf von Hand, alle neuen Klänge nach Gehör, die echte Maus im fer
 | ID | Vorgehen | Erwartung |
 |---|---|---|
 | K1 | Figur mit Maus, Pfeiltasten und rechtem Stick drehen. | Das Zahnrad läuft gleichzeitig mit und klackt an jedem Zahn, danach wird das Werkzeug wieder zur Hand. |
-| K2 | Schnell mehrere Optionen anklicken. | Die Faust trifft den roten Knopf, Roboter und Figur wackeln einmal, der Klang passt zum Treffer. |
+| K2 | Schnell mehrere Optionen anklicken. | Die Handfläche trifft den roten Knopf, der Bildschirm rauscht kurz, Roboter und Figur wackeln einmal, der Klang passt zum Treffer. |
 | K3 | Vom Controller zur Maus wechseln und zurück. | Mit der Maus folgt der Kopf dem Zeiger, mit Controller schaut er sich um. |
 
 ## Prüfstand zu Narben, Handweg, Klängen, Knopfschlag und Bauchhöhe
@@ -232,8 +259,5 @@ Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. J
 
 Die folgenden Fälle stammen aus dem Auftrag und sind noch nicht als behoben bestätigt.
 
-- Roboter: Handfläche trifft den Knopf, Arm bleibt plausibel, Bildschirm zeigt nur kurz Bildrauschen.
-- Charaktereditor: Random-Knopf mit Maus und Controller prüfen.
-- Gehen und Ducken: Fußspitze darf nicht sichtbar am Boden kleben. Beim Jump Boost muss die Drehung auch beim Lenken weiterlaufen.
 - Autoplanet: Fahrzeugaugen, Überschneidungen, Kranbergung, Öffnen der Tür und Landung beider Figuren prüfen.
 - Steam Deck: Bildrate, Eingabe und Lesbarkeit bei 1280 × 800 prüfen. Android ist für diesen Auftrag ausgenommen.

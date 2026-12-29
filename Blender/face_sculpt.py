@@ -34,6 +34,13 @@ def same(a, b):
     return all(abs(p - q * k) < 0.03 for p, q in zip(a, b))
 
 
+def plain(color):
+    """Flächen aus beast_forms.py tragen eine Farbe je Ecke. Für Vergleiche zählt ihr Mittel."""
+    if isinstance(color[0], (list, tuple)):
+        return tuple(sum(c[k] for c in color) / len(color) for k in range(3))
+    return tuple(color[:3])
+
+
 class FaceSculpt:
     def note_eye(self, c, r, look, first, small):
         self.__dict__.setdefault("eyes", []).append((Vector(c), r, Vector(look).normalized(), first, len(self.faces), small))
@@ -42,6 +49,7 @@ class FaceSculpt:
         """Farbe der nächsten Fläche, die weder Auge noch Technik ist."""
         near = []
         for i, (points, color) in enumerate(self.faces):
+            color = plain(color)
             if any(a <= i < b for a, b in skip) or any(same(color[:3], t) for t in TECH):
                 continue
             near.append(((sum(points, Vector()) / len(points) - spot).length, i, color[:3]))
@@ -64,6 +72,8 @@ class FaceSculpt:
         w = u.cross(f)
         reach = r * 1.24
         cols, rows = (6, 3) if small else (8, 4)
+        if getattr(self, "pelt", None) and not small:
+            cols, rows = 14, 6
 
         def at(e, a, size):
             e, a = math.radians(e), math.radians(a)
@@ -169,8 +179,8 @@ class FaceSculpt:
         shaded = []
         heart = sum((sum(p, Vector()) / len(p) for p, _ in self.faces[:base]), Vector()) / max(1, base)
         for i, (points, color) in enumerate(self.faces):
-            own = any(a <= i < b for a, b in skip)
-            if own or any(same(color[:3], t) and max(color[:3]) > 0.3 for t in TECH):
+            own, tint = any(a <= i < b for a, b in skip), plain(color)
+            if own or any(same(tint, t) and max(tint) > 0.3 for t in TECH):
                 shaded.append((points, color))
                 continue
             n = (points[1] - points[0]).cross(points[2] - points[0])
@@ -182,6 +192,9 @@ class FaceSculpt:
             for c, r in spots:
                 far = (middle - c).length / r
                 if far < 3:
-                    f *= 1 - (0.10 if min(color[:3]) > 0.62 else 0.22) * (1 - far / 3)
-            shaded.append((points, dim(color[:3], f) + tuple(color[3:])))
+                    f *= 1 - (0.10 if min(tint) > 0.62 else 0.22) * (1 - far / 3)
+            if isinstance(color[0], (list, tuple)):
+                shaded.append((points, [dim(c[:3], f) + tuple(c[3:]) for c in color]))
+            else:
+                shaded.append((points, dim(color[:3], f) + tuple(color[3:])))
         self.faces = shaded

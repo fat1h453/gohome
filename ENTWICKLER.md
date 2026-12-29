@@ -48,7 +48,7 @@ Das Projekt liegt in `Unity/`. Eine Instanz von `Fernlicht` steuert die Szene `L
 2. `TickContinuation` übernimmt im festen Simulationsschritt die Fahrt, den Auswurf oder die Audienz samt Flug. Die alten Story-Nummern bleiben erhalten. Die unabhängigen Zustände `returnStage` und `courtScene` lassen Erkundung und Weg zum Thron frei.
 3. `PlaceAt` erkennt ab z = 6000 den eigenen Bereich `PlaceMotors`. Ab `SpaceScene` übernimmt `DrawDeepSpace` die Umgebung. Die Körper der Insassen bewegen sich in lokalen Koordinaten der Zelle.
 
-**Start.** Der Knopf im Figureneditor ruft `LaunchCapsule()`. `TickCapsule` läuft aus `Update`, weil die Simulation im Editor steht, und endet in `BeginFromCharacterEditor()`. Die Zeitmarken nach dem Ruf hängen von `botSaluteTime` ab. `SmashButton()` startet den Faustschlag, er trifft nach `botPunchHit` Sekunden (0 = im selben Bild), Klang und Wackeln beginnen in `LandPunch()`. `PunchReach()` liefert den Weg der Faust. Höhen am Rumpf hängen von `BotStretch` und `BotRise` ab, neue Armhaltungen darum relativ zu `BotRise` angeben. Den Weg der Hand am Zahnrad bestimmt `PoseService`, das Zahnrad folgt jeder Änderung von `turnAngle`. Beim Zeichnen der Figur tauscht `dress` jedes Modell gegen die Fassung mit `n_` davor, Material und Verhalten bleiben gleich. Prüfungen dürfen diese Methode weiterhin direkt aufrufen. `ArmPose()` ist die gemeinsame Ruhelage für Speicherarm und abgerissenen Arm.
+**Start.** Der Knopf im Figureneditor ruft `LaunchCapsule()`. `TickCapsule` läuft aus `Update`, weil die Simulation im Editor steht, und endet in `BeginFromCharacterEditor()`. Die Zeitmarken nach dem Ruf hängen von `botSaluteTime` ab. `SmashButton()` startet den Schlag mit der Handfläche, er trifft nach `botPunchHit` Sekunden (0 = im selben Bild), Klang und Wackeln beginnen in `LandPunch()`. `PunchReach()` liefert den Weg der Faust. Höhen am Rumpf hängen von `BotStretch` und `BotRise` ab, neue Armhaltungen darum relativ zu `BotRise` angeben. Den Weg der Hand am Zahnrad bestimmt `PoseService`, das Zahnrad folgt jeder Änderung von `turnAngle`. Beim Zeichnen der Figur tauscht `dress` jedes Modell gegen die Fassung mit `n_` davor, Material und Verhalten bleiben gleich. Prüfungen dürfen diese Methode weiterhin direkt aufrufen. `ArmPose()` ist die gemeinsame Ruhelage für Speicherarm und abgerissenen Arm.
 
 ## 2. Fortschritt und flüchtige Zustände
 
@@ -86,8 +86,9 @@ Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich z
 - **Turtle Spray** enthält auch den Hitzefaktor. **Lava Slide**, **Radio Station** und **Dragonfly** betreffen den Weg zur Burg. Die Bahn wird während der Fahrt festgehalten.
 - **Royal Audience**, **Cell Flight**, **Panic**, **Flight details** und **Car Planet** betreffen das Finale. Die Insassenplätze werden beim Öffnen der Zelle übernommen.
 - **Wreck and Flight**, **Turtle Shield**, **Net and Cross**, **Royal Portrait**, **UFO and Igloo**, **Workshop Air**, **Jewel on Pack**, **Cell Tumble**, **Panic Faces**, **Scrapyard**, **Living Cars** und **Rich and Poor** enthalten die 135 Regler zu KI-PLAN.md. Sie stehen in `PlanTuning.cs`: je Wert ein Feld in `Tuning` und eine Zeile in `PlanTools()`.
-- **Traveler Outfit**, **Robot Stage**, **Robot Gaze**, **Robot Text**, **Robot Dial**, **Robot Punch**, **Robot Launch** und **Robot Crash** enthalten zusammen 59 Werte zu Kleidung und Kapselroboter.
+- **Traveler Outfit**, **Robot Stage**, **Robot Gaze**, **Robot Text**, **Robot Dial**, **Robot Punch**, **Robot Launch** und **Robot Crash** enthalten zusammen 62 Werte zu Kleidung und Kapselroboter.
 - **Cell Sound** und je einige Werte in **UFO and Igloo** und **Net and Cross** enthalten die 13 neuen Regler zum aktuellen KI-PLAN.md.
+- **Footwork** und drei Werte in **Robot Punch** enthalten die 11 neuen Regler zu KI-PLAN2.md.
 - Die Seiten **XYZ**, **poses**, **Cam**, **SFX**, **FX** und **Story hints** regeln Details. Die englischen Hinweise sind unter **Texts** verfügbar. Sicherheitsschranken begrenzen die tatsächlich nutzbaren Maße etwa für Zellengröße, Rutschenlänge und Abstände. Lokale Modellkorrekturen verändern keine Fortschrittsbedingungen.
 
 Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugänglich machen. Bezugspunkt und Einheit im englischen Menü nennen. Neue Regler sollen bei Normalstellung das beschriebene Spiel ergeben.
@@ -115,6 +116,8 @@ Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugän
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python-exit-code 3 --python Blender\build_heroes.py
 ```
 
+Tiere, Reittiere und Tierköpfe entstehen weiter in `Blender/build_creatures.py`, `build_night_creatures.py`, `build_realm_models.py`, `build_tale_models.py`, `build_saga_models.py` und `build_story_models.py`. `Model` erbt dort von `Beast` in `beast_forms.py`: Steht ein Name in `PELT`, werden dieselben Aufrufe (`loft`, `ball`, `spike`, `box`, `tube`) feiner und bekommen Fell, Schuppen oder Federn, dazu weiche Schatten. Flicken stehen in `QUILTS`. Alle übrigen Modelle dieser Dateien bleiben unverändert.
+
 Für die visuelle Abnahme vorhandene Bauteile aus `TaleModels.bytes`, `WorkshopModels.bytes`, `RealmModels.bytes` und den weiteren Ressourcen prüfen. Für neue Geometrie die vorhandenen Generatoren in `Blender/` oder `Tools/` ergänzen. Lupe, Stift und Block benötigen Handanker. Der Schlange getrennte Hälse, Mäuler und eine bewegliche Wölbung geben. Bei der Libelle Rotor und Greifer unabhängig führen. Im Diadem eine Fassung für das vorhandene Diamantmodell vorsehen. Bei neuen Ressourcen die Ladeliste in `Fernlicht.cs` ergänzen. Geometrie und Trefferflächen aus denselben Maßen ableiten.
 
 Vor den Prüfungen das Projekt im interaktiven Editor schließen. Beispiel aus dem Ordner GoHome in PowerShell für den späteren Implementierungstest.
@@ -135,6 +138,8 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 | `FernGear.CheckCapsuleAlone` | Kapselroboter vom Figureneditor bis zum liegenden Arm und zum schwebenden Terminal, Abstand der Hand zum Zahnrad, Narben und Schmutz |
 | `FernGear.ShowCapsuleAlone` | Bilder davon in 1280 × 800, Zielordner in `FERN_OUT` |
 | `FernGear.CheckCellAlone` | Figur im Fangnetz und kopfüber im UFO-Sitz, gemessen an allen Eckpunkten der gezeichneten Modelle, sowie Musik, Explosionen und Brandgeräusch der Zelle |
+| `FernGear.CheckGaitAlone` | Handfläche am Roboterknopf, Bildrauschen, Random, Schuhe beim Gehen, Ducken und Rennen, Drehung beim Jump Boost |
+| `FernGear.ShowGaitAlone` | Bilder davon, Zielordner in `FERN_OUT` |
 | `FernGear.CheckQuestAlone` | Trollort, Schild, Terminal und Rezept sowie neue Anschlussfälle |
 | `FernGear.CheckJourneyAlone` und `FernGear.CheckSagaAlone` | Bisherige Reise bis zur Rückkehr nach Hause |
 | `FernReload.Run` | Laden nach Tod, ohne `-quit` starten |
@@ -163,11 +168,8 @@ Es braucht das .NET SDK 8 und einen Mono-Player derselben Unity-Version in `Game
 
 ## Neuer Auftrag · Planung
 
-KI-PLAN.md ist umgesetzt: `UfoSeat.cs` legt Sitz- und Netzhaltung über `figureTurn` und `FoldLegs` fest, `CellSound.cs` wählt die Musik nach `courtScene`. Die Klänge erzeugt `Tools/generate_sounds.py` (`CELL_SOUNDS`), das Netz `capture_net()` in `Blender/build_story_models.py`. Die folgenden Integrationspunkte sind für KI-PLAN2.md und KI-PLAN3.md vorgesehen. Die bisherigen Angaben darunter dokumentieren den vorherigen Quellstand.
+KI-PLAN.md ist umgesetzt: `UfoSeat.cs` legt Sitz- und Netzhaltung über `figureTurn` und `FoldLegs` fest, `CellSound.cs` wählt die Musik nach `courtScene`. Die Klänge erzeugt `Tools/generate_sounds.py` (`CELL_SOUNDS`), das Netz `capture_net()` in `Blender/build_story_models.py`. KI-PLAN2.md ist umgesetzt: `BotStatic.cs` zeichnet das Bildrauschen, `RollLook()` würfelt das Aussehen, `Ankle()` in `Footwork.cs` rollt den Schuh über seine Spitze, `TickSpin()` in `JumpBoots.cs` führt die Drehung getrennt von der Lenkung. Die folgenden Integrationspunkte sind für KI-PLAN3.md vorgesehen. Die bisherigen Angaben darunter dokumentieren den vorherigen Quellstand.
 
-- Den Roboterschlag und das kurze Bildrauschen in der vorhandenen Kapselroboter-Darstellung ergänzen. Den Charaktereditor mit der vorhandenen Zufallsfunktion verbinden.
-- Tiermodelle über die bestehende Ressourcenpipeline aktualisieren. Drehpunkte, Silhouetten und Animationsanker beim Export erhalten.
-- Fußkontakt beim Gehen und Ducken prüfen. Lenkung und Eigenrotation beim Jump Boost getrennt führen.
 - Fahrzeugmodelle, Freiräume und Bergungssequenz auf dem Autoplaneten aufeinander abstimmen. Kran, Zellentür und beide Insassen in derselben Sequenz führen.
 - Neue Werte über die vorhandene Tuning-Struktur und Debug-Seiten anbieten. Windows über Proton und Controller-Bedienung für Steam Deck berücksichtigen. Keine Android-Builds für diesen Auftrag.
 

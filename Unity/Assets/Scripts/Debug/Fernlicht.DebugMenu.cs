@@ -96,6 +96,7 @@ public sealed partial class Fernlicht
         "Robot Launch",
         "Robot Crash",
         "Cell Sound",
+        "Footwork",
     };
     const int TabsPerGroup = 18;
     static readonly string[][] toolGroups = SplitToolPages();

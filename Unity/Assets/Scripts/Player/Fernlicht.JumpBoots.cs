@@ -126,7 +126,9 @@ public sealed partial class Fernlicht
         ascent = true; ascentTop = y;
         boosting = hopping = true;
         // In der Luft geht es aus der laufenden Drehung weiter
-        spinFrom = Loop(TurnsNow(), 1);
+        spinFrom = Loop(spinAngle / 6.2831853f, 1);
+        if (spinFrom > .995f)
+            spinFrom = 0;
         spinGoal = Mathf.Round(cfg.boostSpins) + (spinFrom > .02f ? 1 : 0);
         spinStart = clock;
         spinSeconds = Max(.3f, 2 * v / Max(1, cfg.gravity) * .94f);
@@ -143,8 +145,9 @@ public sealed partial class Fernlicht
         // Auf einem höheren Platz endet der Sprung früher, der Rest der Drehung läuft dann schnell aus
         if (SpinPart() < 1)
         {
-            spinFrom = TurnsNow();
+            spinFrom = Min(TurnsNow(), spinGoal - .02f);
             spinStart = clock;
+            spinShare = 0;
             spinSeconds = .16f;
         }
         bootSpring.speed += 26;
@@ -272,8 +275,54 @@ public sealed partial class Fernlicht
         return 1 - (1 - t) * (1 - t) * (1 + .4f * t);
     }
 
-    /// <summary>Umdrehungen der Figur im Moment.</summary>
+    /// <summary>Geplante Umdrehungen der Figur im Moment, ohne Lenken.</summary>
     float TurnsNow() => Lerp(spinFrom, spinGoal, SpinPart());
+
+    float spinAngle, // Drehung der gezeichneten Figur gegenüber der Laufrichtung (rad)
+        spinShare, // SpinPart im letzten Bild
+        spinFace, // Laufrichtung im letzten Bild
+        spinSeen = -1; // Zeitpunkt der letzten Berechnung
+
+    /// <summary>
+    /// Dreht die Figur im Dämpfungssprung gleichmäßig weiter, auch wenn der Spieler dabei lenkt: Eine neue
+    /// Laufrichtung hält die sichtbare Drehung weder an noch dreht sie zurück. Der Rest des Wegs wird neu verteilt,
+    /// sodass die Figur beim Aufkommen trotzdem in Laufrichtung schaut.
+    /// </summary>
+    void TickSpin()
+    {
+        if (spinSeen == clock)
+            return;
+        float share = SpinPart(),
+            passed = clock - spinSeen,
+            steered = Delta(bodyFace - spinFace);
+        bool fresh = passed < 0 || passed > .25f;
+        spinSeen = clock;
+        spinFace = bodyFace;
+        if (share >= 1 || spinGoal <= spinFrom)
+        {
+            spinAngle = 0;
+            spinShare = 1;
+            return;
+        }
+        if (fresh || cfg.boostSpinSteady < .5f)
+        {
+            spinAngle = 6.2831853f * TurnsNow();
+            spinShare = share;
+            return;
+        }
+        // Beim Abstoß beginnt die Kurve neu
+        float before = share < spinShare ? 0 : spinShare,
+            planned = 6.2831853f * (spinGoal - spinFrom) * (1 - before),
+            left = spinSeconds - (clock - spinStart);
+        spinAngle -= steered;
+        // Kurz vor dem Aufkommen reicht der kürzere Weg, sonst käme noch eine ganze Umdrehung dazu
+        float least = left < .25f ? -1.2f : .5f * planned,
+            rest = least + Loop(-spinAngle - least, 6.2831853f);
+        while (rest < planned - 3.1415927f)
+            rest += 6.2831853f;
+        spinAngle += rest * Sat((share - before) / Max(.0001f, 1 - before));
+        spinShare = share;
+    }
 
     /// <summary>
     /// Stellt die ganze Figur auf ihre Federn und dreht sie im Dämpfungssprung um die eigene Achse. Gilt bis
@@ -294,10 +343,11 @@ public sealed partial class Fernlicht
                 bootSpring.Step(Min(passed, .004f), 1);
         figureMoved = WearingBoots && !Fallen;
         var foot = new Vector3(a, h, c);
+        TickSpin();
         if (figureMoved)
             figureTurn =
                 Matrix4x4.Translate(foot + Vector3.up * (SpringNow + SoleHeight))
-                * Matrix4x4.Rotate(Quaternion.Euler(0, 360 * TurnsNow(), 0))
+                * Matrix4x4.Rotate(Quaternion.Euler(0, spinAngle * Mathf.Rad2Deg, 0))
                 * Matrix4x4.Translate(-foot);
         if (characterEditorOpen || !TurnIntoSeat(a, h, c))
             TurnForStory(a, h, c);

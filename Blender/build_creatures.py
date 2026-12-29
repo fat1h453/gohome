@@ -19,6 +19,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(HERE)
 import lumen
+from beast_forms import Beast, pelt_of
 from face_sculpt import FaceSculpt
 
 # Gemeinsame Farben der Technik-Details. GLOW und HOT bringt der Shader zum Leuchten.
@@ -41,16 +42,20 @@ def mix(a, b, t):
     return tuple(p + (q - p) * t for p, q in zip(a, b))
 
 
-class Model(FaceSculpt):
-    """Sammelt Flaechen und wird am Ende zu einem Blender-Objekt."""
+class Model(Beast, FaceSculpt):
+    """Sammelt Flaechen und wird am Ende zu einem Blender-Objekt. Tiere bekommen die feinen Formen aus beast_forms.py."""
 
     def __init__(self, name, jitter=0.045):
         self.name, self.jitter = name, jitter
         self.faces = []
         self.rng = random.Random(name)
+        self.pelt, self.grain = pelt_of(name) or (None, 0)
+        self.salt = sum(map(ord, name)) % 97
         models.append(self)
 
     def face(self, points, color):
+        if self.pelt:
+            return self.raw(points, color)
         shade = 1 + self.rng.uniform(-self.jitter, self.jitter)
         if color in (GLOW, HOT):
             shade = 1
@@ -58,6 +63,8 @@ class Model(FaceSculpt):
 
     def loft(self, rings, seg=9, belly=None, level=-0.35, caps=True, pattern=None):
         """Schlauch durch Ringe (Mitte, Radius x, Radius y, Farbe). belly faerbt die Unterseite."""
+        if self.pelt:
+            return self.fine_loft(rings, seg, belly, level, caps, pattern)
         centres = [Vector(r[0]) for r in rings]
         loops = []
         for i, (c, rx, ry, _) in enumerate(rings):
@@ -93,6 +100,8 @@ class Model(FaceSculpt):
 
     def ball(self, c, r, color, seg=9, rows=6, turn=None):
         """Ellipsoid. color darf eine Funktion der Richtung (x, y, z) sein."""
+        if self.pelt:
+            return self.fine_ball(c, r, color, seg, rows, turn)
         r = r if isinstance(r, (list, tuple)) else (r, r, r)
         turn = turn or Matrix.Identity(3)
 
@@ -122,6 +131,8 @@ class Model(FaceSculpt):
 
     def spike(self, base, tip, r, color, tip_color=None, seg=5, flat=1.0):
         """Spitzer Kegel. flat staucht den Querschnitt zu einem Blatt."""
+        if self.pelt:
+            return self.fine_spike(base, tip, r, color, tip_color, seg, flat)
         base, tip = Vector(base), Vector(tip)
         t = (tip - base).normalized()
         ref = Vector((1, 0, 0)) if abs(t.x) < 0.9 else Vector((0, 1, 0))
@@ -138,6 +149,8 @@ class Model(FaceSculpt):
 
     def box(self, c, size, color, turn=(0, 0, 0), taper=1.0):
         """Quader; taper verjuengt die Oberseite. turn in Bogenmass um x, y, z."""
+        if self.pelt:
+            return self.fine_box(c, size, color, turn, taper)
         m = Matrix.Rotation(turn[1], 3, "Y") @ Matrix.Rotation(turn[0], 3, "X") @ Matrix.Rotation(turn[2], 3, "Z")
         p = []
         for y in (-1, 1):
@@ -149,6 +162,8 @@ class Model(FaceSculpt):
         return self
 
     def torus(self, c, normal, big, small, color, seg=12, ring=5, oval=1.0):
+        if self.pelt:
+            return self.fine_torus(c, normal, big, small, color, seg, ring, oval)
         n = Vector(normal).normalized()
         ref = Vector((0, 1, 0)) if abs(n.y) < 0.9 else Vector((0, 0, 1))
         u = ref.cross(n).normalized()
@@ -166,6 +181,8 @@ class Model(FaceSculpt):
 
     def port(self, c, normal, r, glow=GLOW, frame=BRASS, seg=10, ring=4):
         """Bullauge: Metallring mit leuchtender Kuppel."""
+        if self.pelt:
+            return self.fine_port(c, normal, r, glow, frame, seg, ring)
         n = Vector(normal).normalized()
         self.torus(c, n, r, r * 0.27, frame, seg, ring)
         ref = Vector((0, 1, 0)) if abs(n.y) < 0.9 else Vector((0, 0, 1))
@@ -182,6 +199,8 @@ class Model(FaceSculpt):
 
     def sheet(self, outline, color, thick=0.02, axis=0, edge=None):
         """Flosse oder Platte: Umriss als Faecher um seine Mitte, entlang einer Achse verdickt."""
+        if self.pelt:
+            return self.fine_sheet(outline, color, thick, axis, edge)
         pts = [Vector(p) for p in outline]
         mid = sum(pts, Vector()) / len(pts)
         off = Vector((0, 0, 0))
@@ -194,6 +213,8 @@ class Model(FaceSculpt):
 
     def eye(self, c, r, iris=GLOW, look=(0.35, 0.05, 1), small=False):
         """Dunkles Auge mit farbiger Iris und Lichtpunkt; x-Vorzeichen folgt der Kopfseite. small spart Dreiecke."""
+        if self.pelt:
+            return self.fine_eye(c, r, iris, look, small)
         s = 1 if c[0] >= 0 else -1
         d = Vector((look[0] * s, look[1], look[2])).normalized()
         cut, first = 1 if small else 0, len(self.faces)
@@ -207,7 +228,11 @@ class Model(FaceSculpt):
     def build(self):
         self.finish()  # Lider und Schattierung, siehe face_sculpt.py
         verts, faces, colors = [], [], []
-        for points, color in self.faces:
+        if self.pelt:
+            verts, faces, colors = self.bake()
+            verts = [(p.x, p.z, p.y) for p in verts]
+            colors = [(*c, 1.0)[:4] for c in colors]
+        for points, color in () if self.pelt else self.faces:
             start = len(verts)
             verts += [(p.x, p.z, p.y) for p in points]
             colors += [(*color, 1.0)[:4]] * len(points)  # eine vierte Zahl ist die Kennung fuer Haut oder Haar
@@ -1873,6 +1898,27 @@ brown_bear()
 bear_chrome()
 letter_r()
 wasp()
+
+# Aufgenaehte Polster im Stil der Spielfigur: Seite, Hoehe und Laenge als Anteil, Breite, Hoehe, Farbe
+RUST, TEAL, MUSTARD, PLUM, MOSS, DENIM = (0.78, 0.34, 0.17), (0.15, 0.47, 0.50), (0.86, 0.60, 0.22), (0.44, 0.23, 0.42), (0.36, 0.45, 0.22), (0.27, 0.36, 0.56)
+QUILTS = {
+    "huskyBody": [(1, 0.52, 0.30, 0.15, 0.11, RUST), (-1, 0.50, 0.34, 0.12, 0.13, MUSTARD)],
+    "rescueBody": [(1, 0.50, 0.30, 0.13, 0.12, TEAL), (-1, 0.52, 0.32, 0.15, 0.11, DENIM)],
+    "bearBody": [(1, 0.40, 0.26, 0.26, 0.22, TEAL), (-1, 0.42, 0.24, 0.30, 0.20, RUST)],
+    "brownBody": [(1, 0.42, 0.26, 0.28, 0.20, MUSTARD), (-1, 0.40, 0.24, 0.24, 0.24, TEAL)],
+    "lizardBody": [(1, 0.40, 0.50, 0.11, 0.07, RUST), (-1, 0.40, 0.42, 0.09, 0.08, MUSTARD)],
+    "monkeyBody": [(1, 0.50, 0.55, 0.08, 0.10, TEAL), (-1, 0.42, 0.55, 0.08, 0.08, MUSTARD)],
+    "sharkBody": [(1, 0.26, 0.22, 0.17, 0.15, MUSTARD), (-1, 0.26, 0.25, 0.20, 0.14, RUST)],
+    "scorpBody": [(1, 0.55, 0.34, 0.10, 0.06, MUSTARD), (-1, 0.55, 0.50, 0.10, 0.06, TEAL)],
+    "dinoBody": [(1, 0.38, 0.34, 0.20, 0.15, MUSTARD), (-1, 0.36, 0.30, 0.18, 0.17, PLUM)],
+    "fox": [(1, 0.55, 0.42, 0.12, 0.09, TEAL), (-1, 0.55, 0.36, 0.10, 0.10, MUSTARD)],
+    "wolf": [(1, 0.52, 0.34, 0.14, 0.12, RUST), (-1, 0.52, 0.38, 0.16, 0.11, PLUM)],
+    "squirrel": [(1, 0.45, 0.50, 0.08, 0.09, TEAL), (-1, 0.42, 0.50, 0.09, 0.08, MUSTARD)],
+    "silverback": [(1, 0.40, 0.45, 0.17, 0.18, RUST), (-1, 0.38, 0.45, 0.17, 0.17, MUSTARD)],
+}
+for item in models:
+    for quilt in QUILTS.get(item.name, ()):
+        item.quilt(*quilt)
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 target = args[0] if args else os.path.join(HERE, "..", "Unity", "Assets", "Resources", "CreatureModels.bytes")
