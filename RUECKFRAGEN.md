@@ -63,7 +63,7 @@ Diese Festlegungen liegen dem Quellstand zugrunde. Sie ersetzen keine spätere g
 
 KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt, wie es nach der Kopflandung weitergeht. Bis dahin weder eine neue Quest noch einen weiteren Planeten anlegen.
 
-## Auslegungen zum aktuellen KI-PLAN.md
+## Auslegungen zum früheren Plan · Zellflug und Figuren
 
 - Die Kriegsmusik läuft vom Zauber bis zum Abheben, die Trompeten vom Universum bis zum Einschlag. Danach gehört das Bild ohne Musik den Fahrzeugen.
 - Als Aufprall zählen auch der Einschlag auf dem Autoplaneten und zwei leisere Hüpfer im Krater.
@@ -86,4 +86,9 @@ KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt,
 - Beide kippen nach dem Kopfstand auf den Rücken und bleiben mit Sternen liegen. Wie sie aufstehen, gehört zur späteren Geschichte.
 - Die Angel geht bei der Bruchlandung scheinbar verloren und wird nicht mehr gezeichnet, im Kopfstand steckte sie sonst im Boden. Der Besitz bleibt erhalten.
 - Ist auf dem Schrottplatz kein Platz mehr frei, bleiben überzählige Fahrzeuge weg.
+
+
+## Arbeitsannahme · Kartenmodelle
+
+„Heute bereits neu modelliert“ umfasst die zuletzt überarbeiteten Assets aus dem vorherigen Stand. Diese vor dem Umbau anhand der Modellquellen und des Bestands abgrenzen. Figuren-Ausrüstung bleibt auch dann ausgenommen, wenn sie in der Welt liegt. Bei unklarer Zuordnung die betroffenen Modelle gesondert festhalten.
 

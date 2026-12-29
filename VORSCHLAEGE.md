@@ -36,8 +36,14 @@ Bei Regen könnten sich die Schmetterlinge unter dem Monitor sammeln und ihn tie
 
 Der Arm am Wrack könnte beim ersten Speichern kurz den Rufton vom Start spielen. In der Nähe läge ein Türstück mit halbem Bullauge als stummer Hinweis darauf, wer die Figur hergebracht hat.
 
-## Ergänzende Ideen zum neuen Plan
+## Ideen zur früheren Zellsequenz
 
 - Beim Übergang von der Kriegsmusik zur Trompetenmusik einen kurzen, einstellbaren Übergang vorsehen.
 - Bei der Kranbergung die Silhouette der Zelle und die Gesichter beider Figuren im Bild halten.
 - Für den Random-Knopf die vorhandenen zulässigen Charakterkombinationen verwenden.
+
+## Optionale Ideen · Kartenmodelle
+
+- Für jedes Biom eine wiedererkennbare Form- und Farbpalette für Terrain und Umgebung verwenden.
+- Unterschiede zwischen nahen und entfernten Modellen für die Steam-Deck-Leistung nutzen, sofern die bestehende Pipeline dies unterstützt.
+

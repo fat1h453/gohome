@@ -279,8 +279,19 @@ Früher setzte `ResetTroll()` auch einen bewusstlosen Troll zum Lager zurück. J
 - **P2** · Alle Referenzseeds und die vier Wüstenrichtungen abdecken. Prüfen, dass der frühere Weg zum Winteranzug und beide Terminals erreichbar bleiben.
 - **P3** · Einmal vom neuen Spiel bis zum Autoplaneten ohne Sprungziele spielen. Die Reihenfolge von Antennenbruch, Trollsturz, Diamant, Funkgerät, Diadem und Landung protokollieren.
 
-## Offene Prüfungen zum neuen Plan
+## Prüfungen zum früheren Planstand
 
 Die folgenden Fälle stammen aus dem Auftrag und sind noch nicht als behoben bestätigt.
 
 - Steam Deck: Bildrate, Eingabe und Lesbarkeit bei 1280 × 800 prüfen. Android ist für diesen Auftrag ausgenommen.
+
+## Offene Prüfungen · Kartenmodelle
+
+Für den neuen Plan sind noch keine Ergebnisse bestätigt.
+
+- Terrain und Umgebung in allen Biomen auf Lücken, Überlappungen und unpassende Kollisionen prüfen.
+- Seed-Referenzen, Greifhakenroute, Questpositionen und Interaktionspunkte mit dem bisherigen Stand vergleichen.
+- Prüfen, dass ausgenommene Modelle und ihre Animationen unverändert geladen werden.
+- Weltitems auf korrekte Darstellung und Aufhebbarkeit prüfen.
+- Bildzeit, Lesbarkeit und Controller-Bedienung auf Steam Deck prüfen. Android bleibt für diesen Auftrag ausgenommen.
+

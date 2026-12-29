@@ -55,7 +55,7 @@ Die folgenden Punkte ergeben sich aus dem Zusammenspiel der vorhandenen Systeme.
 
 Das Laden eines früheren Terminalstands stellt dessen Inhalt wieder her. Dieser Vorgang ist von einem Abbruch ohne Rücksprung im Fortschritt zu unterscheiden.
 
-## Risiken zum neuen Auftrag
+## Risiken zum früheren Auftrag
 
 - Musik, Explosionen und Brandgeräusch der Zelle laufen gleichzeitig. Ihr Verhältnis ist nur gemessen, nicht nach Gehör abgestimmt.
 - Die neuen Tiermodelle haben rund 3,5-mal so viele Dreiecke wie zuvor (Tierdatei 77.000 → 275.000 über alle Arten). Auf dem Entwicklungsrechner ist kein Unterschied messbar, auf dem Steam Deck nicht geprüft. Reicht die Bildrate dort nicht, die Körnung in `PELT` (`Blender/beast_forms.py`) vergrößern und neu bauen.
@@ -64,3 +64,11 @@ Das Laden eines früheren Terminalstands stellt dessen Inhalt wieder her. Dieser
 - Andere Werte auf **Net and Cross** und **UFO and Igloo** können die Figur wieder durch Netz oder Kuppel ragen lassen. `CheckCellAlone` misst nur die Vorgaben, mit beiden Körpern, mit und ohne Schild.
 - Die Bergungssequenz kann Fahrzeuge oder Insassen durch die Umgebung bewegen. Positionen und Übergänge gemeinsam prüfen.
 - Mehr Geometrie, Bildrauschen und Feuerspuren können die Bildzeit auf Steam Deck erhöhen. Darstellung bei 1280 × 800 und mit reduzierten Effekten prüfen.
+
+## Risiken · Neugestaltung der Karte
+
+- Ein geänderter Zufallsaufruf kann die Seed-Welt verschieben. Die Reihenfolge der Generierung erhalten und Referenzwelten vergleichen.
+- Neue Geometrie kann Wege, Questanker oder Interaktionen verdecken. Modellmaße und Kollisionen gemeinsam prüfen.
+- Gemeinsame Ressourcen oder überschreibende Ladefolgen können ausgenommene Modelle verändern. Modellnamen und Quellen vor dem Export zuordnen.
+- Detaillierte Vegetation und Terrain können die Bildzeit auf Steam Deck erhöhen. Sichtweite, Geometriedichte und Controller-Lesbarkeit prüfen.
+

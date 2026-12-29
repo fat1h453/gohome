@@ -87,7 +87,7 @@ Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich z
 - **Royal Audience**, **Cell Flight**, **Panic**, **Flight details** und **Car Planet** betreffen das Finale. Die Insassenplätze werden beim Öffnen der Zelle übernommen.
 - **Wreck and Flight**, **Turtle Shield**, **Net and Cross**, **Royal Portrait**, **UFO and Igloo**, **Workshop Air**, **Jewel on Pack**, **Cell Tumble**, **Panic Faces**, **Scrapyard**, **Living Cars** und **Rich and Poor** enthalten die 135 Regler zu KI-PLAN.md. Sie stehen in `PlanTuning.cs`: je Wert ein Feld in `Tuning` und eine Zeile in `PlanTools()`.
 - **Traveler Outfit**, **Robot Stage**, **Robot Gaze**, **Robot Text**, **Robot Dial**, **Robot Punch**, **Robot Launch** und **Robot Crash** enthalten zusammen 62 Werte zu Kleidung und Kapselroboter.
-- **Cell Sound** und je einige Werte in **UFO and Igloo** und **Net and Cross** enthalten die 13 neuen Regler zum aktuellen KI-PLAN.md.
+- **Cell Sound** und je einige Werte in **UFO and Igloo** und **Net and Cross** enthalten die 13 neuen Regler zum damaligen KI-PLAN.md.
 - **Footwork** und drei Werte in **Robot Punch** enthalten die 11 neuen Regler zu KI-PLAN2.md.
 - **Crane Rescue**, **Tow Hook**, **Head Landing** und zwei Werte in **Living Cars** enthalten die 35 neuen Regler zu KI-PLAN3.md.
 - Die Seiten **XYZ**, **poses**, **Cam**, **SFX**, **FX** und **Story hints** regeln Details. Die englischen Hinweise sind unter **Texts** verfügbar. Sicherheitsschranken begrenzen die tatsächlich nutzbaren Maße etwa für Zellengröße, Rutschenlänge und Abstände. Lokale Modellkorrekturen verändern keine Fortschrittsbedingungen.
@@ -171,7 +171,7 @@ Es braucht das .NET SDK 8 und einen Mono-Player derselben Unity-Version in `Game
 - Die neuen Szenen verlangen keine zusätzliche Taste. Schlüssel, Terminal und Übergaben lösen durch Annäherung aus. Zielen mit dem Schild nutzt die vorhandene Controller-Belegung.
 - Das Spiel läuft als Windows-Player über Proton. Auf einem echten Gerät sind Bildrate, Akkulaufzeit, Standby und Lesbarkeit noch zu prüfen.
 
-## Aufträge KI-PLAN.md bis KI-PLAN3.md
+## Früherer Auftrag · Zellflug, Figuren und Autoplanet
 
 KI-PLAN.md ist umgesetzt: `UfoSeat.cs` legt Sitz- und Netzhaltung über `figureTurn` und `FoldLegs` fest, `CellSound.cs` wählt die Musik nach `courtScene`. Die Klänge erzeugt `Tools/generate_sounds.py` (`CELL_SOUNDS`), das Netz `capture_net()` in `Blender/build_story_models.py`. KI-PLAN2.md ist umgesetzt: `BotStatic.cs` zeichnet das Bildrauschen, `RollLook()` würfelt das Aussehen, `Ankle()` in `Footwork.cs` rollt den Schuh über seine Spitze, `TickSpin()` in `JumpBoots.cs` führt die Drehung getrennt von der Lenkung. KI-PLAN3.md ist umgesetzt:
 
@@ -180,4 +180,14 @@ KI-PLAN.md ist umgesetzt: `UfoSeat.cs` legt Sitz- und Netzhaltung über `figureT
 - `CarParking.cs` vergibt die Stellplätze. Neue feste Objekte auf dem Autoplaneten in `ParkVehicles()` als `Lot` eintragen, neue Regler mit Einfluss auf die Plätze in `ParkingPrint()`.
 - Die Klänge erzeugt `Tools/generate_sounds.py` (`RESCUE_SOUNDS`).
 - Neue Werte über die vorhandene Tuning-Struktur und Debug-Seiten anbieten. Windows über Proton und Controller-Bedienung für Steam Deck berücksichtigen. Keine Android-Builds für diesen Auftrag.
+
+
+## Aktueller Auftrag · Neugestaltung der Karte
+
+- Modellbestand nach Terrain, Weltitems, Umgebung und ausgenommenen Assets aufteilen. Quellen und Ressourcen der bestehenden Blender- und Unity-Pipeline zuordnen.
+- Terrain und Umgebungsobjekte im Headless-Modus bearbeiten. Bereits neu modellierte Inhalte und die ausdrücklich ausgenommene Figuren-Ausrüstung nicht überschreiben.
+- Bei neuen Modellen Ladefolge, Namen, Maßstab, Drehpunkte, Material und Kollision mit den bisherigen Verwendungen abgleichen. Seed-Reihenfolge, Wege und Interaktionspunkte erhalten.
+- Neue konfigurierbare Werte über die bestehende Tuning- und Debug-Menü-Struktur ergänzen. Einstellungen und Einheiten in Debugmenu.md dokumentieren.
+- Windows/Proton bei 1280 × 800 und Controller-Bedienung für Steam Deck berücksichtigen. Keine Android-Builds für diesen Auftrag.
+- Die Abschnitte zu früheren KI-Plänen beschreiben den bisherigen Stand.
 

@@ -124,3 +124,9 @@ Stand 29.12.2026.
 | Bergung | Nach der Bruchlandung greift der Autokran die verbogene Zelle mit einer Gabel, hebt sie aus dem Krater und schwenkt sie zur Seite. | `Story/CraneRescue` | Crane Rescue |
 | Abschlepphaken | Ein beschädigtes Abschleppauto fährt vor, schießt den Haken in den Ring der Zellentür und reißt sie ab. | `Story/CraneRescue` | Tow Hook |
 | Kopflandung | Der Kran dreht die Zelle kopfüber. Figur und Inuit rutschen heraus, landen auf dem Kopf, strampeln und kippen auf den Rücken. Danach folgt die Kamerafahrt mit „to be continued“. | `Story/CraneRescue` | Head Landing |
+
+## Aktueller Auftrag · Kartenmodelle
+
+Der neue Auftrag in [KI-PLAN.md](KI-PLAN.md) betrifft Terrain, Weltitems und Umgebungsobjekte aller Biome. Die bisherigen Abschnitte dokumentieren den vorherigen Quellstand.
+
+Vor der Bearbeitung die Modellquellen, Ressourcen und Ladefolge erfassen. Bereits neu modellierte Assets sowie Charaktere, Tiere, Roboter, Autos und Figuren-Ausrüstung aus der Bearbeitung ausschließen. Weltgenerierung, Seed-Reihenfolge, Kollisionsmaße und Questanker beim Austausch vergleichen.

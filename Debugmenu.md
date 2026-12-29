@@ -3455,8 +3455,13 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 
 Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe ergänzen. Die Suche findet sie ohne weiteres Zutun, solange sie über `Tools()`, `DrawToolHead` und die Textliste laufen.
 
-## Regler zu KI-PLAN.md bis KI-PLAN3.md
+## Bisherige Regler · Zellflug, Figuren und Autoplanet
 
 - Zellflug: **Cell Sound**. UFO-Sitz und Netz: **UFO and Igloo**, **Net and Cross**.
 - Roboterknopf und Bildrauschen: **Robot Punch**. Gang und Jump Boost: **Footwork**.
 - Autoplanet: **Crane Rescue**, **Tow Hook**, **Head Landing** und zwei Werte in **Living Cars**.
+
+## Geplante Ergänzungen · Kartenmodelle
+
+Der neue Plan verlangt konfigurierbare Werte für die überarbeitete Welt. Bestehende Regler für Terrain, Platzierung und Umgebungsdarstellung berücksichtigen. Neue Regler nach der Umsetzung mit Bereich, Einheit und Vorgabe ergänzen. Die bisherigen Menüs bleiben als Beschreibung des Quellstands erhalten.
+

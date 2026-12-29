@@ -1,6 +1,6 @@
 # Go Home · Kontext für die nächste Unity-Session
 
-**Bisheriger Quellstand vom 29.12.2026.** Der neue Auftrag steht im Abschnitt „Aktueller Auftrag“ am Ende. Der Plan beschreibt die Spielregeln für die Abnahme. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
+**Bisheriger Quellstand vom 29.12.2026.** Der neue Auftrag steht im Abschnitt „Aktueller Auftrag“ am Ende. Der aktuelle Plan beschreibt die Neugestaltung der Karte. Einstieg in der Simulation ist `TickContinuation` in `Core/Fernlicht.Continuation.cs`. Im Spiel öffnet P die Einstellungen. Das Suchfeld oben zeigt nur Treffer, sobald etwas darin steht. Alle Punkte beschreibt [Debugmenu.md](Debugmenu.md). Mit den Pfeilen zu **Story shortcuts** blättern. Diese Sprünge ersetzen den augenblicklichen Testzustand. Die bestehende Speicherung am rechten Terminal bleibt separat.
 
 Der Windows-Stand in `Game-Build/` ist seit den neuen Modellen für Figur, Roboter und Terminal ein regulärer Build mit dem Unity-Editor unter Windows. Frühere Stände entstanden mit `Tools/pack_windows.py` und wurden unter Wine geprüft. CSharpier stand nicht zur Verfügung. Ein Durchlauf von Hand und die Bildrate auf einem Steam Deck stehen aus. Den Prüfstand dokumentiert [BUGFIXES.md](BUGFIXES.md).
 
@@ -17,7 +17,7 @@ Vor dem Absturz steht der Kapselroboter: Er trägt die Figur im Figureneditor im
 | 3 · Wüste und Rückflug | Schild kühlt, Lavafahrt, Schaltzentrale, zweiköpfige Schlange, Funkgerät und Roboterlibelle. |
 | 4 · Diadem und Eiszelle | Übergabe am Sitz der Königin, Königsmagie, gemeinsamer Flug, Autoplanet, Schlussbild. |
 
-Der aktuelle Auftrag steht in KI-PLAN.md, KI-PLAN2.md und KI-PLAN3.md. Die folgenden technischen Angaben beschreiben den bisherigen Quellstand.
+Der aktuelle Auftrag steht in KI-PLAN.md. Frühere Angaben beschreiben den bisherigen Quellstand.
 
 Die Nummern gliedern die Arbeit. Im Spiel findet der Trollkampf nach dem Drachenkampf statt. Die [Bestandsaufnahme](BESTAND.md) ordnet die Änderungen den bestehenden Systemen zu. [Entwicklerhinweise](ENTWICKLER.md) regeln Zustände, Speichern, Debug-Menü, Prüfung und Windows-Stand. [Festlegungen](RUECKFRAGEN.md) kennzeichnen Auslegungen, [Fehlerfälle](BUGFIXES.md) die offenen Regressionstests, [Risiken](POTENZIELLE-PROBLEME.md) die Grenzfälle und [Vorschläge](VORSCHLAEGE.md) optionale Inszenierung. Der kurze Projekteinstieg steht in [README.txt](README.txt).
 
@@ -32,14 +32,9 @@ Die Nummern gliedern die Arbeit. Im Spiel findet der Trollkampf nach dem Drachen
 - Bei weiteren Änderungen die betroffenen Dokumente einschließlich README nachführen. Neue Regler, Schaltflächen und Texte auch in [Debugmenu.md](Debugmenu.md) beschreiben. Status erst mit tatsächlicher Änderung, Prüfbeleg und gegebenenfalls vorhandenem Commit aktualisieren. Keine Test- oder Build-Ergebnisse erfinden.
 
 
-## Aktueller Auftrag · Modelle, Zellflug und Autoplanet
 
-Verbindlich sind [KI-PLAN.md](KI-PLAN.md), [KI-PLAN2.md](KI-PLAN2.md) und [KI-PLAN3.md](KI-PLAN3.md). Die früheren Aufgaben im historischen Stand unten dienen als Kontext. Den neuen Auftrag erst nach tatsächlicher Umsetzung und Prüfung als erledigt kennzeichnen.
+## Aktueller Auftrag · Kartenmodelle
 
-Der Android-Build bleibt unberücksichtigt. Ziel bleibt ein auf Steam Deck verifizierbares Spiel. Für neue Werte gilt die bestehende Debug-Konfiguration. Modelle in Blender im Hintergrundmodus bearbeiten und die bestehenden Modellressourcen berücksichtigen.
+Verbindlich ist [KI-PLAN.md](KI-PLAN.md). Terrain, Weltitems und Umgebung aller Biome sollen neu modelliert werden. Bereits neu modellierte Inhalte sowie Charaktere, Tiere, Roboter, Autos und Figuren-Ausrüstung bleiben erhalten.
 
-**Umgesetzt und geprüft:** KI-PLAN.md mit Musik und Geräuschen der Zellsequenz, UFO-Sitz und Fangnetz (`Story/Fernlicht.UfoSeat.cs`, `Audio/Fernlicht.CellSound.cs`, Prüfung `FernGear.CheckCellAlone`). KI-PLAN2.md mit Handfläche und Bildrauschen, Random-Knopf, neuen Tiermodellen (`Blender/beast_forms.py`), Fußbewegung und Drehung beim Jump Boost (Seiten **Robot Punch** und **Footwork**, Prüfung `FernGear.CheckGaitAlone`).
-
-KI-PLAN3.md mit neuen Fahrzeugen (`Blender/build_vehicles.py`, `VehicleModels.bytes`), Stellplätzen ohne Überschneidung (`World/Fernlicht.CarParking.cs`) und der Bergung durch den Autokran (`Story/Fernlicht.CraneRescue.cs`, Seiten **Crane Rescue**, **Tow Hook** und **Head Landing**, Prüfung `FernGear.CheckRescueAlone`).
-
-**Offen:** Durchlauf von Hand, Messung auf einem Steam Deck und die Fortsetzung der Geschichte nach der Kopflandung.
+Blender im Headless-Modus verwenden. Android ignorieren und Steam Deck als Ziel berücksichtigen. Die früheren Aufgaben zu Zellflug, Figurenanimationen und Kranbergung sind im bisherigen Quellstand dokumentiert. Den neuen Auftrag erst nach tatsächlicher Umsetzung und Prüfung als erledigt kennzeichnen.
