@@ -49,6 +49,7 @@ public sealed partial class Fernlicht
         if (trollFixed)
         {
             trollAt = trollRestAt;
+            trollAt.y = H(trollAt.x, trollAt.z); // ältere Stände kennen die Hügel noch nicht
             trollDir = trollRestDir;
             trollPace = trollWalked = 0;
             SetTroll(TrollOut);

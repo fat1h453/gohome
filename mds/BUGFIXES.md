@@ -37,6 +37,14 @@ Behoben, **im Spiel ungeprüft**:
 
 Neue Fahrphysik in `Story/Fernlicht.BikePhysics.cs`. Mit denselben Formeln außerhalb von Unity durchgerechnet: Vollgas erreicht die Rampenkante nach 2,4 s mit 14 m/s, nötig sind etwa 10,3 m/s; mit 60 % Gas reicht es knapp. Endtempo 28 m/s nach rund 6 s, Bremsweg aus 25 m/s rund 30 m. **Offen:** Fahrgefühl mit Controller und Tastatur, Motorklang, Kamera, Schanzen im Bild, `FernYard` (Motorradteil), Bildrate.
 
+### 3 · Ritterinsel
+
+`realmLand` neu gebaut (63.478 statt 14.411 Dreiecke), Bilder aus Blender angesehen. Die Hügel hebt das Spiel beim Laden mit derselben Formel an, auf der die Figur läuft (`RealmRelief`, `ShapeRealm`). Burg, Graben, Weg, Landeplatz, Drachen- und Trollplatz bleiben auf Höhe 0. Troll und Schild aus alten Ständen werden auf den neuen Boden gesetzt. **Offen:** Ansicht im Spiel, Verfolgung durch den Troll über die Hügel, Bildrate.
+
+### 7 · Hahn
+
+`roosterCrow.wav` erzeugt und gemessen (3,3 s, Spitze 0,70, keine Übersteuerung). **Offen:** nach Gehör prüfen, Zeitpunkt im Spiel.
+
 ## Prüfstand: Figureneditor und Blick zur Erde (30.12.2026)
 
 - **Behoben:** Nach der Landung auf dem Schrottplatz zoomte die Kamera zur Erde. Die Geste vom Aufwachen blieb bei einem frühen Kapitelsprung vorgemerkt und wurde nach der Landung nachgeholt. Sie verfällt jetzt, sobald die Geschichte weiter ist.

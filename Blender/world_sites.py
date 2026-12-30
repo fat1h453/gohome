@@ -817,37 +817,133 @@ def realm_bridge():
 
 
 def realm_land():
-    """Wieseninsel nach RealmGround: eben bis 64 m, Graben zwischen 29.5 und 35.5, danach abfallend."""
+    """Wieseninsel nach RealmGround, hier noch eben: Die Huegel der Aussenwiese (RealmRelief) hebt das Spiel beim Laden
+    an, siehe ShapeRealm in World/Fernlicht.KnightRealm.cs. Graben zwischen 29.5 und 35.5, ab 64 m abfallend."""
     m = W("realmLand", 21)
-    n = 80
+    n = 144
+    N = lambda x, y, z: noise.noise(Vector((x, y, z)))
 
-    def ground(r, w):
+    def ground(r):
         if 29.5 < r < 35.5: return -1.15 * min(1, r - 29.5, 35.5 - r)
         return 0 if r < 64 else -.4 * min(1, (r - 64) / 8) - max(0, r - 72) * .65
 
-    def paint(j, i, p):
+    def hill(p):  # nur fuer die Farbe, dieselbe Welle wie RealmRelief
         r = math.hypot(p[0], p[2])
-        c = mix((76, 134, 66), (138, 182, 84), .5 + .9 * noise.noise(Vector((p[0] * .07, 0, p[2] * .07))) + .5 * noise.noise(Vector((p[0] * .3, 2, p[2] * .3))))
-        way = min(1, max(0, 2.6 + .5 * noise.noise(Vector((0, 0, p[2] * .4))) - abs(p[0]))) if p[2] > 14 else 0
-        if r < 24: way = max(way, min(1, (24.5 - r) * .6) * (.75 + .5 * noise.noise(V(p) * .25)))
-        c = mix(c, (188, 154, 108), way)
-        if 29 < r < 36: c = mix(c, (128, 108, 84), .9)
-        return mix(c, (150, 126, 88), (r - 70) / 6)
+        wave = .5 + .30 * sin(p[0] * .121 + 1.3) * cos(p[2] * .104 - .6) + .20 * sin(p[0] * .067 - p[2] * .083 + 2.1)
+        return wave * min(1, max(0, (r - 37) / 9))
 
-    radii = [.01, 3, 6, 9, 12, 14, 16, 18, 20, 22, 24, 26, 28, 29.5, 30.5, 32.5, 34.5, 35.5, 37, 39, 42, 45, 48, 52, 56, 60, 64, 68, 72, 75, 78]
-    m.loft([[tuple(polar(tau * i / n, r * (1 if r < 72 else 1 + .035 * noise.noise(Vector((sin(tau * i / n) * 3, r * .2, cos(tau * i / n) * 3)))), ground(r, 0))) for i in range(n)] for r in radii], paint, (0, 0))
-    m.loft([[tuple(polar(tau * i / n, r, -.42)) for i in range(n)] for r in (29.6, 31.5, 33.5, 35.4)], lambda j, i, p: (86, 164, 190) if (i + j) % 2 else (68, 140, 176), (0, 0))
-    under = [(78, -4.6), (79.5, -6.5), (74, -10), (60, -17), (42, -25), (24, -35), (8, -42), (1, -44)]
-    m.loft([[tuple(polar(tau * i / 40, r * (1 + .12 * noise.noise(Vector((sin(tau * i / 40) * 2.2, y * .09, cos(tau * i / 40) * 2.2)))), y + 1.2 * noise.noise(Vector((i, y, 0))))) for i in range(40)] for r, y in under], lambda j, i, p: mix((146, 112, 84), (92, 78, 88), j / 7 + .4 * noise.noise(V(p) * .12)))
-    for i in range(130):
-        w, r = i * 2.39996, m.r.choice((26.5, 27.6, 38, 41, 47, 53, 58, 62)) + m.r.uniform(-1, 1)
+    def track(p):
+        """Ausgetretene Wege: Hof, Tor zur Halle, Bruecke, Landeplatz, Lager des Trolls und ein Rundweg."""
+        x, z = p[0], p[2]
+        r, edge = math.hypot(x, z), .5 * N(x * .35, 3, z * .35)
+        t = 0
+        if r < 24.5: t = max(t, min(1, (24.5 - r) * .6) * (.62 + .55 * N(x * .25, 0, z * .25)))
+        if -2 < z < 30: t = max(t, 2.4 + edge - abs(x))
+        if z >= 28: t = max(t, 2.5 + edge - abs(x - 1.2 * sin((z - 36) * .22) * min(1, max(0, (z - 36) / 6))))
+        t = max(t, 4.6 + 2 * edge - math.hypot(x, z - 56))  # Landeplatz
+        t = max(t, 3.0 + 2 * edge - math.hypot(x - 13, z - 47))  # Platz des Drachen
+        t = max(t, 3.6 + 2 * edge - math.hypot(x + 20.5, z - 49))  # Lager des Trolls
+        k = min(1, max(0, -x / 20.5))
+        if x < 1 and x > -22: t = max(t, 1.2 + edge - abs(z - (44 + 5 * k + 1.6 * sin(k * 5))))  # Pfad zum Lager
+        w = math.atan2(x, z)
+        if z < 44: t = max(t, (.85 + edge - abs(r - 44.5 - 2.2 * sin(w * 3) - 1.1 * sin(w * 5 + 1))) * .8)  # Rundweg
+        return max(0, min(1, t))
+
+    def paint(j, i, p):
+        x, z = p[0], p[2]
+        r = math.hypot(x, z)
+        c = mix((72, 130, 64), (140, 184, 86), .46 + .8 * N(x * .07, 0, z * .07) + .45 * N(x * .3, 2, z * .3) + .22 * (hill(p) - .5))
+        dry = N(x * .055 + 9, 5, z * .055)
+        if r > 37: c = mix(c, (186, 186, 100), max(0, dry - .12) * 1.5)  # trockene Kuppen
+        c = mix(c, (52, 112, 66), max(0, -dry - .2) * 1.4)  # saftige Senken
+        way = track(p)
+        c = mix(c, mix((176, 142, 98), (202, 170, 124), .5 + N(x * .8, 1, z * .8)), way)
+        if 28.6 < r < 36.4:
+            c = mix(c, mix((126, 104, 78), (92, 82, 74), min(1, max(0, -p[1])) + .3 * N(x, 4, z)), .92 if 29.3 < r < 35.7 else .5)
+        return mix(c, mix((150, 126, 88), (118, 104, 92), .5 + N(x * .4, 8, z * .4)), (r - 68) / 6)
+
+    radii = [.01, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 27.6, 28.8, 29.5, 30, 30.5, 32.5, 34.5, 35, 35.5, 36.3, 37.5]
+    radii += [37.5 + 1.75 * k for k in range(1, 16)] + [66, 68, 70, 72, 74.5, 77, 78.5]
+    m.loft([[tuple(polar(tau * i / n, r * (1 if r < 70 else 1 + .045 * N(sin(tau * i / n) * 3, r * .2, cos(tau * i / n) * 3)), ground(r))) for i in range(n)] for r in radii], paint, (0, 0))
+    # Wasser mit hellen Ringen und Seerosen
+    m.loft([[tuple(polar(tau * i / 120, r, -.42 + .012 * sin(i * 1.3 + r * 4))) for i in range(120)] for r in (29.7, 30.6, 31.6, 32.5, 33.4, 34.4, 35.3)], lambda j, i, p: mix((64, 132, 170), (118, 190, 206), .35 + .8 * N(p[0] * .5, 6, p[2] * .5) + (.35 if j in (0, 5) else 0)), (0, 0))
+    under = [(78.5, -4.7), (80, -6.4), (78, -8.2), (73, -10.5), (66, -14), (56, -19), (43, -25.5), (30, -32), (18, -38), (8, -43), (1, -45)]
+    def cliff(j, i, p):
+        band = .5 + .5 * sin(p[1] * 1.5 + 2.4 * N(p[0] * .06, 0, p[2] * .06))  # Gesteinsschichten
+        return mix(mix((150, 116, 86), (118, 92, 80), band), (88, 76, 90), j / 9 + .4 * noise.noise(V(p) * .12))
+    m.loft([[tuple(polar(tau * i / 72, r * (1 + .13 * N(sin(tau * i / 72) * 2.4, y * .09, cos(tau * i / 72) * 2.4) + .03 * N(i * .9, y * .5, 0)), y + .9 * N(i * .5, y, 0))) for i in range(72)] for r, y in under], cliff)
+    # Felszapfen und haengende Wurzeln unter der Insel
+    for i in range(16):
+        w, r = i * 2.39996 + .4, 16 + 3.4 * i
+        top = polar(w, r, -40 + .44 * r)
+        m.lathe(top, polar(w, .22, -1), [(-1.5, 2.4 + .05 * r), (1.4, 1.9 + .04 * r), (4.2, 1.1), (7 + (i % 4), .03)], lambda j, k, p: mix((126, 100, 86), (82, 72, 88), j / 3), 9)
+    for i in range(26):
+        p = polar(i * 2.39996, 77.2, -4.4)
+        m.tube(smooth([p, p + Vector((.3 * sin(i), -1.6, .3 * cos(i))), p + Vector((-.2 * sin(i * 2), -3.2 - (i % 3), .4))], 3), lambda t: .09 * (1 - .8 * t), (104, 82, 62), 5)
+
+    free = lambda p, room: track(p) < .1 and not (abs(p.x) < 3.4 + room and p.z > 0)
+    # Uferkante: Steine, Schilf und Seerosen, die Bruecke bleibt frei
+    for i in range(76):
+        w = i * tau / 76 + .02 * sin(i * 5)
+        for r, big in ((29.1, .30), (35.95, .34)):
+            p = polar(w, r + .18 * sin(i * 3.1 + r))
+            if p.z > 0 and abs(p.x) < 3.1 or (i * 7 + int(r)) % 5 == 0: continue
+            q = big * (.75 + .6 * ((i * 13 + int(r)) % 7) / 7)
+            m.stone(p + Vector((0, -.05, 0)), (q * 1.25, q * .75, q), (110, 110, 110), (178, 174, 158), i + r, .14, 7, 4, .85, -.2, None, w)
+    for i in range(34):
+        w = i * 2.39996
+        p = polar(w, (30.15, 34.85)[i % 2] + .15 * sin(i), -.5)
+        if p.z > 0 and abs(p.x) < 4: continue
+        for k in range(5):
+            q = p + polar(k * 1.26 + i, .10 + .05 * k)
+            m.spray(q, k * 1.9 + i, 1.35, .95 + .12 * (k % 3), .05, (62, 116, 66), 3, .25, (142, 178, 92))
+        if i % 3 == 0:
+            m.tube([p, p + Vector((.03, 1.02, 0))], .014, (104, 132, 70), 5)
+            m.ell(p + Vector((.03, 1.06, 0)), (.045, .13, .045), (112, 72, 48), 8, 6)
+    for i in range(20):
+        p = polar(i * 2.39996 + 1, 31.4 + 2.2 * ((i * 5) % 7) / 7, -.395)
+        if p.z > 0 and abs(p.x) < 3: continue
+        q = .26 + .10 * (i % 3)
+        m.loft([[tuple(p + polar(tau * k / 11 + i, q * t, .012 * t)) for k in range(12)] for t in (.05, 1)], lambda j, k, c: mix((58, 128, 78), (112, 170, 88), j), (0, 0), False)
+        if i % 3 == 0:
+            for k in range(6): m.leaf(p + Vector((0, .03, 0)), polar(k * tau / 6, .7, .6), polar(k * tau / 6 + 1.57, 1), .16, .13, (234, 196, 208))
+    # Wiese: Bueschel, Blumenflecken, Farne, Findlinge. Auf Wegen und Plaetzen bleibt es frei
+    for i in range(250):
+        r = 37.4 + 24.5 * math.sqrt((i + .5) / 250)
+        p = polar(i * 2.39996, r)
+        if not free(p, .4): continue
+        patch = N(p.x * .09, 11, p.z * .09)
+        if i % 9 == 0:
+            q = .28 + .5 * ((i * 7) % 10) / 10
+            m.stone(p, (q, q * .62, q * .8), (112, 114, 112), (184, 182, 166), i, .15, 10, 6, .85, -.12, None, i)
+            if q > .5: m.stone(p + polar(i, q * 1.05), (q * .45, q * .3, q * .4), (112, 114, 112), (176, 174, 158), i + 3, .15, 8, 5, .85, -.1)
+        elif patch > .10 and i % 2:
+            tone = ((236, 226, 206), (228, 128, 112), (178, 140, 212), (232, 176, 86))[int((p.x + 70) // 23 + (p.z + 70) // 31) % 4]
+            for k in range(4):
+                q = p + polar(k * 1.7 + i, .16 + .16 * k)
+                top = q + Vector((.03 * sin(k), .30 + .07 * (k % 3), .03))
+                m.tube([q, top], .009, (74, 128, 62), 3)
+                m.lathe(top, (0, 1, 0), [(-.03, .02), (.02, .075), (.035, .03), (.055, .004)], lambda j, q, c, t=tone: t if j < 1 else (214, 158, 70), 6)
+            m.grass(p, 6, .5, .34, (62, 122, 62), (146, 184, 88), .035)
+        elif i % 7 == 1:
+            for k in range(6): m.spray(p, k * tau / 6 + i, 1.05, .62, .09, (56, 114, 62), 3, .5, (138, 182, 84))
+        else: m.grass(p, 8, .45, .46, (62, 122, 62), (150, 188, 90), .04)
+    # Rand der Insel: Findlinge und Buesche zeigen, wo es nicht weitergeht
+    for i in range(46):
+        w = i * tau / 46 + .05 * sin(i * 4)
+        r = 62.4 + 1.3 * sin(i * 2.7)
         p = polar(w, r)
-        if abs(p.x) < 3.6 and p.z > 0: continue
-        if i % 4 == 0: m.stone(p, (m.r.uniform(.2, .55), .26, .32), (120, 122, 118), (182, 180, 164), i, .12, 9, 6, .85, -.1)
-        elif i % 4 == 1:
-            for k in range(4): m.spray(p, k * tau / 4 + i, 1.1, .5, .08, (62, 122, 62), 2, .5, (138, 182, 84))
-            m.ell(p + Vector((0, .42, 0)), (.09, .07, .09), ((234, 224, 206), (226, 130, 116), (180, 140, 210))[i % 3], 8, 6)
-        else: m.grass(p, 9, .4, .5, (62, 122, 62), (146, 184, 88), .04)
+        if p.z > 0 and abs(p.x) < 6: continue
+        if i % 3:
+            q = .55 + .55 * ((i * 5) % 7) / 7
+            m.stone(p, (q * 1.1, q * .85, q), (110, 108, 108), (186, 182, 166), i, .16, 11, 7, .85, -.25, None, w)
+            if i % 2: m.stone(p + polar(w + 1.2, q * 1.2), (q * .5, q * .42, q * .5), (110, 108, 108), (176, 172, 156), i + 9, .16, 8, 5, .85, -.15)
+        else: m.cushion(p + Vector((0, .42, 0)), (.95, .68, .85), ((44, 104, 60), (84, 146, 70), (150, 188, 90)), 16, .50, .44, BROAD, -.5)
+    # Platten auf dem Weg vom Tor zur Halle
+    for i in range(22):
+        z = -.6 + 1.35 * (i // 2)
+        p = Vector((-.62 + 1.24 * (i % 2) + .16 * sin(i * 3.3), .0, z + .3 * (i % 2) + .1 * sin(i)))
+        if p.z < 28: m.stone(p, (.52 + .1 * sin(i * 1.7), .05, .48 + .08 * cos(i * 2.3)), (140, 128, 112), (190, 176, 150), i, .10, 11, 5, .8, -.02, .022, i)
     return m
 
 

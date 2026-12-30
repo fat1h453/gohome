@@ -73,6 +73,7 @@ public sealed partial class Fernlicht
         || id is "glowBugLamp" or "badBlade" // je Farbe eine Kopie, siehe TintedCopy
         || id is "brainGlass" or "ufoLidGlass"
         || id == "silverback"
+        || id == "realmLand" // bekommt seine Hügel zur Laufzeit, siehe ShapeRealm
         || id is "cellShell" or "bentShell" or "doorShell" // Texturkoordinaten entstehen zur Laufzeit, siehe IceShell
         || id is "cancelBase" or "cancelCap" // werden fürs Menü selbst schattiert
         || id is "face00" or "face10" or "beardM" or "beardF" or "n_harness0" or "n_newfoot00" or "n_newfoot00_g1" or "n_newfoot00_g2" // Abbilder im Figureneditor, siehe UI/Fernlicht.LookPictures.cs

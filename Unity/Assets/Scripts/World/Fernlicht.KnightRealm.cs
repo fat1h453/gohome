@@ -34,7 +34,57 @@ public sealed partial class Fernlicht
                 return .1f * Sat((far - 28.6f) * 1.4f) * Sat((36.6f - far) * 1.4f);
             return -1.15f * Sat(Min(far - 29.5f, 35.5f - far));
         }
-        return far < 64 ? 0 : -.4f * Sat((far - 64) / 8) - Max(0, far - 72) * .65f;
+        return RealmRelief(a, c, far) + (far < 64 ? 0 : -.4f * Sat((far - 64) / 8) - Max(0, far - 72) * .65f);
+    }
+
+    // Feste Plätze auf der Außenwiese, die eben bleiben: Schlafplatz des Drachen und Lager des Trolls. x, z, Halbmesser
+    static readonly Vector3[] RealmFlats = { new Vector3(13, 47, 6), new Vector3(-20.5f, 49, 7.5f) };
+
+    /// <summary>
+    /// Sanfte Hügel auf der Wiese jenseits des Grabens. Burg, Graben, der Streifen von der Brücke zum Landeplatz und die
+    /// festen Plätze bleiben auf Höhe 0, damit alle Wege, Szenen und Ablagen dort stimmen. Verbraucht keinen Zufall.
+    /// a und c relativ zur Burg, dieselbe Welle steht für die Farben in Blender/world_sites.py (realm_land).
+    /// </summary>
+    float RealmRelief(float a, float c, float far)
+    {
+        if (cfg.realmHills <= 0 || far <= 37 || far >= 69)
+            return 0;
+        float k = Curve(Sat((far - 37) / 9)) * (1 - Curve(Sat((far - 60) / 9)));
+        if (c > 0)
+            k *= Curve(Sat((Abs(a) - 6) / 6));
+        foreach (Vector3 flat in RealmFlats)
+            k *= Curve(Sat((Dist(a - flat.x, c - flat.y) - flat.z) / 6));
+        return cfg.realmHills
+            * k
+            * (.5f + .3f * Sin(a * .121f + 1.3f) * Cos(c * .104f - .6f) + .2f * Sin(a * .067f - c * .083f + 2.1f));
+    }
+
+    Vector3[] realmFlat, // Punkte der Insel aus dem Modell, ohne Hügel
+        realmShaped;
+    float realmShapedFor; // Hügelhöhe, für die das Modell gerade gebaut ist
+
+    /// <summary>
+    /// Hebt die Punkte des Inselmodells um dieselben Hügel an, auf denen die Figur läuft. So passen Bild und Boden immer
+    /// zusammen, auch wenn der Regler "Meadow hills" sich ändert. Gras, Blumen und Steine wandern mit.
+    /// </summary>
+    void ShapeRealm()
+    {
+        if (realmFlat != null && realmShapedFor == cfg.realmHills || !meshes.TryGetValue("realmLand", out Mesh land))
+            return;
+        if (realmFlat == null)
+        {
+            realmFlat = land.vertices;
+            realmShaped = new Vector3[realmFlat.Length];
+        }
+        realmShapedFor = cfg.realmHills;
+        for (int i = 0; i < realmFlat.Length; i++)
+        {
+            Vector3 p = realmFlat[i];
+            p.y += RealmRelief(p.x, p.z, Dist(p.x, p.z));
+            realmShaped[i] = p;
+        }
+        land.vertices = realmShaped;
+        land.RecalculateBounds();
     }
 
     /// <summary>Rand der Insel und Ufer des Grabens, dort geht es nicht weiter. Negativ bedeutet begehbar.</summary>
@@ -85,8 +135,9 @@ public sealed partial class Fernlicht
         Block(0, CourtHalf, 6.6f, 3, 7.3f, 5.3f);
         for (int i = 0; i < RealmBarrels.Length; i++)
             Block(RealmBarrels[i].x, RealmBarrels[i].y, .8f, .8f, .9f);
+        // Die Bäume reichen auch bei hoch eingestellten Hügeln vom Boden bis über den Kopf
         foreach (Vector2 tree in RealmTrees)
-            Block(tree.x, tree.y, .6f, .6f, 3);
+            Block(tree.x, tree.y, .6f, .6f, 6);
         PlaceApeTrees();
         PlaceApothecary((a, c, wide, deep, high) => Block(a, c, wide, deep, high));
         PlaceSmithy((a, c, wide, deep, high) => Block(a, c, wide, deep, high));
@@ -193,6 +244,7 @@ public sealed partial class Fernlicht
         {
             Put(id, RealmX + a, b, c, turn, 0, 0, wide, 1, 1, false);
         }
+        ShapeRealm();
         Place("realmLand", 0, 0, 0);
         Place("realmBridge", 0, .02f, 32.5f);
         // Mauerstücke: je Seite sechs, vorne zwei gestreckte neben dem Tor
@@ -237,7 +289,7 @@ public sealed partial class Fernlicht
             Put(
                 "realmTree",
                 RealmX + RealmTrees[i].x,
-                0,
+                H(RealmX + RealmTrees[i].x, RealmTrees[i].y) - .06f,
                 RealmTrees[i].y,
                 i * 1.7f,
                 .015f * Sin(clock * .9f + i),

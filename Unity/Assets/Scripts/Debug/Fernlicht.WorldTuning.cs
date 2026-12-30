@@ -14,6 +14,7 @@ public sealed partial class Fernlicht
         public float grassSize = 1;
         public float stoneSize = 1;
         public float decorSize = 1;
+        public float realmHills = 1.7f; // Höhe der Hügel auf der Außenwiese der Ritterinsel (m), 0 = eben
         public float decorDetail = 18; // bis hier volle Modelle der Dekoration
     }
 
@@ -29,6 +30,7 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.grassSize), "Grass: visual size", "x", .5f, 1.6f);
         yield return Cfg(page, nameof(Tuning.stoneSize), "Rocks and crystals: visual size", "x", .9f, 1.1f);
         yield return Cfg(page, nameof(Tuning.decorSize), "Soft decoration: visual size", "x", .7f, 1.4f);
+        yield return Cfg(page, nameof(Tuning.realmHills), "Knight planet: meadow hills", "m", 0f, 4f);
         yield return Cfg(page, nameof(Tuning.decorDetail), "Detailed decoration up to", "m", 4f, 60f);
     }
 }

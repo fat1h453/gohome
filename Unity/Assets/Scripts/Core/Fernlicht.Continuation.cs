@@ -54,6 +54,7 @@ public sealed partial class Fernlicht
         trollRestDir=legacy ? CampTurn+Mathf.PI : data.trollRestDir;
         shieldDropped=!shieldOwned && data.shieldDropped;
         shieldFrom=shieldDrop=data.shieldDrop;
+        if (RealmPoint(shieldDrop.x)) shieldFrom.y=shieldDrop.y=H(shieldDrop.x,shieldDrop.z); // ältere Stände kennen die Hügel noch nicht
         shieldDropClock=clock-DropSeconds-1;
         greenDragonLost=legacy?pastDuel:data.greenDragonLost;
         mastBroken=greenDragonLost || data.mastBroken;
