@@ -625,6 +625,30 @@ public sealed partial class Fernlicht
             "The gorilla dropped something!"
         ),
         ("feedback.rod", TextFeedback, "Rod found (voice)", "A fishing rod!"),
+        (
+            "feedback.rodBroken",
+            TextFeedback,
+            "Rod breaks after the boulder",
+            "My rod! Snapped clean in two. It was worth it."
+        ),
+        (
+            "feedback.frog",
+            TextFeedback,
+            "Frog bard in the castle",
+            "A frog with a lute! He even croaks in tune."
+        ),
+        (
+            "feedback.badger",
+            TextFeedback,
+            "Badger blacksmith in the castle",
+            "A badger at the anvil. So this is where the swords come from."
+        ),
+        (
+            "feedback.snail",
+            TextFeedback,
+            "Castle snail on the meadow",
+            "That snail carries a whole castle on its back!"
+        ),
         ("feedback.fish", TextFeedback, "Fish caught (voice)", "Got one!"),
         // Respawnkanister
         (
@@ -849,18 +873,11 @@ public sealed partial class Fernlicht
         // Figureneditor
         ("look.title", TextLook, "Title", "EXPLORER"),
         ("look.model", TextLook, "Model", "Model"),
-        ("look.male", TextLook, "Model 1", "Male"),
-        ("look.female", TextLook, "Model 2", "Female"),
         ("look.skin", TextLook, "Skin tone", "Skin tone"),
         ("look.hair", TextLook, "Hair style", "Hair style"),
-        ("look.crop", TextLook, "Hair 1", "Crop"),
-        ("look.bob", TextLook, "Hair 2", "Bob"),
-        ("look.curls", TextLook, "Hair 3", "Curls"),
-        ("look.bald", TextLook, "Hair 4", "Bald"),
-        ("look.bun", TextLook, "Hair 5", "Bun"),
-        ("look.braid", TextLook, "Hair 6", "Braid"),
         ("look.hairColor", TextLook, "Hair color", "Hair color"),
         ("look.pack", TextLook, "Backpack color", "Backpack color"),
+        ("look.shoes", TextLook, "Shoe color", "Shoe color"),
         ("look.portrait", TextLook, "Show portrait", "Portrait"),
         ("look.fullBody", TextLook, "Show full body", "Full body"),
         ("look.winter", TextLook, "Winter view", "Winter view"),

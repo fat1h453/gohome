@@ -449,6 +449,8 @@ public sealed partial class Fernlicht
             return;
         if (dress != null && dress.TryGetValue(id, out string worn))
             meshes.TryGetValue(worn, out model);
+        if (shoeMesh != null)
+            (model, shoeMesh) = (shoeMesh, null);
         Trait trait = TraitOf(id);
         Material mat;
         if (renderingMetal)

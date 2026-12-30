@@ -167,6 +167,9 @@ public sealed partial class Fernlicht
         camY = y;
         grounded = false;
         dir = yaw;
+        if (storyTime >= .3f && storyTime - dt < .3f)
+            Cue(ExtraSound.HeroYell, "voyagerCry", HeroPoint);
+        heroMouth = storyTime < 1.8f ? Sat(storyTime * 4) : Mathf.MoveTowards(heroMouth, 0, dt * 4);
         // Anflug des Drachen von der Seite, die Krallen voraus
         Vector3 goal = high + Vector3.up * (ClawHeight + ClawBelow),
             middle = Vector3.Lerp(dragonFrom, goal, .5f) + new Vector3(16, 10, 6),

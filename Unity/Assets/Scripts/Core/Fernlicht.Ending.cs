@@ -56,7 +56,8 @@ public sealed partial class Fernlicht
     /// <summary>Springt zum Testen an eine Stelle des Schlusses und gibt die Ausrüstung, die man bis dahin hat.</summary>
     void JumpToEnding(int step)
     {
-        coat = laser = rod = true;
+        coat = laser = true;
+        rod = step < EndingFreed || !RodBreaks; // danach ist sie am Felsen zerbrochen
         if (!HasGrapple)
             GrantGrapple(true);
         stage = step == EndingNone ? StageFish : StageRescue;

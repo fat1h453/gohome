@@ -7,7 +7,7 @@ beschreibung: Regler, Schaltflächen, Texte
 
 # Debug-Menü · alle Punkte
 
-**29.12.2026 · 112 Seiten.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**30.12.2026 · 117 Seiten.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -635,6 +635,10 @@ Iglu, Felsen, Dank der Tiere und Gorilla als Begleiter.
 | Boulder: speed of the pull | Tempo der ganzen Bewegung | 0,4 bis 2 x | 1 |
 | Boulder: launch speed | Tempo des Felsens beim Abheben | 10 bis 120 m/s | 64 |
 | Boulder: gone above | Ab dieser Höhe ist er nicht mehr zu sehen | 60 bis 400 m | 320 |
+| Rod breaks after the boulder | Die Angel zerbricht nach dem Wurf und verlässt das Inventar | aus / an | an |
+| Rod breaks at | Zeitpunkt des Bruchs seit dem Auswerfen, der Wurf endet bei 6,8 s | 2,9 bis 6,7 s | 6,3 |
+| Rod breaks: volume | Lautstärke des Bruchs | 0 bis 2 x | 1 |
+| Broken rod lies for | So lange liegen die Stücke am Boden | 1 bis 120 s | 25 |
 | Thanks: duration | Dauer des Danks nach der Rettung | 4 bis 40 s | 16 |
 | Greeting: duration | Dauer der Begrüßung | 2 bis 30 s | 9 |
 | Greeting: after time away | So lange muss die Figur fort gewesen sein | 0 bis 300 s | 45 |
@@ -716,12 +720,30 @@ Burgbewohner, Licht und Reaktorkanister.
 | Schaltfläche | Wirkung |
 |---|---|
 | Go to the castle | Springt zur Burg |
+| Visit the frog bard | Geht zum Frosch-Barden im Burghof |
+| Visit the badger smith | Geht zum Dachs-Schmied neben der Thronhalle |
+| Visit the castle snail | Geht zur Burgschnecke auf der Wiese vor dem Graben |
 | Fly home | Fliegt heim, wenn der Drache wartet |
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
 | Swords: colour changes | Farbdurchläufe der Schwerter je Sekunde | 0 bis 2 /s | 0,28 |
 | Walking speed | Gehtempo der Burgbewohner | 0,3 bis 2,5 x | 1 |
+| Frog bard: size | Größe des Frosch-Barden | 0,5 bis 1,8 x | 0,9 |
+| Frog bard: pause between songs | Pause zwischen zwei Liedern, vor Publikum halb so lang | 0 bis 60 s | 7 |
+| Frog bard: hop height | Sprunghöhe im Takt | 0 bis 1,2 m | 0,3 |
+| Frog bard: volume | Lautstärke von Laute und Gesang | 0 bis 2 x | 0,7 |
+| Badger smith: size | Größe des Dachs-Schmieds | 0,5 bis 1,8 x | 1 |
+| Badger smith: hammer speed | Tempo der Hammerschläge | 0,3 bis 2,5 x | 1 |
+| Badger smith: sparks per blow | Funken je Schlag | 0 bis 30 | 9 |
+| Badger smith: glow of the forge | Glut und Schein der Esse | 0 bis 3 x | 1 |
+| Badger smith: volume | Lautstärke des Ambosses | 0 bis 2 x | 0,6 |
+| Castle snail: size | Größe der Burgschnecke | 0,4 bis 2 x | 1 |
+| Castle snail: speed | Kriechtempo | 0 bis 2 m/s | 0,22 |
+| Castle snail: hides from runners within | Rennt die Figur näher heran, versteckt sie sich | 0 bis 8 m | 1,9 |
+| Castle snail: stays hidden for | So lange bleibt sie im Haus, nach einem Treffer doppelt so lang | 0,5 bis 20 s | 3,5 |
+| Castle snail: slime trail | Glanz der Schleimspur | 0 bis 3 x | 1 |
+| Castle snail: volume | Lautstärke beim Verstecken | 0 bis 2 x | 0,7 |
 | Notice you within | Ab hier beachten sie die Figur | 0 bis 20 m | 4,5 |
 | King and queen sit for | So lange sitzt das Königspaar zwischen zwei Rundgängen | 2 bis 300 s | 40 |
 | Castle volume | Lautstärke der Burggeräusche | 0 bis 2 x | 1 |
@@ -761,6 +783,8 @@ Regeln und Gegenschläge in der Burg.
 | Lizard: damage of the counterattack | Schaden des ganzen Gegenangriffs je Art | 0 bis 120 | 16 |
 | Buffalo: damage of the counterattack | Schaden des Gegenschlags eines Büffelritters | 0 bis 120 | 22 |
 | Fox: damage of the counterattack | Schaden des Gegenschlags eines Fuchsadligen | 0 bis 120 | 8 |
+| Frog bard: damage | Schaden des Gegenschlags des Frosch-Barden | 0 bis 120 | 5 |
+| Badger smith: damage | Schaden des Gegenschlags des Dachs-Schmieds | 0 bis 120 | 14 |
 | Peacock queen: damage | Schaden durch die Pfauenkönigin | 0 bis 120 | 4 |
 | Fox king: damage | Schaden durch den Fuchskönig | 0 bis 120 | 6 |
 | Buffalo: knockback per shot | Rückstoß je Schuss der Büffel | 0 bis 20 m/s | 8 |
@@ -1481,13 +1505,13 @@ Eiszelle vom Schließen bis zur Landung.
 | Pod roll | Drehung der Zelle um die Längsachse | −240 bis 240 °/s | 95 |
 | Pod pitch | Drehung der Zelle um die Querachse | −240 bis 240 °/s | 32 |
 | Pod yaw | Drehung der Zelle um die Hochachse | −240 bis 240 °/s | 22 |
-| Pod wobble | Ausschlag des Zitterns | 0 bis 0,5 m | 0,12 |
-| Pod hz | Zitterbewegungen je Sekunde | 0 bis 12 Hz | 5 |
+| Pod wobble | Weites Schwanken der ganzen Zelle | 0 bis 0,5 m | 0,1 |
+| Pod hz | Schwankungen je Sekunde, hohe Werte lassen die Zelle zittern | 0 bis 12 Hz | 0,8 |
 | Pod impact | Stärke der Erschütterung bei einem Aufprall | 0 bis 3 x | 1 |
 | Pod bounce | Rückprall der Insassen an der Wand | 0 bis 0,95 x | 0,55 |
 | Pod drag | Dämpfung der Bewegung der Insassen | 0 bis 6 /s | 1,2 |
 | Pod speed | Höchsttempo der Insassen in der Zelle | 0,2 bis 8 m/s | 5 |
-| Pod gap | Mindestabstand der beiden Insassen | 0,4 bis 1,5 m | 0,7 |
+| Pod gap | Mindestabstand der beiden Insassen, unter 0,95 m wirkungslos | 0,4 bis 1,5 m | 1,1 |
 | Pod lag | So viel später reagiert der Inuit | 0 bis 1 s | 0,18 |
 
 ### Panic
@@ -1715,6 +1739,51 @@ Kamera auf dem Autoplaneten.
 | Ground view blend | Dauer der Überblendung in diese Ansicht auf dem Autoplaneten | 0 bis 3 s | 0,3 |
 | Ground view pan | Dreht die Kamera um das Motiv auf dem Autoplaneten | −180 bis 180 ° | 0 |
 
+### Cinema
+
+Inszenierung von Zellenflug, Bergung und Drachenflug.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Film bars: height | Höhe der schwarzen Balken oben und unten, 0 = aus | 0 bis 20 % | 9 |
+| Film bars: slide in | Dauer des Ein- und Ausfahrens der Balken | 0,05 bis 3 s | 0,8 |
+| Show displays in the dragon flight | 1 = Kompass und Werte bleiben im Wurf und Drachenflug sichtbar | 0 bis 1 | 0 |
+| Film cuts in the cell sequence | 1 = Schnittfolge in Start, Weltall, Sturz und Bergung, 0 = frühere durchgehende Kamera. Reduzierte Bewegung schaltet die Schnitte ab | 0 bis 1 | 1 |
+| Shortest shot in space | So lange steht eine Einstellung im All mindestens. Geschnitten wird auf den nächsten Aufprall | 0,3 bis 5 s | 1,3 |
+| Lens zoom | Faktor auf die Brennweite aller neuen Einstellungen, größer = näher | 0,5 bis 2 x | 1 |
+| Handheld camera | Stärke der Handkamera und des Zitterns bei Schlägen, entfällt bei reduzierter Bewegung | 0 bis 3 x | 1 |
+| Dragon flight: camera blend | Weiche Überblendung der Einstellungen im Drachenflug | 0,05 bis 3 s | 0,7 |
+| Slow motion speed | Tempo in der Zeitlupe: erster Aufprall, Abreißen der Tür, Fall aus der Zelle, Schlag des Eisdrachen. 1 = keine Zeitlupe | 0,15 bis 1 x | 0,4 |
+| Slow motion length | Dauer der Zeitlupe, gemessen in Szenenzeit | 0,05 bis 1,5 s | 0,5 |
+| Facial expressions | Stärke der Mienen: Schreck, Anspannung, Staunen, Benommenheit, Erleichterung. 0 = immer Schreck | 0 bis 1,5 x | 1 |
+| Gasps, sighs and groans | Lautstärke der Laute von Figur und Inuit an den Wendepunkten | 0 bis 2 x | 1 |
+| Sound accents | Lautstärke von Blechstoß, ansteigender Spannung und Chor | 0 bis 2 x | 0,8 |
+| Music: calm dragon flight | Lautstärke der ruhigen Musik im Flug durch die Wolken, bis der Eisdrache kommt | 0 bis 3 x | 1,3 |
+| Music: crane rescue | Lautstärke der Spannungsmusik der Bergung bis zur Kopflandung | 0 bis 3 x | 1,2 |
+| New music fades in within | Einblendzeit dieser beiden Musikstücke | 0,05 bis 5 s | 1,4 |
+
+### Cell Physics
+
+Bewegung der beiden Insassen in der fliegenden Eiszelle.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Centrifugal force | Fliehkraft, die beide auseinander an die Wand drückt | 0 bis 4 x | 1 |
+| Wall drags the riders along | Anteil der Zellendrehung, der sich auf die Insassen überträgt | 0 bis 1 x | 0,35 |
+| Riders circle at most | Höchsttempo, mit dem beide um die Flugachse kreisen. Bei reduzierter Bewegung höchstens 20 | 0 bis 400 °/s | 150 |
+| Impacts throw the riders | Wie stark ein Zusammenstoß beide kippt und dreht | 0 bis 3 x | 1 |
+| Free room in the ice shell | Bewegungsraum in der Eishülle. Größere Werte lassen Hände und Kopf durch das Eis ragen | 0,8 bis 1 x | 0,86 |
+
+### Living Space
+
+Belebtes Universum und Aufprälle im Zellenflug.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Stars, traffic, rocks and dragons | Menge aller Objekte im Hintergrund, 0 = aus. Einfache Grafik zeigt knapp die Hälfte | 0 bis 2 x | 1 |
+| Nebula brightness | Helligkeit der farbigen Nebel | 0 bis 3 x | 1 |
+| Shock waves and debris | Größe von Druckwelle, Lichtblitz und Splittern, 0 = aus. Ohne Blitzlicht deutlich dunkler | 0 bis 2,5 x | 1 |
+
 ### SFX Storm
 
 Klänge von Werkstatt und Unwetter.
@@ -1900,11 +1969,11 @@ Feinheiten von Zellenflug und Audienz.
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
 | Star streaks | Zahl der Sternstreifen im Zellenflug | 0 bis 200 | 76 |
-| Planet count | Zahl der Planeten auf der Strecke | 0 bis 12 | 5 |
+| Planet count | Zahl der Planeten auf der Strecke | 0 bis 24 | 11 |
 | Star length | Länge der Sternstreifen | 0,1 bis 5 m | 1,75 |
 | Pod approach | Höhe und Entfernung, aus der die Zelle zur Landung ansetzt | 24 bis 300 m | 105 |
 | Pod forward | Vorwärtstempo beim Abschuss aus der Burg | 0 bis 60 m/s | 26 |
-| Pod jolt | Kraft, die die Insassen im Flug durchschüttelt | 0 bis 4 x | 1 |
+| Pod jolt | Stärke des sanften Schwebens der Insassen im Flug | 0 bis 4 x | 1 |
 | Pod restitution delay | Mindestpause zwischen zwei Aufprallgeräuschen der Insassen | 0,05 bis 1 s | 0,22 |
 | Pod hop | Höhe der Hüpfer beim Ausrutschen | 0 bis 3 m | 0,65 |
 | Jewel reach | Abstand zur Königin, aus dem die Figur den Diamanten reicht | 0,45 bis 1,3 m | 0,85 |
@@ -2167,14 +2236,19 @@ Cockpit des UFOs und Absturz ins Iglu.
 
 ### Workshop Air
 
-Schmetterlinge tragen das Terminal herbei.
+Glühwürmchen tragen das Terminal herbei, jedes mit eigener Farbe. Rote und grüne sitzen unter den Teilebildern und tauschen die Plätze, sobald ein Teil abgegeben ist.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Butterfly wings | Lautstärke der Schmetterlingsflügel | 0 bis 2 x | 0,35 |
-| Butterflies | Zahl der Schmetterlinge, die das Terminal tragen | 2 bis 12 | 6 |
-| Butterfly size | Größe der Schmetterlinge | 0,3 bis 2,5 x | 1 |
+| Firefly wings: volume | Lautstärke der Flügel | 0 bis 2 x | 0,35 |
+| Fireflies carrying the terminal | Zahl der Glühwürmchen, die das Terminal tragen | 2 bis 12 | 6 |
+| Firefly size | Größe der Träger | 0,3 bis 2,5 x | 1 |
 | Wing beat | Flügelschläge je Sekunde | 1 bis 16 Hz | 7 |
+| Lantern pulses | So oft glimmen die Laternen auf | 0 bis 3 Hz | 0,4 |
+| Lantern glow | Schein der Laternen | 0 bis 3 x | 1 |
+| Red and green fireflies: size | Größe der Tiere unter den Teilebildern | 0,3 bis 2,5 x | 1 |
+| Red and green change places in | Dauer des Platzwechsels je Tier | 0,2 bis 6 s | 1,8 |
+| Change places when you are within | Erst in diesem Abstand wird getauscht, damit man es sieht | 2 bis 60 m | 9 |
 | Terminal bobbing | Auf und Ab des schwebenden Terminals | 0 bis 0,3 m | 0,05 |
 | Terminal arrives from above | Höhe, aus der das Terminal ankommt | 0 bis 8 m | 3,2 |
 
@@ -2221,7 +2295,7 @@ Gesichter und Bewegung der Insassen im Flug.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Riders tumble | Wie weit sich die Insassen überschlagen | 0 bis 180 ° | 46 |
+| Riders tumble | Wie weit sich die Insassen in der Zelle neigen, 46 = normal | 0 bis 180 ° | 46 |
 | Mouth between cries | Öffnung des Munds zwischen zwei Schreien | 0,1 bis 2 x | 0,5 |
 | Mouth while crying | Öffnung des Munds beim Schreien | 0,2 bis 2,5 x | 1,15 |
 
@@ -2386,6 +2460,9 @@ Bühne des Kapselroboters im Figureneditor.
 | Straightens up when it runs | So schnell dreht sich der Roboter beim Laufen gerade | 0,5 bis 30 x | 6 |
 | Character screen: action music | Lautstärke der Actionmusik im Figureneditor (`score7.wav`) | 0 bis 2 x | 1 |
 | Cancel expedition: confirm within | Zeit für den zweiten Druck auf den Abbruchknopf | 0 bis 10 s | 3 |
+| Button pictures: turn | Drehung der Köpfe, Frisuren und Bärte auf den Knöpfen | −90 bis 90 ° | −24 |
+| Button pictures: brightness | Helligkeit dieser Abbilder | 0,3 bis 2 x | 1,1 |
+| Button pictures: background brightness | Helligkeit des Grunds hinter den Abbildern | 0 bis 1 | 0,6 |
 | Cancel button brightness | Helligkeit der roten Taste | 0,3 bis 1,8 | 1 |
 | Cancel button tilt | Neigung des modellierten Knopfs | 0 bis 35° | 14 |
 | Cancel button travel | Hub beim Drücken (Modellmaß) | 0 bis 0,25 | 0,06 |
@@ -3686,6 +3763,10 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Suit found (voice) | Winteranzug gefunden | `feedback.suit` | A snow suit! |
 | Gorilla loot (voice) | Gorilla verliert etwas | `feedback.gorilla` | The gorilla dropped something! |
 | Rod found (voice) | Angel gefunden | `feedback.rod` | A fishing rod! |
+| Rod breaks after the boulder | Angel zerbricht nach dem Felsen | `feedback.rodBroken` | My rod! Snapped clean in two. It was worth it. |
+| Frog bard in the castle | Frosch-Barde in der Burg | `feedback.frog` | A frog with a lute! He even croaks in tune. |
+| Badger blacksmith in the castle | Dachs-Schmied in der Burg | `feedback.badger` | A badger at the anvil. So this is where the swords come from. |
+| Castle snail on the meadow | Burgschnecke auf der Wiese | `feedback.snail` | That snail carries a whole castle on its back! |
 | Fish caught (voice) | Fisch gefangen | `feedback.fish` | Got one! |
 
 ### Texts · Respawn item
@@ -3886,18 +3967,11 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 |---|---|---|---|
 | Title | Titel des Figureneditors | `look.title` | EXPLORER |
 | Model | Figurenmodell | `look.model` | Model |
-| Model 1 | Modell 1 | `look.male` | Male |
-| Model 2 | Modell 2 | `look.female` | Female |
 | Skin tone | Hautton | `look.skin` | Skin tone |
 | Hair style | Frisur | `look.hair` | Hair style |
-| Hair 1 | Frisur 1 | `look.crop` | Crop |
-| Hair 2 | Frisur 2 | `look.bob` | Bob |
-| Hair 3 | Frisur 3 | `look.curls` | Curls |
-| Hair 4 | Frisur 4 | `look.bald` | Bald |
-| Hair 5 | Frisur 5 | `look.bun` | Bun |
-| Hair 6 | Frisur 6 | `look.braid` | Braid |
 | Hair color | Haarfarbe | `look.hairColor` | Hair color |
 | Backpack color | Rucksackfarbe | `look.pack` | Backpack color |
+| Shoe color | Schuhfarbe | `look.shoes` | Shoe color |
 | Show portrait | Nahansicht | `look.portrait` | Portrait |
 | Show full body | Ganze Figur | `look.fullBody` | Full body |
 | Winter view | Ansicht im Winteranzug | `look.winter` | Winter view |
@@ -3966,8 +4040,10 @@ Seiten **Robot Spray** und **Robot Barber** unter Robot. Debug-Menü P öffnet s
 | Robot Spray · Arm path: sideways / to the front | Bogen des Arms vor der Hülle vorbei | 0 bis 2,5 / 3 m | 1,25 / 2 |
 | Robot Spray · Elbow points out | Ellbogen weg vom Körper | 0 bis 3 | 0,55 |
 | Robot Spray · Head looks at the spot | Blick zur Sprühstelle | 0 bis 0,8 rad | 0,25 |
-| Robot Spray · Aim on hair / skin / beard / backpack: higher | Zielhöhe je Bauteil | −1 bis 2 | 0,9 / −0,2 / −0,15 / 0,1 |
+| Robot Spray · Aim on hair / skin / backpack: higher | Zielhöhe je Bauteil | −1 bis 2 | 0,9 / −0,2 / 0,1 |
 | Robot Spray · Paint drops / cone / drop size | Farbnebel | 0 bis 60; 0 bis 0,4 m; 0,01 bis 0,2 m | 22 / 0,1 / 0,07 |
+| Robot Spray · Spray can sound | Lautstärke von Schütteln und Zischen | 0 bis 2 x | 0,8 |
+| Robot Spray · Aim on shoes: higher | Zielpunkt der Dose auf dem Schuh | −1 bis 2 | 0,5 |
 | Robot Spray · Trigger finger lifts | Zeigefinger hebt vor dem Drücken | 0 bis 45° | 6 |
 | Robot Barber · Barber: duration | Dauer von Haarschnitt und Rasur | 0,4 bis 4 s | 1,2 |
 | Robot Barber · new style appears at | Anteil der Dauer, ab dem die neue Frisur erscheint | 0 bis 1 | 0,5 |
@@ -3976,6 +4052,7 @@ Seiten **Robot Spray** und **Robot Barber** unter Robot. Debug-Menü P öffnet s
 | Robot Barber · Tools work higher / Blade below the chin | Arbeitshöhe | 0 bis 4; −0,1 bis 0,3 m | 2 / 0,1 |
 | Robot Barber · Foam dispenser to chin / blobs / size | Rasierschaum | 0,05 bis 0,6 m; 0 bis 40; 0,2 bis 3 x | 0,16 / 14 / 0,8 |
 | Robot Barber · Barber sounds | Lautstärke | 0 bis 2 x | 0,8 |
+| Robot Barber · Scissors / Comb / Trimmer / Razor sound | Lautstärke der einzelnen Werkzeuge | 0 bis 2 x | 0,8 / 0,6 / 0,7 / 0,8 |
 | Robot Barber · Random look: beard chance | Wahrscheinlichkeit für Bart bei Random | 0 bis 100 % | 50 |
 | Turtle Spray · Desert damage under the water | Wüstenschaden, solange die Schildkröte sprüht | 0 bis 1 HP/s | 0,18 |
 | Kangaroo Rope · Pogo sticks: length | Länge der Pogo-Stangen | 0,5 bis 5 x | 1 |

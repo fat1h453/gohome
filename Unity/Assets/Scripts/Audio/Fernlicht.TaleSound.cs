@@ -11,8 +11,10 @@ public sealed partial class Fernlicht
         TunePirate = 2,
         TuneWar = 3, // der Fuchskönig zaubert die Figur in die Zelle
         TuneWestern = 5, // traurige Gitarre auf dem Schrottplatz
+        TuneSoar = 6, // ruhiger Teil des Drachenflugs
+        TuneRescue = 7, // Kran und Abschleppauto bergen die Zelle
         TuneTrumpets = 4; // die Zelle fliegt durch das Universum
-    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate", "musicWar", "musicTrumpets", "musicWestern" };
+    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate", "musicWar", "musicTrumpets", "musicWestern", "musicSoar", "musicRescue" };
 
     readonly AudioSource[] tunes = new AudioSource[TuneClips.Length];
     readonly float[] tuneLevel = new float[TuneClips.Length];
@@ -41,6 +43,7 @@ public sealed partial class Fernlicht
         !InRealm ? TuneNone
         : InYard ? TuneWestern
         : courtScene >= MagicScene ? CellTune
+        : story == StoryFlight && DuelPart > .05f && DuelPart < DuelStarts ? TuneSoar
         : story == StoryToss || story == StoryFlight ? TuneEpic
         : StoryPlace == PlaceCastle ? TuneRoyal
         : StoryPlace == PlaceShip && story >= StoryWake && story <= StoryWarp ? TunePirate
@@ -57,6 +60,8 @@ public sealed partial class Fernlicht
         : tune == TuneWar ? cfg.warMusic
         : tune == TuneTrumpets ? cfg.trumpetMusic
         : tune == TuneWestern ? cfg.westernMusic
+        : tune == TuneSoar ? cfg.soarMusic
+        : tune == TuneRescue ? cfg.rescueMusic
         : cfg.pirateMusic;
 
     /// <summary>Blendet die Musik über und taucht den Klang unter Wasser. Einmal pro Bild, auch in der Pause.</summary>

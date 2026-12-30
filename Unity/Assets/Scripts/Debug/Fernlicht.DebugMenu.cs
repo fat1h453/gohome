@@ -121,6 +121,9 @@ public sealed partial class Fernlicht
         "Sky",
         "Yard Bike",
         "Highway",
+        "Cinema",
+        "Cell Physics",
+        "Living Space",
     };
     const int TabsPerGroup = 18;
 
@@ -165,7 +168,7 @@ public sealed partial class Fernlicht
             "Gadgets",
             new[]
             {
-                "Inventor", "Radio Station", "Cell Flight", "Cell Tumble", "Flight details", "Wreck and Flight",
+                "Inventor", "Radio Station", "Cell Flight", "Cell Tumble", "Cell Physics", "Living Space", "Flight details", "Wreck and Flight",
                 "UFO and Igloo", "Workshop Air", "Tools XYZ",
             }
         ),
@@ -190,7 +193,7 @@ public sealed partial class Fernlicht
             new[]
             {
                 PageCamera, "Cam Strike", "Cam Rescue", "Cam Slide", "Cam Radio", "Cam Jewel", "Cam Spell",
-                "Cam Flight", "Cam Planet",
+                "Cam Flight", "Cam Planet", "Cinema",
             }
         ),
         (
@@ -465,7 +468,11 @@ public sealed partial class Fernlicht
                 ToolNote(
                     "Lizards and buffalos are the knights, foxes the nobles, a white fox and a peacock the royal couple."
                 );
-                DrawGrid(("Go to the castle", InRealm, JumpToRealm), ("Fly home", false, () =>
+                DrawGrid(("Go to the castle", InRealm, JumpToRealm),
+                    ("Visit the frog bard", false, () => WarpToCourt(0)),
+                    ("Visit the badger smith", false, () => WarpToCourt(1)),
+                    ("Visit the castle snail", false, () => WarpToCourt(2)),
+                    ("Fly home", false, () =>
                     {
                         if (dragonAct == DragonRests)
                             RideHome();

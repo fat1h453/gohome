@@ -27,6 +27,8 @@ beschreibung: Integration, Modellpipeline, Builds
 | Welt aus der Höhe im Drachenflug | `Rendering/Fernlicht.HighView.cs` |
 | Freiraum am Wrack, Beben, Fäuste, Flugverhalten der Libelle | `Creatures/Fernlicht.Approach.cs` |
 | Abpraller und Taumeln der Zelle | `Story/Fernlicht.CellTumble.cs` |
+| Insassen der Zelle: Fliehkraft, Hülle, Haltung | `Story/Fernlicht.CellPhysics.cs` |
+| Belebtes Universum, elf Zusammenstöße, Druckwelle | `Story/Fernlicht.LivingSpace.cs` |
 | Schrottplatz, Fahrzeuge, Grenze und reiche Hälfte | `World/Fernlicht.CarPlanet.cs` |
 | Kapselroboter: Darstellung und Bruchlandung | `Rendering/Fernlicht.CapsuleBot.cs` |
 | Kapselroboter: Zahnrad, Schlag, Blick, Bildschirmtext, neue Kleidung | `Rendering/Fernlicht.CapsuleService.cs` |
@@ -118,6 +120,10 @@ Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugän
 
 `Tools/build_voyage.py` erzeugt `VoyageModels.bytes` mit 81 Modellen und die synthetischen Klänge der Etappe (Schreie, Hupe, Motoren, Flattern, Überschall, Einschläge, Wrackfeuer, Kapselroboter) mit der Python-Standardbibliothek. Die fertigen Dateien liegen in `Unity/Assets/Resources`.
 
+`Blender/build_shoes.py` (Aufruf `py -3` oder in Blender, legt dort die Szene `GoHome_Schuhe` an) erzeugt daraus `ShoeModels.bytes`: 48 Schuhe und Winterschäfte in Hellgrün (`_g1`) und Neongrün (`_g2`). Nach Änderungen an Schuh oder Schaft erneut ausführen.
+
+Wer im Spiel Punkte oder Farben eines Modells liest, muss es in `Repainted` eintragen. Sonst gibt der fertige Build die Daten frei, im Editor fällt das nicht auf.
+
 `Blender/build_heroes.py` erzeugt `HeroModels.bytes` mit 177 Modellen: Spielfigur in beiden Anzügen, neu (`n_`) und zerrissen, fünf Gesichter je Geschlecht, je drei Stufen Narben (`scar`) und Schmutz (`grime`), Frisuren, Rückengerät, Kapselroboter, Speicherarm und Terminal. Die Formen stehen in `hero_forms.py`, `hero_player.py` und `hero_robot.py`. Zur Spraydose und zum Friseur gehören `armGripIndex` (Zeigefinger einzeln), `sprayCanCap`, `sprayCanHead` und die `barber*`-Werkzeuge; Modellnamen haben höchstens 16 Zeichen. `Tools/make_action_music.py` erzeugt `score7.wav` (Actionmusik im Figureneditor). `FernGear.ShowEditorAlone` (`Editor/FernEditorShow.cs`) rendert Sprühen, Friseur, Rasur und Lauf nach `FERN_OUT`. `cancelBase` und `cancelCap` (Abbruchknopf) entstehen ebenfalls in `hero_robot.py`; die Rumpfmaße für das Ausweichen der Arme stehen zusätzlich in `Rendering/Fernlicht.BotReach.cs` und müssen bei Änderungen an `hk`, `GATE` oder `DEEP` mitgehen. `FernGear.CheckFeedbackAlone` (`Editor/FernFeedback.cs`, ohne `-nographics`) prüft Arme, Knopf, Elfenklima, Laser und Hunger. Die Datei steht am Ende der Ladeliste und ersetzt gleichnamige Modelle älterer Dateien. Wer Figur, Roboter oder Terminal ändert, ändert sie dort, nicht in `build_player_gear.py`, `build_saga_models.py`, `build_structures.py` oder `build_voyage.py`. `Q` und `WR` in `hero_forms.py` steuern die Zahl der Dreiecke.
 
 Der Inuit steht in `Blender/inuit_forms.py` (Formenbaukasten aus `hero_forms.py`) und wird von `build_structures.py` nach `StructureModels.bytes` gebaut (Köpfe `head2`, `head2Sad`, `head2Hungry`).
@@ -148,10 +154,16 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 |---|---|
 | `FernCheck.Run` | Fünf Referenzwelten, alte Routen und alle Werkzeuge |
 | `FernEnding.CheckAlone` | Nur der Schluss im Dschungel, rund 45 s |
+| `FernGear.CheckCourtAlone` | Frosch-Barde, Dachs-Schmied, Burgschnecke, Angelbruch samt Speichern, Glühwürmchen am Terminal. Mit `FERN_OUT` zusätzlich Bilder, dann ohne `-nographics` |
 | `FernGear.CheckPlanAlone` | Die 20 Punkte des früheren Plans, soweit sie sich ohne Bild prüfen lassen |
 | `FernGear.CheckCapsuleAlone` | Kapselroboter vom Figureneditor bis zum liegenden Arm und zum schwebenden Terminal, Abstand der Hand zum Zahnrad, Narben und Schmutz |
 | `FernGear.ShowCapsuleAlone` | Bilder davon in 1280 × 800, Zielordner in `FERN_OUT` |
-| `FernGear.CheckCellAlone` | Figur im Fangnetz und kopfüber im UFO-Sitz, gemessen an allen Eckpunkten der gezeichneten Modelle, sowie Musik, Explosionen und Brandgeräusch der Zelle |
+| `FernGear.CheckLookAlone` | Blick zur Erde nur nach dem Absturz, Figureneditor ohne Antenne, Schuhfarbe samt Spielstand, Werkzeugklänge, Abbilder der Knöpfe. Bilder in `FERN_OUT`, ohne `-nographics` |
+| `FernUi.Character` | Nur der Figureneditor als Bild, 12 s |
+| `FernBuild.Shot` | Testbuild nach `FERN_SHOT_DIR` mit eigenem Produktnamen. `FernlichtShot.exe -batchmode` speichert Editorfenster, Schuhfarben und Knopfabbilder aus dem fertigen Programm nach `FERN_OUT` |
+| `FernBuild.Windows` mit `FERN_BUILD_DIR` | Baut in einen anderen Ordner, falls das Spiel gerade läuft |
+| `FernGear.CheckRidersAlone` | Insassen im Zellenflug: jeder fünfte Eckpunkt aller gezeichneten Körperteile gegen die Eishülle, Abstand der beiden, Rucke je Schritt, Zeichenzeit des Universums. Rendert Bilder, deshalb ohne `-nographics` |
+| `FernGear.CheckCellAlone` | Figur im Fangnetz und kopfüber im UFO-Sitz, gemessen an allen Eckpunkten der gezeichneten Modelle, sowie Musik, Explosionen und Brandgeräusch der Zelle, Schnittfolge, Zeitlupe und Musik des Drachenflugs. Rendert Bilder, deshalb ohne `-nographics`. Einzelbilder der ganzen Sequenz: `FernGear.ShowCinemaAlone` mit `FERN_OUT` |
 | `FernGear.CheckGaitAlone` | Handfläche am Roboterknopf, Bildrauschen, Random, Schuhe beim Gehen, Ducken und Rennen, Drehung beim Jump Boost |
 | `FernGear.ShowGaitAlone` | Bilder davon, Zielordner in `FERN_OUT` |
 | `FernGear.CheckRescueAlone` | Bergung der Zelle, Kopflandung an den gezeichneten Eckpunkten, alle Regler der drei Seiten an ihren Grenzen, Überschneidung aller Fahrzeuge bei sieben Einstellungen |

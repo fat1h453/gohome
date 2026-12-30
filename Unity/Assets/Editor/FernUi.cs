@@ -53,6 +53,41 @@ public static class FernUi
         }
     }
 
+    /// <summary>Nur der Figureneditor bei 1280x800, dauert Sekunden statt Minuten.</summary>
+    public static void Character()
+    {
+        target = Environment.GetEnvironmentVariable("FERN_OUT");
+        Directory.CreateDirectory(target);
+        Action restore = FernCheck.BackupSave();
+        try
+        {
+            foreach (string key in FernCheck.StoredKeys())
+                PlayerPrefs.DeleteKey(key);
+            game = new GameObject("FernUi").AddComponent<Fernlicht>();
+            Call("Awake");
+            size = new Vector2Int(1280, 800);
+            Set("uiTestSize", size);
+            size = new Vector2Int(1920, 1200); // Windows zeichnet die Oberfläche hier anderthalbfach
+            Set("introTime", 99f);
+            Set("characterEditorOpen", true);
+            Set("state", 0);
+            foreach (int gender in new[] { 0, 1 })
+            {
+                Set("characterGender", gender);
+                Set("characterHairTone", gender);
+                Call("TickLookPictures");
+                Call("TickCancelModel");
+                Shot("editor_" + gender);
+            }
+            Debug.Log("FernUi: Figureneditor fertig");
+        }
+        finally
+        {
+            Set("uiTestSize", Vector2Int.zero);
+            restore();
+        }
+    }
+
     /// <summary>Bedient Optionen, Anzeigen-Editor und Debug-Menü mit Maus und Controller bei 1280x800.</summary>
     static void CheckInput()
     {
@@ -280,6 +315,7 @@ public static class FernUi
 
         Set("characterEditorOpen", true);
         Set("state", 0);
+        Call("TickLookPictures");
         Shot("character");
         Set("usingPad", true);
         Shot("character_pad");

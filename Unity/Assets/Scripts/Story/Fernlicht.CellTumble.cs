@@ -4,13 +4,6 @@ using UnityEngine;
 // schneller und schlägt mit Überschall auf dem Autoplaneten ein. Regler: Debug-Seiten "Cell Tumble" und "Panic Faces".
 public sealed partial class Fernlicht
 {
-    const int HitPlanet = 0,
-        HitRock = 1,
-        HitStar = 2,
-        HitShower = 3,
-        HitShip = 4,
-        HitKinds = 5;
-
     int cellHits; // bisherige Zusammenstöße
     float podSpin, // Drehung der Zelle (Grad/s)
         lastHitTime = -9,
@@ -84,18 +77,15 @@ public sealed partial class Fernlicht
     void HitSpace(int k)
     {
         lastHitTime = courtClock;
-        impactStrength = cfg.podImpact * Lerp(.7f, 1.2f, k / (float)HitCount);
+        impactStrength = cfg.podImpact * Lerp(1.1f, 1.7f, k / (float)HitCount) * (GreatHit(k) ? 1.35f : 1);
         Cue(ExtraSound.SpaceHit, "spaceHit", podCentre);
         CellBoom(Lerp(.75f, 1, k / (float)HitCount));
-        if (k % HitKinds == HitShip)
-            Cue(ExtraSound.CarHorn, "carHorn", podCentre);
+        ObstacleSound(k);
+        if (GreatHit(k))
+            Accent("cineBraam", .75f);
+        duckTime = Max(duckTime, .3f); // die Musik macht dem Schlag Platz
         Vector3 away = -HitSide(k).normalized;
-        for (int i = 0; i < 2; i++)
-        {
-            // Der Stoß wirft die Insassen in Richtung des Hindernisses
-            inertia[i] -= away * (cfg.podSpeed * (.8f - .25f * i));
-            inertia[i].y += 1.5f * (Scatter(k + i * 9) - .5f);
-        }
+        KickRiders(-away * (.8f * cfg.podSpeed), k);
         Vector3 spot = podCentre - away * PodScale;
         Burst(spot.x, spot.y, spot.z, "kitGlowFlake", Whole(cfg.hitSparks), .16f);
         // Bei jedem Schlag kippt auch die Drehachse
@@ -126,28 +116,6 @@ public sealed partial class Fernlicht
         podTurn = Quaternion.Normalize(Quaternion.AngleAxis(podSpin * dt, axis) * podTurn);
     }
 
-    /// <summary>Die Insassen taumeln eigenständig in der Zelle, ihr Gesicht bleibt meist zur Kamera gewandt.</summary>
-    Quaternion RiderTurn(int i)
-    {
-        if (AfterCrash)
-            return rescueTurn[i];
-        float wild =
-            courtScene == LaunchScene ? .4f * Sat(courtClock)
-            : courtScene == SpaceScene ? .45f + .55f * Sat(courtClock / Max(.1f, cfg.podJourney))
-            : courtScene == DescentScene ? 1
-            : courtScene == SkidScene ? Sq(1 - Sat(courtClock / Max(.01f, cfg.podSkid)))
-            : 0;
-        float face = courtScene >= SpaceScene ? 180 : 0,
-            t = clock * (1 + wild) + i * 2.4f,
-            throwTurn = cfg.riderTumble * wild * (mild ? .35f : 1);
-        return Quaternion.Euler(0, face, 0)
-            * Quaternion.Euler(
-                throwTurn * .55f * Sin(t * 1.9f),
-                throwTurn * .8f * Sin(t * 1.3f + 1),
-                throwTurn * Sin(t * 1.6f + 2 * i)
-            );
-    }
-
     void TickCries(float dt)
     {
         heroCry -= dt;
@@ -156,14 +124,18 @@ public sealed partial class Fernlicht
         friendScream -= dt;
         if (heroCry <= 0)
         {
-            string call = HeroCries[heroCall++ % HeroCries.Length];
+            string call = MoodCall(0);
+            if (!clips.ContainsKey(call))
+                call = HeroCries[heroCall++ % HeroCries.Length];
             Cue(ExtraSound.HeroYell, call, HeroPoint);
             heroScream = CallLength(call);
             heroCry = heroScream + BetweenTimes(cfg.heroCryMin, cfg.heroCryMax);
         }
         if (friendCry <= 0)
         {
-            string call = FriendCries[friendCall++ % FriendCries.Length];
+            string call = MoodCall(1);
+            if (!clips.ContainsKey(call))
+                call = FriendCries[friendCall++ % FriendCries.Length];
             Cue(ExtraSound.InuitYell, call, HeroPoint);
             friendScream = CallLength(call);
             friendCry = friendScream + BetweenTimes(cfg.inuitCryMin, cfg.inuitCryMax);
@@ -176,15 +148,16 @@ public sealed partial class Fernlicht
         clips.TryGetValue(clip, out AudioClip audio) && audio ? audio.length : 1.2f;
 
     /// <summary>Der offene Mund bewegt sich mit dem Schrei, dazwischen bleibt er vor Schreck stehen.</summary>
-    void DrawScream(float turn, float nod, float tilt, float open)
+    void DrawScream(float turn, float nod, float tilt, float open, int rider)
     {
         Matrix4x4 saved = parent;
-        float shiver = open * .06f * Sin(clock * 41);
+        float shiver = open * .03f * Sin(clock * 11);
         parent =
             saved
             * Matrix4x4.TRS(new Vector3(0, .756f, .041f), Rotation(turn, nod, tilt), Vector3.one)
             * Matrix4x4.Translate(new Vector3(0, -.112f - .012f * open, .182f));
         float size = cfg.panicFace;
+        var shape = FaceShape(rider);
         Put(
             "panicMouth",
             0,
@@ -193,8 +166,8 @@ public sealed partial class Fernlicht
             0,
             0,
             0,
-            size * (.78f - .1f * open),
-            size * (Lerp(cfg.mouthRest, cfg.mouthScream, open) + shiver),
+            size * (.78f - .1f * open) * shape.wide,
+            size * (Lerp(cfg.mouthRest, cfg.mouthScream, open) + shiver) * shape.tall,
             size,
             true
         );
@@ -265,72 +238,11 @@ public sealed partial class Fernlicht
             Vector3 p = podCentre + new Vector3(r * Cos(a), r * .8f * Sin(a), z);
             Bar("ionRay", p, p + Vector3.forward * stretch, .04f + .03f * hyper);
         }
+        DrawLivingSpace(eye);
         DrawFireTrail(hyper, Vector3.back);
         float flash = Sat(1 - (t - lastHitTime) * 4);
         if (flash > 0)
             DrawGlow(podCentre + HitSide(cellHits).normalized * PodScale, 4 + 5 * flash, (flashes ? 1.3f : .3f) * flash, new Color(.75f, .95f, 1));
-    }
-
-    void DrawObstacle(int k, Vector3 spot, Vector3 outward, float since)
-    {
-        float after = Max(0, since),
-            size = cfg.obstacleSize * (.8f + .5f * Scatter(k + 20));
-        switch (k % HitKinds)
-        {
-            case HitPlanet:
-            {
-                float r = 9 * size;
-                Vector3 at = spot + outward * (PodScale + r);
-                ExtraPiece(k % 2 == 0 ? "passingOrb" : "knightOrb", at, Quaternion.Euler(12, 30 * k + 9 * clock, 8), Vector3.one * r);
-                break;
-            }
-            case HitRock:
-            {
-                Vector3 at = spot + outward * (PodScale + 2.6f * size + 16 * after);
-                ExtraPiece("skyRock", at, Quaternion.Euler(clock * 50, clock * 71, k), Vector3.one * (2.8f * size));
-                for (int i = 0; i < 7; i++)
-                {
-                    float a = i * .9f + k;
-                    Vector3 bit = at + new Vector3(Cos(a), Sin(a * 1.7f), Sin(a)) * ((3.6f + 14 * after) * size);
-                    ExtraPiece("skyRock", bit, Quaternion.Euler(90 * a, clock * 90, 0), Vector3.one * (.5f + .5f * Scatter(i + k)) * size);
-                }
-                break;
-            }
-            case HitStar:
-            {
-                Vector3 at = spot + outward * (PodScale + 2.4f * size + 9 * after);
-                ExtraPiece("skyStar", at, Quaternion.Euler(0, 180, 20 * Sin(clock * 3) + 500 * after), Vector3.one * (2.6f * size));
-                DrawGlow(at, 9 * size, .6f, new Color(1, .8f, .3f));
-                break;
-            }
-            case HitShower:
-                for (int i = 0; i < 14; i++)
-                {
-                    float a = i * 2.4f,
-                        r = 1 + 3.4f * Scatter(i + k);
-                    Vector3 at =
-                        spot
-                        + outward * (PodScale + 2 + 12 * after)
-                        + new Vector3(Cos(a) * r, Sin(a) * r, 5 * (Scatter(i) - .5f)) * (1 + 3 * after)
-                        + new Vector3(-9, 6, 0) * (Mathf.Repeat(clock * .5f + i * .13f, 1) - .5f);
-                    ExtraPiece("skyStar", at, Quaternion.Euler(0, 180, 200 * clock + 40 * i), Vector3.one * (.55f * size));
-                    Bar("ionRay", at, at + new Vector3(3.2f, -2.1f, 0), .07f);
-                    DrawGlow(at, 1.8f, .5f, new Color(1, .85f, .45f));
-                }
-                break;
-            default:
-            {
-                Vector3 at = spot + outward * (PodScale + 2.1f * size + 13 * after) + Vector3.forward * (6 * after);
-                ExtraPiece(
-                    "skyShip",
-                    at,
-                    Quaternion.Euler(8, 180 + 24 * Scatter(k) + 260 * after, 14 + 340 * after),
-                    Vector3.one * (1.7f * size)
-                );
-                DrawGlow(at + Vector3.forward * 5 * size, 3.4f, .8f, new Color(1, .5f, .16f));
-                break;
-            }
-        }
     }
 
     /// <summary>Feuerschweif gegen die Flugrichtung und glühende Stoßwelle vor der Zelle.</summary>

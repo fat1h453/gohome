@@ -68,6 +68,7 @@ public sealed partial class Fernlicht
                 occupant[i]=Vector3.ClampMagnitude(delta,.3f)+Vector3.right*(i==0?.58f:-.58f);
                 inertia[i]=Vector3.zero;
             }
+            ResetRiders();
             SeparateRiders();
             Cue(ExtraSound.KingPull,"royalMagic",HeroPoint);
         }
@@ -101,8 +102,10 @@ public sealed partial class Fernlicht
 
     void TickCourt(float dt)
     {
+        dt*=CourtTempo();
         courtClock+=dt;
         float t=courtClock;
+        CourtAccents(t-dt,t);
         u=v=w=walkRate=0;
         aim=shoot=jump=tap=use=false;
         grounded=false;
@@ -190,87 +193,12 @@ public sealed partial class Fernlicht
         podCentre+=shakeDir*(cfg.podWobble*level);
         impactStrength=Max(0,impactStrength-dt*3);
         slamPause-=dt;
-        for (int i=0;i<2;i++)
-        {
-            float tau=t-i*cfg.podLag;
-            Vector3 force=courtScene==LaunchScene ? Vector3.down*cfg.podAccel :
-                courtScene==SkidScene ? Vector3.down*9.81f :
-                cfg.podJolt*(Quaternion.Inverse(podTurn)*new Vector3(8*Sin(tau*2.7f),7*Cos(tau*3.1f),9*Sin(tau*2)));
-            if (tau<0) force=Vector3.zero;
-            inertia[i] = Vector3.ClampMagnitude((inertia[i]+force*dt)*Mathf.Exp(-cfg.podDrag*dt),cfg.podSpeed);
-            occupant[i]+=inertia[i]*dt;
-            Vector3 bounds=PodBounds;
-            for (int axis=0;axis<3;axis++)
-            {
-                if (Abs(occupant[i][axis])<=bounds[axis]) continue;
-                float sign=Mathf.Sign(occupant[i][axis]);
-                occupant[i][axis]=sign*bounds[axis];
-                float speed=sign*inertia[i][axis];
-                if (speed<=0) continue;
-                inertia[i][axis]=-sign*speed*cfg.podBounce;
-                if (speed>1 && slamPause<=0)
-                {
-                    impactStrength=cfg.podImpact*Sat(speed/3);
-                    Cue(ExtraSound.PodSlam,"spaceHit",HeroPoint);
-                    slamPause=cfg.podRestitutionDelay;
-                }
-            }
-        }
-        SeparateRiders();
+        MoveRiders(dt);
         TickCries(dt);
     }
-    // Bewegungsraum für die Mittelpunkte. Kopf, Schultern und Füße bleiben innerhalb der Eisfacetten.
-    Vector3 PodBounds => new Vector3(PodScale-.88f,PodScale-1.27f,PodScale-.88f);
-
-    void LimitRider(int i)
-    {
-        Vector3 at=occupant[i];
-        at.y=Mathf.Clamp(at.y,-PodBounds.y,PodBounds.y);
-        float radius=PodBounds.x;
-        Vector3 radial=new Vector3(at.x,0,at.z);
-        if (radial.sqrMagnitude>radius*radius)
-        {
-            Vector3 normal=radial.normalized;
-            float outward=Vector3.Dot(inertia[i],normal);
-            if (outward>0) inertia[i]-=normal*((1+cfg.podBounce)*outward);
-            radial=normal*radius;
-            at.x=radial.x;
-            at.z=radial.z;
-        }
-        occupant[i]=at;
-    }
-
-    void SeparateRiders()
-    {
-        LimitRider(0);
-        LimitRider(1);
-        Vector3 d=occupant[0]-occupant[1];
-        float min=Max(.7f,cfg.podGap);
-        if (d.magnitude>=min) return;
-        Vector3 axis=d.sqrMagnitude<.0001f ? Vector3.right : d.normalized;
-        Vector3 half=axis*(.5f*min);
-        Vector3 cap=PodBounds-new Vector3(Abs(half.x),Abs(half.y),Abs(half.z));
-        if (cap.y<0)
-        {
-            axis=Vector3.right;
-            half=axis*(min*.5f);
-            cap=PodBounds-half;
-        }
-        Vector3 mid=Vector3.Min(cap,Vector3.Max(-cap,(occupant[0]+occupant[1])*.5f));
-        float drift=Max(0,PodBounds.x-Dist(half.x,half.z));
-        Vector3 horizontal=Vector3.ClampMagnitude(new Vector3(mid.x,0,mid.z),drift);
-        mid.x=horizontal.x;
-        mid.z=horizontal.z;
-        occupant[0]=mid+half; occupant[1]=mid-half;
-        float approaching=Vector3.Dot(inertia[0]-inertia[1],axis);
-        if (approaching>=0) return;
-        Vector3 impulse=axis*(.5f*(1+cfg.podBounce)*approaching);
-        inertia[0]-=impulse;
-        inertia[1]+=impulse;
-    }
-
     void PanicArm(bool npc,int side,ref float swing,ref float bend,ref float spread)
     {
+        if (!AfterCrash) { FlightArm(npc,side,ref swing,ref bend,ref spread); return; }
         float a=(npc?cfg.inuitArms:cfg.heroArms)*Mathf.Deg2Rad;
         float phase=clock*6.283f*(npc?cfg.inuitHz:cfg.heroHz)+side*1.8f+(npc?2.3f:0);
         float fear=(npc?cfg.inuitFear:cfg.heroFear)*.01f*RescueFear(npc);

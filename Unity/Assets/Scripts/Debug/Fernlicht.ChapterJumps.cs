@@ -33,6 +33,9 @@ public sealed partial class Fernlicht
     {
         if (state!=StatePlaying && state!=StatePaused) return;
         EndVisit();
+        earthWait=-1;
+        earthCam=0;
+        if (gesture==GestureEarth) gesture=GestureNone;
         flingClock=castRun=-1;
         if (InRealm) LeaveRealm();
         ResetDragon();

@@ -42,15 +42,6 @@ public sealed partial class Fernlicht
         cancelShown = look;
         if (cancelImage == null)
             cancelImage = new RenderTexture(528, 200, 24) { antiAliasing = 4, hideFlags = HideFlags.DontSave };
-        if (cancelMaterial == null)
-        {
-            cancelMaterial = new Material(Shader.Find("Hidden/Internal-Colored")) { hideFlags = HideFlags.DontSave };
-            cancelMaterial.SetInt("_SrcBlend", (int)BlendMode.One);
-            cancelMaterial.SetInt("_DstBlend", (int)BlendMode.Zero);
-            cancelMaterial.SetInt("_Cull", (int)CullMode.Off);
-            cancelMaterial.SetInt("_ZWrite", 1);
-            cancelMaterial.SetInt("_ZTest", (int)CompareFunction.LessEqual);
-        }
         cancelPass ??= new CommandBuffer { name = "Fernlicht • Abbruchknopf" };
         Quaternion tilt = Quaternion.Euler(-cfg.cancelTilt, 0, 0);
         float half = CancelWide * .5f * 1.02f,
@@ -69,6 +60,20 @@ public sealed partial class Fernlicht
         RenderTexture.active = before;
     }
 
+    /// <summary>Material, das nur die Vertexfarben zeigt.</summary>
+    Material VertexPaint()
+    {
+        if (cancelMaterial == null)
+        {
+            cancelMaterial = new Material(Shader.Find("Hidden/Internal-Colored")) { hideFlags = HideFlags.DontSave };
+            cancelMaterial.SetInt("_SrcBlend", (int)BlendMode.One);
+            cancelMaterial.SetInt("_DstBlend", (int)BlendMode.Zero);
+            cancelMaterial.SetInt("_Cull", (int)CullMode.Off);
+            cancelMaterial.SetInt("_ZWrite", 1);
+            cancelMaterial.SetInt("_ZTest", (int)CompareFunction.LessEqual);
+        }
+        return cancelMaterial;
+    }
 
     void CancelPiece(string id, Matrix4x4 pose, float light)
     {
@@ -92,6 +97,6 @@ public sealed partial class Fernlicht
             colors[i] = new Color(Sat(c.r * shade + shine), Sat(c.g * shade + shine), Sat(c.b * shade + shine), 1);
         }
         lit.colors = colors;
-        cancelPass.DrawMesh(lit, pose, cancelMaterial, 0, 0);
+        cancelPass.DrawMesh(lit, pose, VertexPaint(), 0, 0);
     }
 }

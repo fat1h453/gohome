@@ -46,7 +46,7 @@ public sealed partial class Fernlicht
         }
         else if (!characterEditorOpen)
             hip = FoldLegs(h, hip);
-        if (AfterCrash)
+        if (AfterCrash || InCapsule)
             hip = LimpLegs(h, hip);
         if (InCapsule)
             foreach (Foot leg in feet)
@@ -100,8 +100,11 @@ public sealed partial class Fernlicht
     {
         // Eine Drehung zur Seite soll waagerecht bleiben, auch wenn der Oberkörper geneigt ist
         float nod = headNod.at;
+        // Miene in der Zelle und in den Krallen des Drachen, siehe Story/Fernlicht.Cinema.cs
+        bool acting = !characterEditorOpen && cfg.heroFear > 0 && (InCapsule && !Waking || InRealm && (story == StoryToss || story == StoryFlight));
+        float lean = headTilt.at + (acting ? MoodTilt(0) : 0);
         void Head(string id) =>
-            Put(id, 0, .756f, .041f, headTurn.at, nod, headTilt.at, 1, 1, 1, true);
+            Put(id, 0, .756f, .041f, headTurn.at, nod, lean, 1, 1, 1, true);
         if (characterEditorOpen && renderingPlayer)
             editorHead = parent * Matrix4x4.TRS(new Vector3(0, .756f, .041f), Rotation(headTurn.at, nod, headTilt.at), Vector3.one);
         Head(FaceModel());
@@ -115,12 +118,14 @@ public sealed partial class Fernlicht
                 if (i < cfg.faceScars)
                     Head(ScarModels[characterGender * 3 + i]);
             }
-        if (InCapsule && !Waking && cfg.heroFear>0)
-            Put("panicMask",0,.756f,.041f,headTurn.at,nod,headTilt.at,cfg.panicFace,(.6f+.004f*cfg.heroFear)*cfg.panicFace,1,true);
-        if (InCapsule && !Waking && cfg.heroFear>0) DrawScream(headTurn.at,nod,headTilt.at,heroMouth);
+        if (acting)
+        {
+            Put("panicMask",0,.756f,.041f,headTurn.at,nod,lean,cfg.panicFace,(.6f+.004f*cfg.heroFear)*cfg.panicFace*FaceShape(0).eyes,1,true);
+            DrawScream(headTurn.at,nod,lean,heroMouth,0);
+        }
         if (suit == 1)
         {
-            Put("polarHood", 0, .756f + cfg.hoodHigh, .041f, headTurn.at, nod, headTilt.at, 1, 1, 1, true);
+            Put("polarHood", 0, .756f + cfg.hoodHigh, .041f, headTurn.at, nod, lean, 1, 1, 1, true);
             if (ShownHair != 3)
                 Head("locksHood" + ShownHair); // dieselbe Frisur, passend für die Kapuze
             return;
@@ -222,11 +227,12 @@ public sealed partial class Fernlicht
         if (speechTimer > .25f && speaker == 1)
             nod += .053f * Sin(clock * 14);
         bool rubs = inPodNpc && RubPart(1) > 0;
-        Put(HungryFace ? "head2Hungry" : "head2", 0, .756f, .041f, Sin(clock * 1.3f) * .076f, nod + (rubs ? RubNod(1) : 0), -rock * .56f + (rubs ? RubTilt(1) : 0), 1, 1, 1, true);
+        float daze = inPodNpc && !Waking ? MoodTilt(1) : 0;
+        Put(HungryFace ? "head2Hungry" : "head2", 0, .756f, .041f, Sin(clock * 1.3f) * .076f, nod + (rubs ? RubNod(1) : 0), -rock * .56f + (rubs ? RubTilt(1) : 0) + daze, 1, 1, 1, true);
 
         if (inPodNpc && !Waking && cfg.inuitFear>0)
-            Put("panicMask",0,.756f,.041f,Sin(clock*1.3f)*.076f,nod,0,cfg.panicFace,(.6f+.004f*cfg.inuitFear)*cfg.panicFace,1,true);
-        if (inPodNpc && !Waking && cfg.inuitFear>0) DrawScream(Sin(clock*1.3f)*.076f,nod,0,friendMouth);
+            Put("panicMask",0,.756f,.041f,Sin(clock*1.3f)*.076f,nod,daze,cfg.panicFace,(.6f+.004f*cfg.inuitFear)*cfg.panicFace*FaceShape(1).eyes,1,true);
+        if (inPodNpc && !Waking && cfg.inuitFear>0) DrawScream(Sin(clock*1.3f)*.076f,nod,daze,friendMouth,1);
         float aiming = ClipPose(47, guardBlend),
             recoil = ClipPose(71, 1 - inuitBeamTimer / .14f);
         for (int s = -1; s <= 1; s += 2)

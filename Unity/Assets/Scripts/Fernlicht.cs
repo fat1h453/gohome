@@ -450,6 +450,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         characterSkinTone = PlayerPrefs.GetInt("fernlicht.characterSkinTone", 0);
         characterHairTone = PlayerPrefs.GetInt("fernlicht.characterHairTone", 0);
         characterPack = PlayerPrefs.GetInt("fernlicht.characterPack", 0);
+        characterShoes = PlayerPrefs.GetInt("fernlicht.characterShoes", 0);
         characterBeard = PlayerPrefs.GetInt("fernlicht.characterBeard", -1);
         characterBeardTone = PlayerPrefs.GetInt("fernlicht.characterBeardTone", -1);
         SetCharacterAppearance();
@@ -483,7 +484,10 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "ScrapyardModels", // Zaun, Autoleichen und Schrott auf dem Autoplaneten
                 "SkyModels", // Erde und Flugobjekte am Himmel
                 "HighwayModels", // Motorrad, Motorhaube, Highway und Großstadt
+                "CourtModels", // Frosch-Barde, Dachs-Schmied und Burgschnecke im Ritter-Universum
+                "BugModels", // Glühwürmchen am Terminal des Erfinders
                 "HeroModels", // Spielfigur, Kapselroboter und Terminal, muss zuletzt kommen
+                "ShoeModels", // Schuhe der Spielfigur in weiteren Farben
                 "TouchModels", // Zeigehand und Monitor für das Hologramm-Menü, eigene Namen
             }
         )

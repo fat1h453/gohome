@@ -137,6 +137,11 @@ public sealed partial class Fernlicht
     {
         if (earthWait < 0 || state != StatePlaying)
             return;
+        if (EarthPassed) // sie gehört nur zum Aufwachen nach dem Absturz und wird nirgends nachgeholt
+        {
+            earthWait = -1;
+            return;
+        }
         earthWait = Max(0, earthWait - dt);
         if (earthWait > 0 || gesture != GestureNone || !grounded)
             return;
@@ -146,6 +151,9 @@ public sealed partial class Fernlicht
         gestureSeconds[GestureEarth] = cfg.earthReachTime;
         StartGesture(GestureEarth, EarthSpot(), null);
     }
+
+    /// <summary>Die Geschichte ist weiter: Auf dem Ritterplaneten und dem Schrottplatz gibt es keinen Blick zur Erde.</summary>
+    bool EarthPassed => InRealm || courtScene != 0 || story != StoryNone;
 
     /// <summary>Punkt in Richtung der Erde, von der Schulter der Figur aus.</summary>
     Vector3 EarthSpot() => new Vector3(bodyX, bodyY + 1.3f, bodyZ) + EarthWay() * 4;

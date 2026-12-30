@@ -111,6 +111,11 @@ public sealed partial class Fernlicht
         public float flyCount = 6f;
         public float flySize = 1f;
         public float flyBeat = 7f;
+        public float flyPulse = .4f;
+        public float flyGlow = 1f;
+        public float bugMark = 1f;
+        public float bugSwap = 1.8f;
+        public float bugSwapNear = 9f;
         public float airBob = .05f;
         public float airDrop = 3.2f;
         public float gemSize = .34f;
@@ -178,7 +183,6 @@ public sealed partial class Fernlicht
         public float sprayLook = .25f; // Kopf schaut beim Sprühen hin (rad)
         public float sprayLiftHair = .9f; // Zielpunkt auf dem Haar, höher oder tiefer
         public float sprayLiftSkin = -.2f;
-        public float sprayLiftBeard = -.15f;
         public float sprayLiftPack = .1f;
         public float sprayMist = 22f; // Farbtropfen im Strahl
         public float sprayMistWide = .1f; // Streuung am Ziel (m)
@@ -196,6 +200,15 @@ public sealed partial class Fernlicht
         public float barberFoamCount = 14f;
         public float barberFoamSize = .8f;
         public float barberGain = .8f;
+        public float spraySound = .8f; // Klänge der Werkzeuge im Figureneditor
+        public float snipSound = .8f;
+        public float combSound = .6f;
+        public float trimmerSound = .7f;
+        public float razorSound = .8f;
+        public float sprayLiftShoes = .5f;
+        public float pictureTurn = -24; // Drehung der Abbilder auf den Knöpfen (Grad)
+        public float pictureLight = 1.1f;
+        public float pictureBack = .6f; // Helligkeit hinter den Abbildern
         public float editorMusic = 1f; // Lautstärke der Actionmusik im Figureneditor
         public float randomBeard = 50f; // Zufallsknopf: Bart mit dieser Wahrscheinlichkeit (%)
         public float cancelConfirm = 3f; // Sekunden für den zweiten Druck auf Cancel, 0 = sofort
@@ -427,7 +440,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Living Cars", nameof(Tuning.carHornGain), "Horn sound", "x", 0f, 2f);
         yield return Cfg("Living Cars", nameof(Tuning.carHornPause), "Pause between horns", "s", .5f, 30f);
         yield return Cfg("Net and Cross", nameof(Tuning.apeMurmurGain), "Murmur of the gorillas", "x", 0f, 2f);
-        yield return Cfg("Workshop Air", nameof(Tuning.flutterGain), "Butterfly wings", "x", 0f, 2f);
+        yield return Cfg("Workshop Air", nameof(Tuning.flutterGain), "Firefly wings: volume", "x", 0f, 2f);
         yield return Cfg("Net and Cross", nameof(Tuning.cageTime), "Time in the net before the temple", "s", 1.5f, 15f);
         yield return Cfg("Net and Cross", nameof(Tuning.reloadTime), "Harpoon reload", "s", .6f, 6f);
         yield return Cfg("Net and Cross", nameof(Tuning.netRoll), "Embryo pose lies on its side", "°", -120f, 120f);
@@ -463,9 +476,14 @@ public sealed partial class Fernlicht
         yield return Cfg("UFO and Igloo", nameof(Tuning.fallGrip), "Spin left after the first bounce", "x", 0f, 1f);
         yield return Cfg("UFO and Igloo", nameof(Tuning.fallTumble), "Tumble after the first bounce", "°", 0f, 60f);
         yield return Cfg("UFO and Igloo", nameof(Tuning.crashWobble), "Wobble inside the igloo", "°", 0f, 30f);
-        yield return Cfg("Workshop Air", nameof(Tuning.flyCount), "Butterflies", "", 2f, 12f, whole: true);
-        yield return Cfg("Workshop Air", nameof(Tuning.flySize), "Butterfly size", "x", .3f, 2.5f);
+        yield return Cfg("Workshop Air", nameof(Tuning.flyCount), "Fireflies carrying the terminal", "", 2f, 12f, whole: true);
+        yield return Cfg("Workshop Air", nameof(Tuning.flySize), "Firefly size", "x", .3f, 2.5f);
         yield return Cfg("Workshop Air", nameof(Tuning.flyBeat), "Wing beat", "Hz", 1f, 16f);
+        yield return Cfg("Workshop Air", nameof(Tuning.flyPulse), "Lantern pulses", "Hz", 0f, 3f);
+        yield return Cfg("Workshop Air", nameof(Tuning.flyGlow), "Lantern glow", "x", 0f, 3f);
+        yield return Cfg("Workshop Air", nameof(Tuning.bugMark), "Red and green fireflies: size", "x", .3f, 2.5f);
+        yield return Cfg("Workshop Air", nameof(Tuning.bugSwap), "Red and green change places in", "s", .2f, 6f);
+        yield return Cfg("Workshop Air", nameof(Tuning.bugSwapNear), "Change places when you are within", "m", 2f, 60f);
         yield return Cfg("Workshop Air", nameof(Tuning.airBob), "Terminal bobbing", "m", 0f, .3f);
         yield return Cfg("Workshop Air", nameof(Tuning.airDrop), "Terminal arrives from above", "m", 0f, 8f);
         yield return Cfg("Jewel on Pack", nameof(Tuning.gemSize), "Diamond above the backpack", "x", 0f, 1.2f);
@@ -537,8 +555,9 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Spray", nameof(Tuning.sprayLook), "Head looks at the spot", "rad", 0f, .8f);
         yield return Cfg("Robot Spray", nameof(Tuning.sprayLiftHair), "Aim on hair: higher", "", -1f, 2f);
         yield return Cfg("Robot Spray", nameof(Tuning.sprayLiftSkin), "Aim on skin: higher", "", -1f, 2f);
-        yield return Cfg("Robot Spray", nameof(Tuning.sprayLiftBeard), "Aim on beard: higher", "", -1f, 2f);
         yield return Cfg("Robot Spray", nameof(Tuning.sprayLiftPack), "Aim on backpack: higher", "", -1f, 2f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayLiftShoes), "Aim on shoes: higher", "", -1f, 2f);
+        yield return Cfg("Robot Spray", nameof(Tuning.spraySound), "Spray can sound", "x", 0f, 2f);
         yield return Cfg("Robot Spray", nameof(Tuning.sprayMist), "Paint drops", "", 0f, 60f);
         yield return Cfg("Robot Spray", nameof(Tuning.sprayMistWide), "Paint cone at the target", "m", 0f, .4f);
         yield return Cfg("Robot Spray", nameof(Tuning.sprayMistSize), "Paint drop size", "m", .01f, .2f);
@@ -555,8 +574,15 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Barber", nameof(Tuning.barberFoamCount), "Foam blobs", "", 0f, 40f);
         yield return Cfg("Robot Barber", nameof(Tuning.barberFoamSize), "Foam blob size", "x", .2f, 3f);
         yield return Cfg("Robot Barber", nameof(Tuning.barberGain), "Barber sounds", "x", 0f, 2f);
+        yield return Cfg("Robot Barber", nameof(Tuning.snipSound), "Scissors sound", "x", 0f, 2f);
+        yield return Cfg("Robot Barber", nameof(Tuning.combSound), "Comb sound", "x", 0f, 2f);
+        yield return Cfg("Robot Barber", nameof(Tuning.trimmerSound), "Trimmer sound", "x", 0f, 2f);
+        yield return Cfg("Robot Barber", nameof(Tuning.razorSound), "Razor sound", "x", 0f, 2f);
         yield return Cfg("Robot Barber", nameof(Tuning.randomBeard), "Random look: beard chance", "%", 0f, 100f);
         yield return Cfg("Robot Stage", nameof(Tuning.editorMusic), "Character screen: action music", "x", 0f, 2f);
+        yield return Cfg("Robot Stage", nameof(Tuning.pictureTurn), "Button pictures: turn", "°", -90f, 90f);
+        yield return Cfg("Robot Stage", nameof(Tuning.pictureLight), "Button pictures: brightness", "x", .3f, 2f);
+        yield return Cfg("Robot Stage", nameof(Tuning.pictureBack), "Button pictures: background brightness", "", 0f, 1f);
         yield return Cfg("Robot Stage", nameof(Tuning.cancelConfirm), "Cancel expedition: confirm within", "s", 0f, 10f);
         yield return Cfg("Robot Stage", nameof(Tuning.cancelRed), "Cancel button brightness", "", .3f, 1.8f);
         yield return Cfg("Robot Stage", nameof(Tuning.cancelTilt), "Cancel button tilt", "°", 0f, 35f);

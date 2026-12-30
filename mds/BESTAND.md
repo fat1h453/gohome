@@ -86,7 +86,7 @@ Die Nummern entsprechen den Abschnitten des Plans vom 28.12.2026 (im Verlauf von
 | 8 | Nach der Gemäldeszene verbeugt er sich mit dem UFO-Schlüssel. Im Radius wird der Schlüssel automatisch genommen. | `Story/ApePlanet`, `Player/Stow` | Royal Portrait |
 | 9 | Der Pilotensitz hängt kopfüber an der Kuppel und teilt sich mit ihr. | `Story/UfoLid` | UFO and Igloo |
 | 10 | Das UFO hebt sichtbar mit der Figur ab. Der Absturz am Iglu hat Taumeln, Einschlag, Nachrutschen und Hüpfer der Figur. | `Story/Homeward`, `Story/MagpieMagnet` | UFO and Igloo |
-| 11 | Erst nach der Magnetanalyse entsteht das Terminal. Schmetterlinge tragen es, Beine hat es nicht. | `Creatures/FieldResearch`, `Story/DiamondCraft` | Workshop Air |
+| 11 | Erst nach der Magnetanalyse entsteht das Terminal. Glühwürmchen tragen es, jedes mit eigener Farbe. Fehlende Teile markiert ein rotes, abgegebene ein grünes Tier, beim Wechsel fliegen sie. | `Creatures/FieldResearch`, `Story/DiamondCraft`, `Story/GlowBugs` | Workshop Air |
 | 12 | Der Diamant schwebt über dem Rucksack, dreht sich, leuchtet und blitzt. | `Player/Stow` | Jewel on Pack |
 | 13 | Der Schildkrötenschild fängt je Tierart einen eigenen Anteil des Schadens ab. | `Player/ShieldBlock` | Turtle Shield |
 | 14 | Der erhobene Schild spritzt in der Wüste einen Wasserbogen über die Figur. Darunter sinkt die Hitze. | `World/TurtleShower`, `World/Climate` | Turtle Shield, Turtle Spray |
@@ -221,10 +221,43 @@ Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [[KI-PLAN|KI-PLAN.m
 | Sprühen | Dose in der Hand, Zeigefinger drückt den Sprühkopf, Düse direkt am gefärbten Teil (Haut, Haar, Bart, Rucksack). Für den Rucksack dreht sich die Plattform. | `Rendering/BotPaint` |
 | Friseur | Frisurwechsel mit Schere und Kamm, Bartwechsel mit Schaum, Trimmer und Klinge | `Rendering/BotBarber` |
 | Figureneditor | Bartfarben mit „kein Bart“, Random mit Bart, Abbruchknopf, Debug-Menü P, Actionmusik, Laufschritt zur Porträtansicht | `UI/CharacterEditor`, `Story/CapsuleLaunch`, `Audio` |
+| Knöpfe im Figureneditor | Abbilder statt Text für Grundkopf, Frisur, Bart, Rucksack- und Schuhfarbe, Schuhfarbe mit Sprühdose, eigene Klänge für Dose, Schere, Kamm, Trimmer und Rasiermesser. Jede Wahl in der Bartzeile spielt die Friseurbewegung. Keine Antenne am Rucksack. Schuhe in Lila (Original), Hellgrün und Neongrün, je Farbe ein eigenes Modell aus `ShoeModels.bytes`. Die Schuhfarbe gilt nicht für die Sprungstiefel. | `UI/LookPictures`, `UI/CharacterEditor` |
 | Nach der Bruchlandung | Weiche Kamerafahrt zur Erde und zurück, Erde rückt auf freie Sicht | `Rendering/Camera`, `Rendering/Heaven` |
 | Motorrad | Gas, Luftwiderstand, Einspurmodell beim Lenken, Schräglage, Federung, Nickbewegung in der Luft | `Story/Motorbike` |
 | Fehler | Känguru hoppelt nach dem Seil weiter; unter dem Schildkrötenwasser nur Grundschaden; Beine laufen auf dem Schrottplatz | `Creatures`, `World/Climate`, `Story/CraneRescue` |
 | Autoplanet | Erscheint am Himmel als riesiger Reifen (`roadGlobe`) | `Blender/build_vehicles.py` |
+
+## Auftrag vom 30.12.2026 · Filmische Zellen- und Drachensequenz
+
+| Thema | Stand | Ort |
+|---|---|---|
+| Kamera | Schnittfolge für Start, Weltall (Schnitt auf den Aufprall), Sturz und Bergung, dazu Einstellungen im Drachenflug: Gesicht in den Krallen, Begleitflug, Wolkenmeer, Auftritt des Eisdrachen, Handgriff, Sturz. Kinobalken und kurze Zeitlupen. | `Story/Cinema`, `Rendering/Voyage` |
+| Mienen | Schreck, Anspannung, Staunen, Benommenheit und Erleichterung für Figur und Inuit, im Drachenflug für die Figur. | `Story/Cinema`, `Rendering/PersonRendering` |
+| Laute | Je fünf neue Laute für Figur und Inuit (`heroGasp`, `friendGasp` usw.), passend zur Miene. | `Story/Cinema` |
+| Musik | `musicSoar` im ruhigen Drachenflug, `musicEpic` ab dem Eisdrachen. `musicRescue` während der Bergung, die Westerngitarre setzt erst mit der Kopflandung ein. Akzente: `cineBraam`, `cineRise`, `cineSwell`. | `Audio/TaleSound`, `Audio/CellSound`, `Tools/generate_sounds.py` |
+
+### Zellenflug: Physik und Universum
+
+| Teil | Umsetzung | Stelle |
+|---|---|---|
+| Insassen | Beide kreisen gemeinsam mit der Zelle, die Fliehkraft drückt sie auseinander an die Wand. Kapsel aus Kopf und Füßen bleibt in der Eishülle, langsame Berührungen federn nicht. | `Story/CellPhysics` |
+| Universum | Nebel, Sternenfeld, Galaxien, Asteroidengürtel, Verkehr, Kometen, Gefecht, Begleitdrachen. | `Story/LivingSpace` |
+| Zusammenstöße | Elf Arten: Ringplanet, Felsbrocken, UFO, Stern, Sonde, Drache, Komet, Raumschiff, Wasserplanet, Sternschauer, Kapselkonvoi. Jeder dritte Schlag ist besonders groß, mit Zeitlupe und Blechstoß. | `Story/LivingSpace`, `Story/CellTumble` |
+| Klang | `musicTrumpets` mit 158 Schlägen je Minute, Trommeln und Blechstößen; `cellBoom0` bis `2` mit Subbass und zweiter Druckwelle. | `Tools/generate_sounds.py` |
+
+Regler: Debug-Seiten Cinema, Cell Physics, Living Space. Reduzierte Bewegung behält die frühere ruhige Kamera der Zellensequenz.
+
+## Auftrag vom 30.12.2026 · Burgtiere, Angelbruch und Glühwürmchen
+
+| Thema | Stand | Ort |
+|---|---|---|
+| Frosch-Barde | Spielt im Burghof Laute, hüpft im Takt und bläht die Schallblase. Schlägt zurück wie die übrigen Bewohner. | `Creatures/CourtAnimals`, `Creatures/Knights` |
+| Dachs-Schmied | Schmiedet neben der Thronhalle an Amboss und Esse, mit Funken im Takt der Schläge. | `Creatures/CourtAnimals`, `World/KnightRealm` |
+| Burgschnecke | Kriecht mit einer kleinen Burg als Haus über die Wiese vor dem Graben, lässt eine Schleimspur zurück und versteckt sich vor Rennenden und Treffern. | `Creatures/CourtAnimals` |
+| Angelbruch | Nach dem Wurf des Felsens zerbricht die Angel und verlässt das Inventar. Abgeleitet aus `ending`, kein neuer Speicherschlüssel. Ältere Stände, in denen die Angel nach dem Wurf noch vermerkt ist, behalten sie. | `Player/RodBreak`, `Creatures/BoulderRescue`, `Core/Save` |
+| Glühwürmchen am Terminal | Neues Modell mit Deckflügeln, Hautflügeln und Laterne. Zwölf Trägerfarben ohne Wiederholung. Die Marker unter den Teilebildern sind rote und grüne Tiere, die beim Abgeben fliegend tauschen. | `Story/GlowBugs`, `Story/DiamondCraft` |
+
+Modelle: `CourtModels.bytes` aus `Blender/build_court_models.py`, `BugModels.bytes` aus `Blender/build_glow_bug.py`. Die Burgschnecke heißt dort `burg*`, weil `snail*` der Reifenschnecke gehört.
 
 ## Auftrag vom 30.12.2026 · Landende Tiere und Auflösungs-Dropdown
 

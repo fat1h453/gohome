@@ -37,15 +37,27 @@ pickup under open sky. At the castle walk up to the queen on her throne.
 
 An earlier plan with 20 requests is in the source: wreck fire,
 animals around the wreck, dragon pickup and stable flight view, the gorilla
-planet scenes, UFO, butterfly terminal, diamond, turtle shield, dragonfly,
+planet scenes, UFO, firefly terminal, diamond, turtle shield, dragonfly,
 flight camera, cell flight and the car planet. 135 more tuning controls
 belong to them, starting with the page Wreck and Flight.
 
 In the friendly jungle, stand still for a few seconds and parrots land on you,
 joined by fireflies at night. Walking and crouching keeps them there, anything
 else sends them off. The resolution on the Graphics page is now a drop-down
-list. Both are in the source but not in Game-Build; the fix for the dark
-picture after a resolution change is untested.
+list. Both are in Game-Build; the fix for the dark picture after a resolution
+change is untested.
+
+Three new residents live at the castle on the knight planet: a frog bard with
+a lute in the courtyard, a badger blacksmith beside the throne hall and a snail
+that carries a small castle across the meadow. The fishing rod breaks after the
+boulder has been flung away. Fireflies carry the inventor's terminal, red and
+green ones mark the missing and delivered parts.
+
+The ice cell flight, the crane rescue and the dragon flight are staged like a
+film: cuts, film bars, short slow motion, facial expressions, voices and new
+music. On its way the cell passes nebulae, traffic, comets and dragons and
+bounces off eleven different obstacles. Everything is adjustable on the debug
+pages Cinema, Cell Physics and Living Space.
 
 The current request is [[KI-PLAN]]. Each of its eleven items has its own
 section in that file, which names its execution model (Sonnet for logic, Opus for
@@ -119,6 +131,8 @@ the capsule robot and the save terminal. Blender/build_creatures.py and the
 other build scripts share beast_forms.py for the animals.
 Blender/build_vehicles.py generates VehicleModels.bytes for the car planet,
 Blender/build_scrapyard.py ScrapyardModels.bytes for the scrapyard.
+Blender/build_court_models.py CourtModels.bytes: frog bard, badger smith, castle snail.
+Blender/build_glow_bug.py BugModels.bytes: firefly at the inventor's terminal.
 Blender/build_world.py generates WorldModels.bytes for the map,
 Blender/build_kangaroo.py KangarooModels.bytes and Blender/build_menu_touch.py
 TouchModels.bytes (hand and monitor of the pause menu). Tools/pack_windows.py refreshes

@@ -94,9 +94,9 @@ public sealed partial class Fernlicht
     {
         int[] counts =
         {
-            modelNames.Length,
+            2,
             SkinToneColors.Length,
-            hairNames.Length,
+            HairStyles,
             HairToneColors.Length,
             1,
             PackColors.Length,
@@ -122,9 +122,10 @@ public sealed partial class Fernlicht
         characterHairTone = picked[3];
         characterHeadwear = picked[4];
         characterPack = picked[5];
-        // Auch Bart und Bartfarbe sind zufällig, sie zählen nicht zu den gemerkten Merkmalen
+        // Auch Bart, Bartfarbe und Schuhe sind zufällig, sie zählen nicht zu den gemerkten Merkmalen
         characterBeard = lookDice.Next(100) < cfg.randomBeard ? 1 : 0;
         characterBeardTone = lookDice.Next(HairToneColors.Length);
+        characterShoes = lookDice.Next(ShoeColors.Length);
         paintTime = barberTime = 99;
         RememberLook();
         SetCharacterAppearance();
@@ -150,6 +151,8 @@ public sealed partial class Fernlicht
         characterHeadwear = 0; // Kopfbedeckungen gibt es nicht mehr, der Platz im Spielstand bleibt
         characterSkinTone = Mathf.Clamp(characterSkinTone, 0, SkinToneColors.Length - 1);
         characterPack = Mathf.Clamp(characterPack, 0, PackColors.Length - 1);
+        if (characterShoes < 0 || characterShoes >= ShoeColors.Length)
+            characterShoes = 0; // Farbe aus einer früheren Fassung
         characterHairTone = Mathf.Clamp(characterHairTone, 0, HairToneColors.Length - 1);
         if (
             materials != null
@@ -168,6 +171,7 @@ public sealed partial class Fernlicht
         PlayerPrefs.SetInt("fernlicht.characterSkinTone", characterSkinTone);
         PlayerPrefs.SetInt("fernlicht.characterHairTone", characterHairTone);
         PlayerPrefs.SetInt("fernlicht.characterPack", characterPack);
+        PlayerPrefs.SetInt("fernlicht.characterShoes", characterShoes);
         PlayerPrefs.SetInt("fernlicht.characterBeard", characterBeard);
         PlayerPrefs.SetInt("fernlicht.characterBeardTone", characterBeardTone);
         PlayerPrefs.Save();

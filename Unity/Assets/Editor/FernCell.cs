@@ -221,7 +221,7 @@ public static partial class FernGear
 
     static void CheckCellSound(Action<bool, string> require)
     {
-        foreach (string id in new[] { "musicWar", "musicTrumpets", "cellBoom0", "cellBoom1", "cellBoom2", "cellBurn" })
+        foreach (string id in new[] { "musicWar", "musicTrumpets", "cellBoom0", "cellBoom1", "cellBoom2", "cellBurn", "musicSoar", "musicRescue", "cineBraam", "cineRise", "cineSwell", "heroGasp", "heroStrain", "heroAwe", "heroSigh", "heroGroan", "friendGasp", "friendStrain", "friendAwe", "friendSigh", "friendGroan" })
             require(((IDictionary)Get("clips")).Contains(id), "Klang fehlt: " + id);
         Call("ChapterJump", 12);
         Vector3 seat = Place("AudiencePoint");
@@ -256,10 +256,231 @@ public static partial class FernGear
         bool Only(int part, int tune) => tunes.TryGetValue(part, out HashSet<int> heard) && heard.SetEquals(new[] { tune });
         require(Only(2, 3) && Only(3, 3) && Only(4, 3), "keine Kriegsmusik beim Zauber des Königs");
         require(Only(5, 4) && Only(6, 4), "keine Trompeten beim Flug durch das Universum");
-        require(Only(8, 5), "nach der Landung spielt nicht die Westerngitarre");
+        require(Only(8, 7), "bei der Bergung spielt nicht die Spannungsmusik");
+        require(Until(40, () => (int)Get("courtScene") == 9) && (int)Property("TuneNow") == 5, "nach der Kopflandung spielt nicht die Westerngitarre");
+        CheckCinema(require);
         require(hits == (int)Property("HitCount"), "die Zelle trifft nicht alle Himmelskörper");
         require((int)Get("cellBooms") == hits + 3, $"{Get("cellBooms")} statt {hits + 3} Explosionen bis zum Stillstand");
         require(burnt && !gap && !early, "die Brandgeräusche haben Lücken oder beginnen zu früh");
+    }
+
+    /// <summary>Kinobalken, Schnittfolge und Zeitlupe der Zellensequenz sowie des Drachenflugs.</summary>
+    static void CheckCinema(Action<bool, string> require)
+    {
+        int last = 0;
+        float journey = (float)Of(cfg, "podJourney"),
+            hold = (float)Of(cfg, "cineHold"),
+            since = 0;
+        for (float t = 0; t < journey; t += .01f)
+        {
+            int shot = ((ValueTuple<int, float, float>)Call("SpaceShot", t)).Item1;
+            if (shot == last)
+                continue;
+            require(shot == last + 1 && (last == 0 || t - since > hold - .03f), $"Schnitt {shot} im All nach {t - since:0.00} s");
+            (last, since) = (shot, t);
+        }
+        require(last >= 4, $"nur {last} Schnitte im All");
+        Call("JumpToStory", 3);
+        var heard = new HashSet<int>();
+        float slowest = 1;
+        bool finite = true;
+        require(
+            Until(80, () =>
+            {
+                if ((int)Get("story") != 3)
+                    return true;
+                heard.Add((int)Property("TuneNow"));
+                slowest = Mathf.Min(slowest, (float)Call("FlightTempo"));
+                Call("CameraPose");
+                Call("VoyageCamera");
+                finite &= !float.IsNaN((float)Get("cx") + (float)Get("ang") + (float)Get("fov"));
+                return false;
+            }),
+            "der Drachenflug endet nicht"
+        );
+        require(heard.SetEquals(new[] { 1, 6 }), "im Drachenflug fehlt die ruhige oder die epische Musik: " + string.Join(",", heard));
+        require(slowest < .7f, "keine Zeitlupe beim Schlag des Eisdrachen");
+        require(finite, "die Kamera im Drachenflug ist ungültig");
+    }
+
+    /// <summary>
+    /// Misst im Flug bei jedem Schritt, ob ein Körperteil durch die Eishülle ragt, ob sich beide durchdringen und wie oft ihre
+    /// Bewegung ruckt. Die Hülle ist konvex, ein Punkt liegt innen, wenn er hinter allen Flächen liegt.
+    /// </summary>
+    public static void CheckRidersAlone()
+    {
+        Action restore = FernCheck.BackupSave();
+        int bad = 0;
+        void Require(bool fine, string description)
+        {
+            if (!fine)
+                bad++;
+            Debug.Log("FernRiders: " + (fine ? "ok, " : "FEHLER ") + description);
+        }
+        try
+        {
+            GaitWorld("FernRiders");
+            Set("characterEditorOpen", false);
+            Set("state", 1);
+            Call("Spawn");
+            Set("fade", 0f);
+            var meshes = (IDictionary)Get("meshes");
+            Mesh shell = (Mesh)meshes["cellShell"];
+            Vector3[] corner = shell.vertices;
+            int[] face = shell.triangles;
+            var planes = new List<(Vector3 n, float d)>();
+            for (int i = 0; i < face.Length; i += 3)
+            {
+                Vector3 n = Vector3.Cross(corner[face[i + 1]] - corner[face[i]], corner[face[i + 2]] - corner[face[i]]).normalized;
+                float d = Vector3.Dot(n, corner[face[i]]);
+                planes.Add(d < 0 ? (-n, -d) : (n, d));
+            }
+            float inner = 9;
+            foreach (var (n, d) in planes)
+                inner = Mathf.Min(inner, d);
+            Debug.Log($"FernRiders: Innenkreis der Hülle {inner:0.000} im Maß der Zelle");
+            var cornersOf = new Dictionary<string, Vector3[]>();
+            foreach (bool dressed in new[] { true, false })
+            {
+                Set("coat", dressed);
+                Call("ChapterJump", 13);
+                float worst = -9,
+                    near = 9,
+                    shake = 0;
+                string which = "";
+                int step = 0,
+                    flips = 0,
+                    struck = 0,
+                    hits = 0,
+                    lastHit = -99,
+                    outside = 0,
+                    all = 0;
+                var parts = new Dictionary<string, int>();
+                var was = new Vector3[2];
+                var pace = new Vector3[2];
+                Until(40, () =>
+                {
+                    int scene = (int)Get("courtScene");
+                    if (scene > 7)
+                        return true;
+                    if (scene < 5)
+                        return false;
+                    var at = (Vector3[])Get("occupant");
+                    Quaternion back = Quaternion.Inverse((Quaternion)Property("RiderSpin"));
+                    near = Mathf.Min(near, (at[0] - at[1]).magnitude);
+                    if ((int)Get("cellHits") != hits)
+                        (hits, lastHit) = ((int)Get("cellHits"), step);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        Vector3 here = back * at[i],
+                            now = here - was[i];
+                        // Ein Ruck: Die Bewegung kehrt sich von einem Schritt zum nächsten spürbar um
+                        if (step > 2 && Vector3.Dot(now, pace[i]) < 0 && Mathf.Min(now.magnitude, pace[i].magnitude) > .004f)
+                        {
+                            // Kurz nach einem Zusammenstoß ist die Umkehr gewollt
+                            if (step - lastHit < 14)
+                                struck++;
+                            else
+                                flips++;
+                        }
+                        if (step > 2)
+                            shake = Mathf.Max(shake, (now - pace[i]).magnitude);
+                        (was[i], pace[i]) = (here, now);
+                    }
+                    if (step++ % 12 != 0)
+                        return false;
+                    Matrix4x4 inside = Matrix4x4.TRS((Vector3)Get("podCentre"), (Quaternion)Get("podTurn"), Vector3.one * (float)Property("PodScale")).inverse;
+                    foreach (var (id, place, hero) in DrawnNow())
+                    {
+                        bool inuit = id is "body2" or "head2" or "upper2" or "fore2" or "thigh2" or "shin2";
+                        if (!hero && !inuit || !(meshes[id] is Mesh mesh))
+                            continue;
+                        if (!cornersOf.TryGetValue(id, out Vector3[] own))
+                            cornersOf[id] = own = mesh.vertices;
+                        float most = -9;
+                        for (int i = 0; i < own.Length; i += 5)
+                        {
+                            Vector3 p = inside.MultiplyPoint3x4(place.MultiplyPoint3x4(own[i]));
+                            foreach (var (n, d) in planes)
+                                most = Mathf.Max(most, Vector3.Dot(n, p) - d);
+                        }
+                        all++;
+                        if (most > .02f)
+                        {
+                            outside++;
+                            parts[id] = parts.TryGetValue(id, out int seen) ? seen + 1 : 1;
+                        }
+                        if (most > worst)
+                            (worst, which) = (most, id);
+                    }
+                    return false;
+                });
+                string who = dressed ? "Schneeanzug" : "ohne Anzug";
+                Debug.Log($"FernRiders: {who}: {all} Teile gemessen, {outside} ragen über 3 cm hinaus, {struck} Umkehrungen durch Zusammenstöße: " + string.Join(", ", parts));
+                Require(worst < .06f, $"{who}: weitester Punkt {worst * 170:0.0} cm außerhalb der Hülle ({which})");
+                Require(near > .9f, $"{who}: kleinster Abstand der beiden {near:0.00} m");
+                Require(flips < 12, $"{who}: {flips} Rucke in {step} Schritten, größte Änderung {shake * 100:0.0} cm je Schritt");
+            }
+            // Zeichenaufwand des Universums mitten im Flug, nur die Zeit des Hauptprozessors
+            Call("ChapterJump", 13);
+            Until(40, () => (int)Get("courtScene") == 5 && (float)Get("courtClock") > 6);
+            Pixels(1280, 800);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 60; i++)
+                Call("DrawLivingSpace", (Vector3)Get("podCentre") + Vector3.back * 15);
+            Debug.Log($"FernRiders: Das Universum kostet {watch.Elapsed.TotalMilliseconds / 60:0.00} ms je Bild auf diesem Rechner");
+            Debug.Log(bad == 0 ? "FernRiders: BESTANDEN" : $"FernRiders: {bad} FEHLER");
+        }
+        finally
+        {
+            if (game)
+                UnityEngine.Object.DestroyImmediate(game.gameObject);
+            restore();
+        }
+    }
+
+    /// <summary>Einzelbilder der ganzen Sequenz vom Zauber bis zur Kopflandung und des Drachenflugs nach FERN_OUT.</summary>
+    public static void ShowCinemaAlone()
+    {
+        string target = Environment.GetEnvironmentVariable("FERN_OUT");
+        System.IO.Directory.CreateDirectory(target);
+        Action restore = FernCheck.BackupSave();
+        int number = 0;
+        void Keep(string name)
+        {
+            var image = new Texture2D(640, 400, TextureFormat.RGB24, false);
+            image.SetPixels(Pixels(640, 400));
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(target, $"{number++:000}_{name}.png"), image.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(image);
+        }
+        try
+        {
+            GaitWorld("FernCinema");
+            Set("characterEditorOpen", false);
+            Set("state", 1);
+            Call("Spawn");
+            Set("fade", 0f);
+            Call("ChapterJump", 13);
+            for (int i = 0; i < 160 && (int)Get("courtScene") < 9; i++)
+            {
+                int scene = (int)Get("courtScene");
+                Keep($"s{scene}_{(float)Get("courtClock"):00.0}");
+                Play(scene == 4 || scene == 6 ? 25 : 60);
+            }
+            Call("JumpToStory", 3);
+            for (int i = 0; i < 80 && (int)Get("story") == 3; i++)
+            {
+                Keep($"flug_{(float)Property("DuelPart") * 100:00}");
+                Play(75);
+            }
+            Debug.Log("FernCinema: Bilder fertig, " + number);
+        }
+        finally
+        {
+            if (game)
+                UnityEngine.Object.DestroyImmediate(game.gameObject);
+            restore();
+        }
     }
 
     static void ShowUfoSeat()

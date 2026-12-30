@@ -466,6 +466,10 @@ public sealed partial class Fernlicht
         public float flingSpeed = 1.0f; // Tempo der ganzen Bewegung
         public float flingForce = 64.0f; // Tempo des Felsens beim Abheben (m/s)
         public float flingHeight = 320.0f; // ab dieser Höhe ist er nicht mehr zu sehen (m)
+        public float rodBreaks = 1; // die Angel zerbricht nach dem Wurf
+        public float rodSnapAt = 6.3f; // Zeitpunkt des Bruchs seit dem Auswerfen (s der Wurfuhr)
+        public float rodSnapVolume = 1;
+        public float rodBitsLie = 25; // so lange liegen die Stücke am Boden (s)
         public float thanksTime = 16.0f; // Dauer des Danks nach der Rettung (s)
         public float greetTime = 9.0f; // Dauer der Begrüßung (s)
         public float greetPause = 45.0f; // so lange muss die Figur fort gewesen sein (s)
@@ -541,6 +545,21 @@ public sealed partial class Fernlicht
         // Ritter-Universum
         public float swordColorSpeed = .28f; // Farbdurchläufe der Schwerter je Sekunde
         public float folkPace = 1; // Gehtempo der Burgbewohner
+        public float frogSize = .9f; // Frosch-Barde
+        public float bardEvery = 7; // Pause zwischen zwei Liedern (s)
+        public float bardVolume = .7f;
+        public float bardHop = .3f; // so hoch hüpft er im Takt (m)
+        public float badgerSize = 1; // Dachs-Schmied
+        public float smithPace = 1; // Tempo der Hammerschläge
+        public float smithVolume = .6f;
+        public float smithSparks = 9; // Funken je Schlag
+        public float forgeGlow = 1; // Glut der Esse
+        public float snailSize = 1; // Burgschnecke
+        public float snailPace = .22f; // m/s
+        public float snailShy = 1.9f; // näher heran zieht sie sich zurück, wenn die Figur rennt (m)
+        public float snailHide = 3.5f; // so lange bleibt sie im Haus (s)
+        public float snailTrail = 1; // Glanz der Schleimspur
+        public float snailVolume = .7f;
         public float folkNotice = 4.5f; // ab hier beachten sie die Figur (m)
         public float kingRest = 40; // so lange sitzt das Königspaar zwischen zwei Rundgängen (s)
         public float realmVolume = 1;
@@ -554,6 +573,8 @@ public sealed partial class Fernlicht
         public float counterLizard = 16; // Schaden des ganzen Gegenangriffs je Art
         public float counterBuffalo = 22;
         public float counterFox = 8;
+        public float counterFrog = 5;
+        public float counterBadger = 14;
         public float counterQueen = 4;
         public float counterKing = 6;
         public float counterPush = 8; // Rückstoß je Schuss der Büffel (m/s)

@@ -212,7 +212,7 @@ public sealed partial class Fernlicht
             if (Dist(p.x - cx, p.z - cz) < cfg.seeProps && Ahead(p.x, p.z) > -6)
                 Obj(p.id, p.x, p.y, p.z, p.a, 1);
         }
-        if (rod || Dist(dropX - cx, dropZ - cz) > cfg.seeProps)
+        if (rod || RodLost || Dist(dropX - cx, dropZ - cz) > cfg.seeProps)
             return;
         Obj("fishingRod", dropX, dropY + .95f, dropZ, .32f, 1);
         LootGlow(new Vector3(dropX, dropY, dropZ), new Vector3(dropX, dropY + .95f, dropZ), "kitGlowFlake");

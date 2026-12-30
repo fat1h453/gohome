@@ -45,7 +45,9 @@ public sealed partial class Fernlicht
         TickBotService(dt);
         TickBarber(Min(dt, .05f));
         TickPaintTurn(Min(dt, .05f));
+        TickSpraySound();
         TickCancelModel();
+        TickLookPictures();
         UpdatePortraitDash(Min(dt, .05f));
         if (launchTime < 0)
             return;

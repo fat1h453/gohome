@@ -231,14 +231,16 @@ public sealed partial class Fernlicht
     {
         DrawFlashWhite();
         DrawStoryVeil();
+        DrawCineBars();
         if (courtScene>0)
         {
             if (courtScene==FinalScene && !WakeScene && courtClock>=cfg.finalDelay) DrawToBeContinued();
             return;
         }
         if (InYard && yardClock>=cfg.finalDelay && yardClock<cfg.finalDelay+cfg.yardNotice) DrawToBeContinued();
-        HudElements();
-        if (state == StatePlaying)
+        if (!CineHidesHud)
+            HudElements();
+        if (state == StatePlaying && !CineHidesHud)
         {
             if (projector > 0 && HudShown(hudStats))
                 DrawSkillStats();

@@ -17,6 +17,7 @@ public sealed partial class Fernlicht
                 ChapterView(ExtraView.RescueView,HeroPoint+turn*new Vector3(.65f,1.58f,0),
                     turn*new Vector3(.7f,-.5f,4.35f),EaseView(ExtraView.RescueView,
                     seconds*Min(DuelPart-ReachPart+.025f,DuelFalls-DuelPart)),.04f);
+            FlightCamera();
         }
         if (OnShell)
             ChapterView(ExtraView.RideView,HeroPoint+Vector3.up*.6f,-course.forward*5+Vector3.up*3+course.side*1.8f,
@@ -33,7 +34,14 @@ public sealed partial class Fernlicht
         if (courtScene==LaunchScene)
             ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(new Vector3(5,3,10),new Vector3(1.2f,-.4f,3.4f*PodScale),Smooth01(courtClock*1.3f)),
                 EaseView(ExtraView.SpaceView,courtClock*2),.04f+.13f*impactStrength,.1f*Sin(courtClock*4));
-        if (courtScene==SpaceScene)
+        if (courtScene==LaunchScene && CineCuts && courtClock<.45f*cfg.podBoost)
+        {
+            // Froschperspektive vom Thronsaal aus, die Zelle schießt über das Bild hinaus
+            Vector3 low=podOrigin+new Vector3(3.6f,-.8f,6.5f);
+            CineView(podCentre,low-podCentre,60,1,.06f,.12f);
+        }
+        if (courtScene==SpaceScene && CineCuts) SpaceCamera();
+        else if (courtScene==SpaceScene)
         {
             // Schnell heran an die Gesichter und wieder weit hinaus, die Hindernisse kommen von hinten ins Bild
             float beat = courtClock*cfg.zoomRate,
@@ -48,6 +56,12 @@ public sealed partial class Fernlicht
         if (courtScene==DescentScene)
             ChapterView(ExtraView.SpaceView,Vector3.Lerp(podCentre,LandingSpot+Vector3.up*3,.25f),
                 LandingSpot+new Vector3(4.5f,.6f,-15)-Vector3.Lerp(podCentre,LandingSpot+Vector3.up*3,.25f),1,.16f*Sq(courtClock/cfg.podDescent));
+        if (courtScene==DescentScene && CineCuts && courtClock<.42f*cfg.podDescent)
+        {
+            // Erst mit der Zelle in die Tiefe, dann Schnitt auf den wartenden Schrottplatz
+            Vector3 back=(DescentPoint(0)-DescentPoint(1)).normalized;
+            CineView(podCentre-back*9,back*18+new Vector3(9,6,0),64,1,.1f,.2f);
+        }
         if (courtScene==SkidScene)
             ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(new Vector3(4.5f,2,-15),new Vector3(-.8f,3.8f,-cfg.finalDistance),
                 Smooth01(courtClock/Max(.01f,cfg.podSkid))),1,.5f*impactStrength);
@@ -58,6 +72,7 @@ public sealed partial class Fernlicht
             float arrive=Smooth01(courtClock/1.4f);
             ChapterView(ExtraView.GroundView,Vector3.Lerp(podCentre,shot.focus,arrive),
                 Vector3.Lerp(new Vector3(-.8f,3.8f,-cfg.finalDistance),shot.offset,arrive),1,.3f*impactStrength);
+            if (CineCuts) RescueCuts(courtClock);
         }
         if (courtScene==FinalScene)
         {

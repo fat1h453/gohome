@@ -75,7 +75,7 @@ public sealed partial class Fernlicht
             best = f;
         }
         if (best == null)
-            return PunchCell() || PunchTroll();
+            return PunchCell() || PunchTroll() || PunchSnail();
         StrikeFolk(best, best.at + Vector3.up * 1.2f);
         return true;
     }
@@ -101,7 +101,7 @@ public sealed partial class Fernlicht
             StrikeCell();
             return true;
         }
-        return SnowballHitsTroll(delta);
+        return SnowballHitsTroll(delta) || SnowballHitsSnail(delta);
     }
 
     /// <summary>Der Weg delta ab from kommt dem Punkt näher als radius.</summary>
@@ -325,7 +325,11 @@ public sealed partial class Fernlicht
         slapped = clock;
         // Die Hand kommt von links nach rechts aus Sicht des Fuchses
         var side = new Vector3(Cos(f.dir), 0, -Sin(f.dir));
-        Smack(f, cfg.counterFox, side, 2.4f, 0);
+        float damage =
+            f.kind == FolkFrog ? cfg.counterFrog
+            : f.kind == FolkBadger ? cfg.counterBadger
+            : cfg.counterFox;
+        Smack(f, damage, side, 2.4f, 0);
     }
 
     float slapped = -9; // Spieluhr der letzten Ohrfeige

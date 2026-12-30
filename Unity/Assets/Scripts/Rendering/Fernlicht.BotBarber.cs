@@ -57,7 +57,8 @@ public sealed partial class Fernlicht
         barberOldBeard = oldBeard;
         barberOldTone = oldTone;
         barberTime = 0;
-        barberSnips = 0;
+        barberSnips = barberCombs = barberShaves = 0;
+        trimmerNext = 0;
         paintTime = 99;
         punchTime = -1;
         BotSound("botMorph", cfg.barberGain);
@@ -69,12 +70,7 @@ public sealed partial class Fernlicht
         if (!Barbering)
             return;
         barberTime += dt;
-        int snips = Whole(barberTime * cfg.barberSnip);
-        if (snips != barberSnips && barberTime > .15f && barberTime < BarberLength - .2f)
-        {
-            barberSnips = snips;
-            Sound(barberKind == BarberHair ? "uiOk" : "drips", .35f * cfg.barberGain);
-        }
+        TickBarberSound();
     }
 
     float BarberAmount()

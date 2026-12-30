@@ -122,16 +122,16 @@ public sealed partial class Fernlicht
     void SaveLook() =>
         PlayerPrefs.SetString(
             LookKey,
-            $"{characterPalette},{characterGender},{characterHairStyle},{characterHeadwear},{characterSkinTone},{characterHairTone},{characterPack}"
+            $"{characterPalette},{characterGender},{characterHairStyle},{characterHeadwear},{characterSkinTone},{characterHairTone},{characterPack},{characterShoes}"
         );
 
     void LoadLook()
     {
         string[] parts = PlayerPrefs.GetString(LookKey, "").Split(',');
-        var look = new int[7];
+        var look = new int[8];
         if (parts.Length < 6)
             return; // Spielstand aus einer älteren Version
-        for (int i = 0; i < Mathf.Min(look.Length, parts.Length); i++) // die Farbe des Rückenteils kam später dazu
+        for (int i = 0; i < Mathf.Min(look.Length, parts.Length); i++) // Rückenteil und Schuhe kamen später dazu
             if (!int.TryParse(parts[i], out look[i]))
                 return;
         characterGender = look[1];
@@ -140,6 +140,7 @@ public sealed partial class Fernlicht
         characterSkinTone = look[4];
         characterHairTone = look[5];
         characterPack = look[6];
+        characterShoes = look[7];
         SetCharacterPalette(look[0]);
         SetCharacterAppearance();
     }
@@ -258,6 +259,7 @@ public sealed partial class Fernlicht
             if (i >= 7 && i < 13)
                 flags = Whole(flags / 2);
         }
+        int owned = flags;
         coat = flags % 2 == 1 || stage >= StageSuit;
         rod = Whole(flags / 4) % 2 == 1 || stage >= StageFish;
         laser = Whole(flags / 8) % 2 == 1 || stage >= StageGlove;
@@ -270,6 +272,9 @@ public sealed partial class Fernlicht
             stage = StageGrapple;
         SettleGrapple();
         SettleEnding(code);
+        // Nach dem Riesenfelsen ist die Angel zerbrochen. Ältere Spielstände, in denen sie noch vermerkt ist, behalten sie
+        if (ending >= EndingFreed)
+            rod = Whole(owned / 4) % 2 == 1;
         RestGorilla();
         if (stage >= StageFish)
         {

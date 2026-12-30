@@ -14,6 +14,13 @@ public sealed partial class Fernlicht
     /// </summary>
     void EarthReachCamera()
     {
+        if (EarthPassed)
+        {
+            earthCam = 0;
+            if (gesture == GestureEarth)
+                gesture = GestureNone;
+            return;
+        }
         bool reaching = gesture == GestureEarth && !mild && !characterEditorOpen;
         if (reaching && earthCam <= 0)
             earthHeld = new Vector3(cx, cy, cz);

@@ -313,7 +313,7 @@ public sealed partial class Fernlicht
     float LimpLegs(float h, float hip)
     {
         // Beim Gehen gilt die Schrittrechnung der Füße, sonst bliebe das Bein starr in der Hinkepose
-        float part = (InRescue ? Smooth01(courtClock / .6f) : 1) * (1 - Sat(Max(striding * 4, walkRate * 3))); // schon beim langsamsten Schritt
+        float part = (courtScene == SealScene ? Smooth01(courtClock / .6f) : 1) * (1 - Sat(Max(striding * 4, walkRate * 3))); // schon beim langsamsten Schritt
         hip = Lerp(hip, h + LimpHip, part);
         foreach (Foot leg in feet)
         {
@@ -331,7 +331,12 @@ public sealed partial class Fernlicht
     /// <summary>Strampelnde Beine im Fall und im Kopfstand.</summary>
     void KickLegs(bool npc, int side, ref float thigh, ref float shin, ref float spread)
     {
-        if (!AfterCrash || WakeLegs(npc ? 1 : 0, side, ref thigh, ref shin, ref spread))
+        if (!AfterCrash)
+        {
+            FloatLegs(npc ? 1 : 0, side, ref thigh, ref shin, ref spread);
+            return;
+        }
+        if (WakeLegs(npc ? 1 : 0, side, ref thigh, ref shin, ref spread))
             return;
         int i = npc ? 1 : 0;
         float t = RescueClock,

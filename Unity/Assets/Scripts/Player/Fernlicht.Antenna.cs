@@ -117,9 +117,11 @@ public sealed partial class Fernlicht
     /// <summary>Antenne am Rucksack, alt oder neu. Der Bezugspunkt ist das Rückengerät, siehe DrawGear.</summary>
     void DrawMast(float width, float swing)
     {
+        if (characterEditorOpen)
+            return; // sie wird erst im Spiel verraten
         float tilt = -.1f - mastSwing * cfg.antennaWobble,
             side = -.05f + swing * .06f;
-        if (!AntennaWorn && !FreshLook)
+        if (!AntennaWorn)
         {
             Part("newGearMast", .092f * width, .622f, -.36f, tilt, side);
             return;
@@ -133,7 +135,7 @@ public sealed partial class Fernlicht
                 Vector3.one
             );
         Put("kitMastNew", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-        if (AntennaSends && !FreshLook)
+        if (AntennaSends)
         {
             float size = .015f + .010f * BeaconLight();
             Put("kitGlowBeacon", 0, BeaconHeight, 0, 0, 0, 0, size, size, size, true);

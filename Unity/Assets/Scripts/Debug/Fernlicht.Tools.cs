@@ -553,6 +553,10 @@ public sealed partial class Fernlicht
             Cfg(PageJungle, nameof(Tuning.flingSpeed), "Boulder: speed of the pull", "x", .4f, 2),
             Cfg(PageJungle, nameof(Tuning.flingForce), "Boulder: launch speed", "m/s", 10, 120),
             Cfg(PageJungle, nameof(Tuning.flingHeight), "Boulder: gone above", "m", 60, 400),
+            Cfg(PageJungle, nameof(Tuning.rodBreaks), "Rod breaks after the boulder", "", 0, 1, whole: true),
+            Cfg(PageJungle, nameof(Tuning.rodSnapAt), "Rod breaks at", "s", 2.9f, 6.7f),
+            Cfg(PageJungle, nameof(Tuning.rodSnapVolume), "Rod breaks: volume", "x", 0, 2),
+            Cfg(PageJungle, nameof(Tuning.rodBitsLie), "Broken rod lies for", "s", 1, 120),
             Cfg(PageJungle, nameof(Tuning.thanksTime), "Thanks: duration", "s", 4, 40),
             Cfg(PageJungle, nameof(Tuning.greetTime), "Greeting: duration", "s", 2, 30),
             Cfg(PageJungle, nameof(Tuning.greetPause), "Greeting: after time away", "s", 0, 300),
@@ -717,6 +721,21 @@ public sealed partial class Fernlicht
             ),
             Cfg(PageKnights, nameof(Tuning.swordColorSpeed), "Swords: colour changes", "/s", 0, 2),
             Cfg(PageKnights, nameof(Tuning.folkPace), "Walking speed", "x", .3f, 2.5f),
+            Cfg(PageKnights, nameof(Tuning.frogSize), "Frog bard: size", "x", .5f, 1.8f),
+            Cfg(PageKnights, nameof(Tuning.bardEvery), "Frog bard: pause between songs", "s", 0, 60),
+            Cfg(PageKnights, nameof(Tuning.bardHop), "Frog bard: hop height", "m", 0, 1.2f),
+            Cfg(PageKnights, nameof(Tuning.bardVolume), "Frog bard: volume", "x", 0, 2),
+            Cfg(PageKnights, nameof(Tuning.badgerSize), "Badger smith: size", "x", .5f, 1.8f),
+            Cfg(PageKnights, nameof(Tuning.smithPace), "Badger smith: hammer speed", "x", .3f, 2.5f),
+            Cfg(PageKnights, nameof(Tuning.smithSparks), "Badger smith: sparks per blow", "", 0, 30, whole: true),
+            Cfg(PageKnights, nameof(Tuning.forgeGlow), "Badger smith: glow of the forge", "x", 0, 3),
+            Cfg(PageKnights, nameof(Tuning.smithVolume), "Badger smith: volume", "x", 0, 2),
+            Cfg(PageKnights, nameof(Tuning.snailSize), "Castle snail: size", "x", .4f, 2),
+            Cfg(PageKnights, nameof(Tuning.snailPace), "Castle snail: speed", "m/s", 0, 2),
+            Cfg(PageKnights, nameof(Tuning.snailShy), "Castle snail: hides from runners within", "m", 0, 8),
+            Cfg(PageKnights, nameof(Tuning.snailHide), "Castle snail: stays hidden for", "s", .5f, 20),
+            Cfg(PageKnights, nameof(Tuning.snailTrail), "Castle snail: slime trail", "x", 0, 3),
+            Cfg(PageKnights, nameof(Tuning.snailVolume), "Castle snail: volume", "x", 0, 2),
             Cfg(PageKnights, nameof(Tuning.folkNotice), "Notice you within", "m", 0, 20),
             Cfg(PageKnights, nameof(Tuning.kingRest), "King and queen sit for", "s", 2, 300),
             Cfg(PageKnights, nameof(Tuning.realmVolume), "Castle volume", "x", 0, 2),
@@ -766,6 +785,8 @@ public sealed partial class Fernlicht
                 0,
                 120
             ),
+            Cfg(PageCastle, nameof(Tuning.counterFrog), "Frog bard: damage", "", 0, 120),
+            Cfg(PageCastle, nameof(Tuning.counterBadger), "Badger smith: damage", "", 0, 120),
             Cfg(PageCastle, nameof(Tuning.counterQueen), "Peacock queen: damage", "", 0, 120),
             Cfg(PageCastle, nameof(Tuning.counterKing), "Fox king: damage", "", 0, 120),
             Cfg(
@@ -1606,6 +1627,7 @@ public sealed partial class Fernlicht
         list.AddRange(DropTools());
         list.AddRange(WorldTools());
         list.AddRange(SkyTools());
+        list.AddRange(CinemaTools());
         foreach (AnimalTuning animal in animalTunings)
         {
             AnimalTuning a = animal;

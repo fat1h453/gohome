@@ -742,6 +742,8 @@ public sealed partial class Fernlicht
         Vector3 knee = Bone(ThighLength, foot.thigh, foot.spread);
         // Die Sprungstiefel ersetzen die alten Schuhe ganz: Ihr Schaft folgt dem Schienbein, der Schuh dem Fuß
         bool jumpers = WearingBoots;
+        shoeMesh = jumpers || look % 2 == 0 ? null : // nur der Winterstiefel hat einen Schaft, sonst träfe es den Hosensaum
+             ShoeModel(ShinModels[look]);
         Part(
             (jumpers ? BareShinModels : ShinModels)[look],
             knee.x,
@@ -761,6 +763,9 @@ public sealed partial class Fernlicht
             );
             return;
         }
+        if (characterEditorOpen && renderingPlayer && foot.side < 0)
+            editorShoe = parent * Matrix4x4.TRS(ankle, Rotation(Delta(foot.yaw - heading), foot.pitch + foot.roll + foot.slope, 0), Vector3.one);
+        shoeMesh = ShoeModel(FootModels[look]);
         Put(
             FootModels[look],
             ankle.x,

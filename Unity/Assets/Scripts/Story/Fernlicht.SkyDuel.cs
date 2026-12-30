@@ -124,10 +124,12 @@ public sealed partial class Fernlicht
 
     void TickSkyDuel(float dt)
     {
+        dt *= FlightTempo();
         float part = DuelPart,
             top = Max(12, cfg.duelSpeed);
         dragonPace = Mathf.MoveTowards(dragonPace, part > DuelFalls ? top * 1.25f : top, dt * 14);
         FollowPath(dt);
+        FlightAccents(part, DuelPart, dt);
         invul = Max(invul, 1);
         v = -1;
         StormStep(dt,part);

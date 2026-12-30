@@ -33,7 +33,11 @@ public static class FernBuild
     [MenuItem("Fernlicht/Build for Windows")]
     public static void Windows()
     {
-        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Game-Build"));
+        // FERN_BUILD_DIR: anderer Zielordner, falls das Spiel gerade läuft und Game-Build gesperrt ist
+        string other = System.Environment.GetEnvironmentVariable("FERN_BUILD_DIR"),
+            dir = string.IsNullOrEmpty(other)
+                ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Game-Build"))
+                : other;
         Directory.CreateDirectory(dir);
         var settings = new BuildPlayerOptions
         {
@@ -46,6 +50,35 @@ public static class FernBuild
         if (report.summary.result != BuildResult.Succeeded)
             throw new System.Exception("Windows build failed: " + report.summary.result);
         Debug.Log("Fernlicht: " + settings.locationPathName);
+    }
+
+    /// <summary>Testbuild nach FERN_SHOT_DIR, macht Bilder aus dem fertigen Programm, siehe Debug/Fernlicht.BuildShot.cs.
+    /// Eigener Produktname, damit er den Spielstand des Spielers nie berührt.</summary>
+    public static void Shot()
+    {
+        string dir = System.Environment.GetEnvironmentVariable("FERN_SHOT_DIR"),
+            product = PlayerSettings.productName;
+        if (string.IsNullOrEmpty(dir))
+            throw new System.Exception("FERN_SHOT_DIR fehlt");
+        try
+        {
+            PlayerSettings.productName = "FernlichtShot";
+            var report = BuildPipeline.BuildPlayer(
+                new BuildPlayerOptions
+                {
+                    scenes = new[] { "Assets/Scenes/Lumen.unity" },
+                    locationPathName = Path.Combine(dir, "FernlichtShot.exe"),
+                    target = BuildTarget.StandaloneWindows64,
+                    extraScriptingDefines = new[] { "FERN_SHOT" },
+                }
+            );
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new System.Exception("Testbuild fehlgeschlagen: " + report.summary.result);
+        }
+        finally
+        {
+            PlayerSettings.productName = product;
+        }
     }
 
     [MenuItem("Fernlicht/Build Android APK")]

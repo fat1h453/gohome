@@ -94,7 +94,7 @@ public sealed partial class Fernlicht
             return;
         }
         // Nur wer oben auf der Felsnadel steht, erreicht die Angel
-        if (!rod && y > dropY - 1 && D(dropX, dropZ) < 3.2f)
+        if (!rod && !RodLost && y > dropY - 1 && D(dropX, dropZ) < 3.2f)
         {
             Offer(ActionTakeRod, dropX, dropY + .8f, dropZ);
             if (action == ActionTakeRod)

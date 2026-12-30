@@ -107,7 +107,7 @@ public sealed partial class Fernlicht
                     + 4
                         * (
                             characterSkinTone
-                            + 8 * (characterHairStyle + 8 * (characterHairTone + 8 * characterPack))
+                            + 8 * (characterHairStyle + 8 * (characterHairTone + 8 * (characterPack + 8 * characterShoes)))
                         )
                 );
         if (

@@ -13,6 +13,35 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: Figureneditor und Blick zur Erde (30.12.2026)
+
+- **Behoben:** Nach der Landung auf dem Schrottplatz zoomte die Kamera zur Erde. Die Geste vom Aufwachen blieb bei einem frühen Kapitelsprung vorgemerkt und wurde nach der Landung nachgeholt. Sie verfällt jetzt, sobald die Geschichte weiter ist.
+- **Behoben:** Schuhfarben waren im fertigen Spiel fehlerhaft, im Editor nicht. Der Build gibt die Farbdaten der Modelle frei, das Umfärben zur Laufzeit konnte sie nicht lesen. Jetzt hat jede Farbe ein eigenes Modell: Lila, Hellgrün, Neongrün. Köpfe, Frisuren und Bärte der Knopfabbilder hatten denselben Lesefehler und bleiben nun lesbar.
+- Sichtprüfung im fertigen Programm mit `FernBuild.Shot`: ganzes Editorfenster, drei Schuhfarben in beiden Anzügen und alle Abbilder in Ordnung, keine Lesefehler im Protokoll.
+- `FernGear.CheckLookAlone` (neu) bestanden, 201 Prüfungen (auch Bartfarbe mit Friseurbewegung): Blick zur Erde nur nach dem Absturz, keine Antenne im Editor, Schuhfarbe in allen Fassungen und im Spielstand, Ablauf der Werkzeugklänge, Abbilder der Knöpfe.
+- Bestanden: `CheckCapsuleAlone` (192), `CheckFeedbackAlone`, `CheckGaitAlone` (175), `CheckRescueAlone` (145), `CheckRidersAlone`, `FernHolo.DebugGroups`.
+- Bilder von Fenster, Schuhfarben in beiden Anzügen und Sprühen auf den Schuh angesehen.
+- **Build:** Editor-Build `FernBuild.Windows` erfolgreich, `Game-Build` ist mit den Schuhmodellen und den Icons für Rucksack und Schuhe erneuert (30.12.).
+- **Offen:** die sechs neuen Klänge beim Hören, Bedienung der neuen Knöpfe am Controller, CSharpier (kein .NET SDK).
+
+## Prüfstand: Zellenflug, Physik und Universum (30.12.2026)
+
+- **Behoben:** Figur und Inuit zitterten in der Eiszelle und ragten durch das Eis. Ursachen waren Kräfte, die mit der schnellen Zellendrehung umliefen, federnde Dauerberührung an der Wand und zu weite Armbewegungen.
+- `FernGear.CheckRidersAlone` (neu) bestanden: Körper und Arme bleiben in der Hülle, nur der Greifhaken am Gepäck ragt kurz bis 7,4 cm hinaus. Abstand der beiden mindestens 1,10 m, 7 und 8 Rucke in 1892 Schritten außerhalb der Zusammenstöße. Den Stand vor der Änderung hat die Prüfung nicht gemessen.
+- Bestanden: `CheckCellAlone` (194), `CheckRescueAlone` (145), `CheckPlanAlone` (80), `CheckVoyageAlone` (32), `FernHolo.DebugGroups` (117 Seiten).
+- 32 Einzelbilder von Start und Flug angesehen. Das Universum kostet 1,63 ms Prozessorzeit je Bild auf dem Entwicklungsrechner.
+- **Build:** Editor-Build `FernBuild.Windows` erfolgreich, `Game-Build` ist erneuert. Der Build selbst wurde nicht gestartet.
+- **Offen:** Musik und Aufprälle beim Hören, Bildrate auf dem Steam Deck, CSharpier (kein .NET SDK).
+
+## Prüfstand: Filmische Zellen- und Drachensequenz (30.12.2026)
+
+- Bestanden: `FernGear.CheckCellAlone` (194, um Schnittfolge, Zeitlupe und Musik im Drachenflug erweitert), `CheckRescueAlone` (145), `CheckVoyageAlone` (32), `CheckJourneyAlone`, `CheckQuestAlone`, `FernHolo.DebugGroups` (115 Seiten).
+- **Geänderte Erwartung:** Während der Bergung spielt `musicRescue`, die Westerngitarre setzt mit der Kopflandung ein. `CheckCellAlone` prüft das jetzt so.
+- 120 Einzelbilder aus `FernGear.ShowCinemaAlone` angesehen. Danach wurde am Spielcode nichts mehr geändert.
+- **Build:** Editor-Build `FernBuild.Windows` erfolgreich, `Game-Build` ist erneuert. Der Build selbst wurde nicht gestartet.
+- **Offen:** Klang der 15 neuen Geräusche und Musikstücke, Kinobalken im laufenden Spiel, Bildrate auf dem Steam Deck, CSharpier (kein .NET SDK).
+- **Werkzeug:** `CheckCellAlone` stürzt mit `-nographics` ab, weil es Bilder rendert.
+
 ## Prüfstand: Arme, Abbruchknopf, Elfen, Laser, Hunger, Flugdetails (30.12.2026)
 
 Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
@@ -547,4 +576,12 @@ Der erreichte Stand steht oben. Noch offen:
 - **Danach geändert, ungeprüft:** `WatchScreen` und neues Binden des Schattenbilds, Vorgabe der Glühwürmchengröße 0,55 auf 1, Bildteil von `FernLand.cs`.
 - **Offen · dunkles Bild nach Auflösungswechsel:** Ursache nicht gefunden. Im echten Fenster prüfen: Auflösung wechseln, Apply, Helligkeit und Schatten vergleichen, auch nach Neustart.
 - **Offen:** Sichtprüfung des Dropdowns, Controller-Ablauf und Klang im Spiel, Glühwürmchen auf dem Körper im Bild, CSharpier (kein .NET SDK).
-- **Build:** `Game-Build` enthält diesen Auftrag nicht, ein Build wurde abgebrochen.
+- **Build:** Seit dem Build vom 30.12.2026 (Burgtiere, Angelbruch, Glühwürmchen) in `Game-Build` enthalten.
+
+## Prüfstand: Burgtiere, Angelbruch und Glühwürmchen (30.12.2026)
+
+- `FernGear.CheckCourtAlone` (neu): 64 Prüfungen, 0 Fehler. Bilder von Frosch, Dachs, Schnecke, Angelbruch und Terminal angesehen.
+- Verwandte Prüfungen bestanden: `FernEnding.CheckAlone`, `FernGear.CheckPlanAlone` (80), `CheckTaleAlone`, `CheckQuestAlone`, `CheckVoyageAlone` (32). Danach wurden nur noch Haltung und Modell der Burgschnecke sowie zwei Ansatzpunkte geändert und mit `CheckCourtAlone` erneut geprüft.
+- **Build:** Editor-Build `FernBuild.Windows` erfolgreich, `Game-Build` ist erneuert. Der Build selbst wurde nicht gestartet.
+- **Offen:** Spiel mit Controller, Klang der fünf neuen Geräusche, Bildrate auf dem Steam Deck, CSharpier (kein .NET SDK). Die Schürze des Dachses ist starr, bei großen Schritten könnte der Oberschenkel durchstoßen.
+- **Werkzeug:** Der Blender-MCP meldet „Blender executable not found“. Die Modelle entstanden mit dem direkten, unsichtbaren Blender-Aufruf.

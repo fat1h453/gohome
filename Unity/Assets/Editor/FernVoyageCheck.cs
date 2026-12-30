@@ -35,7 +35,7 @@ public static partial class FernGear
             Go(1);
             Require(Until(20, () => (int)Get("inspectTask") > 0), "kein Rundgang");
             Go(2);
-            // Erst untersucht er den Magneten, danach bringen Schmetterlinge das Terminal
+            // Erst untersucht er den Magneten, danach bringen Glühwürmchen das Terminal
             Require(Until(30, () => (int)Get("craft") == 1), "Magnet nicht umgebaut");
             Require((int)Get("workshopStage") == 1, "Terminal vor der Untersuchung");
             Require(Until(15, () => (int)Get("workshopStage") == 2), "kein Aufbau");

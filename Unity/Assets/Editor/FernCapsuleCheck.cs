@@ -332,7 +332,7 @@ public static partial class FernGear
         require(drawn, "Ein Bild des Editors bricht ab");
 
         var fresh = (IDictionary)Call("FreshDress");
-        require(fresh != null && fresh.Count == 47, $"{fresh?.Count} statt 47 neue Kleidungsstücke");
+        require(fresh != null && fresh.Count == 71, $"{fresh?.Count} statt 71 neue Kleidungsstücke");
         foreach (DictionaryEntry piece in fresh)
             require(((IDictionary)Get("meshes")).Contains(piece.Key), "Neue Kleidung ohne Gegenstück: " + piece.Key);
         require(Get("dress") == null, "Die neue Kleidung bleibt nach dem Editor an");

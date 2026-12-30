@@ -10,7 +10,7 @@ public sealed partial class Fernlicht
     const int PaintBody = 0; // Hautfarbe
     const int PaintHair = 1; // Haarfarbe
     const int PaintPack = 2; // Farbe des Rückenteils
-    const int PaintBeard = 3; // Bartfarbe
+    const int PaintShoes = 4; // Farbe der Schuhe
 
     const float CanScale = 1.6f; // Welt-Maßstab der Dose
     static readonly Vector3 CanNozzle = new Vector3(0, .374f, .06f); // Düse in der Dose, siehe Blender/hero_robot.py
@@ -40,8 +40,11 @@ public sealed partial class Fernlicht
         barberTime = 99;
         paintPart = part;
         paintTint = tint;
-        paintTime = 0;
+        paintTime = sprayNext = 0;
+        if (part == PaintShoes)
+            portrait = false; // in der Nahaufnahme sind sie nicht zu sehen
         BotSound("botServo", .5f);
+        BotSound("editShake", cfg.spraySound);
     }
 
     float PaintLength => Max(.6f, cfg.botPaintTime);
@@ -111,14 +114,15 @@ public sealed partial class Fernlicht
                 model = bald ? FaceModel() : "locks" + characterHairStyle + "0";
                 lift = bald ? cfg.sprayLiftHair * 2 : cfg.sprayLiftHair;
                 break;
-            case PaintBeard:
-                model = characterGender == 0 ? "beardM" : "beardF";
-                lift = cfg.sprayLiftBeard;
-                break;
             case PaintPack:
                 pose = editorPack;
                 model = HarnessModels[previewWinter ? 1 : 0];
                 lift = cfg.sprayLiftPack;
+                break;
+            case PaintShoes:
+                pose = editorShoe;
+                model = FootModels[previewWinter ? 1 : 0];
+                lift = cfg.sprayLiftShoes;
                 break;
             default:
                 model = FaceModel();

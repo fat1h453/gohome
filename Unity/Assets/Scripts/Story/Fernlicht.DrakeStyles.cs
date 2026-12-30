@@ -70,9 +70,12 @@ public sealed partial class Fernlicht
     /// <summary>Modelle, deren Farben zur Laufzeit gelesen werden und deshalb im Arbeitsspeicher bleiben.</summary>
     static bool Repainted(string id) =>
         id == "lizBlade"
+        || id is "glowBugLamp" or "badBlade" // je Farbe eine Kopie, siehe TintedCopy
         || id is "brainGlass" or "ufoLidGlass"
         || id == "silverback"
         || id is "cancelBase" or "cancelCap" // werden fürs Menü selbst schattiert
+        || id is "face00" or "face10" or "beardM" or "beardF" or "n_harness0" or "n_newfoot00" or "n_newfoot00_g1" or "n_newfoot00_g2" // Abbilder im Figureneditor, siehe UI/Fernlicht.LookPictures.cs
+        || id.StartsWith("locks", System.StringComparison.Ordinal)
         || id.StartsWith("ape", System.StringComparison.Ordinal)
         || id.StartsWith("monkey", System.StringComparison.Ordinal)
         || id.StartsWith("dino", System.StringComparison.Ordinal)

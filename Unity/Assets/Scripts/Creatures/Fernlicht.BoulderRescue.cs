@@ -2,7 +2,8 @@ using UnityEngine;
 
 // Der Gorilla liegt halb unter einem runden Riesenfelsen beim Bananenbaum. Die Affen stemmen und zerren daran. Mit der
 // Angelrute schleudert die Spielfigur den Felsen in den Himmel, bis er nicht mehr zu sehen ist. Ablauf in Sekunden
-// seit dem Druck auf E, siehe TickFling. Werte: Debug-Menü, Seite Jungle.
+// seit dem Druck auf E, siehe TickFling. Danach bricht die Angel, siehe Player/Fernlicht.RodBreak.cs.
+// Werte: Debug-Menü, Seite Jungle.
 public sealed partial class Fernlicht
 {
     const float FlingCast = .5f, // die Rute holt aus
@@ -132,6 +133,7 @@ public sealed partial class Fernlicht
     {
         flingClock = -1;
         flingView = boulderHeight = skyFlash = 0;
+        ClearRodBits();
         boulderSeen = false;
         boulderTime = InBoulderHours;
         if (ending != EndingTold)
@@ -170,6 +172,7 @@ public sealed partial class Fernlicht
     void StartFling()
     {
         flingClock = 0;
+        ClearRodBits();
         rodInHand = true;
         castRun = -1;
         KeepPortraitOutfit();
@@ -196,6 +199,7 @@ public sealed partial class Fernlicht
     {
         bool watching = Flinging && flingClock > FlingWhip - .1f && flingClock < FlingEnd - 1.1f;
         flingView = Mathf.MoveTowards(flingView, watching ? 1 : 0, dt / (watching ? .4f : 1));
+        TickRodBits(dt);
         if (!Flinging)
             return;
         float before = flingClock;
@@ -244,6 +248,8 @@ public sealed partial class Fernlicht
             Advance(stage);
             StartJungleScene(SceneThanks);
         }
+        if (RodBreaks && rod && (Reached(cfg.rodSnapAt) || flingClock >= FlingEnd))
+            SnapRod();
         if (flingClock >= FlingEnd)
             flingClock = -1;
     }
@@ -369,6 +375,7 @@ public sealed partial class Fernlicht
     /// <summary>Riesenfelsen, seine Schnur und das Funkeln, mit dem er am Himmel verschwindet.</summary>
     void DrawBoulder()
     {
+        DrawRodBits();
         Vector3 at = BoulderRest();
         if (skyFlash > 0)
         {
@@ -453,8 +460,10 @@ public sealed partial class Fernlicht
             length = 1.29f / 8;
         Matrix4x4 torso = parent;
         parent = torso * Matrix4x4.TRS(place, turn, Vector3.one);
+        rodGripAt = parent;
+        rodGripSeen = true;
         Part("kitRodGrip", 0, 0, 0, 0, 0);
-        float bend = Track(flingBendTrack, flingClock);
+        float bend = Track(flingBendTrack, flingClock) + RodCrackBend();
         if (flingClock > FlingHook + .3f && flingClock < FlingWhip)
             bend += .05f * Sin(clock * 47);
         parent *= Matrix4x4.Translate(new Vector3(0, foot, 0));

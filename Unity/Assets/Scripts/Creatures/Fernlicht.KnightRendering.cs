@@ -4,7 +4,7 @@ using UnityEngine;
 // Maße des gemeinsamen Skeletts: Blender/build_realm_models.py, Funktion limbs.
 public sealed partial class Fernlicht
 {
-    static readonly string[] FolkNames = { "liz", "buf", "nob", "king", "queen", "mag", "rav" };
+    static readonly string[] FolkNames = { "liz", "buf", "nob", "king", "queen", "mag", "rav", "fro", "bad" };
     static readonly Vector3 NobleHand = new Vector3(.4f, .27f, .32f); // rechte Pfote der Füchse, frei vor dem Körper
     readonly Matrix4x4[] folkThighs = new Matrix4x4[2]; // Oberschenkel des Bewohners, für Holster und Dolche
     const float FolkHip = .84f, // Beinlänge (m)
@@ -35,6 +35,8 @@ public sealed partial class Fernlicht
                 FolkQueen => 1.04f,
                 FolkMagpie => cfg.magpieSize,
                 FolkRaven => cfg.ravenSize,
+                FolkFrog => cfg.frogSize,
+                FolkBadger => cfg.badgerSize,
                 _ => .97f,
             },
             moving = Sat(f.pace * 1.6f),
@@ -72,6 +74,7 @@ public sealed partial class Fernlicht
         at -= new Vector3(Sin(dir), 0, Cos(dir)) * (ThroneBack * seat);
         if (f.kind == FolkBuffalo)
             lean += .09f; // mächtiger Nacken, der Kopf hängt etwas vor
+        CourtBody(f, busy, ref jump, ref lean);
         CounterBody(f, ref jump, ref flip, ref lean);
         if (f.kind == FolkQueen && Offering)
             lean += .33f*Sin(Mathf.PI*Sat(courtClock/GemTransfer));
@@ -123,6 +126,7 @@ public sealed partial class Fernlicht
                 f.gaze * Curve(f.notice)
                 + .3f * Sin(t * .5f) * (1 - f.notice) * (sparring || f.role == RoleRange ? 0 : 1),
             nod = -lean - bow * .3f - .06f + .03f * Sin(t * 1.1f);
+        CourtHead(f, ref look, ref nod);
         CounterHead(f, ref look, ref nod);
         PrisonHead(f, ref look, ref nod);
         Piece(
@@ -135,6 +139,8 @@ public sealed partial class Fernlicht
                 )
         );
 
+        if (f.kind == FolkFrog)
+            DrawThroat(f);
         if (f.kind == FolkQueen && courtScene > 0)
             crownAt = parent.MultiplyPoint3x4(new Vector3(cfg.crownGemX,.39f+cfg.crownGemY,.09f+cfg.crownGemZ));
         if (f.kind == FolkKing && courtScene > 0) kingWand = RodTip(f);
@@ -209,6 +215,20 @@ public sealed partial class Fernlicht
             case FolkMagpie:
             case FolkRaven:
                 DrawBirdExtras(f, pelvis, lean + bow, t, cycle, moving);
+                break;
+            case FolkFrog:
+                DrawLute(f, pelvis);
+                break;
+            case FolkBadger:
+                Piece(
+                    "badTail",
+                    pelvis
+                        * Matrix4x4.TRS(
+                            new Vector3(0, -.04f, -.15f),
+                            Rotation(.3f * Sin(t * 2.6f), .35f, 0),
+                            Vector3.one
+                        )
+                );
                 break;
         }
     }
@@ -360,6 +380,12 @@ public sealed partial class Fernlicht
                 case FolkRaven:
                     BirdHands(f, s, swing, out hand);
                     break;
+                case FolkFrog:
+                    BardHands(f, s, out hand);
+                    break;
+                case FolkBadger:
+                    SmithHands(f, s, out hand, out point);
+                    break;
                 default:
                     // Die Königin faltet die Hände und winkt der Figur zu
                     float wave = s > 0 ? Curve(f.notice) : 0;
@@ -423,6 +449,8 @@ public sealed partial class Fernlicht
                 Held("kingRod", tip, aim, pelvis.MultiplyVector(Vector3.forward), size);
                 if (courtScene==MagicScene) kingWand = tip + aim*size*.52f;
             }
+            else if (f.kind == FolkBadger)
+                DrawSmithTool(f, s, pelvis, tip, aim, size);
             else if (f.kind == FolkBuffalo)
                 DrawRevolver(f, s, pelvis, tip, aim, drawn, gunSpin, size);
         }

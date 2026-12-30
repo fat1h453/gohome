@@ -89,6 +89,7 @@ public sealed partial class Fernlicht
             Block(tree.x, tree.y, .6f, .6f, 3);
         PlaceApeTrees();
         PlaceApothecary((a, c, wide, deep, high) => Block(a, c, wide, deep, high));
+        PlaceSmithy((a, c, wide, deep, high) => Block(a, c, wide, deep, high));
     }
 
     static readonly Vector2[] RealmBarrels =
@@ -272,6 +273,8 @@ public sealed partial class Fernlicht
             );
         }
         DrawKnights();
+        DrawSmithy();
+        DrawSnail();
         DrawApothecary();
         DrawPrison();
         DrawTrollCamp();

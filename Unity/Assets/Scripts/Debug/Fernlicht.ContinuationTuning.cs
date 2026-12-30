@@ -31,7 +31,7 @@ public sealed partial class Fernlicht
         public float skyRainPace = 1.4f;
         public float skySnowPace = 0.34f;
         public float starStreaks = 76f;
-        public float planetCount = 5f;
+        public float planetCount = 11f;
         public float starLength = 1.75f;
         public float podApproach = 105f;
         public float podForward = 26f;
@@ -262,13 +262,13 @@ public sealed partial class Fernlicht
         public float podRoll = 95f;
         public float podPitch = 32f;
         public float podYaw = 22f;
-        public float podWobble = .12f;
-        public float podHz = 5f;
+        public float podWobble = .1f;
+        public float podHz = .8f;
         public float podImpact = 1f;
         public float podBounce = .55f;
         public float podDrag = 1.2f;
         public float podSpeed = 5f;
-        public float podGap = .7f;
+        public float podGap = 1.1f;
         public float podLag = .18f;
         public float heroFear = 100f;
         public float heroArms = 70f;
@@ -538,7 +538,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Air details", nameof(Tuning.skyRainPace), "Sky rain pace", "x", 0.1f, 5f);
         yield return Cfg("Air details", nameof(Tuning.skySnowPace), "Sky snow pace", "x", 0.1f, 5f);
         yield return Cfg("Flight details", nameof(Tuning.starStreaks), "Star streaks", "", 0f, 200f, whole: true);
-        yield return Cfg("Flight details", nameof(Tuning.planetCount), "Planet count", "", 0f, 12f, whole: true);
+        yield return Cfg("Flight details", nameof(Tuning.planetCount), "Planet count", "", 0f, 24f, whole: true);
         yield return Cfg("Flight details", nameof(Tuning.starLength), "Star length", "m", 0.1f, 5f);
         yield return Cfg("Flight details", nameof(Tuning.podApproach), "Pod approach", "m", 24f, 300f);
         yield return Cfg("Flight details", nameof(Tuning.podForward), "Pod forward", "m/s", 0f, 60f);

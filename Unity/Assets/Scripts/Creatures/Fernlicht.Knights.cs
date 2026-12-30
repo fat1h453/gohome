@@ -13,13 +13,17 @@ public sealed partial class Fernlicht
         FolkKing = 3,
         FolkQueen = 4,
         FolkMagpie = 5, // Elster neben dem König
-        FolkRaven = 6; // Apotheker
+        FolkRaven = 6, // Apotheker
+        FolkFrog = 7, // Barde im Burghof, siehe Fernlicht.CourtAnimals.cs
+        FolkBadger = 8; // Schmied
     const int RoleStroll = 0, // geht eine Runde und bleibt an jedem Punkt kurz stehen
         RoleSpar = 1, // übt zu zweit
         RoleRange = 2, // Büffel am Schießstand
         RoleGuard = 3, // steht Wache
         RoleThrone = 4, // sitzt auf dem Thron und zeigt sich ab und zu dem Hof
-        RoleTorch = 5; // Büffel mit dem Feuerbaum an der Eiszelle, siehe Story/Fernlicht.InuitCell.cs
+        RoleTorch = 5, // Büffel mit dem Feuerbaum an der Eiszelle, siehe Story/Fernlicht.InuitCell.cs
+        RoleBard = 6, // Frosch mit der Laute
+        RoleSmith = 7; // Dachs am Amboss
     const float ThroneStand = 4.6f, // hier stehen König und Königin vor dem Thron (m vor der Mitte der Halle)
         ThroneBack = .72f, // so weit setzt sich der Körper von dort nach hinten
         StoolTop = .34f; // Höhe des Fußschemels vor dem Thron
@@ -205,6 +209,10 @@ public sealed partial class Fernlicht
         ResetTroll();
         if (inuitJailed)
             Add(FolkBuffalo, RoleTorch, TorchSpot.x, TorchSpot.z, 1.5707963f);
+        // Neue Bewohner immer ans Ende, sonst verschiebt sich der Takt aller anderen
+        Add(FolkFrog, RoleBard, BardSpot.x, BardSpot.y, BardTurn);
+        Add(FolkBadger, RoleSmith, SmithSpot.x, SmithSpot.y, 0);
+        ResetCourt();
     }
 
     void TickKnights(float dt)
@@ -258,6 +266,12 @@ public sealed partial class Fernlicht
                     case RoleTorch:
                         AimFireTree(f, dt);
                         break;
+                    case RoleBard:
+                        TickBard(f, dt, near);
+                        break;
+                    case RoleSmith:
+                        TickSmith(f, dt, near);
+                        break;
                     default:
                         Stroll(f, dt, near);
                         break;
@@ -268,6 +282,8 @@ public sealed partial class Fernlicht
         TickPrison(dt);
         TickApothecary(dt);
         TickTroll(dt);
+        TickSnail(dt);
+        TickCourtTalk();
         if (story != StoryDeflect && story != StoryHurl)
             magpieDown = Mathf.MoveTowards(magpieDown, 0, dt * .5f);
         if (!realmGreeted && z < KeepZ + 6 && Abs(x - RealmX) < 7 && !Carried)
