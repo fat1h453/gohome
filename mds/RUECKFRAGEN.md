@@ -158,3 +158,14 @@ KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt,
 - **Respawnkanister:** Stirbt die Figur in einer anderen Welt, hilft der Kanister an Ort und Stelle, statt sie nach Hause zu holen.
 - **Papageien im Schneeanzug:** Schulterplätze weichen auf die Kapuze aus, wenn sie die Schulter verdeckt.
 - **CSharpier** lief nicht, weil das .NET SDK fehlt und laut Projektregel nichts installiert wird.
+
+## Auslegungen zur Etappe Car Planet (KI-Plan 01 bis 16)
+
+- **A-Taste:** Vor der Wäsche zieht sie weiter die Hinterradbremse. Danach springt A (Leertaste), gebremst wird hinten mit X (linke Shift).
+- **Schieben:** Höchsttempo ist der vorhandene Regler „Pushing backwards with the legs“.
+- **Laden nach dem Schrankenbruch:** Der Highway bleibt zu. Damit man nicht ausgesperrt ist, führt der Sprung über den Zaun dann direkt in die Stadt.
+- **Speichern:** Wäsche und Schranke stehen nur nach einem Besuch am Speicherterminal im Spielstand.
+- **Sprung:** Gesprungen wird in der Stadt und auf dem Highway, nicht bei der ersten Fahrt auf dem Schrottplatz.
+- **Neuer Sprungbereich:** ein Pokalgarten hinter einer niedrigen Mauer.
+- **Waschstraße:** Der vorhandene Waschpalast ist die Waschstraße.
+- **ESC-Menü zu Fuß:** Es richtet sich nach der Blickrichtung der Figur, auf dem Motorrad nach der Fahrtrichtung.

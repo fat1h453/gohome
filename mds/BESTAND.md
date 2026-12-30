@@ -340,3 +340,15 @@ Nichts davon lief bisher in Unity, siehe [[BUGFIXES]].
 | `Blender/build_highway.py` | `cityCore` als befahrbarer Boulevard |
 
 Highway und Stadt werden erst ab dem Sprung gezeichnet, auf dem Platz fehlt die reiche Seite. „To be continued“ und die Rückkehr aus der Stadt gibt es nicht mehr.
+
+## Auftrag vom 30.12.2026 · Car Planet
+
+| Stelle | Inhalt |
+|---|---|
+| `Story/PlanetStory` | Aufsteigen, Umsehen, Schranke, Alarm, Sprung, Wäsche, Türsteher, Aufzug; Spielstand `fernlicht.bikeWashed`, `fernlicht.barrierBroken` |
+| `World/Planet` | neues Motorrad, Polizeisperre, Schilder, Attraktionen, Flugplatz, erzeugte Klänge |
+| `Debug/PlanetTuning` | Regler der Etappe |
+| `Blender/build_planet.py` | `PlanetModels.bytes` |
+| `Editor/FernPlanet.cs` | Prüfung `FernHolo.Planet` |
+
+Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Die Stadt ist hinter dem Palast bis z = 300 befahrbar.

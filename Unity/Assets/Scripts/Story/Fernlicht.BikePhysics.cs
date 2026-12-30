@@ -71,6 +71,8 @@ public sealed partial class Fernlicht
     float BikeGround(float a, float c, out float slope, out float bow)
     {
         slope = bow = 0;
+        if (bike == Bike.City && onDeck)
+            return DeckHigh * CityScale;
         if (RampBuilt && c >= RampStart && c <= RampLip && Abs(a - cfg.bikeSpotX) < 1.1f)
         {
             float bend = RampBend;
@@ -155,6 +157,8 @@ public sealed partial class Fernlicht
         );
         if (slide)
             turn *= cfg.bikeSlideTurn;
+        if (bikePushing) // mit den Füßen: voller Lenkeinschlag im Schritttempo
+            turn = bikeSpeed / wheels * Mathf.Tan(bikeSteerNow * cfg.pushLock * Mathf.Deg2Rad);
         float range = cfg.bikeTurnMost;
         bikeTurn += turn * Mathf.Rad2Deg * dt;
         if (BikeRoams)
@@ -340,39 +344,44 @@ public sealed partial class Fernlicht
 
     AudioSource bikeEngine;
 
-    /// <summary>Laufender Motor: Die Tonhöhe folgt der Drehzahl, vier Gänge schalten hoch. Läuft einmal je Bild.</summary>
+    /// <summary>
+    /// Laufender Motor als ein einziger nahtloser Ton, dessen Höhe und Lautstärke dem Gas folgen. Läuft einmal je Bild,
+    /// stumm in Menü und Pause.
+    /// </summary>
     void HumBike(float dt)
     {
+        HumLift();
         bool runs = InYard && bike > Bike.Rusty && bike < Bike.Done;
         if (!bikeEngine)
         {
-            if (!runs || !clips.TryGetValue("sportMotor", out AudioClip clip))
+            if (!runs)
                 return;
             bikeEngine = gameObject.AddComponent<AudioSource>();
-            bikeEngine.clip = clip;
+            bikeEngine.clip = EngineLoop();
             bikeEngine.playOnAwake = false;
             bikeEngine.loop = true;
             bikeEngine.volume = 0;
             bikeEngine.spatialBlend = 0;
         }
-        float speed = Abs(bikeSpeed),
-            gear = Max(3, cfg.bikeGear),
-            step = Mathf.Min(3, Whole(speed / gear)), // Gang 0 bis 3
-            turns = Sat(speed / gear - step + .22f * step), // Drehzahl im Gang
-            loud = .35f + .65f * bikeGas,
+        float speed = Sat(Abs(bikeSpeed) / Max(5, cfg.highwayPace)),
+            turns = Mathf.Max(.55f * bikeGas + .45f * speed, bikeSpin),
+            full = cfg.bikeHum * cfg.bikeVolume * effects,
             goal = 0;
-        if (step >= 3)
-            turns = Sat(.66f + (speed - 3 * gear) / (3 * gear));
-        turns = Max(turns, bikeSpin);
         if (bikeAir)
-            turns = Max(turns, bikeGas); // ohne Last dreht er hoch
+            turns = Max(turns, bikeGas);
         if (runs && state == StatePlaying)
-            goal = cfg.bikeHum * cfg.bikeVolume * effects * loud * Sat(1.3f - Vector3.Distance(HeroPoint, CarFloor + bikeAt) / 30);
-        bikeEngine.volume = Mathf.MoveTowards(bikeEngine.volume, goal, dt * 2.5f);
-        bikeEngine.pitch = Lerp(bikeEngine.pitch, .7f + .85f * turns, Ease(10, dt));
+            goal = full * (.35f + .65f * bikeGas) * Sat(1.3f - Vector3.Distance(HeroPoint, CarFloor + bikeAt) / 30);
+        if (state != StatePlaying)
+            bikeEngine.volume = 0;
+        else
+        {
+            float fade = Max(.02f, goal > bikeEngine.volume ? cfg.humIn : cfg.humOut);
+            bikeEngine.volume = Mathf.MoveTowards(bikeEngine.volume, goal, dt * Max(.05f, full) / fade);
+        }
+        bikeEngine.pitch = Lerp(bikeEngine.pitch, cfg.humBase + cfg.humSpan * turns, Ease(8, dt));
         if (bikeEngine.volume > 0 && !bikeEngine.isPlaying)
             bikeEngine.Play();
-        else if (bikeEngine.volume <= 0 && bikeEngine.isPlaying)
+        else if (bikeEngine.volume <= 0 && bikeEngine.isPlaying && state == StatePlaying)
             bikeEngine.Stop();
     }
 }

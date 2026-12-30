@@ -3030,7 +3030,6 @@ Fahrphysik von Motorrad und Kamera, für Rampe und Highway. Aufbau: `Story/Fernl
 | Wobble lasts | Dauer des Schlingerns nach unsauberer Landung | 0,1 bis 5 s | 1,2 |
 | Engine volume | Lautstärke des Motors | 0 bis 1,5 x | 0,45 |
 | Tyre squeal volume | Lautstärke des Reifenquietschens | 0 bis 1,5 x | 0,5 |
-| Speed per gear | Tempo je Gang, bestimmt die Tonhöhe | 3 bis 15 m/s | 6 |
 | Camera follows the turn | Kamera folgt der Kurve | 0 bis 1 x | 0,55 |
 | Camera leans along | Kamera neigt sich mit | 0 bis 0,6 x | 0,12 |
 | Camera widens with speed | Bildwinkel wächst mit dem Tempo | 0 bis 30° | 12 |
@@ -4399,7 +4398,6 @@ Erdzoom und Sicht auf die Erde stehen bei **Sky**, alles andere auf den vorhande
 | Spray when wet | 0 bis 3 × | 1 |
 | Tyre marks stay | 1 bis 60 s | 14 |
 | Pushing backwards with the legs | 0,3 bis 3 m/s | 1,3 |
-| One push step takes | 0,4 bis 2 s | 0,95 |
 | Push step volume | 0 bis 1 × | 0,25 |
 | Seated knees bent | 0,4 bis 1,6 × | 1 |
 | Seated lean to the handlebar | 0 bis 2 × | 1 |
@@ -4466,3 +4464,103 @@ Erdzoom und Sicht auf die Erde stehen bei **Sky**, alles andere auf den vorhande
 | Earth left uncovered at least | 0 bis 1 × | 0,9 |
 | Camera may rise for the Earth | 0 bis 30 m | 12 |
 | Camera may move aside for the Earth | 0 bis 10 m | 4 |
+
+## Etappe Car Planet (KI-Plan vom 30.12.2026)
+
+### Yard Bike · Car Planet
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Bike eye: red | 0 bis 1 | 0,66 |
+| Bike eye: green | 0 bis 1 | 0,28 |
+| Bike eye: blue | 0 bis 1 | 0,95 |
+| Bike eye: glow | 0 bis 1,5 × | 0,45 |
+| Bike eye blinks every | 1 bis 15 s | 4 |
+| White ring scratch | 0 bis 1 × | 1 |
+| Dirt on the bike | 0 bis 1 × | 1 |
+| Push: getting going | 0,5 bis 12 m/s² | 3,5 |
+| Push: starts after standing | 0 bis 2 s | 0,25 |
+| Push: steering angle | 5 bis 45 ° | 30 |
+| Push: step length | 0,3 bis 1,6 m | 0,9 |
+| Handlebar turns | 0 bis 45 ° | 26 |
+| Riders steer along | 0 bis 2 × | 1 |
+| Riders follow the lean | 2 bis 30 1/s | 9 |
+| Rider seat offset | -,2 bis 0,3 m | 0 |
+| Passenger seat offset | -,2 bis 0,3 m | 0 |
+| Engine: base pitch | 0,3 bis 1,5 × | 0,75 |
+| Engine: pitch range | 0 bis 2 × | 0,9 |
+| Engine: fade in | 0,02 bis 2 s | 0,15 |
+| Engine: fade out | 0,02 bis 2 s | 0,35 |
+| Jumping on takes | 0,2 bis 2 s | 0,65 |
+| Jumping on: arc height | 0 bis 2 m | 0,9 |
+| Jumping on: passenger sideways | -1,5 bis 1,5 m | 0,6 |
+| Look around: speed | 0 bis 3 × | 1 |
+| Look around: sideways limit | 0 bis 180 ° | 150 |
+| Look around: up and down limit | 0 bis 60 ° | 35 |
+| Look around: returns after | 0 bis 6 s | 1,2 |
+| Look around: return speed | 0,5 bis 12 1/s | 3 |
+
+### Highway · Car Planet
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Washing takes | 0,5 bis 12 s | 3,5 |
+| Mirror scene | 1 bis 12 s | 4 |
+| Mirror scene camera distance | 2 bis 10 m | 4,5 |
+| Joy hop height | 0 bis 1,5 m | 0,5 |
+| Joy hops | 0 bis 10 | 4 |
+| Cheer volume | 0 bis 1,5 × | 0,7 |
+| Bike jump power | 2 bis 12 m/s | 6 |
+| Jump cooldown | 0 bis 3 s | 0,5 |
+| Steering in the air | 0 bis 180 °/s | 70 |
+| Barrier breaks from | 3 bis 25 m/s | 14 |
+| Barrier debris flies | 0 bis 3 × | 1 |
+| Alarm lasts | 0 bis 30 s | 8 |
+| Alarm volume | 0 bis 1,5 × | 0,6 |
+| Too slow: bounce back | 0 bis 10 m/s | 4 |
+| Too slow: barrier wobbles | 0 bis 3 s | 0,9 |
+| Too slow: thud volume | 0 bis 1,5 × | 0,8 |
+| Police arrive after | 0 bis 15 s | 2,5 |
+| Police vehicles | 2 bis 6 | 6 |
+| Siren volume | 0 bis 1,5 × | 0,4 |
+| Siren lasts | 0 bis 60 s | 12 |
+| Police blue light | 0 bis 1,5 × | 0,8 |
+| Police puzzle out loud every | 2 bis 30 s | 7 |
+| Prohibition signs | 0 bis 8 | 8 |
+| Sign size | 0,5 bis 2 × | 1 |
+| Sign glow | 0 bis 1,5 × | 0,25 |
+| Aircraft and garages | 0 bis 1 × | 1 |
+| Airfield view distance | 60 bis 400 m | 220 |
+| Take off and landing every | 8 bis 90 s | 24 |
+| Flight noise volume | 0 bis 1,5 × | 0,35 |
+| Charging café | 0 bis 1 | 1 |
+| Charging café speed | 0 bis 3 × | 1 |
+| Charging café volume | 0 bis 1,5 × | 0,25 |
+| Tyre hairdresser | 0 bis 1 | 1 |
+| Tyre hairdresser speed | 0 bis 3 × | 1 |
+| Tyre hairdresser volume | 0 bis 1,5 × | 0,25 |
+| Drive-in cinema | 0 bis 1 | 1 |
+| Drive-in cinema speed | 0 bis 3 × | 1 |
+| Drive-in cinema volume | 0 bis 1,5 × | 0,25 |
+| Highway drawn behind | 20 bis 500 m | 220 |
+| Bouncer inspects for | 1 bis 15 s | 4 |
+| Elevator ride takes | 1 bis 20 s | 6 |
+| Elevator music volume | 0 bis 1,5 × | 0,35 |
+
+### Texts · Car Planet (Gruppe HUD)
+
+| Schlüssel | Vorgabe |
+|---|---|
+| `bike.washedPad` | RT throttle · LT brake · A jump · X rear brake |
+| `bike.washedKeys` | W throttle · S brake · Space jump · Shift rear brake |
+| `bike.thanks1` | Is that... me? So clean... |
+| `bike.thanks2` | I have not shone like this in years! |
+| `bike.thanks3` | Thank you. Thank you, forever! Now I can jump. Press A! |
+| `police.1` | Who did this? Did anyone see a suspect? |
+| `police.2` | No tyre marks we recognise... |
+| `police.3` | Case unsolved. Nobody gets through anyway. |
+| `bouncer.no` | Clean vehicles only, darling. |
+| `bouncer.look` | Hm... shiny. But that scratch... |
+| `bouncer.ok` | Character. I like it. Go on up. |
+
+Entfallen: „Speed per gear“ (der Motor hat keine Gänge mehr) und „One push step takes“ (die Schritte folgen jetzt dem Weg).

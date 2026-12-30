@@ -17,7 +17,6 @@ public sealed partial class Fernlicht
         public float burnSplash = 1f;
         public float skidLasts = 14f; // Reifenspur sichtbar (s)
         public float pushSpeed = 1.3f; // Spitze je Schritt (m/s)
-        public float pushBeat = .95f; // Dauer eines Schritts (s)
         public float pushVolume = .25f;
 
         // Sitzhaltung
@@ -28,7 +27,7 @@ public sealed partial class Fernlicht
         public float ridePegFront = .12f;
         public float rideGripHigh = 1.17f;
         public float rideGripFront = .4f;
-        public float rideGripWide = .34f;
+        public float rideGripWide = .34f; // Lenkerenden des Modells
 
         // Traurige Fahrzeuge
         public float sadNose = 4f; // hängende Front (Grad)
@@ -88,7 +87,6 @@ public sealed partial class Fernlicht
         yield return Cfg(Ride, nameof(Tuning.burnSplash), "Spray when wet", "x", 0, 3);
         yield return Cfg(Ride, nameof(Tuning.skidLasts), "Tyre marks stay", "s", 1, 60);
         yield return Cfg(Ride, nameof(Tuning.pushSpeed), "Pushing backwards with the legs", "m/s", .3f, 3);
-        yield return Cfg(Ride, nameof(Tuning.pushBeat), "One push step takes", "s", .4f, 2);
         yield return Cfg(Ride, nameof(Tuning.pushVolume), "Push step volume", "x", 0, 1);
         yield return Cfg(Ride, nameof(Tuning.rideKnee), "Seated knees bent", "x", .4f, 1.6f);
         yield return Cfg(Ride, nameof(Tuning.rideLean), "Seated lean to the handlebar", "x", 0, 2);

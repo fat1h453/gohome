@@ -13,6 +13,25 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: Car Planet (KI-Plan 01 bis 16)
+
+30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.Planet` (neu: 02, 07, 08, 09, 12, 14, 16) | BESTANDEN, Bilder angesehen |
+| `FernHolo.Stage`, `Motorbike`, `Yard`, `Wake`, `Thumb`, `Siege`, `Shield`, `Range`, `Eyes` | BESTANDEN |
+| `FernPerf.Run` (Editor, nicht das Steam Deck) | Schrottplatz 5,3 ms, Highway 4,9 ms, Stadt 2,2 ms je Bild |
+| `FernBuild.Windows` | Build erfolgreich, `Game-Build` erneuert, nicht gestartet |
+
+**Offen**
+
+- Gerätetest auf dem Steam Deck mit Controller, Klang aller neuen Geräusche und des Motortons.
+- Nicht automatisch geprüft: 06 Motorton, 11 ESC-Menü, 13 Highway-Sicht beim Zurückblicken, 15 Kamera auf dem Motorrad, 03 Durchdringung bei voller Schräglage.
+- Polizei- und neue Fahrzeuge haben keine Fernmodelle (je 6700 bis 9500 Dreiecke).
+- CSharpier nicht gelaufen, das Werkzeug ist nicht installiert.
+- Blender liegt auf diesem Rechner unter `C:\Program Files (x86)\Steam\steamapps\common\Blender`, Unity unter `C:\Program Files\Unity\Hub\Editor`; `CLAUDE.md` und `ENTWICKLER.md` nennen andere Pfade.
+
 ## Prüfstand: Schrottplatz und Stadt (KI-Plan vom 30.12.2026)
 
 30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.

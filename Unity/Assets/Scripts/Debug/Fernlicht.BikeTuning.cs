@@ -80,7 +80,6 @@ public sealed partial class Fernlicht
         public float bikeWobbleTime = 1.2f; // Schlingern nach schräger Landung (s)
         public float bikeHum = .45f; // Motorklang
         public float bikeSkidVolume = .5f; // Reifenquietschen
-        public float bikeGear = 6; // Tempo je Gang (m/s)
         public float bikeCameraTurn = .55f; // Kamera schwenkt der Fahrtrichtung nach
         public float bikeCameraLean = .12f; // Kamera legt sich mit in die Kurve
         public float bikeCameraZoom = 12; // Sichtfeld bei Höchsttempo (Grad dazu)
@@ -172,7 +171,6 @@ public sealed partial class Fernlicht
         yield return Cfg(Physics, nameof(Tuning.bikeWobbleTime), "Wobble lasts", "s", .1f, 5);
         yield return Cfg(Physics, nameof(Tuning.bikeHum), "Engine volume", "x", 0, 1.5f);
         yield return Cfg(Physics, nameof(Tuning.bikeSkidVolume), "Tyre squeal volume", "x", 0, 1.5f);
-        yield return Cfg(Physics, nameof(Tuning.bikeGear), "Speed per gear", "m/s", 3, 15);
         yield return Cfg(Physics, nameof(Tuning.bikeCameraTurn), "Camera follows the turn", "x", 0, 1);
         yield return Cfg(Physics, nameof(Tuning.bikeCameraLean), "Camera leans along", "x", 0, .6f);
         yield return Cfg(Physics, nameof(Tuning.bikeCameraZoom), "Camera widens with speed", "°", 0, 30);

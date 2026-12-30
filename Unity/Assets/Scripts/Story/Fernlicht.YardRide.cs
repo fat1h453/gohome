@@ -6,7 +6,9 @@ using UnityEngine;
 public sealed partial class Fernlicht
 {
     float burnClock, // Zeit mit durchdrehendem Rad im Stand
-        pushClock, // Zeit im Schiebetakt
+        pushClock, // so lange steht es mit gezogener Bremse
+        pushWay, // geschobener Weg, daraus die Schritte
+        pushSpeedNow, // Tempo der Beine (m/s)
         burnSqueal;
     bool burnDone, // der Reifen hat gegriffen, erst nach losgelassenem Gas im Stand wieder
         bikePushing,
@@ -32,7 +34,7 @@ public sealed partial class Fernlicht
 
     void CalmRide()
     {
-        burnClock = pushClock = burnSqueal = 0;
+        burnClock = pushClock = pushWay = burnSqueal = 0;
         burnDone = bikePushing = false;
         skids.Clear();
         burnPuffs.Clear();
@@ -89,22 +91,31 @@ public sealed partial class Fernlicht
     /// </summary>
     void TickPush(float gas, float brake, bool slide, float dt)
     {
-        bool push = brake > .3f && gas < .2f && !slide && !bikeAir && bikeSpeed <= .05f && bikeSpeed > -cfg.pushSpeed - .1f;
+        bool push = brake > .3f && gas < .2f && !slide && !bikeAir && bikeSpeed <= .05f;
         if (!push)
         {
             if (bikePushing)
-                bikeSpeed = 0;
+                bikeSpeed = 0; // Loslassen stoppt, Gas fährt sofort an
             bikePushing = false;
             pushClock = 0;
             return;
         }
-        bikePushing = true;
-        float before = pushClock;
-        pushClock += dt;
-        float beat = Max(.3f, cfg.pushBeat),
-            phase = Mathf.Repeat(pushClock / beat, 1);
-        bikeSpeed = phase < .55f ? -cfg.pushSpeed * brake * Sin(phase / .55f * Mathf.PI) : 0;
-        if (Whole(pushClock / beat) != Whole(before / beat) || before == 0)
+        if (!bikePushing)
+        {
+            bikeSpeed = 0; // bergab hält die Bremse, bis die Beine stehen
+            pushClock += dt;
+            if (pushClock < cfg.pushDelay)
+                return;
+            bikePushing = true;
+            pushSpeedNow = 0;
+        }
+        // Durchgehend, auch bergauf: Der Hang ändert das Tempo der Beine nicht
+        pushSpeedNow = Mathf.MoveTowards(pushSpeedNow, cfg.pushSpeed * Sat(brake), cfg.pushPull * dt);
+        bikeSpeed = -pushSpeedNow;
+        float before = pushWay;
+        pushWay += pushSpeedNow * dt;
+        float half = Max(.15f, cfg.pushStride * .5f);
+        if (Whole(pushWay / half) != Whole(before / half))
             BikeSound("knock", cfg.pushVolume);
     }
 

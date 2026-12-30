@@ -78,6 +78,7 @@ public sealed partial class Fernlicht
         bikeLaunch = 0;
         bikeLaunchX = 0;
         CalmBike();
+        CalmPlanet();
         bikeDriven = false;
         supportCount = 0;
         friendHitAge = 99;
@@ -193,7 +194,10 @@ public sealed partial class Fernlicht
                 break;
         }
         if (OnBikeSeat)
+        {
+            TickRiding(dt);
             SitOnBike();
+        }
     }
 
     /// <summary>Anlassen, husten, abwürgen.</summary>
@@ -253,6 +257,8 @@ public sealed partial class Fernlicht
     void MountBike()
     {
         BikeStage(Bike.Seated);
+        mountClock = 0;
+        mountStart = HeroPoint - CarFloor;
         friendFrom = friendAt - CarFloor;
         portrait = false;
         sliding = 0;
@@ -266,7 +272,10 @@ public sealed partial class Fernlicht
 
     void SitOnBike()
     {
-        Vector3 seat = SeatSpot(cfg.bikeSeatFront, cfg.bikeSeatHigh);
+        Vector3 seat = SeatSpot(cfg.bikeSeatFront, cfg.bikeSeatHigh + cfg.rideSeatUp);
+        float up = Sat(mountClock / Max(.1f, cfg.mountTime));
+        if (up < 1) // Aufsprung im Bogen vom Standplatz in den Sitz
+            seat = Vector3.Lerp(CarFloor + mountStart, seat, Smooth01(up)) + Vector3.up * (cfg.mountArc * Sin(up * Mathf.PI));
         (x, y, z) = (seat.x, seat.y, seat.z);
         dir = BikeYaw * Mathf.Deg2Rad;
         u = v = w = walkRate = 0;
@@ -274,7 +283,7 @@ public sealed partial class Fernlicht
         ascent = hopping = false;
         if (bike > Bike.Seated)
         {
-            Vector3 back = SeatSpot(cfg.bikeSeatBack, cfg.bikeSeatHigh);
+            Vector3 back = SeatSpot(cfg.bikeSeatBack, cfg.bikeSeatHigh + cfg.friendSeatUp);
             friendAt = back - Vector3.up * .53f;
             friendDir = dir;
             friendSeat = 1;
@@ -283,12 +292,14 @@ public sealed partial class Fernlicht
 
     void TickSeated(float dt)
     {
-        float k = Sat((bikeClock - cfg.bikeFriendWait) / .8f);
+        float k = Sat((bikeClock - cfg.bikeFriendWait) / Max(.1f, cfg.mountTime));
         if (k <= 0)
             return;
         Vector3 back = SeatSpot(cfg.bikeSeatBack, cfg.bikeSeatHigh) - Vector3.up * .53f,
             from = CarFloor + friendFrom;
-        friendAt = Vector3.Lerp(from, back, k) + Vector3.up * (1.6f * Sin(k * 3.141593f));
+        // Seitlich ausholen, damit er nicht durch Tank und Fahrer springt
+        Vector3 aside = Quaternion.Euler(0, BikeYaw, 0) * Vector3.right * cfg.mountFriendSide;
+        friendAt = Vector3.Lerp(from, back, Smooth01(k)) + (aside + Vector3.up * (cfg.mountArc * 1.8f)) * Sin(k * 3.141593f);
         friendDir = bikeTurn * Mathf.Deg2Rad;
         friendSeat = k;
         friendPace = 0;
@@ -488,7 +499,7 @@ public sealed partial class Fernlicht
             BikeGasInput(),
             BikeBrakeInput(),
             rudder * (1 - .75f * lined),
-            jumpHeld,
+            BikeSlides,
             cfg.bikeSpeed,
             Lerp(2, .8f, lined),
             roams && lined <= 0 ? bikeTurn : home,
@@ -541,6 +552,14 @@ public sealed partial class Fernlicht
     {
         if (!BikeFly(BikeGasInput(), BikeBrakeInput(), rudder, 2, dt))
             return;
+        if (barrierBroken)
+        {
+            // Der Highway ist abgeriegelt, der Sprung führt gleich in die Stadt
+            bikeAt = CitySpot(0, BlockLine + 4);
+            bikeAir = false;
+            BikeStage(Bike.City);
+            return;
+        }
         BikeStage(Bike.Highway);
         BikeTouchDown();
     }
@@ -558,8 +577,9 @@ public sealed partial class Fernlicht
         // Die Straße endet am Stadttor, ohne Lenken zieht das Motorrad sanft zur Mitte
         float home = Atan2((cfg.bikeSpotX - bikeAt.x) * cfg.highwayCentre, 14) * Mathf.Rad2Deg;
         Vector3 before = bikeAt;
-        BikeRoll(BikeGasInput(), BikeBrakeInput(), rudder, jumpHeld, cfg.highwayPace, wide, home, .7f, dt);
-        bikeSpeed = Max(cfg.highwayCreep, bikeSpeed);
+        BikeRoll(BikeGasInput(), BikeBrakeInput(), rudder, BikeSlides, cfg.highwayPace, wide, home, .7f, dt);
+        if (!GateHoldsCreep)
+            bikeSpeed = Max(cfg.highwayCreep, bikeSpeed);
         BikeSeams(dt);
         BikeGround(before.x, before.z, out float slope, out _);
         float ground = BikeGround(bikeAt.x, bikeAt.z, out float next, out _);
@@ -571,6 +591,9 @@ public sealed partial class Fernlicht
             bikeLean *= .5f;
             ground = BikeGround(bikeAt.x, bikeAt.z, out next, out _);
         }
+        BikeJump();
+        if (bikeAir)
+            return;
         if (ground < before.y - .12f)
         {
             // Über die Kante: Der Boden fällt schneller weg als das Motorrad
@@ -580,7 +603,8 @@ public sealed partial class Fernlicht
         }
         bikeAt.y = ground;
         bikePitch = Lerp(bikePitch, Mathf.Atan(next) * Mathf.Rad2Deg, Ease(16, dt));
-        if (bikeAt.z >= CityZ - 4)
+        GateCheck(before);
+        if (bikeAt.z >= CityZ - 2)
             BikeStage(Bike.City); // ohne Schnitt, die Fahrt geht einfach weiter
     }
 
@@ -616,6 +640,16 @@ public sealed partial class Fernlicht
         Vector3 floor = CarFloor,
             at = floor + bikeAt;
         float behind = bike >= Bike.Ride ? 1 : 0;
+        if (showClock >= 0)
+        {
+            // Spiegelszene: von der Seite, mit reduzierter Bewegung ganz still
+            float orbit = (BikeYaw + 115 + (mild ? 0 : 6 * showClock)) * Mathf.Deg2Rad;
+            (cx, cy, cz) = (at.x + cfg.mirrorView * Sin(orbit), at.y + 1.9f, at.z + cfg.mirrorView * Cos(orbit));
+            Vector3 face = BikePoint(0, 1, .8f);
+            LookAt(face.x, face.y, face.z);
+            yaw = 0;
+            return;
+        }
         if (bike == Bike.Building)
         {
             // Die Kamera folgt dem Haken, der die gerade abgerissene Haube zu ihrem Platz trägt
@@ -636,8 +670,29 @@ public sealed partial class Fernlicht
         bikeEyeClock = clock;
         float swing = bikeEyeTurn * Mathf.Deg2Rad,
             back = cfg.bikeCamera * (1 + .22f * pace) * (1 - .5f * side);
-        (cx, cy, cz) = (at.x + cfg.bikeCamera * side - back * Sin(swing), Max(at.y * .75f + floor.y * .25f, floor.y) + cfg.bikeCameraHigh, at.z - back * Cos(swing));
+        float eyeFloor = onDeck || liftClock >= 0 ? at.y : Max(at.y * .75f + floor.y * .25f, floor.y);
+        (cx, cy, cz) = (at.x + cfg.bikeCamera * side - back * Sin(swing), eyeFloor + cfg.bikeCameraHigh, at.z - back * Cos(swing));
         LookAt(at.x + 5 * behind * Sin(swing), at.y + 1.1f, at.z + 5 * behind * Cos(swing));
+        if (behind > 0 && (Abs(lookTurn) + Abs(lookLift) > .01f))
+        {
+            // Umsehen: Kamera um das Motorrad drehen, ohne durch Boden oder Wände zu sehen
+            var pivot = new Vector3(at.x, at.y + 1.1f, at.z);
+            var arm = new Vector3(cx, cy, cz) - pivot;
+            float height = Atan2(arm.y, Dist(arm.x, arm.z)) * Mathf.Rad2Deg,
+                lift = Mathf.Clamp(height - lookLift, -5, 75);
+            Vector3 eye = pivot + Quaternion.Euler(-lift, swing * Mathf.Rad2Deg + lookTurn + 180, 0) * Vector3.forward * arm.magnitude;
+            eye.y = Max(eye.y, floor.y + .5f + (onDeck ? DeckHigh * CityScale : 0));
+            if (bike == Bike.City && !onDeck)
+                eye = floor + CityFree(eye - floor);
+            else if (bike != Bike.City)
+            {
+                Vector3 way = eye - pivot;
+                eye = pivot + way * Mathf.Clamp(Segment(pivot.x, pivot.y, pivot.z, way.x, way.y, way.z, .16f, true) - .02f, .2f, 1);
+            }
+            (cx, cy, cz) = (eye.x, eye.y, eye.z);
+            float ahead = 5 * Sat(1 - Abs(lookTurn) / 45);
+            LookAt(at.x + ahead * Sin(swing), pivot.y, at.z + ahead * Cos(swing));
+        }
         if (behind > 0 && !mild)
         {
             fov += cfg.bikeCameraZoom * pace * pace;
@@ -657,16 +712,12 @@ public sealed partial class Fernlicht
         float rattle = bike == Bike.Rusty ? (bikeTry < Max(1.5f, cfg.bikeTry) * .45f ? .35f : 0) + bikeShake : .12f;
         float jolt = mild ? 0 : rattle * Sin(clock * 47) * 2.5f;
         float seated = OnBikeSeat ? 0 : Sat(bikeShake) * .08f;
-        DrawLiveCar(
-            "bikeRust",
-            floor + bikeAt + Vector3.up * (seated - bikeSag),
+        DrawPlanetBike(
+            floor + bikeAt + Vector3.up * (seated - bikeSag + JoyLift),
             BikeYaw + jolt,
-            BikeCheers ? 1 : -1,
-            91,
-            OnBikeSeat ? floor + bikeAt + Quaternion.Euler(0, BikeYaw, 0) * new Vector3(0, 1, 9) : HeroPoint + Vector3.up,
-            0,
             bikePitch + bikeDip + jolt,
-            roll: -bikeLean
+            -bikeLean,
+            OnBikeSeat ? floor + bikeAt + Quaternion.Euler(0, BikeYaw, 0) * new Vector3(0, 1, 9) : HeroPoint + Vector3.up
         );
         if (bike == Bike.Offer)
         {
@@ -707,12 +758,14 @@ public sealed partial class Fernlicht
         int count = Mathf.CeilToInt((CityZ - start) / 12);
         // Boden unter der Mitte der Strecke
         ExtraPiece("motorLand", floor + new Vector3(middle, -.75f, .5f * (start + CityZ)), Quaternion.identity, Vector3.one);
+        // Nach beiden Seiten gleich, sonst verschwände die Straße beim Blick zurück
+        float behind = bike == Bike.City ? cfg.highwayBack : Max(30, cfg.highwayBack * .25f);
         for (int i = 0; i < count; i++)
         {
             float z = start + 12 * i;
-            if (z + 12 < eye - 12 || z > eye + cfg.highwayView)
+            if (z + 12 < eye - behind || z > eye + Max(cfg.highwayView, cfg.highwayBack))
                 continue;
-            string model = z > eye + cfg.carDetail ? "hwRoad~" : "hwRoad";
+            const string model = "hwRoad"; // ein Modell für alle Entfernungen, kein Formwechsel
             // Das letzte Stück endet genau am Stadttor
             float long_ = Min(12, CityZ - z);
             ExtraPiece(model, floor + new Vector3(middle, .04f, z), Quaternion.identity, new Vector3(1, 1, long_ / 12));
@@ -731,7 +784,7 @@ public sealed partial class Fernlicht
         for (int n = 0; n < KickCount; n++)
         {
             float start = KickStart(n);
-            if (start + cfg.kickLong < eye - 4 || start > eye + cfg.highwayView)
+            if (start + cfg.kickLong < eye - cfg.highwayBack || start > eye + cfg.highwayView)
                 continue;
             float each = cfg.kickLong / plates;
             for (int i = 0; i < plates; i++)
@@ -754,7 +807,7 @@ public sealed partial class Fernlicht
         if (!InYard || bike != Bike.Ride || !bikeDriven || bikeClock >= cfg.bikeHintTime + 2)
             return;
         // Zuerst die Erklärung, sie verschwindet mit der Zeit
-        string help = Txt(usingPad ? "bike.helpPad" : "bike.helpKeys");
+        string help = Txt(bikeWashed ? (usingPad ? "bike.washedPad" : "bike.washedKeys") : usingPad ? "bike.helpPad" : "bike.helpKeys");
         Color soft = Cream;
         soft.a = Sat(cfg.bikeHintTime + 2 - bikeClock);
         if (!Blank(help) && cfg.bikeHintTime > 0)

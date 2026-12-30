@@ -37,6 +37,7 @@ public sealed partial class Fernlicht
         SaveEnding();
         SaveStar();
         SaveLook();
+        SavePlanet();
         StoreMoment();
         savedAt = PreciseNow();
         PlayerPrefs.SetString(SavedAtKey, StampOf(savedAt.Value));
@@ -51,6 +52,8 @@ public sealed partial class Fernlicht
         SessionKey,
         SavedAtKey,
         LookKey,
+        WashedKey,
+        BarrierKey,
         "fernlicht.nacht",
         "fernlicht.wild",
         "fernlicht.hpSkillLevel",
@@ -109,6 +112,7 @@ public sealed partial class Fernlicht
         LoadBoots(resume);
         LoadEnding(resume);
         LoadPlayTime(resume);
+        LoadPlanet(resume);
         if (!resume)
             return;
         // Die Höchststufen aus dem Debug-Menü begrenzt danach LoadTuning

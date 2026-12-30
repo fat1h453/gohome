@@ -12,7 +12,7 @@ import os
 
 HOME = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HOME, "build_highway.py"), encoding="utf-8") as road:
-    exec(compile(road.read().split("\n\nbike_rust()\n")[0], "build_highway.py", "exec"))
+    exec(compile(road.read().split("\n\ncar_hood()\n")[0], "build_highway.py", "exec"))
 
 FUEL, FUELLIGHT = (0.98, 0.62, 0.12), (1.0, 0.80, 0.34)
 PEARL, BLUSH, LILAC, CARPET = rgb(244, 236, 222), rgb(242, 178, 176), rgb(186, 160, 206), rgb(188, 24, 44)

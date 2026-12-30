@@ -272,7 +272,7 @@ public sealed partial class Fernlicht
     /// <summary>Haltung der Figur in den Abschnitten der Reise, Schicht in PoseBody.</summary>
     void PoseStory()
     {
-        if (story == StoryNone && !Swimming)
+        if (story == StoryNone && !Swimming && !Mounted)
             return;
         PoseBound();
         PoseSwim();

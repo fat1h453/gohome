@@ -33,6 +33,8 @@ public sealed partial class Fernlicht
             dx = dy = 0;
         dx *= cfg.sensitivity;
         dy *= cfg.sensitivity;
+        if (InYard && OnBikeSeat)
+            LookFromBike(dx, dy);
         yaw += dx;
         pitch = Max(-.35f, Min(1.13f, pitch + dy));
         tilt = Max(-.131f, Min(.131f, tilt - dx * .29f));

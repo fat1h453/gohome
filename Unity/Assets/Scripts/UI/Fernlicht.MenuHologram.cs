@@ -54,14 +54,17 @@ public sealed partial class Fernlicht
     Matrix4x4 MenuGround =>
         Matrix4x4.TRS(
             new Vector3(x, y + .876f - .3f * crouch, z),
-            Rotation(yaw, 0, 0),
+            Rotation(MenuHeading, 0, 0),
             Vector3.one
         );
+
+    /// <summary>Das Menü steht immer in Fahrt- oder Blickrichtung der Figur, egal wie die Kamera gedreht ist.</summary>
+    float MenuHeading => Mounted ? BikeYaw * Mathf.Deg2Rad : dir;
 
     /// <summary>Kameraplatz am Ziel der Fahrt: rechts hinter der Figur, die Tafel füllt das Bild bis menuFill.</summary>
     void MenuView(out Vector3 eye, out Vector3 centre, out float heading, out float tilt)
     {
-        heading = yaw - cfg.menuSide * Mathf.Deg2Rad;
+        heading = MenuHeading - cfg.menuSide * Mathf.Deg2Rad;
         tilt = cfg.menuUp * Mathf.Deg2Rad;
         centre = MenuGround.MultiplyPoint3x4(
             new Vector3(cfg.menuRight + (coat ? cfg.menuHood : 0), cfg.menuHeight, cfg.menuAhead)

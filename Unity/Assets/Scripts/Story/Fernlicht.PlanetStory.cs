@@ -1,0 +1,309 @@
+using UnityEngine;
+
+// Car Planet: Aufsteigen, Umsehen, Schranke und Polizei, Waschstraße mit Sprung, Türsteher und Aufzug.
+// Lage der Stadt wie in Fernlicht.City.cs, Darstellung in World/Fernlicht.Planet.cs, Regler in Debug/Fernlicht.PlanetTuning.cs.
+public sealed partial class Fernlicht
+{
+    const string WashedKey = "fernlicht.bikeWashed",
+        BarrierKey = "fernlicht.barrierBroken";
+    const float GateLine = -3, // Schranke, relativ zum Stadttor
+        BlockLine = 10, // ab hier hält die Polizeisperre
+        DeckHigh = 12.5f; // darüber stieße man an den Kopf des Schachts
+    static readonly Vector2 RopeSpot = new Vector2(22, 188),
+        ShaftSpot = new Vector2(22, 193.5f);
+    static readonly Rect DeckArea = new Rect(12, 196, 20, 20);
+
+    bool bikeWashed,
+        barrierBroken,
+        bikeBrakeAlt, // Hinterradbremse nach der Wäsche (X oder Shift)
+        onDeck,
+        liftArmed = true;
+    float washClock, // Zeit in der Waschstraße
+        showClock = -1, // Spiegelszene samt Hüpfern, -1 = keine
+        jumpCool,
+        barrierClock = -1, // seit dem Bruch
+        barrierShake, // Wackeln nach zu langsamem Anprall
+        liftClock = -1,
+        bouncerClock, // Musterung
+        ropeOpen,
+        planetTalk,
+        mountClock = 99,
+        lookTurn,
+        lookLift,
+        lookIdle = 99,
+        riderLean;
+    int policeLine;
+    Vector3 mountStart;
+
+    /// <summary>Spielstand: Wäsche und Schranke bleiben, geschrieben wird nur am Terminal.</summary>
+    void SavePlanet()
+    {
+        PlayerPrefs.SetInt(WashedKey, bikeWashed ? 1 : 0);
+        PlayerPrefs.SetInt(BarrierKey, barrierBroken ? 1 : 0);
+    }
+
+    void LoadPlanet(bool resume)
+    {
+        bikeWashed = resume && PlayerPrefs.GetInt(WashedKey) == 1;
+        barrierBroken = resume && PlayerPrefs.GetInt(BarrierKey) == 1;
+        CalmPlanet();
+    }
+
+    void CalmPlanet()
+    {
+        washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = riderLean = 0;
+        showClock = liftClock = -1;
+        barrierClock = barrierBroken ? 999 : -1; // längst abgesperrt
+        onDeck = false;
+        liftArmed = true;
+        mountClock = lookIdle = 99;
+    }
+
+    /// <summary>Hinterradbremse: A wie früher, nach der Wäsche springt A und gebremst wird mit X.</summary>
+    bool BikeSlides => bikeWashed ? bikeBrakeAlt : jumpHeld;
+
+    /// <summary>Die Figur sitzt gerade fest: Spiegelszene oder Aufzugfahrt.</summary>
+    bool BikeBusy => showClock >= 0 || liftClock >= 0;
+
+    float MountPart => Smooth01(Sat(mountClock / Max(.1f, cfg.mountTime)));
+
+    /// <summary>Stick und Maus drehen die Kamera um das Motorrad, die Lenkung bleibt davon unberührt.</summary>
+    void LookFromBike(float dx, float dy)
+    {
+        if (Abs(dx) + Abs(dy) < .0005f)
+            return;
+        lookIdle = 0;
+        lookTurn = Mathf.Clamp(lookTurn + dx * Mathf.Rad2Deg * cfg.bikeLookSpeed, -cfg.bikeLookYaw, cfg.bikeLookYaw);
+        lookLift = Mathf.Clamp(lookLift + dy * Mathf.Rad2Deg * cfg.bikeLookSpeed, -cfg.bikeLookUp, cfg.bikeLookUp);
+    }
+
+    /// <summary>Läuft auf dem Motorrad in jedem Schritt.</summary>
+    void TickRiding(float dt)
+    {
+        mountClock += dt;
+        lookIdle += dt;
+        wheelAngle = Mathf.Repeat(wheelAngle + bikeSpeed * dt / (.345f * cfg.vehicleScale) * Mathf.Rad2Deg, 360);
+        if (lookIdle > cfg.bikeLookWait)
+        {
+            float k = Ease(cfg.bikeLookReturn, dt);
+            lookTurn = Lerp(lookTurn, 0, k);
+            lookLift = Lerp(lookLift, 0, k);
+        }
+        riderLean = Lerp(riderLean, bikeLean, Ease(cfg.rideLag, dt));
+        jumpCool -= dt;
+        barrierShake = Max(0, barrierShake - dt);
+        if (barrierClock >= 0)
+            barrierClock += dt;
+        TickAlarm(dt);
+    }
+
+    void TickAlarm(float dt)
+    {
+        if (barrierClock < 0 || barrierClock > 900)
+            return;
+        Vector3 at = CarFloor + CitySpot(0, GateLine, 2);
+        if (barrierClock < cfg.alarmTime && Whole(barrierClock * 1.6f) != Whole((barrierClock - dt) * 1.6f))
+            SoundAt("alarm", cfg.alarmVolume, at.x, at.y, at.z);
+        float since = barrierClock - cfg.policeArrive;
+        if (since >= 0 && since < cfg.sirenTime && Whole(since / 1.4f) != Whole((since - dt) / 1.4f))
+            SoundAt("siren", cfg.sirenVolume, at.x, at.y, at.z + 8);
+    }
+
+    bool PoliceThere => barrierBroken && barrierClock >= cfg.policeArrive;
+
+    /// <summary>
+    /// Die Schranke: Mit Tempo bricht sie, darunter prallt das Motorrad ab. Die Höhe zählt nicht, ein Sprung hilft nicht.
+    /// before ist die Stelle vor diesem Schritt.
+    /// </summary>
+    void GateCheck(Vector3 before)
+    {
+        if (barrierBroken)
+            return;
+        float line = CityZ + GateLine * CityScale - .95f * cfg.vehicleScale; // das Vorderrad stößt zuerst an
+        if (bikeAt.z < line || before.z > line + .5f)
+            return;
+        if (bikeSpeed >= cfg.gateSpeed)
+        {
+            barrierBroken = true;
+            barrierClock = 0;
+            Vector3 at = CarFloor + CitySpot(0, GateLine, 1);
+            SoundAt("doorRip", 1, at.x, at.y, at.z);
+            BikeSound("magnetClang", 1);
+            BikeSmoke("ember", 24, .1f);
+            shake = Max(shake, mild ? .08f : .35f);
+            return;
+        }
+        float hit = Abs(bikeSpeed);
+        bikeAt.z = line - .05f;
+        if (hit > 1.5f)
+        {
+            bikeSpeed = -cfg.gateRecoil * Sat(hit / Max(1, cfg.gateSpeed));
+            barrierShake = cfg.gateWobble;
+            BikeSound("knock", cfg.gateThud);
+            bikeDipSpeed -= 60;
+            shake = Max(shake, mild ? 0 : .12f);
+        }
+        else
+            bikeSpeed = Min(0, bikeSpeed); // Schieben und Anstoßen helfen nicht
+    }
+
+    /// <summary>Vor der Schranke rollt das Motorrad nicht von selbst weiter, so kann man neu Anlauf nehmen.</summary>
+    bool GateHoldsCreep => !barrierBroken && bikeAt.z > CityZ - 40;
+
+    /// <summary>Nach der Wäsche: A-Taste oder Leertaste springt.</summary>
+    void BikeJump()
+    {
+        if (!jump)
+            return;
+        jump = false;
+        if (!bikeWashed || bikeAir || jumpCool > 0 || BikeBusy)
+            return;
+        BikeTakeOff(0);
+        bikeRise = cfg.jumpPower;
+        bikeSagSpeed -= 2;
+        jumpCool = cfg.jumpWait;
+        BikeSound("jet", .35f);
+        BikeSmoke("coal", 6, .07f);
+    }
+
+    /// <summary>Waschstraße, Spiegelszene, Sperre, Türsteher und Aufzug. me: Lage in der Stadt.</summary>
+    void TickPlanet(Vector2 me, float dt)
+    {
+        planetTalk -= dt;
+        TickWash(me, dt);
+        TickBouncer(me, dt);
+        TickLift(me, dt);
+        if (PoliceThere && planetTalk <= 0 && me.y < BlockLine + 14 && !onDeck && cfg.policeTalk > 0)
+        {
+            planetTalk = cfg.policeTalk;
+            Remark("police." + (1 + policeLine++ % 3), 3.5f);
+        }
+    }
+
+    void TickWash(Vector2 me, float dt)
+    {
+        if (showClock >= 0)
+        {
+            float before = showClock;
+            showClock += dt;
+            bikeSpeed = 0;
+            // Erst rollt es aus der Halle, sonst stünde die Kamera in der Wand
+            Vector3 outside = CitySpot(CityStations[CityWash].x, CityStations[CityWash].y + 9);
+            bikeAt = Vector3.MoveTowards(bikeAt, outside, 8 * dt);
+            bikeTurn = Mathf.MoveTowardsAngle(bikeTurn, 0, 120 * dt);
+            float joyAt = cfg.mirrorTime,
+                beat = .55f;
+            int hops = Whole(cfg.joyHops);
+            // Er sieht sich, dann hüpft er und dankt
+            if (before < joyAt * .55f && showClock >= joyAt * .55f)
+                Remark("bike.thanks1", 3);
+            if (before < joyAt && showClock >= joyAt)
+                Remark("bike.thanks2", 3);
+            for (int i = 0; i < hops; i++)
+                if (before < joyAt + i * beat && showClock >= joyAt + i * beat)
+                    BikeSound("cheer", cfg.joyVolume);
+            if (showClock >= joyAt + hops * beat + 1)
+            {
+                showClock = -1;
+                Remark("bike.thanks3", 4);
+            }
+            return;
+        }
+        Vector2 gap = me - CityStations[CityWash];
+        if (bikeWashed || bikeAir || Abs(gap.x) > 3 || Abs(gap.y) > 4.5f)
+        {
+            washClock = 0;
+            return;
+        }
+        float was = washClock;
+        washClock += dt;
+        bikeSpeed = Mathf.Clamp(bikeSpeed, -1.3f, 1.5f); // die Bürsten halten ihn
+        if (Whole(washClock * 2) != Whole(was * 2))
+            BikeSound("botServo", .5f);
+        if (washClock < cfg.washTime)
+            return;
+        bikeWashed = true;
+        showClock = 0;
+        washClock = 0;
+        bikeSpeed = 0;
+    }
+
+    /// <summary>Höhe des Hüpfers in der Freude.</summary>
+    float JoyLift
+    {
+        get
+        {
+            if (showClock < cfg.mirrorTime || showClock >= cfg.mirrorTime + Whole(cfg.joyHops) * .55f)
+                return 0;
+            float t = Mathf.Repeat((showClock - cfg.mirrorTime) / .55f, 1);
+            return cfg.joyHigh * (mild ? .25f : 1) * Sin(t * Mathf.PI);
+        }
+    }
+
+    void TickBouncer(Vector2 me, float dt)
+    {
+        bool near = !onDeck && (me - RopeSpot).sqrMagnitude < 60;
+        if (!near)
+        {
+            if (ropeOpen < 1)
+                bouncerClock = 0;
+            return;
+        }
+        if (!bikeWashed)
+        {
+            if (planetTalk <= 0)
+            {
+                planetTalk = 5;
+                Remark("bouncer.no", 3.5f);
+            }
+            return;
+        }
+        float before = bouncerClock;
+        bouncerClock += dt;
+        if (before <= 0 && ropeOpen <= 0)
+            Remark("bouncer.look", Max(1, cfg.bouncerTime - .5f));
+        if (bouncerClock < cfg.bouncerTime)
+            return;
+        if (ropeOpen <= 0)
+        {
+            Remark("bouncer.ok", 3);
+            BikeSound("botServo", .8f);
+        }
+        ropeOpen = Min(1, ropeOpen + dt);
+    }
+
+    void TickLift(Vector2 me, float dt)
+    {
+        bool inside = Abs(me.x - ShaftSpot.x) < 1.2f && Abs(me.y - ShaftSpot.y) < 1.2f && !bikeAir;
+        if (liftClock < 0)
+        {
+            if (!inside)
+                liftArmed |= Abs(me.y - ShaftSpot.y) > 2.2f || Abs(me.x - ShaftSpot.x) > 2.2f;
+            else if (liftArmed && bikeWashed)
+            {
+                liftClock = 0;
+                liftArmed = false;
+                bikeSpeed = 0;
+            }
+            return;
+        }
+        liftClock += dt;
+        bikeSpeed = 0;
+        float k = Smooth01(Sat(liftClock / Max(.5f, cfg.liftTime))),
+            high = (onDeck ? 1 - k : k) * DeckHigh;
+        bikeAt = CitySpot(ShaftSpot.x, ShaftSpot.y, high);
+        if (liftClock < cfg.liftTime)
+            return;
+        onDeck = !onDeck;
+        liftClock = -1;
+        // Oben geht es nach vorne aufs Deck, unten zurück zum Seil
+        bikeTurn = onDeck ? 0 : 180;
+        BikeSound("magnetClang", .5f);
+    }
+
+    /// <summary>Höhe des Aufzugkorbs über dem Boden der Stadt.</summary>
+    float CabinHigh =>
+        liftClock < 0
+            ? (onDeck ? DeckHigh : 0)
+            : (onDeck ? 1 - Smooth01(Sat(liftClock / Max(.5f, cfg.liftTime))) : Smooth01(Sat(liftClock / Max(.5f, cfg.liftTime)))) * DeckHigh;
+}

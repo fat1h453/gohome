@@ -21,19 +21,21 @@ public sealed partial class Fernlicht
         if (!Mounted)
             return;
         float sway = cfg.rideSway,
+            steer = cfg.rideTurn * bikeSteerNow,
             hunch = .34f * cfg.rideLean
                 + sway * (-.16f * bikeGas * Sat(1 - Abs(bikeSpeed) / 25) + .22f * BikeBrakeInput() * Sat(Abs(bikeSpeed) / 4) + .012f * bikeDip + .7f * bikeSag),
-            bend = sway * bikeLean * Mathf.Deg2Rad * .25f;
+            bend = sway * riderLean * Mathf.Deg2Rad * .25f;
         torsoLean.Aim(hunch, 1);
-        torsoTwist.Aim(sway * bikeSteerNow * .08f, 1);
+        torsoTwist.Aim(sway * steer * .14f, 1);
         torsoRoll.Aim(-bend, 1);
         headNod.Aim(bikeAir ? -.18f * sway : -.05f, 1);
-        headTurn.Aim(sway * bikeSteerNow * .25f, 1);
+        headTurn.Aim(sway * steer * .3f, 1);
         headTilt.Aim(bend, 1);
         for (int s = -1; s <= 1; s += 2)
         {
-            Vector3 grip = BikePoint(s * cfg.rideGripWide, cfg.rideGripHigh, cfg.rideGripFront + .04f * s * bikeSteerNow);
-            ReachFor(s, grip, 1);
+            // Die Griffe drehen mit dem Lenker um die Gabelachse
+            Vector3 grip = SteerTurn.MultiplyPoint3x4(new Vector3(s * cfg.rideGripWide, cfg.rideGripHigh, cfg.rideGripFront));
+            ReachFor(s, BikePoint(grip.x, grip.y, grip.z), MountPart);
         }
     }
 
@@ -43,19 +45,18 @@ public sealed partial class Fernlicht
         var seat = new Vector3(a, h, c);
         Quaternion untilt = Quaternion.Inverse(BikeTilt);
         float heading = bodyFace + hipTurn.at,
-            phase = Mathf.Repeat(pushClock / Max(.3f, cfg.pushBeat), 1),
-            stride = cfg.pushSpeed * Max(.3f, cfg.pushBeat) * .55f * .637f;
+            stride = Max(.3f, cfg.pushStride),
+            mounted = MountPart;
         bool halts = Abs(bikeSpeed) < .4f && !bikeAir && !BikeBurns;
         foreach (Foot leg in feet)
         {
             Vector3 target = BikePoint(.36f * leg.side, cfg.ridePegHigh, cfg.ridePegFront);
             if (bikePushing)
             {
-                // Der Fuß steht fest am Boden, während das Motorrad zurückrollt, danach holt er neu aus
-                float swing = phase < .55f ? 0 : (phase - .55f) / .45f,
-                    front = phase < .55f
-                        ? stride * (.5f * (1 - Cos(phase / .55f * Mathf.PI)) - .5f)
-                        : stride * (.5f - Smooth01(swing));
+                // Beide Beine im Wechsel: Der Standfuß bleibt genau am Boden stehen, während das Motorrad zurückrollt
+                float phase = Mathf.Repeat(pushWay / stride + (leg.side > 0 ? .5f : 0), 1),
+                    swing = phase < .5f ? 0 : (phase - .5f) * 2,
+                    front = phase < .5f ? stride * (phase - .25f) : stride * (.25f - .5f * Smooth01(swing));
                 target = BikePoint(.42f * leg.side, 0, front / cfg.vehicleScale);
                 target.y = CarFloor.y + bikeAt.y + AnkleHeight + .12f * Sin(swing * Mathf.PI);
             }
@@ -64,6 +65,9 @@ public sealed partial class Fernlicht
                 target = BikePoint(-.44f, 0, .05f);
                 target.y = CarFloor.y + bikeAt.y + AnkleHeight;
             }
+            // Beim Aufspringen hängen die Beine angezogen unter der Hüfte und finden dann die Rasten
+            Vector3 tucked = seat + Rotation(bodyFace, 0, 0) * new Vector3(.2f * leg.side, -.55f, .15f);
+            target = Vector3.Lerp(tucked, target, mounted);
             target = seat + untilt * (target - seat);
             Vector3 joint = seat + Rotation(bodyFace, 0, 0) * new Vector3(.13f * leg.side, -.05f, 0),
                 way = target - joint;

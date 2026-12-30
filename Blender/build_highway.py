@@ -1,14 +1,16 @@
-"""Baut Rostmotorrad, Motorhaube, offenen Motorraum, Highway und Grossstadt: Unity/Assets/Resources/HighwayModels.bytes.
+"""Baut Motorhaube, offenen Motorraum, Highway und Grossstadt: Unity/Assets/Resources/HighwayModels.bytes.
 
 blender --background --factory-startup --python-exit-code 3 --python Blender/build_highway.py
 Optional hinter "--": anderer Zielpfad.
 
-bikeRust gleicht motorBike aus build_vehicles.py in Ausmassen und Augenplatz (BodyOf in World/Fernlicht.CarPlanet.cs).
+Das Motorrad steht in build_planet.py.
 hwRoad reicht von z = 0 bis 12 und laesst sich nahtlos aneinanderreihen, die Fahrbahn liegt genau auf y = 0.
 cityCore hat seinen Ursprung am Boden mitten im Prachttor. Dahinter ist die Stadt befahrbar: Hinter dem Tor (z > 4.8)
-bis z = 170 liegt zwischen x = -32 und 32 nur ebener Boden auf y = 0 (CORRIDOR, LANE_END). Alles andere steht aussen.
-build_city.py benutzt die Formen aus dieser Datei fuer die Stationen der Stadt.
-Fernmodelle tragen "~" am Namen. Strasse und Stadt werden dafuer groeber gebaut, das Motorrad wird reduziert.
+bis z = 170 liegt zwischen x = -32 und 32 nur ebener Boden auf y = 0 (CORRIDOR, LANE_END). Von z = 170 bis 200 (CITY_END)
+steht dort nur der Palast mit |x| <= 16.5, daneben und dahinter ist der Boden frei befahrbar.
+Menschen gibt es hier nicht: Gewohnt wird in Tuermen aus offenen Stellplatz-Etagen (rack, helix, tree) und in Villa-Garagen.
+build_city.py und build_planet.py benutzen die Formen aus dieser Datei.
+Fernmodelle tragen "~" am Namen, Strasse und Stadt werden dafuer groeber gebaut.
 x = rechts, y = oben, z = vorne, Meter.
 """
 import os
@@ -17,7 +19,7 @@ HOME = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HOME, "build_scrapyard.py"), encoding="utf-8") as yard:
     exec(compile(yard.read().split("def dead_wheel")[0], "build_scrapyard.py", "exec"))
 
-# Sitzplaetze auf bikeRust: Hoehe der Sitzflaeche, z von Fahrer und Mitfahrer
+# Sitzplaetze auf dem Motorrad (build_planet.py): Hoehe der Sitzflaeche, z von Fahrer und Mitfahrer
 SEAT_Y, SEATS = 0.955, (-0.22, -0.70)
 
 
@@ -30,55 +32,6 @@ def over_rust(car, tones, seed):
             if all(abs(a - b) < 0.004 for a, b in zip(old, color)):
                 car.faces[i] = (points, [corroded(new, seed)(p.x * 2.2, p.y * 0.55 - 0.1, p.z * 2.2) for p in points])
                 break
-
-
-# ---------------------------------------------------------------- Rostmotorrad
-
-def bike_rust():
-    car = Car("bikeRust")
-    car.grain = 0.085
-    dull = rgb(150, 152, 146)
-    for z in (0.80, -0.80):
-        car.wheel(0, 0.345, z, 0.345, 0.095, RUST, DUST, flat=0.07 if z > 0 else 0.03)
-    car.fender(0.0001, 0.345, 0.80, 0.40, 0.10, RED, 0.62, PI - 0.3, 0.03, dull)
-    car.fender(0.0001, 0.345, -0.80, 0.40, 0.10, RED, 0.35, PI - 0.7, 0.03, RUST)
-    for s in SIDES:
-        car.tube([(s * 0.13, 0.35, 0.80), (s * 0.13, 0.72, 0.68), (s * 0.13, 1.22, 0.48)], 0.036, dull, 8)
-        car.tube([(s * 0.13, 0.35, -0.80), (s * 0.15, 0.40, -0.30), (s * 0.13, 0.46, 0.24)], 0.040, DARK_RUST, 7)
-        car.tube([(s * 0.14, 0.38, -0.74), (s * 0.15, 0.62, -0.60), (s * 0.14, 0.86, -0.50)], 0.034, dull, 7)
-        car.tube([(s * 0.13, 0.46, 0.24), (s * 0.12, 0.80, 0.02), (s * 0.12, 0.83, -0.92)], 0.026, DARK_RUST, 7)  # Rahmen unter der Bank
-        for k in range(4):
-            car.torus((s * 0.145, 0.50 + 0.075 * k, -0.665 + 0.037 * k), (0, 0.9, 0.4), 0.050, 0.013, RUST, 10, 5)
-        # Muede haengende Lenkerenden
-        drop = 0.03 if s > 0 else 0.0
-        car.tube([(s * 0.10, 1.21, 0.50), (s * 0.26, 1.225, 0.46), (s * 0.40, 1.15 - drop, 0.34)], 0.026, dull, 8)
-        car.tube([(s * 0.29, 1.21, 0.44), (s * 0.41, 1.145 - drop, 0.33)], 0.040, RUBBER, 8)
-        car.ball((s * 0.12, 0.56, 0.02), (0.13, 0.17, 0.15), STEEL, 10, 8)
-        for k in range(4):
-            car.torus((s * 0.12, 0.48 + 0.055 * k, 0.02), (0, 1, 0), 0.145, 0.012, RUST if k % 2 else dull, 14, 5)
-        car.tube([(s * 0.20, 0.50, 0.12), (s * 0.24, 0.32, 0.02), (s * 0.24, 0.31, -0.5), (s * 0.24, 0.42 if s > 0 else 0.30, -0.98)], [0.036, 0.04, 0.05, 0.062], RUST, 9)
-    # Kurzer Tank mit Beule und Deckel
-    car.loft([((0, 0.93, -0.03), 0.10, 0.09, MUSTARD), ((0, 0.96, 0.08), 0.19, 0.15, MUSTARD), ((0, 0.98, 0.24), 0.21, 0.18, MUSTARD), ((0, 1.02, 0.42), 0.13, 0.13, MUSTARD), ((0, 1.03, 0.50), 0.06, 0.06, MUSTARD)], 16)
-    car.lathe((0, 1.13, 0.20), (0, 1, 0), [(0, 0.05, dull), (0.035, 0.05, dull), (0.04, 0.0, dull)], 12)
-    # Lange Sitzbank fuer zwei: abgewetztes Leder, an den Raendern quillt Polster heraus
-    def saddle(z, h, side, y):
-        worn = soft(side * 2.0, y * 3, z * 5.5, 21)
-        if h > 0.6 and worn > 0.52:
-            return rgb(206, 188, 142)
-        return mix(LEATHER, COAL, 0.45) if h < 0.35 else mix(LEATHER, DUST, 0.25) if worn > 0.2 else LEATHER
-    car.hull([(-1.00, 0.90, SEAT_Y + 0.025, 0.11, 0.10), (-0.92, 0.85, SEAT_Y + 0.02, 0.165, 0.155), (-0.70, 0.845, SEAT_Y, 0.18, 0.165), (-0.46, 0.845, SEAT_Y + 0.012, 0.18, 0.165), (-0.22, 0.845, SEAT_Y, 0.17, 0.155), (-0.02, 0.86, SEAT_Y + 0.01, 0.13, 0.115)], saddle, 26, 0.5, 0.06)
-    car.stitches([(-0.15, SEAT_Y + 0.017, -0.46), (0, SEAT_Y + 0.017, -0.46), (0.15, SEAT_Y + 0.017, -0.46)], CREAM, 0.005, 0.04)
-    car.tube([(-0.14, 0.87, -0.90), (-0.12, 1.02, -1.03), (0.12, 1.00, -1.03), (0.14, 0.87, -0.90)], 0.018, dull, 6)  # Haltebuegel
-    # Traurige Lampe mit Rostring, die Augen setzt das Spiel davor
-    car.lamp((0, 1.02, 0.66), 0.17, RED, DARK_RUST, deep=0.11)
-    car.box((0.02, 0.72, -0.92), (0.22, 0.05, 0.10), DARK_RUST, (0, 0, 0.16))
-    car.ball((0.02, 0.76, -1.0), (0.06, 0.05, 0.04), rgb(126, 52, 38), 8, 5)
-    # Lose Kabel, Staender und angenietetes Flickblech
-    car.tube([(0.10, 1.06, 0.50), (0.24, 0.86, 0.52), (0.20, 0.66, 0.30), (0.10, 0.62, 0.12)], 0.011, TEAL, 5)
-    car.tube([(-0.10, 1.10, 0.52), (-0.22, 0.92, 0.48), (-0.20, 0.72, 0.62)], 0.010, MUSTARD, 5)
-    car.tube([(-0.14, 0.40, -0.10), (-0.26, 0.20, -0.16), (-0.34, 0.03, -0.20)], 0.018, STEEL, 6)
-    car.sheet_metal(1, 0.98, 0.22, 0.17, 0.12, 0, True)
-    over_rust(car, ((RED, rgb(168, 78, 62)), (MUSTARD, rgb(196, 146, 74)), (dull, rgb(150, 152, 146))), 6)
 
 
 # ---------------------------------------------------------------- Motorhaube
@@ -326,7 +279,7 @@ def hw_lamp():
 NIGHT, OCEAN, PLUM, JADE, WINE = rgb(38, 58, 104), rgb(26, 92, 116), rgb(84, 56, 112), rgb(30, 104, 98), rgb(112, 46, 74)
 HONEY, ROSE, IVORY = rgb(206, 150, 96), rgb(186, 108, 98), rgb(222, 200, 168)
 CORRIDOR, LANE_END, CITY_END = 32.0, 170.0, 200.0  # frei befahrbar: |x| < CORRIDOR, z bis LANE_END
-REAR = False  # Fenster auch auf der Rueckseite: nur in der vorderen Reihe, die sieht man beim Blick zurueck
+REAR = False  # Fenster auch auf der Rueckseite
 
 
 def windows(city, quad, centre, cell, floor, rng, lit=0.72):
@@ -389,91 +342,291 @@ def dome(city, x, y, z, r, high, seg=16, tones=(GOLD, DEEPGOLD)):
     city.turned((x, y, z), [(high * math.sin(PI / 2 * j / rows), r * math.cos(PI / 2 * j / rows), ribs) for j in range(rows + 1)], seg)
 
 
-def deco(city, x, z, w, d, high, tone, seed, sight=0.0):
-    """Abgetreppter Art-deco-Turm mit goldenen Gesimsen, Ecklisenen und Spitze."""
-    rng, y = random.Random(seed), 0.25
-    neon = (GLOW, PINK, HOT)[seed % 3]
-    body = high * 0.86
-    for i, (part, k) in enumerate(((0.52, 1.0), (0.27, 0.76), (0.21, 0.52))):
-        ring, up = rect(x, z, w * k, d * k), body * part
-        storey(city, ring, ring, y, y + up, tone, rng, sight=sight)
-        if not FAR and y + up > sight:
-            for p, q in [e for k, e in enumerate(ring) if (k < 2 or REAR) and (k < 2 or abs(e[0]) < abs(x))]:  # goldene Kanten vorne und zur Allee
-                city.block((p, y + up / 2, q), (0.36, up, 0.36), GOLD)
-        y += up
-        band(city, ring, y - 0.5, 0.5, 0.45, GOLD)
-        if i < 2:
-            inner = rect(x, z, w * (0.76, 0.52)[i], d * (0.76, 0.52)[i])
-            band(city, inner, y + 0.4, 0.35, 0.25, neon)
-    spire(city, x, y, z, high - y, w * 0.34)
+# Lacke der Bewohner, FLOOR = Hoehe einer Stellplatz-Etage, TALL in der hinteren Reihe
+COATS = (rgb(214, 66, 50), rgb(44, 122, 128), rgb(240, 172, 58), rgb(236, 226, 206), rgb(120, 74, 160), rgb(242, 132, 160), rgb(70, 110, 190), rgb(96, 160, 110))
+FLOOR, TALL = 3.3, 4.0
 
 
-def drum(city, x, z, r, high, tone, seed, sight=0.0):
-    """Runder Glasturm mit Neonringen und goldener Kuppel."""
-    rng, n = random.Random(seed), LOW_POLY(12, 8)
-    cap = r * 0.95
-    top = high - cap - r * 0.7
-    ring = oval(x, z, r, r, n)
-    neon = (PINK, GLOW, HOT)[seed % 3]
-    storey(city, ring, ring, 0.25, top, tone, rng, cell=1.9, top=False, sight=sight)
-    for k in range(1, 4):
-        y = top * k / 3 - (0.6 if k == 3 else 0)
-        if y > sight:
-            band(city, ring, y, 0.45, 0.35, GOLD if k == 3 else neon)
-    dome(city, x, top, z, r * 0.94, cap, 12)
-    spire(city, x, top + cap * 0.97, z, r * 0.7, 0.35)
+def small_car(city, x, y, z, turn, tone, less=0, kind=0):
+    """Geparkter Bewohner, 3.4 lang, Front nach +z (bei turn 0). less: 0 = ganz, 1 = ohne Heck, 2 = nur Gesicht."""
+    c, s = math.cos(turn), math.sin(turn)
+    at = lambda u, h, v: (x + u * c + v * s, y + h, z - u * s + v * c)
+    a, nose, deck, roof = 0.78, (0.72, 0.86, 0.60)[kind], (0.84, 0.95, 0.74)[kind], (1.38, 1.80, 1.12)[kind]
+    dark = mix(tone, INK, 0.35)
+    city.face([at(-a, 0.2, 1.7), at(a, 0.2, 1.7), at(a, nose, 1.7), at(-a, nose, 1.7)], tone)
+    if less == 2:
+        city.face([at(-0.6, 0.45, 1.75), at(0.6, 0.45, 1.75), at(0.6, 0.66, 1.75), at(-0.6, 0.66, 1.75)], HOT)
+        if not FAR:
+            city.face([at(-a * 0.92, deck - 0.2, 1.2), at(a * 0.92, deck - 0.2, 1.2), at(a * 0.7, roof, 0.6), at(-a * 0.7, roof, 0.6)], SHINE_GLASS)
+        return
+    front, back = (0.95, 1.35, 0.7)[kind], -1.5 if kind == 1 else -1.0
+    for q in SIDES:
+        city.face([at(q * a, 0.2, -1.7), at(q * a, 0.2, 1.7), at(q * a, nose, 1.7), at(q * a, deck, -1.7)], [dark, dark, tone, tone])
+        city.face([at(q * a * 0.92, deck, back - 0.3), at(q * a * 0.92, deck - 0.05, front), at(q * a * 0.72, roof, front - 0.55), at(q * a * 0.72, roof, back)], GLASS)
+        if not less:
+            city.face([at(q * 0.52 - 0.17, 0.42, 1.74), at(q * 0.52 + 0.17, 0.42, 1.74), at(q * 0.52 + 0.17, 0.66, 1.74), at(q * 0.52 - 0.17, 0.66, 1.74)], HOT)
+            for v in (-1.05, 1.05):
+                city.face([at(q * (a + 0.03), 0, v - 0.34), at(q * (a + 0.03), 0, v + 0.34), at(q * (a + 0.03), 0.46, v + 0.24), at(q * (a + 0.03), 0.46, v - 0.24)], COAL)
+    if less:
+        city.face([at(-0.6, 0.45, 1.75), at(0.6, 0.45, 1.75), at(0.6, 0.66, 1.75), at(-0.6, 0.66, 1.75)], HOT)
+    city.face([at(-a, nose, 1.7), at(a, nose, 1.7), at(a, deck, -1.7), at(-a, deck, -1.7)], tone)
+    city.face([at(-a * 0.92, deck - 0.05, front), at(a * 0.92, deck - 0.05, front), at(a * 0.72, roof, front - 0.55), at(-a * 0.72, roof, front - 0.55)], SHINE_GLASS)
+    city.face([at(-a * 0.72, roof, front - 0.55), at(a * 0.72, roof, front - 0.55), at(a * 0.72, roof, back), at(-a * 0.72, roof, back)], tone)
+    if not less:
+        city.face([at(-a, 0.2, -1.7), at(a, 0.2, -1.7), at(a, deck, -1.7), at(-a, deck, -1.7)], dark)
 
 
-def twist(city, x, z, w, high, tone, seed, sight=0.0):
-    """Verdrehter Glasturm, die Kanten laufen als Neonlinien nach oben."""
-    rng, parts = random.Random(seed), LOW_POLY(7, 4)
-    neon = (GLOW, HOT, PINK)[seed % 3]
-    rings = [rect(x, z, w * (1 - 0.30 * k / parts), w * (1 - 0.30 * k / parts), 0.10 + 1.1 * k / parts) for k in range(parts + 1)]
-    ys = [0.25 + (high - 3.25) * k / parts for k in range(parts + 1)]
-    for k in range(parts):
-        storey(city, rings[k], rings[k + 1], ys[k], ys[k + 1], tone, rng, top=k == parts - 1, sight=sight)
-        for c in range(4):
-            p, q = grow(rings[k], 0.10)[c], grow(rings[k + 1], 0.10)[c]
-            if not FAR and min(p[1], q[1]) < z + w * 0.8 and ys[k + 1] > sight:
-                way = 0.16
-                for e in ((way, 0), (0, way)):
-                    city.face([(p[0] - e[0], ys[k], p[1] - e[1]), (p[0] + e[0], ys[k], p[1] + e[1]), (q[0] + e[0], ys[k + 1], q[1] + e[1]), (q[0] - e[0], ys[k + 1], q[1] - e[1])], neon)
-    band(city, rings[-1], ys[-1] - 0.3, 0.6, 0.4, GOLD)
-    spire(city, x, ys[-1] + 0.3, z, high - ys[-1] - 0.3, w * 0.22)
+def resident(city, x, y, z, turn, rng, less):
+    """Stellplatz: meistens belegt. Der Zufall laeuft in nah und fern gleich, damit beide Fassungen zusammenpassen."""
+    here, tone, kind = rng.random() < 0.80, COATS[rng.randrange(len(COATS))], (0, 0, 1, 2)[rng.randrange(4)]
+    if here:
+        small_car(city, x, y, z, turn, tone, 2 if FAR else less, kind)
 
 
-def sail(city, x, z, w, d, high, tone, seed, sight=0.0):
-    """Segelfoermiger Turm: Das Dach faellt schraeg ab, eine goldene Kante laeuft darueber."""
-    rng, s = random.Random(seed), 1 if x < 0 else -1
-    knee = high * 0.68
-    ring = rect(x, z, w, d)
-    storey(city, ring, ring, 0.25, knee, tone, rng, top=False, sight=sight)
-    a, b = x - s * w, x + s * w  # aussen niedrig, zur Mitte hin hoch
-    steps = LOW_POLY(5, 2)
-    curve = [(a + (b - a) * k / steps, knee + (high - knee) * (k / steps) ** 1.7) for k in range(steps + 1)]
-    for f in (-d, d):
-        for (x0, y0), (x1, y1) in zip(curve, curve[1:]):
-            city.face([(x0, knee, z + f), (x1, knee, z + f), (x1, y1, z + f), (x0, y0, z + f)], mix(tone, SHINE_GLASS, 0.30))
-    city.face([(b, knee, z - d), (b, high, z - d), (b, high, z + d), (b, knee, z + d)], mix(tone, SHINE_GLASS, 0.15))
-    windows(city, [(b, knee, z - d), (b, knee, z + d), (b, high - 0.8, z + d), (b, high - 0.8, z - d)], (x, z), 1.9, 2.7, rng)
-    for (x0, y0), (x1, y1) in zip(curve, curve[1:]):
-        city.face([(x0, y0, z - d), (x1, y1, z - d), (x1, y1, z + d), (x0, y0, z + d)], GOLD)
-        city.face([(x0, y0 - 0.5, z - d - 0.12), (x1, y1 - 0.5, z - d - 0.12), (x1, y1, z - d - 0.12), (x0, y0, z - d - 0.12)], GOLD)
-    # Bullaugenreihe unter dem Schwung
-    for k in range(1, steps):
-        px, py = curve[k]
-        for y in range(int(knee) + 1, int(py) - 1, LOW_POLY(3, 5)):
-            city.face([(px - 0.5, y, z - d - 0.08), (px + 0.5, y, z - d - 0.08), (px + 0.5, y + 1.4, z - d - 0.08), (px - 0.5, y + 1.4, z - d - 0.08)], AMBER)
-    band(city, ring, knee - 0.3, 0.35, 0.2, GLOW if seed % 2 else PINK)
+def slab(city, ring, y, tone, neon, top=False):
+    """Etagendecke mit Bordstein und Neonkante, Oberkante bei y. Von unten leuchtet sie warm."""
+    edge = mix(tone, MARBLE, 0.35)
+    city.prism(ring, ring, y - 0.35, y + 0.18, neon if FAR else edge, edge)
+    if not FAR:
+        out = grow(ring, 0.07)
+        for k in range(len(ring)):
+            if y < 20 or out[k][1] + out[(k + 1) % len(ring)][1] > -0.1:  # hoch oben nur zur Schauseite
+                m = (k + 1) % len(ring)
+                city.face([(out[k][0], y - 0.20, out[k][1]), (out[m][0], y - 0.20, out[m][1]), (out[m][0], y - 0.06, out[m][1]), (out[k][0], y - 0.06, out[k][1])], neon)
+        if y < 9 or top:
+            city.face([(x, y, z) for x, z in ring], mix(tone, INK, 0.45))
+    city.face([(x, y - 0.35, z) for x, z in ring], mix(AMBER, tone, 0.35))
 
 
-def saucer(city, x, z, r, high, seed):
-    """Aussichtsturm: schlanker Schaft, oben eine Untertasse mit Restaurant."""
+def turn_ring(ring, a):
+    c, s = math.cos(a), math.sin(a)
+    return [(x * c + z * s, z * c - x * s) for x, z in ring]
+
+
+def rotor_sign(city, x, y, z, r):
+    """Landeplatz auf dem Dach: Ring mit Rotorkreuz."""
     n = LOW_POLY(14, 8)
-    at = high * 0.76
-    city.turned((x, 0.25, z), [(0, r * 0.62, MARBLE), (at * 0.35, r * 0.26, MARBLE), (at * 0.75, r * 0.22, MARBLE), (at, r * 0.40, MARBLE)], LOW_POLY(8, 5))
-    city.turned((x, at, z), [(0, r * 0.35, DEEPGOLD), (1.0, r * 1.15, GOLD), (1.5, r * 1.22, GLOW), (1.9, r * 1.18, lambda k: AMBER if k % 3 else OCEAN), (3.2, r * 1.02, GOLD), (3.6, r * 1.05, MARBLE), (4.8, r * 0.45, GOLD), (5.4, r * 0.2, GOLD), (5.5, 0, GOLD)], n)
-    spire(city, x, at + 5.2, z, high - at - 5.2, 0.45)
+    city.turned((x, y, z), [(0, r, MARBLE), (0.25, r * 1.06, GOLD), (0.27, r * 0.86, HOT), (0.27, r * 0.78, NIGHT), (0.27, 0, NIGHT)], n)
+    for a in (0.6, 0.6 + PI / 2):
+        city.face([(p, y + 0.30, q) for p, q in rect(x, z, r * 0.62, r * 0.09, a)], MARBLE)
+
+
+def rack(city, w, d, high, tone, neon, seed, sight=0.0, sides=(1, 1, 1, 0), twist_=0.0, step=0, lift=1, ramp=-1, less=0, roof="spire", storey_=FLOOR):
+    """Appartement-Turm aus offenen Stellplatz-Etagen, Mitte im Ursprung, Schauseite +z.
+
+    w, d: halbe Breite und Tiefe. sides: belegte Seiten (+z, -x, +x, -z). twist_: Drehung je Etage, step: Absatz alle step Etagen.
+    lift/ramp: Seite (-1, 1) mit glaesernem Lift oder Zickzack-Rampe, 0 = keine. Unter sight verdecken ihn andere Haeuser."""
+    rng = random.Random(seed)
+    floors = max(3, int((high - 3.0) / storey_))
+    size = lambda i: 1.0 if not step else 1.0 - 0.16 * min(2, i // step)
+    for i in range(floors + 1):
+        y, k, a = 0.25 + storey_ * i, size(max(0, i - 1)), twist_ * i
+        hw, hd = w * k, d * k
+        hidden = y + storey_ < sight
+        if i and not hidden:
+            slab(city, turn_ring(rect(0, 0, hw, hd), a), y, tone, neon, i == floors or step and i % step == 0)
+        if i == floors:
+            break
+        k = size(i)
+        hw, hd = w * k, d * k
+        # Kern mit warm beleuchteter Rueckwand der Stellplaetze
+        back = -(hd - 3.9) if sides[3] else -(hd - 0.3)
+        cx, cz = max(0.9, hw - 3.9), max(back + 0.6, hd - 3.9)
+        core = turn_ring([(-cx, back), (cx, back), (cx, cz), (-cx, cz)], a)
+        light = (AMBER, mix(AMBER, ROSE, 0.45), AMBER, mix(AMBER, GLOW, 0.35))[(i + seed) % 4]
+        if hidden:
+            city.prism(turn_ring(rect(0, 0, hw, hd), a), turn_ring(rect(0, 0, hw, hd), a), y, y + storey_, mix(tone, INK, 0.5), mix(tone, INK, 0.4))
+            continue
+        city.prism(core, core, y, y + storey_ - 0.35, mix(light, tone, 0.55), light)
+        def park(x, z, turn, gone=False):
+            p = turn_ring([(x, z)], a)[0]
+            if gone:
+                rng.random(), rng.randrange(8), rng.randrange(4)
+            else:
+                resident(city, p[0], y, p[1], turn + a, rng, max(less, 2 if y > 10 else 1 if y > 6 else 0))
+        cells = max(2, int(2 * hw / 2.6))
+        for on, z, way in ((sides[0], hd - 1.95, 0.0), (sides[3], 1.95 - hd, PI)):
+            for q in range(cells if on else 0):
+                park(-hw + 2 * hw * (q + 0.5) / cells, z, way)
+        low, top = (3.9 - hd if sides[3] else 0.2 - hd), hd - 3.9
+        side_cells = max(1, int((top - low) / 2.3))
+        for on, s in ((sides[1], -1), (sides[2], 1)):
+            for q in range(side_cells if on and not (FAR and less) else 0):
+                park(s * (hw - 1.95), low + (top - low) * (q + 0.5) / side_cells, s * PI / 2)
+        # Eckstuetzen, bei gedrehten Etagen als schraege Neonlinien
+        for e, (p, q) in enumerate(zip(turn_ring(rect(0, 0, hw - 0.2, hd - 0.2), a), turn_ring(rect(0, 0, w * size(i) - 0.2, d * size(i) - 0.2), a + twist_))):
+            if FAR or sides[3] == 0 and e < 2:
+                continue
+            o = 0.13
+            for f in ((o, 0), (0, o)):
+                city.face([(p[0] - f[0], y, p[1] - f[1]), (p[0] + f[0], y, p[1] + f[1]), (q[0] + f[0], y + storey_, q[1] + f[1]), (q[0] - f[0], y + storey_, q[1] - f[1])], neon if twist_ else GOLD)
+        if ramp and not step:  # Zickzack-Rampe aussen
+            x0, x1 = ramp * (hw + 0.05), ramp * (hw + 1.75)
+            z0, z1 = (hd - 0.4, 0.6 - hd) if i % 2 else (0.6 - hd, hd - 0.4)
+            city.face([(x0, y, z0), (x1, y, z0), (x1, y + storey_, z1), (x0, y + storey_, z1)], mix(tone, MARBLE, 0.5))
+            city.face([(x1, y - 0.3, z0), (x1, y + 0.35, z0), (x1, y + storey_ + 0.35, z1), (x1, y + storey_ - 0.3, z1)], neon)
+            if not FAR and i % 3 == seed % 3:
+                t = 0.5
+                small_car(city, (x0 + x1) / 2, y + storey_ * t - 0.1, 0, PI if z1 < z0 else 0, COATS[(seed + i) % 8], min(1, max(less, 1)), 0)
+    y = 0.25 + storey_ * floors
+    if lift and not twist_ and not step:  # glaeserner Lift mit Kabine
+        x0, x1, z0, z1 = lift * (w + 0.1), lift * (w + 1.85), d - 4.2, d - 0.4
+        for x in (x0, x1):
+            for z in (z0, z1):
+                city.prism(rect(x, z, 0.09, 0.09), rect(x, z, 0.09, 0.09), 0.25, y + 0.6, GOLD, GOLD)
+        for i in range(1, floors + 1) if not FAR else (floors,):
+            h = 0.25 + storey_ * i
+            city.face([(x1, h - 0.16, z0), (x1, h - 0.16, z1), (x1, h + 0.05, z1), (x1, h + 0.05, z0)], GLOW)
+            city.face([(x0, h - 0.16, z1), (x1, h - 0.16, z1), (x1, h + 0.05, z1), (x0, h + 0.05, z1)], GLOW)
+        at = 0.25 + storey_ * (1 + seed % max(1, floors - 1))
+        cab = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+        city.prism(cab, cab, at - 0.2, at + 0.1, HOT, HOT, WINE)
+        city.prism(cab, cab, at + 2.3, at + 2.5, HOT, HOT, GOLD)
+        small_car(city, (x0 + x1) / 2, at + 0.1, d - 2.2, 0, COATS[seed % 8], 2 if FAR else 1, 0)
+    # Dach
+    k, a = size(floors - 1), twist_ * floors
+    if roof == "pad":
+        rotor_sign(city, 0, y + 0.18, 0, min(w, d) * k * 0.80)
+    elif roof == "wheel":  # grosses Rad als Wahrzeichen
+        r = min(w, d) * k * 0.62
+        c = (0, y + r + 0.3, 0)
+        n = LOW_POLY(16, 10)
+        at = lambda q, e, z: (e * math.cos(TAU * q / n), c[1] + e * math.sin(TAU * q / n), z)
+        for q in range(n):
+            for z in (-0.35, 0.35):
+                city.face([at(q, r, z), at(q + 1, r, z), at(q + 1, r * 0.70, z), at(q, r * 0.70, z)], COAL)
+                city.face([at(q, r * 0.70, z), at(q + 1, r * 0.70, z), at(q + 1, r * 0.58, z), at(q, r * 0.58, z)], neon)
+            city.face([at(q, r, -0.35), at(q + 1, r, -0.35), at(q + 1, r, 0.35), at(q, r, 0.35)], COAL)
+        for q in range(3):
+            e = Vector((math.cos(PI * q / 3 + 0.3), math.sin(PI * q / 3 + 0.3), 0)) * r * 0.62
+            u = Vector((-e.y, e.x, 0)) * 0.10
+            m = Vector(c)
+            city.face([m - e - u, m + e - u, m + e + u, m - e + u], GOLD)
+    elif roof == "dome":
+        dome(city, 0, y + 0.18, 0, min(w, d) * k * 0.86, min(w, d) * k * 0.7, 12)
+        spire(city, 0, y + min(w, d) * k * 0.7, 0, 3.0, 0.3)
+    else:
+        ring = turn_ring(rect(0, 0, w * k * 0.5, d * k * 0.5), a)
+        city.prism(ring, ring, y + 0.18, y + 1.6, neon, neon, GOLD)
+        spire(city, 0, y + 1.6, 0, max(2.0, high - y - 1.6), w * k * 0.26)
+
+
+def helix(city, r, high, tone, neon, seed, sight=0.0, all_round=False, less=0, storey_=FLOOR):
+    """Runder Turm: Eine Wendelrampe laeuft aussen um die Etagen, die Bewohner stehen im Kreis mit der Front nach aussen."""
+    rng, n = random.Random(seed), LOW_POLY(12, 8)
+    floors = max(3, int((high - 4.0) / storey_))
+    ring, core = oval(0, 0, r, r, n, PI / n), oval(0, 0, max(0.9, r - 3.85), max(0.9, r - 3.85), LOW_POLY(8, 5))
+    for i in range(floors + 1):
+        y = 0.25 + storey_ * i
+        hidden = y + storey_ < sight
+        if i and not hidden:
+            slab(city, ring, y, tone, neon, i == floors)
+        if i == floors:
+            break
+        if hidden:
+            city.prism(ring, ring, y, y + storey_, mix(tone, INK, 0.5), mix(tone, INK, 0.4))
+            continue
+        light = (AMBER, mix(AMBER, GLOW, 0.35), mix(AMBER, ROSE, 0.45))[(i + seed) % 3]
+        city.prism(core, core, y, y + storey_ - 0.35, mix(light, tone, 0.55), light)
+        cells = int(TAU * r / 3.0)
+        for q in range(cells):
+            a = TAU * q / cells + 0.25 * i
+            if not all_round and math.cos(a) < (0.2 if FAR else -0.1 if less else -0.35):
+                continue
+            resident(city, (r - 1.9) * math.sin(a), y, (r - 1.9) * math.cos(a), a, rng, max(less, 2 if y > 10 else 1 if y > 6 else 0))
+        # Wendel
+        for q in range(n):
+            a, b = TAU * q / n, TAU * (q + 1) / n
+            if not all_round and math.cos((a + b) / 2) < (-0.1 if FAR or less else -0.5):
+                continue
+            p, h = lambda t, e: (e * math.sin(t), e * math.cos(t)), lambda t: y + storey_ * t / TAU
+            (x0, z0), (x1, z1), (x2, z2), (x3, z3) = p(a, r), p(b, r), p(b, r + 1.0), p(a, r + 1.0)
+            if not FAR and not less:
+                city.face([(x0, h(a), z0), (x1, h(b), z1), (x2, h(b), z2), (x3, h(a), z3)], mix(tone, MARBLE, 0.45))
+            city.face([(x3, h(a) - 0.12, z3), (x2, h(b) - 0.12, z2), (x2, h(b) + 0.30, z2), (x3, h(a) + 0.30, z3)], neon)
+    y = 0.25 + storey_ * floors
+    dome(city, 0, y + 0.18, 0, r * 0.80, r * 0.72, 12)
+    spire(city, 0, y + r * 0.72, 0, max(2.5, high - y - r * 0.72), 0.35)
+
+
+def tree(city, r, high, seed, all_round=False):
+    """Parkbaum: glaeserner Liftstamm, daran offene Teller mit Bewohnern unter freiem Himmel."""
+    rng, n = random.Random(seed), LOW_POLY(14, 8)
+    stem = oval(0, 0, 1.25, 1.25, LOW_POLY(8, 5))
+    city.prism(oval(0, 0, 2.4, 2.4, len(stem)), stem, 0.25, 3.0, DEEPGOLD, GOLD)
+    city.prism(stem, stem, 3.0, high - 5, OCEAN, SHINE_GLASS)
+    levels = 5
+    for i in range(levels):
+        y, e = 6.0 + (high - 13.0) * i / (levels - 1), r * (1.0, 0.86, 1.0, 0.80, 0.66)[i]
+        neon = (GLOW, PINK, HOT)[(i + seed) % 3]
+        city.turned((0, y, 0), [(-1.6, 1.2, DEEPGOLD), (-0.5, e * 0.9, mix(AMBER, ROSE, 0.3)), (-0.15, e, neon), (0.12, e, GOLD), (0.12, 1.2, mix(PLUM, INK, 0.2))], n)
+        cells = int(TAU * e / 2.9)
+        for q in range(cells):
+            a = TAU * q / cells + 0.4 * i
+            if not all_round and math.cos(a) < (0 if FAR else -0.45):
+                continue
+            if e > 3.2:
+                resident(city, (e - 1.8) * math.sin(a), y + 0.12, (e - 1.8) * math.cos(a), a, rng, 2 if y > 14 else 1)
+    city.turned((0, high - 5, 0), [(0, 1.25, GOLD), (0.6, 2.2, HOT), (1.0, 2.2, GOLD), (1.8, 0.8, GOLD), (2.2, 0, GOLD)], n)
+    spire(city, 0, high - 3.2, 0, 3.2, 0.3)
+
+
+def villa(city, tone, neon, seed):
+    """Villa-Garage: x -5 bis 5, z -3.5 bis 3.5, 6 m hoch, Schauseite +z. Unten zwei Tore, oben Salon, daneben Sonnendeck mit Rampe."""
+    wall, dark, trim = mix(tone, MARBLE, 0.55), mix(tone, INK, 0.45), GOLD
+    city.block((0, 0.12, 0), (10, 0.24, 7), MARBLE, mix(MARBLE, PLUM, 0.12))
+    # Erdgeschoss: Waende, dazwischen ein offenes und ein geschlossenes Tor
+    for x, w in ((-4.55, 0.5), (-0.95, 0.5), (2.65, 0.5)):
+        city.block((x, 1.6, 0.1), (w, 2.72, 6.0), wall)
+    city.face([(-4.4, 0.24, -2.9), (2.6, 0.24, -2.9), (2.6, 2.96, -2.9), (-4.4, 2.96, -2.9)], AMBER)
+    city.block((-0.95, 3.12, 0), (8.3, 0.34, 6.6), trim, MARBLE, floor=True)
+    small_car(city, -2.75, 0.24, 0.7, 0, COATS[seed % 8], 2 if FAR else 0, 0)
+    for k in range(LOW_POLY(5, 1)):
+        n = LOW_POLY(5, 1)
+        y0, y1 = 0.24 + 2.6 * k / n, 0.24 + 2.6 * (k + 1) / n
+        city.face([(-0.7, y0, 2.6), (2.4, y0, 2.6), (2.4, y1 - 0.06, 2.6 + 0.05), (-0.7, y1 - 0.06, 2.6 + 0.05)], [mix(tone, INK, 0.15), mix(tone, INK, 0.15), tone, tone])
+    # Bullauge im Tor
+    city.lathe((0.85, 1.75, 2.66), (0, 0, 1), [(0, 0.52, trim), (0.08, 0.50, trim), (0.05, 0.38, HOT), (0.05, 0, HOT)], LOW_POLY(12, 6))
+    # Obergeschoss mit gerundeter Front und Reifenfenster
+    n = LOW_POLY(5, 2)
+    front = [(-4.6, -3.1), (-4.6, 1.4)] + [(-3.1 - 1.5 * math.cos(PI / 2 * k / n), 1.4 + 1.5 * math.sin(PI / 2 * k / n)) for k in range(1, n + 1)] + [(1.3, 2.9), (1.3, -3.1)]
+    city.prism(front, front, 3.29, 5.45, mix(wall, dark, 0.35), wall)
+    lid = grow(front, 0.35)
+    city.prism(lid, lid, 5.45, 5.75, trim, trim, mix(tone, INK, 0.25))
+    city.prism(grow(front, 0.38), grow(front, 0.38), 5.53, 5.63, neon, neon)
+    if not FAR:
+        city.face([(x, 5.45, z) for x, z in lid], dark)
+    city.lathe((-1.3, 4.38, 2.92), (0, 0, 1), [(0, 0.98, COAL), (0.16, 0.94, COAL), (0.16, 0.74, trim), (0.08, 0.68, AMBER), (0.08, 0, HOT)], LOW_POLY(16, 8))
+    for a in () if FAR else (0.4, 0.4 + PI / 3, 0.4 + 2 * PI / 3):
+        u, v = Vector((math.cos(a), math.sin(a), 0)) * 0.72, Vector((-math.sin(a), math.cos(a), 0)) * 0.045
+        m = Vector((-1.3, 4.38, 3.05))
+        city.face([m - u - v, m + u - v, m + u + v, m - u + v], trim)
+    for s, x in ((-1, -4.63), (1, 1.33)):  # Seitenfenster
+        city.face([(x, 3.8, -2.2), (x, 3.8, 0.8), (x, 4.95, 0.8), (x, 4.95, -2.2)], AMBER)
+    # Auspuff als Kamin
+    city.turned((-3.4, 5.75, -1.8), [(0, 0.24, CHROME), (0.16, 0.24, CHROME), (0.25, 0.30, COAL), (0.25, 0, COAL)], LOW_POLY(8, 5))
+    # Sonnendeck auf der rechten Seite, dahinter die Rampe nach oben
+    city.block((3.05, 3.22, -0.2), (3.5, 0.20, 5.6), MARBLE, mix(ROSE, MARBLE, 0.5), floor=True)
+    city.block((4.72, 1.7, -0.2), (0.22, 2.9, 0.22), trim)
+    city.block((4.72, 1.7, 2.3), (0.22, 2.9, 0.22), trim)
+    city.face([(2.95, 0.24, 3.3), (4.55, 0.24, 3.3), (4.55, 3.32, -2.9), (2.95, 3.32, -2.9)], mix(dark, MARBLE, 0.35))
+    city.face([(4.57, 0.02, 3.3), (4.57, 0.46, 3.3), (4.57, 3.54, -2.9), (4.57, 3.02, -2.9)], neon)
+    if FAR:
+        return
+    small_car(city, 3.2, 3.32, 0.9, 0.5, COATS[(seed + 3) % 8], 1, 2)
+    city.turned((4.3, 3.32, -0.6), [(0, 0.04, trim), (2.0, 0.04, trim)], 5)  # Sonnenschirm
+    city.turned((4.3, 5.1, -0.6), [(0, 0.95, lambda k: (PINK, MARBLE)[k % 2]), (0.45, 0, lambda k: PINK)], 10)
+    for x in (1.6, 4.7):  # Gelaender vorne
+        city.block((x, 3.62, 2.5), (0.07, 0.6, 0.07), trim)
+    city.block((3.15, 3.92, 2.5), (3.2, 0.07, 0.07), trim)
+
+
+def put(city, first, x, z, turn):
+    """Dreht alles ab Flaeche first um die Hochachse und stellt es an seinen Platz."""
+    c, s = math.cos(turn), math.sin(turn)
+    for points, _ in city.faces[first:]:
+        for p in points:
+            p.x, p.z = p.x * c + p.z * s + x, p.z * c - p.x * s + z
 
 
 def gate(city):
@@ -529,6 +682,7 @@ def gate(city):
 
 def palace(city):
     """Kuppelpalast am Ende der Allee, Blickpunkt durch das Tor. Gebaut um den Ursprung, dann vergroessert und verschoben."""
+    global REAR
     first, x, z, rng = len(city.faces), 0, 0, random.Random(77)
     for k in range(LOW_POLY(3, 1)):
         city.block((x, 0.3 + 0.5 * k, z - 0.5), (22 - 1.4 * k, 0.6, 15 - 1.4 * k), MARBLE)
@@ -549,17 +703,14 @@ def palace(city):
     for s in SIDES:
         dome(city, s * 7.4, 12.4, z - 2.6, 1.9, 2.4, 12)
         spire(city, s * 7.4, 14.7, z - 2.6, 2.4, 0.22)
+    REAR, dice = True, random.Random(78)  # Seiten und Rueckseite sieht man beim Umrunden
+    windows(city, [(8.4, 2.4, z + 6.1), (-8.4, 2.4, z + 6.1), (-8.4, 11, z + 6.1), (8.4, 11, z + 6.1)], (x, z), 1.5, 1.9, dice, 0.95)
+    for s in SIDES:
+        windows(city, [(s * 9, 2.4, z - 4.5), (s * 9, 2.4, z + 5.5), (s * 9, 11, z + 5.5), (s * 9, 11, z - 4.5)], (0, z), 1.9, 2.8, dice, 0.95)
+    REAR = False
     for points, _ in city.faces[first:]:
         for p in points:
             p.x, p.y, p.z = p.x * 1.5, p.y * 1.5, p.z * 1.5 + 184
-    # Seitenfluegel mit Bogenfenstern auf der Terrasse daneben
-    for s in SIDES:
-        ring = rect(s * 25.2, 187, 7.6, 6)
-        city.prism(ring, ring, 0.25, 13, mix(MARBLE, PLUM, 0.30), MARBLE, MARBLE)
-        windows(city, [(s * 25.2 - 7, 2, 181), (s * 25.2 + 7, 2, 181), (s * 25.2 + 7, 11.6, 181), (s * 25.2 - 7, 11.6, 181)], (0, 187), 2.3, 4.6, rng, 1.0)
-        band(city, ring, 12.6, 0.9, 0.5, GOLD)
-        dome(city, s * 25.2, 13.4, 187, 4.2, 4.6, 14)
-        spire(city, s * 25.2, 17.8, 187, 4.4, 0.35)
 
 
 def ground(city):
@@ -570,16 +721,13 @@ def ground(city):
     city.face([(-edge, -1.2, 0), (edge, -1.2, 0), (edge, 0, 0), (-edge, 0, 0)], mix(MARBLE, PLUM, 0.4))
     polish = mix(ASPHALT, WINE, 0.22)  # dunkler, glatter Belag
     cuts = [-6, -5.72, -5.56, -3.07, -2.93, -0.22, -0.08, 0.08, 0.22, 2.93, 3.07, 5.56, 5.72, 6]
-    if FAR:
-        city.face([(-6, 0, 0), (6, 0, 0), (6, 0, LANE_END), (-6, 0, LANE_END)], polish)
-    else:
-        for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
-            if i in (3, 9):
-                for j in range(34):
-                    z0, z1 = LANE_END * j / 34, LANE_END * (j + 1) / 34
-                    city.face([(a, 0, z0), (b, 0, z0), (b, 0, z1), (a, 0, z1)], PAINT if j % 2 else polish)
-            else:
-                city.face([(a, 0, 0), (b, 0, 0), (b, 0, LANE_END), (a, 0, LANE_END)], PAINT if i in (1, 11) else GOLD if i in (5, 7) else polish)
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        if i in (3, 9):
+            for j in range(34):
+                z0, z1 = LANE_END * j / 34, LANE_END * (j + 1) / 34
+                city.face([(a, 0, z0), (b, 0, z0), (b, 0, z1), (a, 0, z1)], PAINT if j % 2 else polish)
+        else:
+            city.face([(a, 0, 0), (b, 0, 0), (b, 0, LANE_END), (a, 0, LANE_END)], PAINT if i in (1, 11) else GOLD if i in (5, 7) else polish)
     # Plaza: helle Platten mit gemaltem Glanzverlauf, dazwischen goldene Einlagen
     for s in SIDES:
         rows = [6, edge] if FAR else [6, 6.3, 14.6, 14.75, 23.05, 23.2, 31.4, edge]
@@ -596,14 +744,19 @@ def ground(city):
                 city.face([(s * a, 0, z2), (s * b, 0, z2), (s * b, 0, z2 + gold), (s * a, 0, z2 + gold)], DEEPGOLD)
     city.face([(-17, 0, LANE_END), (17, 0, LANE_END), (17, 0, CITY_END), (-17, 0, CITY_END)], PLAZA)
     outer = 70
+    city.face([(-edge, -1.2, CITY_END), (edge, -1.2, CITY_END), (edge, 0, CITY_END), (-edge, 0, CITY_END)], mix(MARBLE, PLUM, 0.4))
     for s in SIDES:
         shade = mix(PLAZA, PLUM, 0.25)
-        # Viertel neben der Allee und Terrasse neben dem Palast
-        for ring in ([(edge, 0), (outer, 0), (outer, CITY_END), (edge, CITY_END)], [(17, LANE_END), (edge, LANE_END), (edge, CITY_END), (17, CITY_END)]):
-            city.face([(s * x, 0.25, z) for x, z in ring], shade)
-        for (x0, za), (x1, zb) in (((edge, 0), (edge, LANE_END)), ((edge, LANE_END), (17, LANE_END)), ((17, LANE_END), (17, CITY_END))):
+        # Viertel neben der Allee. Neben dem Palast bleibt der Boden bis CITY_END auf y = 0 befahrbar
+        city.face([(s * x, 0.25, z) for x, z in [(edge, 0), (outer, 0), (outer, CITY_END), (edge, CITY_END)]], shade)
+        for i, (a, b) in enumerate(((17, 24.5), (24.5, edge))):
+            for j in range(4):
+                z0, z1 = LANE_END + 7.5 * j, LANE_END + 7.5 * (j + 1)
+                tone = mix(PLAZA, (MARBLE, ROSE)[(i + j) % 2], 0.35)
+                city.face([(s * a, 0, z0), (s * b, 0, z0), (s * b, 0, z1), (s * a, 0, z1)], [mix(tone, MARBLE, 0.4), tone, mix(tone, MARBLE, 0.4), tone])
+        for (x0, za), (x1, zb) in (((edge, 0), (edge, CITY_END)),):
             city.face([(s * x0, 0, za), (s * x1, 0, zb), (s * x1, 0.25, zb), (s * x0, 0.25, za)], GOLD)
-        for (x0, za), (x1, zb) in (((edge, 0), (outer, 0)), ((outer, 0), (outer, CITY_END)), ((outer, CITY_END), (0, CITY_END))):
+        for (x0, za), (x1, zb) in (((edge, 0), (outer, 0)), ((outer, 0), (outer, CITY_END)), ((outer, CITY_END), (edge, CITY_END))):
             city.face([(s * x0, -1.2, za), (s * x1, -1.2, zb), (s * x1, 0.25, zb), (s * x0, 0.25, za)], mix(MARBLE, PLUM, 0.4))
         # Lichtbaender an der Stadtkante und entlang der Allee
         city.face([(s * edge, 0.28, 0.15), (s * outer, 0.28, 0.15), (s * outer, 0.28, 0.6), (s * edge, 0.28, 0.6)], GLOW)
@@ -652,57 +805,50 @@ def skytrain(city):
             city.block((s * side, low - 1.0, z), (1.5, 0.35, 1.0), GOLD)
 
 
-def shops(city, s, z, half, tone):
-    """Schaufenster und Markise am Fuss eines Turms, zur Allee hin."""
-    x = s * 36.0
-    if FAR:
-        return
-    city.block((s * 36.6, 2.0, z), (1.6, 3.5, half * 2), MARBLE)
-    city.face([(x - s * 0.24, 0.8, z - half + 0.5), (x - s * 0.24, 0.8, z + half - 0.5), (x - s * 0.24, 3.0, z + half - 0.5), (x - s * 0.24, 3.0, z - half + 0.5)], AMBER)
-    for k in range(4):  # gestreifte Markise
-        a, b = z - half + half * k / 2, z - half + half * (k + 1) / 2
-        city.face([(x - s * 0.2, 3.7, a), (x - s * 0.2, 3.7, b), (x - s * 1.3, 3.1, b), (x - s * 1.3, 3.1, a)], tone if k % 2 else MARBLE)
-
-
 def city_core():
-    global REAR
+    global FAR
     city = Plain("cityCore", 0.035)
     ground(city)
+    far, FAR = FAR, False  # Tor und Palast gleichen sich nah und fern, sonst springt die Form beim Heranfahren
     gate(city)
     palace(city)
+    FAR = far
     skytrain(city)
     warm, deep = (HONEY, IVORY, ROSE), (OCEAN, WINE, PLUM, JADE, NIGHT)
-    kinds = "deco drum sail deco twist drum saucer deco sail drum deco twist sail".split()
+    kinds = "rack helix villa step rack tree villa twist helix rack villa step helix".split()
     for s in SIDES:
-        g = 0 if s < 0 else 5
-        # Vordere Reihe an der Allee: innere Kante bei |x| = 36
-        REAR = True
+        g, turn = 0 if s < 0 else 5, -s * PI / 2  # Schauseite zur Allee
+        # Vordere Reihe an der Allee: innere Kante bei |x| = 36, lokal ist x die Laengsrichtung der Allee
         for k in range(13):
-            kind, z, seed = kinds[(k + g) % 13], 11 + 14.2 * k, 11 + k + 20 * (s > 0)
-            tone = warm[(k + g) % 3] if k % 2 == 0 else deep[(k + g) % 5]
+            kind, z, seed, first = kinds[(k + g) % 13], 11 + 14.2 * k, 11 + k + 20 * (s > 0), len(city.faces)
+            tone, neon = warm[(k + g) % 3] if k % 2 == 0 else deep[(k + g) % 5], (GLOW, PINK, HOT)[seed % 3]
             high = 19 + 7 * noise_at(k, seed) + 4 * (k % 3)
-            if kind == "deco":
-                deco(city, s * 41.2, z, 4.6, 5.0, high, tone, seed)
-            elif kind == "drum":
-                drum(city, s * 41.4, z, 4.8, high, tone, seed)
-            elif kind == "sail":
-                sail(city, s * 41.2, z, 4.8, 4.8, high, tone, seed)
+            if kind == "rack":
+                rack(city, 4.6, 4.8, high, tone, neon, seed, lift=s, ramp=-s, roof=("wheel", "pad")[k % 2])
+            elif kind == "step":
+                rack(city, 5.6, 5.0, high + 4, tone, neon, seed, step=3, roof="spire")
             elif kind == "twist":
-                twist(city, s * 41.6, z, 3.8, high + 8, tone, seed)
+                rack(city, 4.3, 4.3, high + 6, tone, neon, seed, twist_=0.11, roof="spire")
+            elif kind == "helix":
+                helix(city, 4.9, high, tone, neon, seed)
+            elif kind == "tree":
+                tree(city, 5.2, 38, seed)
             else:
-                saucer(city, s * 41.6, z, 4.4, 40, seed)
-            if kind != "saucer":
-                shops(city, s, z, 3.4, (WINE, JADE, PINK)[k % 3])
-        # Hintere Reihe: hohe Tuerme, unten verdeckt
-        REAR = False
+                villa(city, tone, neon, seed)
+            put(city, first, s * (36.0 + {"helix": 6.0, "villa": 3.6, "tree": 5.4, "twist": 5.6}.get(kind, 5.0)), z, turn)
+        # Hintere Reihe: hohe Tuerme. Unten verdeckt sie die vordere Reihe, ausser hinter den Villen
         for k in range(9):
-            z, seed, high = 14 + 20.5 * k, 51 + k + 20 * (s > 0), 40 + 20 * noise_at(k, 3 + g) + 5 * (k % 2)
-            tone, sight = deep[(k + g) % 5] if k % 3 else warm[(k + g) % 3], 4 if k == 0 else 17
-            [lambda: deco(city, s * 57, z, 6.2, 6.2, high, tone, seed, sight), lambda: twist(city, s * 58, z, 5.6, high, tone, seed, sight),
-             lambda: drum(city, s * 57, z, 5.8, high, tone, seed, sight), lambda: sail(city, s * 57, z, 6.0, 6.0, high - 6, tone, seed, sight)][(k + g) % 4]()
+            z, seed, high, first = 14 + 20.5 * k, 51 + k + 20 * (s > 0), 40 + 20 * noise_at(k, 3 + g) + 5 * (k % 2), len(city.faces)
+            tone, neon = deep[(k + g) % 5] if k % 3 else warm[(k + g) % 3], (PINK, GLOW, HOT)[seed % 3]
+            open_ = any(kinds[(j + g) % 13] == "villa" and abs(11 + 14.2 * j - z) < 15 for j in range(13))
+            sight, near_side = 4 if k == 0 else 7 if open_ else 16, (1, 1, 0, 0) if s > 0 else (1, 0, 1, 0)
+            [lambda: rack(city, 6.0, 5.6, high, tone, neon, seed, sight, near_side, lift=0, ramp=0, less=2, roof="pad", storey_=TALL),
+             lambda: helix(city, 5.8, high, tone, neon, seed, sight, less=2, storey_=TALL),
+             lambda: rack(city, 6.4, 6.0, high, tone, neon, seed, sight, near_side, step=4, less=2, roof="dome", storey_=TALL),
+             lambda: rack(city, 5.2, 5.2, high, tone, neon, seed, sight, near_side, twist_=0.09, less=2, roof="wheel", storey_=TALL)][(k + g) % 4]()
+            put(city, first, s * 58, z, turn)
 
 
-bike_rust()
 car_hood()
 car_hood_open()
 hw_road()
@@ -715,17 +861,3 @@ city_core()
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 target = args[0] if args else os.path.join(HOME, "..", "Unity", "Assets", "Resources", "HighwayModels.bytes")
 lumen.save(target, [m.build() for m in models])
-
-# ---------------------------------------------------------------- Fernmodell des Motorrads, wie in build_vehicles.py
-import struct
-
-HERE = HOME
-with open(os.path.join(HOME, "build_far_models.py"), encoding="utf-8") as far:
-    exec(compile(far.read().split("models = read(")[0], "build_far_models.py", "exec"))
-near = read(target)
-rest = target + ".far"
-lumen.save(rest, [simplify("bikeRust", *near["bikeRust"], 0.16)])
-data, more = bytearray(open(target, "rb").read()), open(rest, "rb").read()
-os.remove(rest)
-data[:4] = struct.pack("<i", struct.unpack_from("<i", data)[0] + 1)
-open(target, "wb").write(data + more[4:])

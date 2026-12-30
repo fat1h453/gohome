@@ -31,6 +31,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         state = StateCrash;
         Lock(true);
         Sound("jet", .79f);
+        PlanetSounds();
     }
 
     /// <summary>Beendet die Absturzsequenz und übergibt die Steuerung.</summary>
@@ -495,6 +496,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "SkyModels", // Erde und Flugobjekte am Himmel
                 "HighwayModels", // Motorrad, Motorhaube, Highway und Großstadt
                 "CityModels", // Stationen der Stadt, Wetter- und Pampa-Requisiten
+                "PlanetModels", // neues Motorrad, Flugplatz, Attraktionen, Polizei, Aufzug
                 "CourtModels", // Frosch-Barde, Dachs-Schmied und Burgschnecke im Ritter-Universum
                 "BugModels", // Glühwürmchen am Terminal des Erfinders
                 "HeroModels", // Spielfigur, Kapselroboter und Terminal, muss zuletzt kommen
@@ -786,6 +788,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 );
             ReadWeaponSwitch();
             jumpHeld = Held(KeyCode.Space) + Held(PadA) > 0;
+            bikeBrakeAlt = Held(KeyCode.LeftShift) + Held(PadX) > 0;
             bool leap = Down(KeyCode.Space) || Down(PadA) || mobileJump;
             StepToggles(
                 Held(KeyCode.LeftShift) + Held(KeyCode.RightShift) + Held(PadLeftBumper) > 0

@@ -2,7 +2,7 @@
 tags:
   - ki-auftrag
   - go-home
-status: offen
+status: umgesetzt
 stand: 2026-12-30
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
