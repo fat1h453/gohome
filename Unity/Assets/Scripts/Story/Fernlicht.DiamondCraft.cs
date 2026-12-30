@@ -694,7 +694,16 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Schwebender Monitor neben dem Erfinder. Er zeigt die Teile nur als Symbole.</summary>
-    static readonly string[] FlutterWings = { "flutterWingA", "flutterWingB", "flutterWingC" };
+    /// <summary>Fortschritt je Marke, 0 = rot am Platz, 1 = grün im Wartepunkt darunter.</summary>
+    readonly float[] markLift = new float[4];
+
+    /// <summary>Farben der Glühwürmchen am Monitor: orange, blau, pink.</summary>
+    static readonly Color[] FireflyColors =
+    {
+        new Color(1f, .58f, .15f),
+        new Color(.28f, .73f, 1f),
+        new Color(.96f, .36f, .69f),
+    };
 
     /// <summary>Schmetterlinge halten den Monitor an dünnen Fäden. Beine hat er keine.</summary>
     void DrawCarriers(Matrix4x4 screen)
@@ -708,19 +717,15 @@ public sealed partial class Fernlicht
                 at = screen.MultiplyPoint3x4(new Vector3(.86f * part, .82f - .2f * part * part, 0))
                     + new Vector3(.05f * Sin(own * 1.7f), .05f * Sin(own * 2.3f), .06f * Cos(own));
             Beam(knot.x, knot.y, knot.z, at.x, at.y, at.z, .006f);
-            float flap = 58 * Sin(clock * cfg.flyBeat * 6.283f + i * 1.9f) + 14;
-            Matrix4x4 body = Matrix4x4.TRS(
+            // Glühwürmchen: jedes leuchtet in einer eigenen Farbe und pulsiert im Takt von flyBeat
+            parent = Matrix4x4.TRS(
                 at,
                 Rotation(clock * .2f + i * 1.3f, -.35f + .15f * Sin(own), .2f * Sin(own * 1.4f)),
                 Vector3.one * cfg.flySize
             );
-            parent = body;
-            Put("flutterBody", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                parent = body * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, s * flap), new Vector3(s, 1, 1));
-                Put(FlutterWings[i % 3], 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
-            }
+            Put("firefly", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            float pulse = .7f + .3f * Sin(clock * cfg.flyBeat * 6.283f + i * 1.9f);
+            DrawGlow(at, .16f * cfg.flySize, pulse, FireflyColors[i % FireflyColors.Length]);
         }
     }
 
@@ -787,11 +792,18 @@ public sealed partial class Fernlicht
                     );
                 Put(PartModels[i], 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             }
+            // Das Glühwürmchen der Marke: rot solange das Teil fehlt, grün wenn es da ist. Es wechselt die Lage, weil
+            // es vom Platz zu einem tieferen Wartepunkt fliegt, sobald es grün leuchtet.
+            markLift[i] = Mathf.MoveTowards(markLift[i], done ? 1 : 0, Time.deltaTime * 1.5f);
+            float lift = Curve(markLift[i]);
+            Vector3 spot = new Vector3(place, -.17f - .1f * lift, .03f);
+            parent = screen * Matrix4x4.TRS(spot, Quaternion.identity, Vector3.one * .07f);
+            Put("firefly", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             DrawGlow(
-                screen.MultiplyPoint3x4(new Vector3(place, -.17f, .03f)),
+                screen.MultiplyPoint3x4(spot),
                 .13f,
                 done ? 1.3f : .5f + .5f * Sin(clock * 6),
-                done ? new Color(.3f, 1, .5f) : new Color(1, .4f, .25f)
+                Color.Lerp(new Color(1, .4f, .25f), new Color(.3f, 1, .5f), lift)
             );
         }
         EndBright();

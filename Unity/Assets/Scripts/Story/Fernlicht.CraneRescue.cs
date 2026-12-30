@@ -495,7 +495,8 @@ public sealed partial class Fernlicht
         Vector3 fork = ForkSpot(t),
             pivot = CranePivot,
             look = t > beats[BeatAim] && t < beats[BeatRip] ? TowSpot(t) + Vector3.up : fork;
-        DrawLiveCar("craneBase", CranePlace, 180, t > beats[BeatRip] ? .5f : 0, 60, look, 0, 0, 1);
+        // Das Kranauto ist müde und traurig: hängende Lider, nach dem Ruck etwas weniger (Regler craneMood)
+        DrawLiveCar("craneBase", CranePlace, 180, t > beats[BeatRip] ? cfg.craneMood * .6f : cfg.craneMood, 60, look, 0, 0, 1);
         Vector3 flat = fork - pivot;
         float slew = Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
         Quaternion cab = Quaternion.Euler(0, slew, 0);

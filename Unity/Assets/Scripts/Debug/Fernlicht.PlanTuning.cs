@@ -156,6 +156,9 @@ public sealed partial class Fernlicht
         public float finalTour = 32f;
         public float botView = 9.2f;
         public float botFocus = 1.66f;
+        public float portraitDash = 5f; // Tempo der Fahrt zur Nahaufnahme im Figureneditor
+        public float craneMood = -1f; // Stimmung des Kranautos: -1 müde und traurig, 1 stolz
+        public float botPaintTime = 1.4f; // Dauer der Farbdose nach einer Farbwahl (s)
         public float botBelly = 2.21f;
         public float botHover = .035f;
         public float botGape = 42f;
@@ -466,6 +469,9 @@ public sealed partial class Fernlicht
         yield return Cfg("Traveler Outfit", nameof(Tuning.shoulderWoman), "Shoulder width: female", "m", .22f, .32f);
         yield return Cfg("Robot Stage", nameof(Tuning.botView), "Character screen: camera distance", "m", 4f, 12f);
         yield return Cfg("Robot Stage", nameof(Tuning.botFocus), "Character screen: camera height", "m", 0f, 2.5f);
+        yield return Cfg("Robot Stage", nameof(Tuning.portraitDash), "Character screen: portrait dash speed", "x", .5f, 20f);
+        yield return Cfg("Crane Rescue", nameof(Tuning.craneMood), "Crane mood (-1 tired and sad, 1 proud)", "", -1f, 1f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botPaintTime), "Paint can after a colour change", "s", .6f, 3f);
         yield return Cfg("Robot Stage", nameof(Tuning.botBelly), "Belly height", "m", 1.97f, 2.5f);
         yield return Cfg("Robot Stage", nameof(Tuning.botHover), "Hovers up and down by", "m", 0f, .2f);
         yield return Cfg("Robot Stage", nameof(Tuning.botGape), "Open belly doors slide by", "°", 20f, 60f);

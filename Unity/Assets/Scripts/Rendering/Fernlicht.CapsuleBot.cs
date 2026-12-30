@@ -95,9 +95,16 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet den ganzen Roboter. root: Kabinenboden, z zeigt nach vorne. Liefert die Knopfoberseite in der Welt.</summary>
     Vector3 DrawCapsuleBot(Matrix4x4 root, BotPose p)
     {
+        float paint = PaintAmount();
+        if (paint > 0)
+            p.left = Vector3.Lerp(p.left, PaintArm, paint); // linker Arm holt die Farbdose
         Matrix4x4 tall = root * Matrix4x4.Scale(new Vector3(1, BotStretch, 1));
         BotPiece("botShell", tall);
-        BotPiece("botPelvis", root);
+        // Im Figureneditor dreht sich die Plattform mit der Figur, die darauf steht
+        Matrix4x4 platform = characterEditorOpen && launchTime < 0
+            ? root * Matrix4x4.Rotate(Quaternion.Euler(0, turnAngle * Mathf.Rad2Deg, 0))
+            : root;
+        BotPiece("botPelvis", platform);
         // Beide Türhälften schieben sich um den Rumpf zur Seite
         Matrix4x4 squash = Matrix4x4.Scale(new Vector3(1, 1, .92f)),
             back = Matrix4x4.Scale(new Vector3(1, 1, 1 / .92f));
@@ -123,6 +130,7 @@ public sealed partial class Fernlicht
             );
         DrawBotHead(root, p);
         Matrix4x4 left = DrawBotArm(root, -1, p.left, p.leftUp, null, p);
+        DrawPaint(root, left);
         DrawBotArm(root, 1, p.right, 0, p.tap, p);
         BotPiece("botDial", root * Matrix4x4.TRS(DialSpot, Quaternion.Euler(0, 0, -p.dial * Mathf.Rad2Deg), Vector3.one));
         // Der grüne Knopf schwebt wie später am Wrack über der Fassung des linken Unterarms

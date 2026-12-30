@@ -3,6 +3,31 @@ using UnityEngine;
 // Kameraführung.
 public sealed partial class Fernlicht
 {
+    float earthCam; // 0 = normale Kamera, 1 = steht still und zoomt auf die Erde (Geste zur Erde)
+    float earthCamClock; // Zeit des letzten Bildes der Erdkamera
+    Vector3 earthHeld; // Standort der Kamera bei Beginn der Geste
+
+    /// <summary>
+    /// Während der Hand zur Erde bleibt die Kamera an ihrem Platz stehen und zoomt leicht auf die Erde. Danach
+    /// gleitet sie zurück. Reduzierte Bewegung schaltet sofort um, Bewegung der Kamera fällt dann ganz weg.
+    /// </summary>
+    void EarthReachCamera()
+    {
+        bool reaching = gesture == GestureEarth && !mild && !characterEditorOpen;
+        if (reaching && earthCam <= .001f)
+            earthHeld = new Vector3(cx, cy, cz);
+        earthCam = Lerp(earthCam, reaching ? 1 : 0, Sat((clock - earthCamClock) * 4));
+        earthCamClock = clock;
+        if (earthCam <= .001f)
+            return;
+        float k = Curve(earthCam);
+        (cx, cy, cz) = (Lerp(cx, earthHeld.x, k), Lerp(cy, earthHeld.y, k), Lerp(cz, earthHeld.z, k));
+        Vector3 earth = new Vector3(cx, cy, cz) + EarthWay() * EarthFar;
+        LookAt(earth.x, earth.y, earth.z);
+        fov = Lerp(fov, 42, k);
+        roll *= 1 - k;
+    }
+
     /// <summary>Berechnet Kameraposition und Blickwinkel für Spiel, Absturz und Gespräch.</summary>
     void CameraPose()
     {
@@ -106,6 +131,7 @@ public sealed partial class Fernlicht
             roll *= 1 - q;
             fov = Lerp(fov, 48, q);
         }
+        EarthReachCamera();
         VisitCamera();
         DiveCamera();
         GulpCamera();

@@ -229,6 +229,26 @@ def botkey():
     # Diskettensymbol
     m.rbox((0,.082,0),(.36,.02,.36),.009,(24,110,44));m.rbox((0,.092,-.10),(.20,.02,.12),.008,(200,255,200));m.rbox((0,.092,.09),(.24,.02,.15),.008,(200,255,200))
     return m
+def spray():
+    """Spruehdose fuer die Greifhand: Drehpunkt Mitte der Griffflaeche, Achse y, Duese spritzt nach +z. Radius .13 passt in
+    die geschlossenen armFinger. Alpha 120 (Etikett, Deckelring, Duese) nimmt die gewaehlte Farbe ueber _PackTint an."""
+    m=Mo("sprayCan");up=(0,1,0);o=(0,0,0);TINT=(236,236,236,120);TINTD=(176,176,176,120)
+    m.lathe(o,up,[(-.312,.108),(-.320,.116),(-.316,.130),(-.300,.134),(-.288,.127)],CH,44)      # Bodenfalz
+    m.lathe(o,up,[(-.290,.126),(-.222,.126)],CH,44)
+    m.lathe(o,up,[(-.224,.128),(-.220,.1305),(.176,.1305),(.180,.128)],TINT,44)                  # Etikett
+    m.torus((0,-.200,0),up,.1300,.0050,TINTD,44,8);m.torus((0,.156,0),up,.1300,.0050,TINTD,44,8)
+    m.lathe(o,up,[(.178,.126),(.226,.126)],CH,44)
+    m.lathe(o,up,[(.222,.127),(.232,.134),(.246,.132),(.254,.120)],TINT,44)                      # Deckelring
+    m.lathe(o,up,[(.248,.120),(.274,.104),(.296,.074),(.306,.052)],CH,44)                        # Schulter
+    m.lathe(o,up,[(.300,.050),(.306,.056),(.318,.056),(.324,.048),(.320,.030)],JOD,32)           # Ventilteller
+    m.lathe(o,up,[(.316,.017),(.352,.017)],CH,20)
+    m.lathe(o,up,[(.346,.034),(.350,.040),(.392,.038),(.404,.032),(.400,.012)],TINT,32)          # Spruehkopf
+    m.lathe((0,.374,.030),(0,0,1),[(0,.018),(.020,.017),(.026,.012)],JOD,18);m.lathe((0,.374,.054),(0,0,1),[(0,.0060),(.0045,.0050)],CR,12)
+    # Zeichen auf dem Etikett: Tropfen vorne
+    ring=[(sin(a)*.040*(1-.55*max(0,cos(a))**2),.045*-cos(a)+(.030*max(0,-cos(a))**3)) for a in(tau*i/28 for i in range(28))]
+    lay=lambda x,y,r:(r*sin(x/.1305),y-.030,r*cos(x/.1305))
+    m.loft([[lay(x*k,y*k,r) for x,y in ring] for k,r in((1,.1290),(1,.1335),(.90,.1350),(.05,.1355))],CR)
+    return m
 W_,H_,C_,B_=1.25,.80,.30,.17  # halbe Breite, halbe Hoehe, Schraege, Rahmenbreite
 BREAK=(-.98,.62)  # hier reisst beim Absturz die Ecke ab. Vom Betrachter aus oben rechts, sobald das Terminal steht
 def octo(q,ins,z,n=4):
@@ -360,4 +380,4 @@ def torn_upper():
         m.tube(P,.019,c_,7);m.tube([P[-1],P[-1]+V((-.05,-.02,.01))],lambda t:.010*(1-.7*t),COP,6)
     return m
 def build():
-    return [coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button()]
+    return [coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button(),spray()]

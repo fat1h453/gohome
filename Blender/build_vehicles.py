@@ -6,6 +6,7 @@ Optional hinter "--": anderer Zielpfad.
 Alle Namen, Aussenmasse und Augenplaetze gleichen den frueheren Modellen aus Tools/build_voyage.py, die beim Laden
 ueberschrieben werden. Neu sind craneCab, craneYoke, craneArm, towCar, towWinch, towHook und die Teile der Zelle (bentShell, bentFrame, bentDoor,
 doorShell). Zusammengesetzt wird alles in World/Fernlicht.CarPlanet.cs, die Augen stehen dort in BodyOf.
+junkCarNoHood und littleCarNoHood sind die Spenderautos ohne Motorhaube. build_nohood.py tauscht nur diese beiden aus.
 Formen und Schatten kommen aus beast_forms.py: x = rechts, y = oben, z = vorne, Boden bei y = 0.
 """
 import os
@@ -33,6 +34,15 @@ class Car(Model):
         super().__init__(name, 0)
         if self.pelt is None:
             self.pelt, self.grain = "metal", 0.07
+        self.always = []  # Flaechen, die bake() nie als verdeckt verwerfen darf
+
+    def bake(self):
+        verts, faces, colors = super().bake()
+        for points, color in self.always:
+            faces.append(list(range(len(verts), len(verts) + len(points))))
+            verts += points
+            colors += [color] * len(points)
+        return verts, faces, colors
 
     # -------------------------------------------------------- Karosserie
 
@@ -297,9 +307,109 @@ def junk_body(car, pale, second):
     cabin(car, [(-1.12, 0.86, 1.02, 0.66, 0.60), (-0.86, 0.88, 1.38, 0.70, 0.56), (-0.4, 0.88, 1.47, 0.72, 0.56), (0.1, 0.88, 1.45, 0.72, 0.56), (0.42, 0.88, 1.22, 0.70, 0.58), (0.62, 0.86, 1.0, 0.66, 0.60)], 0.84, ((-1.2, -0.72), (-0.30, -0.20), (0.10, 0.18)), pale, 0.16, -0.80)
 
 
-def junk_car():
-    car = Car("junkCar")
+def split_face(points, axis, limit):
+    """Teilt eine Flaeche an der Ebene axis = limit: (Teil darunter, Teil darueber)."""
+    low, high = [], []
+    for a, b in zip(points, points[1:] + points[:1]):
+        p, q = a[axis] - limit, b[axis] - limit
+        if p <= 0:
+            low.append(a)
+        if p >= 0:
+            high.append(a)
+        if p * q < 0:
+            cut = a.lerp(b, p / (p - q))
+            cut[axis] = limit
+            low.append(cut)
+            high.append(cut.copy())
+    return low, high
+
+
+def engine_bay(car, wide, back, front, floor=0.47):
+    """Schneidet die Haube aus der Karosserie und baut den verrosteten Motorraum hinein.
+
+    Oeffnung x -wide bis wide, z back bis front, Boden auf floor. Nur direkt nach Karosserie und Kabine aufrufen,
+    denn geschnitten wird alles, was in der Oeffnung oberhalb von y = 0.8 liegt."""
+    iron, dark, sooty = rgb(118, 104, 96), rgb(96, 54, 42), rgb(38, 32, 36)
+    planes = ((0, -wide, 1), (0, wide, 0), (2, back, 1), (2, front, 0))  # Achse, Lage, welcher Teil weiter innen liegt
+    shell, edges = [], []
+    for points, color in car.faces:
+        rest = points
+        if sum(p.y for p in points) / len(points) > 0.8:
+            for axis, limit, inside in planes:
+                parts = split_face(rest, axis, limit)
+                if len(parts[1 - inside]) > 2:
+                    shell.append((parts[1 - inside], color))
+                rest = parts[inside]
+                if len(rest) < 3:
+                    break
+            else:
+                for a, b in zip(rest, rest[1:] + rest[:1]):
+                    if (a - b).length > 1e-5 and any(abs(a[k] - v) < 1e-5 and abs(b[k] - v) < 1e-5 for k, v, _ in planes):
+                        edges.append((a, b))
+                continue
+            if len(rest) > 2:
+                shell.append((rest, color))
+            continue
+        shell.append((points, color))
+    car.faces = shell
+
+    # Waende laufen genau von der Schnittkante bis zum Boden, oben ein schmaler blanker Falz
+    rows = [0.0, 0.10, 0.4, 0.7, 1.0]
+    for a, b in edges:
+        at = lambda p, t: Vector((p.x, p.y + (floor - p.y) * t, p.z))
+        for i, (t0, t1) in enumerate(zip(rows, rows[1:])):
+            car.raw([at(a, t0), at(b, t0), at(b, t1), at(a, t1)], RUST if i == 0 else mix(dark, sooty, 0.25 * i))
+    nx, nz = 12, 9
+    car.always.append(([Vector((x, floor - 0.004, z)) for x, z in ((-wide, back), (-wide, front), (wide, front), (wide, back))], mix(sooty, INK, 0.3)))  # schliesst Luecken im Boden
+    for i in range(nx):  # Boden in kleinen Feldern, bake() verwirft verdeckte
+        for j in range(nz):
+            x0, x1 = (-wide + 2 * wide * k / nx for k in (i, i + 1))
+            z0, z1 = (back + (front - back) * k / nz for k in (j, j + 1))
+            car.raw([Vector((x0, floor, z0)), Vector((x0, floor, z1)), Vector((x1, floor, z1)), Vector((x1, floor, z0))], mix(sooty, dark, 0.6 * noise_at(i, j)))
+
+    mid, y = (back + front) / 2, floor
+    for s in SIDES:  # Laengstraeger und Federdome
+        car.box((s * (wide - 0.06), y + 0.07, mid), (0.09, 0.12, front - back - 0.04), dark)
+        car.lathe((s * (wide - 0.10), y, mid + 0.02), (0, 1, 0), [(0, 0.095, RUST), (0.27, 0.085, RUST), (0.30, 0.055, dark), (0.33, 0.045, iron), (0.34, 0.0, iron)], 14)
+        car.bar((s * (wide - 0.10) - 0.07, y + 0.425, back + 0.035), (s * (wide - 0.10) + 0.07, y + 0.425, back + 0.035), 0.018, iron, 7)  # leeres Scharnier
+    # Motorblock laengs mit Zylinderkopf, Ventildeckel, Zuendkerzen und Kruemmer
+    car.box((0, y + 0.13, mid - 0.05), (0.32, 0.24, 0.48), iron)
+    car.box((0, y + 0.27, mid - 0.05), (0.27, 0.07, 0.46), RUST)
+    car.box((0.03, y + 0.325, mid - 0.05), (0.15, 0.07, 0.42), rgb(140, 58, 44))
+    for k in range(4):
+        z = mid - 0.20 + 0.10 * k
+        car.lathe((-0.09, y + 0.30, z), (0, 1, 0), [(0, 0.017, CREAM), (0.035, 0.015, CREAM), (0.045, 0.0, iron)], 8)
+        car.tube([(-0.09, y + 0.34, z), (-0.17, y + 0.34, z - 0.01), (-0.22, y + 0.20, mid - 0.10 + 0.03 * k)], 0.009, RUBBER, 5)
+        car.tube([(0.13, y + 0.25, z), (0.21, y + 0.24, z), (0.23, y + 0.10, z - 0.02)], 0.024, RUST if k % 2 else dark, 7)
+    car.lathe((-0.23, y + 0.10, mid - 0.055), (0, 1, 0), [(0, 0.05, sooty), (0.09, 0.05, RUST), (0.10, 0.035, RUST), (0.12, 0.0, iron)], 12)  # Verteiler
+    car.lathe((0.04, y + 0.355, mid - 0.12), (0, 1, 0), [(0, 0.045, sooty), (0.02, 0.10, RUST), (0.065, 0.10, RUST), (0.075, 0.03, iron), (0.09, 0.0, iron)], 18)  # Luftfilter
+    # Luefter und Kuehler vorne
+    car.lathe((0, y + 0.17, mid + 0.19), (0, 0, 1), [(0, 0.075, sooty), (0.02, 0.075, iron), (0.03, 0.055, sooty), (0.045, 0.03, iron), (0.05, 0.0, iron)], 14)
+    for k in range(4):
+        a = TAU * k / 4 + 0.4
+        car.box((0.075 * math.cos(a), y + 0.17 + 0.075 * math.sin(a), mid + 0.235), (0.12, 0.045, 0.012), dark, (0, 0, a))
+    car.box((0, y + 0.18, front - 0.07), (0.60, 0.32, 0.055), dark)
+    for k in range(9):
+        car.box((-0.24 + 0.06 * k, y + 0.17, front - 0.102), (0.013, 0.25, 0.012), iron)
+    car.lathe((0.16, y + 0.335, front - 0.07), (0, 1, 0), [(0, 0.032, iron), (0.025, 0.032, iron), (0.03, 0.0, iron)], 10)
+    # Batterie, Wasserbehaelter und Schlaeuche
+    car.box((-wide + 0.16, y + 0.13, back + 0.13), (0.17, 0.18, 0.18), COAL)
+    for z, tone in ((0.08, RED), (0.18, TEAL)):
+        car.lathe((-wide + 0.16, y + 0.215, back + z), (0, 1, 0), [(0, 0.018, tone), (0.025, 0.018, tone), (0.03, 0.0, tone)], 8)
+    car.tube([(-wide + 0.16, y + 0.24, back + 0.08), (-wide + 0.24, y + 0.31, back + 0.10), (-0.17, y + 0.28, back + 0.16)], 0.011, mix(RED, dark, 0.35), 6)
+    car.ball((wide - 0.15, y + 0.17, back + 0.12), (0.075, 0.09, 0.085), rgb(176, 168, 142), 12, 8)
+    car.lathe((wide - 0.15, y + 0.25, back + 0.12), (0, 1, 0), [(0, 0.03, TEAL), (0.03, 0.03, TEAL), (0.034, 0.0, TEAL)], 10)
+    car.tube([(-0.20, y + 0.28, front - 0.09), (-0.22, y + 0.33, front - 0.19), (-0.12, y + 0.30, mid + 0.16)], 0.028, RUBBER, 8)
+    car.tube([(0.22, y + 0.10, front - 0.10), (0.26, y + 0.12, front - 0.21), (0.14, y + 0.12, mid + 0.14)], 0.026, RUBBER, 8)
+    car.tube([(wide - 0.15, y + 0.12, back + 0.20), (0.27, y + 0.30, mid - 0.06), (0.24, y + 0.29, mid + 0.12), (0.12, y + 0.27, mid + 0.17)], 0.013, RUBBER, 6)
+
+
+def junk_car(hood=True):
+    car = Car("junkCar" if hood else "junkCarNoHood")
     junk_body(car, SAGE, mix(SAGE, COAL, 0.22))
+    if not hood:
+        car.salt = sum(map(ord, "junkCar")) % 97  # gleiche Lackmaserung wie das Original
+        engine_bay(car, 0.51, 0.71, 1.47)
     hubs = [(-0.80, 1.15), (0.80, 1.15), (-0.80, -1.15), (0.80, -1.15)]
     for i, (x, z) in enumerate(hubs):
         car.fender(x * 0.96, 0.33, z, 0.40, 0.17, RUST if i == 1 else mix(SAGE, COAL, 0.12), lip=CHROME if i % 2 == 0 else RUST)
@@ -315,8 +425,12 @@ def junk_car():
     # Kuehlergrill mit fehlenden Staeben, Haube mit Klebeband und Fluegelmutter
     for k in (-3, -2, 0, 3):
         car.bar((k * 0.07, 0.70, 1.765), (k * 0.07, 0.80, 1.72), 0.012, CHROME, 6)
-    car.sheet_metal(0, 0.10, 1.05, 0.62, 0.50, 0, True)
-    car.patches([(1, 0.70, -0.05, 0.34, 0.20, False), (-1, 0.66, 0.35, 0.30, 0.22, False), (1, 0.62, 0.45, 0.30, 0.22, True), (-1, 0.72, -0.45, 0.36, 0.20, True), (0, -0.30, 0.86, 0.34, 0.30, False), (0, 0.32, -1.40, 0.36, 0.40, False)])
+    if hood:
+        car.sheet_metal(0, 0.10, 1.05, 0.62, 0.50, 0, True)
+    car.patches([(1, 0.70, -0.05, 0.34, 0.20, False), (-1, 0.66, 0.35, 0.30, 0.22, False), (1, 0.62, 0.45, 0.30, 0.22, True), (-1, 0.72, -0.45, 0.36, 0.20, True)])
+    if hood:
+        car.sheet_metal(0, -0.30, 0.86, 0.34, 0.30, rgb(104, 58, 44), False)
+    car.sheet_metal(0, 0.32, -1.40, 0.36, 0.40, rgb(164, 98, 58), False)
     for s in SIDES:
         car.handle(s * 0.80, 0.86, -0.18)
     car.tube([(-0.42, 0.34, -1.6), (-0.42, 0.28, -1.95), (-0.42, 0.24, -2.0)], 0.05, RUST, 8)
@@ -419,8 +533,8 @@ def junk_van():
     car.tube([(0.5, 0.34, -1.75), (0.5, 0.28, -2.0)], 0.05, RUST, 8)
 
 
-def little_car():
-    car = Car("littleCar")
+def little_car(hood=True):
+    car = Car("littleCar" if hood else "littleCarNoHood")
     def paint(z, h, side, y):
         if h < 0.14:
             return COAL
@@ -429,6 +543,9 @@ def little_car():
         return RED if h < 0.5 else rgb(236, 96, 54)
     car.hull([(-1.84, 0.42, 0.86, 0.70, 0.60), (-1.55, 0.34, 0.98, 0.82, 0.72), (-0.6, 0.32, 1.02, 0.86, 0.78), (0.6, 0.32, 1.02, 0.86, 0.78), (1.4, 0.34, 0.96, 0.80, 0.66), (1.78, 0.40, 0.84, 0.68, 0.54)], paint)
     cabin(car, [(-1.18, 0.92, 1.08, 0.68, 0.62), (-0.92, 0.94, 1.42, 0.74, 0.60), (-0.3, 0.94, 1.52, 0.76, 0.60), (0.3, 0.94, 1.48, 0.76, 0.60), (0.66, 0.94, 1.24, 0.74, 0.62), (0.88, 0.92, 1.06, 0.70, 0.64)], 0.82, ((-1.2, -0.80), (-0.22, -0.12), (0.28, 0.38)), CREAM, 0.36, -0.88)
+    if not hood:
+        car.salt = sum(map(ord, "littleCar")) % 97
+        engine_bay(car, 0.51, 0.97, 1.57, 0.49)
     for x in (-0.82, 0.82):
         for z in (1.16, -1.16):
             car.fender(x * 0.97, 0.38, z, 0.46, 0.17, RED, lip=CHROME)
@@ -940,6 +1057,8 @@ crane()
 yoke()
 cup()
 bent_cell()
+junk_car(hood=False)
+little_car(hood=False)
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 target = args[0] if args else os.path.join(HERE, "..", "Unity", "Assets", "Resources", "VehicleModels.bytes")
@@ -1010,7 +1129,7 @@ clear_field(target)
 with open(os.path.join(HERE, "build_far_models.py"), encoding="utf-8") as far:
     exec(compile(far.read().split("models = read(")[0], "build_far_models.py", "exec"))
 
-FAR = "junkCar junkVan junkPlane littleCar bigRig motorBike rideToy sportCar superCar luxCar jetPlane".split()
+FAR = "junkCar junkVan junkPlane littleCar bigRig motorBike rideToy sportCar superCar luxCar jetPlane junkCarNoHood littleCarNoHood".split()
 near = read(target)
 rest = target + ".far"
 lumen.save(rest, [simplify(name, *near[name], 0.16) for name in FAR])

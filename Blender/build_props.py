@@ -41,6 +41,7 @@ class Model:
     def __init__(self, name, seed=1):
         self.name, self.points, self.colors, self.faces = name, [], [], []
         self.rng = random.Random(seed)
+        self.alpha = 1  # siehe lumen.py
 
     def face(self, corners, color, vary=0.05):
         """color: eine Farbe oder je Ecke eine. vary: zufaellige Helligkeit je Facette."""
@@ -194,7 +195,7 @@ class Model:
         mesh.from_pydata([(p[0], p[2], p[1]) for p in self.points], [], self.faces)
         paint = mesh.color_attributes.new("Pigment", "FLOAT_COLOR", "POINT")
         for i, c in enumerate(self.colors):
-            paint.data[i].color = (*c, 1)
+            paint.data[i].color = (*c, self.alpha)
         obj = bpy.data.objects.new(self.name, mesh)
         bpy.context.scene.collection.objects.link(obj)
         return obj
@@ -779,9 +780,38 @@ def solar_wreck():
     return m
 
 
+FIREFLY_TINT = 120 / 255  # Alpha 120: Der Shader multipliziert mit _PackTint, die Leuchtfarbe setzt das Spiel
+
+
+def firefly():
+    """Gluehwuermchen: weisse Leuchtkugel mit Strahlenkranz, Drehpunkt Mitte. Kugel 4 cm, Kranz 10 cm breit."""
+    m = Model("firefly")
+    m.alpha = FIREFLY_TINT
+    white, tip = (1.0, 1.0, 1.0), (0.62, 0.62, 0.62)
+    at = lambda r, h, w: (r * math.sin(w) * math.cos(h), r * math.sin(h), r * math.cos(w) * math.cos(h))
+    top, low = (0, 0.02, 0), (0, -0.02, 0)
+    bands = [[at(0.02, math.pi * (j / 6 - 0.5), math.tau * i / 10) for i in range(10)] for j in range(1, 6)]
+    m.rings(bands, [white], 0, False)
+    for i in range(10):
+        m.face([bands[0][i], bands[0][(i + 1) % 10], low], white, 0)
+        m.face([bands[-1][i], bands[-1][(i + 1) % 10], top], white, 0)
+    # Strahlen als schmale dreiseitige Spitzen, lang und kurz im Wechsel, mit Abstand zur Kugel, von jeder Seite sichtbar
+    rays = [(k * math.tau / 8, 0.0, 0.050 if k % 2 == 0 else 0.038) for k in range(8)]
+    rays += [((k + 0.5) * math.tau / 4, s * 0.80, 0.044) for k in range(4) for s in (-1, 1)] + [(0, s * math.pi / 2, 0.050) for s in (-1, 1)]
+    for w, h, far in rays:
+        out = at(1, h, w)
+        side = (math.cos(w), 0, -math.sin(w))
+        up = tuple(out[(c + 1) % 3] * side[(c + 2) % 3] - out[(c + 2) % 3] * side[(c + 1) % 3] for c in range(3))
+        foot = [tuple(out[c] * 0.0245 + 0.0021 * (side[c] * math.cos(q) + up[c] * math.sin(q)) for c in range(3)) for q in (0, math.tau / 3, 2 * math.tau / 3)]
+        end = tuple(v * far for v in out)
+        for k in range(3):
+            m.face([foot[k], foot[(k + 1) % 3], end], [white, white, tip], 0)
+    return m
+
+
 BUILDERS = [rock, ice, spire, cactus, lamp, crate, fern_vine, branch_pile, fern_glow, leaf_pile, fern_maple, log_stack,
             mushrooms, snow_drift, icicles, signal_mast, puddle, puddle_rim, fern_reed, pipe_fall, fall_stream,
-            tumbleweed, bones, solar_wreck]  # fmt: skip
+            tumbleweed, bones, solar_wreck, firefly]  # fmt: skip
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

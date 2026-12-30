@@ -14,6 +14,8 @@ public sealed partial class Fernlicht
         public float dialStepAngle = 30; // Drehung je Schritt (Grad)
         public float dialClickGap = .05f; // Abstand zwischen zwei Schritten (s)
         public float dialVolume = .8f; // Knarren
+        public float dialGrip = .25f; // Fingerkuppe rechts vom Griff, in Knopfbreiten, damit die Hand nicht im Arm steckt
+        public float dialSettle = .6f; // Sekunden nach dem Übernehmen der Auflösung, bis Schatten und Menübild neu entstehen
         public float numberSize = 1; // Fenster der Zahleneingabe
     }
 
@@ -22,6 +24,8 @@ public sealed partial class Fernlicht
         yield return Cfg("Menu Dial", nameof(Tuning.dialShow), "Dial on the panel", "", 0, 1, whole: true);
         yield return Cfg("Menu Dial", nameof(Tuning.dialVolume), "Ratchet volume", "x", 0, 2);
         yield return Cfg("Menu Dial", nameof(Tuning.dialSize), "Knob size", "", 30, 120);
+        yield return Cfg("Menu Dial", nameof(Tuning.dialGrip), "Finger beside the stem", "x", -1, 1);
+        yield return Cfg("Menu Dial", nameof(Tuning.dialSettle), "Screen settles after Apply", "s", .1f, 3);
         yield return Cfg("Menu Dial", nameof(Tuning.dialOut), "Right of the window", "x", -.5f, 1.5f);
         yield return Cfg("Menu Dial", nameof(Tuning.dialStickTime), "Suction time", "s", 0, 1);
         yield return Cfg("Menu Dial", nameof(Tuning.dialKeep), "Stays after the last step", "s", .2f, 5);

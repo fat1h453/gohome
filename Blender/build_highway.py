@@ -1,4 +1,4 @@
-"""Baut Rostmotorrad, Motorhaube, Highway und Grossstadt: Unity/Assets/Resources/HighwayModels.bytes.
+"""Baut Rostmotorrad, Motorhaube, offenen Motorraum, Highway und Grossstadt: Unity/Assets/Resources/HighwayModels.bytes.
 
 blender --background --factory-startup --python-exit-code 3 --python Blender/build_highway.py
 Optional hinter "--": anderer Zielpfad.
@@ -113,6 +113,70 @@ def car_hood():
             car.box((s * 0.24, 0.050, -0.34 + 0.09 * k), (0.24, 0.012, 0.028), COAL)
     car.box((0, 0.030, 0.765), (0.20, 0.030, 0.05), STEEL)  # Haubenschloss
     car.sheet_metal(0, -0.60, 0.30, 0.34, 0.26, 0, True)
+
+
+# ---------------------------------------------------------------- Offener Motorraum
+
+def car_hood_open():
+    """Aufsatz fuer einen Spenderwagen: Motorraum mit hochgestellter Haube, gelenkig an der Hinterkante.
+
+    Ursprung: Mitte des Motorraums auf dem Blech, bei junkCar also (0, 0.95, 1.1), wie hoodFrom in Story/Fernlicht.Motorbike.cs.
+    Rahmen x -0.62 bis 0.62, z -0.43 bis 0.43. Der Raum liegt flach auf dem geschlossenen Blech, der Motor ragt heraus."""
+    car = Car("carHoodOpen")
+    tone = corroded(rgb(72, 128, 128), 8)
+    paint = lambda p: tone(p.x * 1.5, 0.42, p.z * 1.5)
+    car.box((0, -0.03, 0), (1.16, 0.11, 0.80), COAL)
+    for i in range(12):  # Boden in kleinen Feldern, eine einzelne grosse Flaeche wuerde bake() als verdeckt verwerfen
+        for j in range(8):
+            x, z = -0.57 + 0.095 * i, -0.38 + 0.095 * j
+            car.raw([Vector((x, 0.045, z)), Vector((x, 0.045, z + 0.095)), Vector((x + 0.095, 0.045, z + 0.095)), Vector((x + 0.095, 0.045, z))], COAL)
+    for s in SIDES:
+        car.box((s * 0.59, -0.01, 0), (0.06, 0.17, 0.86), RUST)
+        car.box((0, -0.01, s * 0.40), (1.16, 0.17, 0.06), DARK_RUST)
+    # Motorblock laengs, Zylinderkopf mit Kerzen, Kruemmer und Luftfilter
+    car.box((0, 0.10, -0.02), (0.34, 0.18, 0.54), STEEL)
+    car.box((0, 0.215, -0.02), (0.25, 0.07, 0.50), rgb(176, 62, 48))
+    for k in range(4):
+        z = -0.20 + 0.12 * k
+        car.lathe((-0.07, 0.24, z), (0, 1, 0), [(0, 0.020, CREAM), (0.035, 0.018, CREAM), (0.045, 0.0, CHROME)], 8)
+        car.tube([(-0.07, 0.285, z), (-0.18, 0.27, z), (-0.27, 0.15, z * 0.7)], 0.010, COAL, 5)
+        car.tube([(0.16, 0.16, z), (0.25, 0.15, z), (0.27, 0.06, z * 0.8)], 0.026, RUST, 7)
+    car.lathe((0.05, 0.24, -0.06), (0, 1, 0), [(0, 0.05, COAL), (0.03, 0.05, COAL), (0.03, 0.115, MUSTARD), (0.085, 0.115, MUSTARD), (0.095, 0.03, CHROME), (0.11, 0.0, CHROME)], 18)
+    car.lathe((0, 0.12, 0.25), (0, 0, 1), [(0, 0.09, COAL), (0.02, 0.09, ZINC), (0.03, 0.07, COAL), (0.045, 0.09, ZINC), (0.05, 0.0, STEEL)], 16)
+    # Kuehler vorne, Batterie, Wasserbehaelter und Schlaeuche
+    car.box((0, 0.10, 0.345), (0.66, 0.18, 0.05), DARK_RUST)
+    for k in range(9):
+        car.box((-0.28 + 0.07 * k, 0.10, 0.318), (0.014, 0.15, 0.012), ZINC)
+    car.lathe((0.18, 0.185, 0.345), (0, 1, 0), [(0, 0.035, CHROME), (0.025, 0.035, CHROME), (0.03, 0.0, CHROME)], 10)
+    car.box((-0.42, 0.09, 0.16), (0.20, 0.15, 0.24), COAL)
+    for z, c in ((0.08, RED), (0.24, TEAL)):
+        car.lathe((-0.42, 0.163, z), (0, 1, 0), [(0, 0.022, c), (0.03, 0.022, c), (0.034, 0.0, c)], 8)
+    car.tube([(-0.42, 0.19, 0.08), (-0.40, 0.25, -0.06), (-0.30, 0.17, -0.22)], 0.012, RED, 6)
+    car.ball((0.43, 0.09, 0.14), (0.10, 0.085, 0.13), rgb(206, 214, 204), 12, 8)
+    car.lathe((0.43, 0.165, 0.14), (0, 1, 0), [(0, 0.035, TEAL), (0.03, 0.035, TEAL), (0.034, 0.0, TEAL)], 10)
+    car.tube([(-0.22, 0.15, 0.32), (-0.24, 0.20, 0.20), (-0.14, 0.18, 0.12)], 0.030, RUBBER, 8)
+    # Haube, 58 Grad offen. t laeuft von der Achse nach vorne oben, die Lackseite zeigt nach hinten oben
+    turn, wide, deep = math.radians(58), 10, 8
+    along, out = Vector((0, math.sin(turn), math.cos(turn))), Vector((0, math.cos(turn), -math.sin(turn)))
+    hinge = Vector((0, 0.080, -0.41))
+    def spot(i, j, low):
+        u, t = -1 + 2 * i / wide, j / deep
+        trim = 1 - 0.06 * t ** 4 * abs(u) ** 6
+        bulge = 0.030 * (1 - u * u) + 0.006 * soft(u * 2, 0, t * 4, 4)
+        return hinge + Vector((0.61 * u * trim, 0, 0)) + along * (0.85 * t) + out * (bulge + (0 if low else 0.018))
+    for low in (False, True):
+        for i in range(wide):
+            for j in range(deep):
+                quad = [spot(i, j, low), spot(i + 1, j, low), spot(i + 1, j + 1, low), spot(i, j + 1, low)]
+                car.raw(quad, [mix(paint(p), DARK_RUST, 0.75 if low else 0) for p in quad])
+    rim = [(i, 0) for i in range(wide)] + [(wide, j) for j in range(deep)] + [(i, deep) for i in range(wide, 0, -1)] + [(0, j) for j in range(deep, 0, -1)]
+    for a, b in zip(rim, rim[1:] + rim[:1]):
+        car.raw([spot(*a, False), spot(*b, False), spot(*b, True), spot(*a, True)], DARK_RUST)
+    under = lambda x, t: hinge + Vector((x, 0, 0)) + along * t + out * 0.004
+    for s in SIDES:
+        car.bar(under(s * 0.50, 0.08), under(s * 0.12, 0.78), 0.018, RUST, 6)  # Verstrebung innen
+        car.bar(Vector((s * 0.46 - 0.07, 0.075, -0.41)), Vector((s * 0.46 + 0.07, 0.075, -0.41)), 0.024, STEEL, 8)  # Scharnier
+    car.bar((0.55, 0.05, 0.20), under(0.52, 0.55), 0.012, CHROME, 6)  # Haltestange
 
 
 # ---------------------------------------------------------------- Schlichte Formen mit wenigen Dreiecken
@@ -556,6 +620,7 @@ def city_core():
 
 bike_rust()
 car_hood()
+car_hood_open()
 hw_road()
 hw_lamp()
 city_core()

@@ -472,3 +472,22 @@ Der erreichte Stand steht oben. Noch offen:
 - **11 · Highway und Großstadt** · Modelle in `HighwayModels.bytes` (`Blender/build_highway.py`), am Ende "To be continued", ein Knopf führt zurück auf den Schrottplatz.
 - **Gesamtabnahme:** `FernUi.Run` (155 Punkte ok), `FernCheck.Run` (alles in Ordnung, 350 s), `FernPerf.Run` (4,1 bis 7,9 ms je Bild am Entwicklungsrechner). `Game-Build/` neu gebaut und 20 s gestartet, keine Fehler im Protokoll.
 - **Offen:** Alles am Steam Deck (60 Bilder/s, Controller-Ablauf, Lesbarkeit), Klang von Motorrad und Boxen. Der Zustand des Motorrads wird nicht gespeichert. Highway und Stadt misst `FernPerf` nicht. CSharpier ist hier nicht installiert.
+
+## Prüfstand zum Auftrag Car Planet, Menü, Figureneditor und Himmel (15 Punkte)
+
+- **1 Laufanimation:** Fuß und Körper nehmen auf Wracks und auf dem Lavadeck dieselbe Bodenhöhe (`StandFloor` in `Player/Fernlicht.Footwork.cs`). Vorher nahmen die Füße nur `H()`. Ursache aus dem Code abgeleitet, auf einem Wrack nicht gemessen. `FernGear.CheckGaitAlone` 159 Prüfungen ok.
+- **2 Motorrad fahren:** Gas, Bremse, Lenkung, Hangabtrieb, ballistischer Zaunsprung, Zurückrollen bei zu wenig Tempo (`Story/Fernlicht.Motorbike.cs`). `FernHolo.Motorbike` ok (9 Schritte, Zaunabstand 0,63 m).
+- **3 Rampenbau:** Haken reißt Hauben einzeln ab, je zwei Hauben stützt ein Auto, das unter die Rampe fährt. Kamera folgt dem Haken. Spenderautos zeigen nach dem Abriss den offenen Motorraum (Modelle `junkCarNoHood`, `littleCarNoHood` und Fernmodelle in `VehicleModels.bytes`, Quelle `Blender/build_vehicles.py`, `Blender/build_nohood.py`). `FernHolo.Motorbike` ok. Der Motorraum ist im Bild nicht geprüft.
+- **4 Kranauto:** Stimmung `craneMood`. `FernGear.CheckRescueAlone` 145 Prüfungen ok.
+- **5 Auflösung dunkel:** Nach dem Übernehmen werden Schattenbild und Menübild neu angelegt (`SettleScreen` in `UI/Fernlicht.ScreenOptions.cs`). Wirkung im echten Fenster nicht geprüft; die Messung im Batchlauf löst Apply nicht aus.
+- **6 Drehregler:** Saugnapf-Modell, Griff verschoben (`dialGrip`). `FernHolo.Dial` ok (12 Schritte).
+- **7a Plattform dreht mit, 7b Abenteuermusik:** Sockel dreht mit `turnAngle` im Figureneditor; eigene Komposition `score6.wav`. `FernGear.CheckCapsuleAlone` 168 Prüfungen ok.
+- **8 Bart:** Schalter für Bart, Modelle `beardM`/`beardF`. Im Editor nicht gesehen.
+- **9 Porträt:** Roboter und Figur fahren statt Kamerawechsel. Im Bild nicht geprüft.
+- **10 Farbdose:** Linker Arm wird zur Sprühdose. Lage von Dose und Sprühstrahl nicht im Bild geprüft.
+- **11 Erde höher:** `earthHeight` 24, `earthReachLift` 16. `FernSky.Check` 15 Prüfungen ok. Baumverdeckung nicht gemessen.
+- **12 Kamera bei der Erde:** Kamera hält und zoomt (FOV 42). `FernSky.Check` ok.
+- **13/14 Glühwürmchen:** Glühwürmchen je Farbe, Teile-Marker rot/grün. `FernGear.CheckPlanAlone` 80 Prüfungen ok. Nicht im Bild geprüft.
+- **Editor-Build:** Log meldet "Build Finished, Result: Success", `Game-Build` enthält den neuen Stand (siehe unten).
+- **Editor-Build:** `Game-Build` enthält den neuen Stand (Assembly-CSharp.dll und Daten am 30.12.2026 geändert). Die `Fernlicht.exe` selbst wird von Unity nicht neu geschrieben.
+- **Offen:** CSharpier (kein .NET SDK), `pack_windows.py` (kein .NET SDK), Laufen auf einem Wrack (nicht gemessen), Sichtprüfungen im Spiel (Farbdose, Glühwürmchen, Erdhöhe, Bart, Porträt, Stützautos, Motorraum, Dunkelheit nach dem Auflösungswechsel).

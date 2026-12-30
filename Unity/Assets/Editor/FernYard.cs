@@ -337,6 +337,9 @@ public static partial class FernHolo
             while (stage() != "City" && spent < 60)
             {
                 Vector3 before = bikeAt();
+                // Die Figur gibt Gas, sobald sie sitzt und fährt; Rampe und Zaun müssen trotzdem genug Tempo haben
+                Set("rudder", 0f);
+                Set("throttle", stage() == "Ride" || stage() == "Highway" ? 1f : 0f);
                 Sim(.05f);
                 spent += .05f;
                 Vector3 now = bikeAt();
@@ -353,7 +356,7 @@ public static partial class FernHolo
                 if (seen.Add(stage()) || stage() == "Building" && shots.Count < 9 && (int)(spent * 20) % 30 == 0 || stage() == "Jump" && (int)(spent * 20) % 6 == 0 && shots.Count < 13)
                     shots.Add(Render());
             }
-            Expect(stage() == "City", $"Stadt nach {spent:0.0} s ({string.Join(" ", seen)})");
+            Expect(stage() == "City", $"Stadt nach {spent:0.0} s ({string.Join(" ", seen)}), Tempo {(float)Get("bikeSpeed"):0.0} m/s bei z {bikeAt().z:0.0}");
             Expect(over > .3f && over < 20, $"{over:0.00} m über dem Zaun");
             Expect(off < .05f, $"Räder auf der Rampe, Abweichung {off * 100:0} cm");
             Sim(3);

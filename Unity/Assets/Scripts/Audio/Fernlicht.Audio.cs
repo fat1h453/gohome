@@ -171,6 +171,29 @@ public sealed partial class Fernlicht
     /// Mischt Musik und Umgebung, einmal pro Bild. k ist das Biom, 5 der Abspann.
     /// volume ist die Zielstärke der Musik und geht nachts gegen 0 (siehe Tick).
     /// </summary>
+    /// <summary>Abenteurer-Musik des Figureneditors (score6.wav), eine eigene Quelle neben den Biom-Kanälen.</summary>
+    AudioSource adventure;
+
+    /// <summary>Legt die Quelle der Editor-Musik an. Sie läuft immer mit und wird nur leise gezogen.</summary>
+    void MakeAdventure()
+    {
+        adventure = gameObject.AddComponent<AudioSource>();
+        adventure.clip = clips.TryGetValue("score6", out AudioClip tune) ? tune : null;
+        adventure.loop = true;
+        adventure.volume = 0;
+        if (adventure.clip != null)
+            adventure.Play();
+    }
+
+    /// <summary>Im Figureneditor spielt die Abenteurer-Musik statt der Biom-Musik.</summary>
+    void MixAdventure(float dt, float volume)
+    {
+        if (adventure == null)
+            MakeAdventure();
+        float goal = Silent() ? 0 : volume;
+        adventure.volume = Mathf.Lerp(adventure.volume, goal, dt * 1.72f);
+    }
+
     void Mix(int k, float dt, float volume)
     {
         MixSoundscape(k, dt);

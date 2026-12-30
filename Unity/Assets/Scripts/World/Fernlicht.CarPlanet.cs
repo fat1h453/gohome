@@ -19,7 +19,7 @@ public sealed partial class Fernlicht
     }
 
     static LiveBody BodyOf(string model) =>
-        model switch
+        model.EndsWith("NoHood", System.StringComparison.Ordinal) ? BodyOf(model[..^6]) : model switch
         {
             "junkCar" or "towCar" => new LiveBody(.55f, .76f, 1.78f, 1),
             "junkVan" => new LiveBody(.6f, .97f, 2.03f, 1.05f),
@@ -186,22 +186,23 @@ public sealed partial class Fernlicht
     {
         foreach (Parked p in parked)
         {
-            if (p.crowd == Crowd.Rich || p.crowd == Crowd.Dead)
+            if (p.crowd == Crowd.Rich || p.crowd == Crowd.Dead || SupportsRamp(p))
                 continue;
             bool bike = p.model == "motorBike";
             float lift = bike ? cfg.bikeSetY : p.model == "bigRig" ? cfg.truckSetY : p.model == "rideToy" ? cfg.toySetY : cfg.carSetY;
             Vector3 at = floor + p.at + Vector3.up * (p.crowd == Crowd.Beggar && !bike ? 0 : lift);
+            string model = HoodlessModel(p); // ein Spenderauto ohne Haube zeigt den offenen Motorraum
             if (p.crowd == Crowd.Poor)
             {
                 // Auf dem Schrottplatz sind alle müde, bis der erste Motor läuft: dann hüpfen sie vor Freude
                 if (InYard && BikeCheers)
-                    DrawLiveCar(p.model, at, p.turn, 1, p.seed, floor + bikeAt + Vector3.up, .22f * Abs(Sin(clock * 6 + p.seed)));
+                    DrawLiveCar(model, at, p.turn, 1, p.seed, floor + bikeAt + Vector3.up, .22f * Abs(Sin(clock * 6 + p.seed)));
                 else
-                    DrawLiveCar(p.model, at, p.turn, InYard ? -1 : -.8f, p.seed, InYard ? at + Quaternion.Euler(0, p.turn, 0) * new Vector3(0, -1, 4) : me);
+                    DrawLiveCar(model, at, p.turn, InYard ? -1 : -.8f, p.seed, InYard ? at + Quaternion.Euler(0, p.turn, 0) * new Vector3(0, -1, 4) : me);
                 continue;
             }
             // Alle schauen abwechselnd zur Zelle und zur Kamera
-            DrawBeggar(p.model, at, p.turn, p.seed, Sin(clock * .5f + p.seed) > 0 ? me : new Vector3(cx, cy, cz));
+            DrawBeggar(model, at, p.turn, p.seed, Sin(clock * .5f + p.seed) > 0 ? me : new Vector3(cx, cy, cz));
             if (p.seed == 0)
                 ExtraPiece(
                     "begBoard",

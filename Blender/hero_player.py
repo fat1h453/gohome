@@ -357,16 +357,7 @@ def face(g,stage=0):
             if stage==3:c=mx(c,(196,176,214),.7*exp(-((abs(x)-.076)**2/.0014+(y+.012)**2/.0006)))
         return c
     m.loft(rings,col)
-    if not g:
-        # Kurzer Bart als duenne Schale mit klarer Kante: Koteletten, Kieferlinie, Kinn und Oberlippe
-        M_=2.02;N_=64;R_=[]
-        for q in range(12):
-            r=[]
-            for i in range(N_+1):
-                a=M_*(2*i/N_-1);A=abs(a);hi_=cr([(0,-.069),(.26,-.072),(.42,-.092),(.62,-.100),(.95,-.078),(1.25,-.045),(1.45,.004),(1.62,.034),(1.80,.030),(1.86,-.05),(2.02,-.120)],A)[0]+.0016*sin(a*61)
-                y=hi_+(LOW[0]+.0006-hi_)*(q/11)**1.15;s=(y-MID)/(MID-LOW[0]);c_=sqrt(max(0,1-s*s));p_=f((c_*sin(a),s,c_*cos(a)));r.append(tuple(p_+outward(p_)*(-.001 if q==0 else .0024)+V((0,-.0030*(q/11)**2,0))))
-            R_.append(r)
-        m.loft(R_,lambda j,i,p:(226,226,226,82) if j<2 else (208,208,208,82) if (i*5+j*3)%7 else (180,180,180,82),(0,0),closed=False)
+    # Der Bart ist ein eigenes Modell, siehe beard()
     T_=m.tree()
     def on(x,y,o=0):
         h=T_.ray_cast(V((x,y,.5)),V((0,0,-1)));q=h[0];nn=h[1] if h[1].z>0 else -h[1]
@@ -463,6 +454,35 @@ def face(g,stage=0):
     if stage==1:scratch(.114,-.052,.45,.040)
     if stage in(2,3):scratch(.112,-.054,.5,.046,3);plaster(.066,.122,-.22,1.2);drop(-.142,.070,.0090)
     if stage==3:scratch(-.050,.118,-.5,.036);drop(.146,.040,.0095);drop(-.018,.132,.0080)
+    return m
+def beard(g):
+    """Eigener Vollbart zum An- und Ausschalten: beardM fuer face0x, beardF fuer face1x. Drehpunkt und Massstab wie das
+    Gesicht. Kinn, Wangen und Schnurrbart liegen auf headp(g), der Mund bleibt in allen fuenf Gesichtern frei."""
+    m=Mo("beardF" if g else "beardM");f=headp(g);d=.004 if g else 0;low=LOW[g];END=1.86;N_=88;K=13
+    def skin(a,y):
+        s=max(-1,min(1,(y-MID)/(MID-low)));c=sqrt(max(0,1-s*s));return f((c*sin(a),s,c*cos(a)))
+    def tone(j,i,p):return (226,226,226,82) if j<2 else (208,208,208,82) if (i*5+j*3)%7 else (182,182,182,82)
+    EDGE=[(0,-.1360),(.20,-.1345),(.31,-.1180),(.42,-.0900),(.62,-.0900),(.95,-.0720),(1.25,-.0400),(1.45,.0060),(1.62,.0360),(1.80,.0320),(1.86,.0100)]
+    rows=[]
+    for q in range(K+1):
+        t=q/K;r=[]
+        for i in range(N_+1):
+            a=END*(2*i/N_-1);A=abs(a);hi=cr(EDGE,A)[0]+d+.0014*sin(a*61);y=hi+(low+.0022-hi)*t**1.10;p=skin(a,y)
+            chin=exp(-(A/.62)**2);side=max(0,min(1,(END-A)/.10))
+            o=(.0046+.0100*chin)*sin(pi*min(1,.10+t*1.05))**.55*side+.0010*sin(a*47+q*.9)*sin(pi*t)*side-(.0015 if q==0 else 0)
+            r.append(tuple(p+outward(p)*o+V((0,-(.0050+.0090*chin)*t**2,0))))
+        rows.append(r)
+    m.loft(rows,tone,(0,0),closed=False)
+    # Schnurrbart: von der Nase zu den Mundwinkeln, laeuft dort in den Bart
+    n=40;W=.44;bar=[]
+    for q in range(7):
+        t=q/6;r=[]
+        for i in range(n+1):
+            a=W*(2*i/n-1);A=abs(a)
+            top=cr([(0,-.0680),(.12,-.0665),(.28,-.0760),(.44,-.0920)],A)[0]+(.0075 if g else 0);end=cr([(0,-.0850),(.12,-.0860),(.25,-.0890),(.32,-.1000),(.44,-.1120)],A)[0]+d
+            p=skin(a,top+(end-top)*t);o=.0068*sin(pi*t)**.6*(1-.35*(A/W)**2)*(1-.30*exp(-(a/.03)**2))+.0006*sin(a*70)*sin(pi*t)-(.0010 if q in(0,6) else 0);r.append(tuple(p+outward(p)*o))
+        bar.append(r)
+    m.loft(bar,tone,(0,0),closed=False)
     return m
 # --- Spuren der Bruchlandung im Gesicht: je drei Stufen, Unity zeichnet sie ueber jedes Gesicht (Player/Fernlicht.Expression.cs)
 MUD,ASH=(112,78,52,41),(66,56,54,41)
@@ -816,7 +836,7 @@ def build():
     global NEW
     r=[gauge(),coarse(pack,.42,0),coarse(pack,.42,1),polar()]
     for g in(0,1):
-        r+=suits(g)+[face(g,k) for k in range(5)]+[mark(g,k) for mark in(smear,scar) for k in(1,2,3)]
+        r+=suits(g)+[face(g,k) for k in range(5)]+[beard(g)]+[mark(g,k) for mark in(smear,scar) for k in(1,2,3)]
         for s in(1,-1):r+=[shin(s,g,True),wshin(s,g,True)]
         r.append(rip("sleeve%d"%g,upper_body(1,armb(g)),.032,[(2.3,-.085,.075,.110,5,.4),(.7,-.190,.055,.070,6,-.3)]))
     NEW=True

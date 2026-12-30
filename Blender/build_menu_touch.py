@@ -11,8 +11,11 @@ pinchtip<g><w>    Endglied dazu, gleich lang, runde Kuppe, Nagel auf der Seite +
 touchflat<g><w>   Unterarm mit flacher Hand zum Schlagen
 menuMonitor       Bildschirm mit Fuss, 1 breit, Scheibe .92 x .52 bei z = -.036, Mitte der Scheibe im Ursprung
 dialKnob          Drehregler, Vorderseite +z, Zeiger in Nullstellung nach +y (Drehpunkt Mitte der Achse)
-dialArm           Griff, Stange und Saugnapf (Drehpunkt Mitte des Griffs in der Hand). Der Napf saugt nach -z, seine Lippe
-                  liegt bei z = -.014. Der Drehpunkt von dialKnob sitzt im Arm bei DIAL_SEAT
+dialArm           Griff und Stab mit Lagerring, ohne Napf (Drehpunkt Mitte des Griffs in der Hand). Der Drehpunkt von
+                  dialSuction sitzt bei DIAL_SEAT, der Ring umfasst dessen Messingfassung
+dialSuction       Saugnapf-Drehregler, 48 mm breit, Achse z wie dialKnob, Lippe bei z = -.010, Stiel nach +z (Drehpunkt wie dialKnob)
+dialHandle        Griffstueck darauf, dreht mit (Drehpunkt Fuss des Griffs, Platz im Regler HANDLE_SEAT, Zange fasst bei
+                  z = .021 an den flachen Seiten +x und -x)
 Verwendung: Unity/Assets/Scripts/UI/Fernlicht.MenuTouch.cs und Fernlicht.Monitors.cs.
 """
 import os
@@ -118,6 +121,7 @@ def monitor():
 
 DIAL_SEAT = (0.066, 0, 0.014)  # Platz des Reglers im Arm. Von vorne gesehen zeigt +x nach links, zur Tafel
 DIAL_TEETH = 32
+SOCKET = 0.0213  # Hoehe der Messingfassung ueber dem Drehpunkt von dialSuction
 
 
 def dial_knob():
@@ -142,19 +146,60 @@ def dial_knob():
 
 def dial_arm():
     m = Mo("dialArm")
-    grip, steel, brass, rubber, dark = (44, 50, 64), (176, 186, 194), (232, 168, 62), (216, 72, 50), (150, 46, 36)
+    grip, steel, brass = (44, 50, 64), (176, 186, 194), (232, 168, 62)
     x = DIAL_SEAT[0]
     # Quergriff in der Faust
     m.lathe((0, 0, 0), (0, 1, 0), [(-0.0200, 0.0004), (-0.0200, 0.0060), (-0.0185, 0.0078), (-0.0090, 0.0070), (0, 0.0078), (0.0090, 0.0070), (0.0185, 0.0078), (0.0200, 0.0060), (0.0200, 0.0004)], grip, 24)
     m.lathe((0, 0, 0), (1, 0, 0), [(0.0050, 0.0058), (0.0120, 0.0058), (0.0135, 0.0044)], brass, 20)
-    m.tube([(0.0060, 0, 0), (x - 0.0080, 0, 0)], 0.0038, steel, 16)
-    # Nabe, davor sitzt der Regler, dahinter der Napf
-    m.lathe((x, 0, 0), (0, 0, 1), [(-0.0050, 0.0095), (-0.0040, 0.0120), (0.0030, 0.0120), (0.0040, 0.0105)], brass, 32)
-    cup = [(-0.0040, 0.0085), (-0.0060, 0.0082), (-0.0070, 0.0110), (-0.0090, 0.0150), (-0.0120, 0.0182), (-0.0140, 0.0195)]
-    inside = [(-0.0140, 0.0180), (-0.0115, 0.0150), (-0.0085, 0.0080), (-0.0080, 0.0004)]
-    m.lathe((x, 0, 0), (0, 0, 1), cup + inside, lambda ring, i, p: rubber if ring < len(cup) else dark, 40)  # hohl
+    # Stab: hinter der Faust nach vorne, ueber die Glocke hinweg bis an die Fassung von dialSuction
+    z = DIAL_SEAT[2] + SOCKET
+    path = [(0.0060, 0, 0), (0.0140, 0, 0.0020), (0.0240, 0, 0.0170), (0.0360, 0, z - 0.0040), (0.0480, 0, z), (x - 0.0085, 0, z)]
+    m.tube(smooth(path, 5), 0.0036, steel, 16)
+    # Lagerring um die Fassung, darin dreht sich der Saugnapf
+    m.lathe((x - 0.0145, 0, z), (1, 0, 0), [(0, 0.0036), (0.0008, 0.0048), (0.0040, 0.0048), (0.0050, 0.0036)], brass, 20)
+    m.torus((x, 0, z), (0, 0, 1), 0.0086, 0.0019, brass, 40, 12)
     return m
 
 
-models = build() + [monitor(), dial_knob(), dial_arm()]
+HANDLE_SEAT = (0, 0, 0.0250)  # Fuss von dialHandle auf dialSuction
+
+
+def dial_suction():
+    """Saugglocke wie an einem Stampfer: Lippe, flache Glocke, Wulst und kurzer Stiel. Die Kerbe zeigt die Drehung."""
+    m = Mo("dialSuction")
+    rubber, dark, light, brass, cream = (216, 58, 44), (132, 34, 30), (238, 92, 70), (232, 168, 62), (236, 224, 196)
+    o, ax = (0, 0, 0), (0, 0, 1)
+    # Von der Mitte innen zur Lippe, aussen zurueck zum Hals. Unten offen
+    outer = [(-0.0100, 0.0224), (-0.0094, 0.0238), (-0.0080, 0.0240), (-0.0066, 0.0232), (-0.0058, 0.0216), (-0.0040, 0.0210), (-0.0006, 0.0198), (0.0030, 0.0178), (0.0062, 0.0150), (0.0088, 0.0116), (0.0104, 0.0086)]
+    inner = [(0.0080, 0.0010), (0.0070, 0.0070), (0.0040, 0.0130), (-0.0006, 0.0174), (-0.0060, 0.0200), (-0.0092, 0.0212)]
+    wall = inner + outer + [(0.0112, 0.0060)]
+    lip = len(inner)
+    m.lathe(o, ax, wall, lambda ring, i, p: dark if ring < lip else light if ring in (lip + 1, lip + 2) else rubber, 56)
+    m.torus((0, 0, 0.0112), ax, 0.0074, 0.0026, light, 40, 12)  # Wulst am Hals
+    m.torus((0, 0, 0.0150), ax, 0.0062, 0.0020, rubber, 36, 10)
+    m.lathe(o, ax, [(0.0100, 0.0056), (0.0190, 0.0050)], rubber, 28)
+    m.lathe(o, ax, [(0.0180, 0.0060), (0.0186, 0.0066), (0.0240, 0.0066), (0.0250, 0.0058)], brass, 28)  # Fassung
+    # Zeiger auf der Glocke, Nullstellung +y
+    path = [(0, 0.0112, 0.0092), (0, 0.0152, 0.0064), (0, 0.0182, 0.0028), (0, 0.0203, -0.0010)]
+    m.tube(smooth(path, 3), lambda t: 0.0011 + 0.0008 * t, cream, 12)
+    return m
+
+
+def dial_handle():
+    """Holzgriff mit zwei flachen Seiten fuer die Zange, Achse z."""
+    m = Mo("dialHandle")
+    wood, worn, brass, dark = (206, 142, 78), (226, 170, 104), (232, 168, 62), (150, 46, 36)
+    n = 24
+    keys = [(0.0020, 0.0044, 0.0046), (0.0050, 0.0050, 0.0060), (0.0120, 0.0050, 0.0074), (0.0210, 0.0048, 0.0078), (0.0300, 0.0054, 0.0078), (0.0350, 0.0052, 0.0068), (0.0375, 0.0036, 0.0046), (0.0383, 0.0010, 0.0014)]
+    power = lambda v: abs(v) ** 0.6 * (1 if v >= 0 else -1)
+    m.loft([[(a * power(cos(tau * i / n)), b * power(sin(tau * i / n)), z) for i in range(n)] for z, a, b in keys], lambda ring, i, p: worn if ring in (2, 3, 4) else wood)
+    m.lathe((0, 0, 0), (0, 0, 1), [(-0.0010, 0.0050), (0.0002, 0.0058), (0.0030, 0.0058), (0.0040, 0.0048)], brass, 28)
+    for s in (-1, 1):  # Rillen, wo die Zange fasst
+        for k in range(4):
+            z = 0.0150 + 0.0040 * k
+            m.tube([(s * 0.0049, -0.0050, z), (s * 0.0051, 0, z), (s * 0.0049, 0.0050, z)], 0.0007, dark, 8)
+    return m
+
+
+models = build() + [monitor(), dial_knob(), dial_arm(), dial_suction(), dial_handle()]
 lumen.save(os.path.join(HERE, "..", "Unity", "Assets", "Resources", "TouchModels.bytes"), [m.build() for m in models])

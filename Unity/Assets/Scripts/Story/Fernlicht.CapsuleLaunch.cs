@@ -81,15 +81,22 @@ public sealed partial class Fernlicht
     void DrawCapsuleEditor(float aspect)
     {
         Illuminate();
+        // Reduzierte Bewegung: sofort umschalten
+        float goal = portrait ? 1 : 0;
+        portraitDash = mild ? goal : Lerp(portraitDash, goal, Ease(cfg.portraitDash, Time.deltaTime));
         // Auf schmalen Bildschirmen weiter weg, damit neben dem Fenster beide Arme Platz haben
         // Ein großes Fenster schiebt den Roboter nach rechts und macht ihn kleiner, Zahnrad und Knopf bleiben sichtbar
+        // Die Kamera bleibt immer in der Ganzkörper-Einstellung. Porträt: Roboter und Figur fahren nach vorne
+        // zur Kamera, bis sie den Abstand der Nahaufnahme haben (portraitDash 0 bis 1).
         float room = Mathf.Clamp((.98f - editorEdge) / .55f, .45f, 1),
             far = cfg.botView * Max(1, 1.6f / Max(.5f, aspect)) / room,
-            d = portrait ? 1.62f : far,
-            focus = portrait ? 1.66f : cfg.botFocus,
-            side = .344f * (1 - (portrait ? .674f : .645f) * room) * aspect * d, // .344 = halber Öffnungswinkel
+            dash = portraitDash,
+            d = Lerp(far, 1.62f, dash),
+            focus = Lerp(cfg.botFocus, 1.66f, dash),
+            side = .344f * (1 - Lerp(.645f, .674f, dash) * room) * aspect * d, // .344 = halber Öffnungswinkel
+            dashZ = -(far - 1.62f) * dash,
             bob = portrait || mild ? 0 : cfg.botHover * Sin(botClock * .9f);
-        var home = new Vector3(side, bob, 0);
+        var home = new Vector3(side, bob, dashZ);
         Matrix4x4 root = BotJolt(home) * Matrix4x4.TRS(home, Rotation(3.141593f, 0, 0), Vector3.one);
         BotPose pose = BotIdle();
         Matrix4x4 ship = Matrix4x4.identity;
@@ -101,7 +108,7 @@ public sealed partial class Fernlicht
             OfferLight(side, 1.9f + BotRise, -.75f, cfg.botLight, -2);
         }
 
-        LaunchCamera(home, focus, d, ship);
+        LaunchCamera(home, focus, far, ship);
         View(cx, cy, cz, ang, pan, 0, fov);
         Obj("sky", cx, cy, cz, 0, 1);
         if (!BeyondCastle)
@@ -112,7 +119,7 @@ public sealed partial class Fernlicht
         {
             float turn = launchTime < 0 ? turnAngle : Mathf.LerpAngle(turnAngle * Mathf.Rad2Deg, 0, LaunchPart(0, .5f)) * Mathf.Deg2Rad;
             dress = FreshDress();
-            Person(side, bob + .02f, 0, 3.14159f + turn, previewWinter ? 1 : 0, false);
+            Person(side, bob + .02f, dashZ, 3.14159f + turn, previewWinter ? 1 : 0, false);
             dress = null;
         }
         if (launchTime >= 0)

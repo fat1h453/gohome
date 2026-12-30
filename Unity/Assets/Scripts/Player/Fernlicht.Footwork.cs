@@ -216,10 +216,16 @@ public sealed partial class Fernlicht
     /// <summary>Höhe des Bodens unter einem Fuß. Auf Plattformen gilt die Höhe der Figur.</summary>
     float FootGround(float a, float c, float h)
     {
-        if (characterEditorOpen || h > H(bodyX, bodyZ) + .12f)
+        if (characterEditorOpen || h > StandFloor(bodyX, bodyZ) + .12f)
             return h;
-        return Mathf.Clamp(H(a, c), h - .34f, h + .3f) - .025f * poseSnow;
+        return Mathf.Clamp(StandFloor(a, c), h - .34f, h + .3f) - .025f * poseSnow;
     }
+
+    /// <summary>
+    /// Boden, auf dem der Körper an dieser Stelle steht: Gelände, Wrackdach und das Holzdeck der Lavastrecke.
+    /// Füße und Körper nehmen dieselbe Höhe, sonst ruckelt der Fuß oder bleibt am falschen Boden hängen.
+    /// </summary>
+    float StandFloor(float a, float c) => DeckFloor(a, c, Max(solvedFloor, H(a, c)));
 
     /// <summary>
     /// Platz eines Fußes zur Schrittphase, ohne Höhe. Im Stand wandert er mit der Laufgeschwindigkeit nach hinten, im
@@ -544,7 +550,7 @@ public sealed partial class Fernlicht
     Vector3 lastBody; // Standort der Figur, zu dem die Füße des letzten Bildes gehören
 
     /// <summary>Gelände unter einem Fuß in der Luft.</summary>
-    float FootFloor(float a, float c, float h) => Min(H(a, c), h + .2f);
+    float FootFloor(float a, float c, float h) => Min(StandFloor(a, c), h + .2f);
 
     /// <summary>Setzt beide Füße sofort passend zur Schrittphase, nach Zeitsprüngen und im Figureneditor.</summary>
     void PlaceFeet(float h, float speed)

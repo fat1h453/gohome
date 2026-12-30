@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Das verrostete Motorrad auf dem Schrottplatz. Alle Motoren stehen still, nur dieses versucht es immer wieder. Schläge
@@ -33,6 +34,17 @@ public sealed partial class Fernlicht
         friendHitAge = 99, // Sekunden seit seinem letzten Schlag
         friendSeat; // Sitzhaltung des Inuit auf dem Motorrad
     int bikeHits;
+    float bikeLaunch; // Tempo an der Rampenkante beim Abflug
+    bool bikeDriven; // die Figur fährt selbst, nachdem der Motor sie zum Anlauf gebracht hat
+    // Stützautos: je zwei Hauben ein Auto, das freiwillig unter die Rampe fährt
+    const int SupportCars = Hoods / 2;
+    readonly Vector3[] supportAt = new Vector3[SupportCars];
+    readonly float[] supportTurn = new float[SupportCars], supportLift = new float[SupportCars];
+    readonly string[] supportModel = new string[SupportCars];
+    int supportCount;
+    // Spenderautos der Hauben, Platz und Modell, damit ihr Motorraum nach dem Abriss offen gezeichnet wird
+    readonly Vector3[] donorAt = new Vector3[Hoods];
+    readonly string[] donorModel = new string[Hoods];
     Vector3 bikeAt,
         bikeFrom,
         friendFrom;
@@ -54,6 +66,9 @@ public sealed partial class Fernlicht
         bike = Bike.Rusty;
         bikeClock = bikeTry = bikeShake = bikeSpeed = bikePitch = friendStrike = friendSeat = 0;
         bikeHits = 0;
+        bikeLaunch = 0;
+        bikeDriven = false;
+        supportCount = 0;
         friendHitAge = 99;
         bikeAt = BikeHome;
         bikeTurn = cfg.bikeSpotTurn;
@@ -275,20 +290,89 @@ public sealed partial class Fernlicht
         }
     }
 
-    /// <summary>Von diesen Fahrzeugen reißt der Haken die Hauben.</summary>
+    /// <summary>Von diesen Fahrzeugen reißt der Haken die Hauben; die nächsten Autos fahren als Stützen unter die Rampe.</summary>
     void PickHoods()
     {
-        int n = 0;
+        var donors = new List<Parked>();
         foreach (Parked p in parked)
+            if (p.crowd != Crowd.Rich && p.model != "motorBike" && p.model != "rideToy")
+                donors.Add(p);
+        for (int n = 0; n < Hoods; n++)
         {
-            if (n == Hoods)
-                break;
-            if (p.crowd == Crowd.Rich || p.model == "motorBike" || p.model == "rideToy")
-                continue;
-            hoodFrom[n++] = p.at + Quaternion.Euler(0, p.turn, 0) * new Vector3(0, .95f, 1.1f) * cfg.vehicleScale;
+            if (n < donors.Count)
+            {
+                Parked p = donors[n];
+                hoodFrom[n] = p.at + Quaternion.Euler(0, p.turn, 0) * new Vector3(0, .95f, 1.1f) * cfg.vehicleScale;
+                donorAt[n] = p.at;
+                donorModel[n] = p.model;
+            }
+            else
+            {
+                hoodFrom[n] = new Vector3(cfg.bikeSpotX - 8 - n, .9f, cfg.bikeSpotZ);
+                donorModel[n] = null;
+            }
         }
-        for (; n < Hoods; n++)
-            hoodFrom[n] = new Vector3(cfg.bikeSpotX - 8 - n, .9f, cfg.bikeSpotZ);
+        supportCount = 0;
+        for (int j = 0; j < SupportCars && Hoods + j < donors.Count; j++)
+        {
+            Parked s = donors[Hoods + j];
+            if (s.model == "bigRig" || !meshes.ContainsKey(s.model))
+                continue;
+            supportAt[supportCount] = s.at;
+            supportTurn[supportCount] = s.turn;
+            supportModel[supportCount] = s.model;
+            supportLift[supportCount] = s.crowd == Crowd.Beggar ? 0 : cfg.carSetY;
+            supportCount++;
+        }
+    }
+
+    /// <summary>Das Modell eines Spenderautos: Ohne Haube, sobald der Haken sie abgerissen hat (Variante "...NoHood").</summary>
+    string HoodlessModel(Parked p)
+    {
+        if (!InYard || bike < Bike.Building)
+            return p.model;
+        for (int i = 0; i < Hoods; i++)
+        {
+            if (donorModel[i] != p.model || donorAt[i] != p.at)
+                continue;
+            bool gone = RampBuilt || bikeClock > (i + 1) * Max(.2f, cfg.hoodTime);
+            string variant = p.model + "NoHood";
+            return gone && meshes.ContainsKey(variant) ? variant : p.model;
+        }
+        return p.model;
+    }
+
+    /// <summary>Dieses Auto ist gerade eine Stütze und wird nicht mehr am alten Platz gezeichnet.</summary>
+    bool SupportsRamp(Parked p)
+    {
+        if (!InYard || bike < Bike.Building)
+            return false;
+        for (int j = 0; j < supportCount; j++)
+            if (supportModel[j] == p.model && supportAt[j] == p.at)
+                return true;
+        return false;
+    }
+
+    /// <summary>Stützen: Jedes Auto fährt nach dem Abreißen seiner Hauben unter die Rampe und streckt sich bis zum Rampenbauch.</summary>
+    void DrawSupports(Vector3 floor)
+    {
+        float each = Max(.2f, cfg.hoodTime);
+        for (int j = 0; j < supportCount; j++)
+        {
+            if (!meshes.TryGetValue(supportModel[j], out Mesh mesh))
+                continue;
+            float along = (2 * j + 1f) / Hoods,
+                k = RampBuilt ? 1 : Sat((bikeClock - (2 * j + 1) * each) / Max(.3f, cfg.supportTime)),
+                s = Smooth01(k),
+                slotHigh = cfg.rampHigh * along - .06f,
+                full = Max(.1f, mesh.bounds.size.y * cfg.vehicleScale),
+                squash = Max(.15f, slotHigh / full);
+            Vector3 goal = new Vector3(cfg.bikeSpotX, 0, RampStart + cfg.rampLong * along),
+                at = Vector3.Lerp(supportAt[j] + Vector3.up * supportLift[j], goal, s);
+            float turn = Mathf.LerpAngle(supportTurn[j], 0, s),
+                sy = Mathf.Lerp(1, squash, s);
+            ExtraPiece(supportModel[j], floor + at, Quaternion.Euler(0, turn, 0), new Vector3(cfg.vehicleScale, cfg.vehicleScale * sy, cfg.vehicleScale));
+        }
     }
 
     void TickBuild()
@@ -320,46 +404,117 @@ public sealed partial class Fernlicht
         return (at, Quaternion.Euler(-slope * k, (mild ? 0 : 360 * Smooth01(k)), 0), k > 0 && k < 1);
     }
 
+    /// <summary>Neigungswinkel der Rampe, Sinus und Kosinus.</summary>
+    float RampSin => cfg.rampHigh / Mathf.Sqrt(cfg.rampHigh * cfg.rampHigh + cfg.rampLong * cfg.rampLong);
+    float RampCos => cfg.rampLong / Mathf.Sqrt(cfg.rampHigh * cfg.rampHigh + cfg.rampLong * cfg.rampLong);
+
+    /// <summary>
+    /// Fliegt das Motorrad mit Tempo v von der Rampenkante ab, kommt es über den Zaun und landet dahinter?
+    /// Ballistisch: Anfangshöhe rampHigh, Geschwindigkeit entlang der Rampe, Schwerkraft 9,8 m/s².
+    /// </summary>
+    bool ClearsFence(float v)
+    {
+        float vx = v * Cos(cfg.bikeLaunch * Mathf.Deg2Rad),
+            vy = v * Sin(cfg.bikeLaunch * Mathf.Deg2Rad);
+        if (vx <= .1f)
+            return false;
+        float tFence = cfg.rampGap / vx,
+            yFence = cfg.rampHigh + vy * tFence - 4.9f * tFence * tFence,
+            top = meshes["scrapFence"].bounds.max.y * cfg.fenceHigh;
+        if (yFence <= top + .3f)
+            return false;
+        // Landung: die Flugbahn trifft den Boden hinter dem Zaun
+        float tLand = (vy + Mathf.Sqrt(vy * vy + 19.6f * cfg.rampHigh)) / 9.8f;
+        return vx * tLand > cfg.rampGap + 1.5f;
+    }
+
+    /// <summary>
+    /// Die Figur fährt: Gas und Bremse auf dem Platz, Lenkung mit dem Stick. Die Rampe bremst mit der Hangabtriebskraft.
+    /// Reicht das Tempo nicht über die Kante, rollt das Motorrad zurück. Ein Stück vor dem Anlauf übernimmt der Motor.
+    /// </summary>
     void TickRideBike(float dt)
     {
-        bikeSpeed = Min(cfg.bikeSpeed, bikeSpeed + cfg.bikePull * dt);
         var start = new Vector3(cfg.bikeSpotX, 0, RampStart - 4);
-        bool onRamp = bikeAt.z >= RampStart - .01f && Abs(bikeAt.x - cfg.bikeSpotX) < .05f,
-            lined = onRamp || Abs(bikeAt.x - cfg.bikeSpotX) < .05f && bikeAt.z >= start.z - .01f;
-        Vector3 goal = lined ? new Vector3(cfg.bikeSpotX, 0, RampLip) : start;
-        var flat = new Vector3(bikeAt.x, 0, bikeAt.z);
-        Vector3 way = goal - flat;
-        float left = way.magnitude,
-            step = Min(left, (lined ? bikeSpeed : Min(bikeSpeed, 6)) * dt);
-        if (left > .001f)
+        if (!bikeDriven)
         {
-            flat += way * (step / left);
-            bikeTurn = Mathf.LerpAngle(bikeTurn, Atan2(way.x, way.z) * Mathf.Rad2Deg, Sat(dt * 10));
+            // Erst fährt der Motor selbst zum Anlauf
+            bikeSpeed = Min(cfg.bikeSpeed, bikeSpeed + cfg.bikePull * dt);
+            var approach = new Vector3(bikeAt.x, 0, bikeAt.z);
+            Vector3 way = start - approach;
+            float left = way.magnitude,
+                step = Min(left, Min(bikeSpeed, 6) * dt);
+            if (left > .001f)
+            {
+                approach += way * (step / left);
+                bikeTurn = Mathf.LerpAngle(bikeTurn, Atan2(way.x, way.z) * Mathf.Rad2Deg, Sat(dt * 10));
+            }
+            bikeAt = new Vector3(approach.x, 0, approach.z);
+            bikePitch = 0;
+            if (left < .05f)
+            {
+                bikeDriven = true;
+                bikeSpeed = 0;
+                bikeTurn = 0;
+            }
+            return;
         }
-        if (lined)
-            bikeTurn = Mathf.LerpAngle(bikeTurn, 0, Sat(dt * 12));
-        bikeAt = new Vector3(flat.x, lined ? RampHeight(flat.z) : 0, flat.z);
-        bikePitch = bikeAt.z > RampStart && lined ? Mathf.Atan2(cfg.rampHigh, cfg.rampLong) * Mathf.Rad2Deg : 0;
+        bool onRamp = bikeAt.z >= RampStart;
+        float gas = Sat(throttle),
+            brake = Sat(-throttle),
+            accel = gas * cfg.bikePull - brake * cfg.bikeBrake - Mathf.Sign(bikeSpeed) * cfg.bikeRoll;
+        if (onRamp)
+            accel -= 9.8f * RampSin;
+        if (Abs(bikeSpeed) < .05f && Abs(accel) <= cfg.bikeRoll)
+            bikeSpeed = 0;
+        else
+            bikeSpeed += accel * dt;
+        bikeSpeed = Mathf.Clamp(bikeSpeed, -cfg.bikeReverse, cfg.bikeSpeed);
+        // Lenkung nur in Fahrt, Spur bleibt zwischen Rampe und Zaun
+        bikeAt.x = Mathf.Clamp(bikeAt.x + Mathf.Clamp(rudder, -1, 1) * cfg.bikeSteer * Sat(Abs(bikeSpeed) / 4) * dt, cfg.bikeSpotX - 2.5f, cfg.bikeSpotX + 2.5f);
+        bikeAt.z += bikeSpeed * dt;
+        if (bikeAt.z < start.z)
+        {
+            bikeAt.z = start.z;
+            bikeSpeed = Max(0, bikeSpeed);
+        }
+        bikeAt.y = onRamp ? RampHeight(bikeAt.z) : 0;
+        bikeTurn = Mathf.LerpAngle(bikeTurn, 0, Sat(dt * 12));
+        bikePitch = onRamp ? Mathf.Atan2(cfg.rampHigh, cfg.rampLong) * Mathf.Rad2Deg : 0;
         if (Whole(bikeClock * 10) != Whole((bikeClock - dt) * 10))
             BikeSmoke("coal", 2, .07f);
-        if (lined && bikeAt.z >= RampLip - .01f)
+        if (bikeAt.z >= RampLip - .01f)
         {
-            BikeStage(Bike.Jump);
-            bikeSpeed = Max(bikeSpeed, cfg.bikeSpeed * .8f);
-            BikeSound("jet", .8f);
+            if (ClearsFence(bikeSpeed))
+            {
+                // Abflug mit dem Tempo von der Kante
+                bikeLaunch = bikeSpeed;
+                BikeStage(Bike.Jump);
+                BikeSound("jet", .8f);
+            }
+            else
+            {
+                // Zu langsam für den Zaun: das Motorrad rollt zurück die Rampe hinab
+                bikeAt.z = RampLip - .05f;
+                bikeSpeed = -Max(.5f, bikeSpeed * .4f);
+            }
         }
     }
 
+    /// <summary>Der Flug über den Zaun ist ballistisch: Die Bahn folgt aus dem Tempo an der Rampenkante.</summary>
     void TickJump(float dt)
     {
-        float span = (LandZ - RampLip) / Max(4, bikeSpeed),
-            k = Sat(bikeClock / Max(.6f, span));
-        bikeAt = new Vector3(cfg.bikeSpotX, JumpHeight(k), Lerp(RampLip, LandZ, k));
-        float rise = (-cfg.rampHigh + cfg.bikeJumpUp * 4 * (1 - 2 * k)) / Max(1, LandZ - RampLip);
-        bikePitch = Mathf.Atan(rise) * Mathf.Rad2Deg;
-        if (k >= 1)
+        float vx = bikeLaunch * Cos(cfg.bikeLaunch * Mathf.Deg2Rad),
+            vy = bikeLaunch * Sin(cfg.bikeLaunch * Mathf.Deg2Rad),
+            t = bikeClock,
+            y = cfg.rampHigh + vy * t - 4.9f * t * t;
+        bikeAt = new Vector3(cfg.bikeSpotX, Max(0, y), RampLip + vx * t);
+        bikePitch = Mathf.Atan2(vy - 9.8f * t, Max(.1f, vx)) * Mathf.Rad2Deg;
+        if (y <= 0)
         {
+            // Die Landung hinter dem Zaun bleibt auf der Spur, das Tempo geht in den Highway über
             BikeStage(Bike.Highway);
+            bikeSpeed = vx;
+            bikeAt.y = 0;
             bikePitch = 0;
             shake = Max(shake, .3f);
             BikeSound("magnetClang", 1);
@@ -370,11 +525,17 @@ public sealed partial class Fernlicht
     /// <summary>Geradeaus auf dem Highway, mit dem linken Stick darf man die Spur wechseln, muss aber nicht.</summary>
     void TickHighway(float dt)
     {
-        bikeSpeed = Min(cfg.highwayPace, bikeSpeed + cfg.bikePull * dt);
-        float steer = moveX; // Stick, A/D oder Touch; die Kamera blickt fest nach vorne
-        bikeAt.x = Mathf.Clamp(bikeAt.x + Mathf.Clamp(steer, -1, 1) * cfg.highwaySteer * dt, cfg.bikeSpotX - 3.6f, cfg.bikeSpotX + 3.6f);
+        // Gas und Bremse der Figur. Ohne Gas rollt es nur langsam weiter, damit man die Stadt erreicht.
+        float gas = Sat(throttle),
+            brake = Sat(-throttle);
+        if (gas > 0)
+            bikeSpeed = Min(cfg.highwayPace, bikeSpeed + cfg.bikePull * gas * dt);
+        else
+            bikeSpeed = Max(cfg.highwayCreep, bikeSpeed - cfg.bikeBrake * brake * dt - cfg.bikeRoll * dt);
+        float steer = Mathf.Clamp(rudder, -1, 1); // Stick, A/D oder Touch; die Kamera blickt fest nach vorne
+        bikeAt.x = Mathf.Clamp(bikeAt.x + steer * cfg.highwaySteer * dt, cfg.bikeSpotX - 3.6f, cfg.bikeSpotX + 3.6f);
         bikeAt.z += bikeSpeed * dt;
-        bikeTurn = Mathf.LerpAngle(bikeTurn, Mathf.Clamp(steer, -1, 1) * 8, Sat(dt * 6));
+        bikeTurn = Mathf.LerpAngle(bikeTurn, steer * 8, Sat(dt * 6));
         if (Whole(bikeClock) != Whole(bikeClock - dt))
             BikeSound("craneMotor", .5f);
         if (bikeAt.z >= CityZ - cfg.cityStop - cfg.cityRoll)
@@ -432,10 +593,12 @@ public sealed partial class Fernlicht
         float behind = bike >= Bike.Ride && bike != Bike.City ? 1 : 0;
         if (bike == Bike.Building)
         {
-            // Der Blick auf die wachsende Rampe
-            Vector3 ramp = floor + new Vector3(cfg.bikeSpotX, 1.4f, RampStart + .5f * cfg.rampLong);
-            (cx, cy, cz) = (ramp.x + cfg.bikeCamera * 1.7f, ramp.y + 3.4f, ramp.z - cfg.bikeCamera);
-            LookAt(ramp.x, ramp.y, ramp.z);
+            // Die Kamera folgt dem Haken, der die gerade abgerissene Haube zu ihrem Platz trägt
+            int now = Mathf.Min(Hoods - 1, Mathf.FloorToInt(bikeClock / Max(.2f, cfg.hoodTime)));
+            var (hood, _, _) = HoodPose(now);
+            Vector3 hook = floor + hood + Vector3.up * .35f;
+            (cx, cy, cz) = (hook.x + cfg.bikeCamera * .6f, hook.y + cfg.bikeCameraHigh, hook.z - cfg.bikeCamera);
+            LookAt(hook.x, hook.y, hook.z);
             return;
         }
         float side = behind > 0 ? 0 : .7f;
@@ -491,10 +654,12 @@ public sealed partial class Fernlicht
             if (loose)
                 ExtraPiece("towHook", floor + at + Vector3.up * .35f, Quaternion.identity, Vector3.one);
             float high = cfg.rampHigh * (i + .5f) / Hoods - .1f;
-            if (!loose && (RampBuilt || bikeClock > (i + 1) * Max(.2f, cfg.hoodTime)))
+            // Hauben ohne Stützauto stützen sich noch auf Ölfässer
+            if (!loose && i / 2 >= supportCount && (RampBuilt || bikeClock > (i + 1) * Max(.2f, cfg.hoodTime)))
                 for (int s = -1; s <= 1; s += 2)
                     ExtraPiece("oilDrum", floor + new Vector3(at.x + .7f * s, 0, at.z), Quaternion.identity, new Vector3(1, Max(.05f, high / .9f), 1));
         }
+        DrawSupports(floor);
     }
 
     void DrawHighway(Vector3 floor)

@@ -314,11 +314,11 @@ public sealed partial class Fernlicht : MonoBehaviour
             accum -= 1f / 90;
         }
         MixTunes(dt);
-        Mix(
-            Visiting ? 5 : biome,
-            dt,
-            (TunesRule ? 0 : music * daylight) * (state == StatePaused ? .19f : .386f)
-        );
+        // Im Figureneditor klingt die Abenteurer-Musik, sonst die Biom-Musik
+        bool editing = characterEditorOpen && !TunesRule;
+        float level = (state == StatePaused ? .19f : .386f);
+        Mix(Visiting ? 5 : biome, dt, editing ? 0 : (TunesRule ? 0 : music * daylight) * level);
+        MixAdventure(dt, editing ? music * level : 0);
     }
 
     /// <summary>Von Unity beim Start aufgerufen: erzeugt Kamera, Ton, Materialien, Modelle und Welt.</summary>
@@ -449,6 +449,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         characterSkinTone = PlayerPrefs.GetInt("fernlicht.characterSkinTone", 0);
         characterHairTone = PlayerPrefs.GetInt("fernlicht.characterHairTone", 0);
         characterPack = PlayerPrefs.GetInt("fernlicht.characterPack", 0);
+        characterBeard = PlayerPrefs.GetInt("fernlicht.characterBeard", -1);
         SetCharacterAppearance();
         foreach (Material material in materials)
             material.enableInstancing = true;
@@ -661,6 +662,12 @@ public sealed partial class Fernlicht : MonoBehaviour
             RebuildWorld(seed);
         }
         float dt = Time.unscaledDeltaTime;
+        if (screenSettle > 0)
+        {
+            screenSettle -= dt;
+            if (screenSettle <= 0)
+                SettleScreen();
+        }
         if (IntroRunning)
         {
             TickIntro(dt);

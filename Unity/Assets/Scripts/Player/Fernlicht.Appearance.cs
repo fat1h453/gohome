@@ -164,8 +164,12 @@ public sealed partial class Fernlicht
         PlayerPrefs.SetInt("fernlicht.characterSkinTone", characterSkinTone);
         PlayerPrefs.SetInt("fernlicht.characterHairTone", characterHairTone);
         PlayerPrefs.SetInt("fernlicht.characterPack", characterPack);
+        PlayerPrefs.SetInt("fernlicht.characterBeard", characterBeard);
         PlayerPrefs.Save();
     }
+
+    /// <summary>Hat die Figur einen Bart? Vorgabe: der Mann hat einen, die Frau nicht.</summary>
+    bool Bearded => characterBeard < 0 ? characterGender == 0 : characterBeard == 1;
 
     /// <summary>Farbe des Rückenteils. Das Debug-Menü kann sie festhalten und aufhellen.</summary>
     void ApplyPackColor()

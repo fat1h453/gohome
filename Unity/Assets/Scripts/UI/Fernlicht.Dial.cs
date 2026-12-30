@@ -5,9 +5,10 @@ using UnityEngine;
 // knarrt. Modelle: Blender/build_menu_touch.py, fehlende zeichnet Put nicht. Regler: Debug-Seite Menu Dial.
 public sealed partial class Fernlicht
 {
-    // dialKnob: Vorderseite +z, Drehpunkt Mitte der Achse. dialArm: Drehpunkt im Griff, der Napf saugt nach -z
-    const string DialKnobModel = "dialKnob";
+    // dialSuction: Saugnapf mit Stiel, Vorderseite +z, Drehpunkt Mitte der Achse. dialArm: Stab mit Drehpunkt im Griff
+    const string DialKnobModel = "dialSuction";
     const string DialArmModel = "dialArm";
+    const string DialHandleModel = "dialHandle";
     const string DialClip = "dialRatchet";
 
     const float DialKnobWidth = .048f; // Breite des Knopfs im Modell (m)
@@ -53,8 +54,9 @@ public sealed partial class Fernlicht
             Mathf.Clamp(dialRow, dialPixel, Max(dialPixel, ScreenH - dialPixel))
         );
 
-    /// <summary>Griff des Arms, dort fasst die Hand an.</summary>
-    Vector2 KnobGrip() => KnobPlace() + new Vector2(DialSeat.x / DialKnobWidth * dialPixel, 0);
+    /// <summary>Griff des Arms, dort fasst die Hand an. dialGrip schiebt die Fingerkuppe neben den Stiel, damit sie nicht im Arm steckt.</summary>
+    Vector2 KnobGrip() =>
+        KnobPlace() + new Vector2((DialSeat.x / DialKnobWidth + cfg.dialGrip) * dialPixel, 0);
 
     /// <summary>Ansaugen, Schritte und Knarren in echter Zeit, einmal je Bild aus TickTouch.</summary>
     void TickDial(float dt)
@@ -101,8 +103,9 @@ public sealed partial class Fernlicht
             away = mild ? 0 : 1 - Curve(dialStick); // Anflug von rechts vorne
         // Vorderseite der Modelle ist +z, zum Betrachter gedreht zeigt ihr +x zur Tafel
         Quaternion face = menuPlane.rotation * Quaternion.Euler(0, 180, 0);
+        // Der neue Saugnapf liegt flach auf der Tafel (z = +.004 im Modell), der Griff sitzt dahinter
         Vector3 grip =
-            MenuWorld(KnobPlace(), DialSeat.z * size)
+            MenuWorld(KnobPlace(), -.004f * size)
             + face * new Vector3(-DialSeat.x * size - away * .12f, 0, away * .05f);
         Matrix4x4 before = parent;
         renderingPlayer = true;
@@ -114,6 +117,13 @@ public sealed partial class Fernlicht
             Vector3.one * size
         );
         Put(DialKnobModel, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        // Griff des Saugnapfs, dreht mit dem Napf; dort fasst die Hand an
+        parent = Matrix4x4.TRS(
+            grip + face * ((DialSeat + new Vector3(0, 0, .025f)) * size),
+            face * Quaternion.Euler(0, 0, dialSeen),
+            Vector3.one * size
+        );
+        Put(DialHandleModel, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         renderingPlayer = false;
         parent = before;
     }

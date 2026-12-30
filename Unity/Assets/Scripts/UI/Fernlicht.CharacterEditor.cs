@@ -8,6 +8,7 @@ public sealed partial class Fernlicht
     float turnAngle = -.22f; // Drehung der Figur im Editor
     float editorEdge; // rechter Rand des Fensters als Anteil der Bildbreite
     bool turning; // Figur wird gerade mit Maus oder Finger gedreht
+    float portraitDash; // Fahrt des Roboters zur Nahaufnahme, 0 = Ganzkörper, 1 = Porträt
 
     // Schlüssel der Texte
     static readonly string[] modelNames = { "look.male", "look.female" };
@@ -28,10 +29,10 @@ public sealed partial class Fernlicht
         editorEdge = window.xMax / Mathf.Max(1, ScreenW);
         DrawWindow(window, Txt("look.title"));
         LookRow(62, Txt("look.model"), ref characterGender, modelNames);
-        LookRow(136, Txt("look.skin"), ref characterSkinTone, null, SkinToneColors);
+        LookRow(136, Txt("look.skin"), ref characterSkinTone, null, SkinToneColors, PaintBody);
         LookRow(210, Txt("look.hair"), ref characterHairStyle, hairNames);
-        LookRow(332, Txt("look.hairColor"), ref characterHairTone, null, HairToneColors);
-        LookRow(406, Txt("look.pack"), ref characterPack, null, PackColors);
+        LookRow(332, Txt("look.hairColor"), ref characterHairTone, null, HairToneColors, PaintHair);
+        LookRow(406, Txt("look.pack"), ref characterPack, null, PackColors, PaintPack);
         if (MenuButton(At(28, 492, 139, 42), Txt(portrait ? "look.fullBody" : "look.portrait")))
             portrait = !portrait;
         if (MenuButton(At(323, 492, 139, 42), Txt("look.random")))
@@ -41,8 +42,14 @@ public sealed partial class Fernlicht
             previewWinter = !previewWinter;
             SmashButton();
         }
-        if (MenuButton(At(28, 550, 434, 58), Txt("look.start"), true, 23))
+        if (MenuButton(At(28, 550, 300, 58), Txt("look.start"), true, 23))
             LaunchCapsule();
+        if (MenuButton(At(334, 550, 128, 58), Txt(Bearded ? "look.beardOn" : "look.beardOff"), Bearded))
+        {
+            characterBeard = Bearded ? 0 : 1;
+            SetCharacterAppearance();
+            SmashButton();
+        }
         DrawHints(At(28, 622, 434, 24), Txt("hint.look.pad"), Txt("hint.look.keys"));
         DragFigure(window);
     }
@@ -75,7 +82,8 @@ public sealed partial class Fernlicht
         turnAngle = Mathf.Repeat(turnAngle + angle * cfg.lookDrag, 2 * Mathf.PI);
 
     /// <summary>Zeile mit Überschrift und Auswahl aus Texten (names enthält ihre Schlüssel) oder Farben.</summary>
-    void LookRow(float top, string title, ref int value, string[] names, Color[] tones = null)
+    /// <summary>paint: Teil der Figur, den die Farbdose bei einer Farbwahl besprüht; -1 = Schlag wie bisher.</summary>
+    void LookRow(float top, string title, ref int value, string[] names, Color[] tones = null, int paint = -1)
     {
         Write(At(28, top, 434, 26), title, 19, Brass, bold: true);
         int count = tones == null ? names.Length : tones.Length;
@@ -89,7 +97,10 @@ public sealed partial class Fernlicht
                 value = i;
                 RememberLook();
                 SetCharacterAppearance();
-                SmashButton();
+                if (paint >= 0)
+                    PaintBot(paint, tones[i]);
+                else
+                    SmashButton();
             }
             if (tones != null)
                 Fill(At(35 + i * width, top + 35, width - 22, 28), tones[i]);

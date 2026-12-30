@@ -103,6 +103,8 @@ public sealed partial class Fernlicht
         void Head(string id) =>
             Put(id, 0, .756f, .041f, headTurn.at, nod, headTilt.at, 1, 1, 1, true);
         Head(FaceModel());
+        if (Bearded)
+            Head(characterGender == 0 ? "beardM" : "beardF");
         if (!FreshLook) // im Figureneditor ist das Gesicht noch sauber und heil
             for (int i = 0; i < 3; i++)
             {

@@ -6,7 +6,7 @@ public sealed partial class Fernlicht
     partial class Tuning
     {
         public float earthBearing = 22; // Richtung der Erde (Grad)
-        public float earthHeight = 10; // Höhe ihrer Mitte über dem Horizont (Grad)
+        public float earthHeight = 24; // Höhe ihrer Mitte über dem Horizont (Grad), hoch genug über den Bäumen
         public float earthRadius = 12; // scheinbarer Halbmesser (Grad), 0 = aus
         public float earthSpin = .8f; // Drehung (Grad je Sekunde)
         public float earthTilt = 23; // Neigung der Achse (Grad)
@@ -23,7 +23,7 @@ public sealed partial class Fernlicht
         public float earthReachDelay = 1.6f; // Pause nach dem Aufwachen (s)
         public float earthReachTime = 3.4f; // Dauer der Geste (s), 0 = aus
         public float earthReachSide = 32; // Arm nach außen (Grad)
-        public float earthReachLift = 30; // Arm höher als die Erde (Grad)
+        public float earthReachLift = 16; // Arm höher als die Erde (Grad), mit der höheren Erde bleibt die Hand bei etwa 40°
     }
 
     IEnumerable<Tool> SkyTools()

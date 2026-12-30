@@ -114,6 +114,8 @@ public sealed partial class Fernlicht
         Application.targetFrameRate = target;
     }
 
+    float screenSettle; // Sekunden, bis sich der Bildspeicher nach dem Moduswechsel eingependelt hat
+
     void ApplyResolution()
     {
         if (ScreenFixed)
@@ -123,6 +125,28 @@ public sealed partial class Fernlicht
             screenMode.y,
             screenFull ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed
         );
+        screenSettle = Max(.1f, cfg.dialSettle);
+    }
+
+    /// <summary>
+    /// Nach dem Moduswechsel baut Unity den Bildspeicher neu auf. Schattenbild und Menübild werden danach frisch
+    /// angelegt, sonst bleibt das Bild dunkel oder falsch gefärbt.
+    /// </summary>
+    void SettleScreen()
+    {
+        if (shadowMap)
+        {
+            if (shadowMap.IsCreated())
+                shadowMap.Release();
+            shadowMap.Create();
+        }
+        if (menuPicture)
+        {
+            menuPicture.Release();
+            Discard(menuPicture);
+            menuPicture = null;
+        }
+        ApplyQuality();
     }
 
     /// <summary>Speichert und wendet an. resolution: auch Größe und Vollbild haben sich geändert.</summary>

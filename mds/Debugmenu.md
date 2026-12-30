@@ -2361,6 +2361,8 @@ Bühne des Kapselroboters im Figureneditor.
 | Light in the belly | Licht in der Kabine | 0 bis 3 x | 1,1 |
 | Eye glow | Leuchten der Augen | 0 bis 3 x | 1 |
 | Volume | Lautstärke des Roboters, gilt für alle seine Klänge | 0 bis 2 x | 0,8 |
+| Portrait dash speed | Tempo, mit dem Roboter und Figur zur Porträtansicht fahren | 0,5 bis 20 | 5 |
+| Paint can after colour change | Dauer des Sprühens nach einer Farbwahl im Figureneditor | 0,6 bis 3 s | 1,4 |
 
 ### Robot Gaze
 
@@ -2515,6 +2517,7 @@ Der Autokran zieht die Eiszelle aus dem Krater und dreht sie kopfüber.
 | Crane in depth | Standplatz des Autokrans in der Tiefe | 6,5 bis 16 m | 7,6 |
 | Rescue camera zoom | Größer = Kamera näher am Geschehen | 0,5 bis 2 x | 1 |
 | Crane sound | Lautstärke von Winde und Motor | 0 bis 2 x | 0,8 |
+| Crane mood | Müdigkeit des Krans: -1 traurig mit schweren Lidern, 1 munter | -1 bis 1 | -1 |
 
 ### Tow Hook
 
@@ -2650,6 +2653,12 @@ Verrostetes Motorrad auf dem Schrottplatz: Startversuche, Teamwork mit dem Inuit
 | Ramp length | 5 bis 12 m | 9 |
 | Ramp height | 1 bis 4 m | 3 |
 | Ramp ends before the fence | 1 bis 6 m | 3,5 |
+| Launch angle at the ramp lip | 10 bis 60 ° | 30 |
+| Brake | 1 bis 30 m/s² | 10 |
+| Rolling resistance | 0 bis 2 m/s² | 0,25 |
+| Rolls back at most | 0 bis 6 m/s | 2,5 |
+| Steering on the yard | 0 bis 8 m/s | 3 |
+| Support car drives under the ramp | 0,3 bis 4 s | 1,5 |
 
 ### Highway
 
@@ -2669,6 +2678,7 @@ Anlauf, Sprung über den Zaun, Highway und Großstadt. Texte `bike.more` und `bi
 | City size | 0,4 bis 2 x | 1 |
 | Stop before the gate | 4 bis 60 m | 16 |
 | Rolls to a stop over | 4 bis 60 m | 24 |
+| Lowest speed on the highway | 0 bis 10 m/s | 3 |
 
 ### Snail Reverse
 
@@ -2751,6 +2761,7 @@ Drehregler am rechten Rand der Tafel für die Schieber der Optionen, dazu das Fe
 | Right of the window | Mitte rechts neben dem Fenster, in Knopfbreiten | -0,5 bis 1,5 x | 0,5 |
 | Suction time | Ansaugen und Lösen | 0 bis 1 s | 0,1 |
 | Stays after the last step | So lange haftet er danach | 0,2 bis 5 s | 1,2 |
+| Screen settles after Apply | Sekunden nach dem Übernehmen, bis Schatten und Menübild neu entstehen | 0,1 bis 3 s | 0,6 |
 | Slider travel per step | Reglerweg je Drehschritt | 0,5 bis 20 % | 2,5 |
 | Turn per step | Drehung je Schritt | 5 bis 90° | 30 |
 | Time between steps | Abstand zwischen zwei Schritten | 0,02 bis 0,3 s | 0,05 |
@@ -2774,7 +2785,7 @@ Erde am Horizont, Sterne, Flugobjekte und die Hand zur Erde nach der Bruchlandun
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
 | Earth direction | Richtung der Erde am Himmel | 0 bis 360° | 22 |
-| Earth above the horizon | Höhe ihrer Mitte | -10 bis 60° | 10 |
+| Earth above the horizon | Höhe ihrer Mitte | -10 bis 60° | 24 |
 | Earth size | Scheinbarer Halbmesser, 0 = aus | 0 bis 30° | 12 |
 | Earth rotation | Drehung je Sekunde | 0 bis 10°/s | 0,8 |
 | Earth axis tilt | Neigung der Achse | -45 bis 45° | 23 |
@@ -2789,7 +2800,7 @@ Erde am Horizont, Sterne, Flugobjekte und die Hand zur Erde nach der Bruchlandun
 | Reach for Earth after | Pause nach dem Aufwachen | 1,4 bis 8 s | 1,6 |
 | Reach for Earth lasts | Dauer der Geste, 0 = aus | 0 bis 8 s | 3,4 |
 | Arm swung outwards | Arm zur Seite, damit er von hinten zu sehen ist | -30 bis 80° | 32 |
-| Arm raised above the Earth | Arm höher als die Blickrichtung | 0 bis 70° | 30 |
+| Arm raised above the Earth | Arm höher als die Blickrichtung | 0 bis 70° | 16 |
 
 ## Tierarten
 

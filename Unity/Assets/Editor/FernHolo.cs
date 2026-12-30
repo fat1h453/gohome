@@ -337,6 +337,56 @@ public static partial class FernHolo
         UnityEngine.Object.DestroyImmediate(image);
     }
 
+    /// <summary>Mittlere Helligkeit eines Bildes, 0 bis 255.</summary>
+    static float MeanLight(Color32[] picture)
+    {
+        double sum = 0;
+        foreach (Color32 p in picture)
+            sum += .299 * p.r + .587 * p.g + .114 * p.b;
+        return (float)(sum / Math.Max(1, picture.Length));
+    }
+
+    /// <summary>
+    /// Helligkeit der Optionen vor und nach Apply einer neuen Auflösung. Ein Lauf ohne echtes Fenster kann den
+    /// Moduswechsel selbst nicht zeigen, deshalb auch Schattenbild und Schlüsselwort je Stand ausgeben.
+    /// </summary>
+    public static void Light() =>
+        Play(() =>
+        {
+            Set("uiFlatTest", true);
+            Set("dayMode", 1);
+            Set("daylight", 1f);
+            Stand(6, -14, .6f);
+            Flush();
+            Set("escapePage", 0);
+            Call("Toggle");
+            Set("escapePage", 4);
+            Put(Get("cfg"), "monitorTest", 3f);
+            Set("monitorsRead", -9f);
+            var modes = (List<Vector2Int>)Get("screenModes");
+            modes.Clear();
+            modes.Add(new Vector2Int(1280, 800));
+            modes.Add(new Vector2Int(1920, 1080));
+            Set("screenMode", modes[0]);
+            Set("screenDraft", modes[1]);
+            Color32[] before = MenuFrame("light_vorher", 20);
+            Press(970, 210);
+            Expect((Vector2Int)Get("screenMode") == modes[1], "Apply übernimmt die Auflösung");
+            float slapped = 0;
+            while ((bool)Prop("Slapping") && slapped < 9)
+            {
+                Call("TickMenuRide", tick);
+                slapped += tick;
+                Flush();
+            }
+            Color32[] after = MenuFrame("light_nachher", 20);
+            var shadow = (RenderTexture)Get("shadowMap");
+            Debug.Log(
+                $"FernHolo: Helligkeit vorher {MeanLight(before):0.0}, nachher {MeanLight(after):0.0}, "
+                    + $"Schattenbild {shadow.width} px, FERN_LITE {Shader.IsKeywordEnabled("FERN_LITE")}"
+            );
+        });
+
     /// <summary>Klick auf einen Bildpunkt der Optionen.</summary>
     static void Press(float a, float b)
     {

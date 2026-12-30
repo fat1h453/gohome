@@ -101,6 +101,7 @@ public sealed partial class Fernlicht
     void TickBotService(float dt)
     {
         dt = Min(dt, .05f);
+        paintTime += dt;
         if (usingPad)
             cursorSeen = false;
         else if (Abs(Input.GetAxisRaw("Mouse X")) + Abs(Input.GetAxisRaw("Mouse Y")) > .02f || Input.GetMouseButton(0))
