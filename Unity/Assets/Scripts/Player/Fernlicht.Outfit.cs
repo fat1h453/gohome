@@ -18,10 +18,19 @@ public sealed partial class Fernlicht
         ForeModels = Outfit("newfore"),
         ThighModels = Outfit("newthigh"),
         ShinModels = Outfit("newshin"),
-        FootModels = Outfit("newfoot"),
+        FootModels = NormalShoes(),
         BareShinModels = Outfit("bareshin"), // ohne Schaft, für die Sprungstiefel
         HarnessModels =  { "harness0", "harness1" },
         SleeveModels =  { "sleeve0", "sleeve1" };
+
+    /// <summary>Auch im Winteranzug trägt die Figur die normalen Schuhe: Jeder Platz nennt die Fassung ohne Anzug.</summary>
+    static string[] NormalShoes()
+    {
+        string[] names = Outfit("newfoot");
+        for (int i = 1; i < names.Length; i += 2)
+            names[i] = names[i - 1];
+        return names;
+    }
 
     /// <summary>Platz in den Listen oben. side: -1 = links, 1 = rechts.</summary>
     static int Look(int look, int side) => side < 0 ? look + 4 : look;

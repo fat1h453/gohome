@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
@@ -873,16 +873,15 @@ public sealed partial class Fernlicht
         ("controls.weapon.pad", TextControls, "Fists or glove: controller", "D-pad left / right"),
         ("controls.respawn.pad", TextControls, "Respawn item: controller", "R3"),
         // Figureneditor
-        ("look.title", TextLook, "Title", "EXPLORER"),
-        ("look.model", TextLook, "Model", "Model"),
-        ("look.skin", TextLook, "Skin tone", "Skin tone"),
-        ("look.hair", TextLook, "Hair style", "Hair style"),
-        ("look.hairColor", TextLook, "Hair color", "Hair color"),
-        ("look.pack", TextLook, "Backpack color", "Backpack color"),
-        ("look.shoes", TextLook, "Shoe color", "Shoe color"),
-        ("look.beard", TextLook, "Beard type", "Beard type"),
-        ("look.beardColor", TextLook, "Beard color", "Beard color"),
-        ("look.terminal", TextLook, "Robot screen", "// Initializing Traveler ..."),
+        ("look.title", TextLook, "Title", ""),
+        ("look.model", TextLook, "Model", ""),
+        ("look.skin", TextLook, "Skin tone", ""),
+        ("look.hair", TextLook, "Hair style", ""),
+        ("look.pack", TextLook, "Backpack color", ""),
+        ("look.start", TextLook, "Label under the start lever", ""),
+        ("look.shoes", TextLook, "Shoe color", ""),
+        ("look.beard", TextLook, "Beard type", ""),
+        ("look.terminal", TextLook, "Robot screen", ""),
         ("launch.skip", TextLook, "Skip the launch", "Press any button to skip"),
         // Bedienhinweise am unteren Rand der Fenster
         (

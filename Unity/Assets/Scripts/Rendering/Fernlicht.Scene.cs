@@ -453,7 +453,8 @@ public sealed partial class Fernlicht
             return;
         if (dress != null && dress.TryGetValue(id, out string worn))
             meshes.TryGetValue(worn, out model);
-        if (shoeMesh != null)
+        bool tinted = shoeMesh != null; // neutrale Schuhfassung in der gewählten Farbe
+        if (tinted)
             (model, shoeMesh) = (shoeMesh, null);
         Trait trait = TraitOf(id);
         Material mat;
@@ -512,7 +513,10 @@ public sealed partial class Fernlicht
             0,
             viewCamera,
             0,
-            id == "sprayCanBody" ? PaintBlock() : id.StartsWith("beard", System.StringComparison.Ordinal) ? BeardBlock() : GlowBlock(id),
+            tinted ? ShoeBlock()
+                : id is "sprayCanBody" or "paintOver" or "paintTuft" ? PaintBlock()
+                : id.StartsWith("beard", System.StringComparison.Ordinal) ? BeardBlock()
+                : GlowBlock(id),
             UnityEngine.Rendering.ShadowCastingMode.Off,
             false,
             null,

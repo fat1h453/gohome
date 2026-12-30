@@ -13,6 +13,85 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: Teleskop-Knopf, Zoomstufen, Würfel, Hebel, Erdblick
+
+30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCapsuleAlone` | 221 Prüfungen, 0 Fehler, darin neu: Teleskop-Klick, Zoomstufen, zweistufiger Ausstieg, Faust am Würfel, Figur in der Hebel-Szene frei vom Rumpf |
+| `FernGear.CheckGaitAlone` | 169 Prüfungen, 0 Fehler; die Prüfungen des Roboterschlags sind durch Faustprüfungen ersetzt |
+| `FernGear.CheckLookAlone` | 103 Prüfungen, neu: keine Bewegung während des Blicks zur Erde |
+| `FernGear.CheckFeedbackAlone`, `FernHolo.DebugGroups` | bestanden |
+| `FernUi.Character`, `ShowCapsuleAlone` | Bilder erzeugt und gesichtet |
+
+- **Behoben:** In der Hebel-Szene ging die Figur durch den Rumpfrand und das Brustblech.
+- **Offen:** Rechtsklick, Klang und Controller-Trigger sind nicht automatisch prüfbar und am Gerät zu testen. CSharpier fehlt auf diesem Rechner, die Dateien sind nicht formatiert.
+
+## Prüfstand: Zoom-Teleskop, Würfel, Quit am Roboter, Pinsel, Bart
+
+30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCapsuleAlone` | 207 Prüfungen, 0 Fehler, darin neu: Zoom holt und entfernt das Teleskop, Würfel, Typwirbel, Quit-Fläche, Pinselstiele frei von Kopf und Hülle |
+| `FernGear.CheckGaitAlone` | 172 Prüfungen, 0 Fehler |
+| `FernGear.CheckFeedbackAlone`, `FernHolo.DebugGroups` | bestanden |
+| `FernGear.CheckLookAlone` | 101 Prüfungen bestanden; erwartet bei der Schuhfarbe jetzt den Schwenk in der Nahaufnahme |
+| `FernUi.Character`, `ShowCapsuleAlone`, `ShowPaintAlone`, `ShowBeardAlone` | Bilder erzeugt und gesichtet |
+
+- **Behoben:** Der Umweg des Arms beim Sprühen und Lackieren führte mit falschem Vorzeichen quer vor der Figur auf die andere Seite.
+- **Geändert an Prüfungen:** `CheckGaitAlone` misst den Schlag an der Fassung an der Halsbuchse. Die Prüfung, ob die Hand im Kopf steckt, entfiel, dort ist seit dem Terminalkopf keiner mehr. Das Bildrauschen wird bei eingefahrenem Kopf geprüft.
+- **Offen:** Das Bildrauschen nach dem Schlag ist am ausgefahrenen Terminal nicht zu sehen, und das war schon vor diesem Auftrag so. Der lange Bart berührt im Schneeanzug den Kragen.
+- **Nicht geprüft:** Mausrad und LT/RT mit echten Geräten, Steam Deck, CSharpier (kein .NET SDK).
+
+## Prüfstand: Teleskop-Porträt, klemmender Hebel, X-Deckel
+
+30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCapsuleAlone` | 193 Prüfungen, 0 Fehler. Neu: Teleskop hin und zurück, Zoom- und Schwenkgrenzen, Arm beim Schlag neben dem Hebel, Hebel-Szene bis zum Start |
+| `FernGear.CheckLookAlone` | Bestanden, 101 Prüfungen |
+| `FernUi.Character` | Durchgelaufen, Bilder angesehen |
+| `FernGear.ShowEditorAlone` | Bilder von Halterung, Teleskop, Nahaufnahme, Deckel, Schlag und Hebel angesehen |
+
+**Behoben nebenbei.** Nach einem Start blieb der Hebel für ein weiteres neues Spiel derselben Sitzung eingerastet; `StartGame` stellt ihn jetzt zurück.
+
+**Offen.** Nicht im laufenden Spiel geprüft: Bewegungsablauf, Blende, Klänge, Mausrad, echter Controller, Steam Deck. `FernUi.Run`, `FernCheck.Run`, `FernPerf.Run` nicht gelaufen. CSharpier nicht möglich (kein .NET SDK).
+
+## Prüfstand: Terminalkopf, Sofortfarbe, Brusthebel
+
+30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernUi.Character` | Farbwahl per Klick und Stick wirkt sofort, X-Klappe führt zurück, Hebel auch in der Nahaufnahme im Bild, Klick zieht und startet. Bilder angesehen |
+| `FernGear.CheckCapsuleAlone` | 172 Prüfungen, 0 Fehler |
+| `FernGear.CheckLookAlone` | Bestanden, 101 Prüfungen, darunter V-tistics erst nach dem Blick zur Erde |
+
+**Offen.** Nicht im laufenden Spiel geprüft: Bewegungsablauf und Klänge, Bedienung mit echtem Controller und auf dem Steam Deck. Bilder nur in 1920 × 1200 beurteilt (die 1280er Aufnahme von `FernUi.Character` ist falsch skaliert). `FernCheck.Run`, `FernPerf.Run`, `FernGear.ShowPaintAlone` nicht gelaufen. CSharpier nicht möglich (kein .NET SDK).
+
+## Prüfstand: Farbkreis, Schulterhebel, Saugnapf, Lackierpinsel
+
+30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckLookAlone` | Bestanden, 98 Prüfungen (Schuhfarben, Mischen, Farbwahl, Speichern, alter Spielstand) |
+| `FernGear.CheckPlanAlone` | 80 Prüfungen, 0 Fehler |
+| `FernGear.CheckCapsuleAlone` | 172 Prüfungen, 0 Fehler. Erwartete neue Kleidungsstücke auf 51 gesenkt, weil `_g1`/`_g2` entfallen sind |
+| `FernGear.CheckFeedbackAlone`, `CheckRidersAlone` | Bestanden |
+| `FernGear.CheckRescueAlone` | 145 Prüfungen, 0 Fehler |
+| `FernUi.Character` | Schulterhebel liegt im Bild, Klick zieht ihn und startet. Farbkreis als Bild angesehen |
+| `FernHolo.Dial`, `.Menu`, `.DebugGroups` | Bestanden. Testklick „Pfeil wischt“ auf die FPS-Grenze verlegt |
+| `FernMenu.Run`, `FernFigure.Run`, `FernGear.ShowPaintAlone`, `FernPerf.Run` | Liefen durch, Bilder zu Winterschuhen, Dosen, Pinsel und Hebel angesehen |
+| `FernCheck.Run` | Nach 180 s abgebrochen (Zeitlimit), bis dahin ohne Fehlermeldung. Zählt nicht als bestanden |
+
+**Build:** Editor-Build `FernBuild.Windows` erfolgreich, `Game-Build` ist erneuert. Der Build selbst wurde nicht gestartet.
+
+**Offen.** Nicht im laufenden Spiel geprüft: Farbkreis und Hebel mit Controller, neue Klänge (Plopp, Klatschen) beim Hören, Bildrate auf dem Steam Deck. CSharpier nicht möglich (kein .NET SDK).
+
 ## Prüfstand: Cloud-Auftrag vom 30.12.2026 (10 Punkte)
 
 Umgebung ohne Unity und ohne .NET SDK. **Nichts davon lief im Spiel.** Geprüft wurde der C#-Quelltext mit einem eigenen Typprüfer (Namen, Signaturen, Umwandlungen, doppelte Namen, fehlende Rückgaben; Bezug: die Unity-DLLs aus `Game-Build`). Er ersetzt keinen Unity-Compiler. Modelle wurden mit dem Python-Paket `bpy` 5.3.1 gebaut.

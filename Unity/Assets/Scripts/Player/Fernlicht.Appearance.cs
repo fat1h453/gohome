@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // Aussehen der Spielfigur.
 public sealed partial class Fernlicht
@@ -83,11 +83,24 @@ public sealed partial class Fernlicht
             RollLook();
     }
 
-    /// <summary>Der Zufallsknopf im Editor: neue Figur, der Roboter bestätigt wie bei jeder Auswahl.</summary>
+    /// <summary>Der Würfel am Hals: Die Hand schlägt ihn an, er wirbelt, die Figur ist neu.</summary>
     void RandomLookPressed()
     {
+        if (LeverBusy)
+            return;
+        FinishGenderSpin();
+        int before = characterGender;
         RollLook();
-        SmashButton();
+        if (characterGender != before)
+        {
+            int rolled = characterGender;
+            characterGender = before;
+            SetCharacterAppearance();
+            SmashButton();
+            ChangeGender(rolled);
+        }
+        else
+            SmashButton();
     }
 
     void RollLook()
@@ -127,6 +140,7 @@ public sealed partial class Fernlicht
         characterBeardStyle = lookDice.Next(BeardStyles);
         characterBeardTone = lookDice.Next(HairToneColors.Length);
         characterShoes = lookDice.Next(ShoeColors.Length);
+        ClearPartColors();
         paintTime = barberTime = 99;
         RememberLook();
         SetCharacterAppearance();
@@ -156,17 +170,7 @@ public sealed partial class Fernlicht
         if (characterShoes < 0 || characterShoes >= ShoeColors.Length)
             characterShoes = 0; // Farbe aus einer früheren Fassung
         characterHairTone = Mathf.Clamp(characterHairTone, 0, HairToneColors.Length - 1);
-        if (
-            materials != null
-            && materials.Length > 13
-            && materials[12] != null
-            && materials[13] != null
-        )
-        {
-            materials[12].SetColor("_CharacterTint", Color.white);
-            materials[12].SetColor("_SkinTint", SkinToneColors[characterSkinTone]);
-            materials[12].SetColor("_HairTint", HairToneColors[characterHairTone]);
-        }
+        ApplyLookTints();
         PlayerPrefs.SetInt("fernlicht.characterGender", characterGender);
         PlayerPrefs.SetInt("fernlicht.characterHairStyle", characterHairStyle);
         PlayerPrefs.SetInt("fernlicht.characterGear", characterHeadwear);
@@ -177,6 +181,7 @@ public sealed partial class Fernlicht
         PlayerPrefs.SetInt("fernlicht.characterBeard", characterBeard);
         PlayerPrefs.SetInt("fernlicht.characterBeardStyle", characterBeardStyle);
         PlayerPrefs.SetInt("fernlicht.characterBeardTone", characterBeardTone);
+        StorePartColors();
         PlayerPrefs.Save();
     }
 
@@ -193,9 +198,8 @@ public sealed partial class Fernlicht
     {
         int fixedColor = Mathf.RoundToInt(cfg.packColor);
         Color tone =
-            PackColors[
-                fixedColor > 0 ? Mathf.Min(fixedColor, PackColors.Length) - 1 : characterPack
-            ] * cfg.packShade;
+            (fixedColor > 0 ? PackColors[Mathf.Min(fixedColor, PackColors.Length) - 1] : ShownColor(PaintPack, PackColor))
+            * cfg.packShade;
         tone.a = 1;
         foreach (int index in new[] { 4, 9, 11, 12 })
             if (materials[index] != null)

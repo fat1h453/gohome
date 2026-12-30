@@ -41,7 +41,6 @@ public static partial class FernGear
             Set("daylight", 1f);
             OpenEditor();
             Set("botClock", 1f);
-            Set("previewWinter", false);
             Set("characterGender", 0);
             Set("characterHairStyle", 1);
             Set("characterBeard", 1);
@@ -111,6 +110,48 @@ public static partial class FernGear
             {
                 Step(at);
                 Keep("zurueck_" + (int)(at * 100));
+            }
+            // Teleskop, Deckel, Schlag und die Szene am Hebel
+            Set("portrait", false);
+            Set("turnAngle", 0f);
+            now = 0;
+            Step(3);
+            Keep("halterung");
+            Set("portrait", true);
+            now = 0;
+            foreach (float at in new[] { .2f, .6f, .9f, 1.1f, 1.6f })
+            {
+                Step(at);
+                Keep("teleskop_" + (int)(at * 10));
+            }
+            Call("PanScope", -10f);
+            Keep("nah_schuhe");
+            Call("PanScope", 10f);
+            Keep("nah_haare");
+            Set("portrait", false);
+            now = 0;
+            Step(3);
+            Set("pickerPart", 0);
+            now = 0;
+            Step(.6f);
+            Keep("deckel_offen");
+            Set("pickerPart", -1);
+            Step(1.2f);
+            Keep("deckel_zu");
+            Call("SmashButton");
+            now = 0;
+            foreach (float at in new[] { .04f, .1f, .16f })
+            {
+                Step(at);
+                Keep("schlag_" + (int)(at * 100));
+            }
+            Step(2);
+            Call("PullLever");
+            float Mark(string name) => (float)Property(name);
+            foreach (var (name, clock) in new[] { ("versuch", Mark("TriesFrom") + .08f), ("sprung", Mark("JumpFrom") + .3f), ("haengt", Mark("PullFrom") - .1f), ("gezogen", Mark("DropFrom") - .05f), ("zurueck_hebel", Mark("DropFrom") + .25f) })
+            {
+                Set("leverPulled", Time.unscaledTime - clock);
+                Keep("hebel_" + name);
             }
             Debug.Log("FernEditor: Bilder fertig");
         }

@@ -102,27 +102,6 @@ public static partial class FernGear
             }
             Shot("arme_farbe");
 
-            // Abbruchknopf in seinen Zuständen
-            string[] states = { "knopf_ruhe", "knopf_maus", "knopf_frage" };
-            for (int state = 0; state < states.Length; state++)
-            {
-                Set("cancelLook", state);
-                Call("TickCancelModel");
-                var image = (RenderTexture)Get("cancelImage");
-                Expect(image != null, "Abbruchknopf ohne Bild");
-                if (image == null)
-                    break;
-                RenderTexture before = RenderTexture.active;
-                RenderTexture.active = image;
-                var copy = new Texture2D(image.width, image.height, TextureFormat.RGBA32, false);
-                copy.ReadPixels(new Rect(0, 0, image.width, image.height), 0, 0);
-                copy.Apply();
-                RenderTexture.active = before;
-                Color middle = copy.GetPixel(image.width / 2, image.height / 2);
-                Expect(middle.a > .5f && middle.r > middle.g * 1.5f, "die Mitte der Taste ist nicht rot: " + middle);
-                Keep(states[state], copy);
-            }
-
             // Elfen: Im Winterbiom bleibt der gewöhnliche Klimaschaden
             Set("characterEditorOpen", false);
             Set("state", 1);

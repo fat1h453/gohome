@@ -10,6 +10,10 @@ public sealed partial class Fernlicht : MonoBehaviour
         ResetWorld(resume ? stored : 0);
         oldSave = false; // nur ResetWorld braucht das alte Format
         characterEditorOpen = !resume;
+        headOut = 0; // im Editor fährt der Kopf zuerst aus
+        leverWanted = leverClicked = false;
+        leverPulled = NotPulled;
+        scopeClock = portraitDash = 0;
         state = resume ? 1 : 0;
         Lock(resume);
         if (resume)
@@ -41,7 +45,8 @@ public sealed partial class Fernlicht : MonoBehaviour
         pitch = -.1f;
         earthWait = cfg.earthReachDelay;
         life = maxLife * .3f;
-        skillStatsOpen = true;
+        skillStatsOpen = false; // erst nach dem Blick zur Erde, siehe UpdateEarthReach
+        statsAfterEarth = true;
         Sound("breath", .63f);
         Speak(1);
     }
@@ -369,6 +374,8 @@ public sealed partial class Fernlicht : MonoBehaviour
             clips[clip.name] = clip;
         MakeCampSounds();
         MakeDialSounds();
+        MakeBrushSounds();
+        MakeScopeSounds();
         oldSave =
             !PlayerPrefs.HasKey("fernlicht.nacht") && PlayerPrefs.GetInt("fernlicht.wild", 0) > 0;
         stored = PlayerPrefs.GetInt(oldSave ? "fernlicht.wild" : "fernlicht.nacht", 0);
@@ -454,6 +461,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         characterBeard = PlayerPrefs.GetInt("fernlicht.characterBeard", -1);
         characterBeardStyle = PlayerPrefs.GetInt("fernlicht.characterBeardStyle", 0);
         characterBeardTone = PlayerPrefs.GetInt("fernlicht.characterBeardTone", -1);
+        LoadPartColors();
         SetCharacterAppearance();
         foreach (Material material in materials)
             material.enableInstancing = true;
@@ -608,6 +616,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         PlayerPrefs.DeleteKey("fernlicht.characterShoes");
         PlayerPrefs.DeleteKey("fernlicht.characterBeard");
         PlayerPrefs.DeleteKey("fernlicht.characterBeardTone");
+        DeletePartColors();
         PlayerPrefs.DeleteKey("fernlicht.characterBeardStyle");
         PlayerPrefs.Save();
         ReloadScene();

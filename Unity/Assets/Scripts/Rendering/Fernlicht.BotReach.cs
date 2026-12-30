@@ -75,6 +75,52 @@ public sealed partial class Fernlicht
     string botArmWorst;
 #endif
 
+    // Stellen am Arm, die Hebel und Halterung frei lassen: Anteil auf dem Unterarm, über 1 ist die Hand
+    static readonly float[] spotProbes = { 0, .2f, .4f, .6f, .8f, 1, 1.2f };
+
+    /// <summary>
+    /// Hält Ellbogen, Unterarm und Hand aus der Kugel um center heraus. Geschoben wird immer in Richtung way, so springt
+    /// der Arm nicht, wenn er nahe an der Mitte vorbeikommt.
+    /// </summary>
+    void ClearSpot(Vector3 center, float radius, Vector3 way, ref Vector3 elbow, ref Vector3 wrist)
+    {
+        if (radius <= 0)
+            return;
+        way = way.normalized;
+        for (int round = 0; round < 4; round++)
+            foreach (float at in spotProbes)
+            {
+                Vector3 from = Vector3.LerpUnclamped(elbow, wrist, at) - center;
+                if (from.sqrMagnitude >= radius * radius)
+                    continue;
+                float along = Vector3.Dot(from, way),
+                    need = -along + Sqrt(Max(0, along * along - from.sqrMagnitude + radius * radius));
+                elbow += way * (need * (at < .5f ? 1 : .5f));
+                wrist += way * (need * Sat(at));
+            }
+    }
+
+#if UNITY_EDITOR
+    float leverGap = 9; // kleinster Abstand eines Arms zur Kugel um den Hebel seit dem Zurücksetzen, für Prüfungen
+#endif
+
+    /// <summary>Hebel und Teleskop-Halterung sind Hindernisse, außer die Hand greift gerade danach.</summary>
+    void ClearFittings(int side, ref Vector3 elbow, ref Vector3 wrist)
+    {
+        if (!LeverBusy)
+            ClearSpot(LeverSeat.MultiplyPoint3x4(new Vector3(0, .14f, .14f)), cfg.leverClear * cfg.chestSize,
+                new Vector3(.6f, .2f, 1), ref elbow, ref wrist);
+#if UNITY_EDITOR
+        if (!LeverBusy)
+            foreach (float at in spotProbes)
+                leverGap = Min(leverGap, (Vector3.LerpUnclamped(elbow, wrist, at) - LeverSeat.MultiplyPoint3x4(new Vector3(0, .14f, .14f))).magnitude
+                    - cfg.leverClear * cfg.chestSize);
+#endif
+        if (side > 0 || ScopeReach <= 0)
+            ClearSpot(ScopeSeat.MultiplyPoint3x4(new Vector3(0, 0, .14f)), cfg.spyClear * cfg.spySize,
+                new Vector3(-.6f, .2f, 1), ref elbow, ref wrist);
+    }
+
     /// <summary>Schiebt Ellbogen und Handgelenk so weit hinaus, dass der Arm möglichst nicht durch den Rumpf geht.</summary>
     void ClearHull(Vector3 shoulder, ref Vector3 elbow, ref Vector3 wrist, float upper, bool open)
     {

@@ -110,6 +110,8 @@ public sealed partial class Fernlicht
                             + 8 * (characterHairStyle + 8 * (characterHairTone + 8 * (characterPack + 8 * characterShoes)))
                         )
                 );
+        // Freie Farben aus dem Farbkreis ändern das Bild ebenfalls
+        look = System.HashCode.Combine(look, skinRgb, hairRgb, packRgb, shoeRgb, beardRgb);
         if (
             portraitPicture != null
             && portraitPicture.IsCreated()

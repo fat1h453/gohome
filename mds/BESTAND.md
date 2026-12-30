@@ -220,12 +220,27 @@ Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [[KI-PLAN|KI-PLAN.m
 |---|---|---|
 | Sprühen | Dose in der Hand, Zeigefinger drückt den Sprühkopf, Düse direkt am gefärbten Teil (Haut, Haar, Bart, Rucksack). Für den Rucksack dreht sich die Plattform. | `Rendering/BotPaint` |
 | Friseur | Frisurwechsel mit Schere und Kamm, Bartwechsel mit Schaum, Trimmer und Klinge | `Rendering/BotBarber` |
-| Figureneditor | Bartfarben mit „kein Bart“, Random mit Bart, Abbruchknopf, Debug-Menü P, Actionmusik, Laufschritt zur Porträtansicht | `UI/CharacterEditor`, `Story/CapsuleLaunch`, `Audio` |
+| Figureneditor | Bartfarben mit „kein Bart“, Random mit Bart, Abbruchknopf, Debug-Menü P, Actionmusik, Porträt durchs Teleskop | `UI/CharacterEditor`, `Story/CapsuleLaunch`, `Audio` |
 | Knöpfe im Figureneditor | Abbilder statt Text für Grundkopf, Frisur, Bart, Rucksack- und Schuhfarbe, Schuhfarbe mit Sprühdose, eigene Klänge für Dose, Schere, Kamm, Trimmer und Rasiermesser. Jede Wahl in der Bartzeile spielt die Friseurbewegung. Keine Antenne am Rucksack. Schuhe in Lila (Original), Hellgrün und Neongrün, je Farbe ein eigenes Modell aus `ShoeModels.bytes`. Die Schuhfarbe gilt nicht für die Sprungstiefel. | `UI/LookPictures`, `UI/CharacterEditor` |
 | Nach der Bruchlandung | Weiche Kamerafahrt zur Erde und zurück, Erde rückt auf freie Sicht | `Rendering/Camera`, `Rendering/Heaven` |
 | Motorrad | Gas, Luftwiderstand, Einspurmodell beim Lenken, Schräglage, Federung, Nickbewegung in der Luft | `Story/Motorbike` |
 | Fehler | Känguru hoppelt nach dem Seil weiter; unter dem Schildkrötenwasser nur Grundschaden; Beine laufen auf dem Schrottplatz | `Creatures`, `World/Climate`, `Story/CraneRescue` |
 | Autoplanet | Erscheint am Himmel als riesiger Reifen (`roadGlobe`) | `Blender/build_vehicles.py` |
+
+## Auftrag · Farbkreis, Schulterhebel, Saugnapf, Lackierpinsel
+
+Ersetzt ältere Angaben zu Farbzeilen, Winterknopf, Hebel und Drehregler. Prüfungen: [[BUGFIXES]].
+
+| Thema | Stand | Ort |
+|---|---|---|
+| Farbwahl | Haut, Haar, Bart, Rucksack und Schuhe frei als RGB, je ein Farbkreis rechts in der Zeile. Alte Spielstände behalten ihre Farben. | `Player/LookColors`, `UI/ColorPicker` |
+| Mischen | Bis zu drei reine R-, G- und B-Dosen in einer Faust, nur die benötigten Kanäle | `Rendering/BotPaint` |
+| Haut | Weiße Eimer mit überquellender Farbe, breiter Pinsel, schnelle Striche | `Rendering/BotBrush` |
+| Starthebel | Auf der Brust des Roboters, in der Nahaufnahme unten rechts | `Rendering/LeverModel` |
+| Drehregler | Saugnapf am rechten Bildschirmrand, Daumen und Zeigefinger drehen das Rädchen | `UI/Dial`, `UI/MenuTouch` |
+| Winteranzug | Normale Schuhe in der gewählten Farbe, kein Knopf im Editor | `Player/Outfit` |
+| Bärte | Jeder Typ ein zusammenhängendes Netz | `Blender/hero_player.py` |
+| Inuit | Ohne Rucksack | `Rendering/PersonRendering`, `Story/InuitCell` |
 
 ## Auftrag vom 30.12.2026 · Filmische Zellen- und Drachensequenz
 
@@ -281,3 +296,34 @@ Nichts davon lief bisher in Unity, siehe [[BUGFIXES]].
 | Bärte | Fünf Barttypen je Körperform, Zeile über der Bartfarbe, ganz links „kein Bart“. Spielstände ohne Angabe behalten den Vollbart. | `Player/Appearance`, `Blender/hero_player.py` |
 | Inuit | Pinguin auf zwei Beinen in der bisherigen Kleidung. Er watschelt über den Standfuß, der Schnabel bewegt sich, der Bauch staucht sich im Sitzen. | `Rendering/PenguinWalk`, `Rendering/PersonRendering`, `Blender/inuit_forms.py` |
 | Hahn | Kräht auf dem Heimatplaneten beim Morgengrauen, in jedem Biom gleich laut | `World/DayNight`, `Debug/RoosterTuning` |
+
+## Auftrag · Teleskop in die Linse, Zoom, Würfel, Quit am Roboter
+
+| Punkt | Stand | Ort |
+|---|---|---|
+| Porträt | Kein Porträt- und kein Teleskop-Knopf mehr: Hineinzoomen (Mausrad, RT) setzt das Teleskop vor die Linse, Herauszoomen über den Anfang nimmt es wieder ab. Geht auch bei offenem Farbkreis, ebenso das Drehen. | `Rendering/Scope`, `UI/CharacterEditor` |
+| Zufall | Würfel am Hals statt rotem Knopf: Schlag und Wirbel nur beim Zufall. Beim Typwechsel wirbelt die Figur, mitten darin wechselt das Modell. | `Rendering/BotDie`, `Blender/hero_robot.py` |
+| Quit | Kleiner roter Knopf auf der Brust links vom Hebel, Rückfrage wie bisher. Die unterste Knopfzeile ist weg. | `Rendering/CancelModel`, `UI/CharacterEditor` |
+| Lackierpinsel | Stecken fest in der Faust, ziehen am Ende erst vom Gesicht weg. Der Arm läuft auf seiner eigenen Seite vorne herum. | `Rendering/BotBrush` |
+| Langer Bart | Kürzer und nach vorne gewölbt. Im Schneeanzug liegt der Ansatz weiter im Kragen an. | `Blender/hero_player.py` |
+
+## Auftrag · Terminalkopf, Sofortfarbe, Brusthebel
+
+| Punkt | Stand | Ort |
+|---|---|---|
+| Figureneditor | Die Knöpfe liegen auf dem Terminalkopf, den der Roboter am hydraulischen Hals nach links hält. Textfrei. Beim Start fährt der Kopf zurück. | `Rendering/BotPanel`, `UI/CharacterEditor` |
+| Farbwahl | Keine Apply/Back-Knöpfe: jede Wahl wirkt sofort mit Animation. Zurück über die X-Klappe, B oder Esc. | `UI/ColorPicker` |
+| Starthebel | Breiter Hebel mit Flugzeugsymbol auf der Brust. Er klemmt: Der Roboter rüttelt, die Figur hängt sich mit an, erst dann beginnt der Start. | `Rendering/LeverModel`, `Rendering/LeverStruggle` |
+| Porträt | Kein Lauf des Roboters mehr: Er hält ein Teleskop in die Kamera, die Nahaufnahme lässt sich schwenken und zoomen. | `Rendering/Scope` |
+| X am Farbkreis | Immer da, ohne offenen Farbkreis unter einem Klappdeckel. | `Rendering/BotPanel` |
+| V-tistics | Klappt nach dem Absturz erst auf, wenn der Blick zur Erde vorbei ist. | `Player/Gestures` |
+
+## Auftrag · Teleskop-Knopf, Zoomstufen, Würfel in der Kabine
+
+| Bereich | Stand | Dateien |
+|---|---|---|
+| Teleskop | Anklickbar mit Hover-Glühen wie der Hebel, in der Nahaufnahme klein oben rechts. Zoom in Stufen mit eigenen Klängen, zweistufiger Ausstieg, rechte Maustaste schließt Farbkreis oder Teleskop. | `Rendering/Scope`, `UI/CharacterEditor` |
+| Würfel | Oben rechts in der Kabine; die Figur boxt dagegen. Der Roboterschlag entfällt. | `Rendering/BotDie`, `Rendering/PersonRendering` |
+| Hebel | Sprung erst aus der Kabine, dann vor dem Rumpf hoch; Hängepose ohne Durchdringung. | `Rendering/LeverStruggle` |
+| Tempo | Debug-Seite Editor Speed. | `Debug/ScopeTuning` |
+| Aufwachen | Keine Bewegung, bis der Blick zur Erde und die Kamerafahrt vorbei sind. | `Player/Movement`, `Player/Gestures` |

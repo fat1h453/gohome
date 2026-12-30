@@ -31,7 +31,6 @@ public static partial class FernGear
             Set("daylight", 1f);
             OpenEditor();
             Set("botClock", 1f);
-            Set("previewWinter", false);
             Set("characterGender", 0);
             Set("characterHairStyle", 0);
             Call("TickCapsule", .02f);

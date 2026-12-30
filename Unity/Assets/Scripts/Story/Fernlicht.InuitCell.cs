@@ -393,7 +393,6 @@ public sealed partial class Fernlicht
         parent = seat;
         Part("body2", 0, 0, 0, .12f, 0);
         DrawPenguinBelly(.12f, 1);
-        Part("harness2", 0, 0, 0, .12f, 0);
         float shake = .22f * pain * Sin(clock * 5.3f);
         Matrix4x4 head =
             seat

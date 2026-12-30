@@ -76,9 +76,77 @@ public static class FernUi
                 Set("characterGender", gender);
                 Set("characterHairTone", gender);
                 Call("TickLookPictures");
-                Call("TickCancelModel");
                 Shot("editor_" + gender);
             }
+            // Der aufgezogene Farbkreis
+            Call("OpenPicker", 0, new Vector2(200, 200));
+            Set("pickerSince", -10f);
+            Call("TickBotPanel", 1f); // X-Klappe aufklappen
+            Shot("editor_farbkreis");
+            // Ein Tipp in den Kreis wirkt sofort und lässt ihn offen
+            DrawGui();
+            var at = (Vector2)Get("uiAt");
+            float unit = (float)Get("uiScale");
+            var wheel = at + new Vector2(310, 183) * unit;
+            var skin = (Color)Call("PartColor", 0);
+            Drag(wheel.x, wheel.y, wheel.x, wheel.y);
+            Expect((Color)Call("PartColor", 0) != skin && (int)Get("pickerPart") == 0, "Farbwahl wirkt sofort");
+            var tab = (Rect)Get("tabArea");
+            Expect(tab.width > 10 && tab.xMax <= size.x, "X-Klappe liegt im Bild: " + tab);
+            Drag(tab.center.x, tab.center.y, tab.center.x, tab.center.y);
+            Expect((int)Get("pickerPart") < 0, "X-Klappe führt zurück");
+            Call("TickBotPanel", 1f);
+            Set("portrait", false);
+
+            // Controller: Stick bewegt den Punkt, nach kurzer Ruhe wirkt die Farbe
+            Call("OpenPicker", 1, new Vector2(200, 200));
+            var hair = (Color)Call("PartColor", 1);
+            Call("TickColorPicker", new Vector2(.7f, -.7f), .6f);
+            Expect((Color)Call("PartColor", 1) == hair, "während der Stick läuft, bleibt die Farbe");
+            Call("TickColorPicker", Vector2.zero, .5f);
+            Expect((Color)Call("PartColor", 1) != hair, "Controller: Farbwahl wirkt nach kurzer Ruhe");
+            Call("ClosePicker");
+            Call("TickBotPanel", 1f);
+            Set("paintTime", 99f);
+
+            // Nahaufnahme: der Hebel muss erreichbar bleiben
+            size = new Vector2Int(1920, 1200);
+            Set("portrait", true);
+            Set("portraitDash", 1f);
+            Shot("editor_nah");
+            var close = (Rect)Get("leverArea");
+            Expect(close.width > 20 && close.center.x > 0 && close.center.x < 1280 && close.center.y > 0 && close.center.y < 800, "Hebel in der Nahaufnahme im Bild: " + close);
+            Set("portrait", false);
+            Set("portraitDash", 0f);
+
+            // Ein Klick auf den Schulterhebel zieht ihn und startet die Expedition
+            size = new Vector2Int(1280, 800);
+            Shot("editor_hebel");
+            var area = (Rect)Get("leverArea");
+            Expect(area.width > 20 && area.x >= 0 && area.xMax <= size.x && area.y >= 0, "Hebel liegt im Bild: " + area);
+            Drag((int)area.center.x, (int)area.center.y, (int)area.center.x, (int)area.center.y);
+            Expect((float)Get("leverPulled") >= 0, "Klick zieht den Hebel");
+            float pulled = (float)Get("leverPulled");
+            size = new Vector2Int(1920, 1200);
+            Shot("editor_vor_hebel");
+            Set("leverPulled", pulled - .35f); // Hand am Griff
+            Shot("editor_hand_am_hebel");
+            Set("leverPulled", pulled - (float)Property("PullFrom") + .2f); // die Figur hängt am Griff
+            Shot("editor_haengt");
+            Set("leverPulled", pulled - (float)Property("DropFrom")); // gezogen
+            Shot("editor_gezogen");
+            // Kopf auf dem Weg zurück
+            Set("headOut", .7f);
+            Shot("editor_kopf_unterwegs");
+            Set("headOut", .3f);
+            Shot("editor_kopf_nah");
+            Set("headOut", 1f);
+            size = new Vector2Int(1280, 800);
+            // Im Batchmodus steht die Uhr fast bei null, deshalb ohne Wartezeit einrasten
+            object tuning = Get("cfg");
+            tuning.GetType().GetField("leverHold").SetValue(tuning, -99f);
+            Call("TickLever");
+            Expect((float)Get("launchTime") >= 0, "Hebel startet die Expedition");
             Debug.Log("FernUi: Figureneditor fertig");
         }
         finally
@@ -602,6 +670,8 @@ public static class FernUi
         ?? throw new Exception("Feld " + name + " gibt es nicht");
 
     static object Get(string field) => Field(field).GetValue(game);
+
+    static object Property(string name) => typeof(Fernlicht).GetProperty(name, Any).GetValue(game);
 
     static void Set(string field, object value) => Field(field).SetValue(game, value);
 

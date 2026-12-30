@@ -2490,27 +2490,23 @@ Bühne des Kapselroboters im Figureneditor.
 | Light in the belly | Licht in der Kabine | 0 bis 3 x | 1,1 |
 | Eye glow | Leuchten der Augen | 0 bis 3 x | 1 |
 | Volume | Lautstärke des Roboters, gilt für alle seine Klänge | 0 bis 2 x | 0,8 |
-| Portrait dash speed | Tempo, mit dem Roboter und Figur zur Porträtansicht fahren | 0,5 bis 20 | 1,6 |
 | Paint can after colour change | Dauer des Sprühens nach einer Farbwahl im Figureneditor | 0,6 bis 3 s | 1,4 |
-| Run pace to the portrait | Schrittrhythmus des Roboters beim Laufen zur Nahaufnahme | 4 bis 25 rad/s | 13 |
-| Run leg swing | Beinschwung beim Laufen | 0 bis 60° | 30 |
-| Run leg lift | Fuß hebt beim Laufschritt ab | 0 bis 0,4 m | 0,14 |
-| Run arm swing | Armschwung beim Laufen | 0 bis 1 m | 0,45 |
-| Run head swing | Kopf schwingt beim Laufen | 0 bis 0,5 rad | 0,13 |
-| Run body sway | Rumpf wiegt beim Laufen | 0 bis 12° | 3 |
-| Straightens up when it runs | So schnell dreht sich der Roboter beim Laufen gerade | 0,5 bis 30 x | 6 |
 | Character screen: action music | Lautstärke der Actionmusik im Figureneditor (`score7.wav`) | 0 bis 2 x | 1 |
-| Cancel expedition: confirm within | Zeit für den zweiten Druck auf den Abbruchknopf | 0 bis 10 s | 3 |
+| Cancel expedition: confirm within | Zeit für den zweiten Druck auf den Quit-Knopf am Roboter | 0 bis 10 s | 3 |
 | Button pictures: turn | Drehung der Köpfe, Frisuren und Bärte auf den Knöpfen | −90 bis 90 ° | −24 |
 | Button pictures: brightness | Helligkeit dieser Abbilder | 0,3 bis 2 x | 1,1 |
 | Button pictures: background brightness | Helligkeit des Grunds hinter den Abbildern | 0 bis 1 | 0,6 |
-| Cancel button brightness | Helligkeit der roten Taste | 0,3 bis 1,8 | 1 |
-| Cancel button tilt | Neigung des modellierten Knopfs | 0 bis 35° | 14 |
 | Cancel button travel | Hub beim Drücken (Modellmaß) | 0 bis 0,25 | 0,06 |
+| Quit button across | Quit-Knopf auf der Brust, im Bild links vom Hebel, zur Seite | 0,4 bis 1,4 | 0,84 |
+| Quit button up | Höhe im ungestreckten Rumpf | 1,6 bis 2,5 | 2,08 |
+| Quit button forward | Abstand nach vorne | 0,2 bis 1,3 | 0,74 |
+| Quit button tilt | Neigung zur Brustwölbung | -60 bis 30° | -28 |
+| Quit button turn | Drehung zur Seite | -60 bis 60° | 40 |
+| Quit button size | Größe | 0,06 bis 0,35 x | 0,18 |
+| Quit button beside the lever up close | Nahaufnahme: Abstand links vom Hebel | 0,4 bis 1,4 | 0,66 |
 | Arms stay out of the body | Arme des Roboters weichen seinem Rumpf aus | aus / an | an |
 | Arm clearance to the body | Zusätzlicher Abstand zur Hülle | 0 bis 0,2 m | 0 |
 | Arms may extend up to | So weit fahren die Armteile dafür aus | 1 bis 2,2 x | 2 |
-| Run bob | Auf und Ab des Rumpfs beim Laufen | 0 bis 0,2 m | 0,05 |
 | Spray wrist swing | Handgelenk beim Sprühen | 0 bis 1 rad | 0,3 |
 | Grip around the paint can | Griff der linken Hand um die Farbdose: 0 offen, 1 Faust | 0 bis 1 | 0,75 |
 
@@ -2560,18 +2556,16 @@ Zahnrad auf seiner rechten Seite. Es dreht sich mit der Figur.
 | Shortest pause between clicks | Bei schneller Drehung klackt es höchstens in diesem Abstand | 0 bis 0,5 s | 0,04 |
 | Tool sound | Lautstärke der Verwandlung | 0 bis 2 x | 0,45 |
 
-### Robot Punch
+### Die Punch
 
-Schlag mit der Handfläche auf den roten Knopf bei jeder Auswahl, ohne Ausholen und mit blechernem Klang. Der Arm ist dabei nach vorne angewinkelt, der Bildschirm zeigt kurz digitales Bildrauschen. Ohne Blitzlicht bleibt das Rauschen ein ruhiges, dunkleres Bild. Weniger Bewegung dämpft das Wackeln auf ein Viertel.
+Faustschlag der Spielfigur gegen den Würfel in der Kabine, nur beim Zufall (Klick auf den Würfel, X oder R). Die Figur dreht sich zu ihm, springt ihm entgegen und boxt; der Bildschirm zeigt kurz digitales Bildrauschen. Ohne Blitzlicht bleibt das Rauschen ein ruhiges, dunkleres Bild. Weniger Bewegung dämpft das Wackeln auf ein Viertel. In der Nahaufnahme wechselt nur das Aussehen.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Punch lasts | Dauer vom Klick, bis die Hand wieder unten ist | 0,2 bis 2 s | 0,5 |
-| Hits the button after | Zeit vom Klick bis zum Treffer mit Klang und Wackeln, 0 = im selben Bild | 0 bis 0,5 s | 0,04 |
-| Hand stays on the button | So lange bleibt die Handfläche auf dem Knopf | 0 bis 1 s | 0,1 |
-| Arm swings outward by | Weite des Bogens außen am Kopf vorbei | 0 bis 1,6 x | 1 |
-| Elbow swings forward by | So weit steht der Ellbogen beim Schlag vor dem Körper, 0 = seitlich | 0 bis 1 x | 1 |
-| Button depth | So tief drückt die Hand den Knopf ein | 0 bis 1,4 x | 1 |
+| Punch lasts | Dauer vom Klick, bis die Faust wieder unten ist | 0,2 bis 2 s | 0,6 |
+| Fist hits the die after | Zeit vom Klick bis zum Treffer mit Klang und Wackeln, 0 = im selben Bild | 0 bis 0,5 s | 0,16 |
+| Fist stays on the die | So lange bleibt die Faust am Würfel | 0 bis 1 s | 0,08 |
+| Die gives way | So weit drückt die Faust den Würfel zur Seite | 0 bis 1,4 x | 1 |
 | Screen static lasts, 0 = off | Dauer des Bildrauschens ab dem Treffer | 0 bis 2 s | 0,4 |
 | Static changes | So oft wechselt das Rauschbild | 1 bis 60 Hz | 24 |
 | Impact sound | Lautstärke des Aufpralls | 0 bis 2 x | 1 |
@@ -2615,17 +2609,173 @@ Bruchlandung des Roboters.
 
 ### Robot Lever
 
-Gelber Starthebel im Figureneditor. Ein Klick zieht ihn, danach beginnt die Expedition. Modelle `lever*` in `HeroModels.bytes`.
+Breiter Starthebel mit Flugzeugsymbol oben auf der Brust des Kapselroboters. Nach Klick, Enter oder A greift der Roboter mit der rechten Hand zu. Der Hebel klemmt: ein paar schnelle Versuche, dann springt die Figur aus der Kabine, hängt sich mit dem Rücken zur Kamera mit beiden Armen an den Griff, und zu zweit rastet er ein. Sie landet wieder, dann beginnt die Expedition. Links klein daneben sitzt der Quit-Knopf (Regler unter Robot Stage). In der Nahaufnahme liegt er unten rechts; ein Druck lässt zuerst das Teleskop zurückstecken. Modelle `chestLeverBase` und `chestLeverArm` in `HeroModels.bytes`.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
 | Pull takes | Dauer des Zugs | 0,05 bis 2 s | 0,42 |
 | Launch starts after the pull | So lange nach dem Zug beginnt der Start | 0 bis 2 s | 0,16 |
-| Resting angle | Winkel in Ruhe, nach oben | 0 bis 75° | 52 |
-| Pulled angle | Winkel gezogen, nach unten | 0 bis 75° | 48 |
-| Console tilt | Neigung der Konsole | 0 bis 35° | 14 |
-| Lever brightness | Helligkeit | 0,3 bis 1,6 x | 1 |
+| Hand reaches in | So lange greift die Hand zum Hebel | 0,05 bis 1,5 s | 0,35 |
+| Resting angle | Winkel in Ruhe | 0 bis 45° | 0 |
+| Pulled angle | Winkel nach dem Zug | 0 bis 165° | 130 |
+| Lever size | Größe | 0,5 bis 2 x | 1 |
+| Chest position across | Sitz auf der Brust, zur Seite | -0,6 bis 1,2 | 0,4 |
+| Chest position up | Höhe im ungestreckten Rumpf | 1,4 bis 2,8 | 2,35 |
+| Chest position forward | Abstand nach vorne | 0,4 bis 1,8 | 0,673 |
+| Chest tilt | Neigung an die Schulterkuppel | -60 bis 45° | -38 |
+| Chest turn | Drehung zur Seite | -60 bis 60° | 26,7 |
+| Close-up position across | Ort in der Nahaufnahme, Anteil der Bildbreite | 0,5 bis 0,98 | 0,92 |
+| Close-up position up | Ort in der Nahaufnahme, Höhe von unten | 0,05 bis 0,9 | 0,09 |
+| Close-up size | Größe in der Nahaufnahme | 0,1 bis 1 x | 0,28 |
+| Grip glow | Glimmen am Griff | 0 bis 2 x | 1 |
 | Lever volume | Lautstärke des Hebels (`leverPull.wav`) | 0 bis 2 x | 0,9 |
+| Quick tries | Schnelle Versuche des Roboters | 0 bis 6 | 3 |
+| One try takes | Dauer eines Rucks | 0,08 bis 0,8 s | 0,24 |
+| Lever gives way | So weit gibt der Hebel dabei nach | 0 bis 0,3 | 0,09 |
+| Pause after the tries | Pause vor dem Sprung | 0 bis 1,5 s | 0,3 |
+| Shaking under load | Zittern von Hebel, Hand und Figur | 0 bis 0,15 m | 0,045 |
+| Jump to the lever | Sprung der Figur | 0,1 bis 1,5 s | 0,55 |
+| Jump height | Bogen beim Sprung | 0 bis 1 m | 0,35 |
+| Hanging before it gives | Hängen, bevor der Hebel nachgibt | 0 bis 2 s | 0,6 |
+| Dropping back | Zurück auf die Plattform | 0,1 bis 1,5 s | 0,45 |
+| Hands across the grip | Mitte der Hände am Griff | -0,3 bis 0,3 m | -0,07 |
+| Hands apart | Abstand der Hände | 0,05 bis 0,4 m | 0,2 |
+| Feet below the grip | Füße so weit unter dem Griff | 0,8 bis 2,2 m | 1,34 |
+| Body in front of the grip | Körper vor dem Griff | 0 bis 1,4 m | 0,86 |
+| Upper body leans to the grip | Oberkörper zum Griff geneigt, die Hüfte bleibt vor dem Rumpf; auch Ducken vor dem Sprung | -1 bis 1 rad | 0,55 |
+| Head stays upright | Kopf gleicht die Neigung aus | 0 bis 1,5 x | 0,7 |
+| Head turns over the shoulder | Kopfdrehung beim Ziehen | -1,6 bis 1,6 rad | 1,15 |
+| Out of the cabin within | Anteil des Sprungs, in dem sie erst aus der Kabine hinaus ist, dann hoch | 0,1 bis 0,8 x | 0,4 |
+| Jump arcs toward the camera | Bogen beim Sprung zur Kamera | 0 bis 1 m | 0,3 |
+| Knees give before and after | Einfedern vor dem Sprung und bei der Landung, 0 = aus | 0 bis 3 x | 1,1 |
+| Legs dangle | Baumeln der Beine | 0 bis 1 rad | 0,4 |
+| Robot hand on the grip | Platz der Roboterhand am Griff | 0 bis 0,4 m | 0,2 |
+| Struggle volume | Knarzen, Sprung und Servo | 0 bis 2 x | 0,9 |
+| Arms keep away from the lever | Freiraum, den beide Arme um den Hebel lassen | 0 bis 0,7 m | 0,34 |
+| Arms keep away from the holder | Freiraum um die Teleskop-Halterung | 0 bis 0,7 m | 0,26 |
+
+### Robot Scope
+
+Teleskop oben auf dem Rumpf, rechts vom Hebel. Ein Klick darauf (A am Controller) holt es vor die Linse, ein zweiter steckt es zurück; es glimmt und hellt unter Maus oder Controller auf wie der Hebel. In der Nahaufnahme liegt es klein oben rechts. Mausrad und RT setzen es wie bisher an, der Zoom läuft in festen Stufen (ein Rasterschritt oder ein Druck = eine Stufe, gehaltener Trigger wiederholt). Unten stoppt er mit Warnton, erst ein weiterer neuer Schritt heraus nimmt die Linse ab. Die rechte Maustaste schließt den Farbkreis, sonst nimmt sie das Teleskop ab. Senkrechtes Ziehen oder der rechte Stick schwenken von den Haaren bis zu den Schuhen. Objektiv-, Stufen- und Warnton entstehen im Speicher. Modelle `botScopeOuter`, `botScopeMid`, `botScopeInner`, `botScopeMount`.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Holder position across | Halterung zur Seite, gespiegelt zum Hebel | -0,6 bis 1,2 | 0,4 |
+| Holder position up | Höhe im ungestreckten Rumpf | 1,4 bis 2,8 | 2,35 |
+| Holder position forward | Abstand nach vorne | 0,4 bis 1,8 | 0,673 |
+| Holder tilt | Neigung | -60 bis 45° | -38 |
+| Holder turn | Drehung | -60 bis 60° | -26,7 |
+| Telescope size | Größe | 0,5 bis 2 x | 1 |
+| Hand reaches in | Griff zur Halterung | 0,05 bis 1,5 s | 0,32 |
+| Lifting and extending | Anheben und Ausziehen | 0,05 bis 2 s | 0,55 |
+| Onto the lens | Teleskop vor die Linse und Blende | 0,05 bis 2 s | 1 |
+| Way back speed | Tempo des Rückwegs | 0,3 bis 4 x | 1,2 |
+| Held position across | Platz vor der Kamera, zur Seite | -1,2 bis 0,6 | -0,55 |
+| Held position up | Höhe | 1 bis 2,8 | 1,95 |
+| Held position forward | Abstand nach vorne | 0,8 bis 2,2 | 1,4 |
+| Size while held | Größe in der Hand | 0,5 bis 2 x | 1,15 |
+| Telescope volume | Lautstärke | 0 bis 2 x | 0,9 |
+| Zoom to | Nächste Einstellung | 1 bis 3 x | 2,2 |
+| Zoom at the start | Zoom beim Einstieg, zugleich unteres Ende | 0,5 bis 3 x | 1 |
+| Telescope distance to the lens | Abstand des Okulars von der Kamera | 0,07 bis 0,6 m | 0,12 |
+| Zoom levels | Stufen vom unteren bis zum oberen Ende | 1 bis 12 | 5 |
+| Held trigger, next level after | Wiederholung bei gehaltenem Trigger | 0,08 bis 1 s | 0,3 |
+| Leaving locked after warning | So lange nach dem Warnton nimmt nichts die Linse ab | 0 bis 1,5 s | 0,25 |
+| Telescope glow | Glimmen und Hover-Licht | 0 bis 2 x | 1 |
+| Close-up icon across | Platz in der Nahaufnahme, Anteil der Bildbreite | 0 bis 1 | 0,93 |
+| Close-up icon up | Höhe von unten | 0 bis 1 | 0,91 |
+| Close-up icon size | Größe in der Nahaufnahme | 0,1 bis 1 x | 0,3 |
+| Lens click volume | Objektiv rastet ein | 0 bis 2 x | 0,9 |
+| Zoom level volume | Ton je Stufe | 0 bis 2 x | 0,7 |
+| Zoom end warning volume | Warnton am unteren Ende | 0 bis 2 x | 0,9 |
+| Camera sound pitch | Tonhöhe der Kameraklänge | 0,5 bis 2 x | 1 |
+| Zoom smoothing | Nachlaufen des Zooms | 2 bis 30 x | 10 |
+| Highest view (hair) | Höchster Blickpunkt | 1 bis 2,4 m | 1,8 |
+| Lowest view (shoes) | Tiefster Blickpunkt | 0 bis 1,2 m | 0,2 |
+| View at the start | Blickpunkt beim Einstieg | 0,2 bis 2,2 m | 1,66 |
+| Panning by dragging | Schwenk je Bildhöhe Ziehen | 0,5 bis 6 m | 2,2 |
+| Panning on the stick | Rechter Stick | 0,2 bis 5 m/s | 1,4 |
+
+### Robot Die
+
+Zufallswürfel oben rechts in der Kabine (Modelle `botDie`, `botDiePin`): Ein Klick darauf, X oder R lässt die Figur dagegen boxen (Seite Die Punch), der Würfel wirbelt auf der Stelle, die Figur ist neu. Dazu der Typwechsel: Die Figur wirbelt sehr schnell, die Hand dreht am Zahnrad, mitten im Wirbel wechselt das Modell. Bei reduzierter Bewegung beides ohne Wirbel.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Die size | Größe des Würfels | 0,5 bis 2 x | 1 |
+| Die position across | Im Bild nach rechts | 0 bis 1,2 m | 0,62 |
+| Die position up | Höhe über dem Kabinenboden | 0,5 bis 2,5 m | 1,62 |
+| Die position forward | Zur Kamera | 0 bis 1,4 m | 0,55 |
+| Die pin length | Zapfen zur Kabinenwand | 0 bis 0,8 m | 0,3 |
+| Punch reach before hopping | So weit reicht der Arm, den Rest springt die Figur | 0,2 bis 0,8 m | 0,5 |
+| Die spins for | Dauer des Wirbelns | 0,1 bis 3 s | 0,9 |
+| Die turns | Ganze Umdrehungen | 0 bis 8 | 2 |
+| Swirl on model change | Wirbel der Figur beim Typwechsel, 0 = sofort | 0 bis 3 s | 1,2 |
+| Swirl turns | Umdrehungen der Figur | 1 bis 12 | 5 |
+
+### Editor Speed
+
+Tempo der Animationen im Figureneditor, als Faktor auf die eingestellten Dauern. Der erste Regler wirkt auf alle.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| All editor animations | Alle zusammen | 0,2 bis 4 x | 1 |
+| Telescope | Teleskop vor die Linse und zurück | 0,2 bis 4 x | 1 |
+| Lever scene | Hebel-Szene | 0,2 bis 4 x | 1 |
+| Barber | Friseur | 0,2 bis 4 x | 1 |
+| Spraying and brush | Dose und Pinsel | 0,2 bis 4 x | 1 |
+| Robot hand on the gear | Roboterhand am Zahnrad | 0,2 bis 4 x | 1 |
+| Punch and die | Faustschlag und Würfel | 0,2 bis 4 x | 1 |
+| Model swirl | Wirbel beim Typwechsel | 0,2 bis 4 x | 1 |
+| Head, terminal and lid | Kopf, Terminal und X-Klappe | 0,2 bis 4 x | 1 |
+| Robot idle motion | Schweben, Glimmen, Bildschirmpunkte | 0,2 bis 4 x | 1 |
+| Turning the figure | Drehen mit Tasten und Stick | 0,2 bis 4 x | 1 |
+| Quit button springs back | Abbruchknopf federt zurück | 0,05 bis 1 s | 0,22 |
+| Arm fetches the can | Arm holt die Dose und legt sie weg | 0,05 bis 1 s | 0,3 |
+
+### Robot Screen
+
+Terminalkopf des Figureneditors: Der Kopf fährt am hydraulischen Hals nach links aus und trägt als Hochformat-Touchscreen die Knöpfe. Beim Start fährt er zurück. Rechts sitzt eine X-Taste unter einem Deckel, bei offenem Farbkreis klappt er auf. Modelle `botPanel`, `botNeckSleeve`, `botNeckPiston`, `botNeckJoint`, `botNeckSocket`, `botTabX`, `botTabLid`.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Head extends in | Kopf fährt zum Terminal aus | 0,05 bis 3 s | 0,9 |
+| Head returns in | Kopf fährt zurück | 0,05 bis 3 s | 1 |
+| Screen in front of the neck | Abstand des Terminals vor dem Hals | 0 bis 4 | 1,9 |
+| Frame size | Rahmen gegenüber den Knöpfen | 0,8 bis 1,3 x | 1 |
+| Neck arch | Bogen des Halses | 0 bis 3 | 1,1 |
+| Neck thickness | Dicke des Halses | 0,3 bis 2,5 x | 1 |
+| Hydraulics volume | Servo beim Aus- und Einfahren | 0 bis 2 x | 0,8 |
+| Close tab unfolds in | Klappzeit des Deckels über dem X | 0,05 bis 1 s | 0,25 |
+| Close tab height | Höhe an der rechten Kante | -0,65 bis 0,65 | 0,55 |
+| Lid over the X opens | Öffnungswinkel des Deckels | 30 bis 110° | 110 |
+
+### Color Mix
+
+Farbkreis des Figureneditors, Dosenbündel und Lackierpinsel für die Haut.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Colour circle size | Kleiner Kreis in seinem Knopf | 0,4 bis 1 x | 0,74 |
+| Colour wheel opens in | Aufziehen zum großen Kreis | 0 bis 1 s | 0,18 |
+| Stick speed on the wheel | Punkt mit Stick oder Steuerkreuz | 0,2 bis 4 x | 1,2 |
+| Brightness speed (LB/RB) | Helligkeit mit den Schultertasten | 0,1 bis 3 x | 0,8 |
+| Controller applies after resting | Ruht Stick oder Schultertaste so lange, wirkt die Farbe | 0 bis 1 s | 0,25 |
+| Darkest pickable brightness | Dunkelste wählbare Helligkeit | 0,02 bis 0,5 x | 0,12 |
+| Gap between spray cans | Abstand im Dosenbündel | 0,05 bis 0,5 | 0,2 |
+| Skin painting takes | Dauer des Lackierens | 0,6 bis 4 s | 1,8 |
+| Brush strokes | Striche über das Gesicht | 1 bis 8 | 3 |
+| Stroke length | Halbe Länge eines Strichs | 0,05 bis 0,6 | 0,24 |
+| Brush and bucket size | Größe von Pinsel und Eimern | 0,5 bis 2 x | 1 |
+| Brushes leave the face | So lange ziehen die Pinsel am Ende vom Gesicht weg, erst dann geht der Arm | 0,05 bis 1 s | 0,22 |
+| Brushes pull back | Weg dabei | 0 bis 1 m | 0,45 |
+| Bristles before the face | Abstand der Borsten beim Streichen | -0,05 bis 0,3 m | 0,06 |
+| Buckets before the face | Eimer vor dem Gesicht | 0,2 bis 1,2 m | 0,55 |
+| Buckets beside the face | Eimer neben dem Gesicht | 0 bis 1,5 | 0,62 |
+| Buckets below the face | Eimer unter dem Gesicht | 0 bis 1,5 | 0,55 |
+| Brush length | Gestreckter Stiel | 1 bis 3,5 x | 2,2 |
+| Brush comes from the side | Richtung des Arms, 0 = von vorne | 20 bis 100° | 54 |
+| Brush volume | Lautstärke beim Lackieren | 0 bis 2 x | 0,9 |
 
 ### Editor Icons
 
@@ -2637,7 +2787,9 @@ Symbolmenü links im Figureneditor.
 | Picture size | Größe der Bilder auf den Kacheln | 0,5 bis 1,4 x | 0,98 |
 | Colour behind the picture | Stärke der gewählten Farbe hinter dem Bild | 0 bis 1 x | 0,45 |
 | Show control hints | Hinweise zur Bedienung unten, ab Werk aus (textfrei) | 0 bis 1 | 0 |
-| Cancel symbol size | Größe des Zeichens auf dem Abbruchknopf | 0,3 bis 1 x | 0,62 |
+| Cancel symbol size | Größe des Zeichens auf dem Quit-Knopf | 0,3 bis 1 x | 0,62 |
+| Character menu position across | Platz des Charmenüs, 0 = links | 0 bis 1 | 0,03 |
+| Character menu position down | 0 = oben | 0 bis 1 | 0,5 |
 
 ### Cell Sound
 
@@ -2981,15 +3133,19 @@ Handbewegungen der Figur zu jeder Eingabe im Pausemenü. Dauer 0 bei **Slaps aft
 
 ### Menu Dial
 
-Drehregler am rechten Rand der Tafel für die Schieber der Optionen, dazu das Fenster der Zahleneingabe (Klick auf den Wert oder Y).
+Saugnapf am rechten Bildschirmrand mit kleinem Drehrädchen für die Schieber der Optionen, gedreht mit Daumen- und Zeigefingerkuppe. Dazu das Fenster der Zahleneingabe (Klick auf den Wert oder Y).
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Dial on the panel | Regler am Rand zeigen, das Knarren bleibt auch ohne | aus / an | an |
+| Dial on the panel | Saugnapf zeigen, das Knarren bleibt auch ohne | aus / an | an |
 | Ratchet volume | Lautstärke des Knarrens je Drehschritt | 0 bis 2 x | 0,8 |
-| Knob size | Breite des Knopfs in Menüpunkten | 30 bis 120 | 58 |
-| Right of the window | Mitte rechts neben dem Fenster, in Knopfbreiten | -0,5 bis 1,5 x | 0,5 |
+| Suction cup size | Durchmesser in Menüpunkten | 30 bis 180 | 108 |
+| Fingertips off the wheel | Abstand der Kuppen vom Rädchen, in Napfbreiten | -0,2 bis 1 x | 0,02 |
+| Off the screen edge | Abstand vom rechten Bildrand, Anteil der Breite | -0,01 bis 0,1 | 0,006 |
 | Suction time | Ansaugen und Lösen | 0 bis 1 s | 0,1 |
+| Fingertip roll per step | Rollen der Kuppen je Schritt | 0 bis 3 x | 1 |
+| Squash on plop | Stauchen beim Aufploppen | 0 bis 0,8 x | 0,45 |
+| Plop volume | Lautstärke des Plopps | 0 bis 2 x | 0,8 |
 | Stays after the last step | So lange haftet er danach | 0,2 bis 5 s | 1,2 |
 | Screen settles after Apply | Sekunden nach dem Übernehmen, bis Schatten und Menübild neu entstehen | 0,1 bis 3 s | 0,6 |
 | Slider travel per step | Reglerweg je Drehschritt | 0,5 bis 20 % | 2,5 |
@@ -4066,20 +4222,19 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 
 ### Texts · Character
 
-Die Knöpfe des Figureneditors sind reine Symbole ohne Text. Diese Texte sind nur noch Überschriften der Zeilen; leere Texte lassen die Überschrift weg.
+Der Figureneditor ist textfrei, alle Vorgaben sind leer. Wer hier etwas einträgt, blendet es wieder ein.
 
 | Name im Menü | Einsatz | Schlüssel | Vorgabe |
 |---|---|---|---|
-| Title | Titel des Figureneditors | `look.title` | EXPLORER |
-| Model | Figurenmodell | `look.model` | Model |
-| Skin tone | Hautton | `look.skin` | Skin tone |
-| Hair style | Frisur | `look.hair` | Hair style |
-| Hair color | Haarfarbe | `look.hairColor` | Hair color |
-| Backpack color | Rucksackfarbe | `look.pack` | Backpack color |
-| Shoe color | Schuhfarbe | `look.shoes` | Shoe color |
-| Beard type | Barttypen, links der durchgestrichene Kreis für keinen Bart | `look.beard` | Beard type |
-| Beard color | Bartfarben | `look.beardColor` | Beard color |
-| Robot screen | Text auf dem Bildschirm des Roboters, Punkte am Ende laufen mit | `look.terminal` | // Initializing Traveler ... |
+| Title | Titel des Figureneditors | `look.title` | (leer) |
+| Model | Figurenmodell | `look.model` | (leer) |
+| Skin tone | Hautton | `look.skin` | (leer) |
+| Hair style | Frisur | `look.hair` | (leer) |
+| Backpack color | Rucksackfarbe | `look.pack` | (leer) |
+| Shoe color | Schuhfarbe | `look.shoes` | (leer) |
+| Beard type | Barttypen, links der durchgestrichene Kreis für keinen Bart | `look.beard` | (leer) |
+| Start | Schild unter dem Brusthebel | `look.start` | (leer) |
+| Robot screen | Text auf dem Bildschirm des Roboters, Punkte am Ende laufen mit | `look.terminal` | (leer) |
 | Skip the launch | Hinweis zum Überspringen des Starts | `launch.skip` | Press any button to skip |
 
 ### Texts · Key hints
@@ -4118,7 +4273,7 @@ Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe
 ## Bisherige Regler · Zellflug, Figuren und Autoplanet
 
 - Zellflug: **Cell Sound**. UFO-Sitz und Netz: **UFO and Igloo**, **Net and Cross**.
-- Roboterknopf und Bildrauschen: **Robot Punch**. Gang und Jump Boost: **Footwork**.
+- Roboterknopf und Bildrauschen: **Die Punch**. Gang und Jump Boost: **Footwork**.
 - Autoplanet: **Crane Rescue**, **Tow Hook**, **Head Landing** und zwei Werte in **Living Cars**.
 
 ## Regler · Schrottplatz, Schild und Wölfe

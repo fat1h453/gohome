@@ -51,9 +51,10 @@ Newest, not yet run in Unity: the Inuit is a penguin in the usual clothes and
 waddles, the beak moves while talking. The motorbike has real weight, grip, suspension and
 ballistic jumps: RT or W throttle, LT or S brake, left stick or A and D lean,
 A or Space rear brake. The knight planet has gentle hills. The character screen
-uses pictures only, offers five beard types and starts the expedition with a
-yellow lever that is pulled when clicked. A rooster crows at dawn in every biome. New
-tuning pages: Bike Physics, Penguin, Rooster, Robot Lever, Editor Icons.
+uses pictures, offers five beard types and lets you pick any colour from a colour
+wheel; the robot mixes it from red, green and blue. The lever on the robot's
+shoulder starts the expedition. A rooster crows at dawn in every biome. Tuning
+pages: Bike Physics, Penguin, Rooster, Robot Lever, Color Mix, Editor Icons.
 
 Three new residents live at the castle on the knight planet: a frog bard with
 a lute in the courtyard, a badger blacksmith beside the throne hall and a snail

@@ -29,7 +29,7 @@ public partial class Fernlicht
         characterGender = 0;
         for (int i = 0; i < 6; i++)
         {
-            previewWinter = i > 2;
+            coat = i > 2;
             characterShoes = i % 3;
             yield return null;
             yield return null;

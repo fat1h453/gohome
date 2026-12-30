@@ -31,7 +31,6 @@ public static partial class FernGear
             Set("daylight", 1f);
             OpenEditor();
             Set("botClock", 1f);
-            Set("previewWinter", false);
             Set("characterHairStyle", 0);
             // Nahansicht: Die Figur steht im Roboter, die Kamera schaut auf den Kopf
             Set("portrait", true);

@@ -162,17 +162,8 @@ public sealed partial class Fernlicht
         public float finalTour = 32f;
         public float botView = 9.2f;
         public float botFocus = 1.66f;
-        public float portraitDash = 1.6f; // Tempo der Fahrt zur Nahaufnahme im Figureneditor
         public float craneMood = -1f; // Stimmung des Kranautos: -1 müde und traurig, 1 stolz
         public float botPaintTime = 1.4f; // Dauer der Farbdose nach einer Farbwahl (s)
-        public float botRunPace = 13f; // Schrittrhythmus des Roboters beim Laufen zur Nahaufnahme (rad/s)
-        public float botRunLeg = 30f; // Beinschwung beim Laufen (Grad)
-        public float botRunLift = .14f; // so hoch hebt sich das vorschwingende Bein (m)
-        public float botRunArm = .45f; // Armschwung beim Laufen (m)
-        public float botRunHead = .13f; // Kopfnicken und -drehen beim Laufen (rad)
-        public float botRunSway = 3f; // Wiegen des Rumpfs beim Laufen (Grad)
-        public float botRunStraighten = 6f; // so schnell richtet er sich beim Loslaufen gerade
-        public float botRunBob = .05f; // Auf und Ab des Rumpfs beim Laufen (m)
         public float botSprayWiggle = .3f; // Handgelenk beim Sprühen (rad)
         public float botSprayAngle = 22f; // die Dose steht so weit links vor dem Ziel (Grad)
         public float botSprayNear = .16f; // Abstand der Düse zum Ziel (m)
@@ -212,8 +203,13 @@ public sealed partial class Fernlicht
         public float editorMusic = 1f; // Lautstärke der Actionmusik im Figureneditor
         public float randomBeard = 50f; // Zufallsknopf: Bart mit dieser Wahrscheinlichkeit (%)
         public float cancelConfirm = 3f; // Sekunden für den zweiten Druck auf Cancel, 0 = sofort
-        public float cancelRed = 1f; // Helligkeit der roten Taste im Abbruchknopf
-        public float cancelTilt = 14f; // so weit ist der Knopf nach hinten gekippt, damit man seine Tiefe sieht (Grad)
+        public float cancelX = .84f, // Quit-Knopf links vom Hebel auf der Brust, in Roboterkoordinaten
+            cancelY = 2.08f,
+            cancelZ = .74f,
+            cancelLean = -28, // der Brustwölbung nach (Grad)
+            cancelTurn = 40,
+            cancelSize = .18f, // Modell: 2.64 breit, 1 hoch
+            cancelCloseX = .66f; // Nahaufnahme: Abstand links vom Hebel
         public float cancelTravel = .06f; // Hub beim Drücken (Modellmaß)
         public float botArmClear = 1f; // Arme weichen dem Rumpf aus
         public float botArmGap = 0f; // zusätzlicher Abstand zur Hülle (m)
@@ -264,13 +260,11 @@ public sealed partial class Fernlicht
         public float botCreakEvery = 12.86f; // 360 Grad auf 28 Zähne
         public float botCreakGap = .04f;
         public float botMorphGain = .45f;
-        public float botPunchTime = .5f;
-        public float botPunchHit = .04f;
-        public float botPunchStay = .1f;
-        public float botPunchSwing = 1f;
+        public float botPunchTime = .6f; // Faustschlag der Figur auf den Würfel (s)
+        public float botPunchHit = .16f;
+        public float botPunchStay = .08f;
         public float botPunchPress = 1f;
         public float botPunchGain = 1f;
-        public float botPunchFront = 1f;
         public float botStaticTime = .4f;
         public float botStaticRate = 24f;
         public float boostSpinSteady = 1f;
@@ -535,16 +529,8 @@ public sealed partial class Fernlicht
         yield return Cfg("Traveler Outfit", nameof(Tuning.shoulderWoman), "Shoulder width: female", "m", .22f, .32f);
         yield return Cfg("Robot Stage", nameof(Tuning.botView), "Character screen: camera distance", "m", 4f, 12f);
         yield return Cfg("Robot Stage", nameof(Tuning.botFocus), "Character screen: camera height", "m", 0f, 2.5f);
-        yield return Cfg("Robot Stage", nameof(Tuning.portraitDash), "Character screen: portrait dash speed", "x", .5f, 20f);
         yield return Cfg("Crane Rescue", nameof(Tuning.craneMood), "Crane mood (-1 tired and sad, 1 proud)", "", -1f, 1f);
         yield return Cfg("Robot Stage", nameof(Tuning.botPaintTime), "Paint can after a colour change", "s", .6f, 3f);
-        yield return Cfg("Robot Stage", nameof(Tuning.botRunPace), "Run pace to the portrait", "rad/s", 4f, 25f);
-        yield return Cfg("Robot Stage", nameof(Tuning.botRunLeg), "Run leg swing", "deg", 0f, 60f);
-        yield return Cfg("Robot Stage", nameof(Tuning.botRunLift), "Run leg lift", "m", 0f, .4f);
-        yield return Cfg("Robot Stage", nameof(Tuning.botRunArm), "Run arm swing", "m", 0f, 1f);
-        yield return Cfg("Robot Stage", nameof(Tuning.botRunHead), "Run head swing", "rad", 0f, .5f);
-        yield return Cfg("Robot Stage", nameof(Tuning.botRunSway), "Run body sway", "deg", 0f, 12f);
-        yield return Cfg("Robot Stage", nameof(Tuning.botRunStraighten), "Straightens up when it runs", "x", .5f, 30f);
         yield return Cfg("Robot Spray", nameof(Tuning.botSprayAngle), "Can stands to the left by", "deg", 0f, 70f);
         yield return Cfg("Robot Spray", nameof(Tuning.botSprayNear), "Nozzle distance to the target", "m", .03f, .8f);
         yield return Cfg("Robot Spray", nameof(Tuning.botSprayTurn), "Platform turns to the can", "x", 1f, 30f);
@@ -583,13 +569,17 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Stage", nameof(Tuning.pictureLight), "Button pictures: brightness", "x", .3f, 2f);
         yield return Cfg("Robot Stage", nameof(Tuning.pictureBack), "Button pictures: background brightness", "", 0f, 1f);
         yield return Cfg("Robot Stage", nameof(Tuning.cancelConfirm), "Cancel expedition: confirm within", "s", 0f, 10f);
-        yield return Cfg("Robot Stage", nameof(Tuning.cancelRed), "Cancel button brightness", "", .3f, 1.8f);
-        yield return Cfg("Robot Stage", nameof(Tuning.cancelTilt), "Cancel button tilt", "°", 0f, 35f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelX), "Quit button across", "", .4f, 1.4f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelY), "Quit button up", "", 1.6f, 2.5f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelZ), "Quit button forward", "", .2f, 1.3f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelLean), "Quit button tilt", "°", -60, 30);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelTurn), "Quit button turn", "°", -60, 60);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelSize), "Quit button size", "x", .06f, .35f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelCloseX), "Quit button beside the lever up close", "", .4f, 1.4f);
         yield return Cfg("Robot Stage", nameof(Tuning.cancelTravel), "Cancel button travel", "", 0f, .25f);
         yield return Cfg("Robot Stage", nameof(Tuning.botArmClear), "Arms stay out of the body", "", 0f, 1f, whole: true);
         yield return Cfg("Robot Stage", nameof(Tuning.botArmGap), "Arm clearance to the body", "m", 0f, .2f);
         yield return Cfg("Robot Stage", nameof(Tuning.botArmStretch), "Arms may extend up to", "x", 1f, 2.2f);
-        yield return Cfg("Robot Stage", nameof(Tuning.botRunBob), "Run bob", "m", 0f, .2f);
         yield return Cfg("Robot Stage", nameof(Tuning.botSprayWiggle), "Spray wrist swing", "rad", 0f, 1f);
         yield return Cfg("Robot Stage", nameof(Tuning.botGrip), "Grip around the paint can", "", 0f, 1f);
         yield return Cfg("Robot Stage", nameof(Tuning.botBelly), "Belly height", "m", 1.97f, 2.5f);
@@ -623,15 +613,13 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Dial", nameof(Tuning.botCreakEvery), "Gear clicks every", "°", 4f, 90f);
         yield return Cfg("Robot Dial", nameof(Tuning.botCreakGap), "Shortest pause between clicks", "s", 0f, .5f);
         yield return Cfg("Robot Dial", nameof(Tuning.botMorphGain), "Tool sound", "x", 0f, 2f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botPunchTime), "Punch lasts", "s", .2f, 2f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botPunchHit), "Hits the button after", "s", 0f, .5f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botPunchStay), "Hand stays on the button", "s", 0f, 1f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botPunchSwing), "Arm swings outward by", "x", 0f, 1.6f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botPunchPress), "Button depth", "x", 0f, 1.4f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botPunchGain), "Impact sound", "x", 0f, 2f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botPunchFront), "Elbow swings forward by", "x", 0f, 1f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botStaticTime), "Screen static lasts, 0 = off", "s", 0f, 2f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botStaticRate), "Static changes", "Hz", 1f, 60f);
+        yield return Cfg("Die Punch", nameof(Tuning.botPunchTime), "Punch lasts", "s", .2f, 2f);
+        yield return Cfg("Die Punch", nameof(Tuning.botPunchHit), "Fist hits the die after", "s", 0f, .5f);
+        yield return Cfg("Die Punch", nameof(Tuning.botPunchStay), "Fist stays on the die", "s", 0f, 1f);
+        yield return Cfg("Die Punch", nameof(Tuning.botPunchPress), "Die gives way", "x", 0f, 1.4f);
+        yield return Cfg("Die Punch", nameof(Tuning.botPunchGain), "Impact sound", "x", 0f, 2f);
+        yield return Cfg("Die Punch", nameof(Tuning.botStaticTime), "Screen static lasts, 0 = off", "s", 0f, 2f);
+        yield return Cfg("Die Punch", nameof(Tuning.botStaticRate), "Static changes", "Hz", 1f, 60f);
         yield return Cfg("Footwork", nameof(Tuning.stepLift), "Walking: foot lifts by", "m", .02f, .25f);
         yield return Cfg("Footwork", nameof(Tuning.stepLiftLow), "Crouching: foot lifts by", "m", .02f, .25f);
         yield return Cfg("Footwork", nameof(Tuning.stepEarly), "Walking: foot leaves the ground, small = early", "x", .4f, 1.2f);
@@ -675,10 +663,10 @@ public sealed partial class Fernlicht
         yield return Cfg("Head Landing", nameof(Tuning.dizzyStars), "Dizzy stars, 0 = off", "x", 0f, 3f);
         yield return Cfg("Head Landing", nameof(Tuning.landingHold), "Pause before the camera tour", "s", 0f, 10f);
         yield return Cfg("Head Landing", nameof(Tuning.bonkGain), "Head landing sound", "x", 0f, 2f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botJolt), "Robot and figure tilt", "°", 0f, 15f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botJoltPush), "Robot and figure slide", "m", 0f, .4f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botJoltRate), "Wobble rate", "Hz", .5f, 10f);
-        yield return Cfg("Robot Punch", nameof(Tuning.botJoltTime), "Wobble fades within", "s", .05f, 2f);
+        yield return Cfg("Die Punch", nameof(Tuning.botJolt), "Robot and figure tilt", "°", 0f, 15f);
+        yield return Cfg("Die Punch", nameof(Tuning.botJoltPush), "Robot and figure slide", "m", 0f, .4f);
+        yield return Cfg("Die Punch", nameof(Tuning.botJoltRate), "Wobble rate", "Hz", .5f, 10f);
+        yield return Cfg("Die Punch", nameof(Tuning.botJoltTime), "Wobble fades within", "s", .05f, 2f);
         yield return Cfg("Robot Launch", nameof(Tuning.botPace), "Launch: speed", "x", .4f, 3f);
         yield return Cfg("Robot Launch", nameof(Tuning.botScreen), "Launch: forearm screen", "x", .4f, 2f);
         yield return Cfg("Robot Launch", nameof(Tuning.botSaluteTime), "Salute lasts, 0 skips it", "s", 0f, 4f);

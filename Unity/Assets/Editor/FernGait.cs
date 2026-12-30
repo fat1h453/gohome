@@ -292,88 +292,33 @@ public static partial class FernGear
 
     // ---------------------------------------------------------------- Roboter und Editor
 
+    /// <summary>Die Faust der Figur erreicht den Würfel, auch wenn sie anders herum steht oder der Bauch höher ist.</summary>
     static void CheckPalm(Action<bool, string> require)
     {
-        var meshes = (IDictionary)Get("meshes");
-        foreach (float belly in new[] { (float)Of(cfg, "botBelly"), 1.7f, 2.6f })
+        float hit = (float)Of(cfg, "botPunchHit");
+        object kept = Of(cfg, "botBelly");
+        foreach (float belly in new[] { (float)kept, 1.7f, 2.6f })
+        foreach (float turn in new[] { 0f, 3.14f })
         {
-            object kept = Of(cfg, "botBelly");
             Put(cfg, "botBelly", belly);
             OpenEditor();
+            Set("turnAngle", turn);
             Tick(1);
             Call("SmashButton");
-            for (int i = 0; i < 4; i++)
-                Call("TickCapsule", .02f);
-            var hands = new List<Matrix4x4>();
-            var arms = new List<Matrix4x4>();
-            Matrix4x4 button = default,
-                head = default;
-            var fingers = new List<Matrix4x4>();
-            Action<string, Matrix4x4> probe = (id, at) =>
-            {
-                if (id == "armHand")
-                    hands.Add(at);
-                if (id == "armFore")
-                    arms.Add(at);
-                if (id == "armFinger")
-                    fingers.Add(at);
-                if (id == "botButton")
-                    button = at;
-                if (id == "botHead")
-                    head = at;
-            };
-            typeof(Fernlicht).GetField("drawProbe", Any).SetValue(null, probe);
-            require(Draws(), "Der Roboter lässt sich beim Schlag nicht zeichnen");
-            typeof(Fernlicht).GetField("drawProbe", Any).SetValue(null, null);
-            Vector3 top = button.MultiplyPoint3x4(new Vector3(.18f, 0, 0)),
-                outside = button.MultiplyVector(Vector3.right).normalized,
-                front = head.MultiplyVector(Vector3.forward).normalized;
-            Matrix4x4 hand = hands[0],
-                arm = arms[0];
-            for (int i = 1; i < hands.Count; i++)
-                if (Vector3.Distance(hands[i].GetColumn(3), top) < Vector3.Distance(hand.GetColumn(3), top))
-                {
-                    hand = hands[i];
-                    arm = arms[i];
-                }
-            // Die Handmodelle zeigen mit der Innenseite nach -z, dorthin beugen sich auch die Finger
-            float facing = Vector3.Dot(hand.MultiplyVector(Vector3.back).normalized, -outside);
-            require(facing > .9f, $"Die Handfläche zeigt nicht zum Knopf ({facing:0.00}, Bauch {belly})");
-            Vector3 local = hand.inverse.MultiplyPoint3x4(top);
-            require(local.x > .05f && local.x < .45f && Mathf.Abs(local.y) < .15f, $"Der Knopf liegt neben der Handfläche: {local}");
-            require(local.z < -.08f && local.z > -.24f, $"Die Handfläche berührt den Knopf nicht: {local}");
-            Vector3 elbow = arm.GetColumn(3),
-                wrist = hand.GetColumn(3);
-            require(Vector3.Dot(elbow - wrist, front) > .1f, "Der Ellbogen steht beim Schlag nicht vorne");
-            // Hand und Finger bleiben außerhalb des Kopfs
-            float inside = 0;
-            string worst = "";
-            Matrix4x4 back = head.inverse;
-            void Probe(string what, Matrix4x4 at, string id)
-            {
-                foreach (Vector3 corner in ((Mesh)meshes[id]).vertices)
-                {
-                    Vector3 p = back.MultiplyPoint3x4(at.MultiplyPoint3x4(corner));
-                    // Der Kopf ist an den Ecken abgeschrägt, dort zählt die Tiefe erst weiter innen
-                    float deep = 1.21f - Mathf.Max(0, Mathf.Abs(p.y) - .62f) - p.x;
-                    if (deep <= inside || Mathf.Abs(p.y) > .95f)
-                        continue;
-                    inside = deep;
-                    worst = $"{what} bei {p}";
-                }
-            }
-            Probe("Hand", hand, "armHand");
-            for (int i = 0; i < fingers.Count; i++)
-                if (Vector3.Distance(fingers[i].GetColumn(3), top) < .6f)
-                    Probe("Finger " + i, fingers[i], "armFinger");
-            require(inside < .03f, $"Die Hand steckt {inside * 100:0} cm im Kopf ({worst})");
-            Put(cfg, "botBelly", kept);
+            Tick(hit);
+            require(Draws(), "Die Figur lässt sich beim Schlag nicht zeichnen");
+            float gap = Vector3.Distance(((Vector3[])Get("ropeHands"))[0], (Vector3)Get("punchSpot"));
+            require(gap < .35f, $"Die Faust bleibt {gap:0.00} m vor dem Würfel (Bauch {belly}, Drehung {turn})");
+            Tick(1);
         }
+        Put(cfg, "botBelly", kept);
+        Set("turnAngle", 0f);
     }
 
     static void CheckStatic(Action<bool, string> require)
     {
         OpenEditor();
+        Set("headOut", 0f); // das Rauschen gehört zum Gesicht auf dem Rumpf
         int noise = 0,
             eyes = 0;
         Action<string, Matrix4x4> probe = (id, at) =>
@@ -403,6 +348,7 @@ public static partial class FernGear
         require(Look(0) == (0, 2), "Der Regler schaltet das Rauschen nicht ab");
         Put(cfg, "botStaticTime", time);
         Set("joltTime", 99f);
+        Set("headOut", 1f);
     }
 
     static void CheckRandomLook(Action<bool, string> require)
@@ -418,13 +364,13 @@ public static partial class FernGear
                 Tick(.6f);
                 var before = new int[traits.Length];
                 for (int k = 0; k < traits.Length; k++)
-                    before[k] = (int)Get(traits[k]);
+                    before[k] = (int)(k == 0 ? Property("ChosenGender") : Get(traits[k]));
                 Call("RandomLookPressed");
                 int changed = 0;
                 for (int k = 0; k < traits.Length; k++)
-                    changed += (int)Get(traits[k]) != before[k] ? 1 : 0;
+                    changed += (int)(k == 0 ? Property("ChosenGender") : Get(traits[k])) != before[k] ? 1 : 0;
                 require(changed >= 3, $"Der Zufallsknopf ändert nur {changed} Merkmale");
-                require((float)Get("punchTime") >= 0, "Der Roboter schlägt beim Zufallsknopf nicht zu");
+                require((float)Get("punchTime") >= 0, "Die Figur schlägt beim Zufall nicht zu");
             }
         }
         Put(cfg, "randomLook", kept);

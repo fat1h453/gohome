@@ -59,7 +59,7 @@ public sealed partial class Fernlicht
             return;
         }
         touchKind = kind;
-        pinchHand = kind == TouchPinchIn || kind == TouchPinchOut;
+        pinchHand = kind is TouchPinchIn or TouchPinchOut or TouchDrag;
         touchFrom = from;
         touchTo = to;
         touchClock = touchFresh = 0;
@@ -327,23 +327,44 @@ public sealed partial class Fernlicht
             size = grown * scale * cfg.pinchHandSize;
         pinchIndexAt = middle + axis * apart;
         pinchThumbAt = middle - axis * apart;
+        if (touchKind == TouchDrag)
+        {
+            // Am Drehregler liegen die Kuppen oben und unten am Rädchen
+            DialFingers(out Vector3 top, out Vector3 bottom);
+            float there = Curve(Sat(touchClock / Max(.01f, cfg.touchReach)));
+            pinchIndexAt = Vector3.Lerp(pinchIndexAt, top, there);
+            pinchThumbAt = Vector3.Lerp(pinchThumbAt, bottom, there);
+            middle = (pinchIndexAt + pinchThumbAt) * .5f;
+        }
 
         Vector3 fingers = (-right * .35f + up * .8f - toViewer * .45f).normalized,
             back = Vector3.ProjectOnPlane(toViewer, fingers).normalized;
         Quaternion turn = Quaternion.LookRotation(Vector3.Cross(back, -fingers), -fingers);
         Vector3 Joint(Vector3 local) => new Vector3(local.x * grown, -.262f + (local.y + .262f) * grown, local.z * grown);
         Vector3 index = Joint(new Vector3(.004f, -.325f, .034f)),
-            thumb = Joint(new Vector3(-.006f, -.285f, .034f)),
-            joints = middle + (right * cfg.pinchBack - up * (2.1f * cfg.pinchBack) + toViewer * (.7f * cfg.pinchBack)) * size,
+            thumb = Joint(new Vector3(-.006f, -.285f, .034f));
+        bool turningDial = touchKind == TouchDrag;
+        if (turningDial)
+        {
+            // Von rechts unten an das Rädchen: Der Arm verdeckt das Menü nicht, der Napf bleibt darüber frei
+            fingers = (right * .62f + up * .7f - toViewer * .35f).normalized;
+            back = Vector3.ProjectOnPlane(toViewer, fingers).normalized;
+            turn = Quaternion.LookRotation(Vector3.Cross(back, -fingers), -fingers);
+        }
+        // Am Drehregler sitzen die Knöchel tiefer, damit die Hand unter dem Napf bleibt
+        Vector3 joints = middle
+                + (right * ((turningDial ? -2.3f : 1) * cfg.pinchBack)
+                    - up * ((turningDial ? 2.2f : 2.1f) * cfg.pinchBack)
+                    + toViewer * (.7f * cfg.pinchBack)) * size,
             elbow = joints - turn * ((index + thumb) * (.5f * scale));
         parent = Matrix4x4.TRS(elbow, turn, Vector3.one * scale);
         Matrix4x4 hand = parent;
         Part(UpperModels[look], 0, UpperArm, 0, 0, 0);
         Part(TouchFore[look], 0, 0, 0, 0, 0);
         PinchFinger(look, hand.MultiplyPoint3x4(index), pinchIndexAt, .046f * size, .040f * size,
-            toViewer + (right + up) * .2f, back, size);
+            turningDial ? up - right * .5f + toViewer * .4f : toViewer + (right + up) * .2f, back, size);
         PinchFinger(look, hand.MultiplyPoint3x4(thumb), pinchThumbAt, .042f * size, .036f * size,
-            toViewer * .6f - right, back, size * 1.12f);
+            turningDial ? right - up * .4f + toViewer * .4f : toViewer * .6f - right, back, size * 1.12f);
     }
 
     /// <summary>Zwei Glieder vom Grundgelenk zur Kuppe. bend: dorthin knickt das Mittelgelenk, nail: Seite des Nagels.</summary>

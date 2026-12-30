@@ -1,7 +1,9 @@
-"""Schuhfarben der Spielfigur: baut aus den Schuhen in HeroModels.bytes je ein Modell in Hellgruen (_g1) und Neongruen (_g2).
+"""Freie Schuhfarbe der Spielfigur: baut aus den Schuhen in HeroModels.bytes je eine neutrale Fassung (_t).
 
-Schreibt nur ShoeModels.bytes (48 Modelle, Name = Quelle + Endung). Form, Drehpunkt und Alpha bleiben wie in der Quelle,
-umgefaerbt wird allein das Obermaterial. Ringe, die in der Quelle auf links stehen, werden umgedreht. Nach Aenderungen an hero_player.py (foot, wshin, grime) neu ausfuehren.
+Schreibt nur ShoeModels.bytes (8 Modelle, Name = Quelle + Endung). Form und Drehpunkt bleiben wie in der Quelle, das
+Obermaterial wird hellgrau und traegt Alpha 120: Island.shader multipliziert es mit _PackTint, Sohle, Kappe und Senkel
+behalten ihre Farbe. Ringe, die in der Quelle auf links stehen, werden umgedreht. Der Schuh gilt fuer beide Anzuege.
+Nach Aenderungen an hero_player.py (foot, grime) neu ausfuehren.
 Ohne Blender: python Blender/build_shoes.py
 In Blender (auch --background --python): legt alles zusaetzlich in der Szene GoHome_Schuhe an und exportiert von dort.
 """
@@ -13,14 +15,12 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from split_boots import ANKLE, RESOURCES, read, shells, write
 
-# Farben aus hero_player.py: PINK, PINKD (normaler Schuh), HID, HIDD (Winterstiefel), DIRT (Schmutz)
-PINK, PINKD, HID, HIDD, DIRT = (222, 42, 138), (164, 24, 100), (138, 88, 52), (88, 52, 34), (104, 74, 46)
-# Endung: Stoff, Schattierung, Leder, dunkles Leder (Kappe, Ferse, Rand), Schmutz
-COLORS = {
-    "_g1": {PINK: (150, 232, 95), PINKD: (102, 174, 62), HID: (150, 232, 95), HIDD: (80, 142, 50), DIRT: (94, 142, 56)},
-    "_g2": {PINK: (70, 255, 20), PINKD: (34, 178, 10), HID: (70, 255, 20), HIDD: (22, 132, 12), DIRT: (38, 134, 16)},
-}
-SOURCES = [part % g + side for part in ("newfoot%d0", "newfoot%d1", "newshin%d1") for g in (0, 1) for side in ("", "L")]
+# Farben aus hero_player.py: PINK, PINKD (Stoff und Schattierung), DIRT (Schmutz)
+PINK, PINKD, DIRT = (222, 42, 138), (164, 24, 100), (104, 74, 46)
+TINT = 120  # Alpha der Punkte, die der Shader mit _PackTint multipliziert
+# Endung: Stoff, Schattierung, Schmutz
+COLORS = {"_t": {PINK: (244, 244, 244), PINKD: (180, 180, 180), DIRT: (118, 106, 94)}}
+SOURCES = ["newfoot%d0" % g + side for g in (0, 1) for side in ("", "L")]
 SCENE = "GoHome_Schuhe"
 
 
@@ -40,7 +40,7 @@ def recolor(vertices, clean, tones):
             k, off = dirt(vertex[3:6], base)
             assert off < 2.5 and -0.05 < k < 0.8, (i, vertex, base, k, off)
             k = max(0, k)
-            vertex = vertex[:3] + tuple(round(a + (b - a) * k) for a, b in zip(tones[base], tones[DIRT])) + (255,)
+            vertex = vertex[:3] + tuple(round(a + (b - a) * k) for a, b in zip(tones[base], tones[DIRT])) + (TINT,)
             count += 1
         out.append(vertex)
     return out, count
@@ -75,31 +75,31 @@ def build(hero):
                 painted, count = recolor(vertices, clean, tones)
                 assert count == sum(v[3:6] in tones for v in clean), source
                 triangles, turned = outward(vertices, triangles)
-                assert turned == (2 if "shin" in source else 1), (source, turned)
+                assert turned == 1, (source, turned)
                 result.append((prefix + source + ending, painted, triangles))
     return result
 
 
 def check(models, hero):
-    """Punktzahl, Lage, Alpha und Dreiecke (bis auf die Umlaufrichtung) muessen der Quelle gleichen"""
+    """Punktzahl, Lage und Dreiecke (bis auf die Umlaufrichtung) muessen der Quelle gleichen, Alpha nur ausserhalb der Faerbung"""
     corners = lambda t: [sorted(t[i : i + 3]) for i in range(0, len(t), 3)]
-    assert len(models) == 48 == len({m[0] for m in models})
+    assert len(models) == len(COLORS) * len(SOURCES) * 2 == len({m[0] for m in models})
     for name, vertices, triangles in models:
-        _, old, faces = hero[name[:-3]]
+        _, old, faces = hero[name[: name.rindex("_")]]
         assert len(name) <= 16 and corners(triangles) == corners(faces) and len(vertices) == len(old), name
-        assert all(a[:3] == b[:3] and a[6] == b[6] for a, b in zip(vertices, old)), name
+        assert all(a[:3] == b[:3] and a[6] in (b[6], TINT) for a, b in zip(vertices, old)), name
+        assert any(a[6] == TINT for a in vertices), name
 
 
 def place(name):
-    """Platz und Drehung in der Uebersicht, von +y gesehen. Reihen: normal neu, normal getragen, Winter neu, Winter getragen.
-    Spalten: Original, _g1, _g2, erst rechts schraeg von vorn, dann links von der Seite, danach dasselbe fuer die Frau"""
-    color = {"_g1": 1, "_g2": 2}.get(name[-3:], 0)
-    source = name[:-3] if color else name
+    """Platz und Drehung in der Uebersicht, von +y gesehen. Reihen: neu, getragen.
+    Spalten: Original, _t, erst rechts schraeg von vorn, dann links von der Seite, danach dasselbe fuer die Frau"""
+    color = int(name.endswith("_t"))
+    source = name[:-2] if color else name
     worn, source = not source.startswith("n_"), source.replace("n_", "")
-    woman, winter, left = int(source[-2 - source.endswith("L")]), int(source.replace("L", "")[-1]), source.endswith("L")
-    shaft = source.startswith("newshin")
-    column = color + left * 3 + woman * 6
-    return (-column * 0.42, 0, (0, -0.34, -1.0, -1.6)[winter * 2 + worn] + (0 if shaft else ANKLE)), (-1.5708 if left else 0.6)
+    woman, left = int(source[-2 - source.endswith("L")]), source.endswith("L")
+    column = color + left * 2 + woman * 4
+    return (-column * 0.42, 0, -0.34 * worn + ANKLE), (-1.5708 if left else 0.6)
 
 
 def to_blender(models):
@@ -138,7 +138,7 @@ def to_blender(models):
 
 
 def from_blender():
-    """Liest die gruenen Modelle aus der Szene zurueck, Reihenfolge wie in build()"""
+    """Liest die faerbbaren Modelle aus der Szene zurueck, Reihenfolge wie in build()"""
     import bpy
 
     scene, result = bpy.data.scenes[SCENE], []

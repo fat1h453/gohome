@@ -2,14 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Der Kapselroboter bedient den Figureneditor: Er dreht am Zahnrad auf seiner rechten Seite, sobald sich die Figur dreht,
-// schlägt bei jeder Auswahl auf den roten Knopf an seinem Kopf, schaut dem Mauszeiger nach und zeigt Text auf dem
+// schaut dem Mauszeiger nach und zeigt Text auf dem
 // Bildschirm. Dazu gehört die fabrikneue Kleidung der Figur, sie gilt bis zum Absturz. Darstellung des Roboters in
 // Fernlicht.CapsuleBot.cs, Regler: Debug-Seiten Traveler Outfit und Robot ... .
 public sealed partial class Fernlicht
 {
     // Maße wie in Blender/hero_robot.py
-    static readonly Vector3 BotDial = new Vector3(1.6f, .42f, 1.02f), // Mitte des Zahnrads
-        BotButton = new Vector3(1.21f, 0, -.2f); // Fassung des Schlagknopfs am Kopf
+    static readonly Vector3 BotDial = new Vector3(1.6f, .42f, 1.02f); // Mitte des Zahnrads
     const float DialRadius = .34f,
         PinionRadius = .1313f * BotArm,
         PinionReach = .8f * BotArm, // vom Handgelenk zur Achse des Ritzels
@@ -26,7 +25,7 @@ public sealed partial class Fernlicht
     int botCreakTurn;
     static readonly string[] botCreaks = { "botCreakA", "botCreakB", "botCreakC" };
     float punchTime = -1, // Sekunden seit der Auswahl, -1 = Ruhe
-        punchFrom, // so nah war die Hand dem Knopf bei der Auswahl schon
+        punchFrom, // so nah war die Faust dem Würfel bei der Auswahl schon
         joltTime = 99; // Zeit seit dem letzten Aufprall
     float botGaze, // 0 = schaut sich um, 1 = folgt dem Mauszeiger
         botGazeTurn,
@@ -63,11 +62,16 @@ public sealed partial class Fernlicht
     /// <summary>Mitte des Zahnrads am gestreckten Rumpf.</summary>
     Vector3 DialSpot => new Vector3(BotDial.x, BotDial.y * BotStretch, BotDial.z);
 
-    /// <summary>Eine Auswahl im Editor: Der Roboter schlägt ohne Ausholen auf den roten Knopf, bei jedem Klick neu.</summary>
+    /// <summary>Nur beim Zufall: Die Figur boxt gegen den Würfel, bei jedem Klick neu.</summary>
     void SmashButton()
     {
-        if (!characterEditorOpen || launchTime >= 0 || cfg.botPunchTime < .05f)
+        if (!characterEditorOpen || launchTime >= 0 || LeverBusy)
             return;
+        if (cfg.botPunchTime < .05f)
+        {
+            SpinDie();
+            return;
+        }
         // Die Hand ist noch unterwegs, dieser Treffer gilt für beide Klicks
         if (punchTime >= 0 && !punchLanded)
             return;
@@ -82,6 +86,7 @@ public sealed partial class Fernlicht
     {
         punchLanded = true;
         joltTime = 0;
+        SpinDie();
         BotSound("botSmash", cfg.botPunchGain);
     }
 
@@ -101,7 +106,7 @@ public sealed partial class Fernlicht
     void TickBotService(float dt)
     {
         dt = Min(dt, .05f);
-        paintTime += dt;
+        paintTime += dt * Tempo(cfg.tempoPaint);
         if (usingPad)
             cursorSeen = false;
         else if (Abs(Input.GetAxisRaw("Mouse X")) + Abs(Input.GetAxisRaw("Mouse Y")) > .02f || Input.GetMouseButton(0))
@@ -117,9 +122,9 @@ public sealed partial class Fernlicht
         botDialHeld = still || launchTime >= 0 ? Max(0, botDialHeld - dt) : cfg.botDialHold;
         if (turning && launchTime < 0)
             botDialHeld = Max(botDialHeld, .1f);
-        float goal = botDialHeld > 0 && launchTime < 0 && punchTime < 0 ? 1 : 0,
+        float goal = botDialHeld > 0 && launchTime < 0 ? 1 : 0,
             before = botDialReach;
-        botDialReach = Mathf.MoveTowards(botDialReach, goal, dt / Max(.03f, cfg.botDialReach));
+        botDialReach = Mathf.MoveTowards(botDialReach, goal, dt * Tempo(cfg.tempoHand) / Max(.03f, cfg.botDialReach));
         // Bei halbem Weg klappen die Finger ein und das Werkzeug fährt aus, zurück genauso
         if (before < .4f && botDialReach >= .4f || before > .6f && botDialReach <= .6f)
             BotSound("botMorph", cfg.botMorphGain);
@@ -144,7 +149,7 @@ public sealed partial class Fernlicht
             punchTime = -1;
         if (punchTime >= 0)
         {
-            punchTime += dt;
+            punchTime += dt * Tempo(cfg.tempoDie);
             if (!punchLanded && punchTime >= cfg.botPunchHit)
                 LandPunch();
             if (punchTime >= Max(cfg.botPunchTime, cfg.botPunchHit + cfg.botPunchStay + .05f))
@@ -204,36 +209,6 @@ public sealed partial class Fernlicht
             p.tool = Smooth01(Sat((reach - .35f) / .4f));
             p.pinion = -botDial * DialGear;
         }
-    }
-
-    /// <summary>
-    /// Schlag auf den Knopf. Läuft in DrawCapsuleBot als letzte Schicht: Sprühen, Frisieren und Laufen drehen den Kopf
-    /// noch weiter, und die Hand muss den Knopf dort treffen, wo er wirklich gezeichnet wird. Sonst steckt sie im Kopf.
-    /// </summary>
-    void PosePunch(ref BotPose p)
-    {
-        // Beim Frisieren gehört die rechte Hand dem Werkzeug
-        if (punchTime < 0 || BarberAmount() > 0)
-            return;
-        float grab = PunchReach();
-        Matrix4x4 head = BotHeadPose(Matrix4x4.identity, p);
-        Vector3 outside = head.MultiplyVector(Vector3.right).normalized;
-        p.punch = Sat((grab - .9f) * 10);
-        Vector3 face = head.MultiplyPoint3x4(BotButton + Vector3.right * (.18f - ButtonTravel * p.punch)),
-            fingers = (Vector3.ProjectOnPlane(new Vector3(0, .9f, -.4f), outside).normalized + outside * .2f).normalized,
-            palm = Vector3.ProjectOnPlane(-outside, fingers).normalized,
-            // Die offene Handfläche liegt mitten auf dem Knopf, die Finger zeigen nach oben
-            // und leicht vom Kopf weg
-            hit = face + outside * PalmThick - fingers * PalmReach,
-            side = hit + outside * (.5f * cfg.botPunchSwing) + new Vector3(0, -.42f * cfg.botPunchSwing, .3f * cfg.botPunchSwing);
-        // Bogen von der Ruhehaltung außen am Kopf vorbei zum Knopf, zurück auf demselben Weg
-        p.right = Vector3.Lerp(Vector3.Lerp(p.right, side, grab), Vector3.Lerp(side, hit, grab), grab);
-        p.rightTurn = Quaternion.LookRotation(palm, Vector3.Cross(palm, fingers));
-        p.rightAim = Sat(grab * 1.4f);
-        p.rightCurl = Lerp(.22f, -.28f, Sat(grab * 2));
-        p.elbow = cfg.botPunchFront * Smooth01(Sat(grab * 1.5f));
-        p.tool = 0;
-        p.blink = Max(p.blink, .85f * p.punch);
     }
 
     float ButtonTravel => .12f * cfg.botPunchPress;

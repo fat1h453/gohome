@@ -100,10 +100,14 @@ public sealed partial class Fernlicht
         "Robot Gaze",
         "Robot Text",
         "Robot Dial",
-        "Robot Punch",
+        "Die Punch",
         "Robot Launch",
         "Robot Crash",
         "Robot Lever",
+        "Robot Scope",
+        "Robot Die",
+        "Editor Speed",
+        "Color Mix",
         "Editor Icons",
         "Cell Sound",
         "Footwork",
@@ -189,8 +193,8 @@ public sealed partial class Fernlicht
             "Robot",
             new[]
             {
-                "Robot Stage", "Robot Spray", "Robot Barber", "Robot Gaze", "Robot Text", "Robot Dial", "Robot Punch", "Robot Launch",
-                "Robot Crash", "Robot Lever", "Editor Icons",
+                "Robot Stage", "Robot Spray", "Robot Barber", "Robot Gaze", "Robot Text", "Robot Dial", "Die Punch", "Robot Launch",
+                "Robot Crash", "Robot Lever", "Robot Scope", "Robot Die", "Editor Speed", "Color Mix", "Editor Icons",
             }
         ),
         (

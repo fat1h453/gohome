@@ -133,6 +133,22 @@ def pinion():
 def button():
     """Roter Schlagknopf rechts am Kopf, Mitte der Fassung im Ursprung, Schlagflaeche zeigt nach +x"""
     m=Mo("botButton");m.lathe((0,0,0),(1,0,0),[(.0,.172),(.06,.172),(.13,.168),(.165,.140),(.178,.095),(.180,.003)],RD,36);m.torus((.075,0,0),(1,0,0),.172,.010,(150,40,32),36,6);return m
+DIE=.15         # halbe Kantenlaenge des Wuerfels
+DIE_AT=(.205,0,0)  # Wuerfelmitte vom Ursprung der Fassung (SOCKET_BUTTON) aus, so dreht er sich um jede Achse frei
+def die():
+    """Spielwuerfel mit runden Kanten, Ursprung in der Mitte. +y 6, -y 1, +z 5, -z 2, +x 4, -x 3"""
+    m=Mo("botDie");m.rbox((0,0,0),(2*DIE,)*3,.034,(246,236,212),6);k=.072
+    P={1:[(0,0)],2:[(-k,-k),(k,k)],3:[(-k,-k),(0,0),(k,k)],4:[(-k,-k),(-k,k),(k,-k),(k,k)],5:[(-k,-k),(-k,k),(k,-k),(k,k),(0,0)],6:[(s*k,q) for s in(-1,1) for q in(-k,0,k)]}
+    for n,ax in((6,(0,1,0)),(1,(0,-1,0)),(5,(0,0,1)),(2,(0,0,-1)),(4,(1,0,0)),(3,(-1,0,0))):
+        a=V(ax);u=V((a.y,a.z,a.x));w=a.cross(u);r=.042 if n==1 else .027
+        for p,q in P[n]:m.lathe(a*DIE+u*p+w*q,ax,[(-.004,r),(.0012,r),(.0040,r*.80),(.0050,r*.45),(.0052,.0005)],lambda j,i,p:(158,44,34) if j<2 else RD,26)
+    return m
+def diepin():
+    """Lagerzapfen des Wuerfels in der Fassung, Ursprung wie botButton. Er endet in der Wuerfelmitte und steckt so bei jeder Drehung richtig"""
+    m=Mo("botDiePin");X=(1,0,0);o=(0,0,0)
+    m.lathe(o,X,[(-.036,.120),(-.022,.120),(-.014,.108),(-.012,.050)],GO,36);m.lathe(o,X,[(-.014,.056),(.004,.052),(.010,.040)],JO,28)
+    m.lathe(o,X,[(.0,.030),(DIE_AT[0]-.02,.030),(DIE_AT[0],.020)],CH,24);m.torus((.024,0,0),X,.030,.010,GO,26,8)
+    return m
 def door():
     m=Mo("botDoor");o=.052;g=GATE+.05
     for y0,y1,c in((.03,.26,ARD),(.26,U(.72),AR),(U(.72),U(1.12),TE),(U(1.12),U(1.60),AR),(U(1.60),U(1.94),AR)):strip(m,y0,y1,.02,g,c,.014,o,16,8,inn=.05)
@@ -317,6 +333,97 @@ def sprayhead():
     m.lathe((0,0,0),(0,1,0),[(.355,.0210),(.359,.0230),(.383,.0215),(.390,.0170),(.393,.0090)],(38,41,50),40)
     m.lathe((0,.374,.010),(0,0,1),[(0,.0100),(.036,.0090),(.045,.0085),(.0485,.0060)],JOD,20)
     m.lathe((0,.374,.052),(0,0,1),[(0,.0036),(.008,.0030)],CR,14)  # Duesenoeffnung
+    return m
+# --- Farbeimer und Pinsel, im Massstab der Spruehdose (CanScale). DYE nimmt die gewaehlte Farbe an wie sprayCanBody:
+# reinweiss, Alpha 120 fuer _PackTint, _CharacterTint faerbt ohnehin das ganze Modell
+DYE=(255,255,255,120)
+PAIL_H,PAIL_R=.260,.140  # Hoehe und Aussenradius des Eimers am oberen Rand
+def paintbucket():
+    """Weisser Farbeimer, offen, mit Henkel. Ursprung unten Mitte"""
+    m=Mo("paintBucket");o=(0,0,0);up=(0,1,0);W=(250,250,248);WD=(206,210,214);h,R=PAIL_H,PAIL_R;r0=.112
+    at=lambda y:r0+(R-.006-r0)*y/h
+    m.lathe(o,up,[(.008,.002),(.008,r0-.012),(0,r0-.008),(0,r0),(.008,r0+.004),(.014,at(.014)),(.078,at(.078)),(.082,at(.082)+.004),(.090,at(.090)+.004),(.094,at(.094)),(h-.052,at(h-.052)),(h-.048,at(h-.048)+.005),(h-.038,at(h-.038)+.005),(h-.034,at(h-.034)),(h-.012,R-.006),(h-.008,R),(h,R),(h+.002,R-.005),(h-.004,R-.012),(.020,r0-.008),(.018,.002)],lambda j,i,p:WD if j<4 or j>18 else W,60)
+    for s in(-1,1):  # Henkelaugen
+        x=at(h-.070);m.lathe((s*(x-.004),h-.070,0),(s,0,0),[(0,.024),(.010,.024),(.016,.018),(.018,.010),(.026,.010),(.028,.002)],lambda j,i,p:WD if j<3 else CH,20)
+    x=at(h-.070)+.016;P=[(x*cos(pi*i/24),h-.070+.215*sin(pi*i/24)**.85,0) for i in range(25)]
+    m.tube(P,.0055,CH,10,up=(0,0,1))
+    m.tube([(.050*(i/4-1),h+.146-.010*(i/4-1)**2,0) for i in range(9)],lambda t:.0135-.004*abs(2*t-1)**4,W,16,up=(0,0,1))  # Griffrolle
+    return m
+def paintover():
+    """Ueberquellende Farbe: Spiegel, Wulst ueber den Rand und vier Laufnasen als eine Haut. Ursprung wie paintBucket"""
+    m=Mo("paintOver");h,R=PAIL_H,PAIL_R;n=112;DR=[(.20,.135,.17),(1.05,.070,.15),(-1.05,.105,.16),(2.95,.090,.17)]  # Winkel ab +z, Laenge, halbe Breite
+    wall=lambda y:.112+(R-.006-.112)*y/h
+    def ring(i):
+        a=tau*i/n;l=.030+.006*sin(a*3+.5)+.004*sin(a*7);nose=0
+        for c,L,w in DR:
+            q=abs((a-c+pi)%tau-pi)/w
+            if q<2.2:k=1/(1+(q/.78)**6);l+=(L-.030)*k;nose=max(nose,k)
+        e=lambda r,y:(r*sin(a),y,r*cos(a));y1=h+.014-l;t=.010+.008*nose;out=[e(.002,h+.010),e(.050,h+.010+.002*sin(a*2)),e(.095,h+.012+.003*sin(a*3+1)),e(.122,h+.016)]
+        out+=[e(R-.004,h+.018),e(R+.006,h+.013),e(R+.011,h+.003)]
+        for q in(.12,.30,.50,.70,.84):y=h+.003-(l-.018)*q;out.append(e(max(wall(y),0)+.006+.006*(1-q)+t*(.55+.45*q*nose),y))
+        b=wall(y1);out+=[e(b+.004+t*.95,y1+.012),e(b+.004+t*.62,y1+.003),e(b+.002,y1),e(b-.004,y1+.010),e(R-.018,h-.030),e(.002,h-.030)]
+        return out
+    cols=[ring(i) for i in range(n)];m.loft([[c[k] for c in cols][::-1] for k in range(len(cols[0]))],DYE)
+    return m
+TUFT_AT,TUFT_STEP=.222,.060  # Borstenansatz ueber der Griffmitte und Abstand der Bueschel
+def paintbrush():
+    """Breiter Pinsel ohne Borsten. Ursprung Griffmitte, Stiel entlang y, breit in x, Borsten (paintTuft) bei y=TUFT_AT"""
+    m=Mo("paintBrush");n=30;WOOD,WD=(208,138,66),(150,90,42)
+    P=lambda v,e:math.copysign(abs(v)**e,v)
+    sec=lambda y,rx,rz,e:[(rx*P(sin(tau*i/n),e),y,rz*P(cos(tau*i/n),e)) for i in range(n)]
+    K=[(-.190,.006,.006,1),(-.186,.026,.024,1),(-.172,.040,.036,1),(-.145,.044,.040,1),(-.095,.047,.044,1),(-.040,.056,.054,1),(.030,.058,.056,1),(.075,.050,.046,1),(.105,.050,.036,.9),(.130,.074,.032,.7),(.148,.086,.030,.6)]
+    ys=[-.190,-.186,-.178,-.172,-.1601,-.160,-.1451,-.145,-.120,-.095,-.068,-.040,-.005,.030,.054,.075,.090,.105,.118,.130,.148]
+    m.loft([sec(y,*cr(K,y)) for y in ys],lambda j,i,p:RD if j<5 else (CR if j<7 else WOOD))
+    for s in(-1,1):m.lathe((0,-.158,s*.030),(0,0,s),[(0,.014),(.011,.013),(.012,.002)],JOD,14)
+    # Zwinge: Blech mit zwei Sicken, oben offen mit dunklem Grund
+    F=[(.138,.088,.031),(.140,.092,.035),(.158,.092,.035),(.162,.096,.039),(.170,.096,.039),(.174,.092,.035),(.196,.092,.035),(.200,.096,.039),(.208,.096,.039),(.212,.092,.035),(.224,.092,.035),(.224,.088,.031),(.214,.087,.030)]
+    m.loft([sec(y,a,b,.45) for y,a,b in F],lambda j,i,p:SOOT if j>11 else (GO if j in(3,4,7,8) else CH))
+    for s in(-1,1):
+        for x in(-.055,0,.055):m.lathe((x,.185,s*.034),(0,0,s),[(0,.007),(.004,.006),(.005,.001)],GO,12)
+    return m
+def painttuft():
+    """Ein Borstenbueschel, Ursprung am Rand der Zwinge, waechst nach +y. C# setzt ein bis drei im Abstand TUFT_STEP in x"""
+    m=Mo("paintTuft");n=40;rows=[]
+    for y,rx,rz in((-.012,.027,.025),(.002,.0285,.027),(.030,.033,.032),(.060,.035,.032),(.085,.033,.026),(.102,.028,.018)):
+        t=max(0,y)/.102;rows.append([(rx*(1+.07*(i%4==0)-.05*(i%4==2))*math.copysign(abs(sin(tau*i/n))**.75,sin(tau*i/n)),y+(.010*(i%4==0)-.008*(i%4==2)+.004*sin(i*2.1))*t**3,rz*(1+.07*(i%4==0)-.05*(i%4==2))*math.copysign(abs(cos(tau*i/n))**.75,cos(tau*i/n))) for i in range(n)])
+    rows.append([(x*.55,.112+.004*sin(i*2.1),z*.45) for i,(x,y,z) in enumerate(rows[-1])]);rows.append([(x*.05,.116,z*.05) for x,y,z in rows[-1]])
+    m.loft(rows,DYE);return m
+# --- Starthebel auf der Schulter. Ursprung shLeverBase = Schultergelenk (BotShoulder), shLeverArm = Drehachse bei SH_AXIS
+SH_AXIS,SH_LEN=.420,.560  # Hoehe der Drehachse ueber dem Gelenk, Achse bis Knaufmitte
+def shleverbase():
+    """Sockel: Manschette auf der Schulterkugel, liegende Trommel mit Schlitz und Warnstreifen, Lampe nach vorne (+z)"""
+    m=Mo("shLeverBase");A=SH_AXIS;R=.170;X=.165;SL=.052;up=(0,1,0)
+    m.lathe((0,0,0),up,[(.120,.225),(.128,.246),(.170,.250),(.190,.238),(.215,.205),(.290,.180)],lambda j,i,p:JOD if j<1 else (TE if j<3 else TED),48)
+    m.torus((0,.176,0),up,.246,.020,GO,44,10)
+    for k in range(6):a=tau*(k+.5)/6;m.ell((.226*sin(a),.205,.226*cos(a)),(.017,.013,.017),CH,12,8)
+    m.rbox((0,.300,0),(X*2-.02,.17,.29),.030,TE,5)
+    # Trommel: je Seite Streifenfeld neben dem dunklen Schlitz
+    n=40;circ=lambda x,r:[(x,A+r*cos(tau*i/n),r*sin(tau*i/n)) for i in range(n)]
+    m.loft([circ(-SL,R-.040),circ(SL,R-.040)],SOOT,(0,0))
+    for s in(-1,1):
+        ring=[circ(s*x,r) for x,r in((SL,R-.045),(SL,R-.004),(SL+.006,R),(X-.018,R),(X-.018,.02))];m.loft(ring if s>0 else ring[::-1],JO,(1,1))
+        N=22
+        for k in range(N):  # Warnstreifen, jede Farbe ein eigener Streifen, damit die Kanten scharf sind
+            b=[]
+            for x in(SL+.008,X-.020):
+                sk=.16*(x-SL)/(X-SL);b.append([(s*x,A+(R+.004)*cos(tau*(k+q/3+sk*N/tau)/N),(R+.004)*sin(tau*(k+q/3+sk*N/tau)/N)) for q in range(4)])
+            m.loft(b if s>0 else b[::-1],YEL if k%2 else SOOT,(0,0),closed=False)
+        m.lathe((s*(X-.022),A,0),(s,0,0),[(0,R+.012),(.016,R+.018),(.034,R+.012),(.036,R-.020),(.030,R-.030),(.030,.075),(.052,.070),(.060,.052),(.062,.002)],lambda j,i,p:GO if j<4 else (TE if j<5 else CH),44)
+        for k in range(6):a=tau*k/6;m.ell((s*(X+.010),A+.105*cos(a),.105*sin(a)),(.010,.014,.014),CR,10,7)
+    # Lampe vorne
+    c=(0,.300,.140);m.lathe(c,(0,0,1),[(0,.072),(.022,.072),(.034,.062),(.036,.050)],GO,32);m.ell((0,.300,.172),(.050,.050,.044),(255,92,58),22,14)
+    m.ell((-.016,.318,.207),(.012,.010,.007),(255,226,196),10,6)
+    return m
+def shleverarm():
+    """Gelber Starthebel mit rotem Knauf. Ruht nach +y, Unity dreht ihn um x"""
+    m=Mo("shLeverArm");L=SH_LEN
+    m.lathe((-.044,0,0),(1,0,0),[(0,.080),(.008,.092),(.080,.092),(.088,.080)],YELD,32)
+    n=22;P=lambda v,e:math.copysign(abs(v)**e,v);K=[(.05,.040,.062),(.20,.038,.052),(.36,.034,.040),(L-.10,.034,.036)]
+    m.loft([[(rx*P(sin(tau*i/n),.7),y,rz*P(cos(tau*i/n),.7)) for i in range(n)] for y,(rx,rz) in((y,cr(K,y)) for y in(.05,.10,.15,.20,.26,.31,.36,.41,L-.10))],YEL)
+    m.lathe((0,0,0),(0,1,0),[(.190,.050),(.196,.060),(.214,.060),(.220,.050)],SOOT,26)
+    m.lathe((0,L,0),(0,1,0),[(-.125,.044),(-.118,.056),(-.095,.056),(-.088,.046)],SOOT,26)
+    m.lathe((0,L,0),(0,1,0),[(-.092,.040),(-.080,.062),(-.056,.088),(-.020,.104),(.018,.104),(.052,.090),(.078,.062),(.092,.030),(.096,.002)],(222,44,34),36)
+    for y,r in((-.030,.103),(.004,.107),(.038,.098)):m.torus((0,L+y,0),(0,1,0),r,.0085,(150,24,22),36,8)
     return m
 # --- Friseurwerkzeuge. Sie ersetzen die Hand: Ursprung Handgelenk, x nach vorne, Handflaeche nach -z, Daumen +y
 BLADE=(226,234,238);WHITE=(250,250,246)
@@ -706,5 +813,212 @@ def iconask():
     m=Mo("iconAsk");W1=(255,240,212)
     m.tube(smooth([(-.17,.20,0),(-.13,.34,0),(.02,.40,0),(.17,.32,0),(.17,.17,0),(.05,.04,0),(.0,-.06,0),(0,-.15,0)],4),.062,W1,14);m.ell((0,-.34,0),(.080,.080,.075),W1,18,12)
     return m
+# --- Figureneditor als Touchscreen: Terminalkopf im Hochformat am ausgefahrenen Hydraulikhals. Ursprung botPanel =
+# Bildschirmmitte, Vorderseite +z. Die Bildflaeche ist eben und liegt genau bei z=0, davor steht nur der Rahmen
+PANEL=(.49,.70)       # halbe Masse der Bildflaeche, muss zum Editorfeld in Unity passen
+PANEL_RIM=.08         # Breite des Rahmens
+def botpanel():
+    """Terminalkopf im Hochformat: ebenes Gruenglas, cremefarbener Rahmen, Kupferecken, tuerkises Gehaeuse"""
+    m=Mo("botPanel");w,h=PANEL;B=PANEL_RIM;W,H=w+B,h+B;R=.085
+    f=lambda d,z:rrect(W-d,H-d,max(.0002,R-d),z,6)
+    m.add([(-w,-h,0),(w,-h,0),(w,h,0),(-w,h,0)],[(0,1,2,3)],GL)
+    m.loft([f(B,-.012),f(B,.012),f(B-.006,.020),f(B-.016,.020)],JOD,(0,0))
+    m.loft([f(B-.016,.020),f(B-.022,.032),f(B-.034,.039),f(.030,.039),f(.012,.030),f(.002,.010),f(0,-.015),f(0,-.060)],CR,(0,0))
+    m.loft([f(0,-.060),f(-.008,-.066),f(-.008,-.084),f(0,-.090)],GO,(0,0))
+    m.loft([f(0,-.090),f(.006,-.140),f(.022,-.172)],TE,(0,0));m.loft([f(.022,-.172),f(.060,-.194),f(.120,-.200)],TED,(0,1))
+    # Kupferecken: Schalen von 5 mm auf dem Rahmen, seitlich bis kurz hinter die Kante
+    L=.17
+    for sx,sy in((1,1),(-1,1),(-1,-1),(1,-1)):
+        def path(d,z):
+            r=max(.002,R-d);x,y=W-d-r,H-d-r
+            return [(W-d,H-L,z)]+[(x+r*cos(pi/2*k/6),y+r*sin(pi/2*k/6),z) for k in range(7)]+[(W-L,H-d,z)]
+        sec=[path(d,z) for d,z in((B-.014,.022),(B-.018,.034),(B-.032,.045),(.030,.045),(.008,.034),(-.005,.010),(-.005,-.050),(.004,-.050),(.030,.020))]
+        rows=[[(sx*s[k][0],sy*s[k][1],s[k][2]) for s in sec] for k in range(9)]
+        m.loft(rows if sx*sy>0 else [r[::-1] for r in rows],COP)
+        m.lathe((sx*(W-.043),sy*(H-.043),.043),(0,0,1),[(0,.017),(.004,.016),(.006,.010),(.0065,.001)],GO,20)
+    # Schrauben und Klammern auf der Vorderseite, die Seitenkanten bleiben glatt
+    for s in(-1,1):
+        for y in(-.40,0,.40):m.lathe((s*(W-.040),y,.038),(0,0,1),[(0,.013),(.004,.012),(.007,.007),(.0075,.001)],COPD,16)
+        for x in(-.24,.24):m.rbox((x,s*(H-.034),.004),(.045,.086,.086),.010,GO,4)
+    for x,c in((-.045,(120,255,140)),(.045,(255,196,90))):
+        m.lathe((x,-H+.040,.038),(0,0,1),[(0,.018),(.004,.018),(.006,.013)],GO,20);m.ell((x,-H+.040,.043),(.011,.011,.006),c,14,8)
+    # Antennen wie am Kopf
+    x=-.36;m.lathe((x,H-.012,-.10),(0,1,0),[(0,.044),(.035,.038),(.055,.024),(.095,.018)],GO,24)
+    m.tube([(x,H+.06,-.10),(x-.025,H+.25,-.11)],.010,CH,8);m.ell((x-.027,H+.272,-.111),(.036,.036,.036),RD,20,12)
+    for k in range(2):m.torus((x-.009-.008*k,H+.130+.060*k,-.104),(-.1,1,-.05),.036-.008*k,.006,GO,24,8)
+    x=.36;m.lathe((x,H-.012,-.10),(0,1,0),[(0,.044),(.035,.038),(.055,.024),(.070,.020)],GO,24);m.tube([(x,H+.04,-.10),(x+.018,H+.15,-.105)],.010,CH,8)
+    c=(x+.026,H+.205,-.107);m.torus(c,(0,0,1),.060,.012,GO,32,10);m.torus(c,(1,0,0),.060,.008,COP,32,8)
+    # Rueckseite: Flansch fuer den Hals, Kuehlrippen
+    m.lathe((0,0,-.196),(0,0,-1),[(0,.190),(.018,.190),(.026,.170),(.030,.140),(.050,.135),(.054,.110)],JO,40);m.torus((0,0,-.214),(0,0,1),.186,.014,COP,40,8)
+    for s in(-1,1):
+        for k in range(4):m.rbox((0,s*(.32+.065*k),-.200),(.42,.028,.022),.009,JOD,3)
+    return m
+def necksleeve():
+    """Hydraulikhuelse von x=0 bis 1, wird in Unity laengs gestreckt: nur flache Baender"""
+    m=Mo("botNeckSleeve");X=(1,0,0);o=(0,0,0)
+    m.lathe(o,X,[(0,.070),(0,.104),(.045,.104)],GO,40);m.lathe(o,X,[(.045,.104),(.045,.098),(.930,.098),(.930,.106)],TE,40)
+    m.lathe(o,X,[(.930,.106),(.985,.106),(1,.098),(1,.066)],GO,40);m.lathe(o,X,[(.99,.090),(1.0,.066),(.985,.055)],SOOT,32);return m
+def neckpiston():
+    m=Mo("botNeckPiston");m.lathe((0,0,0),(1,0,0),[(0,.004),(0,.060),(1,.060),(1,.004)],(206,216,224),36);return m
+def neckjoint():
+    """Kugelgelenk mit Messingband und zwei Deckeln in +-z"""
+    m=Mo("botNeckJoint");m.ell((0,0,0),(.128,.128,.128),JO,40,24);m.torus((0,0,0),(0,1,0),.124,.014,GO,44,10)
+    for s in(-1,1):m.lathe((0,0,s*.106),(0,0,s),[(0,.062),(.020,.062),(.028,.050),(.024,.040),(.030,.022),(.031,.002)],lambda j,i,p:COP if j<3 else CR,28)
+    return m
+SOCKET_BUTTON=(.25,.245,0)  # Ursprung von botButton auf der Halsbuchse, Schlagflaeche nach +x
+SOCKET_JOINT=.56            # Hoehe der Gelenkmitte ueber der Halsoberkante, damit der Hals ueber dem Knopf vorbeigeht
+def necksocket():
+    """Kragen auf der Halsoberkante, seitlich Fassung fuer den Schlagknopf, in der Mitte die Saeule mit Pfanne"""
+    m=Mo("botNeckSocket");up=(0,1,0);o=(0,0,0)
+    m.lathe(o,up,[(-.03,.250),(.055,.250),(.075,.240)],CR,48);m.lathe(o,up,[(.075,.240),(.090,.215),(.098,.130)],JO,48);m.torus((0,.052,0),up,.250,.016,GO,48,10)
+    for k in range(8):a=tau*(k+.5)/8;m.ell((.178*sin(a),.094,.178*cos(a)),(.013,.010,.013),CH,12,7)
+    m.lathe(o,up,[(.08,.112),(.13,.096),(.40,.088),(.43,.100),(.47,.124),(.500,.126),(.500,.108),(.455,.04)],lambda j,i,p:JO if j<3 else JOD,36)
+    for y in(.18,.25,.32):m.torus((0,y,0),up,.092,.013,JOD,34,8)
+    m.torus((0,.492,0),up,.120,.013,GO,36,8)
+    # Fassung des Knopfs: liegender Topf auf einem Fuss
+    x,y,z=SOCKET_BUTTON
+    m.lathe((x-.17,y,z),(1,0,0),[(0,.110),(.02,.150),(.06,.186),(.13,.190)],TE,40);m.lathe((x-.04,y,z),(1,0,0),[(0,.190),(.004,.198),(.040,.198),(.048,.188),(.040,.174),(.0,.174)],GO,40)
+    m.lathe((x-.045,y,z),(1,0,0),[(.0,.176),(.012,.002)],SOOT,32);m.rbox((x-.085,.085,z),(.12,.09,.24),.025,TED,4)
+    return m
+def tabx():
+    """Klappe mit X-Taste. Scharnier entlang y im Ursprung, zeigt nach +x. Um z gedreht (180 Grad) passt sie an die Kante -x"""
+    m=Mo("botTabX");h=.085;x=.093
+    m.tube([(0,-h,0),(0,h,0)],.013,JOD,14)
+    for y in(-.056,0,.056):m.lathe((0,y-.017,0),(0,1,0),[(0,.013),(.003,.0165),(.031,.0165),(.034,.013)],GO,16)
+    m.rbox((.088,0,-.002),(.164,h*2,.022),.010,COP,5)
+    m.lathe((x,0,.007),(0,0,1),[(0,.074),(.007,.074),(.010,.070)],GO,40);m.lathe((x,0,.010),(0,0,1),[(0,.066),(.012,.066),(.018,.061),(.020,.050),(.020,.001)],CR,40)
+    for s in(-1,1):m.rbox((x,0,.032),(.098,.024,.018),.006,RD,4,RZ(s*pi/4))
+    return m
+# --- Starthebel auf der oberen Brust, Seite +x. Der Sockel ist hinten an die Schulterkuppel angepasst, deshalb gilt seine
+# Form nur fuer diesen Platz: Lage und Drehung wie Euler(-CHEST_PITCH, CHEST_YAW, 0) in Unity
+CHEST_A,CHEST_Y,CHEST_PITCH=.50,2.35,38
+CHEST_SEAT=ba(CHEST_A,CHEST_Y,hr(CHEST_Y))
+CHEST_YAW=math.degrees(atan2(sin(CHEST_A),cos(CHEST_A)/DEEP))
+CHEST_M=T(*CHEST_SEAT)@RY(math.radians(CHEST_YAW))@RX(-math.radians(CHEST_PITCH))
+CHEST_AXIS=(0,0,.120)  # Drehachse von chestLeverArm in Sockelkoordinaten
+CHEST_ARM=.225         # Abstand der beiden Arme von der Mitte
+def chestz(x,y):
+    """Hoehe der Rumpfhaut in Sockelkoordinaten"""
+    z=.20
+    while z>-.35:
+        p=CHEST_M@V((x,y,z))
+        if hypot(p.x,p.z/DEEP)<hr(p.y):return z
+        z-=.002
+    return z
+def chestleverbase():
+    """Breiter flacher Sockel: Gehaeuse, Goldwulst, Platte mit Warnstreifen und zwei Gabeln fuer die Hebelarme"""
+    m=Mo("chestLeverBase");W,H=.35,.10;F=.062
+    f=lambda d,z:rrect(W-d,H-d,max(.01,.045-d),z,5)
+    skin=[(x,y,chestz(x,y)-.025) for x,y,_ in f(0,0)]
+    m.loft([skin,f(0,F-.034)],TE,(0,0));m.loft([f(0,F-.034),f(-.007,F-.028),f(-.007,F-.016),f(0,F-.010)],GO,(0,0))
+    m.loft([f(0,F-.010),f(.006,F),f(.014,F)],CR,(0,0));m.loft([f(.014,F),f(.017,F-.006)],SOOT,(0,1))
+    # Warnstreifen: schraege Balken zwischen den Gabeln
+    y1=H-.020;sl=.07
+    for k in range(5):
+        c=.052*(k-2);b=.013;plate(m,[(c-b-sl/2,-y1),(c+b-sl/2,-y1),(c+b+sl/2,y1),(c-b+sl/2,y1)],F-.008,F+.002,.002,YEL)
+    az=CHEST_AXIS[2]
+    for s in(-1,1):
+        for d in(-.046,.046):  # Gabelwangen
+            x=s*CHEST_ARM+d;P=[(-.052,F-.010),(.052,F-.010)]+[(.040*cos(t),az+.040*sin(t)) for t in(pi*k/8 for k in range(9))]
+            m.loft([[(xx,y,z) for y,z in P] for xx in(x-.011,x+.011)],TE)
+            o=1 if d>0 else -1;m.lathe((x+o*.010,0,az),(o,0,0),[(0,.022),(.008,.022),(.012,.014),(.013,.001)],GO,20)
+        m.tube([(s*CHEST_ARM-.05,0,az),(s*CHEST_ARM+.05,0,az)],.014,CH,12)
+        for y in(-.066,.066):m.lathe((s*(W-.036),y*.8,F-.007),(0,0,1),[(0,.014),(.006,.013),(.010,.008),(.011,.001)],CH,16)
+    return m
+CHEST_GRIP=.30  # Drehachse bis Griffmitte
+def chestleverarm():
+    """Breiter Hebel: zwei kurze Arme, Quergriff und Plakette mit Flugzeug (Nase nach +y). Ruht nach +y, Unity dreht um x"""
+    m=Mo("chestLeverArm");L=CHEST_GRIP
+    for s in(-1,1):
+        x=s*CHEST_ARM;m.lathe((x-.030,0,0),(1,0,0),[(0,.030),(.006,.036),(.054,.036),(.060,.030)],YELD,26)
+        m.tube([(x,.02,0),(x,L*.5,0),(x,L,0)],lambda t:.027-.003*t,YEL,18);m.torus((x,L-.062,0),(0,1,0),.028,.008,SOOT,24,8)
+    m.lathe((0,L,0),(1,0,0),[(-.300,.002),(-.298,.024),(-.288,.040),(-.270,.046)],RD,30);m.lathe((0,L,0),(1,0,0),[(.270,.046),(.288,.040),(.298,.024),(.300,.002)],RD,30)
+    m.lathe((0,L,0),(1,0,0),[(-.270,.046),(-.262,.040),(.262,.040),(.270,.046)],YEL,30)
+    for s in(-1,1):
+        for k in range(4):m.torus((s*(.160+.030*k),L,0),(1,0,0),.040,.0065,SOOT,28,7)
+    # Plakette
+    c=(0,L,.030);m.lathe(c,(0,0,1),[(-.012,.100),(-.006,.126),(.012,.126)],GO,48);m.lathe(c,(0,0,1),[(.012,.126),(.024,.122),(.026,.112),(.018,.108)],GO,48)
+    m.lathe(c,(0,0,1),[(.0195,.109),(.0195,.001)],(20,58,84),48)
+    z=c[2]+.016;S=.104;W1=(255,252,240)
+    P=lambda pts:[(x*S,L+y*S) for x,y in pts]
+    for s in(-1,1):
+        o=lambda pts:P(pts) if s>0 else P([(-x,y) for x,y in pts])[::-1]
+        plate(m,o([(.04,.22),(.04,-.20),(.94,-.36),(.94,-.18)]),z,z+.018,.004,W1)       # Tragflaeche
+        plate(m,o([(.04,-.60),(.04,-.84),(.40,-.92),(.40,-.76)]),z,z+.016,.0035,W1)     # Leitwerk
+        m.ell((s*.42*S,L+.06*S,z+.018),(.075*S,.17*S,.012),RD,14,10)                      # Triebwerk
+    K=[(-.94,.02),(-.86,.075),(-.60,.12),(-.20,.155),(.35,.155),(.62,.135),(.80,.090),(.90,.035),(.92,.004)]
+    m.loft([[(r*S*sin(tau*i/16),L+y*S,z+.010+.9*r*S*cos(tau*i/16)) for i in range(16)][::-1] for y,r in K],W1)
+    m.ell((0,L+.60*S,z+.022),(.075*S,.10*S,.007),(40,120,170),12,8)                       # Cockpit
+    return m
+# --- Handteleskop in drei Teilen. Achse z: +z Okular (zur Kamera), -z Objektiv. Unity schiebt mit dem Auszug e (0 bis 1)
+# botScopeMid nach z=.25+.35*e und botScopeInner nach z=.25+.70*e, beide haben den Ursprung am vorderen Ende
+SCOPE_LIP=.25
+def scopeouter():
+    """Grundrohr mit Griffmanschette und Objektiv. Ursprung Griffmitte, vorne offen und innen dunkel"""
+    m=Mo("botScopeOuter");Z=(0,0,1);o=(0,0,0);n=80
+    m.lathe(o,Z,[(-.352,.002),(-.350,.040),(-.345,.080),(-.335,.120)],lambda j,i,p:((176,226,246),(118,190,228),(70,142,196),(44,96,150))[j],n)
+    m.lathe(o,Z,[(-.335,.120),(-.362,.124),(-.364,.136),(-.352,.142),(-.326,.142),(-.320,.136)],GO,n)
+    m.lathe(o,Z,[(-.320,.134),(-.262,.132),(-.222,.112)],TE,n);m.lathe(o,Z,[(-.226,.111),(-.222,.118),(-.204,.118),(-.200,.111)],GO,n)
+    m.lathe(o,Z,[(-.202,.110),(.204,.110)],CR,n)
+    m.lathe(o,Z,[(-.128,.110),(-.122,.119),(.122,.119),(.128,.110)],RD,n)
+    for s in(-1,1):m.lathe((0,0,s*.121),Z,[(-.011,.112),(-.008,.124),(.008,.124),(.011,.112)],GO,n)
+    for k in range(5):m.torus((0,0,.038*(k-2)),Z,.118,.0065,(158,44,32),n,8)
+    m.lathe(o,Z,[(.200,.110),(.205,.119),(.243,.119),(SCOPE_LIP,.113),(SCOPE_LIP,.0995),(.246,.0990),(.150,.0985)],lambda j,i,p:GO if j<5 else SOOT,n)
+    return m
+def scopemid():
+    """Mittelrohr, z -.45 bis 0, Goldring vorne, innen hohl fuer botScopeInner"""
+    m=Mo("botScopeMid");Z=(0,0,1);o=(0,0,0);n=76
+    m.lathe(o,Z,[(-.45,.084),(-.444,.090),(-.034,.090)],TE,n)
+    m.lathe(o,Z,[(-.036,.089),(-.032,.0965),(-.006,.0965),(0,.092),(0,.0790),(-.004,.0785),(-.080,.0780)],lambda j,i,p:GO if j<5 else SOOT,n)
+    return m
+def scopeinner():
+    """Okularrohr, z -.45 bis 0, davor die Muschel mit dunkler Linse bis z=.07"""
+    m=Mo("botScopeInner");Z=(0,0,1);o=(0,0,0);n=72
+    m.lathe(o,Z,[(-.45,.066),(-.444,.072),(.004,.072)],COP,n)
+    m.lathe(o,Z,[(.002,.071),(.005,.086),(.016,.095),(.054,.095),(.066,.091),(.070,.083),(.064,.074),(.044,.068)],JOD,n)
+    m.torus((0,0,.030),Z,.091,.008,GO,n,10)
+    m.lathe(o,Z,[(.045,.068),(.051,.046),(.054,.022),(.055,.002)],lambda j,i,p:((14,22,34),(22,38,58),(40,72,104),(74,120,156))[j],n)
+    return m
+# --- Halterung des Teleskops, Seite -x, gespiegelt zu chestLeverBase: Lage und Drehung Euler(-CHEST_PITCH, -CHEST_YAW, 0).
+# Das Teleskop liegt waagrecht: Ursprung von botScopeOuter bei SCOPE_REST, gedreht um Euler(0, 90, 0), sein +z entlang +x
+SCOPE_REST=(0,0,.215)
+SCOPE_CLAMP=.165       # Abstand der Klemmgabeln von der Mitte
+def scopemount():
+    """Sockel wie beim Starthebel mit zwei nach vorne offenen Klemmgabeln"""
+    m=Mo("botScopeMount");W,H=.35,.10;F=.062;A=SCOPE_REST[2]
+    f=lambda d,z:rrect(W-d,H-d,max(.01,.045-d),z,5)
+    skin=[(x,y,chestz(-x,y)-.025) for x,y,_ in f(0,0)]
+    m.loft([skin,f(0,F-.034)],TE,(0,0));m.loft([f(0,F-.034),f(-.007,F-.028),f(-.007,F-.016),f(0,F-.010)],GO,(0,0))
+    m.loft([f(0,F-.010),f(.006,F),f(.014,F)],CR,(0,0));m.loft([f(.014,F),f(.017,F-.006)],SOOT,(0,1))
+    r0,r1,g=.1135,.136,math.radians(12);arc=lambda r,a,b,k:[(r*cos(a+(b-a)*i/k),A+r*sin(a+(b-a)*i/k)) for i in range(k+1)]
+    for s in(-1,1):
+        x=s*SCOPE_CLAMP;P=arc(r1,-pi-g,g,26)+arc(r0,g,-pi-g,26)
+        m.loft([[(xx,y,z) for y,z in P] for xx in(x-.019,x+.019)],GO)
+        Q4=[(-.070,F-.010),(.070,F-.010),(.046,A-.118),(-.046,A-.118)]
+        m.loft([[(xx,y,z) for y,z in Q4] for xx in(x-.026,x+.026)],TED)
+        for t in(-1,1):
+            m.ell((x,t*(r0+r1)/2*cos(g),A+(r0+r1)/2*sin(g)+.006),(.022,.0135,.016),RD,16,10)      # Gummikappen
+            m.lathe((x,t*(r1-.002),A-.012),(0,t,0),[(0,.017),(.008,.017),(.012,.011),(.013,.001)],CR,20)
+        for y in(-.066,.066):m.lathe((s*(W-.036),y*.8,F-.007),(0,0,1),[(0,.014),(.006,.013),(.010,.008),(.011,.001)],CH,16)
+    return m
+# --- Abdeckklappe ueber botTabX. Scharnierachse x, in botTabX-Koordinaten bei TAB_HINGE. +y zeigt im Bild nach unten,
+# positive Drehung um +x klappt sie nach vorne und oben auf, hoechstens 110 Grad
+TAB_HINGE=(0,-.102,.030)
+def tablid():
+    """Deckel mit Blech, seitlicher und unterer Schuerze, Scharnierrohr und Griffnase"""
+    m=Mo("botTabLid");X=(1,0,0);x0,x1,y1=.008,.183,.201
+    m.tube([(x0,0,0),(x1,0,0)],.0125,JOD,16)
+    for x in(.030,.0955,.161):m.lathe((x-.015,0,0),X,[(0,.0125),(.003,.0150),(.027,.0150),(.030,.0125)],GO,18)
+    # Blech, links eine Zunge ueber die Kante des Terminalrahmens
+    plate(m,[(x0,-.012),(x1,-.012),(x1,y1),(-.012,y1),(-.012,.018),(x0,.018)],.0165,.0275,.002,TE)
+    m.rbox((x1-.004,.100,.000),(.008,.196,.040),.002,TED,3)
+    m.rbox(((x0+x1)/2,y1-.004,.000),(x1-x0,.008,.040),.002,TED,3)
+    # glattes Metallblech mit vier Nieten, bewusst ohne Zeichen
+    c=(.0955,.102);b=lambda d,z:[(c[0]+x,c[1]+y,z) for x,y,_ in rrect(.074-d,.080-d,.014,0,5)]
+    m.loft([b(0,.026),b(0,.0290),b(.003,.0310)],CH,(0,1))
+    for sx in(-1,1):
+        for sy in(-1,1):m.lathe((c[0]+sx*.060,c[1]+sy*.066,.0305),(0,0,1),[(0,.0075),(.003,.0068),(.0055,.0040),(.0065,.0006)],GO,16)
+    m.rbox((c[0],y1+.004,.018),(.056,.020,.014),.005,GO,4)
+    return m
 def build():
-    return [cancelbase(),cancelcap(),leverbase(),leverarm(),iconportrait(),iconbody(),icondice(),iconsnow(),iconnone(),iconexit(),iconask(),coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button(),spray(),spraybody(),spraycap(),sprayhead(),bothandgrip(),bothandgrip(True),shearbase(),shearblade(1,"barberBladeA"),shearblade(-1,"barberBladeB"),comb(),trimmer(),razor(),foam(),puff()]
+    return [cancelbase(),cancelcap(),leverbase(),leverarm(),iconportrait(),iconbody(),icondice(),iconsnow(),iconnone(),iconexit(),iconask(),coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button(),die(),diepin(),spray(),spraybody(),spraycap(),sprayhead(),paintbucket(),paintover(),paintbrush(),painttuft(),shleverbase(),shleverarm(),bothandgrip(),bothandgrip(True),shearbase(),shearblade(1,"barberBladeA"),shearblade(-1,"barberBladeB"),comb(),trimmer(),razor(),foam(),puff(),botpanel(),necksleeve(),neckpiston(),neckjoint(),necksocket(),tabx(),chestleverbase(),chestleverarm(),scopeouter(),scopemid(),scopeinner(),scopemount(),tablid()]

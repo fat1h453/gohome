@@ -17,6 +17,7 @@ public sealed partial class Fernlicht
     const int GestureGive = 7; // Fisch überreichen
     const int GestureEarth = 9; // nach der Bruchlandung die Hand zur Erde strecken
     float earthWait = -1; // Sekunden bis dahin, negativ = steht nicht an
+    bool statsAfterEarth; // V-tistics klappt erst auf, wenn der Blick zur Erde vorbei ist
 
     // Dauer je Geste in Sekunden
     static readonly float[] gestureSeconds = { 0, 1.15f, 1.9f, 2.2f, 2.8f, 1.3f, .8f, 1.7f, .9f, 3.4f };
@@ -135,6 +136,11 @@ public sealed partial class Fernlicht
     /// <summary>Startet nach dem Aufwachen die Geste zur Erde, sobald der erste Gruß vorbei ist.</summary>
     void UpdateEarthReach(float dt)
     {
+        if (statsAfterEarth && state == StatePlaying && earthWait < 0 && gesture != GestureEarth && earthCam <= 0)
+        {
+            statsAfterEarth = false;
+            skillStatsOpen = true;
+        }
         if (earthWait < 0 || state != StatePlaying)
             return;
         if (EarthPassed) // sie gehört nur zum Aufwachen nach dem Absturz und wird nirgends nachgeholt
@@ -154,6 +160,9 @@ public sealed partial class Fernlicht
 
     /// <summary>Die Geschichte ist weiter: Auf dem Ritterplaneten und dem Schrottplatz gibt es keinen Blick zur Erde.</summary>
     bool EarthPassed => InRealm || courtScene != 0 || story != StoryNone;
+
+    /// <summary>Der Blick zur Erde steht an, läuft oder die Kamera fährt noch zurück: keine Bewegung.</summary>
+    bool EarthHolds => earthWait >= 0 && !EarthPassed || gesture == GestureEarth || earthCam > 0;
 
     /// <summary>Punkt in Richtung der Erde, von der Schulter der Figur aus.</summary>
     Vector3 EarthSpot() => new Vector3(bodyX, bodyY + 1.3f, bodyZ) + EarthWay() * 4;

@@ -51,6 +51,14 @@ public sealed partial class Fernlicht
         if (InCapsule)
             foreach (Foot leg in feet)
                 KickLegs(false, leg.side, ref leg.thigh, ref leg.shin, ref leg.spread);
+        float hang = characterEditorOpen ? HangPart : 0;
+        if (hang > 0) // am Hebel hängt sie, die Beine baumeln
+            foreach (Foot leg in feet)
+            {
+                float swing = mild ? 0 : Sin(botClock * 9 + leg.side * 1.6f) * .5f;
+                leg.thigh += hang * cfg.leverHangLegs * (swing - .3f);
+                leg.shin += hang * cfg.leverHangLegs * (1 + .5f * swing);
+            }
         if (RubPart(0) > 0)
         {
             headTilt.at = Lerp(headTilt.at, RubTilt(0), RubPart(0));
@@ -73,7 +81,7 @@ public sealed partial class Fernlicht
             hip + breath + tremble,
             c - hipSide.at * Sin(bodyFace) + hipFront.at * Cos(bodyFace),
             bodyFace + torsoTwist.at,
-            torsoLean.at + tremble,
+            torsoLean.at + tremble + (characterEditorOpen ? HangLean : 0),
             torsoRoll.at + tremble,
             1
         );
@@ -99,16 +107,17 @@ public sealed partial class Fernlicht
     void DrawHead(int suit)
     {
         // Eine Drehung zur Seite soll waagerecht bleiben, auch wenn der Oberkörper geneigt ist
-        float nod = headNod.at;
+        float nod = headNod.at - (characterEditorOpen ? HangLean * cfg.leverHeadUp : 0); // am Hebel schaut sie hoch
         // Miene in der Zelle und in den Krallen des Drachen, siehe Story/Fernlicht.Cinema.cs
         bool acting = !characterEditorOpen && cfg.heroFear > 0 && (InCapsule && !Waking || InRealm && (story == StoryToss || story == StoryFlight));
-        float lean = headTilt.at + (acting ? MoodTilt(0) : 0);
+        float lean = headTilt.at + (acting ? MoodTilt(0) : 0),
+            turn = headTurn.at + (characterEditorOpen ? HangPart * cfg.leverHeadTurn : 0); // über die Schulter
         void Head(string id) =>
-            Put(id, 0, .756f, .041f, headTurn.at, nod, lean, 1, 1, 1, true);
+            Put(id, 0, .756f, .041f, turn, nod, lean, 1, 1, 1, true);
         if (renderingPlayer && !characterEditorOpen)
             landHeadMatrix = parent * Matrix4x4.TRS(HeadJoint, Rotation(headTurn.at, nod, lean), Vector3.one);
         if (characterEditorOpen && renderingPlayer)
-            editorHead = parent * Matrix4x4.TRS(new Vector3(0, .756f, .041f), Rotation(headTurn.at, nod, headTilt.at), Vector3.one);
+            editorHead = parent * Matrix4x4.TRS(new Vector3(0, .756f, .041f), Rotation(turn, nod, headTilt.at), Vector3.one);
         Head(FaceModel());
         if (ShownBeard)
             Head(BeardModel(ShownBeardStyle));
@@ -127,7 +136,7 @@ public sealed partial class Fernlicht
         }
         if (suit == 1)
         {
-            Put("polarHood", 0, .756f + cfg.hoodHigh, .041f, headTurn.at, nod, lean, 1, 1, 1, true);
+            Put("polarHood", 0, .756f + cfg.hoodHigh, .041f, turn, nod, lean, 1, 1, 1, true);
             if (ShownHair != 3)
                 Head("locksHood" + ShownHair); // dieselbe Frisur, passend für die Kapuze
             return;
@@ -146,6 +155,29 @@ public sealed partial class Fernlicht
             shoulder = ShoulderY + .03f * Max(SkyCold, Max(poseCold, poseWet)) + .5f * poseHeat * breath;
         float bend = arm.elbow.at;
         if (InCapsule) PanicArm(false,side,ref swing,ref bend,ref spread);
+        float hang = characterEditorOpen ? HangPart : 0;
+        if (hang > 0)
+        {
+            // Beide Hände am Quergriff des Hebels, siehe Fernlicht.LeverStruggle.cs
+            Vector3 root = new Vector3(ShoulderX * side, shoulder, 0),
+                relaxed = root + Bone(UpperArm, swing, spread) + Bone(ForeArm, swing + bend, spread),
+                tip = Vector3.Lerp(relaxed, parent.inverse.MultiplyPoint3x4(side < 0 ? hangLeft : hangRight), Sat(hang * 1.3f));
+            Reach(UpperModels[Look(look, side)], ForeModels[Look(look, side)], root, tip,
+                UpperArm, ForeArm, new Vector3(side, -.3f, -.4f), Vector3.zero, side, false);
+            return root + Vector3.ClampMagnitude(tip - root, UpperArm + ForeArm);
+        }
+        if (characterEditorOpen && side == PunchArm && launchTime < 0 && portraitDash <= .5f && PunchReach() > 0)
+        {
+            // Faust an den Würfel, siehe Fernlicht.BotDie.cs
+            Vector3 root = new Vector3(ShoulderX * side, shoulder, 0),
+                relaxed = root + Bone(UpperArm, swing, spread) + Bone(ForeArm, swing + bend, spread),
+                spot = parent.inverse.MultiplyPoint3x4(punchSpot);
+            spot -= (spot - root).normalized * (DieHalf * cfg.dieSize);
+            Vector3 tip = Vector3.Lerp(relaxed, spot, PunchReach());
+            Reach(UpperModels[Look(look, side)], ForeModels[Look(look, side)], root, tip,
+                UpperArm, ForeArm, new Vector3(side, -.7f, -.3f), Vector3.zero, side, false);
+            return root + Vector3.ClampMagnitude(tip - root, UpperArm + ForeArm);
+        }
         if (side > 0 && RubPart(0) > 0)
             return DrawRubArm(0, side, UpperModels[Look(look,side)], ForeModels[Look(look,side)],
                 new Vector3(ShoulderX,shoulder,0), ForeArm, swing, bend, spread, look % 2 == 1 ? cfg.rubHood : 0);
@@ -229,7 +261,6 @@ public sealed partial class Fernlicht
         Root(a, hip + breath, c, face + twist, .3f * Sin(3.1415927f * hostSeat) + hunch, rock - lean, 1);
         Part("body2", 0, 0, 0, 0, 0);
         DrawPenguinBelly(0, inPodNpc ? .5f : sit);
-        Part("harness2", 0, 0, 0, 0, 0);
 
         float nod =
             speaking

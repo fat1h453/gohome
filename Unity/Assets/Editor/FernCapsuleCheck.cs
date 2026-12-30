@@ -35,7 +35,7 @@ public static partial class FernGear
             var camera = (Camera)Get("viewCamera");
             camera.targetTexture = RenderTexture.GetTemporary(64, 40, 24);
 
-            foreach (string id in new[] { "botShell", "botDoor", "botHead", "botEye", "botSmile", "termFrame", "botPelvis", "botLeg", "botUpper", "botDial", "botTool", "botPinion", "botButton", "grime01", "grime02", "grime03", "grime11", "grime12", "grime13", "scar01", "scar02", "scar03", "scar11", "scar12", "scar13" })
+            foreach (string id in new[] { "botShell", "botDoor", "botHead", "botEye", "botSmile", "termFrame", "botPelvis", "botLeg", "botUpper", "botDial", "botTool", "botPinion", "botDie", "botDiePin", "cancelBase", "cancelCap", "grime01", "grime02", "grime03", "grime11", "grime12", "grime13", "scar01", "scar02", "scar03", "scar11", "scar12", "scar13" })
                 Require(((IDictionary)Get("meshes")).Contains(id), "Modell fehlt: " + id);
             foreach (string id in new[] { "botDoor", "botServo", "botKey", "botCall", "botCreakA", "botCreakB", "botCreakC", "botMorph", "botSmash", "botSalute" })
                 Require(((IDictionary)Get("clips")).Contains(id), "Klang fehlt: " + id);
@@ -97,7 +97,9 @@ public static partial class FernGear
             Require(flip.gap < .05f && plain.gap < .05f, $"Die Landung springt um {flip.gap:0.00}");
 
             CheckService(Require);
+            CheckScope(Require);
             CheckGearClear(Require);
+            CheckBrushClear(Require);
             CheckFaceMarks(Require);
 
             // Der direkte Weg der übrigen Prüfungen bleibt offen
@@ -175,19 +177,70 @@ public static partial class FernGear
             Set("daylight", 1f);
             OpenEditor();
             Set("botClock", 1f);
-            Set("previewWinter", false);
             Set("characterGender", 0);
             Set("characterHairStyle", 0);
             Keep("editor");
+            // Teleskop auf dem Weg vor die Linse
+            Set("portrait", true);
+            for (int i = 0; i < 9; i++)
+            {
+                Tick(i == 0 ? .9f : .065f);
+                Keep("teleskop_" + i);
+            }
+            Set("portrait", false);
+            Tick(3);
+            // Typwirbel und Würfel
+            Call("ChangeGender", 1);
+            for (int i = 0; i < 5; i++)
+            {
+                Tick(.3f);
+                Keep("wirbel_" + i);
+            }
+            Tick(2);
+            Call("RandomLookPressed");
+            for (int i = 0; i < 4; i++)
+            {
+                Tick(i == 0 ? .04f : .2f);
+                Keep("wuerfel_" + i);
+            }
+            Tick(3);
             Set("portrait", true);
             Keep("editor_nah_mann");
             Set("characterGender", 1);
             Set("characterHairStyle", 1);
             Keep("editor_nah_frau");
-            Set("previewWinter", true);
-            Keep("editor_nah_winter");
+            // Teleskop klein am Rand, Zoomstufe
+            Tick(2);
+            Set("portrait", true);
+            Tick(3);
+            Keep("nah_teleskop");
+            Call("ZoomScope", 1, true);
+            Tick(.5f);
+            Keep("nah_zoom_1");
             Set("portrait", false);
-            Set("previewWinter", false);
+            Tick(3);
+            // Hebel-Szene, die Uhr wird gestellt
+            float Mark(string name) => (float)Property(name);
+            foreach (var (label, at) in new[]
+            {
+                ("hebel_0_griff", Mark("TriesFrom") - .02f),
+                ("hebel_1_sprung_a", Mark("JumpFrom") + .08f),
+                ("hebel_2_sprung_b", Mark("JumpFrom") + .16f),
+                ("hebel_3_sprung_c", Mark("JumpFrom") + .28f),
+                ("hebel_4_sprung_d", Mark("JumpFrom") + .42f),
+                ("hebel_5_haengt", Mark("PullFrom") - .1f),
+                ("hebel_6_zieht", Mark("PullFrom") + .25f),
+                ("hebel_7_fall_a", Mark("DropFrom") + .12f),
+                ("hebel_8_fall_b", Mark("DropFrom") + .3f),
+            })
+            {
+                Set("leverByHand", true);
+                Set("leverClicked", false);
+                Set("leverPulled", Time.unscaledTime - at);
+                Keep(label);
+            }
+            Set("leverPulled", -1000f);
+            Set("leverByHand", false);
             Set("characterGender", 0);
             Set("characterHairStyle", 0);
             // Drehen, Schlag, Mausblick und beide Körperformen
@@ -222,11 +275,8 @@ public static partial class FernGear
             Keep("schlag_wackeln");
             Tick(.16f);
             Keep("schlag_zurueck");
-            Set("previewWinter", true);
             Set("turnAngle", 3.6f);
             Tick(1.5f);
-            Keep("editor_winter_hinten");
-            Set("previewWinter", false);
             Keep("editor_hinten");
             Set("editorEdge", .64f); // Fenster auf 1,6-facher Größe
             Keep("editor_grosses_fenster");
@@ -255,6 +305,141 @@ public static partial class FernGear
     }
 
     /// <summary>Zahnrad, Werkzeug, Schlagknopf, Mausblick, Bildschirmtext und neue Kleidung.</summary>
+    /// <summary>Teleskop hin und zurück, Zoom und Schwenk, der schwergängige Hebel und der Freiraum der Arme.</summary>
+    static void CheckScope(Action<bool, string> require)
+    {
+        OpenEditor();
+        Tick(1);
+        foreach (string id in new[] { "botScopeOuter", "botScopeMid", "botScopeInner", "botScopeMount", "botTabLid" })
+            require(((IDictionary)Get("meshes")).Contains(id), "Modell fehlt: " + id);
+        Set("portrait", true);
+        Tick(.1f);
+        require((float)Get("portraitDash") == 0 && (float)Get("scopeClock") > 0, "Vor der Nahaufnahme greift er zum Teleskop");
+        bool drawn = true;
+        for (int i = 0; i < 100; i++)
+        {
+            Call("TickCapsule", .02f);
+            drawn &= i % 6 != 0 || Draws();
+        }
+        require((float)Get("portraitDash") == 1, "Das Teleskop endet nicht in der Nahaufnahme");
+        float Cfg(string name) => (float)cfg.GetType().GetField(name).GetValue(cfg);
+        float wait = Cfg("spyExitWait");
+        Put(cfg, "spyExitWait", 0f);
+        for (int i = 0; i < 20; i++)
+            Call("ZoomScope", 1, true);
+        require(Mathf.Abs((float)Get("scopeZoomGoal") - Cfg("spyZoomMax")) < .001f, "Zoom endet nicht am oberen Wert");
+        require((int)Get("scopeStep") == (int)Cfg("spyZoomSteps") - 1, "Die Zahl der Zoomstufen stimmt nicht");
+        for (int i = 0; i < 20 && (int)Get("scopeStep") > 0; i++)
+            Call("ZoomScope", -1, true);
+        require(Mathf.Abs((float)Get("scopeZoomGoal") - Cfg("spyZoomStart")) < .001f && (bool)Get("portrait"), "Zoom endet nicht am Anfangswert");
+        require((bool)Get("scopeWarned"), "Am unteren Ende warnt nichts");
+        Call("PanScope", 10f);
+        require((float)Get("scopeView") == Cfg("spyHigh"), "Schwenk endet nicht bei den Haaren");
+        Call("PanScope", -10f);
+        require((float)Get("scopeView") == Cfg("spyLow"), "Schwenk endet nicht bei den Schuhen");
+        drawn &= Draws();
+        require(((Rect)Get("scopeArea")).width > 10, "In der Nahaufnahme fehlt das Teleskop zum Anklicken");
+        Call("ZoomScope", -1, false);
+        require((bool)Get("portrait"), "Ein gehaltener Trigger nimmt das Teleskop ab");
+        Call("ZoomScope", -1, true);
+        require(!(bool)Get("portrait"), "Der zweite Schritt heraus nimmt das Teleskop nicht ab");
+        Tick(2);
+        require((float)Get("scopeClock") == 0 && (float)Get("portraitDash") == 0, "Das Teleskop kommt nicht zurück");
+        Call("ZoomScope", -1, true);
+        require(!(bool)Get("portrait"), "Herauszoomen in der Ganzkörper-Einstellung holt das Teleskop");
+        Call("ZoomScope", 1, true);
+        Tick(3);
+        require((float)Get("portraitDash") == 1, "Hineinzoomen holt das Teleskop nicht");
+        Call("ZoomScope", -1, true);
+        require((bool)Get("portrait"), "Schon der erste Schritt heraus nimmt das Teleskop ab");
+        Call("ToggleScope");
+        require(!(bool)Get("portrait"), "Ein Klick aufs Teleskop nimmt es nicht ab");
+        Tick(3);
+        drawn &= Draws();
+        require(((Rect)Get("scopeArea")).width > 10, "Das Teleskop hat in der Halterung keine Fläche");
+        Call("ToggleScope");
+        Tick(3);
+        require((float)Get("portraitDash") == 1, "Ein Klick aufs Teleskop holt es nicht");
+        Call("ToggleScope");
+        Tick(3);
+        Put(cfg, "spyExitWait", wait);
+        foreach (string id in new[] { "scopeLens", "scopeIn", "scopeOut", "scopeStop" })
+            require(((IDictionary)Get("clips")).Contains(id), "Klang fehlt: " + id);
+
+        // Würfel und Quit sind Flächen am Roboter, Quit im Bild links vom Hebel
+        drawn &= Draws();
+        var lever = (Rect)Get("leverArea");
+        var quit = (Rect)Get("quitArea");
+        require(quit.width > 10 && quit.center.x < lever.center.x && !quit.Overlaps(lever), $"Quit liegt nicht links vom Hebel: {quit} zu {lever}");
+        var die = (Rect)Get("dieArea");
+        require(die.width > 10 && die.center.y > lever.center.y, $"Der Würfel liegt nicht in der Kabine: {die}");
+        Set("punchTime", -1f);
+        Call("RandomLookPressed");
+        Tick(.2f);
+        require((float)Get("dieTime") < .3f, "Der Würfel dreht beim Zufall nicht");
+        drawn &= Draws();
+        float fist = Vector3.Distance(((Vector3[])Get("ropeHands"))[0], (Vector3)Get("punchSpot"));
+        require(fist < .35f, $"Die Faust bleibt {fist:0.00} m vor dem Würfel");
+        Tick(3);
+
+        // Typwechsel: erst der Wirbel, mitten darin das neue Modell, danach steht die Figur wie zuvor
+        int gender = (int)Get("characterGender");
+        float turn = (float)Get("turnAngle");
+        Call("ChangeGender", 1 - gender);
+        Tick(.2f);
+        require((int)Get("characterGender") == gender, "Der Typ wechselt ohne Wirbel");
+        for (int i = 0; i < 150; i++)
+        {
+            Call("TickCapsule", .02f);
+            drawn &= i % 6 != 0 || Draws();
+        }
+        require((int)Get("characterGender") == 1 - gender, "Der Typ wechselt nicht");
+        require(Mathf.Abs(Mathf.DeltaAngle(turn * Mathf.Rad2Deg, (float)Get("turnAngle") * Mathf.Rad2Deg)) < .5f, "Nach dem Wirbel steht die Figur anders");
+        Set("punchTime", -1f);
+
+        // Beim Schlag bleiben die Arme vom Hebel weg
+        drawn &= Draws();
+        Set("leverGap", 9f);
+        Set("joltTime", 99f);
+        Call("SmashButton");
+        for (int i = 0; i < 60; i++)
+        {
+            Call("TickCapsule", 1f / 60);
+            drawn &= Draws();
+        }
+        require((float)Get("leverGap") > -.04f, $"Arm steckt beim Schlag {-(float)Get("leverGap"):0.00} m im Hebel");
+
+        // Hebel-Szene: die Uhr wird gestellt, im Batchmodus steht sie
+        float Mark(string name) => (float)Property(name);
+        void At(float clock) => Set("leverPulled", Time.unscaledTime - clock);
+        Set("leverPulled", -1000f);
+        Set("leverClicked", false);
+        Set("leverByHand", false);
+        Call("PullLever");
+        require((bool)Property("LeverBusy"), "Die Szene am Hebel beginnt nicht");
+        Set("punchTime", -1f);
+        Call("SmashButton");
+        require((float)Get("punchTime") < 0, "Während der Szene schlägt er auf den Knopf");
+        At(Mark("TriesFrom") + .05f);
+        require((float)Call("LeverPart") < .3f && Mark("HangPart") == 0, "Beim ersten Versuch gibt der Hebel zu weit nach");
+        At(Mark("PullFrom") - .05f);
+        require((float)Call("LeverPart") < .4f && Mark("HangPart") > .95f, "Die Figur hängt nicht am klemmenden Hebel");
+        drawn &= Draws();
+        At(Mark("DropFrom"));
+        require((float)Call("LeverPart") > .9f, "Zu zweit rastet der Hebel nicht ein");
+        float deep = HangDepth(out string part);
+        require(deep < .15f, $"Die Figur taucht am Hebel {deep:0.00} m in den Roboter: {part}");
+        At(Mark("LeverLength") + .1f);
+        require(Mark("HangPart") == 0, "Die Figur landet nicht wieder");
+        Call("TickCapsule", .02f);
+        require((float)Get("launchTime") >= 0, "Nach der Szene beginnt kein Start");
+        require(drawn && Draws(), "Ein Bild mit Teleskop oder Hebel bricht ab");
+        Set("launchTime", -1f);
+        Set("leverPulled", -1000f);
+        Set("leverClicked", false);
+        Set("leverByHand", false);
+    }
+
     static void CheckService(Action<bool, string> require)
     {
         OpenEditor();
@@ -284,14 +469,15 @@ public static partial class FernGear
             int steps = 0;
             for (; steps < 60 && (float)Get("joltTime") > 90; steps++)
                 Call("TickCapsule", 1f / 60);
-            require(steps <= 3, $"Der Schlag trifft erst nach {steps} Bildern");
+            int most = Mathf.CeilToInt(60 * (float)cfg.GetType().GetField("botPunchHit").GetValue(cfg)) + 2;
+            require(steps <= most, $"Der Schlag trifft erst nach {steps} Bildern");
             drawn &= Draws();
         }
         Put(cfg, "botPunchHit", 0f);
         Tick(1);
         Call("SmashButton");
         require((float)Get("joltTime") == 0, "Ohne Verzögerung trifft der Schlag nicht im selben Bild");
-        Put(cfg, "botPunchHit", .04f);
+        Put(cfg, "botPunchHit", .16f);
         for (int i = 0; i < 60; i++)
         {
             Call("TickCapsule", .02f);
@@ -332,10 +518,65 @@ public static partial class FernGear
         require(drawn, "Ein Bild des Editors bricht ab");
 
         var fresh = (IDictionary)Call("FreshDress");
-        require(fresh != null && fresh.Count == 71, $"{fresh?.Count} statt 71 neue Kleidungsstücke");
+        require(fresh != null && fresh.Count == 51, $"{fresh?.Count} statt 51 neue Kleidungsstücke");
         foreach (DictionaryEntry piece in fresh)
             require(((IDictionary)Get("meshes")).Contains(piece.Key), "Neue Kleidung ohne Gegenstück: " + piece.Key);
         require(Get("dress") == null, "Die neue Kleidung bleibt nach dem Editor an");
+    }
+
+    /// <summary>Die Pinselstiele gehen in keinem Bild durch den Kopf der Figur oder die Hülle des Roboters.</summary>
+    static void CheckBrushClear(Action<bool, string> require)
+    {
+        var shafts = (System.Collections.IList)Get("brushShafts");
+        int head = 0,
+            hull = 0,
+            frames = 0;
+        string first = "";
+        foreach (int gender in new[] { 0, 1 })
+        {
+            OpenEditor();
+            Set("characterGender", gender);
+            Call("SetCharacterAppearance");
+            Set("turnAngle", 0f);
+            Tick(2);
+            Call("ApplyColor", 0, gender == 0 ? new Color(.9f, .6f, .4f) : new Color(.5f, .35f, .25f));
+            for (int i = 0; i < 130; i++)
+            {
+                Call("TickCapsule", 1f / 60);
+                if (!Draws())
+                    require(false, "Ein Bild beim Lackieren bricht ab");
+                var face = (Matrix4x4)Get("editorHead");
+                Bounds b = ((Mesh)((IDictionary)Get("meshes"))[(string)Call("FaceModel")]).bounds;
+                var root = (Matrix4x4)Get("brushRoot");
+                if ((float)Call("PaintAmount") <= 0)
+                    continue;
+                frames++;
+                foreach (object shaft in shafts)
+                {
+                    var type = shaft.GetType();
+                    var grip = (Vector3)type.GetField("Item1").GetValue(shaft);
+                    var tip = (Vector3)type.GetField("Item2").GetValue(shaft);
+                    for (float s = 0; s < .9f; s += .05f)
+                    {
+                        Vector3 at = Vector3.Lerp(grip, tip, s),
+                            local = face.inverse.MultiplyPoint3x4(root.MultiplyPoint3x4(at)) - b.center;
+                        var scaled = new Vector3(local.x / b.extents.x, local.y / b.extents.y, local.z / b.extents.z);
+                        var args = new object[] { at, .03f, true, null };
+                        bool inHead = scaled.magnitude < .85f,
+                            inHull = (float)Call("HullDepth", args) > .05f;
+                        head += inHead ? 1 : 0;
+                        hull += inHull ? 1 : 0;
+                        if ((inHead || inHull) && first == "")
+                            first = $"Bild {i}, Typ {gender}, {s:0.00} am Stiel, {(inHead ? "Kopf" : "Hülle")} bei {at}";
+                    }
+                }
+            }
+            Set("paintTime", 99f);
+        }
+        require(frames > 100, $"Nur {frames} Bilder mit Pinseln");
+        require(head == 0 && hull == 0, $"Pinsel stecken {head}-mal im Kopf, {hull}-mal in der Hülle: {first}");
+        Set("characterGender", 0);
+        Call("SetCharacterAppearance");
     }
 
     /// <summary>Hand, Werkzeug und Unterarm dürfen das Zahnrad und seinen Ausleger in keinem Bild durchdringen.</summary>
@@ -514,6 +755,53 @@ public static partial class FernGear
     }
 
     const int Crash = 4;
+
+    /// <summary>Wie tief die Figur während der Hebel-Szene höchstens in der Wand des Roboters steckt (m).</summary>
+    static float HangDepth(out string where)
+    {
+        var meshes = (IDictionary)Get("meshes");
+        float top = ((Mesh)meshes["botDoor"]).bounds.max.y,
+            low = ((Mesh)meshes["botDoor"]).bounds.min.y,
+            stretch = (float)Property("BotStretch"),
+            worst = 0;
+        string found = "";
+        var figure = new System.Collections.Generic.List<(string id, Matrix4x4 at)>();
+        Matrix4x4 root = Matrix4x4.identity;
+        Action<string, Matrix4x4> probe = (id, at) =>
+        {
+            if (id == "botShell")
+                root = at * Matrix4x4.Scale(new Vector3(1, 1 / stretch, 1));
+            if ((bool)Get("renderingPlayer") && meshes.Contains(id))
+                figure.Add((id, at));
+        };
+        typeof(Fernlicht).GetField("drawProbe", Any).SetValue(null, probe);
+        try
+        {
+            float from = (float)Property("JumpFrom"),
+                to = (float)Property("LeverLength");
+            for (float clock = from; clock < to; clock += .12f)
+            {
+                Set("leverPulled", Time.unscaledTime - clock);
+                figure.Clear();
+                Draws();
+                foreach (var (id, at) in figure)
+                    foreach (Vector3 corner in ((Mesh)meshes[id]).vertices)
+                    {
+                        Vector3 p = root.inverse.MultiplyPoint3x4(at.MultiplyPoint3x4(corner));
+                        var args = new object[] { p, 0f, p.y < top * stretch && p.y > low * stretch, null };
+                        float depth = (float)Call("HullDepth", args);
+                        if (depth > worst)
+                            (worst, found) = (depth, $"{id} bei {clock - from:0.00} s, {p}");
+                    }
+            }
+        }
+        finally
+        {
+            typeof(Fernlicht).GetField("drawProbe", Any).SetValue(null, null);
+        }
+        where = found;
+        return worst;
+    }
 
     static void OpenEditor()
     {

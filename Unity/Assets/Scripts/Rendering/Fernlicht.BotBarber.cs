@@ -25,6 +25,7 @@ public sealed partial class Fernlicht
     bool barberOldBeard;
     int barberOldTone;
     int barberOldStyle; // Barttyp vor der Wahl
+    Color barberOldColor; // Bartfarbe vor der Wahl
     int barberSnips; // schon gespielte Schnitte
     MaterialPropertyBlock beardBlock;
 
@@ -42,11 +43,15 @@ public sealed partial class Fernlicht
 
     int ShownBeardTone => BarberOld && barberKind == BarberBeard && barberOldBeard ? barberOldTone : BeardTone;
 
+    /// <summary>Bartfarbe, die das Modell gerade zeigt.</summary>
+    Color ShownBeardColor =>
+        BarberOld && barberKind == BarberBeard && barberOldBeard ? barberOldColor : ShownColor(PaintBeard, BeardColor);
+
     /// <summary>Färbt den Bart unabhängig vom Haar.</summary>
     MaterialPropertyBlock BeardBlock()
     {
         beardBlock ??= new MaterialPropertyBlock();
-        beardBlock.SetColor("_HairTint", HairToneColors[Mathf.Clamp(ShownBeardTone, 0, HairToneColors.Length - 1)]);
+        beardBlock.SetColor("_HairTint", ShownBeardColor);
         return beardBlock;
     }
 
@@ -201,20 +206,4 @@ public sealed partial class Fernlicht
 
     // ---------------------------------------------------------------- Laufen zur Nahaufnahme
 
-    /// <summary>Gehzyklus: Beine, Arme und Kopf schwingen, solange der Roboter zur Kamera oder zurück läuft.</summary>
-    void WalkPose(ref BotPose p)
-    {
-        if (botRun < .01f)
-            return;
-        float step = botClock * cfg.botRunPace,
-            swing = Sin(step) * botRun;
-        p.walk = botRun;
-        p.walkStep = step;
-        p.leg *= 1 - botRun;
-        // Die Arme schwingen gegengleich zu den Beinen
-        p.left += new Vector3(0, .12f * Abs(swing), -cfg.botRunArm * swing);
-        p.right += new Vector3(0, .12f * Abs(swing), cfg.botRunArm * swing);
-        p.headTilt += cfg.botRunHead * (Abs(swing) - .4f * botRun);
-        p.headTurn = Lerp(p.headTurn, cfg.botRunHead * swing, botRun);
-    }
 }

@@ -50,14 +50,15 @@ public static partial class FernGear
             Set("daylight", 1f);
             OpenEditor();
             Set("botClock", 1f);
-            Set("previewWinter", false);
             Set("characterGender", 0);
             Set("characterHairStyle", 0);
-            Call("TickCapsule", .02f);
+            // Wie im Spiel: Das Terminal ist längst ausgefahren
+            for (int i = 0; i < 100; i++)
+                Call("TickCapsule", .02f);
             Keep("farbe_0_ruhe");
             // Hautfarbe: Dose holen, sprühen, zurückziehen
-            Call("PaintBot", 0, new Color(.95f, .45f, .25f));
-            float[] times = { .15f, .4f, .7f, .95f, 1.3f, 1.8f };
+            Call("ApplyColor", 0, new Color(.95f, .45f, .25f));
+            float[] times = { .06f, .16f, .28f, .45f, .65f, .75f, .95f, 1.15f, 1.35f, 1.44f, 1.54f, 1.8f };
             float now = 0;
             foreach (float at in times)
             {
@@ -67,12 +68,12 @@ public static partial class FernGear
                     now += .02f;
                 }
                 Keep("farbe_t" + at.ToString("0.00").Replace(",", "."));
-                if (at == .7f)
+                if (at == .75f)
                     LogPaintPlacement();
             }
             // Plattform gedreht, Haarfarbe sprühen: Beine und untere Kugel dürfen sich nicht durchdringen
             Set("turnAngle", 1.2f);
-            Call("PaintBot", 1, new Color(.2f, .45f, .95f));
+            Call("ApplyColor", 1, new Color(.7f, .45f, .95f));
             now = 0;
             foreach (float at in new[] { .5f, .8f, 1.1f })
             {
@@ -83,6 +84,24 @@ public static partial class FernGear
                 }
                 Keep("drehung_haar_t" + at.ToString("0.0").Replace(",", "."));
             }
+            // Rucksack, Bart und Schuhe: drei, zwei und eine Dose
+            foreach (var (part, name, tone) in new[] { (2, "pack", new Color(.9f, .8f, .3f)), (3, "bart", new Color(.8f, .3f, 0)), (4, "schuh", new Color(0, .6f, 0)) })
+            {
+                Set("characterBeard", 1);
+                Set("turnAngle", 0f);
+                Call("ApplyColor", part, tone);
+                for (float t = 0; t < .9f; t += .02f)
+                    Call("TickCapsule", .02f);
+                Keep("dosen_" + name);
+                for (float t = 0; t < 1.5f; t += .02f)
+                    Call("TickCapsule", .02f);
+                Keep("fertig_" + name);
+            }
+            // Farbkreis offen
+            Call("OpenPicker", 0, new Vector2(400, 200));
+            Set("pickerSince", -10f);
+            Keep("farbkreis");
+            Call("ClosePicker");
             Set("turnAngle", 0f);
             // Porträt: die Figur rennt zur Kamera, bei Full Body zurück
             Set("portrait", true);

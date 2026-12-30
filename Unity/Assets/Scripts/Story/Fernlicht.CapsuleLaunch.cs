@@ -31,10 +31,14 @@ public sealed partial class Fernlicht
         if (launchTime >= 0)
             return;
         launchTime = 0;
+        pickerPart = -1;
         leverClicked = true;
-        if (leverPulled < 0)
-            leverPulled = Time.unscaledTime - 9; // ohne Hebel gestartet, etwa aus einer Prüfung
+        if (leverPulled <= NotPulled)
+            leverPulled = Time.unscaledTime - 60; // ohne Hebel gestartet, etwa aus einer Prüfung
+        leverWanted = false;
+        FinishGenderSpin();
         portrait = turning = false;
+        scopeClock = portraitDash = 0;
         Lock(true);
         Sound("botDoor", cfg.botVolume);
     }
@@ -44,15 +48,21 @@ public sealed partial class Fernlicht
     {
         if (!characterEditorOpen)
             return;
-        botClock += Min(dt, .05f);
+        float step = Min(dt, .05f);
+        botClock += step * Tempo(cfg.tempoIdle);
         TickBotService(dt);
-        TickBarber(Min(dt, .05f));
-        TickPaintTurn(Min(dt, .05f));
+        TickBarber(step * Tempo(cfg.tempoBarber));
+        TickPaintTurn(step * Tempo(cfg.tempoPaint));
         TickSpraySound();
-        TickCancelModel();
+        // Während der Roboter arbeitet, wandert die Farbe am Modell von alt nach neu
+        if (paintTime < PaintLength + .2f)
+            ApplyLookTints();
+        TickDie(step * Tempo(cfg.tempoDie));
+        TickGenderSpin(step * Tempo(cfg.tempoSwirl));
+        TickBotPanel(step * Tempo(cfg.tempoHead));
         TickLever();
         TickLookPictures();
-        UpdatePortraitDash(Min(dt, .05f));
+        UpdateScope(step * Tempo(cfg.tempoScope));
         if (launchTime < 0)
             return;
         float before = launchTime;
@@ -87,29 +97,7 @@ public sealed partial class Fernlicht
     /// <summary>Weicher Übergang von 0 nach 1 zwischen zwei Zeitmarken des Starts.</summary>
     float LaunchPart(float from, float to) => Smooth01(Sat((launchTime - from) / (to - from)));
 
-    float botRun; // 0 bis 1: der Roboter läuft gerade zur Nahaufnahme oder zurück
-
-    /// <summary>
-    /// Fahrt zur Nahaufnahme und zurück im Simulationsschritt, damit sie unabhängig vom Zeichnen läuft. Der Roboter
-    /// fährt zur Kamera (Porträt) bzw. von ihr weg (Ganzkörper) und läuft dabei.
-    /// </summary>
-    void UpdatePortraitDash(float dt)
-    {
-        float goal = portrait ? 1 : 0;
-        // Reduzierte Bewegung: sofort umschalten
-        portraitDash = mild ? goal : Lerp(portraitDash, goal, Ease(cfg.portraitDash, dt));
-        float moving = mild || Abs(goal - portraitDash) < .01f ? 0 : 1;
-        botRun = Lerp(botRun, moving, Ease(8, dt));
-        // Beim Loslaufen richtet er sich wieder gerade aus, falls die Figur vorher gedreht wurde
-        if (moving > 0 && !turning)
-        {
-            paintTurning = 0;
-            turnAngle = Mathf.Repeat(
-                Mathf.LerpAngle(turnAngle * Mathf.Rad2Deg, 0, Ease(cfg.botRunStraighten, dt)) * Mathf.Deg2Rad,
-                2 * Mathf.PI
-            );
-        }
-    }
+    float CapsuleFar = 9.2f; // Abstand der Kamera in der Ganzkörper-Einstellung, aus dem letzten Bild
 
     /// <summary>Bild des Figureneditors: Roboter im All, die Figur steht in seinem Bauch.</summary>
     void DrawCapsuleEditor(float aspect)
@@ -117,22 +105,19 @@ public sealed partial class Fernlicht
         Illuminate();
         // Auf schmalen Bildschirmen weiter weg, damit neben dem Fenster beide Arme Platz haben
         // Ein großes Fenster schiebt den Roboter nach rechts und macht ihn kleiner, Zahnrad und Knopf bleiben sichtbar
-        // Die Kamera bleibt immer in der Ganzkörper-Einstellung. Porträt: Roboter und Figur fahren nach vorne
-        // zur Kamera, bis sie den Abstand der Nahaufnahme haben (portraitDash 0 bis 1).
+        // Der Roboter bleibt stehen. In der Nahaufnahme steht die Kamera vor der Figur, die Blende verdeckt den Wechsel
         float room = Mathf.Clamp((.98f - editorEdge) / .55f, .45f, 1),
             far = cfg.botView * Max(1, 1.6f / Max(.5f, aspect)) / room,
             dash = portraitDash,
-            d = Lerp(far, 1.62f, dash),
-            focus = Lerp(cfg.botFocus, 1.66f, dash),
-            side = .344f * (1 - Lerp(.645f, .674f, dash) * room) * aspect * d, // .344 = halber Öffnungswinkel
-            dashZ = -(far - 1.62f) * dash,
-            bob = (portrait || mild ? 0 : cfg.botHover * Sin(botClock * .9f)) + botRun * cfg.botRunBob * Abs(Sin(botClock * cfg.botRunPace));
+            d = Lerp(far, 1.62f / Max(.1f, scopeZoom), dash),
+            focus = Lerp(cfg.botFocus, scopeView, dash),
+            side = .344f * (1 - Lerp(.645f, .674f, dash) * room) * aspect * Lerp(far, 1.62f, dash), // .344 = halber Öffnungswinkel
+            dashZ = 0,
+            bob = portrait || mild || LeverBusy ? 0 : cfg.botHover * Sin(botClock * .9f);
+        CapsuleFar = far;
         var home = new Vector3(side, bob, dashZ);
         Matrix4x4 root = BotJolt(home) * Matrix4x4.TRS(home, Rotation(3.141593f, 0, 0), Vector3.one);
         BotPose pose = BotIdle();
-        // Während der Fahrt läuft der Roboter: Beine, Arme und Kopf schwingen, der Rumpf wiegt mit
-        WalkPose(ref pose);
-        root *= Matrix4x4.Rotate(Quaternion.Euler(0, 0, cfg.botRunSway * botRun * Sin(botClock * cfg.botRunPace)));
         Matrix4x4 ship = Matrix4x4.identity;
         if (launchTime >= 0)
             LaunchPose(home, ref root, ref pose, out ship);
@@ -142,7 +127,7 @@ public sealed partial class Fernlicht
             OfferLight(side, 1.9f + BotRise, dashZ - .75f, cfg.botLight, -2); // fährt mit Roboter und Figur mit
         }
 
-        LaunchCamera(home, focus, far, ship);
+        LaunchCamera(home, focus, d, ship);
         View(cx, cy, cz, ang, pan, 0, fov);
         Obj("sky", cx, cy, cz, 0, 1);
         if (!BeyondCastle)
@@ -153,7 +138,11 @@ public sealed partial class Fernlicht
         {
             float turn = launchTime < 0 ? turnAngle : Mathf.LerpAngle(turnAngle * Mathf.Rad2Deg, 0, LaunchPart(0, .5f)) * Mathf.Deg2Rad;
             dress = FreshDress();
-            Person(side, bob + .02f, dashZ, 3.14159f + turn, previewWinter ? 1 : 0, false);
+            var at = new Vector3(side, bob + .02f, dashZ);
+            float face = 3.14159f + turn;
+            PunchPlace(root, ref at, ref face);
+            HangPlace(root, ref at, ref face);
+            Person(at.x, at.y, at.z, face, 0, false);
             dress = null;
         }
         if (launchTime >= 0)

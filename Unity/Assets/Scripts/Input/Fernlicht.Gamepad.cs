@@ -59,10 +59,22 @@ public sealed partial class Fernlicht
             || Abs(Input.GetAxisRaw("Mouse X")) + Abs(Input.GetAxisRaw("Mouse Y")) > .05f
         )
             usingPad = false;
+        if (PickerOpen && characterEditorOpen && !debugOpen)
+        {
+            TickColorPicker(cross.sqrMagnitude > .25f ? cross : padMove, dt);
+            // Drehen und Zoomen bleiben, die Pfeiltasten gehören hier dem Farbkreis
+            if (!LeverBusy)
+                TurnFigure(-padLook.x * 2.6f * Tempo(cfg.tempoTurn) * dt);
+            ScopeByPad(padLook, dt);
+            menuReset = menuNumber = false;
+            menuAdjust = menuTab = 0;
+            return;
+        }
         ReadMenuPad(cross.sqrMagnitude > .25f ? cross : padMove, dt);
         if (characterEditorOpen && !debugOpen)
         {
             TurnFigureByKeys(padLook.x, dt);
+            ScopeByPad(padLook, dt);
             if (launchTime < 0 && !debugOpen && (Down(PadX) || Down(KeyCode.R)))
                 RandomLookPressed();
         }

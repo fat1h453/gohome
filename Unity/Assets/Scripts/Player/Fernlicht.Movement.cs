@@ -20,6 +20,13 @@ public sealed partial class Fernlicht
     {
         if (state != StatePlaying)
             return;
+        // Nach dem Absturz bleibt die Figur stehen, bis der Blick zur Erde vorbei ist
+        if (EarthHolds)
+        {
+            a = b = 0;
+            run = low = leap = false;
+            jumpHeld = false;
+        }
         dx *= cfg.sensitivity;
         dy *= cfg.sensitivity;
         yaw += dx;

@@ -48,15 +48,14 @@ public sealed partial class Fernlicht
             punch, // Schlagknopf am Kopf eingedrückt
             elbow, // 1 = rechter Ellbogen vor dem Körper statt außen
             leftGrip, // 1 = linke Hand umfasst die Farbdose
-            leftAim; // so stark gilt leftTurn
+            leftAim, // so stark gilt leftTurn
+            stretch; // 1 = linker Arm fährt bis zum Ziel aus, für das Teleskop vor der Linse
         public Quaternion leftTurn; // Richtung der linken Handfläche zur Farbdose, wie rightTurn
         public Vector2 eyes; // die Augen wandern auf dem Bildschirm mit dem Blick
         public float elbowLeft, // 1 = Ellbogen vor dem Körper, der Arm greift vorne um die Hülle herum
             elbowRight;
         public string toolLeft, // Werkzeug anstelle der Hand (Friseur), null = Hand
             toolRight;
-        public float walk, // 1 = Gehschritt
-            walkStep; // Phase des Schritts (rad)
     }
 
     BotPose BotAtRest(float open) =>
@@ -108,8 +107,10 @@ public sealed partial class Fernlicht
         {
             PaintPose(root, ref p);
             BarberPose(root, ref p);
-            PosePunch(ref p);
+            PoseScope(root, ref p);
         }
+        if (characterEditorOpen)
+            PoseLever(ref p);
         Matrix4x4 tall = root * Matrix4x4.Scale(new Vector3(1, BotStretch, 1));
         BotPiece("botShell", tall);
         // Im Figureneditor dreht sich die Plattform mit der Figur, die darauf steht
@@ -136,15 +137,17 @@ public sealed partial class Fernlicht
                 "botLeg",
                 platform
                     * Matrix4x4.TRS(
-                        // Beim Gehen hebt sich das vorschwingende Bein
-                        new Vector3(.48f * s, -.42f + cfg.botRunLift * p.walk * Max(0, s * -Cos(p.walkStep)), 0),
-                        Quaternion.Euler(5 * p.leg * s + cfg.botRunLeg * p.walk * Sin(p.walkStep) * -s, 0, 2.5f * s * Abs(p.leg)),
+                        new Vector3(.48f * s, -.42f, 0),
+                        Quaternion.Euler(5 * p.leg * s, 0, 2.5f * s * Abs(p.leg)),
                         Vector3.one
                     )
             );
         DrawBotHead(root, p);
         Matrix4x4 left = DrawBotArm(root, -1, p.left, p.leftUp, null, p);
         DrawBotArm(root, 1, p.right, 0, p.tap, p);
+        DrawChestLever(root);
+        DrawScope(root);
+        DrawCabinDie(root);
         if (characterEditorOpen && launchTime < 0)
         {
             DrawPaint(root);
@@ -177,8 +180,9 @@ public sealed partial class Fernlicht
     {
         Matrix4x4 head = BotHeadPose(root, p);
         botHeadAt = head.GetColumn(3);
+        if (DrawBotPanel(root, p, ref head))
+            return;
         BotPiece("botHead", head);
-        BotPiece("botButton", head * Matrix4x4.Translate(BotButton + Vector3.left * (ButtonTravel * p.punch)));
         Vector3 look = p.eyes;
         if (DrawBotStatic(head))
             return;
@@ -200,7 +204,7 @@ public sealed partial class Fernlicht
                 : head * Matrix4x4.Translate(look * .6f)
         );
         EndBright();
-        if (characterEditorOpen && launchTime < BotSealed)
+        if (characterEditorOpen && headOut <= 0 && launchTime < BotSealed)
             DrawBotText(head);
         if (cfg.botGlow > .01f && p.blink < .5f)
             for (int s = -1; s <= 1; s += 2)
@@ -218,11 +222,15 @@ public sealed partial class Fernlicht
     /// <summary>Ein Arm mit gebeugtem Ellbogen. Mit tap fährt die Hand am Teleskop zu diesem Punkt. Liefert den Unterarm.</summary>
     Matrix4x4 DrawBotArm(Matrix4x4 root, int side, Vector3 wrist, float up, Vector3? tap, BotPose p)
     {
-        const float upper = 1.05f * BotArm,
-            fore = 1.25f * BotArm;
+        const float upperRest = 1.05f * BotArm,
+            foreRest = 1.25f * BotArm;
         Vector3 shoulder = new Vector3(side * BotShoulder.x, BotShoulder.y * BotStretch, BotShoulder.z),
             reach = wrist - shoulder;
-        float span = Mathf.Clamp(reach.magnitude, .4f, upper + fore - .01f);
+        // Ausgefahren wachsen beide Segmente gemeinsam
+        float longer = side < 0 && p.stretch > 0 ? Max(1, reach.magnitude / (upperRest + foreRest - .01f)) : 1,
+            upper = upperRest * longer,
+            fore = foreRest * longer,
+            span = Mathf.Clamp(reach.magnitude, .4f, upper + fore - .01f);
         Vector3 dir = reach.normalized;
         float along = (upper * upper + span * span - fore * fore) / (2 * span),
             away = Sqrt(Max(0, upper * upper - along * along));
@@ -236,11 +244,15 @@ public sealed partial class Fernlicht
         Vector3 elbow = shoulder + dir * along + pole * away;
         wrist = shoulder + dir * span;
         if (characterEditorOpen && launchTime < 0) // beim Start zielt die Hand genau auf den Knopf
+        {
             ClearHull(shoulder, ref elbow, ref wrist, upper, p.door > .5f);
+            if (side > 0 || p.stretch <= 0) // vor der Linse liegt der Arm weit außerhalb
+                ClearFittings(side, ref elbow, ref wrist);
+        }
         Vector3 size = Vector3.one * BotArm,
             // Ausgefahrene Segmente sind länger als im Modell
-            upperSize = new Vector3(BotArm * Vector3.Distance(shoulder, elbow) / upper, BotArm, BotArm),
-            foreSize = new Vector3(BotArm * Vector3.Distance(elbow, wrist) / fore, BotArm, BotArm),
+            upperSize = new Vector3(BotArm * Vector3.Distance(shoulder, elbow) / upperRest, BotArm, BotArm),
+            foreSize = new Vector3(BotArm * Vector3.Distance(elbow, wrist) / foreRest, BotArm, BotArm),
             forward = (wrist - elbow).normalized,
             top = Vector3.Slerp(new Vector3(side, .25f, .2f), new Vector3(-.25f * side, 1, .1f), up);
         Matrix4x4 lower = root * Matrix4x4.TRS(elbow, AlongX(forward, top), size);

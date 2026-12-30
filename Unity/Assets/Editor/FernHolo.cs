@@ -454,7 +454,7 @@ public static partial class FernHolo
             Set("monitorsRead", -9f);
             MenuFrame("menu_graphics", 20);
             SavePicture("optionen");
-            Press(848, 210); // Pfeil rechts der Auflösung
+            Press(848, 354); // Pfeil rechts der FPS-Grenze
             Expect((int)Get("touchKind") == 2, "Pfeil wischt: " + Get("touchKind"));
             Expect(((Vector2)Get("touchTo")).x > ((Vector2)Get("touchFrom")).x, "Pfeil rechts wischt nach rechts");
             Gesture(strip, "wischen");

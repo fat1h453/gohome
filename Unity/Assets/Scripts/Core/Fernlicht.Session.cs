@@ -222,6 +222,7 @@ public sealed partial class Fernlicht
         nightAnnounced = data.nightAnnounced;
         biome = Zone(x, z);
         skillStatsOpen = data.hologram;
+        statsAfterEarth = false;
         gloveOn = data.gloveOn;
         rodInHand = data.rodInHand;
         inuitJailed = data.inuitJailed;

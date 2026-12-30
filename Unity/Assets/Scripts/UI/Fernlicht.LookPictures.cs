@@ -1,30 +1,27 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 // Abbilder auf den Knöpfen des Figureneditors: die beiden Grundköpfe ohne Haare und Bart, jede Frisur und jeder Barttyp für
-// sich allein, Haut, Haar, Bart, Rucksack und Schuh in jeder Farbe, dazu die Symbole für Ansicht, Winter, Zufall, "ohne" und
+// sich allein, Gesicht, Rucksack und Schuh in ihrer Farbe, dazu die Symbole für Ansicht, Zufall, "ohne" und
 // Abbruch aus Blender/hero_robot.py. Alle liegen nebeneinander in einem Bild, das nur neu entsteht, wenn sich Hautton,
 // Haarfarbe, Frisur, Bart, Körper oder Regler ändern. Das Licht rechnet das Skript wie beim Abbruchknopf in die Vertexfarben.
 // Regler: Debug-Seite Robot Stage.
 public sealed partial class Fernlicht
 {
     const int PictureHair = 2, // erstes Abbild der Frisuren, davor die beiden Köpfe
-        PictureSkin = PictureHair + 6, // Gesicht je Hautton
-        PictureHairTone = PictureSkin + 6, // gewählte Frisur je Haarfarbe
-        PictureBeard = PictureHairTone + 6, // Barttypen
-        PictureBeardTone = PictureBeard + BeardStyles, // gewählter Bart je Farbe
-        PicturePack = PictureBeardTone + 6, // Rucksack je Farbe
-        PictureShoes = PicturePack + 6, // Schuh je Farbe
-        IconPortrait = PictureShoes + 3,
+        PictureSkin = PictureHair + 6, // Gesicht in der Hautfarbe
+        PictureBeard = PictureSkin + 1, // Barttypen
+        PicturePack = PictureBeard + BeardStyles, // Rucksack in seiner Farbe
+        PictureShoes = PicturePack + 1, // Schuh in seiner Farbe
+        IconPortrait = PictureShoes + 1,
         IconBody = IconPortrait + 1,
         IconDice = IconBody + 1,
-        IconSnow = IconDice + 1,
-        IconNone = IconSnow + 1,
+        IconNone = IconDice + 1,
         IconExit = IconNone + 1,
         IconAsk = IconExit + 1,
         PictureCount = IconAsk + 1;
-    static readonly string[] LookIcons = { "iconPortrait", "iconBody", "iconDice", "iconSnow", "iconNone", "iconExit", "iconAsk" };
+    static readonly string[] LookIcons = { "iconPortrait", "iconBody", "iconDice", "iconNone", "iconExit", "iconAsk" };
 
     /// <summary>Pixel je Abbild. Kleine Grafikchips begrenzen die Breite des gemeinsamen Bildes.</summary>
     static int PictureSize => Mathf.Clamp(SystemInfo.maxTextureSize / PictureCount, 64, 160);
@@ -34,7 +31,7 @@ public sealed partial class Fernlicht
 
     RenderTexture lookPictures;
     CommandBuffer picturePass;
-    (int gender, int skin, int hair, int cut, int beard, int beardTone, float turn, float light) picturesShown;
+    (int gender, int skin, int hair, int cut, int beard, int beardTone, int pack, int shoes, float turn, float light) picturesShown;
     readonly Mesh[] pictureMeshes = new Mesh[PictureCount];
     readonly string[] pictureIds = new string[PictureCount];
     readonly (Color, Color, Color, float, float)[] pictureLooks = new (Color, Color, Color, float, float)[PictureCount];
@@ -43,7 +40,7 @@ public sealed partial class Fernlicht
     /// <summary>Malt die Abbilder neu, wenn sie fehlen oder veraltet sind. Außerhalb von OnGUI, einmal je Bild.</summary>
     void TickLookPictures()
     {
-        var look = (characterGender, characterSkinTone, characterHairTone, characterHairStyle, characterBeardStyle, BeardTone, cfg.pictureTurn, cfg.pictureLight);
+        var look = (characterGender, ToRgb(SkinColor), ToRgb(HairColor), characterHairStyle, characterBeardStyle, ToRgb(BeardColor), ToRgb(PackColor), ShoesTinted ? ToRgb(ShoeColor) : -1, cfg.pictureTurn, cfg.pictureLight);
         if (lookPictures != null && lookPictures.IsCreated() && look == picturesShown)
             return;
         picturesShown = look;
@@ -53,30 +50,21 @@ public sealed partial class Fernlicht
         picturePass.Clear();
         picturePass.SetRenderTarget(lookPictures);
         picturePass.ClearRenderTarget(true, true, Color.clear);
-        Color skin = SkinToneColors[characterSkinTone],
-            hair = HairToneColors[characterHairTone];
+        Color skin = SkinColor,
+            hair = HairColor;
         for (int i = 0; i < 2; i++)
             Picture(i, FaceModels[i * 4], new Vector3(0, .05f, 0), .27f, skin, hair);
         for (int i = 0; i < HairStyles; i++)
             if (i != HairBald)
                 Picture(PictureHair + i, "locks" + i + "0", new Vector3(0, .03f, -.05f), .33f, skin, hair);
-        string cut = "locks" + (characterHairStyle == HairBald ? 0 : characterHairStyle) + "0";
-        for (int i = 0; i < SkinToneColors.Length; i++)
-            Picture(PictureSkin + i, FaceModels[characterGender * 4], new Vector3(0, .04f, 0), .235f, SkinToneColors[i], hair);
-        for (int i = 0; i < HairToneColors.Length; i++)
-        {
-            Picture(PictureHairTone + i, cut, new Vector3(0, .03f, -.05f), .33f, skin, HairToneColors[i]);
-            Picture(PictureBeardTone + i, BeardModel(characterBeardStyle), BeardMiddle(characterBeardStyle), BeardHalf(characterBeardStyle), skin, HairToneColors[i]);
-        }
+        Picture(PictureSkin, FaceModels[characterGender * 4], new Vector3(0, .05f, 0), .27f, skin, hair);
         for (int i = 0; i < BeardStyles; i++)
-            Picture(PictureBeard + i, BeardModel(i), BeardMiddle(i), BeardHalf(i), skin, HairToneColors[BeardTone]);
+            Picture(PictureBeard + i, BeardModel(i), BeardMiddle(i), BeardHalf(i), skin, BeardColor);
         for (int i = 0; i < LookIcons.Length; i++)
             Picture(IconPortrait + i, LookIcons[i], Vector3.zero, .54f, Color.white, Color.white, default, IconPortrait + i >= IconExit ? -cfg.pictureTurn : 0);
         // Der Rucksack zeigt seine Rückseite, der Schuh seine Seite
-        for (int i = 0; i < PackColors.Length; i++)
-            Picture(PicturePack + i, "n_harness0", new Vector3(0, .355f, -.325f), .315f, Color.white, Color.white, PackColors[i], 180);
-        for (int i = 0; i < ShoeColors.Length; i++)
-            Picture(PictureShoes + i, "n_newfoot00" + ShoeEndings[i], new Vector3(0, 0, .055f), .2f, Color.white, Color.white, default, 90);
+        Picture(PicturePack, "n_harness0", new Vector3(0, .355f, -.325f), .315f, Color.white, Color.white, PackColor, 180);
+        Picture(PictureShoes, ShoesTinted ? "n_newfoot00_t" : "n_newfoot00", new Vector3(0, 0, .055f), .2f, Color.white, Color.white, ShoeColor, 90);
         RenderTexture before = RenderTexture.active;
         Graphics.ExecuteCommandBuffer(picturePass);
         RenderTexture.active = before;
@@ -92,8 +80,8 @@ public sealed partial class Fernlicht
     static float BeardHalf(int style) =>
         style == 1 ? .15f
         : style == 2 ? .15f
-        : style == 3 ? .24f
-        : .215f;
+        : style == 3 ? .25f
+        : .24f;
 
     /// <summary>Ein Modell in sein Feld. half ist der halbe Bildausschnitt in Metern um middle.</summary>
     void Picture(int cell, string id, Vector3 middle, float half, Color skin, Color hair, Color pack = default, float face = 0)
@@ -205,27 +193,26 @@ public sealed partial class Fernlicht
 
     // ---------------------------------------------------------------- Schuhe
 
-    // Je Farbe ein eigenes Modell aus Blender/build_shoes.py, der erste Eintrag ist das Original
+    // Das Original ist lila. Jede andere Farbe färbt die neutrale Fassung (_t) aus Blender/build_shoes.py
     static readonly Color[] ShoeColors =
     {
         new Color(.76f, .16f, .52f), // Lila
         new Color(.59f, .91f, .37f), // Hellgrün
         new Color(.27f, 1f, .08f), // Neongrün
     };
-    static readonly string[] ShoeEndings = { "", "_g1", "_g2" };
 
     int characterShoes; // Farbe der Schuhe
     Mesh shoeMesh; // ersetzt in Put das nächste Modell, siehe DrawLeg
     Matrix4x4 editorShoe = Matrix4x4.identity; // Lage des linken Schuhs im Figureneditor
 
-    /// <summary>Modell von Schuh oder Winterschaft in der gewählten Farbe, null = Original.</summary>
+    /// <summary>Neutrale Fassung des Schuhs zum Färben, null = lila Original.</summary>
     Mesh ShoeModel(string id)
     {
-        if (characterShoes <= 0 || !renderingPlayer)
+        if (!ShoesTinted || !renderingPlayer)
             return null;
         if (dress != null && dress.TryGetValue(id, out string worn))
             id = worn;
-        return meshes.TryGetValue(id + ShoeEndings[characterShoes], out Mesh model) ? model : null;
+        return meshes.TryGetValue(id + "_t", out Mesh model) ? model : null;
     }
 
     // ---------------------------------------------------------------- Klänge der Werkzeuge
@@ -238,6 +225,7 @@ public sealed partial class Fernlicht
     /// <summary>Zischen der Farbdose, solange der Nebel austritt.</summary>
     void TickSpraySound()
     {
+        TickBrushSound();
         if (!Spraying || paintTime < sprayNext)
             return;
         sprayNext = paintTime + .75f;
