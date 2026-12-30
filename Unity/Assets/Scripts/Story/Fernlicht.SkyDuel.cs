@@ -224,7 +224,7 @@ public sealed partial class Fernlicht
                 if (part < ReachPart && tangled < .5f && now % 3 == 1)
                 {
                     riderShot = 0;
-                    Sound("shot", .3f * cfg.dragonVolume);
+                    LaserShot(cfg.laserRide);
                 }
             }
             if (Crossed(dt, beat, .5f))

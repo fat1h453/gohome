@@ -98,9 +98,9 @@ public sealed partial class Fernlicht
         // Belagernde Wölfe halten eine feste Zahl Schüsse aus, sonst wäre der Kampf nach einem Augenblick vorbei
         wolf.health -= SiegeWolf(wolf) ? wolf.life / Max(1, cfg.siegeShots) + .001f : cfg.guardDamage / (1 + cfg.armor * night);
         wolf.flash = .18f;
-        if (D(nx, nz) < 45)
+        if (D(nx, nz) < cfg.laserHear)
         {
-            Sound("nova", .55f * Sat(1 - D(nx, nz) / 45));
+            LaserShot(Sat(1 - D(nx, nz) / cfg.laserHear));
             Burst(wolf.x, inuitBeamY, wolf.z, "light", 9, .079f);
         }
         if (wolf.health <= 0)

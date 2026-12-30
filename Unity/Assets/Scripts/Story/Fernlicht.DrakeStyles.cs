@@ -72,6 +72,7 @@ public sealed partial class Fernlicht
         id == "lizBlade"
         || id is "brainGlass" or "ufoLidGlass"
         || id == "silverback"
+        || id is "cancelBase" or "cancelCap" // werden fürs Menü selbst schattiert
         || id.StartsWith("ape", System.StringComparison.Ordinal)
         || id.StartsWith("monkey", System.StringComparison.Ordinal)
         || id.StartsWith("dino", System.StringComparison.Ordinal)

@@ -32,6 +32,7 @@ public sealed partial class Fernlicht
             };
         diver = -1;
         birdPause = cfg.birdInterval;
+        ResetLanding();
     }
 
     /// <summary>Neigung eines Vogels auf seiner Kreisbahn.</summary>
@@ -292,13 +293,15 @@ public sealed partial class Fernlicht
             Animal bird = birds[i];
             bool down = bird.health <= 0;
             float done = BurrowOf(bird);
-            if (done >= 1)
+            if (done >= 1 || landBird[i] >= 1) // sitzt auf der Figur, siehe DrawLanded
                 continue;
             if (!down && i != diver)
                 BirdOrbit(i, bird);
             BlowPose look = bird.look;
             float scared = down ? 1 : 0,
-                rest = Max(birdSleep, PerchPart(i));
+                landing = landBird[i],
+                // Im Anflug wird geschlagen, erst kurz vor dem Sitzen legen sich die Flügel an
+                rest = Max(Max(birdSleep, PerchPart(i)) * (1 - landing), Sat((landing - .85f) / .15f));
             BurrowView view = done > 0 ? BeginBurrow(bird, done) : default;
             float orbit = .34f * clock + i * 2.4f;
             Root(
@@ -308,7 +311,7 @@ public sealed partial class Fernlicht
                 bird.dir,
                 bird.slope,
                 Lerp(.31f * Sin(6 * orbit) * (1 - rest), .5f * Sin(clock * 9), look.strike),
-                1
+                Lerp(1, cfg.landSize, Curve(landing))
             );
             Part(model, 0, 0, 0, 0, 0);
             // Beim Warnen schlagen die Flügel schnell und weit, im Sturzflug liegen sie an
@@ -325,7 +328,7 @@ public sealed partial class Fernlicht
             flap = Lerp(flap, .9f * Sin(clock * 27) * (1 - done), scared); // flattert davon
             for (int side = -1; side <= 1; side += 2)
                 Put(model + "Wing", .083f * side, .027f, 0, 0, 0, side * flap, side, 1, 1, true);
-            if (birdSleep > .8f)
+            if (birdSleep > .8f && landing <= 0)
                 for (int side = -1; side <= 1; side += 2)
                     Put(
                         "kitLidPeach",

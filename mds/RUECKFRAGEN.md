@@ -134,3 +134,15 @@ KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt,
 - „Vollbild-Wischgeste“ meint die Zweifinger-Geste beim Umschalten von Fullscreen.
 - Die Warnung erscheint bei jedem Quit, auch direkt nach dem Speichern. Die Auswahl liegt zuerst auf „Oh sh#@“.
 - Punkt 9 des Auftrags war leer.
+
+## Auslegungen zu Armen, Elfen und Laser (30.12.2026)
+
+- „Laserpistole“ ist die Pistole des Inuit, die einzige Pistole im Spiel. Die Figur wirft Schneebälle.
+- Elfen: In Winterkleidung gilt der Klimaschaden wie im Dschungel; die frühere Heilung durch die Elefanten ist auf 0 gestellt, sonst höbe sie ihn auf.
+
+## Auslegungen zu landenden Tieren und Auflösung (30.12.2026)
+
+- Rückfrage beantwortet: Es landen Papageien, nachts zusätzlich Glühwürmchen. Der Auflösungsfehler zeigt sich als zu dunkles Bild ohne Schatten.
+- Nachts landen auch die Papageien (abschaltbar).
+- Rennen, Zielen, Werkzeugwechsel, Gespräch und Treffer zählen als „andere Aktion“, Umsehen mit der Kamera nicht.
+- Die Liste wählt nur aus, Apply übernimmt wie bisher.

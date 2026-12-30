@@ -118,9 +118,9 @@ Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugän
 
 `Tools/build_voyage.py` erzeugt `VoyageModels.bytes` mit 81 Modellen und die synthetischen Klänge der Etappe (Schreie, Hupe, Motoren, Flattern, Überschall, Einschläge, Wrackfeuer, Kapselroboter) mit der Python-Standardbibliothek. Die fertigen Dateien liegen in `Unity/Assets/Resources`.
 
-`Blender/build_heroes.py` erzeugt `HeroModels.bytes` mit 175 Modellen: Spielfigur in beiden Anzügen, neu (`n_`) und zerrissen, fünf Gesichter je Geschlecht, je drei Stufen Narben (`scar`) und Schmutz (`grime`), Frisuren, Rückengerät, Kapselroboter, Speicherarm und Terminal. Die Formen stehen in `hero_forms.py`, `hero_player.py` und `hero_robot.py`. Zur Spraydose und zum Friseur gehören `armGripIndex` (Zeigefinger einzeln), `sprayCanCap`, `sprayCanHead` und die `barber*`-Werkzeuge; Modellnamen haben höchstens 16 Zeichen. `Tools/make_action_music.py` erzeugt `score7.wav` (Actionmusik im Figureneditor). `FernGear.ShowEditorAlone` (`Editor/FernEditorShow.cs`) rendert Sprühen, Friseur, Rasur und Lauf nach `FERN_OUT`. Die Datei steht am Ende der Ladeliste und ersetzt gleichnamige Modelle älterer Dateien. Wer Figur, Roboter oder Terminal ändert, ändert sie dort, nicht in `build_player_gear.py`, `build_saga_models.py`, `build_structures.py` oder `build_voyage.py`. `Q` und `WR` in `hero_forms.py` steuern die Zahl der Dreiecke.
+`Blender/build_heroes.py` erzeugt `HeroModels.bytes` mit 177 Modellen: Spielfigur in beiden Anzügen, neu (`n_`) und zerrissen, fünf Gesichter je Geschlecht, je drei Stufen Narben (`scar`) und Schmutz (`grime`), Frisuren, Rückengerät, Kapselroboter, Speicherarm und Terminal. Die Formen stehen in `hero_forms.py`, `hero_player.py` und `hero_robot.py`. Zur Spraydose und zum Friseur gehören `armGripIndex` (Zeigefinger einzeln), `sprayCanCap`, `sprayCanHead` und die `barber*`-Werkzeuge; Modellnamen haben höchstens 16 Zeichen. `Tools/make_action_music.py` erzeugt `score7.wav` (Actionmusik im Figureneditor). `FernGear.ShowEditorAlone` (`Editor/FernEditorShow.cs`) rendert Sprühen, Friseur, Rasur und Lauf nach `FERN_OUT`. `cancelBase` und `cancelCap` (Abbruchknopf) entstehen ebenfalls in `hero_robot.py`; die Rumpfmaße für das Ausweichen der Arme stehen zusätzlich in `Rendering/Fernlicht.BotReach.cs` und müssen bei Änderungen an `hk`, `GATE` oder `DEEP` mitgehen. `FernGear.CheckFeedbackAlone` (`Editor/FernFeedback.cs`, ohne `-nographics`) prüft Arme, Knopf, Elfenklima, Laser und Hunger. Die Datei steht am Ende der Ladeliste und ersetzt gleichnamige Modelle älterer Dateien. Wer Figur, Roboter oder Terminal ändert, ändert sie dort, nicht in `build_player_gear.py`, `build_saga_models.py`, `build_structures.py` oder `build_voyage.py`. `Q` und `WR` in `hero_forms.py` steuern die Zahl der Dreiecke.
 
-Der Inuit steht in `Blender/inuit_forms.py` (Formenbaukasten aus `hero_forms.py`) und wird von `build_structures.py` nach `StructureModels.bytes` gebaut.
+Der Inuit steht in `Blender/inuit_forms.py` (Formenbaukasten aus `hero_forms.py`) und wird von `build_structures.py` nach `StructureModels.bytes` gebaut (Köpfe `head2`, `head2Sad`, `head2Hungry`).
 
 `Blender/build_sky.py` erzeugt `SkyModels.bytes` (Erde, Wolkenschale, acht Flugobjekte, Schweif). Gezeichnet wird in `Rendering/Fernlicht.Heaven.cs` mit `_Kind 4` aus `Island.shader`: ohne Nebel, Tiefenwerte hinter allem Gelände, Wolken und Schweife über die Vertex-Deckkraft, Alpha 200 leuchtet selbst. Die Himmelskuppel schreibt dafür keine Tiefe. Prüfung: `FernSky.Check`, Bilder nach `FERN_OUT`.
 
@@ -254,3 +254,11 @@ Die Bodenplatten enthalten nur Farbe und Relief über der Geländehöhe. `ShapeL
 - Motorrad: Ablauf und Zustände in `Story/Fernlicht.Motorbike.cs`, Test `FernHolo.Motorbike` (Bilder `_motorrad`, `_stadt`).
 - Känguru: Tests `FernHolo.Kangaroo`, `FernHolo.KangarooBoxing`.
 - `FernCheck.Run` braucht länger als 180 s (hier 350 s).
+
+## Landende Tiere und Auflösungsliste (30.12.2026)
+
+- Reihenfolge: `TickGuests` läuft in `Sim` vor `Travel`, also bevor `jump`, `use` und `tap` zurückgesetzt werden. `LandBlend` hängt am Ende von `BirdMood` und gilt damit für Simulation und Bild. Sitzende Vögel zeichnet `DrawLanded` nach der Figur aus `torsoMatrix` und `ropeHands`, `DrawBirds` überspringt sie.
+- Eine neue Spieleraktion, die die Tiere aufscheuchen soll, in `LandScare` (`Creatures/Fernlicht.Landing.cs`) eintragen.
+- Glühwürmchen nutzen das vorhandene Modell `firefly`, neue Modelle gibt es nicht. Die Verteilung nutzt kein `Rand`.
+- Offene Auflösungsliste: Menükennung 72, `DropNumber` schließt sie mit.
+- Prüfungen in `Editor/FernLand.cs`, ohne `-nographics`: `FernGear.CheckLandAlone` (Landen, Aufscheuchen, Liste) und `FernGear.ShowLandAlone` (Bilder nach `FERN_OUT`).

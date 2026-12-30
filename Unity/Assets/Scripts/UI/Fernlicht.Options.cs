@@ -31,6 +31,11 @@ public sealed partial class Fernlicht
             DrawNumberEntry(escapeScale);
             return;
         }
+        if (resolutionOpen && escapePage == OptionPages.Length - 1)
+        {
+            DrawResolutionList(escapeScale);
+            return;
+        }
         Rect window = Place(900, 690, escapeScale, new Vector2(.5f, .5f));
         DrawWindow(window, Txt("menu.paused"));
         for (int i = 0; i < optionTabs.Length; i++)

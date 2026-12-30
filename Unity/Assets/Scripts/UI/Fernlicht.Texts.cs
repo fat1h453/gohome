@@ -803,7 +803,6 @@ public sealed partial class Fernlicht
         ("options.resetGraphics", TextOptions, "Reset graphics", "Reset graphics"),
         // Zahleneingabe
         ("number.range", TextMenus, "Number entry: limits, {0} and {1}", "Allowed: {0} to {1}"),
-        ("number.width", TextMenus, "Number entry: resolution", "(width)"),
         ("number.unlimited", TextMenus, "Number entry: frame limit", "(0 = unlimited)"),
         ("number.sign", TextMenus, "Number entry: sign", "+ / -"),
         ("number.delete", TextMenus, "Number entry: delete", "Del"),

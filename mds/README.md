@@ -41,6 +41,12 @@ planet scenes, UFO, butterfly terminal, diamond, turtle shield, dragonfly,
 flight camera, cell flight and the car planet. 135 more tuning controls
 belong to them, starting with the page Wreck and Flight.
 
+In the friendly jungle, stand still for a few seconds and parrots land on you,
+joined by fireflies at night. Walking and crouching keeps them there, anything
+else sends them off. The resolution on the Graphics page is now a drop-down
+list. Both are in the source but not in Game-Build; the fix for the dark
+picture after a resolution change is untested.
+
 The current request is [[KI-PLAN]]. Each of its eleven items has its own
 section in that file, which names its execution model (Sonnet for logic, Opus for
 models) and its acceptance check on the Steam Deck. The Android build is left

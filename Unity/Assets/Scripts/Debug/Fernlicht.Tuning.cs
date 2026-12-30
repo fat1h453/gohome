@@ -660,7 +660,8 @@ public sealed partial class Fernlicht
         public float elfWingBeat = 7; // Flügelschläge je Sekunde
         public float elfWingSize = 1; // Größe der Feenflügel
         public float elfDust = 1; // Feenstaub hinter ihnen, 0 = keiner
-        public float elfWarmth = 1.2f; // so viel Leben gibt die Wärme je Sekunde
+        public float elfClimate = 0.18f; // Klimaschaden je Sekunde, solange die Elfen wärmen (wie Dschungel)
+        public float elfHeal = 0; // Heilung durch die Wärme je Sekunde, 0 = keine
         public float elfVolume = 1;
         public float inventorSize = 1.12f; // Erfinder-Affe: Größe
         public float realmLight = 1; // Ritteruniversum: Helligkeit, dort ist immer Tag

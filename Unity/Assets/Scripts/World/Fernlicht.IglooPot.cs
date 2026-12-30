@@ -78,11 +78,27 @@ public sealed partial class Fernlicht
             return;
         // Je hungriger, desto öfter
         growlTimer = cfg.growlEvery * Lerp(1.6f, .5f, Sat(cfg.inuitHunger));
+        growlAt = clock; // er fasst sich an den Bauch, auch wenn der Ton abgestellt ist
         if (cfg.growlVolume <= 0)
             return;
         Vector3 host = HostAt();
         SoundAt(StomachClip, cfg.growlVolume, host.x, host.y + 1, host.z);
     }
+
+    float growlAt = -99; // Uhr beim letzten Magenknurren
+
+    /// <summary>Bauchschmerzen beim Knurren, 0 bis 1: Er greift schnell hin, reibt und lässt langsam los.</summary>
+    float BellyAche()
+    {
+        if (cfg.inuitHunger <= 0 || !InuitHungry || !InuitHome || inPodNpc || dialog != 0)
+            return 0;
+        float t = clock - growlAt,
+            hold = Max(.5f, cfg.acheTime);
+        return t < 0 || t > hold ? 0 : Smooth01(Sat(t / .35f)) * Smooth01(Sat((hold - t) / .6f));
+    }
+
+    /// <summary>Hungriges Gesicht, solange er auf den Fisch wartet.</summary>
+    bool HungryFace => cfg.hungryFace > .5f && cfg.inuitHunger > 0 && InuitHungry && !inPodNpc && meshes.ContainsKey("head2Hungry");
 
     /// <summary>Kochtopf, Display, Feuersteine und Feuer.</summary>
     void DrawIglooPot()
@@ -146,6 +162,7 @@ public sealed partial class Fernlicht
             strike[i] = Mathf.Clamp(click + whoosh, -1, 1) * Sat((.28f - t) * 40);
         }
         AddClip(FlintClip, strike, rate);
+        MakeLaserSound();
     }
 
     void AddClip(string id, float[] data, int rate)

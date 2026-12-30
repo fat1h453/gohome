@@ -40,6 +40,7 @@ public sealed partial class Fernlicht
         debugOpen ? (Searching ? 99 : 100 + toolPage)
         : characterEditorOpen ? (launchTime < 0 ? 50 : 51)
         : numberOpen ? 71
+        : resolutionOpen ? 72
         : hudEditing ? 60
         : quitAsk ? 70
         : state * 10 + (state == StatePaused ? escapePage : 0);
@@ -126,6 +127,12 @@ public sealed partial class Fernlicht
         if (numberOpen)
         {
             CancelNumber();
+            return true;
+        }
+        if (resolutionOpen)
+        {
+            CloseResolutionList();
+            Sound("uiBack", .5f);
             return true;
         }
         if (quitAsk)

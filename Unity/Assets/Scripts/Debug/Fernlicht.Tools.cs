@@ -906,7 +906,8 @@ public sealed partial class Fernlicht
             Cfg(PageElves, nameof(Tuning.elfWingBeat), "Fairy wings: beats", "/s", .5f, 16),
             Cfg(PageElves, nameof(Tuning.elfWingSize), "Fairy wings: size", "x", .3f, 2),
             Cfg(PageElves, nameof(Tuning.elfDust), "Fairy dust", "x", 0, 2),
-            Cfg(PageElves, nameof(Tuning.elfWarmth), "Fire elephant: warmth", "HP/s", 0, 20),
+            Cfg(PageElves, nameof(Tuning.elfClimate), "Climate damage with the elves", "HP/s", 0, 4),
+            Cfg(PageElves, nameof(Tuning.elfHeal), "Fire elephant: healing", "HP/s", 0, 20),
             Cfg(PageElves, nameof(Tuning.elfVolume), "Elves volume", "x", 0, 2),
             Cfg(PageElves, nameof(Tuning.emberTrunk), "Fire elephant: trunk length", "x", .5f, 3),
             Cfg(PageElves, nameof(Tuning.emberJet), "Fire elephant: jet of fire", "x", 0, 3),
@@ -1601,6 +1602,8 @@ public sealed partial class Fernlicht
         list.AddRange(PotTools());
         list.AddRange(BikeTools());
         list.AddRange(DialTools());
+        list.AddRange(LandTools());
+        list.AddRange(DropTools());
         list.AddRange(WorldTools());
         list.AddRange(SkyTools());
         foreach (AnimalTuning animal in animalTunings)

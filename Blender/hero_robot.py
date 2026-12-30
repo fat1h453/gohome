@@ -552,5 +552,52 @@ def torn_upper():
         a=tau*k/5;y,z=.13*cos(a),.13*sin(a);l=rng.uniform(.25,.42);P=smooth([(-.88,y,z),(-1.08,y*1.2,z*1.2),(-1.10-l*.6,y*1.4-.05,z*1.5),(-1.12-l,y*1.3-.16,z*1.8)],4)
         m.tube(P,.019,c_,7);m.tube([P[-1],P[-1]+V((-.05,-.02,.01))],lambda t:.010*(1-.7*t),COP,6)
     return m
+# --- Abbruchknopf "Cancel expedition" im Figureneditor. Ursprung beider Teile: Mitte der Fassung in Hoehe ihrer Front (z=0)
+CANCEL=(1.32,.50)          # halbe Aussenmasse der Fassung
+CANCEL_CAP=(1.07,.345)     # halbe Aussenmasse der Taste
+CANCEL_FLAT=(.995,.278)    # halbe Masse der ruhigen Flaeche fuer die Schrift
+CANCEL_PUSH=.07            # so weit laesst sich die Taste entlang -z eindruecken
+def rrect(w,h,r,z,n=7):
+    """Rechteck mit runden Ecken, gegen den Uhrzeigersinn von vorne gesehen, je Ecke n+1 Punkte"""
+    return [(sx*(w-r)+r*cos(a0+pi/2*k/n),sy*(h-r)+r*sin(a0+pi/2*k/n),z) for sx,sy,a0 in((1,1,0),(-1,1,pi/2),(-1,-1,pi),(1,-1,3*pi/2)) for k in range(n+1)]
+def cancelbase():
+    """Fassung: tuerkises Gehaeuse mit Goldwulst, cremefarbener Rahmen, Kupferlippe, dunkler Schacht bis z=-.225"""
+    m=Mo("cancelBase");W,H=CANCEL;w,h=CANCEL_CAP;R=.17
+    f=lambda d,z:rrect(W-d,H-d,R-d*.6,z)
+    m.loft([f(.050,-.245),f(.022,-.220),f(.016,-.100)],lambda j,i,p:TED if j==0 else TE)
+    m.loft([f(.016,-.104),f(.004,-.096),f(0,-.080),f(.004,-.064),f(.016,-.056)],GO,(0,0))
+    m.loft([f(.014,-.060),f(.016,-.034),f(.028,-.012),f(.046,0),rrect(w+.044,h+.044,.128,0)],lambda j,i,p:mx(CR,ARDD,.18) if j==0 else CR,(0,0))
+    g=lambda d,z:rrect(w+d,h+d,.095+d*.8,z)
+    m.loft([g(.050,-.004),g(.047,.014),g(.036,.022),g(.025,.016),g(.020,.0),g(.020,-.030)],lambda j,i,p:COPD if j in(0,5) else COP,(0,0))
+    m.loft([g(.020,-.026),g(.018,-.225)],lambda j,i,p:JOD if j==0 else SOOT,(0,1))
+    # Warnstreifen an beiden Enden: dunkles Schild, darauf schraege gelbe Balken
+    x0,x1,y1,b=1.140,1.262,.262,.052
+    for s in(-1,1):
+        m.rbox((s*(x0+x1)/2,0,.001),(x1-x0,y1*2,.014),.005,SOOT,4)
+        u0,u1=x0+.010,x1-.010;l=y1-.012;N=5;step=2*l/N;sl=.60*(u1-u0)
+        for k in range(N):
+            c=-l+step*(k+.5);P=[(u0,c-b/2-sl/2),(u1,c-b/2+sl/2),(u1,c+b/2+sl/2),(u0,c+b/2-sl/2)]
+            P=[(x,max(-l,min(l,y))) for x,y in P]
+            if s<0:P=[(-x,y) for x,y in P][::-1]
+            plate(m,P,.004,.014,.004,(246,186,62))
+    # vier Eckschrauben mit Schlitz, kleine Nieten auf den langen Seiten
+    for sx in(-1,1):
+        for sy in(-1,1):
+            c=V((sx*1.196,sy*.376,0));m.lathe(c,(0,0,1),[(-.004,.054),(.004,.054),(.007,.047)],ARDD,40)
+            m.lathe(c,(0,0,1),[(.002,.042),(.014,.042),(.022,.034),(.025,.018),(.0255,.002)],CH,40)
+            m.rbox(c+V((0,0,.0235)),(.060,.012,.008),.003,SOOT,3,RZ(.6*sx*sy+.3*sx))
+        for x in(.36,.80):
+            for sy in(-1,1):m.lathe((sx*x,sy*.424,0),(0,0,1),[(-.004,.018),(.005,.017),(.010,.010),(.011,.001)],GO,24)
+    return m
+def cancelcap():
+    """Dunkelrote Taste: runde Schulter, vorne eine fast ebene Flaeche (Woelbung 5 mm) fuer die Schrift"""
+    m=Mo("cancelCap");w,h=CANCEL_CAP;fw,fh=CANCEL_FLAT;z0,z1=.026,.088;rows=[(rrect(w,h,.095,-.135),0),(rrect(w,h,.095,z0),0)]
+    for k in range(1,7):
+        a=pi/2*k/6;d=1-cos(a);rows.append((rrect(w-(w-fw)*d,h-(h-fh)*d,.095-.030*d,z0+(z1-z0)*sin(a)),k))
+    for q,z in((.72,.0910),(.40,.0925),(.01,.0930)):rows.append((rrect(fw*q,fh*q,.065*q,z),6))
+    SIDE,EDGE,FACE=(92,20,20),(176,44,36),(138,28,26)
+    # Die Schulter ist zur Kante hin heller, die Schriftflaeche einfarbig
+    m.loft([r for r,_ in rows],lambda j,i,p:mx(SIDE,EDGE,rows[j][1]/3) if rows[j][1]<=3 else mx(EDGE,FACE,(rows[j][1]-3)/3))
+    return m
 def build():
-    return [coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button(),spray(),spraybody(),spraycap(),sprayhead(),bothandgrip(),bothandgrip(True),shearbase(),shearblade(1,"barberBladeA"),shearblade(-1,"barberBladeB"),comb(),trimmer(),razor(),foam(),puff()]
+    return [cancelbase(),cancelcap(),coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button(),spray(),spraybody(),spraycap(),sprayhead(),bothandgrip(),bothandgrip(True),shearbase(),shearblade(1,"barberBladeA"),shearblade(-1,"barberBladeB"),comb(),trimmer(),razor(),foam(),puff()]

@@ -12,6 +12,7 @@ public sealed partial class Fernlicht
     // Grenzen der einfachen Grafik in Metern. Der Nebel verdeckt ohnehin fast alles jenseits von 60 bis 90 m
     const float LiteDetail = 26, // ab hier das Fernmodell
         LiteShadowModel = 9,
+        LiteFlightDetail = 200, // volle Stufe aus der Luft
         LiteShadow = 26,
         LiteProps = 80,
         LiteGrass = 40,

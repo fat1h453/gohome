@@ -20,6 +20,7 @@ public sealed partial class Fernlicht
         public Matrix4x4 matrix; // Lage fester Objekte, wird beim ersten Zeichnen berechnet
         public Batch batch; // gemerkter Stapel, siehe AddToBatch
         public string batchId; // Modellname, für den er gilt
+        public int fineFlight; // Flug, in dem er schon in voller Stufe zu sehen war, siehe HighView
     }
 
     class Animal

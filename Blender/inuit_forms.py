@@ -118,9 +118,15 @@ def skin_z(x,y):
     r=min(1,hypot(x/FX,(y-FC)/FY));z=cr([(0,.168),(.38,.165),(.69,.148),(.89,.113),(.97,.066),(1,0)],r)[0]
     A=abs(x);g=lambda cx,cy,sx,sy:exp(-((A-cx)/sx)**2-((y-cy)/sy)**2)
     return z-.010*g(.078,.022,.036,.030)+.005*g(.070,.092,.050,.018)+.008*g(.112,-.058,.042,.034)+.006*g(0,-.100,.052,.030)+.009*g(0,-.165,.045,.028)-.004*g(0,-.140,.035,.010)
-def head(name="head2",sad=False):
-    """sad: das leidvolle Gesicht in der Eiszelle, mit hochgezogenen Brauen, offenem Mund und Traenen"""
-    m=Mo(name)
+def head(name="head2",sad=False,hungry=False):
+    """sad: das leidvolle Gesicht in der Eiszelle, mit hochgezogenen Brauen, offenem Mund und Traenen.
+    hungry: Bauchschmerzen, mit hohlen Wangen, schweren Lidern, verkniffenen Brauen, haengendem Mund und Zungenspitze"""
+    m=Mo(name);skin_z=globals()["skin_z"]
+    if hungry:
+        flat=skin_z
+        def skin_z(x,y):
+            g=lambda cx,cy,sx,sy:exp(-((abs(x)-cx)/sx)**2-((y-cy)/sy)**2)
+            return flat(x,y)-.034*g(.122,-.092,.036,.046)+.010*g(.120,-.026,.038,.018)-.004*g(.078,-.022,.034,.014)
     # Kapuze: hinten rund, vorne offen, gepolsterte Bahnen zwischen den Naehten
     KEY=[(-.330,.085,.115),(-.312,.140,.165),(-.28,.190,.220),(-.18,.250,.285),(-.05,.272,.310),(.07,.262,.295)];SEAM=(-.33,-.255,-.150,-.045,.07)
     def hood(a,z,off=0):
@@ -140,6 +146,9 @@ def head(name="head2",sad=False):
     def tint(j,i,p):
         x,y,z=p;b=exp(-((abs(x)-.116)**2/.0014+(y+.062)**2/.0009));c=mx(SKIN,WARM,.30*max(0,min(1,(-.07-y)/.10)))
         c=mx(c,(212,104,86),(.45 if sad else .95)*b);c=mx(c,(140,86,64),.45*exp(-((abs(x)-.078)**2/.0016+(y-.022)**2/.0016)))
+        if hungry:  # fahl, Schatten in den hohlen Wangen und unter den Augen
+            g=lambda cx,cy,sx,sy:exp(-((abs(x)-cx)/sx)**2-((y-cy)/sy)**2)
+            c=mx(mx(SKIN,(186,146,112),.45),(104,60,48),min(.85,.80*g(.124,-.094,.030,.044)+.55*g(.078,-.022,.040,.016)+.35*g(.078,.026,.044,.034)))
         return mx(c,(120,74,56),.55*max(0,min(1,(hypot(x/FX,(y-FC)/FY)-.80)/.2)))
     m.loft([[(FX*r*sin(tau*i/n),FC+FY*r*cos(tau*i/n),skin_z(FX*r*sin(tau*i/n),FC+FY*r*cos(tau*i/n))) for i in range(n)] for r in R],tint,(0,1))
     def on(x,y,o=0):
@@ -155,22 +164,32 @@ def head(name="head2",sad=False):
             rr.append(r)
         m.loft(rr,col)
     def stroke(pts,r,c,o=.002,flat=.7,n=9,sm=4):m.tube([on(p.x,p.y,o) for p in smooth([(a,b,0) for a,b in pts],sm)],r,c,n,flat,up=(0,0,1))
-    ex,ey,rx=.079,.021,.0350;U,D=(.0270,.0270) if sad else (.0385,.0290);FOLD=(122,76,58)
+    ex,ey,rx=.079,.021,.0350;U,D=(.0270,.0270) if sad else (.0060,.0250) if hungry else (.0385,.0290);FOLD=(122,76,58)
     for s in(-1,1):
         # Augen: dunkel und freundlich, mit Lidstrich, Glanzpunkt und Lachfalten
         bow=lambda x:max(0,1-min(1,abs(x-s*ex)/rx)**2.2)**.65;out=lambda x:(x*s-ex)/rx
-        hi=lambda x:ey+U*bow(x)-(.0120 if sad else .0010)*out(x);lo=lambda x:ey-D*bow(x)-(.0120 if sad else .0010)*out(x)
+        tip=.0120 if sad else .0080 if hungry else .0010;hi=lambda x:ey+U*bow(x)-tip*out(x);lo=lambda x:ey-D*bow(x)-tip*out(x)
         X=[s*ex+rx*(i/7-1) for i in range(15)]
         grid(X,lo,hi,lambda u,v:.0020+.0075*sqrt(max(0,1-u*u)),(238,234,225))
-        clip=lambda x,y:max(lo(x)+.0005,min(hi(x)-.0005,y));cx,cy=s*(ex-.003),ey+(-.001 if sad else .002)
+        clip=lambda x,y:max(lo(x)+.0005,min(hi(x)-.0005,y));cx,cy=s*(ex-.003),ey+(-.001 if sad else -.007 if hungry else .002)
         for r,o,c,dy in((.0262,.0100,(34,20,19),0),(.0232,.0108,(70,39,29),0),(.0160,.0114,(108,62,40),-.009),(.0150,.0121,(20,13,15),.001)):dome(cx,cy+dy,r,r*1.16,o-.001,o+.0006,c,22,clip)
-        dome(cx+.0085,cy+.0100,.0066,.0070,.0130,.0142,(255,255,255),12,clip);dome(cx-.0080,cy-.0110,.0032,.0032,.0130,.0138,(214,196,184),9,clip)
+        dome(cx+.0085,cy+(.0040 if hungry else .0100),.0066,.0070,.0130,.0142,(255,255,255),12,clip);dome(cx-.0080,cy-.0110,.0032,.0032,.0130,.0138,(214,196,184),9,clip)
         N_=lambda F,dy,a=-1,b=1,k=8:[(s*ex+rx*s*(a+(b-a)*i/k),F(s*ex+rx*s*(a+(b-a)*i/k)*.999)+dy) for i in range(k+1)]
         stroke(N_(hi,.0050),lambda t:(.0078 if sad else .0056)*(.55+.45*sin(pi*t)),mx(SKIN,WARM,.35),.0058,.75)
         stroke(N_(hi,.0135 if sad else .0110),lambda t:.0018*sin(pi*t)+.0004,FOLD,.0020)
         stroke(N_(hi,0),lambda t:.0024+.0022*sin(pi*t**.8),HAIR,.0092)
         stroke(N_(lo,-.0014),lambda t:.0008+.0012*sin(pi*t),mx(SKIN,HAIR,.35),.0055)
-        if sad:
+        if hungry:
+            # schweres Oberlid bis ueber die halbe Iris, Lidfalte darueber, Traenensack
+            top=lambda x:ey+.0360*bow(x)-tip*out(x)
+            grid(X,lambda x:hi(x)-.0004,top,lambda u,v:.0010+.0135*sqrt(max(0,1-u*u))*sqrt(max(0,1-max(0,v*.5+.5)**2.4)),lambda j,i,p:mx((168,118,90),(128,80,62),j/6),6)
+            stroke(N_(hi,-.0006),lambda t:.0030+.0026*sin(pi*t**.8),HAIR,.0135)
+            stroke(N_(top,.0010),lambda t:.0026*sin(pi*t)+.0005,FOLD,.0022)
+            for k in(0,1):stroke([(s*(ex-.030),ey-.032-.012*k),(s*(ex-.002),ey-.044-.013*k),(s*(ex+.030),ey-.036-.012*k)],lambda t:.0026*sin(pi*t)+.0003,(104,62,50),.0012)
+            # Falte von der Nase am Mund vorbei, Kante des Jochbeins
+            stroke([(s*.036,-.036),(s*.062,-.066),(s*.076,-.102),(s*.074,-.134)],lambda t:.0036*sin(pi*t)+.0006,(104,62,50),.0012)
+            stroke([(s*.150,-.040),(s*.126,-.056),(s*.104,-.086)],lambda t:.0034*sin(pi*t)+.0004,(104,62,50),.0008)
+        elif sad:
             # Falten unter den Augen, Traenen auf den Wangen
             for k in(0,1):stroke([(s*(ex-.028),ey-.036-.010*k),(s*ex,ey-.046-.011*k),(s*(ex+.026),ey-.044-.010*k)],lambda t:.0018*sin(pi*t)+.0003,FOLD,.0012)
             stroke([(s*.084,-.012),(s*.092,-.050),(s*.091,-.090),(s*.086,-.124)],lambda t:.0030+.0016*t,(158,205,226),.0010,.5)
@@ -180,7 +199,7 @@ def head(name="head2",sad=False):
             stroke([(s*(ex-.026),ey-.034),(s*ex,ey-.040),(s*(ex+.027),ey-.032)],lambda t:.0015*sin(pi*t)+.0003,FOLD,.0010)
             for dy,l in((.010,.017),(-.004,.016)):stroke([(s*(ex+rx+.006),ey+dy*.7),(s*(ex+rx+.006+l),ey+dy*1.7)],lambda t:.0018*(1-.8*t),FOLD,.0008,sm=3)
         # Brauen, etwas ergraut, aus einzelnen Haarstrichen
-        P=smooth([(x,y,0) for x,y in (((.026,.118),(.062,.104),(.096,.082),(.126,.052)) if sad else ((.036,.082),(.064,.099),(.096,.101),(.126,.080)))],4);L=len(P)-1
+        P=smooth([(x,y,0) for x,y in (((.026,.118),(.062,.104),(.096,.082),(.126,.052)) if sad else ((.017,.120),(.044,.112),(.082,.082),(.128,.066)) if hungry else ((.036,.082),(.064,.099),(.096,.101),(.126,.080)))],4);L=len(P)-1
         m.tube([on(s*p.x,p.y,.004) for p in P],lambda t:.0122*(1-.62*t**2),(62,55,60),10,.55,up=(0,0,1))
         for k in range(1,L,1):
             p,q=P[k],P[min(L,k+2)];h=(-1)**k*.0035;m.tube([on(s*p.x,p.y+h-.002,.0085),on(s*(q.x+.003),q.y+h*1.5+.003,.0070)],lambda t:.0026*(1-.7*t),(104,96,99) if k%3==0 else (78,71,76),6)
@@ -198,6 +217,18 @@ def head(name="head2",sad=False):
         for s in(-1,1):stroke([(s*.040,-.082),(s*.055,-.100),(s*.062,-.122)],lambda t:.0030*sin(pi*t)+.0008,FOLD,.0020)
         for y,w in((.128,.040),(.146,.030)):stroke([(-w,y-.007),(-w*.4,y+.002),(0,y-.004),(w*.4,y+.002),(w,y-.007)],lambda t:.0020*sin(pi*t)+.0004,FOLD,.0010)
         for s in(-1,1):stroke([(s*.010,.100),(s*.007,.084),(s*.011,.070)],lambda t:.0020*sin(pi*t)+.0004,FOLD,.0010)
+    elif hungry:  # leicht offen, Mundwinkel haengen, Zungenspitze liegt auf der Unterlippe
+        MW=.050;X=[MW*(i/9-1) for i in range(19)];q=lambda x:min(1,abs(x)/MW)
+        up_=lambda x:-.0790-.0310*q(x)**1.9;lo_=lambda x:-.1090-.0010*q(x)**2;lo_=lambda x,l=lo_:min(up_(x),l(x))
+        grid(X,lo_,up_,lambda u,v:.0040,(58,18,20),4)
+        grid([.030*(i/5-1) for i in range(11)],lambda x:up_(x)-.0060,lambda x:up_(x)+.0005,lambda u,v:.0056,(226,216,196),2)
+        stroke([(x,up_(x)+.0020) for x in X[::2]],lambda t:.0026+.0036*sin(pi*t),mx(SKIN,LIP,.75),.0042,sm=2)
+        stroke([(x,lo_(x)-.0020) for x in X[::2]],lambda t:.0024+.0050*sin(pi*t),LIP,.0042,sm=2)
+        dome(.007,-.1090,.0190,.0155,.0085,.0150,(214,92,92),22);stroke([(.007,-.099),(.007,-.108),(.0072,-.116)],lambda t:.0016*(1-.6*t),(160,54,60),.0150,sm=3)
+        for s in(-1,1):stroke([(s*.049,-.106),(s*.058,-.118),(s*.061,-.134)],lambda t:.0034*sin(pi*t)+.0008,(104,62,50),.0020)
+        # Stirn: Querfalten steigen zur Mitte, zwei tiefe Falten zwischen den Brauen
+        for y,w in((.136,.050),(.154,.036)):stroke([(-w,y-.012),(-w*.4,y),(0,y+.003),(w*.4,y),(w,y-.012)],lambda t:.0026*sin(pi*t)+.0004,(104,62,50),.0010)
+        for s in(-1,1):stroke([(s*.006,.112),(s*.004,.092),(s*.010,.070)],lambda t:.0030*sin(pi*t)+.0004,(104,62,50),.0010)
     else:
         MW=.058;mid=lambda x:-.103+.021*(abs(x)/MW)**1.7;X=[MW*(i/9-1) for i in range(19)]
         grid(X,mid,lambda x:mid(x)+.0070*(1-abs(x/MW)**1.5)*(1-.25*exp(-(x/.009)**2)),lambda u,v:.0006+.0034*(1-u*u)*(1-(v*.5+.1)**2),mx(SKIN,LIP,.75),3)
@@ -232,6 +263,7 @@ def head(name="head2",sad=False):
         ribbon(m,[arc(s*1.10,0,.004)]+[hood(s*(.62+2.52*t),.045-.285*sin(t*pi/2),.0125) for t in(i/28 for i in range(29))],.0125,LEA,(s*.8,.6,0),.35)
     return finish(m,3+sad,.035)
 def head_sad():return head("head2Sad",True)
+def head_hungry():return head("head2Hungry",hungry=True)
 
 
 # --- Glieder ---

@@ -63,7 +63,7 @@ public sealed partial class Fernlicht
     /// <summary>Verwirft Fenster und Eingabe, wenn das Menü schließt.</summary>
     void DropNumber()
     {
-        numberOpen = false;
+        numberOpen = resolutionOpen = false;
         numberDone = null;
         numberReturn = -1;
     }

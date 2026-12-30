@@ -286,6 +286,18 @@ Verteidigung des Lagers und Schlaf des Inuit.
 | Hunger level, 0 = full | Hungerstufe, bestimmt wie oft der Magen knurrt | 0 bis 1 | 0,7 |
 | Stomach growls every | Mittlerer Abstand des Magenknurrens | 3 bis 60 s | 11 |
 | Stomach growl volume | Lautstärke des Knurrens | 0 bis 1,5 x | 0,8 |
+| Hungry face | Hungriges Gesicht (`head2Hungry`), bis er den Fisch hat | aus / an | an |
+| Hunched with hunger | So weit steht er vor Hunger vorgebeugt | 0 bis 0,3 rad | 0,06 |
+| Hand on belly while growling | So lange hält er sich beim Knurren den Bauch | 0,5 bis 10 s | 3,2 |
+| Cramp: extra hunch | Zusätzliches Krümmen dabei | 0 bis 0,5 rad | 0,2 |
+| Rubbing speed | Tempo, mit dem die freie Hand reibt | 0 bis 15 | 6 |
+| Hand on belly: height | Höhe der Hand am Bauch | −0,1 bis 0,35 m | 0,13 |
+| Hand on belly: forward | Abstand der Hand nach vorne | 0,05 bis 0,45 m | 0,24 |
+| Laser pistol volume | Lautstärke seiner Schüsse (Regler „effects“ gilt zusätzlich) | 0 bis 1,5 x | 0,75 |
+| Laser pistol pitch | Tonhöhe des Schusses | 0,5 bis 2 x | 1 |
+| Laser pistol shot length | Dauer des Schusses | 0,08 bis 0,6 s | 0,26 |
+| Laser pistol audible up to | Hörweite | 5 bis 90 m | 45 |
+| Laser pistol on the ice dragon | Stärke beim Ritt auf dem Eisdrachen | 0 bis 1,5 x | 0,5 |
 
 ### Breathing Canisters
 
@@ -1051,7 +1063,8 @@ Elfen, die im Winterbiom mitfliegen.
 | Fairy wings: beats | Flügelschläge je Sekunde | 0,5 bis 16 /s | 7 |
 | Fairy wings: size | Größe der Feenflügel | 0,3 bis 2 x | 1 |
 | Fairy dust | Feenstaub hinter ihnen, 0 = keiner | 0 bis 2 x | 1 |
-| Fire elephant: warmth | So viel Leben gibt die Wärme je Sekunde | 0 bis 20 HP/s | 1,2 |
+| Climate damage with the elves | Lebensverlust je Sekunde in Winterkleidung, solange die Elfen wärmen (wie Dschungel) | 0 bis 4 HP/s | 0,18 |
+| Fire elephant: healing | Heilung durch ihre Wärme, 0 = keine | 0 bis 20 HP/s | 0 |
 | Elves volume | Lautstärke der Elfen | 0 bis 2 x | 1 |
 | Fire elephant: trunk length | Feuerelefanten: Länge der Rüssel | 0,5 bis 3 x | 2,2 |
 | Fire elephant: jet of fire | Stärke des Feuer- und Wärmestrahls auf die Figur | 0 bis 3 x | 1 |
@@ -2034,6 +2047,7 @@ Feuer am Wrack, Beben, Sicht und Verhalten im Flug.
 | Quake for the robot dragonfly too | Beben auch bei der Roboterlibelle | aus / an | aus |
 | Stable view from the air | Stabile Darstellung der Welt aus der Höhe | aus / an | an |
 | Plants and rocks seen from the air | Sichtweite für Pflanzen und Felsen im Flug | 80 bis 440 m | 300 |
+| Full detail seen from the air | Bis hier volle Detailstufe im Flug. Einmal volle Stufe bleibt bis zur Landung. Mit „Lite graphics“ höchstens 200 m | 70 bis 440 m | 320 |
 | Grass seen from the air | Sichtweite für Gras im Flug | 0 bis 200 m | 95 |
 | Small scenery seen from the air | Sichtweite für kleine Dekoration im Flug | 40 bis 300 m | 170 |
 | Animals seen from the air | Sichtweite für Tiere im Flug | 40 bis 250 m | 130 |
@@ -2372,7 +2386,13 @@ Bühne des Kapselroboters im Figureneditor.
 | Straightens up when it runs | So schnell dreht sich der Roboter beim Laufen gerade | 0,5 bis 30 x | 6 |
 | Character screen: action music | Lautstärke der Actionmusik im Figureneditor (`score7.wav`) | 0 bis 2 x | 1 |
 | Cancel expedition: confirm within | Zeit für den zweiten Druck auf den Abbruchknopf | 0 bis 10 s | 3 |
-| Cancel button brightness | Helligkeit des dunkelroten Knopfs | 0,1 bis 1 | 0,42 |
+| Cancel button brightness | Helligkeit der roten Taste | 0,3 bis 1,8 | 1 |
+| Cancel button tilt | Neigung des modellierten Knopfs | 0 bis 35° | 14 |
+| Cancel button travel | Hub beim Drücken (Modellmaß) | 0 bis 0,25 | 0,06 |
+| Cancel button text size | Schrift auf der Taste | 9 bis 22 | 15 |
+| Arms stay out of the body | Arme des Roboters weichen seinem Rumpf aus | aus / an | an |
+| Arm clearance to the body | Zusätzlicher Abstand zur Hülle | 0 bis 0,2 m | 0 |
+| Arms may extend up to | So weit fahren die Armteile dafür aus | 1 bis 2,2 x | 2 |
 | Run bob | Auf und Ab des Rumpfs beim Laufen | 0 bis 0,2 m | 0,05 |
 | Spray wrist swing | Handgelenk beim Sprühen | 0 bis 1 rad | 0,3 |
 | Grip around the paint can | Griff der linken Hand um die Farbdose: 0 offen, 1 Faust | 0 bis 1 | 0,75 |
@@ -3995,3 +4015,40 @@ Schwebender Kochtopf neben dem Iglu mit zwei Feuersteinen und Feuer.
 | Strikes audible up to | Hörweite | 0 bis 40 m | 14 |
 | Fire size | Größe des Feuers, 0 = aus | 0 bis 2 x | 0,45 |
 | Fire burst fades in | Abklingzeit des Ausbruchs | 0,05 bis 2 s | 0,45 |
+
+## Regler · Landende Tiere und Auflösungsliste (30.12.2026)
+
+Seite **Jungle**, alle Einträge beginnen mit „Landing:“.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Landing: animals land on you | Landen an oder aus | 0 oder 1 | 1 |
+| Landing: stand still for | Stillstand bis zur ersten Landung | 0,5 bis 60 s | 6 |
+| Landing: pause between parrots | Abstand zwischen zwei Papageien | 0 bis 5 s | 0,7 |
+| Landing: flight to you | Dauer des Anflugs | 0,2 bis 5 s | 1,6 |
+| Landing: flight away | Dauer des Abflugs | 0,2 bis 5 s | 0,9 |
+| Landing: arc height | Bogen nach oben beim An- und Abflug | 0 bis 2 m | 0,5 |
+| Landing: parrots | Anzahl Papageien | 0 bis 7 | 7 |
+| Landing: parrots also at night | Papageien landen auch nachts | 0 oder 1 | 1 |
+| Landing: parrot size | Größe sitzender Papageien | 0,2 bis 1,5 x | 0,55 |
+| Landing: parrot seat height | Abstand Vogelmitte zum Sitzplatz (bei Größe 1) | 0 bis 0,5 m | 0,2 |
+| Landing: head seat | Höhe des Sitzplatzes auf dem Kopf | 0,7 bis 1,4 m | 0,99 |
+| Landing: shoulder seats outward | Schulterplätze nach außen | -0,1 bis 0,3 m | 0,04 |
+| Landing: parrot volume | Ruf beim Landen und Abheben, mal Dschungellautstärke | 0 bis 2 x | 0,35 |
+| Landing: fireflies at night | Anzahl Glühwürmchen | 0 bis 40 | 16 |
+| Landing: pause between fireflies | Abstand zwischen zwei Glühwürmchen | 0 bis 2 s | 0,15 |
+| Landing: firefly size | Größe | 0,1 bis 2 x | 1 |
+| Landing: firefly blink | Stärke des Blinkens | 0 bis 1 | 0,45 |
+| Landing: fireflies come from | Entfernung, aus der sie anschwirren | 0 bis 6 m | 1,8 |
+
+Seite **Menus**, alle Einträge beginnen mit „Resolution list:“.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Resolution list: width | Breite von Feld und Liste | 180 bis 420 px | 250 |
+| Resolution list: height | Sichtbare Höhe, darunter wird gescrollt | 120 bis 420 px | 400 |
+| Resolution list: row height | Zeilenhöhe | 32 bis 64 px | 44 |
+| Resolution list: text size | Schriftgröße | 12 bis 26 px | 19 |
+| Resolution list: unfold time | Aufklappen, 0 = sofort | 0 bis 1 s | 0,15 |
+
+Die Auflösung hat keine Zahleneingabe mehr, der Text `number.width` ist entfallen. Neue Spieltexte gibt es nicht.

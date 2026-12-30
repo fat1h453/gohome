@@ -209,6 +209,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         TickWreckSound();
         TickFling(dt);
         TickVisitView(dt);
+        TickGuests(dt);
         if (Visiting)
             TickVisit(dt);
         else
@@ -663,6 +664,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             RebuildWorld(seed);
         }
         float dt = Time.unscaledDeltaTime;
+        WatchScreen();
         if (screenSettle > 0)
         {
             screenSettle -= dt;

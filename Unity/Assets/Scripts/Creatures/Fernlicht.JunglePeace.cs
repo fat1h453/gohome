@@ -701,6 +701,7 @@ public sealed partial class Fernlicht
                 Curve(birdSleep)
             );
         }
+        LandBlend(i, bird);
     }
 
     void BlendBird(Animal bird, Vector3 goal, float heading, float part)

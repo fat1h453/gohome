@@ -13,6 +13,7 @@ public sealed partial class Fernlicht
         public float quakeFly = 0f;
         public float flightStable = 1f;
         public float flightSight = 300f;
+        public float flightDetail = 320f; // aus der Luft volle Detailstufe bis hier, ab der Sichtweite gibt es kein Umschalten mehr
         public float flightGrass = 95f;
         public float flightDecor = 170f;
         public float flightAnimals = 130f;
@@ -198,7 +199,13 @@ public sealed partial class Fernlicht
         public float editorMusic = 1f; // Lautstärke der Actionmusik im Figureneditor
         public float randomBeard = 50f; // Zufallsknopf: Bart mit dieser Wahrscheinlichkeit (%)
         public float cancelConfirm = 3f; // Sekunden für den zweiten Druck auf Cancel, 0 = sofort
-        public float cancelRed = .42f; // Helligkeit des dunkelroten Knopfs
+        public float cancelRed = 1f; // Helligkeit der roten Taste im Abbruchknopf
+        public float cancelTilt = 14f; // so weit ist der Knopf nach hinten gekippt, damit man seine Tiefe sieht (Grad)
+        public float cancelTravel = .06f; // Hub beim Drücken (Modellmaß)
+        public float cancelText = 15f; // Schriftgröße auf der Taste
+        public float botArmClear = 1f; // Arme weichen dem Rumpf aus
+        public float botArmGap = 0f; // zusätzlicher Abstand zur Hülle (m)
+        public float botArmStretch = 2f; // so weit dürfen die Armteile dafür ausfahren
         public float botGrip = .75f; // Griff um die Farbdose: 0 offen, 1 Faust
         public float botBelly = 2.21f;
         public float botHover = .035f;
@@ -361,6 +368,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Wreck and Flight", nameof(Tuning.quakeFly), "Quake for the robot dragonfly too", "", 0f, 1f, whole: true);
         yield return Cfg("Wreck and Flight", nameof(Tuning.flightStable), "Stable view from the air", "", 0f, 1f, whole: true);
         yield return Cfg("Wreck and Flight", nameof(Tuning.flightSight), "Plants and rocks seen from the air", "m", 80f, 440f);
+        yield return Cfg("Wreck and Flight", nameof(Tuning.flightDetail), "Full detail seen from the air", "m", 70f, 440f);
         yield return Cfg("Wreck and Flight", nameof(Tuning.flightGrass), "Grass seen from the air", "m", 0f, 200f);
         yield return Cfg("Wreck and Flight", nameof(Tuning.flightDecor), "Small scenery seen from the air", "m", 40f, 300f);
         yield return Cfg("Wreck and Flight", nameof(Tuning.flightAnimals), "Animals seen from the air", "m", 40f, 250f);
@@ -550,7 +558,13 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Barber", nameof(Tuning.randomBeard), "Random look: beard chance", "%", 0f, 100f);
         yield return Cfg("Robot Stage", nameof(Tuning.editorMusic), "Character screen: action music", "x", 0f, 2f);
         yield return Cfg("Robot Stage", nameof(Tuning.cancelConfirm), "Cancel expedition: confirm within", "s", 0f, 10f);
-        yield return Cfg("Robot Stage", nameof(Tuning.cancelRed), "Cancel button brightness", "", .1f, 1f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelRed), "Cancel button brightness", "", .3f, 1.8f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelTilt), "Cancel button tilt", "°", 0f, 35f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelTravel), "Cancel button travel", "", 0f, .25f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelText), "Cancel button text size", "", 9f, 22f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botArmClear), "Arms stay out of the body", "", 0f, 1f, whole: true);
+        yield return Cfg("Robot Stage", nameof(Tuning.botArmGap), "Arm clearance to the body", "m", 0f, .2f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botArmStretch), "Arms may extend up to", "x", 1f, 2.2f);
         yield return Cfg("Robot Stage", nameof(Tuning.botRunBob), "Run bob", "m", 0f, .2f);
         yield return Cfg("Robot Stage", nameof(Tuning.botSprayWiggle), "Spray wrist swing", "rad", 0f, 1f);
         yield return Cfg("Robot Stage", nameof(Tuning.botGrip), "Grip around the paint can", "", 0f, 1f);

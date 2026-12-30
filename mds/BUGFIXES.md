@@ -13,6 +13,20 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: Arme, Abbruchknopf, Elfen, Laser, Hunger, Flugdetails (30.12.2026)
+
+Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckFeedbackAlone` (neu) | Bestanden. Arme beim Sprühen und Frisieren vorher bis 49 cm im Rumpf, jetzt höchstens 4 cm Streifberührung; Klimaschaden mit und ohne Elfen; Laserklang; Hand am Bauch; Bilder zu Armen, Knopf und Inuit angesehen |
+| `FernGear.CheckSagaAlone` | Alles in Ordnung. Jeti-Antenne aufheben, Drache holt ab (Wartezeit von 2 bis 7 Minuten in der Prüfung auf 0 gesetzt), Flug 33 s, Elfen |
+| `FernGear.CheckCapsuleAlone` | 168 Prüfungen, 0 Fehler |
+| `FernGear.CheckGaitAlone` | 175 Prüfungen, 0 Fehler |
+| `FernCheck.Run` | Nach 180 s abgebrochen (Zeitlimit), bis dahin ohne Fehlermeldung. Zählt nicht als bestanden |
+
+**Offen.** Im laufenden Spiel und am Controller nicht geprüft: Klang des Lasers beim Hören, Knopf samt Schrift im Figureneditor, Detailstufen im Flug (nicht im Bild geprüft, Bildzeit nicht gemessen). CSharpier nicht möglich (kein .NET SDK).
+
 ## Prüfstand zum Auftrag vom 30.12.2026 (15 Punkte)
 
 Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
@@ -526,3 +540,11 @@ Der erreichte Stand steht oben. Noch offen:
 - **Fix:** Die Hinkepose wirkt nur noch im Stand (`* (1 - striding)`). Beim Gehen zeichnen die berechneten Beine.
 - **Bild geprüft:** Echte Tasteneingabe (W gehalten) nach dem Absteigen, Vollbilder über einen Schrittzyklus (`FernHolo.RealInputWalk`): Schritte und Schwungbein sichtbar. Vorher waren die Winkel im Zeichnen konstant (−0,020 / 0,060 bzw. −0,120 / 0,180).
 - **Prüfung:** `FernGear.CheckRescueAlone` 145 Prüfungen, 0 Fehler. `FernGear.CheckGaitAlone` 172 erfolgreich, 3 Fehler „Die Hand steckt 13 cm im Kopf“. Diese 3 Fehler gibt es auch ohne diesen Fix (geprüft), sie sind nicht durch die Beinänderung entstanden und noch offen.
+
+## Prüfstand: Landende Tiere und Auflösungs-Dropdown (30.12.2026)
+
+- `FernGear.CheckLandAlone`: bestanden (Stillstand, Gehen, Ducken, sechs Aktionen, feindlicher Dschungel, Glühwürmchen nachts, Auswahl und Schließen der Liste). Bilder `landing_day` und `landing_night` aus `FernGear.ShowLandAlone` angesehen.
+- **Danach geändert, ungeprüft:** `WatchScreen` und neues Binden des Schattenbilds, Vorgabe der Glühwürmchengröße 0,55 auf 1, Bildteil von `FernLand.cs`.
+- **Offen · dunkles Bild nach Auflösungswechsel:** Ursache nicht gefunden. Im echten Fenster prüfen: Auflösung wechseln, Apply, Helligkeit und Schatten vergleichen, auch nach Neustart.
+- **Offen:** Sichtprüfung des Dropdowns, Controller-Ablauf und Klang im Spiel, Glühwürmchen auf dem Körper im Bild, CSharpier (kein .NET SDK).
+- **Build:** `Game-Build` enthält diesen Auftrag nicht, ein Build wurde abgebrochen.

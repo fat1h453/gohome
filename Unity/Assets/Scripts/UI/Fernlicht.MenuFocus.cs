@@ -107,7 +107,9 @@ public sealed partial class Fernlicht
         {
             menuPage = page;
             menuFocus = 0;
-            if (!numberOpen && numberReturn >= 0)
+            if (resolutionOpen) // beginnt auf der gewählten Zeile, 0 ist das Feld darüber
+                menuFocus = screenModes.IndexOf(screenDraft) + 1;
+            else if (!numberOpen && numberReturn >= 0)
             {
                 menuFocus = numberReturn; // nach der Zahleneingabe wieder auf der Zeile
                 numberReturn = -1;

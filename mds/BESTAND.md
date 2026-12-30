@@ -203,6 +203,17 @@ Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [[KI-PLAN|KI-PLAN.m
 | `Story/Motorbike`, `Debug/BikeTuning` | Motorrad, Rampe, Highway, Stadt |
 | `Blender/build_highway.py` | `bikeRust`, `carHood`, `hwRoad`, `hwLamp`, `cityCore` in `HighwayModels.bytes` |
 
+## Auftrag vom 30.12.2026 · Arme, Abbruchknopf, Elfen, Laser, Hunger, Flugdetails
+
+| Thema | Stand | Ort |
+|---|---|---|
+| Roboterarme | Weichen im Figureneditor dem Rumpf aus: Ellbogen nach vorne, Segmente fahren aus, Werkzeuge bleiben am Kopf | `Rendering/BotReach` |
+| Abbruchknopf | Modelle `cancelBase` und `cancelCap`, in ein eigenes Bild gerendert, Taste drückt ein | `Rendering/CancelModel`, `UI/CharacterEditor`, `Blender/hero_robot.py` |
+| Elfen | Im Winterbiom bleibt mit Winterkleidung der gewöhnliche Klimaschaden (wie Dschungel), keine Heilung mehr | `World/Climate`, `Creatures/Elves` |
+| Laserpistole | Eigener, im Speicher erzeugter Schussklang für den Inuit, am Iglu und auf dem Eisdrachen | `Audio/LaserSound`, `Creatures/Guard`, `Story/SkyDuel` |
+| Hunger des Inuit | Kopf `head2Hungry`, leicht gebeugt; beim Knurren hält und reibt die freie Hand den Bauch | `World/IglooPot`, `Rendering/PersonRendering`, `Blender/inuit_forms.py` |
+| Flug | Volle Detailstufe bis 320 m, kein Zurückschalten bis zur Landung | `Rendering/HighView` |
+
 ## Auftrag vom 30.12.2026 · Figureneditor, Kamera, Motorrad, Fehler
 
 | Thema | Stand | Ort |
@@ -214,3 +225,11 @@ Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [[KI-PLAN|KI-PLAN.m
 | Motorrad | Gas, Luftwiderstand, Einspurmodell beim Lenken, Schräglage, Federung, Nickbewegung in der Luft | `Story/Motorbike` |
 | Fehler | Känguru hoppelt nach dem Seil weiter; unter dem Schildkrötenwasser nur Grundschaden; Beine laufen auf dem Schrottplatz | `Creatures`, `World/Climate`, `Story/CraneRescue` |
 | Autoplanet | Erscheint am Himmel als riesiger Reifen (`roadGlobe`) | `Blender/build_vehicles.py` |
+
+## Auftrag vom 30.12.2026 · Landende Tiere und Auflösungs-Dropdown
+
+| Thema | Stand | Ort |
+|---|---|---|
+| Landende Tiere | Im freundlichen Dschungel landen nach 6 s Stillstand bis zu 7 Papageien auf Kopf, Schultern, Händen und Rucksack, nachts zusätzlich Glühwürmchen. Gehen und Ducken stören nicht. Springen, Rennen, Angreifen, Interagieren, Zielen, Werkzeugwechsel, Gespräch und Treffer scheuchen sie auf. | `Creatures/Landing`, `Creatures/Birds`, `Debug/LandTuning` |
+| Auflösung | Dropdown statt Pfeilreihe auf der Seite Graphics. A oder Klick wählt, B, Escape oder das Feld schließt. Übernommen wird weiter erst mit Apply. | `UI/ResolutionList`, `UI/ScreenOptions`, `Debug/DropTuning` |
+| Bildgrößenwechsel | Jeder Wechsel (auch Alt+Enter, Monitor) legt das Schattenbild neu an und bindet es neu an die Materialien (`WatchScreen`, `SettleScreen`). Vorsorge gegen das dunkle Bild, Wirkung ungeprüft. | `UI/ScreenOptions` |

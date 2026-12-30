@@ -132,6 +132,22 @@ public sealed partial class Fernlicht
     /// Nach dem Moduswechsel baut Unity den Bildspeicher neu auf. Schattenbild und Menübild werden danach frisch
     /// angelegt, sonst bleibt das Bild dunkel oder falsch gefärbt.
     /// </summary>
+    Vector2Int screenSeen; // Bildgröße des letzten Bildes
+
+    /// <summary>
+    /// Auch Alt+Enter, ein Monitorwechsel oder ein spät greifender Moduswechsel ändern die Bildgröße. Danach wird das
+    /// Schattenbild genauso neu angelegt wie nach "Apply".
+    /// </summary>
+    void WatchScreen()
+    {
+        var now = new Vector2Int(Screen.width, Screen.height);
+        if (now == screenSeen)
+            return;
+        if (screenSeen.x > 0)
+            screenSettle = Max(.1f, cfg.dialSettle);
+        screenSeen = now;
+    }
+
     void SettleScreen()
     {
         if (shadowMap)
@@ -139,6 +155,10 @@ public sealed partial class Fernlicht
             if (shadowMap.IsCreated())
                 shadowMap.Release();
             shadowMap.Create();
+            // Die Materialien halten sonst womöglich noch das verworfene Schattenbild
+            foreach (Material material in materials)
+                if (material && material.HasProperty("_Sun"))
+                    material.SetTexture("_Sun", shadowMap);
         }
         if (menuPicture)
         {
@@ -232,19 +252,9 @@ public sealed partial class Fernlicht
         if (!ScreenFixed && !phone)
             screenFull = Screen.fullScreenMode != FullScreenMode.Windowed;
         float row = optionTop;
-        bool modes = screenModes.Count > 0;
-        int way = OptionStep(
-            Txt("options.resolution"),
-            ResolutionName(screenDraft),
-            screenDraft.x,
-            modes ? screenModes[0].x : screenDraft.x,
-            modes ? screenModes[screenModes.Count - 1].x : screenDraft.x,
-            Txt("number.width")
-        );
-        if (way != 0)
-            StepResolution(way);
-        if (TakeNumber(Txt("options.resolution"), out int width))
-            TypeResolution(width);
+        if (ResolutionField(row))
+            OpenResolutionList();
+        optionTop += 48;
         bool open = screenDraft != screenMode;
         if (MenuButton(At(690, row + 3, 182, 36), Txt("options.apply"), open) && open)
         {
@@ -258,7 +268,7 @@ public sealed partial class Fernlicht
             SwitchFullscreen();
             ShowPinch(screenFull);
         }
-        way = OptionStep(
+        int way = OptionStep(
             Txt("options.limit"),
             LimitName(),
             frameLimit,
@@ -291,22 +301,6 @@ public sealed partial class Fernlicht
         );
         if (MenuButton(At(602, 534, 270, 42), Txt("options.resetGraphics")))
             ResetScreen();
-    }
-
-    /// <summary>Wählt die Auflösung mit der nächstliegenden Breite, bei Gleichstand die nächstliegende Höhe.</summary>
-    void TypeResolution(int width)
-    {
-        int height = screenDraft.y,
-            best = int.MaxValue;
-        foreach (Vector2Int mode in screenModes)
-        {
-            int far = Mathf.Abs(mode.x - width) * 10000 + Mathf.Abs(mode.y - height);
-            if (far < best)
-            {
-                best = far;
-                screenDraft = mode;
-            }
-        }
     }
 
     /// <summary>Nächstliegendes wählbares Limit, 0 = ohne.</summary>

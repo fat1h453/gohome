@@ -234,12 +234,17 @@ public sealed partial class Fernlicht
         pole = (pole - dir * Vector3.Dot(pole, dir)).normalized;
         Vector3 elbow = shoulder + dir * along + pole * away;
         wrist = shoulder + dir * span;
+        if (characterEditorOpen && launchTime < 0) // beim Start zielt die Hand genau auf den Knopf
+            ClearHull(shoulder, ref elbow, ref wrist, upper, p.door > .5f);
         Vector3 size = Vector3.one * BotArm,
+            // Ausgefahrene Segmente sind länger als im Modell
+            upperSize = new Vector3(BotArm * Vector3.Distance(shoulder, elbow) / upper, BotArm, BotArm),
+            foreSize = new Vector3(BotArm * Vector3.Distance(elbow, wrist) / fore, BotArm, BotArm),
             forward = (wrist - elbow).normalized,
             top = Vector3.Slerp(new Vector3(side, .25f, .2f), new Vector3(-.25f * side, 1, .1f), up);
         Matrix4x4 lower = root * Matrix4x4.TRS(elbow, AlongX(forward, top), size);
-        BotPiece("botUpper", root * Matrix4x4.TRS(elbow, AlongX((elbow - shoulder).normalized, Vector3.up), size));
-        BotPiece("armFore", lower);
+        BotPiece("botUpper", root * Matrix4x4.TRS(elbow, AlongX((elbow - shoulder).normalized, Vector3.up), upperSize));
+        BotPiece("armFore", root * Matrix4x4.TRS(elbow, AlongX(forward, top), foreSize));
 
         // Die Handmodelle zeigen eine linke Hand, rechts werden sie gespiegelt
         var mirror = new Vector3(1, 1, -side) * BotArm;

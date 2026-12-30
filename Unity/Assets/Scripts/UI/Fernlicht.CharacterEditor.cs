@@ -147,17 +147,32 @@ public sealed partial class Fernlicht
             PaintBot(PaintBeard, HairToneColors[tone]);
     }
 
-    /// <summary>Schmaler dunkelroter Knopf: bricht die Expedition ab und beendet das Spiel, nach Rückfrage.</summary>
+    /// <summary>
+    /// Bricht die Expedition ab und beendet das Spiel, nach Rückfrage. Gehäuse und Taste sind eigene Modelle
+    /// (Blender/hero_robot.py), gerendert in Rendering/Fernlicht.CancelModel.cs.
+    /// </summary>
     void CancelButton(Rect area)
     {
         bool asking = Time.unscaledTime < cancelUntil;
-        bool hit = MenuButton(area, null);
-        float rim = 4 * uiScale;
-        Color red = new Color(cfg.cancelRed, cfg.cancelRed * .1f, cfg.cancelRed * .12f, 1);
-        if (Hovered(area) || asking)
-            red = Color.Lerp(red, Color.white, asking ? .18f : .1f);
-        Fill(new Rect(area.x + rim, area.y + rim, area.width - 2 * rim, area.height - 2 * rim), red);
-        Write(area, Txt(asking ? "look.cancelSure" : "look.cancel"), 15, Cream, TextAnchor.MiddleCenter, true);
+        bool focus = Focused(area);
+        bool hit = GUI.Button(area, GUIContent.none, GUIStyle.none);
+        if (focus && menuSubmit)
+        {
+            menuSubmit = false;
+            hit = true;
+        }
+        cancelLook = asking ? CancelAsking : focus || Hovered(area) ? CancelHover : CancelIdle;
+        if (hit)
+        {
+            Sound("uiOk", .5f);
+            cancelPushed = Time.unscaledTime;
+        }
+        DrawCancelModel(area);
+        if (focus)
+            DrawFocus(area);
+        float shift = CancelPress * 2 * uiScale;
+        Write(new Rect(area.x, area.y + shift, area.width, area.height), Txt(asking ? "look.cancelSure" : "look.cancel"),
+            cfg.cancelText, Cream, TextAnchor.MiddleCenter, true);
         if (!hit)
             return;
         if (asking || cfg.cancelConfirm <= 0)

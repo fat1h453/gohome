@@ -208,7 +208,9 @@ public sealed partial class Fernlicht
             rock = speaking * .023f * Sin(clock * 4);
         Root(a, hip, c, face, 0, 0, 1);
         DrawInuitLegs();
-        Root(a, hip + breath, c, face, .3f * Sin(3.1415927f * hostSeat), rock, 1);
+        float ache = BellyAche(),
+            hunch = HungryFace ? cfg.hungryHunch + cfg.acheHunch * ache : 0; // krümmt sich vor Hunger
+        Root(a, hip + breath, c, face, .3f * Sin(3.1415927f * hostSeat) + hunch, rock, 1);
         Part("body2", 0, 0, 0, 0, 0);
         Part("harness2", 0, 0, 0, 0, 0);
 
@@ -220,7 +222,7 @@ public sealed partial class Fernlicht
         if (speechTimer > .25f && speaker == 1)
             nod += .053f * Sin(clock * 14);
         bool rubs = inPodNpc && RubPart(1) > 0;
-        Put("head2", 0, .756f, .041f, Sin(clock * 1.3f) * .076f, nod + (rubs ? RubNod(1) : 0), -rock * .56f + (rubs ? RubTilt(1) : 0), 1, 1, 1, true);
+        Put(HungryFace ? "head2Hungry" : "head2", 0, .756f, .041f, Sin(clock * 1.3f) * .076f, nod + (rubs ? RubNod(1) : 0), -rock * .56f + (rubs ? RubTilt(1) : 0), 1, 1, 1, true);
 
         if (inPodNpc && !Waking && cfg.inuitFear>0)
             Put("panicMask",0,.756f,.041f,Sin(clock*1.3f)*.076f,nod,0,cfg.panicFace,(.6f+.004f*cfg.inuitFear)*cfg.panicFace,1,true);
@@ -262,6 +264,17 @@ public sealed partial class Fernlicht
                 Vector3 relaxed = root + Bone(.297f,arm,side) + Bone(.285f,arm+elbow,side);
                 Vector3 tip = Vector3.Lerp(relaxed,parent.inverse.MultiplyPoint3x4(RescueHand),RescueBlend);
                 Reach("upper2","fore2",root,tip,.297f,.285f,new Vector3(-.55f,-1,-.3f),Vector3.zero,1,false);
+                continue;
+            }
+            if (s < 0 && ache > 0 && inuitWaves <= 0)
+            {
+                // Die freie Hand fasst an den Bauch und reibt in kleinen Kreisen
+                Vector3 root = new Vector3(-.277f, .43f, 0),
+                    relaxed = root + Bone(.297f, arm, side) + Bone(.285f, arm + elbow, side),
+                    rub = new Vector3(Sin(clock * cfg.acheRub), Cos(clock * cfg.acheRub), 0) * .035f,
+                    belly = new Vector3(-.07f, cfg.acheHandHigh, cfg.acheHandFront) + rub;
+                Reach("upper2", "fore2", root, Vector3.Lerp(relaxed, belly, ache), .297f, .285f,
+                    new Vector3(-1, -.35f, -.15f), Vector3.zero, 1, false);
                 continue;
             }
             if (inPodNpc) PanicArm(true,s,ref arm,ref elbow,ref side);

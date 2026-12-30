@@ -82,9 +82,9 @@ public sealed partial class Fernlicht
         elfWarmth = Lerp(elfWarmth, elvesOut ? near : 0, dt * 1.5f);
         if (!shown || !elvesOut)
             return;
-        // Der Feuerelefant wärmt: keine Kälte mehr und langsam kehrt Kraft zurück
+        // Der Feuerelefant wärmt: Die Kälte sinkt auf den gewöhnlichen Klimaschaden, siehe World/Fernlicht.Climate.cs
         if (life > 0 && life < maxLife)
-            life = Min(maxLife, life + cfg.elfWarmth * elfWarmth * dt);
+            life = Min(maxLife, life + cfg.elfHeal * elfWarmth * dt);
         elfGiggleTimer -= dt;
         if (elfGiggleTimer <= 0)
         {

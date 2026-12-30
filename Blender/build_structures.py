@@ -1316,7 +1316,7 @@ def terminal_key():
 
 
 BUILDERS = [igloo, ruin, dock, honeycomb, relay, spaceship, shuttle, chest, rope, jug, flame, wreck_fire, smoke_puff, gun2, grapnel, fishing_rod,
-            sting, inuit_forms.body, inuit_forms.head, inuit_forms.head_sad, inuit_forms.upper, inuit_forms.fore,
+            sting, inuit_forms.body, inuit_forms.head, inuit_forms.head_sad, inuit_forms.head_hungry, inuit_forms.upper, inuit_forms.fore,
             inuit_forms.thigh, inuit_forms.shin, inuit_forms.pack,
             terminal_frame, terminal_cable_long, terminal_cable_short, terminal_key]  # fmt: skip
 

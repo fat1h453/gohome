@@ -10,11 +10,17 @@ public sealed partial class Fernlicht
     /// <summary>Gilt bis zum Ende des Übergangs nach der Landung. Dann verdeckt der Nebel den Rückfall wieder.</summary>
     bool Aloft => !InRealm && dragonView > 0 && cfg.flightStable > .5f;
 
+    int flightNumber = 1; // zählt die Flüge, siehe AddFromAbove
+    bool wasAloft;
+
     Vector3 sightAt, sightAhead, sightRight, sightUp; // Kamera des laufenden Bilds
     float sightWide, sightTall;
 
     void AimSight()
     {
+        if (wasAloft && !Aloft)
+            flightNumber++;
+        wasAloft = Aloft;
         Transform eye = viewCamera.transform;
         (sightAt, sightAhead, sightRight, sightUp) = (eye.position, eye.forward, eye.right, eye.up);
         sightTall = Mathf.Tan(fov * .5f * Mathf.Deg2Rad);
@@ -59,7 +65,10 @@ public sealed partial class Fernlicht
         Batch batch = thing.batch;
         if (!batch.mesh)
             return;
-        if (batch.far != null && distance > Reach(cfg.lodDetail, LiteDetail))
+        // Im Flug gilt eine eigene, weite Grenze. Einmal volle Stufe bleibt bis zur Landung voll, so springt nichts hin und her
+        if (distance <= Reach(cfg.flightDetail, LiteFlightDetail))
+            thing.fineFlight = flightNumber;
+        if (batch.far != null && thing.fineFlight != flightNumber)
             batch = batch.far;
         batch.visibleAt[batch.visible++] = Matrix4x4.TRS(
             new Vector3(thing.x, thing.y, thing.z),
