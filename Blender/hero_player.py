@@ -484,6 +484,69 @@ def beard(g):
         bar.append(r)
     m.loft(bar,tone,(0,0),closed=False)
     return m
+def beardkind(g,kind):
+    """Weitere Barttypen: 1 Schnauzer mit gezwirbelten Spitzen, 2 Kinnbart mit Schnurrbart, 3 langer Vollbart, 4 Koteletten.
+    Typ 0 ist beard(). Namen beardM1..4 und beardF1..4, gleiche Haut, gleicher Drehpunkt."""
+    m=Mo("beard%s%d"%("F" if g else "M",kind));f=headp(g);d=.004 if g else 0;low=LOW[g];lip=.0075 if g else 0
+    def skin(a,y):
+        s=max(-1,min(1,(y-MID)/(MID-low)));c=sqrt(max(0,1-s*s));return f((c*sin(a),s,c*cos(a)))
+    def tone(j,i,p):return (226,226,226,82) if j<2 else (208,208,208,82) if (i*5+j*3)%7 else (182,182,182,82)
+    def strand(path,r):m.tube(smooth(path,4),lambda t:r*max(.10,1-t)**.6,lambda j,i,p:(214,214,214,82) if (i+j)%3 else (186,186,186,82),9,.8)
+    def moustache(W,thick,drop):
+        n=44;bar=[]
+        for q in range(8):
+            t=q/7;r=[]
+            for i in range(n+1):
+                a=W*(2*i/n-1);A=abs(a)/W
+                top=-.0650-.010*A-.016*A*A+lip;end=-.0850-.008*A-drop*A*A+d
+                p=skin(a,top+(end-top)*t);o=thick*sin(pi*t)**.6*(1-.55*A**2)*(1-.42*exp(-(a/.035)**2))+.0010*sin(a*90+q)*sin(pi*t)-(.0010 if q in(0,7) else 0);r.append(tuple(p+outward(p)*o))
+            bar.append(r)
+        m.loft(bar,tone,(0,0),closed=False)
+    def sheet(a0,a1,top,bottom,puff,n=60,K=11,chinz=0.0,hang=0.0,wave=.0012):
+        """Haarflaeche zwischen zwei Winkeln: top(A) und bottom(A) sind Hoehen auf der Haut, puff(A) die Dicke"""
+        rows=[]
+        for q in range(K+1):
+            t=q/K;r=[]
+            for i in range(n+1):
+                u=i/n;a=a0+(a1-a0)*u;A=abs(a);hi=top(A)+.0014*sin(a*61);p=skin(a,hi+(bottom(A)-hi)*t)
+                rim=min(1,min(u,1-u)/.09)**.6
+                o=puff(A)*sin(pi*min(1,.10+t*(.86 if hang else .98)))**.55*rim+wave*sin(a*47+q*.9)*sin(pi*t)*rim-(.0015 if q in(0,K if not hang else -1) or i in(0,n) else 0)
+                r.append(tuple(p+outward(p)*o))
+            rows.append(r)
+        if hang:  # der lange Bart faellt vom Kinn frei nach unten und laeuft in Straehnen aus
+            base=[V(p) for p in rows[-1]];mid=V((0,min(p.y for p in base),max(p.z for p in base)-.030))
+            for q in range(1,8):
+                t=q/7;r=[]
+                for i,p in enumerate(base):
+                    x=p.x*(1-.62*t**1.7);tip=.018*abs(sin(i*.85))*t*t
+                    z=p.z+(mid.z+.012-p.z)*t*.55+.010*sin(pi*t)
+                    r.append((x+.0016*sin(i*1.9+q),p.y-hang*t*(1-.80*min(1,abs(p.x)/.125)**1.5)-tip+.004*sin(i*.7),z+.0022*sin(i*2.3+q*.8)))
+                rows.append(r)
+            back=[(p[0]*.96,p[1]+.004,p[2]-.020) for p in rows[-1]];rows.append(back)
+            rows.append([(p[0]*.9,mid.y+.006,mid.z-.012) for p in base])
+        m.loft(rows,tone,(0,0),closed=False)
+    if kind==1:
+        moustache(.62,.0150,.010)
+        for s in(-1,1):
+            p=skin(s*.56,-.0890+lip*.4);o=outward(p)
+            for k in range(3):strand([p+o*.004+V((0,.003*k,0)),p+o*.013+V((s*.022,-.006+.003*k,-.002)),p+o*.012+V((s*.047,.005+.004*k,-.012)),p+o*.008+V((s*.052,.024+.003*k,-.016)),p+o*.008+V((s*.040,.031,-.012))],.0062-.0012*k)
+    elif kind==2:
+        moustache(.46,.0090,.016)
+        # Bruecken neben dem Mund, dann das Kinn
+        for s in(-1,1):sheet(s*.29,s*.47,lambda A:-.0880+d,lambda A:-.1330,lambda A:.0062,14,8)
+        sheet(-.56,.56,lambda A:-.1330+.030*max(0,(A-.26)/.30)**1.4*(1 if A>.26 else 0),lambda A:low+.0022,lambda A:.0085+.0125*exp(-(A/.34)**2),44,11)
+        for k in range(7):
+            x=(k-3)*.0105;p=skin(x*5,low+.010);strand([p+outward(p)*.010,p+outward(p)*.014+V((-x*.2,-.018,.002)),V((x*.45,low-.036+.012*abs(k-3)/3,p.z+.006))],.0085)
+    elif kind==3:
+        EDGE=[(0,-.1340),(.20,-.1320),(.31,-.1140),(.42,-.0860),(.62,-.0820),(.95,-.0620),(1.25,-.0300),(1.45,.0140),(1.62,.0420),(1.80,.0340),(1.86,.0100)]
+        moustache(.56,.0135,.022)
+        sheet(-1.86,1.86,lambda A:cr(EDGE,A)[0]+d,lambda A:low+.034-.010*exp(-(A/.5)**2),lambda A:.0075+.0140*exp(-(A/.75)**2),92,12,hang=.150)
+    else:
+        for s in(-1,1):
+            top=lambda A:cr([(.50,-.0760),(.80,-.0560),(1.10,-.0260),(1.38,.0160),(1.60,.0440),(1.84,.0300)],A)[0]+d
+            bottom=lambda A:cr([(.50,-.1080),(.80,-.1300),(1.10,-.1240),(1.38,-.0960),(1.60,-.0560),(1.84,-.0260)],A)[0]
+            sheet(s*.50,s*1.84,top,bottom,lambda A:.0060+.0135*exp(-((A-1.02)/.34)**2),46,11)
+    return m
 # --- Spuren der Bruchlandung im Gesicht: je drei Stufen, Unity zeichnet sie ueber jedes Gesicht (Player/Fernlicht.Expression.cs)
 MUD,ASH=(112,78,52,41),(66,56,54,41)
 SMEAR=[  # je Stufe: Mitte x,y, halbe Breite, halbe Hoehe, Schraege, Farbe
@@ -836,7 +899,7 @@ def build():
     global NEW
     r=[gauge(),coarse(pack,.42,0),coarse(pack,.42,1),polar()]
     for g in(0,1):
-        r+=suits(g)+[face(g,k) for k in range(5)]+[beard(g)]+[mark(g,k) for mark in(smear,scar) for k in(1,2,3)]
+        r+=suits(g)+[face(g,k) for k in range(5)]+[beard(g)]+[beardkind(g,k) for k in(1,2,3,4)]+[mark(g,k) for mark in(smear,scar) for k in(1,2,3)]
         for s in(1,-1):r+=[shin(s,g,True),wshin(s,g,True)]
         r.append(rip("sleeve%d"%g,upper_body(1,armb(g)),.032,[(2.3,-.085,.075,.110,5,.4),(.7,-.190,.055,.070,6,-.3)]))
     NEW=True

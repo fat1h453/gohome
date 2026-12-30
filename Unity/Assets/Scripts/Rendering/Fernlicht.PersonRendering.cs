@@ -111,7 +111,7 @@ public sealed partial class Fernlicht
             editorHead = parent * Matrix4x4.TRS(new Vector3(0, .756f, .041f), Rotation(headTurn.at, nod, headTilt.at), Vector3.one);
         Head(FaceModel());
         if (ShownBeard)
-            Head(characterGender == 0 ? "beardM" : "beardF");
+            Head(BeardModel(ShownBeardStyle));
         if (!FreshLook) // im Figureneditor ist das Gesicht noch sauber und heil
             for (int i = 0; i < 3; i++)
             {

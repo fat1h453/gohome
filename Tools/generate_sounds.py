@@ -3860,7 +3860,19 @@ def roosterCrow(r):
     return finish(reverb(svf(out, 4600, 0.7), 0.32, 0.84, tail=0.8), 0.7)
 
 
-EDIT_SOUNDS = [roosterCrow, editSpray, editShake, editSnip, editComb, editTrimmer, editRazor]
+def leverPull(r):
+    """Schwerer Hebel: Federknarren beim Ziehen, Rastklicken, satter Schlag am Anschlag und summendes Nachfedern."""
+    out = [0.0] * int(1.25 * SR)
+    add(out, creak(r, 0.36, 210, 330, ((640, 7, 1), (1450, 8, 0.6), (2900, 9, 0.3))), 0.55, 0.02)
+    for k in range(5):
+        add(out, knock([1500 + 130 * k, 3100, 4700], 0.006, r, 0.9), 0.32, 0.05 + 0.075 * k)
+    add(out, knock([92, 184, 410, 905], 0.075, r, 1.3), 1.15, 0.42)
+    add(out, knock([1240, 2480], 0.02, r, 0.8), 0.5, 0.425)
+    add(out, bell([520, 1310], 0.10, r, 0.002), 0.16, 0.44)
+    return finish(reverb(out, 0.12, tail=0.15), 0.8, limit=1.5)
+
+
+EDIT_SOUNDS = [roosterCrow, leverPull, editSpray, editShake, editSnip, editComb, editTrimmer, editRazor]
 
 
 def measure(path):

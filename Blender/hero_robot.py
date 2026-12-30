@@ -599,5 +599,112 @@ def cancelcap():
     # Die Schulter ist zur Kante hin heller, die Schriftflaeche einfarbig
     m.loft([r for r,_ in rows],lambda j,i,p:mx(SIDE,EDGE,rows[j][1]/3) if rows[j][1]<=3 else mx(EDGE,FACE,(rows[j][1]-3)/3))
     return m
+# --- Starthebel im Figureneditor. leverBase: Mitte der Konsole in Hoehe ihrer Front (z=0). leverArm: Ursprung = Drehachse,
+# die Arme zeigen nach +y. Unity dreht ihn um x von oben nach unten (Rendering/Fernlicht.LeverModel.cs)
+LEVER=(.92,.56)      # halbe Aussenmasse der Konsole
+LEVER_AT=(0,0,-.10)  # Drehachse
+YEL,YELD,YELH=(250,196,34),(206,132,20),(255,226,96)
+def rocketmark(m,c,h,tilt=0.0):
+    """Kleine Rakete als Relief, Hoehe h, zeigt nach oben"""
+    c=V(c);R=Matrix.Rotation(tilt,3,'Z');P=lambda x,y,z:tuple(c+R@V((x*h,y*h,z*h)))
+    prof=[(-.34,.11),(-.30,.145),(-.10,.175),(.10,.165),(.28,.115),(.42,.045),(.47,.004)]
+    m.loft([[P(r*sin(tau*i/18),y,.02+.55*r*cos(tau*i/18)) for i in range(18)] for y,r in prof],lambda j,i,p:RD if j>3 else CR)
+    m.lathe(P(0,.10,.105),(0,0,1),[(-.01,.075*h),(.010,.070*h),(.016,.050*h),(.018,.002)],TE,18)
+    for s in(-1,1):m.loft([[P(s*x,y,z) for x,y in((.13,-.06),(.30,-.30),(.30,-.42),(.12,-.30))] for z in(-.01,.05)],RD)
+    m.loft([[P(r*sin(tau*i/12),y,.02+.4*r*cos(tau*i/12)) for i in range(12)] for y,r in((-.36,.085),(-.46,.10),(-.62,.004))],lambda j,i,p:(255,226,96) if j<1 else (255,150,40))
+def leverbase():
+    """Konsole: tuerkises Gehaeuse, Goldwulst, cremefarbene Platte, zwei Schlitze fuer die Hebelarme, Rakete dazwischen"""
+    m=Mo("leverBase");W,H=LEVER;R=.17
+    f=lambda d,z:rrect(W-d,H-d,R-d*.6,z)
+    m.loft([f(.050,-.30),f(.022,-.27),f(.016,-.10)],lambda j,i,p:TED if j==0 else TE)
+    m.loft([f(.016,-.104),f(.004,-.096),f(0,-.080),f(.004,-.064),f(.016,-.056)],GO,(0,0))
+    m.loft([f(.014,-.060),f(.016,-.034),f(.028,-.012),f(.046,0),f(.10,.002)],lambda j,i,p:mx(CR,ARDD,.18) if j==0 else CR,(0,0))
+    m.loft([f(.10,.002),f(.112,-.012),f(.13,-.018)],lambda j,i,p:COPD if j==0 else JOD,(0,1))
+    for s in(-1,1):  # Schlitze mit Kupferlippe, darueber und darunter Warnstreifen
+        c=s*.47;h=.40;w=.070
+        ring=lambda d,z:[(x+c,y,zz) for x,y,zz in rrect(w+d,h+d,w+d-.002,z)]
+        m.loft([ring(.040,-.018),ring(.036,.004),ring(.020,.012),ring(.004,.004),ring(0,-.02)],lambda j,i,p:COPD if j in(0,4) else COP,(0,0))
+        m.loft([ring(.001,-.016),ring(0,-.018)],SOOT,(0,1))
+        for k in range(6):
+            y=-.36+.144*k;x0,x1=s*.60,s*.70;x0,x1=min(x0,x1),max(x0,x1)
+            plate(m,[(x0,y-.045),(x1,y-.005),(x1,y+.045),(x0,y+.005)],-.018,-.006,.004,YEL if k%2==0 else SOOT)
+    # Mittelfeld mit Rakete: tuerkise Scheibe im Messingring
+    m.torus((0,.02,-.012),(0,0,1),.265,.026,GO,44,10,.7)
+    m.lathe((0,.02,-.018),(0,0,1),[(0,.262),(.006,.250),(.008,.12),(.008,.001)],lambda j,i,p:TED if j<1 else TE,40)
+    rocketmark(m,(0,.045,0),.36,-.42)
+    for sx in(-1,1):
+        for sy in(-1,1):
+            c=V((sx*(W-.088),sy*(H-.088),.002));m.lathe(c,(0,0,1),[(-.004,.046),(.010,.044),(.018,.034),(.021,.002)],CH,28)
+            m.rbox(c+V((0,0,.020)),(.052,.011,.008),.003,SOOT,3,RZ(.6*sx*sy+.3*sx))
+    return m
+def leverarm():
+    """Gelber Hebel: zwei Arme, dicker Querriegel mit schwarzen Griffringen und runden Enden"""
+    m=Mo("leverArm");L=.44
+    for s in(-1,1):
+        x=s*.47
+        m.tube(smooth([(x,-.02,0),(x,.18,.012),(x,L-.05,0)],4),lambda t:.052-.008*t,lambda j,i,p:YELD if j<2 else YEL,18,.8)
+        m.lathe((x-.055*s,0,0),(s,0,0),[(0,.085),(.03,.092),(.08,.092),(.11,.080),(.112,.002)],CH,26)
+        m.torus((x,L-.10,.004),(0,1,0),.054,.016,SOOT,26,8)
+    K=[(-.70,.004),(-.695,.050),(-.67,.084),(-.62,.100),(-.565,.092),(-.55,.078),(-.40,.080),(-.385,.098),(-.30,.104),(0,.106),(.30,.104),(.385,.098),(.40,.080),(.55,.078),(.565,.092),(.62,.100),(.67,.084),(.695,.050),(.70,.004)]
+    m.lathe((0,L,0),(1,0,0),K,lambda j,i,p:SOOT if j in(5,12) else (YELH if j in(8,9,10) and p[1]>L+.05 else YEL),34)
+    for k in range(5):m.torus(((k-2)*.10,L,0),(1,0,0),.104,.011,YELD,30,7)
+    return m
+# --- Kleine Symbole fuer die Knoepfe des Figureneditors, alle in einem Quadrat von 1 m um den Ursprung, Vorderseite +z
+def iconportrait():
+    """Brustbild im Messingrahmen"""
+    m=Mo("iconPortrait");f=lambda d,z:rrect(.40-d,.44-d,.10-d*.5,z)
+    m.loft([f(0,-.05),f(0,.03),f(.018,.055),f(.055,.055),f(.075,.03),f(.075,-.03)],lambda j,i,p:GO if j<4 else ARD,(0,0))
+    m.loft([f(.07,-.03),f(.075,-.03)],TE,(1,1))
+    m.ell((0,.085,.02),(.135,.155,.13),(244,206,170),26,16)
+    m.loft([[(x*sin(tau*i/26),y,.0+z*cos(tau*i/26)) for i in range(26)] for y,x,z in((-.355,.29,.13),(-.27,.285,.14),(-.17,.20,.12),(-.11,.085,.075),(-.02,.075,.07))],lambda j,i,p:COP if j<3 else (232,190,150))
+    m.ell((0,.165,-.005),(.150,.115,.135),(120,72,48),24,12)
+    return m
+def iconbody():
+    """Ganze Figur auf einer Plattform"""
+    m=Mo("iconBody")
+    m.ell((0,.335,0),(.095,.105,.09),(244,206,170),24,14);m.ell((0,.375,-.012),(.105,.080,.096),(120,72,48),22,10)
+    m.rbox((0,.085,0),(.25,.30,.15),.070,COP);m.rbox((0,-.055,.004),(.24,.050,.155),.020,SOOT);m.rbox((0,-.055,.080),(.055,.045,.014),.006,GO)
+    for s in(-1,1):
+        m.tube(smooth([(s*.125,.185,0),(s*.200,.06,.01),(s*.205,-.075,.03)],3),lambda t:.048-.008*t,COP,14);m.ell((s*.206,-.105,.035),(.045,.050,.045),(244,206,170),16,10)
+        m.tube([(s*.068,-.07,0),(s*.078,-.33,0)],lambda t:.062-.010*t,LIP,14);m.rbox((s*.082,-.375,.025),(.105,.075,.165),.034,(150,48,110))
+    m.lathe((0,-.47,0),(0,1,0),[(0,.30),(.015,.33),(.040,.33),(.055,.30),(.057,.001)],lambda j,i,p:GO if j<3 else TE,36)
+    return m
+def icondice():
+    """Zufall: ein Wuerfel, schraeg von oben"""
+    m=Mo("iconDice");M=Matrix.Rotation(.50,3,'X')@Matrix.Rotation(.62,3,'Y');h=.29
+    m.ell((0,0,0),(h,h,h),CR,64,40,.22,M)
+    def pip(n,u,v,a,b):
+        n,u,v=V(n),V(u),V(v);m.lathe(M@(n*(h-.004)+u*a+v*b),M@n,[(0,.052),(.007,.048),(.011,.030),(.012,.001)],RD if n.y>.5 else TED,18)
+    q=.145
+    for a,b in((0,0),):pip((0,1,0),(1,0,0),(0,0,1),a,b)
+    for a,b in((-q,-q),(0,0),(q,q)):pip((0,0,1),(1,0,0),(0,1,0),a,b)
+    for a,b in((-q,-q),(q,q),(-q,q),(q,-q),(0,0)):pip((-1,0,0),(0,0,1),(0,1,0),a,b)
+    for a,b in((-q,-q),(q,q)):pip((1,0,0),(0,0,1),(0,1,0),a,b)
+    return m
+def iconsnow():
+    """Winteransicht: Schneestern"""
+    m=Mo("iconSnow");W1,W2=(236,248,255),(136,204,236)
+    for k in range(6):
+        a=tau*k/6;d=V((sin(a),cos(a),0));e=V((cos(a),-sin(a),0))
+        m.tube([d*.05,d*.42],.034,lambda j,i,p:W1,12);m.ell(d*.425,(.046,.046,.046),W2,14,9)
+        for t,l in((.20,.10),(.31,.085)):
+            for s in(-1,1):m.tube([d*t,d*(t+l*.62)+e*(s*l)],.024,W2,9)
+    m.lathe((0,0,-.03),(0,0,1),[(0,.075),(.05,.085),(.075,.060),(.082,.001)],W1,6*4)
+    return m
+def iconnone():
+    """Ohne: durchgestrichener Kreis"""
+    m=Mo("iconNone");m.torus((0,0,0),(0,0,1),.325,.055,CR,48,12);m.tube([(-.225,.225,.01),(.225,-.225,.01)],.050,RD,14);return m
+def iconexit():
+    """Abbrechen: Tuer mit Pfeil hinaus"""
+    m=Mo("iconExit");W1=(255,240,212)
+    m.tube([(.02,.40,0),(-.38,.40,0),(-.38,-.40,0),(.02,-.40,0)],.050,W1,12)
+    m.tube([(-.16,0,.02),(.24,0,.02)],.055,W1,12)
+    m.loft([[(x,y,z) for x,y in((.18,.20),(.46,0),(.18,-.20))] for z in(-.03,.07)],W1)
+    return m
+def iconask():
+    """Wirklich? Fragezeichen"""
+    m=Mo("iconAsk");W1=(255,240,212)
+    m.tube(smooth([(-.17,.20,0),(-.13,.34,0),(.02,.40,0),(.17,.32,0),(.17,.17,0),(.05,.04,0),(.0,-.06,0),(0,-.15,0)],4),.062,W1,14);m.ell((0,-.34,0),(.080,.080,.075),W1,18,12)
+    return m
 def build():
-    return [cancelbase(),cancelcap(),coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button(),spray(),spraybody(),spraycap(),sprayhead(),bothandgrip(),bothandgrip(True),shearbase(),shearblade(1,"barberBladeA"),shearblade(-1,"barberBladeB"),comb(),trimmer(),razor(),foam(),puff()]
+    return [cancelbase(),cancelcap(),leverbase(),leverarm(),iconportrait(),iconbody(),icondice(),iconsnow(),iconnone(),iconexit(),iconask(),coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button(),spray(),spraybody(),spraycap(),sprayhead(),bothandgrip(),bothandgrip(True),shearbase(),shearblade(1,"barberBladeA"),shearblade(-1,"barberBladeB"),comb(),trimmer(),razor(),foam(),puff()]

@@ -2,25 +2,39 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Abbilder auf den Knöpfen des Figureneditors: die beiden Grundköpfe ohne Haare und Bart, jede Frisur und jeder Bart für
-// sich allein, dazu Rucksack und Schuh in jeder Farbe. Alle liegen nebeneinander in einem Bild, das nur neu entsteht, wenn sich Hautton, Haarfarbe, Körper oder
-// Regler ändern. Das Licht rechnet das Skript wie beim Abbruchknopf in die Vertexfarben.
+// Abbilder auf den Knöpfen des Figureneditors: die beiden Grundköpfe ohne Haare und Bart, jede Frisur und jeder Barttyp für
+// sich allein, Haut, Haar, Bart, Rucksack und Schuh in jeder Farbe, dazu die Symbole für Ansicht, Winter, Zufall, "ohne" und
+// Abbruch aus Blender/hero_robot.py. Alle liegen nebeneinander in einem Bild, das nur neu entsteht, wenn sich Hautton,
+// Haarfarbe, Frisur, Bart, Körper oder Regler ändern. Das Licht rechnet das Skript wie beim Abbruchknopf in die Vertexfarben.
 // Regler: Debug-Seite Robot Stage.
 public sealed partial class Fernlicht
 {
-    const int PictureSize = 160, // Pixel je Abbild
-        PictureHair = 2, // erstes Abbild der Frisuren, davor die beiden Köpfe
-        PictureBeard = PictureHair + 6, // erstes Abbild der Bärte, einer je Farbe
-        PicturePack = PictureBeard + 6, // Rucksack je Farbe
+    const int PictureHair = 2, // erstes Abbild der Frisuren, davor die beiden Köpfe
+        PictureSkin = PictureHair + 6, // Gesicht je Hautton
+        PictureHairTone = PictureSkin + 6, // gewählte Frisur je Haarfarbe
+        PictureBeard = PictureHairTone + 6, // Barttypen
+        PictureBeardTone = PictureBeard + BeardStyles, // gewählter Bart je Farbe
+        PicturePack = PictureBeardTone + 6, // Rucksack je Farbe
         PictureShoes = PicturePack + 6, // Schuh je Farbe
-        PictureCount = PictureShoes + 3;
+        IconPortrait = PictureShoes + 3,
+        IconBody = IconPortrait + 1,
+        IconDice = IconBody + 1,
+        IconSnow = IconDice + 1,
+        IconNone = IconSnow + 1,
+        IconExit = IconNone + 1,
+        IconAsk = IconExit + 1,
+        PictureCount = IconAsk + 1;
+    static readonly string[] LookIcons = { "iconPortrait", "iconBody", "iconDice", "iconSnow", "iconNone", "iconExit", "iconAsk" };
+
+    /// <summary>Pixel je Abbild. Kleine Grafikchips begrenzen die Breite des gemeinsamen Bildes.</summary>
+    static int PictureSize => Mathf.Clamp(SystemInfo.maxTextureSize / PictureCount, 64, 160);
 
     const int HairStyles = 6,
         HairBald = 3;
 
     RenderTexture lookPictures;
     CommandBuffer picturePass;
-    (int gender, int skin, int hair, float turn, float light) picturesShown;
+    (int gender, int skin, int hair, int cut, int beard, int beardTone, float turn, float light) picturesShown;
     readonly Mesh[] pictureMeshes = new Mesh[PictureCount];
     readonly string[] pictureIds = new string[PictureCount];
     readonly (Color, Color, Color, float, float)[] pictureLooks = new (Color, Color, Color, float, float)[PictureCount];
@@ -29,7 +43,7 @@ public sealed partial class Fernlicht
     /// <summary>Malt die Abbilder neu, wenn sie fehlen oder veraltet sind. Außerhalb von OnGUI, einmal je Bild.</summary>
     void TickLookPictures()
     {
-        var look = (characterGender, characterSkinTone, characterHairTone, cfg.pictureTurn, cfg.pictureLight);
+        var look = (characterGender, characterSkinTone, characterHairTone, characterHairStyle, characterBeardStyle, BeardTone, cfg.pictureTurn, cfg.pictureLight);
         if (lookPictures != null && lookPictures.IsCreated() && look == picturesShown)
             return;
         picturesShown = look;
@@ -46,9 +60,18 @@ public sealed partial class Fernlicht
         for (int i = 0; i < HairStyles; i++)
             if (i != HairBald)
                 Picture(PictureHair + i, "locks" + i + "0", new Vector3(0, .03f, -.05f), .33f, skin, hair);
-        string beard = characterGender == 0 ? "beardM" : "beardF";
+        string cut = "locks" + (characterHairStyle == HairBald ? 0 : characterHairStyle) + "0";
+        for (int i = 0; i < SkinToneColors.Length; i++)
+            Picture(PictureSkin + i, FaceModels[characterGender * 4], new Vector3(0, .04f, 0), .235f, SkinToneColors[i], hair);
         for (int i = 0; i < HairToneColors.Length; i++)
-            Picture(PictureBeard + i, beard, new Vector3(0, -.08f, .06f), .235f, skin, HairToneColors[i]);
+        {
+            Picture(PictureHairTone + i, cut, new Vector3(0, .03f, -.05f), .33f, skin, HairToneColors[i]);
+            Picture(PictureBeardTone + i, BeardModel(characterBeardStyle), BeardMiddle(characterBeardStyle), BeardHalf(characterBeardStyle), skin, HairToneColors[i]);
+        }
+        for (int i = 0; i < BeardStyles; i++)
+            Picture(PictureBeard + i, BeardModel(i), BeardMiddle(i), BeardHalf(i), skin, HairToneColors[BeardTone]);
+        for (int i = 0; i < LookIcons.Length; i++)
+            Picture(IconPortrait + i, LookIcons[i], Vector3.zero, .54f, Color.white, Color.white, default, IconPortrait + i >= IconExit ? -cfg.pictureTurn : 0);
         // Der Rucksack zeigt seine Rückseite, der Schuh seine Seite
         for (int i = 0; i < PackColors.Length; i++)
             Picture(PicturePack + i, "n_harness0", new Vector3(0, .355f, -.325f), .315f, Color.white, Color.white, PackColors[i], 180);
@@ -58,6 +81,19 @@ public sealed partial class Fernlicht
         Graphics.ExecuteCommandBuffer(picturePass);
         RenderTexture.active = before;
     }
+
+    // Bildausschnitt je Barttyp: Der lange Bart hängt tiefer, der Schnauzer ist klein
+    static Vector3 BeardMiddle(int style) =>
+        style == 1 ? new Vector3(0, -.075f, .12f)
+        : style == 2 ? new Vector3(0, -.135f, .1f)
+        : style == 3 ? new Vector3(0, -.14f, .06f)
+        : new Vector3(0, -.08f, .06f);
+
+    static float BeardHalf(int style) =>
+        style == 1 ? .15f
+        : style == 2 ? .15f
+        : style == 3 ? .24f
+        : .215f;
 
     /// <summary>Ein Modell in sein Feld. half ist der halbe Bildausschnitt in Metern um middle.</summary>
     void Picture(int cell, string id, Vector3 middle, float half, Color skin, Color hair, Color pack = default, float face = 0)
@@ -83,7 +119,8 @@ public sealed partial class Fernlicht
             pictureLooks[cell] = look;
             PaintPicture(plain, lit, pictureNormals[cell], turn, skin, hair, pack);
         }
-        picturePass.SetViewport(new Rect(cell * PictureSize, 0, PictureSize, PictureSize));
+        int side = PictureSize;
+        picturePass.SetViewport(new Rect(cell * side, 0, side, side));
         picturePass.SetViewProjectionMatrices(
             Matrix4x4.Translate(new Vector3(0, 0, -3)),
             Matrix4x4.Ortho(-half, half, -half, half, .1f, 10)
@@ -110,27 +147,60 @@ public sealed partial class Fernlicht
         lit.colors = colors;
     }
 
-    /// <summary>Setzt ein Abbild mittig in den Knopf.</summary>
-    void DrawPicture(Rect area, int cell, Color? ground = null)
+    /// <summary>
+    /// Knopf mit Bild statt Text. Alle sehen gleich aus: Platte wie überall im Menü, darin eine vertiefte Mulde mit weichem
+    /// Licht hinter dem Bild. tone färbt das Licht, damit Farben auch am kleinen Bild zu erkennen sind.
+    /// </summary>
+    bool LookButton(Rect area, int cell, bool chosen, Color? tone = null)
+    {
+        bool hit = MenuButton(area, null, chosen);
+        if (Event.current.type != EventType.Repaint)
+            return hit;
+        float rim = (chosen ? 4 : 3) * uiScale,
+            grow = (chosen || Hovered(area) ? 1.06f : 1) * cfg.lookPicture;
+        var bowl = new Rect(area.x + rim, area.y + rim, area.width - 2 * rim, area.height - 2 * rim);
+        DrawPlate(bowl, plateWell);
+        Color light = Color.Lerp(new Color(.48f, .78f, .78f), new Color(.84f, .97f, .95f), chosen ? .5f : 0);
+        if (tone.HasValue)
+            light = Color.Lerp(light, Color.Lerp(tone.Value, Color.white, .55f), cfg.lookTint);
+        light.a = cfg.pictureBack * (chosen ? 1 : .8f);
+        Color old = GUI.color;
+        GUI.color = light;
+        float inset = 2 * uiScale;
+        GUI.DrawTexture(new Rect(bowl.x + inset, bowl.y + inset, bowl.width - 2 * inset, bowl.height - 2 * inset), SoftLight());
+        GUI.color = old;
+        float side = Min(area.width, area.height) * grow;
+        DrawIcon(new Rect(area.center.x - side * .5f, area.center.y - side * .5f, side, side), cell);
+        return hit;
+    }
+
+    /// <summary>Ein Feld des Sammelbilds ohne Grund.</summary>
+    void DrawIcon(Rect area, int cell)
     {
         if (lookPictures == null || Event.current.type != EventType.Repaint)
             return;
-        float side = Min(area.width, area.height) - 4 * uiScale,
-            rim = (ground.HasValue ? 4 : 7) * uiScale;
-        // Heller Grund, damit auch dunkles Haar zu erkennen ist
-        Fill(new Rect(area.x + rim, area.y + rim, area.width - 2 * rim, area.height - 2 * rim), ground ?? Color.Lerp(new Color(.07f, .19f, .21f), new Color(.72f, .86f, .87f), cfg.pictureBack));
-        GUI.DrawTextureWithTexCoords(
-            new Rect(area.center.x - side / 2, area.center.y - side / 2, side, side),
-            lookPictures,
-            new Rect(cell / (float)PictureCount, 0, 1f / PictureCount, 1)
-        );
+        GUI.DrawTextureWithTexCoords(area, lookPictures, new Rect(cell / (float)PictureCount, 0, 1f / PictureCount, 1));
     }
 
-    /// <summary>Durchgestrichener Kreis für "ohne".</summary>
-    void DrawNone(Rect area)
+    Texture2D softLight; // weicher Lichtkreis hinter den Abbildern
+
+    Texture2D SoftLight()
     {
-        float side = 30 * uiScale;
-        GUI.DrawTexture(new Rect(area.center.x - side / 2, area.center.y - side / 2, side, side), CrossedCircle());
+        if (softLight)
+            return softLight;
+        const int n = 64;
+        softLight = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+        for (int y = 0; y < n; y++)
+        for (int x = 0; x < n; x++)
+        {
+            float a = (x + .5f) / n * 2 - 1,
+                b = (y + .5f) / n * 2 - 1,
+                far = Sqrt(a * a + b * b * 1.1f);
+            // Am Rand bleibt ein Rest, damit dunkles Haar sich auch dort abhebt
+            softLight.SetPixel(x, y, new Color(1, 1, 1, .48f + .52f * (1 - Curve(Sat(far)))));
+        }
+        softLight.Apply();
+        return softLight;
     }
 
     // ---------------------------------------------------------------- Schuhe

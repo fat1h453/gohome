@@ -215,7 +215,6 @@ public sealed partial class Fernlicht
         public float cancelRed = 1f; // Helligkeit der roten Taste im Abbruchknopf
         public float cancelTilt = 14f; // so weit ist der Knopf nach hinten gekippt, damit man seine Tiefe sieht (Grad)
         public float cancelTravel = .06f; // Hub beim Drücken (Modellmaß)
-        public float cancelText = 15f; // Schriftgröße auf der Taste
         public float botArmClear = 1f; // Arme weichen dem Rumpf aus
         public float botArmGap = 0f; // zusätzlicher Abstand zur Hülle (m)
         public float botArmStretch = 2f; // so weit dürfen die Armteile dafür ausfahren
@@ -587,7 +586,6 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Stage", nameof(Tuning.cancelRed), "Cancel button brightness", "", .3f, 1.8f);
         yield return Cfg("Robot Stage", nameof(Tuning.cancelTilt), "Cancel button tilt", "°", 0f, 35f);
         yield return Cfg("Robot Stage", nameof(Tuning.cancelTravel), "Cancel button travel", "", 0f, .25f);
-        yield return Cfg("Robot Stage", nameof(Tuning.cancelText), "Cancel button text size", "", 9f, 22f);
         yield return Cfg("Robot Stage", nameof(Tuning.botArmClear), "Arms stay out of the body", "", 0f, 1f, whole: true);
         yield return Cfg("Robot Stage", nameof(Tuning.botArmGap), "Arm clearance to the body", "m", 0f, .2f);
         yield return Cfg("Robot Stage", nameof(Tuning.botArmStretch), "Arms may extend up to", "x", 1f, 2.2f);

@@ -124,6 +124,7 @@ public sealed partial class Fernlicht
         characterPack = picked[5];
         // Auch Bart, Bartfarbe und Schuhe sind zufällig, sie zählen nicht zu den gemerkten Merkmalen
         characterBeard = lookDice.Next(100) < cfg.randomBeard ? 1 : 0;
+        characterBeardStyle = lookDice.Next(BeardStyles);
         characterBeardTone = lookDice.Next(HairToneColors.Length);
         characterShoes = lookDice.Next(ShoeColors.Length);
         paintTime = barberTime = 99;
@@ -149,6 +150,7 @@ public sealed partial class Fernlicht
         characterGender = Mathf.Clamp(characterGender, 0, 1);
         characterHairStyle = Mathf.Clamp(characterHairStyle, 0, 5);
         characterHeadwear = 0; // Kopfbedeckungen gibt es nicht mehr, der Platz im Spielstand bleibt
+        characterBeardStyle = Mathf.Clamp(characterBeardStyle, 0, BeardStyles - 1);
         characterSkinTone = Mathf.Clamp(characterSkinTone, 0, SkinToneColors.Length - 1);
         characterPack = Mathf.Clamp(characterPack, 0, PackColors.Length - 1);
         if (characterShoes < 0 || characterShoes >= ShoeColors.Length)
@@ -173,9 +175,15 @@ public sealed partial class Fernlicht
         PlayerPrefs.SetInt("fernlicht.characterPack", characterPack);
         PlayerPrefs.SetInt("fernlicht.characterShoes", characterShoes);
         PlayerPrefs.SetInt("fernlicht.characterBeard", characterBeard);
+        PlayerPrefs.SetInt("fernlicht.characterBeardStyle", characterBeardStyle);
         PlayerPrefs.SetInt("fernlicht.characterBeardTone", characterBeardTone);
         PlayerPrefs.Save();
     }
+
+    const int BeardStyles = 5; // Vollbart, Schnauzer, Kinnbart, langer Bart, Koteletten
+
+    /// <summary>Modell eines Barttyps für die gewählte Körperform, siehe beard und beardkind in Blender/hero_player.py.</summary>
+    string BeardModel(int style) => (characterGender == 0 ? "beardM" : "beardF") + (style > 0 ? style.ToString() : "");
 
     /// <summary>Hat die Figur einen Bart? Vorgabe: der Mann hat einen, die Frau nicht.</summary>
     bool Bearded => characterBeard < 0 ? characterGender == 0 : characterBeard == 1;

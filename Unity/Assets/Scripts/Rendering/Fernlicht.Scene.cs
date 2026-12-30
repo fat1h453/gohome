@@ -512,7 +512,7 @@ public sealed partial class Fernlicht
             0,
             viewCamera,
             0,
-            id == "sprayCanBody" ? PaintBlock() : id == "beardM" || id == "beardF" ? BeardBlock() : GlowBlock(id),
+            id == "sprayCanBody" ? PaintBlock() : id.StartsWith("beard", System.StringComparison.Ordinal) ? BeardBlock() : GlowBlock(id),
             UnityEngine.Rendering.ShadowCastingMode.Off,
             false,
             null,

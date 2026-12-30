@@ -24,6 +24,7 @@ public sealed partial class Fernlicht
     int barberOldHair; // Frisur vor der Wahl, bis zum Wechsel sichtbar
     bool barberOldBeard;
     int barberOldTone;
+    int barberOldStyle; // Barttyp vor der Wahl
     int barberSnips; // schon gespielte Schnitte
     MaterialPropertyBlock beardBlock;
 
@@ -33,6 +34,8 @@ public sealed partial class Fernlicht
 
     int ShownHair => BarberOld && barberKind == BarberHair ? barberOldHair : characterHairStyle;
     bool ShownBeard => BarberOld && barberKind == BarberBeard ? barberOldBeard : Bearded;
+
+    int ShownBeardStyle => BarberOld && barberKind == BarberBeard && barberOldBeard ? barberOldStyle : characterBeardStyle;
 
     /// <summary>Gewählte Bartfarbe, ohne eigene Wahl die Haarfarbe.</summary>
     int BeardTone => characterBeardTone < 0 ? characterHairTone : characterBeardTone;
@@ -94,7 +97,7 @@ public sealed partial class Fernlicht
             right = root.MultiplyVector(Vector3.right).normalized;
         Vector3 Local(Vector3 world) => root.inverse.MultiplyPoint3x4(world);
         Vector3 top = Local(SurfacePoint(editorHead, FaceModel(), front, cfg.barberTopLift)),
-            chin = Local(SurfacePoint(editorHead, characterGender == 0 ? "beardM" : "beardF", front, -.35f)) + Vector3.down * cfg.barberChinDrop;
+            chin = Local(SurfacePoint(editorHead, BeardModel(0), front, -.35f)) + Vector3.down * cfg.barberChinDrop;
         // Seite -1 ist links in der Kabine (x negativ), +1 rechts
         Vector3 leftSpot,
             rightSpot,
@@ -171,7 +174,7 @@ public sealed partial class Fernlicht
         float half = BarberLength * cfg.barberSwap,
             grow = Smooth01(Sat((barberTime - .12f) / Max(.05f, half - .12f))),
             wipe = Smooth01(Sat((barberTime - half) / Max(.05f, BarberLength - half - .18f)));
-        string beard = characterGender == 0 ? "beardM" : "beardF";
+        string beard = BeardModel(0); // der Schaum bedeckt immer das ganze Kinn, auch vor einem Schnauzer
         Vector3 front = root.MultiplyVector(Vector3.forward).normalized,
             right = root.MultiplyVector(Vector3.right).normalized;
         int count = Whole(cfg.barberFoamCount);

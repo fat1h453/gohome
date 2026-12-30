@@ -75,8 +75,10 @@ public sealed partial class Fernlicht
         || id == "silverback"
         || id == "realmLand" // bekommt seine Hügel zur Laufzeit, siehe ShapeRealm
         || id is "cellShell" or "bentShell" or "doorShell" // Texturkoordinaten entstehen zur Laufzeit, siehe IceShell
-        || id is "cancelBase" or "cancelCap" // werden fürs Menü selbst schattiert
-        || id is "face00" or "face10" or "beardM" or "beardF" or "n_harness0" or "n_newfoot00" or "n_newfoot00_g1" or "n_newfoot00_g2" // Abbilder im Figureneditor, siehe UI/Fernlicht.LookPictures.cs
+        || id is "cancelBase" or "cancelCap" or "leverBase" or "leverArm" // werden fürs Menü selbst schattiert
+        || id is "face00" or "face10" or "n_harness0" or "n_newfoot00" or "n_newfoot00_g1" or "n_newfoot00_g2" // Abbilder im Figureneditor, siehe UI/Fernlicht.LookPictures.cs
+        || id.StartsWith("beard", System.StringComparison.Ordinal)
+        || id.StartsWith("icon", System.StringComparison.Ordinal) // Symbole im Figureneditor
         || id.StartsWith("locks", System.StringComparison.Ordinal)
         || id.StartsWith("ape", System.StringComparison.Ordinal)
         || id.StartsWith("monkey", System.StringComparison.Ordinal)

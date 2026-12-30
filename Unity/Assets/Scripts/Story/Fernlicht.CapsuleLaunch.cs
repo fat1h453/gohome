@@ -31,6 +31,9 @@ public sealed partial class Fernlicht
         if (launchTime >= 0)
             return;
         launchTime = 0;
+        leverClicked = true;
+        if (leverPulled < 0)
+            leverPulled = Time.unscaledTime - 9; // ohne Hebel gestartet, etwa aus einer Prüfung
         portrait = turning = false;
         Lock(true);
         Sound("botDoor", cfg.botVolume);
@@ -47,6 +50,7 @@ public sealed partial class Fernlicht
         TickPaintTurn(Min(dt, .05f));
         TickSpraySound();
         TickCancelModel();
+        TickLever();
         TickLookPictures();
         UpdatePortraitDash(Min(dt, .05f));
         if (launchTime < 0)

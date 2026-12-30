@@ -45,6 +45,10 @@ Neue Fahrphysik in `Story/Fernlicht.BikePhysics.cs`. Mit denselben Formeln auße
 
 Sitzplätze kommen aus den Modellpunkten (`Creatures/Fernlicht.LandSeats.cs`): Jeder Papagei wird auf Kopf, Frisur, Kapuze, Schulter oder Rückengerät abgesenkt, bis er aufliegt. Dieselbe Rechnung lief außerhalb von Unity für beide Körperformen, beide Anzüge und mehrere Frisuren, das Ergebnis wurde als Bild angesehen: kein Einsinken. Weitere Ursache behoben: Die Flügel sitzender Papageien hingen 35 cm nach unten durch die Figur, sie liegen jetzt an. **Offen:** Ansicht im Spiel beim Gehen und Ducken, Armhaltung mit Vogel, `FernLand`.
 
+### 5, 8 und 10 · Figureneditor
+
+Starthebel, vier neue Barttypen und Symbole in `HeroModels.bytes` gebaut (194 Modelle, die übrigen unverändert) und in Blender angesehen. Das Menü wurde mit derselben Aufteilung und Lichtrechnung außerhalb von Unity nachgezeichnet: textfrei, alle Zeilen passen, dunkles Haar bleibt erkennbar. Alte Spielstände behalten den Vollbart (`characterBeardStyle` fehlt = 0). **Offen:** Ansicht und Bedienung im Spiel mit Maus und Controller, Zug des Hebels samt Klang, Friseur bei den neuen Bärten, `FernLook`, `FernUi`.
+
 ### 7 · Hahn
 
 `roosterCrow.wav` erzeugt und gemessen (3,3 s, Spitze 0,70, keine Übersteuerung). **Offen:** nach Gehör prüfen, Zeitpunkt im Spiel.

@@ -25,8 +25,12 @@ public sealed partial class Fernlicht
 
     void DrawCancelModel(Rect area)
     {
-        if (cancelImage != null && Event.current.type == EventType.Repaint)
-            GUI.DrawTexture(area, cancelImage);
+        if (cancelImage == null || Event.current.type != EventType.Repaint)
+            return;
+        // Im Seitenverhältnis des Modells mittig in die Fläche
+        float wide = Min(area.width, area.height * CancelWide),
+            high = wide / CancelWide;
+        GUI.DrawTexture(new Rect(area.center.x - wide * .5f, area.center.y - high * .5f, wide, high), cancelImage);
     }
 
     /// <summary>Rendert das Bild neu, wenn sich Zustand oder Regler geändert haben. Außerhalb von OnGUI, einmal je Bild.</summary>
@@ -53,8 +57,8 @@ public sealed partial class Fernlicht
             Matrix4x4.Translate(new Vector3(0, 0, -3)),
             Matrix4x4.Ortho(-half, half, -high, high, .1f, 10)
         );
-        CancelPiece("cancelBase", Matrix4x4.Rotate(tilt), 1);
-        CancelPiece("cancelCap", Matrix4x4.TRS(tilt * new Vector3(0, 0, -cfg.cancelTravel * CancelPress), tilt, Vector3.one), light);
+        PaintedPiece(cancelPass, "cancelBase", Matrix4x4.Rotate(tilt), 1);
+        PaintedPiece(cancelPass, "cancelCap", Matrix4x4.TRS(tilt * new Vector3(0, 0, -cfg.cancelTravel * CancelPress), tilt, Vector3.one), light);
         RenderTexture before = RenderTexture.active;
         Graphics.ExecuteCommandBuffer(cancelPass);
         RenderTexture.active = before;
@@ -75,7 +79,8 @@ public sealed partial class Fernlicht
         return cancelMaterial;
     }
 
-    void CancelPiece(string id, Matrix4x4 pose, float light)
+    /// <summary>Zeichnet ein Modell mit gerechnetem Licht in einen Befehlspuffer, auch für den Starthebel.</summary>
+    void PaintedPiece(CommandBuffer pass, string id, Matrix4x4 pose, float light)
     {
         if (!cancelMeshes.TryGetValue(id, out Mesh lit))
         {
@@ -97,6 +102,6 @@ public sealed partial class Fernlicht
             colors[i] = new Color(Sat(c.r * shade + shine), Sat(c.g * shade + shine), Sat(c.b * shade + shine), 1);
         }
         lit.colors = colors;
-        cancelPass.DrawMesh(lit, pose, VertexPaint(), 0, 0);
+        pass.DrawMesh(lit, pose, VertexPaint(), 0, 0);
     }
 }

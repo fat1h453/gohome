@@ -452,6 +452,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         characterPack = PlayerPrefs.GetInt("fernlicht.characterPack", 0);
         characterShoes = PlayerPrefs.GetInt("fernlicht.characterShoes", 0);
         characterBeard = PlayerPrefs.GetInt("fernlicht.characterBeard", -1);
+        characterBeardStyle = PlayerPrefs.GetInt("fernlicht.characterBeardStyle", 0);
         characterBeardTone = PlayerPrefs.GetInt("fernlicht.characterBeardTone", -1);
         SetCharacterAppearance();
         foreach (Material material in materials)
