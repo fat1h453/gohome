@@ -577,6 +577,8 @@ Ausrüstung geben, zu Bossen und Orten springen.
 | Gate | Zum Fuß der Wüstenfelsen |
 | Ledge 1 bis Ledge 5 | Zum ersten bis fünften Wüstenvorsprung |
 
+**Spielzeit** (unten auf der Seite): Gesamtzeit, aktueller Abschnitt und je eine Zeile für `Jungle and antenna`, `Castle, sea and gorillas`, `Second castle and magnet`, `Diamond`, `Desert`, `Return and ending`. Gezählt wird echte Zeit ohne Titel, Pause, Debug-Menü und Abschied, unabhängig vom Simulationstempo. Die Zeit liegt neben dem Spielstand (`fernlicht.playTime.0` bis `.5`), bleibt also auch nach Tod und Laden erhalten; ein neues Spiel setzt sie zurück. `Reset play time` setzt sie von Hand zurück. Nach Kapitelsprüngen oder Cheats ist sie nicht aussagekräftig.
+
 ### Actions
 
 Schnelle Eingriffe in den laufenden Test.

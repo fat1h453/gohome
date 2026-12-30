@@ -62,6 +62,12 @@ public sealed partial class Fernlicht
         "fernlicht.boostSkillProgress",
         "fernlicht.ending",
         "fernlicht.apeFollows",
+        "fernlicht.playTime.0",
+        "fernlicht.playTime.1",
+        "fernlicht.playTime.2",
+        "fernlicht.playTime.3",
+        "fernlicht.playTime.4",
+        "fernlicht.playTime.5",
         "fernlicht.respawnStar",
         "fernlicht.walkSkillLevel",
         "fernlicht.walkSkillProgress",
@@ -102,6 +108,7 @@ public sealed partial class Fernlicht
         hpSkillProgress = sprintSkillProgress = 0;
         LoadBoots(resume);
         LoadEnding(resume);
+        LoadPlayTime(resume);
         if (!resume)
             return;
         // Die Höchststufen aus dem Debug-Menü begrenzt danach LoadTuning

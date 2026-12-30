@@ -823,6 +823,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         TickMenuRide(dt);
         TickFarewell(dt);
         NoteCityKey();
+        CountPlayTime(dt);
         Tick(dt);
         SyncBodies();
         ShowBetween(accum * 90);

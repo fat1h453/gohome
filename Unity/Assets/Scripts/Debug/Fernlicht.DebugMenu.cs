@@ -640,6 +640,7 @@ public sealed partial class Fernlicht
             ("Ledge 4", false, () => WarpTo(Anchor(4).x, Anchor(4).z, 4)),
             ("Ledge 5", false, () => WarpTo(Anchor(5).x, Anchor(5).z, 5))
         );
+        DrawPlayTime();
     }
 
     /// <summary>Springt durch den Schluss: Einladung, Dialog, Felsen, Dank, Begrüßung und Begleiter.</summary>
