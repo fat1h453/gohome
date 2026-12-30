@@ -86,6 +86,10 @@ public sealed partial class Fernlicht
         public Vector3 starAt;
         public float starYaw;
         public float starTurn;
+        public Vector3 starSpot; // Standplatz der Figur neben dem Kanister
+        public int starPeak;
+        public bool starSpotKnown, // fehlt in älteren Ständen
+            starCarried; // dazu trägt sie noch einen zweiten
         public AnimalMoment[] animals = Array.Empty<AnimalMoment>();
     }
 
@@ -170,6 +174,10 @@ public sealed partial class Fernlicht
             starAt = starAt,
             starYaw = starYaw,
             starTurn = starTurn,
+            starSpot = starSpot,
+            starPeak = starPeak,
+            starSpotKnown = true,
+            starCarried = starOwned,
             animals = creatures
                 .ConvertAll(e => new AnimalMoment
                 {
@@ -250,11 +258,15 @@ public sealed partial class Fernlicht
         ropeDropClock = bootsDropClock = clock - 9;
         if (data.starPlaced && starOwned)
         {
-            starOwned = false;
+            starOwned = data.starCarried;
             starPlaced = true;
             starAt = data.starAt;
             starYaw = data.starYaw;
             starTurn = data.starTurn;
+            starPeak = data.starSpotKnown ? data.starPeak : 0;
+            starSpot = data.starSpotKnown
+                ? data.starSpot
+                : new Vector3(data.starAt.x, H(data.starAt.x, data.starAt.z), data.starAt.z);
         }
         petAt = PetPlace();
         RestoreAnimals(data.animals);

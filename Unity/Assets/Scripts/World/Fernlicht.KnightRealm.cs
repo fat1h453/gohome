@@ -167,6 +167,7 @@ public sealed partial class Fernlicht
     /// <summary>Alles, was im Ritter-Universum an die Stelle von Klima und Tieren tritt.</summary>
     void RealmLife(float dt)
     {
+        FlySnowball(dt); // sonst bliebe ein Schneeball hier in der Luft stehen und sperrte jeden weiteren Wurf
         TickStow(dt);
         TickStarSky(dt);
         TickAntenna(dt);

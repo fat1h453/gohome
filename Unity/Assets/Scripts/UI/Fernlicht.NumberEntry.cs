@@ -66,6 +66,9 @@ public sealed partial class Fernlicht
         numberOpen = resolutionOpen = false;
         numberDone = null;
         numberReturn = -1;
+        // Auch eine wartende Tastenbelegung, sonst finge sie die nächste Taste im Spiel ab
+        waitingForStatsKey = waitingForRespawnKey = false;
+        waitingForWeaponKey = 0;
     }
 
     void CancelNumber()

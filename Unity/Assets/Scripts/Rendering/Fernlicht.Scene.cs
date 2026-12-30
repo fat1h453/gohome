@@ -118,6 +118,8 @@ public sealed partial class Fernlicht
         DrawDragon();
         DrawStory();
         DrawElves();
+        if (InRealm)
+            DrawStars(); // zu Hause zeichnet sie DrawHomeland
         Weather();
         if (
             state == StateEditor

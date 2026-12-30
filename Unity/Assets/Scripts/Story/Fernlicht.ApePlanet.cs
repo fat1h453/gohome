@@ -592,6 +592,8 @@ public sealed partial class Fernlicht
     {
         foreach (ApeFolk e in apes)
         {
+            if (e == null)
+                continue;
             Vector3 way = e.goal - e.at;
             way.y = 0;
             float far = way.magnitude,

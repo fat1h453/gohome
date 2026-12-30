@@ -123,11 +123,13 @@ public sealed partial class Fernlicht
         }
         step += AroundGunners(k.at, way) * (Max(.6f, Abs(pace)) * dt);
         // Lebende Koalas gehen nicht von selbst über die Reling und nicht durch den Mast
-        if (ShipEdge(k.at.x + step.x, k.at.z + step.z) < -2.5f)
+        // Wer nach einem Stoß schon am Rand steht, darf jeden Schritt machen, der davon wegführt
+        float allowed = Max(-2.5f, ShipEdge(k.at.x, k.at.z) - .0001f);
+        if (ShipEdge(k.at.x + step.x, k.at.z + step.z) < allowed)
             k.at += step;
-        else if (ShipEdge(k.at.x + step.x, k.at.z) < -2.5f)
+        else if (ShipEdge(k.at.x + step.x, k.at.z) < allowed)
             k.at.x += step.x;
-        else if (ShipEdge(k.at.x, k.at.z + step.z) < -2.5f)
+        else if (ShipEdge(k.at.x, k.at.z + step.z) < allowed)
             k.at.z += step.z;
         k.pace = Lerp(k.pace, Abs(pace) / Max(.1f, cfg.koalaPace), dt * 8);
         k.stride += dt * 9 * k.pace;

@@ -95,7 +95,7 @@ public sealed partial class Fernlicht
         {
             jump=use=tap=shoot=false;
             nearestFire=-1;
-            Climate(dt);
+            RealmLife(dt); // wie zu Fuß auf dem Platz, hier gibt es kein Klima
             return true;
         }
         if (InRealm) return false;

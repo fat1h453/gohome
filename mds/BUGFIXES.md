@@ -13,6 +13,30 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: Cloud-Auftrag vom 30.12.2026 (10 Punkte)
+
+Umgebung ohne Unity und ohne .NET SDK. **Nichts davon lief im Spiel.** Geprüft wurde der C#-Quelltext mit einem eigenen Typprüfer (Namen, Signaturen, Umwandlungen, doppelte Namen, fehlende Rückgaben; Bezug: die Unity-DLLs aus `Game-Build`). Er ersetzt keinen Unity-Compiler. Modelle wurden mit dem Python-Paket `bpy` 5.3.1 gebaut.
+
+### 1 · Fehlersuche
+
+Behoben, **im Spiel ungeprüft**:
+
+- **Dunkles Bild ohne Schatten nach dem Auflösungswechsel:** Wahrscheinliche Ursache gefunden, nicht bewiesen. Nach `Graphics.ExecuteCommandBuffer` blieb das Schattenbild das aktive Zeichenziel. Weicht die Auflösung vom Bildschirm ab, zeichnet Unity über ein Zwischenbild und kann es dabei mit der Himmelsfarbe löschen. Rot 0,58 liest der Shader als 30 m hohes Dach, alles liegt im Schatten. `PaintShadows` (`Rendering/Fernlicht.Quality.cs`) stellt das Ziel jetzt zurück. Zur Kontrolle auf der Debug-Seite Menus: `Measure shadows` (nahe 100 % covered = Fehler besteht noch) und `Rebuild shadows`.
+- **„Die Hand steckt 13 cm im Kopf“ (`FernGear.CheckGaitAlone`):** Der Schlag zielte auf den Knopf, bevor Sprühen oder Laufen den Kopf weiterdrehten. `PosePunch` läuft jetzt als letzte Schicht. Nachgerechnet mit den Modelldaten bei drei Rumpfhöhen: 0,3 cm (erlaubt 3 cm).
+- **Sackgasse:** Ein zu Hause platzierter Respawnkanister trug die Figur bei einem Tod auf der Reise nach Hause, der Drache kam nie wieder. Er hilft jetzt an Ort und Stelle.
+- **Laden:** Der platzierte Kanister merkte sich den Standplatz nicht (Figur landete am Weltursprung), ein zweiter, getragener ging verloren. Neue Felder in `SessionData`, alte Stände bleiben gültig.
+- **Gorilla-Begleiter gegen Vogel:** Ausnahme in jedem Bild (Vögel fehlen in der Artentabelle).
+- **Schneeball** blieb im Ritter-Universum in der Luft stehen und sperrte jeden weiteren Wurf.
+- **Tastenbelegung** blieb nach „Resume“ scharf und fing die nächste Spieltaste ab.
+- **Eishülle der Zelle** im fertigen Build unsichtbar (`Repainted` ergänzt). **Respawnkanister** auf der Reise unsichtbar.
+- Affe kam nach einem Treffer im Baum kopfüber wieder. Inuit behielt auf dem Weg ins Iglu die Zielhaltung. Koalas froren an der Reling fest. Gorillas verschwanden beim Sprung ins UFO.
+- Auf dem Motorrad galt das Dschungelklima. Der Tastendruck in der Stadt ging bei hoher Bildrate verloren. Motorrad und Inuit wurden zwischen den Simulationsschritten nicht geglättet (Zittern bei 60 Hz).
+- `RestartGame` löschte Rückenteil, Schuhe und Bart nicht. Debug-Knopf `Return bee` wirkte nicht, wenn die Biene besiegt war.
+
+### 2 · Motorrad
+
+Neue Fahrphysik in `Story/Fernlicht.BikePhysics.cs`. Mit denselben Formeln außerhalb von Unity durchgerechnet: Vollgas erreicht die Rampenkante nach 2,4 s mit 14 m/s, nötig sind etwa 10,3 m/s; mit 60 % Gas reicht es knapp. Endtempo 28 m/s nach rund 6 s, Bremsweg aus 25 m/s rund 30 m. **Offen:** Fahrgefühl mit Controller und Tastatur, Motorklang, Kamera, Schanzen im Bild, `FernYard` (Motorradteil), Bildrate.
+
 ## Prüfstand: Figureneditor und Blick zur Erde (30.12.2026)
 
 - **Behoben:** Nach der Landung auf dem Schrottplatz zoomte die Kamera zur Erde. Die Geste vom Aufwachen blieb bei einem frühen Kapitelsprung vorgemerkt und wurde nach der Landung nachgeholt. Sie verfällt jetzt, sobald die Geschichte weiter ist.
@@ -568,13 +592,13 @@ Der erreichte Stand steht oben. Noch offen:
 - **Ursache:** `LimpLegs` (`Story/Fernlicht.CraneRescue.cs`) überschrieb nach der Bruchlandung `thigh` und `shin` jedes Bild mit der festen Hinkepose. Die Schrittrechnung in `Player/Fernlicht.Footwork.cs` lief zwar, wurde aber nie gezeichnet. Im Bild blieben die Beine starr.
 - **Fix:** Die Hinkepose wirkt nur noch im Stand (`* (1 - striding)`). Beim Gehen zeichnen die berechneten Beine.
 - **Bild geprüft:** Echte Tasteneingabe (W gehalten) nach dem Absteigen, Vollbilder über einen Schrittzyklus (`FernHolo.RealInputWalk`): Schritte und Schwungbein sichtbar. Vorher waren die Winkel im Zeichnen konstant (−0,020 / 0,060 bzw. −0,120 / 0,180).
-- **Prüfung:** `FernGear.CheckRescueAlone` 145 Prüfungen, 0 Fehler. `FernGear.CheckGaitAlone` 172 erfolgreich, 3 Fehler „Die Hand steckt 13 cm im Kopf“. Diese 3 Fehler gibt es auch ohne diesen Fix (geprüft), sie sind nicht durch die Beinänderung entstanden und noch offen.
+- **Prüfung:** `FernGear.CheckRescueAlone` 145 Prüfungen, 0 Fehler. `FernGear.CheckGaitAlone` 172 erfolgreich, 3 Fehler „Die Hand steckt 13 cm im Kopf“. Diese 3 Fehler gibt es auch ohne diesen Fix (geprüft), sie sind nicht durch die Beinänderung entstanden. Behoben im Cloud-Auftrag, siehe oben, Prüfung offen.
 
 ## Prüfstand: Landende Tiere und Auflösungs-Dropdown (30.12.2026)
 
 - `FernGear.CheckLandAlone`: bestanden (Stillstand, Gehen, Ducken, sechs Aktionen, feindlicher Dschungel, Glühwürmchen nachts, Auswahl und Schließen der Liste). Bilder `landing_day` und `landing_night` aus `FernGear.ShowLandAlone` angesehen.
 - **Danach geändert, ungeprüft:** `WatchScreen` und neues Binden des Schattenbilds, Vorgabe der Glühwürmchengröße 0,55 auf 1, Bildteil von `FernLand.cs`.
-- **Offen · dunkles Bild nach Auflösungswechsel:** Ursache nicht gefunden. Im echten Fenster prüfen: Auflösung wechseln, Apply, Helligkeit und Schatten vergleichen, auch nach Neustart.
+- **Offen · dunkles Bild nach Auflösungswechsel:** wahrscheinliche Ursache behoben, siehe oben (Cloud-Auftrag). Im echten Fenster prüfen: Auflösung wechseln, Apply, Helligkeit und Schatten vergleichen, auch nach Neustart.
 - **Offen:** Sichtprüfung des Dropdowns, Controller-Ablauf und Klang im Spiel, Glühwürmchen auf dem Körper im Bild, CSharpier (kein .NET SDK).
 - **Build:** Seit dem Build vom 30.12.2026 (Burgtiere, Angelbruch, Glühwürmchen) in `Game-Build` enthalten.
 

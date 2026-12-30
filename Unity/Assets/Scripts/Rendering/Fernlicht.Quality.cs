@@ -97,6 +97,67 @@ public sealed partial class Fernlicht
         caster.SetFloat("_Phase", clock);
     }
 
+    /// <summary>
+    /// Zeichnet das Schattenbild und stellt danach das vorherige Ziel wieder her. Ohne das Zurückstellen bleibt das
+    /// Schattenbild das aktive Ziel. Läuft das Spiel in einer anderen Auflösung als der Bildschirm, zeichnet Unity über
+    /// ein Zwischenbild und kann das noch aktive Schattenbild mit der Himmelsfarbe löschen. Rot .58 liest der Shader als
+    /// 30 m hohes Dach über allem: Das ganze Bild liegt dann gleichmäßig im Schatten, dunkel und ohne sichtbare Schatten.
+    /// </summary>
+    void PaintShadows()
+    {
+        RenderTexture before = RenderTexture.active;
+        Graphics.ExecuteCommandBuffer(depthPass);
+        // Den Umweg über null braucht es, weil Unity den Wechsel des Befehlspuffers selbst nicht bemerkt
+        Graphics.SetRenderTarget(null);
+        RenderTexture.active = before;
+        if (shadowProbe)
+        {
+            shadowProbe = false;
+            ProbeShadows();
+        }
+    }
+
+    bool shadowProbe; // Knopf "Measure shadows" auf der Debug-Seite Menus
+    string shadowReport = "";
+
+    /// <summary>
+    /// Liest das Schattenbild an 8 × 8 Stellen zurück und meldet, wie viel davon höher als 25 m steht. So hoch reicht
+    /// fast nichts: Ein Wert nahe 100 % heißt, das Schattenbild ist überschrieben und alles liegt im Dunkeln.
+    /// </summary>
+    void ProbeShadows()
+    {
+        if (!shadowMap || !shadowMap.IsCreated())
+        {
+            shadowReport = "Shadow map missing";
+            return;
+        }
+        const int n = 8;
+        RenderTexture before = RenderTexture.active;
+        RenderTexture.active = shadowMap;
+        var pixel = new Texture2D(1, 1, TextureFormat.RGBA32, false, true);
+        int tall = 0,
+            empty = 0;
+        for (int i = 0; i < n * n; i++)
+        {
+            pixel.ReadPixels(
+                new Rect((i % n + .5f) / n * shadowMap.width, (i / n + .5f) / n * shadowMap.height, 1, 1),
+                0,
+                0,
+                false
+            );
+            Color texel = pixel.GetPixel(0, 0);
+            float high = texel.r * 80 + texel.g * .3137f - 16;
+            if (high > 25)
+                tall++;
+            else if (high < -15.9f)
+                empty++;
+        }
+        RenderTexture.active = before;
+        Discard(pixel);
+        shadowReport =
+            $"Shadow map {shadowMap.width}: {tall * 100 / (n * n)} % covered, {empty * 100 / (n * n)} % empty, screen {Screen.width}x{Screen.height}";
+    }
+
     /// <summary>Auflösungen für Mobilgeräte: der Bildschirm und kleinere Größen im selben Seitenverhältnis, quer.</summary>
     static List<Vector2Int> PhoneModes(Vector2Int native)
     {

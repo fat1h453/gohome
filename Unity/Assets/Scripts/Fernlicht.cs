@@ -603,6 +603,11 @@ public sealed partial class Fernlicht : MonoBehaviour
         PlayerPrefs.DeleteKey("fernlicht.characterGear");
         PlayerPrefs.DeleteKey("fernlicht.characterSkinTone");
         PlayerPrefs.DeleteKey("fernlicht.characterHairTone");
+        PlayerPrefs.DeleteKey("fernlicht.characterPack");
+        PlayerPrefs.DeleteKey("fernlicht.characterShoes");
+        PlayerPrefs.DeleteKey("fernlicht.characterBeard");
+        PlayerPrefs.DeleteKey("fernlicht.characterBeardTone");
+        PlayerPrefs.DeleteKey("fernlicht.characterBeardStyle");
         PlayerPrefs.Save();
         ReloadScene();
     }
@@ -679,7 +684,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         {
             TickIntro(dt);
             DrawScene(viewCamera.aspect);
-            Graphics.ExecuteCommandBuffer(depthPass);
+            PaintShadows();
             return;
         }
         if (state == StatePlaying)
@@ -816,10 +821,11 @@ public sealed partial class Fernlicht : MonoBehaviour
         TickCapsule(dt);
         TickMenuRide(dt);
         TickFarewell(dt);
+        NoteCityKey();
         Tick(dt);
         SyncBodies();
         ShowBetween(accum * 90);
         DrawScene(viewCamera.aspect);
-        Graphics.ExecuteCommandBuffer(depthPass);
+        PaintShadows();
     }
 }

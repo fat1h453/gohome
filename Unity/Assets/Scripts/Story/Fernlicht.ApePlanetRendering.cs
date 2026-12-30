@@ -34,8 +34,9 @@ public sealed partial class Fernlicht
         DrawApeTorches(at);
         DrawPole(at);
         DrawCageNet();
-        if (story < StoryBoard || story == StoryCaged)
-            for (int i = 0; i <= ApeGuards; i++)
+        // Auch beim Sprung ins UFO und beim Abheben stehen sie noch auf dem Platz
+        for (int i = 0; i <= ApeGuards; i++)
+            if (apes[i] != null)
                 DrawApeFolk(apes[i], at, i < ApeGuards && ApeLady(i));
         DrawPortrait(at);
         if (story != StoryRide)

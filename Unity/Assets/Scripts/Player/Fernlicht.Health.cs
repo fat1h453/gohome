@@ -33,6 +33,14 @@ public sealed partial class Fernlicht
     /// </summary>
     void BeginDeath()
     {
+        // Ein Kanister aus der anderen Welt hilft an Ort und Stelle. Trüge er die Figur dorthin, bräche die Reise ab, und
+        // der Drache käme kein zweites Mal
+        if (!starOwned && starPlaced && RealmPoint(starAt.x) != InRealm)
+        {
+            starPlaced = false;
+            starOwned = true;
+            petAt = PetPlace();
+        }
         bool yard = InYard;
         AbortExcursion();
         if (yard && starOwned)

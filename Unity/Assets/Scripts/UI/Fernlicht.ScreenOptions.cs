@@ -128,10 +128,6 @@ public sealed partial class Fernlicht
         screenSettle = Max(.1f, cfg.dialSettle);
     }
 
-    /// <summary>
-    /// Nach dem Moduswechsel baut Unity den Bildspeicher neu auf. Schattenbild und Menübild werden danach frisch
-    /// angelegt, sonst bleibt das Bild dunkel oder falsch gefärbt.
-    /// </summary>
     Vector2Int screenSeen; // Bildgröße des letzten Bildes
 
     /// <summary>
@@ -148,6 +144,10 @@ public sealed partial class Fernlicht
         screenSeen = now;
     }
 
+    /// <summary>
+    /// Nach dem Moduswechsel baut Unity den Bildspeicher neu auf. Schattenbild und Menübild werden danach frisch
+    /// angelegt. Die wahrscheinliche Ursache des dunklen Bilds behebt PaintShadows in Rendering/Fernlicht.Quality.cs.
+    /// </summary>
     void SettleScreen()
     {
         if (shadowMap)
@@ -345,7 +345,11 @@ public sealed partial class Fernlicht
     void DrawScreenTools()
     {
         ToolNote("Same settings as in the options. Changes in this block are saved at once.");
+        if (shadowReport != "")
+            ToolNote(shadowReport);
         DrawGrid(
+            ("Measure shadows", false, () => shadowProbe = true),
+            ("Rebuild shadows", false, SettleScreen),
             ("Resolution " + ResolutionName(screenDraft), false, () => StepResolution(1)),
             ("Apply resolution", screenDraft != screenMode, TakeResolution),
             ("Fullscreen", screenFull, SwitchFullscreen),

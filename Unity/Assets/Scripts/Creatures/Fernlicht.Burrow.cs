@@ -66,6 +66,10 @@ public sealed partial class Fernlicht
     {
         float since = BurrowSeconds - e.death,
             was = BurrowOf(e);
+        // Wer am Ast oder an der Liane getroffen wurde, dreht sich wieder um, bevor er flieht
+        Ease(ref e.mood.hang, 0, dt * 5);
+        Ease(ref e.mood.grip, 0, dt * 6);
+        Ease(ref e.mood.cling, 0, dt * 6);
         if (since < 0)
         {
             e.pace = 0; // liegt noch benommen oder platt da
@@ -211,6 +215,7 @@ public sealed partial class Fernlicht
         e.timer = .6f;
         e.flash = 0;
         e.play = PlayNone;
+        e.mood.hang = e.mood.grip = e.mood.cling = 0; // im Baum getroffen: nicht kopfüber wiederkommen
         e.playPause = Random.Range(2f, 8f);
         e.voice = Rand(2.78f, 5.81f);
         if (!e.rising)

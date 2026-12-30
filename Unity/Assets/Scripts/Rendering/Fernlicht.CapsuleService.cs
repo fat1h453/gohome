@@ -204,7 +204,16 @@ public sealed partial class Fernlicht
             p.tool = Smooth01(Sat((reach - .35f) / .4f));
             p.pinion = -botDial * DialGear;
         }
-        if (punchTime < 0)
+    }
+
+    /// <summary>
+    /// Schlag auf den Knopf. Läuft in DrawCapsuleBot als letzte Schicht: Sprühen, Frisieren und Laufen drehen den Kopf
+    /// noch weiter, und die Hand muss den Knopf dort treffen, wo er wirklich gezeichnet wird. Sonst steckt sie im Kopf.
+    /// </summary>
+    void PosePunch(ref BotPose p)
+    {
+        // Beim Frisieren gehört die rechte Hand dem Werkzeug
+        if (punchTime < 0 || BarberAmount() > 0)
             return;
         float grab = PunchReach();
         Matrix4x4 head = BotHeadPose(Matrix4x4.identity, p);

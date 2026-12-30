@@ -232,6 +232,8 @@ public sealed partial class Fernlicht
         TickIglooPot(dt); // Magenknurren und Feuersteine
         if (InuitHome)
             Guard(dt, nightLevel);
+        else
+            guardBlend = Lerp(guardBlend, 0, dt * 10); // mit gesenkter Waffe schlafen gehen und am Tisch sitzen
         TickJungle(dt);
         for (int i = 0; i < creatures.Count; i++)
         {

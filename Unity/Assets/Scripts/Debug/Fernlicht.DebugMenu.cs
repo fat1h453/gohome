@@ -120,6 +120,7 @@ public sealed partial class Fernlicht
         "Menu Dial",
         "Sky",
         "Yard Bike",
+        "Bike Physics",
         "Highway",
         "Cinema",
         "Cell Physics",
@@ -177,7 +178,7 @@ public sealed partial class Fernlicht
             new[]
             {
                 "Car Planet", "Scrapyard", "Yard Fence", "Yard Scrap", "Yard Steam", "Yard Wake", "Yard Play",
-                "Living Cars", "Rich and Poor", "Crane Rescue", "Tow Hook", "Yard Bike", "Highway",
+                "Living Cars", "Rich and Poor", "Crane Rescue", "Tow Hook", "Yard Bike", "Bike Physics", "Highway",
             }
         ),
         (
@@ -1058,6 +1059,8 @@ public sealed partial class Fernlicht
         flee = 0;
         beeX = hiveX;
         beeZ = hiveZ;
+        if (!beePresent)
+            beeRespawn = 0; // Swarm holt sie im nächsten Schritt zurück
     }
 
     /// <summary>Gibt den Fisch für den Inuit oder nimmt ihn wieder. Ohne Angel und Handschuh nähme er ihn nicht an.</summary>

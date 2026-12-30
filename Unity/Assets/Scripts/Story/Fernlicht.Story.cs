@@ -160,9 +160,13 @@ public sealed partial class Fernlicht
                 TickWarp(dt);
                 break;
             case StoryBoard:
+                if (StoryPlace == PlaceApes)
+                    TickApeFolk(dt);
                 TickBoard(dt);
                 break;
             case StoryRide:
+                if (StoryPlace == PlaceApes)
+                    TickApeFolk(dt);
                 TickRide(dt);
                 break;
             case StoryAlight:

@@ -108,6 +108,7 @@ public sealed partial class Fernlicht
         {
             PaintPose(root, ref p);
             BarberPose(root, ref p);
+            PosePunch(ref p);
         }
         Matrix4x4 tall = root * Matrix4x4.Scale(new Vector3(1, BotStretch, 1));
         BotPiece("botShell", tall);

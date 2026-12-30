@@ -198,13 +198,16 @@ public sealed partial class Fernlicht
         return best;
     }
 
+    /// <summary>Halbmesser eines Gegners. Vögel stehen nicht in der Artentabelle.</summary>
+    float FoeRadius(Animal foe) => foe.kind == KindBird ? .2f : SpeciesOf(foe).radius;
+
     /// <summary>Läuft oder springt zum Angreifer und schlägt mit beiden Fäusten zu.</summary>
     void Defend(int index, Animal e, float nightLevel, float dt)
     {
         Animal foe = apeFoe;
         float gap = foe == null ? 99 : Dist(foe.x - e.x, foe.z - e.z),
             height = foe == null ? 0 : foe.y - e.y,
-            reach = ApeArm + (foe == null ? 0 : SpeciesOf(foe).radius);
+            reach = ApeArm + (foe == null ? 0 : FoeRadius(foe));
         if (e.wind > 0)
         {
             e.wind -= dt;
@@ -328,7 +331,7 @@ public sealed partial class Fernlicht
         float a = foe.x - e.leapFrom.x,
             c = foe.z - e.leapFrom.z,
             far = Max(.1f, Dist(a, c)),
-            gap = Min(far, SpeciesOf(foe).radius + .9f);
+            gap = Min(far, FoeRadius(foe) + .9f);
         var goal = new Vector3(foe.x - a / far * gap, 0, foe.z - c / far * gap);
         if (!FreeSpot(e, goal.x, goal.z, true)) // dann bleibt es beim geplanten Platz, die Wucht reicht trotzdem hin
             return;
