@@ -30,6 +30,11 @@ public sealed partial class Fernlicht
             dragon, // Ort
             flight; // Neigung, Schräglage und Flügelschlag des Drachen
         public float dragonDir;
+        public Vector3 bike, // Motorrad: Ort
+            bikeTilt, // Bug, Nicken, Schräglage
+            bikeWay, // Richtung, Heck, Federweg
+            friend; // Inuit auf dem Schrottplatz
+        public float friendDir;
     }
 
     const float SmoothLimit = 1.2f; // weitere Sprünge in einem Schritt sind Ortswechsel, keine Bewegung (m)
@@ -63,6 +68,11 @@ public sealed partial class Fernlicht
             dragon = dragonAt,
             flight = new Vector3(dragonPitch, dragonBank, dragonFlap),
             dragonDir = dragonDir,
+            bike = bikeAt,
+            bikeTilt = new Vector3(bikePitch, bikeDip, bikeLean),
+            bikeWay = new Vector3(bikeTurn, bikeSlip, bikeSag),
+            friend = friendAt,
+            friendDir = friendDir,
         };
 
     /// <summary>Merkt sich den Stand vor einem Simulationsschritt.</summary>
@@ -185,6 +195,15 @@ public sealed partial class Fernlicht
         dragonBank = Lerp(a.flight.y, b.flight.y, part);
         dragonFlap = Lerp(a.flight.z, b.flight.z, part);
         dragonDir = a.dragonDir + Delta(b.dragonDir - a.dragonDir) * part;
+        bikeAt = Between(a.bike, b.bike, part);
+        bikePitch = Lerp(a.bikeTilt.x, b.bikeTilt.x, part);
+        bikeDip = Lerp(a.bikeTilt.y, b.bikeTilt.y, part);
+        bikeLean = Lerp(a.bikeTilt.z, b.bikeTilt.z, part);
+        bikeTurn = a.bikeWay.x + Mathf.DeltaAngle(a.bikeWay.x, b.bikeWay.x) * part;
+        bikeSlip = Lerp(a.bikeWay.y, b.bikeWay.y, part);
+        bikeSag = Lerp(a.bikeWay.z, b.bikeWay.z, part);
+        friendAt = Between(a.friend, b.friend, part);
+        friendDir = a.friendDir + Delta(b.friendDir - a.friendDir) * part;
         stepShown = ReadMoment();
         foreach (Animal e in creatures)
             BlendAnimal(e, part);
@@ -241,6 +260,15 @@ public sealed partial class Fernlicht
         Back(ref dragonBank, s.flight.y, n.flight.y);
         Back(ref dragonFlap, s.flight.z, n.flight.z);
         Back(ref dragonDir, s.dragonDir, n.dragonDir);
+        Back(ref bikeAt, s.bike, n.bike);
+        Back(ref bikePitch, s.bikeTilt.x, n.bikeTilt.x);
+        Back(ref bikeDip, s.bikeTilt.y, n.bikeTilt.y);
+        Back(ref bikeLean, s.bikeTilt.z, n.bikeTilt.z);
+        Back(ref bikeTurn, s.bikeWay.x, n.bikeWay.x);
+        Back(ref bikeSlip, s.bikeWay.y, n.bikeWay.y);
+        Back(ref bikeSag, s.bikeWay.z, n.bikeWay.z);
+        Back(ref friendAt, s.friend, n.friend);
+        Back(ref friendDir, s.friendDir, n.friendDir);
         foreach (Animal e in creatures)
             RestoreAnimal(e);
         foreach (Animal bird in birds)

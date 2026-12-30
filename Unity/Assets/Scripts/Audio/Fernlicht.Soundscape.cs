@@ -281,6 +281,7 @@ public sealed partial class Fernlicht
         duckTime -= dt;
         duck = Mathf.MoveTowards(duck, duckTime > 0 ? .45f : 1, dt * (duckTime > 0 ? 5 : .9f));
         HumStar(dt);
+        HumBike(dt); // Story/Fernlicht.BikePhysics.cs
         float night = NightTone();
         for (int i = 0; i < breeze.Length; i++)
         {

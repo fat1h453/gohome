@@ -30,25 +30,23 @@ public sealed partial class Fernlicht
         public float rampLong = 9;
         public float rampHigh = 3;
         public float rampGap = 3.5f; // Rampenkante bis Zaun (m)
-        public float bikeSpeed = 13; // m/s
-        public float bikePull = 8; // Beschleunigung (m/s²)
-        public float bikeJumpUp = 3.2f; // Scheitel über der geraden Flugbahn (m)
+        public float bikeSpeed = 16; // m/s
+        public float bikePull = 9; // Beschleunigung (m/s²)
         public float bikeLaunch = 30; // Abflugwinkel über der Waagerechten an der Rampenkante (Grad)
         public float bikeBrake = 10; // Bremse (m/s²)
         public float bikeRoll = .25f; // Rollwiderstand (m/s²)
         public float bikeReverse = 2.5f; // Höchstes Rückrollen (m/s)
         public float bikeLock = 24; // Lenkeinschlag auf dem Platz (Grad)
-        public float bikeSteerRate = 5; // so schnell folgt der Einschlag dem Stick
+        public float bikeSteerRate = 7; // so schnell folgt der Einschlag dem Stick
         public float bikeThrottleRate = 6; // Gasannahme
         public float bikePowerFrom = 12; // ab diesem Tempo begrenzt die Leistung (m/s)
         public float bikeDrag = .003f; // Luftwiderstand je (m/s)²
         public float bikeWheelbase = 1.4f; // Radstand (m)
-        public float bikeGrip = .9f; // Haftung in der Kurve (g)
-        public float bikeSelfRight = 1.6f; // Aufrichten ohne Lenken
+        public float bikeGrip = .95f; // Haftung in der Kurve (g)
+        public float bikeSelfRight = 1; // Aufrichten ohne Lenken
         public float bikeRampAssist = 1f; // Ausrichtung auf die Rampe
-        public float bikeLeanGain = 1f;
-        public float bikeLeanMax = 38; // Grad
-        public float bikeLeanRate = 6;
+        public float bikeLeanMax = 42; // Grad
+        public float bikeLeanRate = 7;
         public float bikeSquat = .45f; // Nicken je m/s² (Grad)
         public float bikeWheelie = 9; // Grad
         public float bikeSpring = 90; // Federhärte
@@ -58,19 +56,48 @@ public sealed partial class Fernlicht
         public float bikeAirControl = 30; // Gas und Bremse in der Luft (Grad/s)
         public float highwayCreep = 3; // Mindesttempo auf dem Highway, damit man die Stadt erreicht (m/s)
         public float bikeJumpFar = 12; // Landung hinter dem Zaun (m)
-        public float highwayLong = 220; // m
-        public float highwayPace = 22; // m/s
-        public float highwayLock = 16; // Lenkeinschlag auf dem Highway (Grad)
+        public float highwayLong = 260; // m
+        public float highwayPace = 28; // m/s
         public float highwayView = 140; // gezeichnete Strecke (m)
         public float cityView = 190; // die Stadt taucht ab hier auf (m)
         public float citySize = 1;
         public float cityStop = 16; // Halt vor dem Tor (m)
-        public float cityRoll = 24; // Ausrollweg davor (m)
+        public float bikeRunUp = 8; // Anlauf vor der Rampe (m)
+        public float bikeHintTime = 7; // Steuerung eingeblendet (s), 0 = aus
+        public float bikeGravity = 9.8f; // m/s²
+        public float bikeMassHigh = .5f; // Höhe des Schwerpunkts, bestimmt die Gewichtsverlagerung (m)
+        public float bikeSteerCurve = 1.4f; // kleine Ausschläge des Sticks wirken feiner
+        public float bikeTurnMost = 35; // größter Winkel zur Strecke (Grad)
+        public float bikeSlideBrake = 3; // Hinterradbremse (m/s²)
+        public float bikeSlideGrip = .8f; // Haftung beim Rutschen
+        public float bikeSlideAngle = 26; // so weit bricht das Heck aus (Grad)
+        public float bikeSlideTurn = 1.5f; // engere Kurve beim Rutschen
+        public float bikeTravel = .22f; // Federweg (m)
+        public float bikeSeam = .18f; // Stöße der Fugen im Belag
+        public float bikeAirLean = 18; // Körperschwung in der Luft (Grad)
+        public float bikeLandClean = 18; // bis zu dieser Schräge setzt es sauber auf (Grad)
+        public float bikeLandLoss = .1f; // Tempoverlust bei harter Landung
+        public float bikeBounce = .12f; // Nachhüpfen nach der Landung
+        public float bikeWobbleTime = 1.2f; // Schlingern nach schräger Landung (s)
+        public float bikeHum = .45f; // Motorklang
+        public float bikeSkidVolume = .5f; // Reifenquietschen
+        public float bikeGear = 6; // Tempo je Gang (m/s)
+        public float bikeCameraTurn = .55f; // Kamera schwenkt der Fahrtrichtung nach
+        public float bikeCameraLean = .12f; // Kamera legt sich mit in die Kurve
+        public float bikeCameraZoom = 12; // Sichtfeld bei Höchsttempo (Grad dazu)
+        public float highwayWide = 5.2f; // halbe befahrbare Breite (m)
+        public float highwayCentre = .35f; // Zug zur Mitte ohne Lenken
+        public float kickCount = 2; // Schanzen auf dem Highway
+        public float kickLong = 5; // m
+        public float kickHigh = .8f; // m
+        public float kickSide = 1.6f; // abwechselnd rechts und links der Mitte (m)
+        public float cityRoll = 40; // Ausrollweg davor (m)
     }
 
     IEnumerable<Tool> BikeTools()
     {
         const string Bikes = "Yard Bike",
+            Physics = "Bike Physics",
             Road = "Highway";
         yield return Cfg(Bikes, nameof(Tuning.bikeSpotX), "Bike: sideways", "m", -30, 10);
         yield return Cfg(Bikes, nameof(Tuning.bikeSpotZ), "Bike: front/back", "m", 10, 45);
@@ -99,7 +126,6 @@ public sealed partial class Fernlicht
         yield return Cfg(Bikes, nameof(Tuning.rampGap), "Ramp ends before the fence", "m", 1, 6);
         yield return Cfg(Road, nameof(Tuning.bikeSpeed), "Run-up speed", "m/s", 6, 25);
         yield return Cfg(Road, nameof(Tuning.bikePull), "Acceleration", "m/s²", 2, 30);
-        yield return Cfg(Road, nameof(Tuning.bikeJumpUp), "Jump arc", "m", 1, 6);
         yield return Cfg(Bikes, nameof(Tuning.bikeLaunch), "Launch angle at the ramp lip", "°", 10, 60);
         yield return Cfg(Bikes, nameof(Tuning.bikeBrake), "Brake", "m/s²", 1, 30);
         yield return Cfg(Bikes, nameof(Tuning.bikeRoll), "Rolling resistance", "m/s²", 0, 2);
@@ -113,7 +139,6 @@ public sealed partial class Fernlicht
         yield return Cfg(Bikes, nameof(Tuning.bikeGrip), "Tyre grip", "g", .2f, 2);
         yield return Cfg(Bikes, nameof(Tuning.bikeSelfRight), "Straightens on its own", "x", 0, 6);
         yield return Cfg(Bikes, nameof(Tuning.bikeRampAssist), "Lines up with the ramp", "x", 0, 2);
-        yield return Cfg(Bikes, nameof(Tuning.bikeLeanGain), "Lean into corners", "x", 0, 2.5f);
         yield return Cfg(Bikes, nameof(Tuning.bikeLeanMax), "Lean at most", "°", 0, 55);
         yield return Cfg(Bikes, nameof(Tuning.bikeLeanRate), "Lean speed", "1/s", 1, 20);
         yield return Cfg(Bikes, nameof(Tuning.bikeSquat), "Nose lifts and dives", "°/(m/s²)", 0, 2);
@@ -127,11 +152,39 @@ public sealed partial class Fernlicht
         yield return Cfg(Road, nameof(Tuning.bikeJumpFar), "Lands behind the fence", "m", 6, 30);
         yield return Cfg(Road, nameof(Tuning.highwayLong), "Highway length", "m", 60, 600);
         yield return Cfg(Road, nameof(Tuning.highwayPace), "Highway speed", "m/s", 8, 45);
-        yield return Cfg(Road, nameof(Tuning.highwayLock), "Steering lock on the highway", "°", 0, 35);
         yield return Cfg(Road, nameof(Tuning.highwayView), "Road drawn ahead", "m", 40, 300);
         yield return Cfg(Road, nameof(Tuning.cityView), "City appears within", "m", 40, 400);
         yield return Cfg(Road, nameof(Tuning.citySize), "City size", "x", .4f, 2);
         yield return Cfg(Road, nameof(Tuning.cityStop), "Stop before the gate", "m", 4, 60);
         yield return Cfg(Road, nameof(Tuning.cityRoll), "Rolls to a stop over", "m", 4, 60);
+        yield return Cfg(Bikes, nameof(Tuning.bikeRunUp), "Run-up before the ramp", "m", 3, 8);
+        yield return Cfg(Bikes, nameof(Tuning.bikeHintTime), "Controls shown for", "s", 0, 20);
+        yield return Cfg(Physics, nameof(Tuning.bikeGravity), "Gravity", "m/s²", 3, 20);
+        yield return Cfg(Physics, nameof(Tuning.bikeMassHigh), "Centre of mass height", "m", .1f, 1);
+        yield return Cfg(Physics, nameof(Tuning.bikeSteerCurve), "Steering curve", "", .5f, 3);
+        yield return Cfg(Physics, nameof(Tuning.bikeTurnMost), "Turns away from the road at most", "°", 10, 60);
+        yield return Cfg(Physics, nameof(Tuning.bikeSlideBrake), "Rear brake", "m/s²", 0, 10);
+        yield return Cfg(Physics, nameof(Tuning.bikeSlideGrip), "Grip while sliding", "x", .2f, 1);
+        yield return Cfg(Physics, nameof(Tuning.bikeSlideAngle), "Tail slides out", "°", 0, 60);
+        yield return Cfg(Physics, nameof(Tuning.bikeSlideTurn), "Slide tightens the turn", "x", .5f, 3);
+        yield return Cfg(Physics, nameof(Tuning.bikeTravel), "Suspension travel", "m", .05f, .5f);
+        yield return Cfg(Physics, nameof(Tuning.bikeSeam), "Road seams", "x", 0, 1);
+        yield return Cfg(Physics, nameof(Tuning.bikeAirLean), "Lean in the air", "°", 0, 45);
+        yield return Cfg(Physics, nameof(Tuning.bikeLandClean), "Clean landing within", "°", 0, 60);
+        yield return Cfg(Physics, nameof(Tuning.bikeLandLoss), "Landing costs speed", "x", 0, .8f);
+        yield return Cfg(Physics, nameof(Tuning.bikeBounce), "Landing bounce", "x", 0, .4f);
+        yield return Cfg(Physics, nameof(Tuning.bikeWobbleTime), "Wobble lasts", "s", .1f, 5);
+        yield return Cfg(Physics, nameof(Tuning.bikeHum), "Engine volume", "x", 0, 1.5f);
+        yield return Cfg(Physics, nameof(Tuning.bikeSkidVolume), "Tyre squeal volume", "x", 0, 1.5f);
+        yield return Cfg(Physics, nameof(Tuning.bikeGear), "Speed per gear", "m/s", 3, 15);
+        yield return Cfg(Physics, nameof(Tuning.bikeCameraTurn), "Camera follows the turn", "x", 0, 1);
+        yield return Cfg(Physics, nameof(Tuning.bikeCameraLean), "Camera leans along", "x", 0, .6f);
+        yield return Cfg(Physics, nameof(Tuning.bikeCameraZoom), "Camera widens with speed", "°", 0, 30);
+        yield return Cfg(Road, nameof(Tuning.highwayWide), "Road half width", "m", 2, 6);
+        yield return Cfg(Road, nameof(Tuning.highwayCentre), "Drifts back to the middle", "x", 0, 2);
+        yield return Cfg(Road, nameof(Tuning.kickCount), "Kickers", "", 0, 6, whole: true);
+        yield return Cfg(Road, nameof(Tuning.kickLong), "Kicker length", "m", 2, 10);
+        yield return Cfg(Road, nameof(Tuning.kickHigh), "Kicker height", "m", .2f, 2.5f);
+        yield return Cfg(Road, nameof(Tuning.kickSide), "Kickers off the middle", "m", 0, 4);
     }
 }

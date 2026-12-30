@@ -44,7 +44,7 @@ public sealed partial class Fernlicht
         h = Mix(Mix(Mix(Mix(h, cfg.carTowers), cfg.wreckNoses), cfg.girderPiles), cfg.tyreStacks);
         h = Mix(Mix(Mix(Mix(h, cfg.steamPipes), cfg.yardWide), cfg.yardFront), cfg.yardBack);
         h = Mix(Mix(Mix(Mix(h, cfg.bikeSpotX), cfg.bikeSpotZ), cfg.rampLong), cfg.rampHigh);
-        h = Mix(Mix(h, cfg.rampGap), RampBuilt ? 1 : 0);
+        h = Mix(Mix(Mix(h, cfg.rampGap), cfg.bikeLaunch), RampBuilt ? 1 : 0);
         return Mix(h, PodScale * cfg.craneHigh);
     }
 
@@ -208,7 +208,7 @@ public sealed partial class Fernlicht
         {
             int steps = Mathf.CeilToInt(cfg.rampHigh / .2f);
             for (int i = 0; i < steps; i++)
-                YardBox(cfg.bikeSpotX, RampStart + cfg.rampLong * (i + .5f) / steps, 0, 1.8f, cfg.rampHigh * (i + 1) / steps, cfg.rampLong / steps);
+                YardBox(cfg.bikeSpotX, RampStart + cfg.rampLong * (i + .5f) / steps, 0, 1.8f, RampHeight(RampStart + cfg.rampLong * (i + 1) / steps), cfg.rampLong / steps);
         }
         Vector3 tow = TowSpot(beats[BeatEnd]) - CarFloor;
         YardCar("towCar", tow, 90, 1);

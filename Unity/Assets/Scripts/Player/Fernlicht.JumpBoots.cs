@@ -348,7 +348,7 @@ public sealed partial class Fernlicht
             var seat = new Vector3(a, h, c);
             figureTurn =
                 Matrix4x4.Translate(seat)
-                * Matrix4x4.Rotate(Quaternion.Euler(0, bikeTurn, 0) * Quaternion.Euler(-bikePitch - bikeDip, 0, -bikeLean) * Quaternion.Euler(0, -bikeTurn, 0))
+                * Matrix4x4.Rotate(Quaternion.Euler(0, BikeYaw, 0) * Quaternion.Euler(-bikePitch - bikeDip, 0, -bikeLean) * Quaternion.Euler(0, -BikeYaw, 0))
                 * Matrix4x4.Translate(-seat);
             return;
         }

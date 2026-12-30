@@ -691,6 +691,8 @@ public sealed partial class Fernlicht
         ("prompt.pad", TextHud, "Use prompt: controller", "X"),
         ("prompt.sit", TextHud, "Use prompt: chair", "Sit down"),
         ("bike.more", TextHud, "Highway: the end", "To be continued"),
+        ("bike.helpPad", TextHud, "Motorbike: controls (controller)", "RT throttle · LT brake · left stick leans · A rear brake"),
+        ("bike.helpKeys", TextHud, "Motorbike: controls (keyboard)", "W throttle · S brake · A and D lean · Space rear brake"),
         ("bike.back", TextHud, "Highway: back to the yard", "Press any button to return"),
         ("prompt.next", TextHud, "Use prompt: next line", "Next"),
         ("prompt.follow", TextHud, "Use prompt: gorilla", "Follow me"),
