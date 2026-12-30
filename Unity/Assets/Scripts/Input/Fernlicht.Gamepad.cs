@@ -60,7 +60,7 @@ public sealed partial class Fernlicht
         )
             usingPad = false;
         ReadMenuPad(cross.sqrMagnitude > .25f ? cross : padMove, dt);
-        if (characterEditorOpen)
+        if (characterEditorOpen && !debugOpen)
         {
             TurnFigureByKeys(padLook.x, dt);
             if (launchTime < 0 && !debugOpen && (Down(PadX) || Down(KeyCode.R)))

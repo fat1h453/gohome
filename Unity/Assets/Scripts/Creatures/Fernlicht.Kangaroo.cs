@@ -150,6 +150,28 @@ public sealed partial class Fernlicht
         e.pace = Lerp(e.pace, Sat(speed / 3), dt * 8);
     }
 
+    /// <summary>Ein Schritt im Fluchthüpfen mit Klang. Liefert true, solange es in der Luft ist.</summary>
+    bool FleeHop(Animal e, float dt)
+    {
+        float before = e.stride;
+        e.stride += dt / Max(.2f, cfg.kangBeat * cfg.kangFleeBeat);
+        if (D(e.x, e.z) < 34 && Whole(before) != Whole(e.stride))
+        {
+            SoundAt("kangLand", cfg.kangHopVolume * .6f, e.x, e.y, e.z);
+            Burst(e.x, e.y + .06f, e.z, "coal", 2, .035f);
+        }
+        return Loop(e.stride, 1) >= KangStance;
+    }
+
+    /// <summary>Beendet den laufenden Sprung am Boden.</summary>
+    void LandHop(Animal e, float dt)
+    {
+        if (Loop(e.stride, 1) < KangStance)
+            return;
+        float next = Whole(e.stride) + 1;
+        e.stride = Min(next, e.stride + dt / Max(.2f, cfg.kangBeat * cfg.kangFleeBeat));
+    }
+
     /// <summary>Nach dem Rope Drop ist Schluss mit Seilspringen.</summary>
     bool LostRope(Animal e) => e != ropeCarrier && (ropeDropped || ropes > 0);
 
@@ -378,8 +400,9 @@ public sealed partial class Fernlicht
             punch = Max(KangPunch(e, -1), KangPunch(e, 1));
         }
         // Federlänge: am Boden gestaucht, in der Luft entspannt
-        float spring = cfg.kangSpringRest * (jump > .02f && !boxing ? 1.15f : 1 - cfg.kangSpringSquash * squat),
-            stilt = cfg.kangPogoLift;
+        float rod = cfg.kangSpringRest * cfg.kangStick,
+            spring = rod * (jump > .02f && !boxing ? 1.15f : 1 - cfg.kangSpringSquash * squat),
+            stilt = cfg.kangPogoLift + rod - cfg.kangSpringRest; // längere Stangen heben das ganze Tier
         Stand(e, p, 0, .15f, sink, cfg.kangSize);
         Matrix4x4 ground = parent;
         float tilt = .2f + .24f * squat - .1f * rise - .55f * act - .4f * thrust + .1f * e.pace + .14f * punch;
@@ -489,7 +512,7 @@ public sealed partial class Fernlicht
         parent = body;
         // Das Seil ist um die Stelzen länger, sonst hinge es über dem Boden
         if (e == ropeCarrier)
-            Put("kangRope", 0, grip.y, grip.z, 0, swing, 0, 1, cfg.kangRope + cfg.kangPogoLift, 1, true);
+            Put("kangRope", 0, grip.y, grip.z, 0, swing, 0, 1, cfg.kangRope + cfg.kangPogoLift + cfg.kangSpringRest * (cfg.kangStick - 1), 1, true);
     }
 
     /// <summary>Deckung vor dem Kinn, beim Schlag schnellt die Faust nach vorne.</summary>

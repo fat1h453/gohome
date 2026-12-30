@@ -67,11 +67,23 @@ public sealed partial class Fernlicht
         float since = BurrowSeconds - e.death,
             was = BurrowOf(e);
         if (since < 0)
+        {
             e.pace = 0; // liegt noch benommen oder platt da
+            if (e.kind == KindKangaroo)
+            {
+                e.boxing = false;
+                e.kick = 0;
+                e.stride = 0; // beginnt die Flucht mit dem Absprung vom Boden
+            }
+        }
         else if (since < FleeSeconds)
             Flee(index, e, since, dt);
         else
+        {
             e.pace = Lerp(e.pace, 0, dt * 12);
+            if (e.kind == KindKangaroo)
+                LandHop(e, dt); // der letzte Sprung endet am Boden, bevor er sich eingräbt
+        }
         e.death = Max(0, e.death - dt);
         TickDrill(e, was);
     }
@@ -96,6 +108,16 @@ public sealed partial class Fernlicht
             a = solvedX;
             c = solvedZ;
         }
+        // Das Känguru flieht in Sprüngen wie sonst auch: am Boden steht es, in der Luft kommt es voran
+        if (e.kind == KindKangaroo)
+        {
+            float air = FleeHop(e, dt) ? speed / (1 - KangStance) : 0;
+            a = e.x + Sin(e.dir) * air * dt;
+            c = e.z + Cos(e.dir) * air * dt;
+            Resolve(a, e.y, c, SpeciesOf(e).radius, 1.19f, false);
+            a = solvedX;
+            c = solvedZ;
+        }
         if (
             Edge(a, c) < -2.4f
             && Zone(a, c) == Zone(e.x, e.z)
@@ -110,13 +132,13 @@ public sealed partial class Fernlicht
             e.z = c;
         }
         float travel = Dist(e.x - oldX, e.z - oldZ);
-        if (travel < speed * dt * .4f)
+        if (travel < speed * dt * .4f && (e.kind != KindKangaroo || Loop(e.stride, 1) >= KangStance))
             e.swerve += dt * 6 * (index % 2 == 0 ? 1 : -1);
         if (flies)
             e.y = Mathf.MoveTowards(e.y, H(e.x, e.z) + .5f, dt * (3 + 5 * since));
         else if (!swims && e.leapSpan <= 0)
             e.y = Max(H(e.x, e.z), e.y - dt * (4 + 9 * since)); // kann beim Klettern besiegt worden sein
-        if (e.kind != KindBird && e != fallenBee)
+        if (e.kind != KindBird && e.kind != KindKangaroo && e != fallenBee)
             ShowSteps(e, travel, dt);
     }
 

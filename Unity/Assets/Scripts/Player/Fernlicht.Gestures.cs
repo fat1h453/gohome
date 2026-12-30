@@ -293,7 +293,7 @@ public sealed partial class Fernlicht
                 float reach = Track(waveTrack, t);
                 // Etwas höher und nach außen als die Blickrichtung, sonst verdeckt der Körper den Arm von hinten
                 Vector3 toward = new Vector3(bodyX, bodyY + 1.3f, bodyZ)
-                    + SkyWay(cfg.earthBearing + cfg.earthReachSide, cfg.earthHeight + cfg.earthReachLift) * 4;
+                    + SkyWay(EarthBearing + cfg.earthReachSide, cfg.earthHeight + cfg.earthReachLift) * 4;
                 ReachFor(1, toward, reach);
                 torsoLean.goal -= .12f * reach * still;
                 torsoTwist.goal += turn * .5f * reach;

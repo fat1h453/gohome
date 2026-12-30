@@ -119,6 +119,8 @@ public sealed partial class Fernlicht
         float a = x + u * dt,
             c = z + w * dt;
         Resolve(a, y, c, .304f, sneak ? 1.44f : 1.859f, true);
+        // solvedFloor gehört sonst den Kreaturen, die später im Bild Resolve aufrufen. Die Füße brauchen den Wert der Figur.
+        footSolid = solvedFloor;
         a = solvedX;
         c = solvedZ;
         if (DX(a, c) > 67 && DX(a, c) < 87)

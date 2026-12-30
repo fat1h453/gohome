@@ -341,6 +341,17 @@ public sealed partial class Fernlicht
         else
             for (; passed > 0; passed -= .004f)
                 bootSpring.Step(Min(passed, .004f), 1);
+        // Auf dem Motorrad legt sich die Figur mit ihm in die Kurve
+        if (InYard && OnBikeSeat && Abs(bikeLean) + Abs(bikePitch + bikeDip) > .5f)
+        {
+            figureMoved = true;
+            var seat = new Vector3(a, h, c);
+            figureTurn =
+                Matrix4x4.Translate(seat)
+                * Matrix4x4.Rotate(Quaternion.Euler(0, bikeTurn, 0) * Quaternion.Euler(-bikePitch - bikeDip, 0, -bikeLean) * Quaternion.Euler(0, -bikeTurn, 0))
+                * Matrix4x4.Translate(-seat);
+            return;
+        }
         figureMoved = WearingBoots && !Fallen;
         var foot = new Vector3(a, h, c);
         TickSpin();

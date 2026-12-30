@@ -694,6 +694,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Duel Storm", nameof(Tuning.riderHold), "Rider hold", "s", .05f, 1f);
         yield return Cfg("Duel Storm", nameof(Tuning.riderSnap), "Rider snap", "m", 0f, 1f);
         yield return Cfg("Turtle Spray", nameof(Tuning.heatDamage), "Heat damage", "HP/s", 0f, .1f);
+        yield return Cfg("Turtle Spray", nameof(Tuning.sprayClimate), "Desert damage under the water", "HP/s", 0f, 1f);
         yield return Cfg("Turtle Spray", nameof(Tuning.sprayBlock), "Spray block", "%", 0f, 100f);
         yield return Cfg("Turtle Spray", nameof(Tuning.sprayRaise), "Spray raise", "%", 5f, 100f);
         yield return Cfg("Turtle Spray", nameof(Tuning.sprayArc), "Water fan at the end of the arc", "°", 5f, 100f);

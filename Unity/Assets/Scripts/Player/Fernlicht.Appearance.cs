@@ -122,6 +122,10 @@ public sealed partial class Fernlicht
         characterHairTone = picked[3];
         characterHeadwear = picked[4];
         characterPack = picked[5];
+        // Auch Bart und Bartfarbe sind zufällig, sie zählen nicht zu den gemerkten Merkmalen
+        characterBeard = lookDice.Next(100) < cfg.randomBeard ? 1 : 0;
+        characterBeardTone = lookDice.Next(HairToneColors.Length);
+        paintTime = barberTime = 99;
         RememberLook();
         SetCharacterAppearance();
     }
@@ -165,6 +169,7 @@ public sealed partial class Fernlicht
         PlayerPrefs.SetInt("fernlicht.characterHairTone", characterHairTone);
         PlayerPrefs.SetInt("fernlicht.characterPack", characterPack);
         PlayerPrefs.SetInt("fernlicht.characterBeard", characterBeard);
+        PlayerPrefs.SetInt("fernlicht.characterBeardTone", characterBeardTone);
         PlayerPrefs.Save();
     }
 

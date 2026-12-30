@@ -5,7 +5,8 @@ Optional hinter "--": anderer Zielpfad.
 
 Alle Namen, Aussenmasse und Augenplaetze gleichen den frueheren Modellen aus Tools/build_voyage.py, die beim Laden
 ueberschrieben werden. Neu sind craneCab, craneYoke, craneArm, towCar, towWinch, towHook und die Teile der Zelle (bentShell, bentFrame, bentDoor,
-doorShell). Zusammengesetzt wird alles in World/Fernlicht.CarPlanet.cs, die Augen stehen dort in BodyOf.
+doorShell) sowie roadGlobe,
+der Autoplanet als Reifen. Zusammengesetzt wird alles in World/Fernlicht.CarPlanet.cs, die Augen stehen dort in BodyOf.
 junkCarNoHood und littleCarNoHood sind die Spenderautos ohne Motorhaube. build_nohood.py tauscht nur diese beiden aus.
 Formen und Schatten kommen aus beast_forms.py: x = rechts, y = oben, z = vorne, Boden bei y = 0.
 """
@@ -1062,7 +1063,76 @@ little_car(hood=False)
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 target = args[0] if args else os.path.join(HERE, "..", "Unity", "Assets", "Resources", "VehicleModels.bytes")
-lumen.save(target, [m.build() for m in models])
+
+
+# ---------------------------------------------------------------- Autoplanet
+def road_globe():
+    """Der Autoplanet als riesiger Reifen: Aussenradius 1, Mitte im Ursprung, Achse z. Beide Seiten gleich.
+    Ersetzt die Kugel roadGlobe aus Tools/build_voyage.py, gezeichnet mit Faktor 74 in Story/Fernlicht.CellTumble.cs."""
+    sys.dont_write_bytecode = True
+    import hero_forms
+
+    sin, cos = math.sin, math.cos
+    tyre = hero_forms.Mo("roadGlobe")
+    dark, side, block, lug = (38, 40, 54), (68, 72, 92), (94, 100, 124), (84, 90, 113)
+    cream, steel, shade, gold, red = (246, 236, 208), (196, 210, 216), (108, 122, 138), (240, 172, 58), (214, 66, 50)
+    at = lambda a, r, z: (r * sin(a), r * cos(a), z)
+
+    def turn(rows, color, n=96):
+        """Drehkoerper um z aus (Radius, z), offen"""
+        tyre.loft([[at(TAU * i / n, r, z) for i in range(n)] for r, z in rows], color, (0, 0))
+
+    # Mantel: Profilgrund, Schultern, bauchige Flanken mit Weisswand
+    turn([(0.90, -0.325), (0.94, -0.27), (0.952, -0.14), (0.955, 0), (0.952, 0.14), (0.94, 0.27), (0.90, 0.325)], dark)
+    pitch = 30
+    for s in (-1, 1):
+        turn([(0.90, s * 0.325), (0.86, s * 0.345), (0.815, s * 0.352)], side)
+        turn([(0.815, s * 0.352), (0.812, s * 0.360), (0.735, s * 0.358), (0.732, s * 0.350)], cream)
+        turn([(0.732, s * 0.350), (0.68, s * 0.332), (0.635, s * 0.300), (0.615, s * 0.270)], side)
+        # Felgenhorn und Bett
+        turn([(0.632, s * 0.272), (0.640, s * 0.296), (0.622, s * 0.312), (0.598, s * 0.304), (0.585, s * 0.270)], steel)
+        turn([(0.585, s * 0.270), (0.560, s * 0.200), (0.545, s * 0.0)], shade)
+        # Stollen: Mittelreihe schraeg, Schulterstollen laufen ueber die Kante auf die Flanke
+        for k in range(pitch):
+            a = TAU * (k + (0.25 if s > 0 else -0.25)) / pitch
+            half = TAU / pitch * 0.36
+            rows = []
+            for q, r in ((1.0, 0.945), (1.0, 0.990), (0.92, 1.0)):
+                ring = []
+                for u, w in ((-1, 0), (0, 0), (1, 0), (1, 1), (0, 1), (-1, 1)):
+                    z = 0.018 + 0.132 * (0.5 + (w - 0.5) * q)
+                    lean = 0.055 * (z / 0.15 - 0.5)
+                    ring.append(at(a + u * half * q + lean, r, s * z))
+                rows.append(ring)
+            tyre.loft(rows, block, (0, 1))
+            rows, b = [], a + TAU / pitch * 0.5
+            path = [(0.178, 0.935, 0.996), (0.255, 0.930, 0.984), (0.318, 0.890, 0.950), (0.350, 0.860, 0.895), (0.362, 0.835, 0.842)]
+            for j, (z, low, high) in enumerate(path):
+                w = half * (1.0 - 0.09 * j)
+                inner = z - (0.0 if j < 2 else 0.035)
+                rows.append([at(b - w, low, s * inner), at(b - w * 0.9, high, s * z), at(b + w * 0.9, high, s * z), at(b + w, low, s * inner)])
+            tyre.loft(rows, lug)
+        # Fuenf breite Speichen, Nabe, Radkappe, Muttern
+        for k in range(5):
+            a = TAU * k / 5
+            across = (cos(a), -sin(a))
+            rows = []
+            for r, w, z, deep in ((0.10, 0.085, 0.235, 0.10), (0.24, 0.070, 0.245, 0.09), (0.42, 0.075, 0.235, 0.08), (0.545, 0.115, 0.225, 0.08), (0.585, 0.140, 0.235, 0.08)):
+                x, y = r * sin(a), r * cos(a)
+                rows.append([(x + across[0] * w * u, y + across[1] * w * u, s * h) for u, h in ((-1, z - deep), (-0.9, z - 0.018), (-0.45, z + 0.012), (0.45, z + 0.012), (0.9, z - 0.018), (1, z - deep))])
+            tyre.loft(rows, steel)
+            b = a + TAU / 10
+            tyre.lathe((0.165 * sin(b), 0.165 * cos(b), s * 0.250), (0, 0, s), [(0, 0.026), (0.030, 0.024), (0.036, 0.003)], gold, 12)
+        tyre.lathe((0, 0, s * 0.12), (0, 0, s), [(0, 0.21), (0.125, 0.21), (0.142, 0.195), (0.145, 0.003)], steel, 56)
+        tyre.lathe((0, 0, s * 0.262), (0, 0, s), [(0, 0.125), (0.030, 0.125), (0.060, 0.100), (0.078, 0.055), (0.082, 0.003)], red, 48)
+        tyre.torus((0, 0, s * 0.272), (0, 0, 1), 0.126, 0.014, gold, 52, 10)
+    # Bremsscheibe in der Mitte: zwischen den Speichen bleibt es dunkel statt durchsichtig
+    turn([(0.003, -0.02), (0.40, -0.02), (0.40, 0.02), (0.003, 0.02)], shade, 64)
+    turn([(0.40, 0.0), (0.546, 0.0)], dark, 64)
+    return tyre
+
+
+lumen.save(target, [m.build() for m in models] + [road_globe().build()])
 
 
 # ---------------------------------------------------------------- Schrottfeld

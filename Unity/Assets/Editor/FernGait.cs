@@ -64,6 +64,7 @@ public static partial class FernGear
                 Require(now.dragging < .3f, $"{name}: Die Spitze schleift {now.dragging * 100:0} % des Schwungs am Boden");
                 Require(now.flat > .4f, $"{name}: Der Fuß steht nur {now.flat * 100:0} % der Standzeit ganz auf");
             }
+            CheckWreckGait(Require);
             Debug.Log($"FernGait: {good} Prüfungen erfolgreich, {bad} Fehler");
         }
         finally
@@ -72,6 +73,48 @@ public static partial class FernGear
                 UnityEngine.Object.DestroyImmediate(game.gameObject);
             restore();
         }
+    }
+
+    // ---------------------------------------------------------------- Wrack
+
+    /// <summary>
+    /// Die Figur steht auf einem Wrackdach (festes Hindernis, 1,2 m hoch). Die Füße müssen auf dessen Dach liegen,
+    /// nicht im Gelände darunter, und die Schritte dürfen dort nicht einsinken oder schleifen.
+    /// </summary>
+    static void CheckWreckGait(Action<bool, string> require)
+    {
+        Set("characterEditorOpen", false);
+        Set("state", 1);
+        Set("safeX", 6f);
+        Set("safeZ", -14f);
+        Set("safeYaw", 0f);
+        Call("Spawn");
+        Set("fade", 0f);
+        Call("Box", "fernWreckTest", 6f, 0f, -14f, 40f, 1.2f, 40f, 0f); // groß genug, damit auch der Lauf nicht herunterfällt
+        // Die Figur startet auf dem Dach; ein Hindernis, in dem sie steckt, würde sie seitlich hinausschieben
+        Set("y", 1.2f);
+        for (int i = 0; i < 90; i++)
+        {
+            Call("HideBetween");
+            Call("Tick", 1f / 60);
+        }
+        float standing = (float)Get("y");
+        require(Mathf.Abs(standing - 1.2f) < .05f, $"Die Figur steht nicht auf dem Wrackdach ({standing:0.00} m)");
+        foreach (string name in new[] { "Gehen", "Ducken", "Rennen" })
+        {
+            StepMeasure m = MeasureSteps(name, true);
+            Debug.Log($"FernGait: Wrack {name}: {m}");
+            require(m.bodyLow > 1.1f, $"Wrack {name}: Die Figur fällt vom Dach, tiefster Punkt {m.bodyLow:0.00} m");
+            require(m.deepest < .012f, $"Wrack {name}: Der Schuh steckt {m.deepest * 100:0.0} cm im Dach");
+            require(m.toeHigh > .05f, $"Wrack {name}: Die Schuhspitze hebt nur {m.toeHigh * 100:0.0} cm ab");
+            require(m.dragging < .3f, $"Wrack {name}: Die Spitze schleift {m.dragging * 100:0} % des Schwungs");
+            require(m.flat > .4f, $"Wrack {name}: Der Fuß steht nur {m.flat * 100:0} % der Standzeit ganz auf");
+        }
+        Call("HideBetween");
+        var solids = (System.Collections.IList)Get("solids");
+        for (int i = solids.Count - 1; i >= 0; i--)
+            if ((string)Of(solids[i], "id") == "fernWreckTest")
+                solids.RemoveAt(i);
     }
 
     // ---------------------------------------------------------------- Schritte
@@ -95,7 +138,8 @@ public static partial class FernGear
         public float deepest, // tiefster Punkt des Schuhs unter dem Boden
             toeHigh, // größte Höhe der Schuhspitze im Schwung
             dragging, // Anteil des Schwungs, in dem die Spitze unter einem Zentimeter bleibt
-            flat; // Anteil der Standzeit mit ganzer Sohle am Boden
+            flat, // Anteil der Standzeit mit ganzer Sohle am Boden
+            bodyLow; // tiefste Höhe der Figur nach dem Einschwingen
 
         public override string ToString() =>
             string.Format(
@@ -108,13 +152,16 @@ public static partial class FernGear
             );
     }
 
-    static StepMeasure MeasureSteps(string name)
+    static StepMeasure MeasureSteps(string name, bool wreck = false)
     {
         var result = new StepMeasure();
+        float lowBody = 99;
         Set("safeX", 6f);
         Set("safeZ", -14f);
         Set("safeYaw", 0f);
         Call("Spawn");
+        if (wreck)
+            Set("y", 1.2f); // auf dem Wrackdach, siehe CheckWreckGait
         Set("fade", 0f);
         Set("sprintSkillLevel", 1);
         Set("bodyClock", -1f);
@@ -150,6 +197,7 @@ public static partial class FernGear
                 Call("Person", x, y, z, Get("dir"), 0, false);
                 if (t < .8f)
                     continue;
+                lowBody = Mathf.Min(lowBody, y);
                 foreach ((string id, Matrix4x4 at) in shoes)
                 {
                     object foot = feet.GetValue(id.EndsWith("L", StringComparison.Ordinal) ? 0 : 1);
@@ -160,7 +208,8 @@ public static partial class FernGear
                         if (corner.y > -.06f || corner.z > -.06f && corner.z < .17f)
                             continue;
                         Vector3 p = at.MultiplyPoint3x4(corner);
-                        float high = p.y - (float)Call("H", p.x, p.z);
+                        float ground = wreck ? (float)Call("StandFloor", p.x, p.z) : (float)Call("H", p.x, p.z),
+                            high = p.y - ground;
                         if (corner.z > 0)
                             toe = Mathf.Min(toe, high);
                         else
@@ -188,6 +237,7 @@ public static partial class FernGear
         }
         result.dragging = drags / Mathf.Max(1f, swings);
         result.flat = flats / Mathf.Max(1f, stands);
+        result.bodyLow = lowBody;
         return result;
     }
 

@@ -43,6 +43,9 @@ public sealed partial class Fernlicht
             return;
         botClock += Min(dt, .05f);
         TickBotService(dt);
+        TickBarber(Min(dt, .05f));
+        TickPaintTurn(Min(dt, .05f));
+        UpdatePortraitDash(Min(dt, .05f));
         if (launchTime < 0)
             return;
         float before = launchTime;
@@ -77,13 +80,34 @@ public sealed partial class Fernlicht
     /// <summary>Weicher Übergang von 0 nach 1 zwischen zwei Zeitmarken des Starts.</summary>
     float LaunchPart(float from, float to) => Smooth01(Sat((launchTime - from) / (to - from)));
 
+    float botRun; // 0 bis 1: der Roboter läuft gerade zur Nahaufnahme oder zurück
+
+    /// <summary>
+    /// Fahrt zur Nahaufnahme und zurück im Simulationsschritt, damit sie unabhängig vom Zeichnen läuft. Der Roboter
+    /// fährt zur Kamera (Porträt) bzw. von ihr weg (Ganzkörper) und läuft dabei.
+    /// </summary>
+    void UpdatePortraitDash(float dt)
+    {
+        float goal = portrait ? 1 : 0;
+        // Reduzierte Bewegung: sofort umschalten
+        portraitDash = mild ? goal : Lerp(portraitDash, goal, Ease(cfg.portraitDash, dt));
+        float moving = mild || Abs(goal - portraitDash) < .01f ? 0 : 1;
+        botRun = Lerp(botRun, moving, Ease(8, dt));
+        // Beim Loslaufen richtet er sich wieder gerade aus, falls die Figur vorher gedreht wurde
+        if (moving > 0 && !turning)
+        {
+            paintTurning = 0;
+            turnAngle = Mathf.Repeat(
+                Mathf.LerpAngle(turnAngle * Mathf.Rad2Deg, 0, Ease(cfg.botRunStraighten, dt)) * Mathf.Deg2Rad,
+                2 * Mathf.PI
+            );
+        }
+    }
+
     /// <summary>Bild des Figureneditors: Roboter im All, die Figur steht in seinem Bauch.</summary>
     void DrawCapsuleEditor(float aspect)
     {
         Illuminate();
-        // Reduzierte Bewegung: sofort umschalten
-        float goal = portrait ? 1 : 0;
-        portraitDash = mild ? goal : Lerp(portraitDash, goal, Ease(cfg.portraitDash, Time.deltaTime));
         // Auf schmalen Bildschirmen weiter weg, damit neben dem Fenster beide Arme Platz haben
         // Ein großes Fenster schiebt den Roboter nach rechts und macht ihn kleiner, Zahnrad und Knopf bleiben sichtbar
         // Die Kamera bleibt immer in der Ganzkörper-Einstellung. Porträt: Roboter und Figur fahren nach vorne
@@ -95,17 +119,20 @@ public sealed partial class Fernlicht
             focus = Lerp(cfg.botFocus, 1.66f, dash),
             side = .344f * (1 - Lerp(.645f, .674f, dash) * room) * aspect * d, // .344 = halber Öffnungswinkel
             dashZ = -(far - 1.62f) * dash,
-            bob = portrait || mild ? 0 : cfg.botHover * Sin(botClock * .9f);
+            bob = (portrait || mild ? 0 : cfg.botHover * Sin(botClock * .9f)) + botRun * cfg.botRunBob * Abs(Sin(botClock * cfg.botRunPace));
         var home = new Vector3(side, bob, dashZ);
         Matrix4x4 root = BotJolt(home) * Matrix4x4.TRS(home, Rotation(3.141593f, 0, 0), Vector3.one);
         BotPose pose = BotIdle();
+        // Während der Fahrt läuft der Roboter: Beine, Arme und Kopf schwingen, der Rumpf wiegt mit
+        WalkPose(ref pose);
+        root *= Matrix4x4.Rotate(Quaternion.Euler(0, 0, cfg.botRunSway * botRun * Sin(botClock * cfg.botRunPace)));
         Matrix4x4 ship = Matrix4x4.identity;
         if (launchTime >= 0)
             LaunchPose(home, ref root, ref pose, out ship);
         if (cfg.botLight > 0)
         {
             // Kabinenlicht, sonst läge die Figur im Schatten des Rumpfs
-            OfferLight(side, 1.9f + BotRise, -.75f, cfg.botLight, -2);
+            OfferLight(side, 1.9f + BotRise, dashZ - .75f, cfg.botLight, -2); // fährt mit Roboter und Figur mit
         }
 
         LaunchCamera(home, focus, far, ship);

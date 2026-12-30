@@ -50,7 +50,70 @@ public sealed partial class Fernlicht
         return new Vector3(Sin(a) * Cos(h), Sin(h), Cos(a) * Cos(h));
     }
 
-    Vector3 EarthWay() => SkyWay(cfg.earthBearing, cfg.earthHeight);
+    Vector3 EarthWay() => SkyWay(EarthBearing, cfg.earthHeight);
+
+    float earthShift;
+    (int trees, float bearing, float height, float range, float wide) earthShiftFor = (-1, 0, 0, 0, 0);
+
+    /// <summary>
+    /// Richtung der Erde. Stehen vom Absturzort aus zu viele Bäume davor, rückt sie zur freiesten Richtung daneben. Das
+    /// hängt nur an der Welt, zieht also keinen Zufall und bleibt nach dem Laden gleich.
+    /// </summary>
+    float EarthBearing
+    {
+        get
+        {
+            if (characterEditorOpen)
+                return cfg.earthBearing;
+            var key = (rocks.Count, cfg.earthBearing, cfg.earthHeight, cfg.earthClearRange, cfg.earthClearWide);
+            if (key != earthShiftFor)
+            {
+                earthShiftFor = key;
+                earthShift = ClearestShift();
+            }
+            return cfg.earthBearing + earthShift;
+        }
+    }
+
+    /// <summary>Wie viele Bäume in Richtung bearing (Grad) vom Absturzort aus vor der Erde stehen.</summary>
+    int TreesBefore(float bearing)
+    {
+        float a = bearing * Mathf.Deg2Rad,
+            sin = Sin(a),
+            cos = Cos(a),
+            eye = H(0, 0) + 2.2f,
+            rise = Mathf.Tan(Mathf.Clamp(cfg.earthHeight - cfg.earthRadius * .5f, 0, 80) * Mathf.Deg2Rad);
+        int count = 0;
+        foreach (Thing t in rocks)
+        {
+            float along = t.x * sin + t.z * cos;
+            if (along < 1 || along > 60)
+                continue;
+            if (Abs(t.x * cos - t.z * sin) > t.r + cfg.earthClearWide + along * .08f)
+                continue;
+            if (eye + along * rise < t.y + 4 * t.s)
+                count++;
+        }
+        return count;
+    }
+
+    float ClearestShift()
+    {
+        float best = 0,
+            bestScore = TreesBefore(cfg.earthBearing);
+        for (float off = 5; off <= cfg.earthClearRange; off += 5)
+            for (int s = -1; s <= 1; s += 2)
+            {
+                // Ein kleiner Aufschlag je Grad: lieber nah an der eingestellten Richtung, ein paar Bäume sind erlaubt
+                float score = TreesBefore(cfg.earthBearing + s * off) + off * .03f;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = s * off;
+                }
+            }
+        return best;
+    }
 
     void DrawHeaven()
     {

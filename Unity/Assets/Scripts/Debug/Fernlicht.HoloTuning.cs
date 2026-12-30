@@ -52,6 +52,8 @@ public sealed partial class Fernlicht
         public float kangHopVolume = .5f;
         public float kangPogoLift = .18f; // so viel höher steht es auf den Pogo-Sticks (m)
         public float kangSpringRest = .1f; // entspannte Federlänge (m)
+        public float kangStick = 1f; // Länge der Pogo-Stangen als Vielfaches der Federlänge
+        public float kangFleeBeat = .8f; // Fluchtsprung dauert so viel vom normalen Sprung
         public float kangSpringSquash = .6f; // Anteil, um den die Feder beim Aufsetzen einfedert
         public float kangBoxRange = 12; // Bäume so weit um seinen Platz (m)
         public float kangBoxGap = .5f; // Abstand zur Rinde (m)
@@ -155,6 +157,8 @@ public sealed partial class Fernlicht
         yield return Cfg("Kangaroo Rope", nameof(Tuning.kangHopVolume), "Hop volume", "x", 0, 2);
         yield return Cfg("Kangaroo Rope", nameof(Tuning.kangPogoLift), "Pogo feet: stands higher by", "m", 0, .4f);
         yield return Cfg("Kangaroo Rope", nameof(Tuning.kangSpringRest), "Pogo feet: spring length", "m", .04f, .2f);
+        yield return Cfg("Kangaroo Rope", nameof(Tuning.kangStick), "Pogo sticks: length", "x", .5f, 5f);
+        yield return Cfg("Kangaroo Rope", nameof(Tuning.kangFleeBeat), "Running away: jump takes", "x", .4f, 2f);
         yield return Cfg("Kangaroo Rope", nameof(Tuning.kangSpringSquash), "Pogo feet: spring squashes", "x", 0, .8f);
         yield return Cfg("Kangaroo Boxing", nameof(Tuning.kangBoxRange), "Looks for trees within", "m", 0, 30);
         yield return Cfg("Kangaroo Boxing", nameof(Tuning.kangBoxGap), "Stands this far from the bark", "m", .3f, 1.2f);

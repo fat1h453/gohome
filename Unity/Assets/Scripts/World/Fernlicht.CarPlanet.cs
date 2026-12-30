@@ -59,14 +59,14 @@ public sealed partial class Fernlicht
     /// <summary>
     /// Ein lebendiges Fahrzeug. mood -1 = traurig, 1 = stolz. Die Augen folgen look, blinzeln und bleiben im Scheinwerfer.
     /// </summary>
-    Matrix4x4 DrawLiveCar(string model, Vector3 at, float turn, float mood, int seed, Vector3 look, float hop = 0, float nose = 0, float size = 0)
+    Matrix4x4 DrawLiveCar(string model, Vector3 at, float turn, float mood, int seed, Vector3 look, float hop = 0, float nose = 0, float size = 0, float roll = 0)
     {
         if (size <= 0)
             size = cfg.vehicleScale;
         float breath = cfg.carBreath * Sin(clock * (mood < 0 ? 9 : 2.4f) + seed * 1.7f);
         Matrix4x4 body = Matrix4x4.TRS(
             at + Vector3.up * hop,
-            Quaternion.Euler((mood < 0 ? 1.2f * breath : 0) - nose, turn, 1.6f * breath),
+            Quaternion.Euler((mood < 0 ? 1.2f * breath : 0) - nose, turn, 1.6f * breath + roll),
             new Vector3(size, size * (1 + .02f * breath), size)
         );
         parent = body;

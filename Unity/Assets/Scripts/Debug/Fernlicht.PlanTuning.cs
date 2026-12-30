@@ -156,9 +156,50 @@ public sealed partial class Fernlicht
         public float finalTour = 32f;
         public float botView = 9.2f;
         public float botFocus = 1.66f;
-        public float portraitDash = 5f; // Tempo der Fahrt zur Nahaufnahme im Figureneditor
+        public float portraitDash = 1.6f; // Tempo der Fahrt zur Nahaufnahme im Figureneditor
         public float craneMood = -1f; // Stimmung des Kranautos: -1 müde und traurig, 1 stolz
         public float botPaintTime = 1.4f; // Dauer der Farbdose nach einer Farbwahl (s)
+        public float botRunPace = 13f; // Schrittrhythmus des Roboters beim Laufen zur Nahaufnahme (rad/s)
+        public float botRunLeg = 30f; // Beinschwung beim Laufen (Grad)
+        public float botRunLift = .14f; // so hoch hebt sich das vorschwingende Bein (m)
+        public float botRunArm = .45f; // Armschwung beim Laufen (m)
+        public float botRunHead = .13f; // Kopfnicken und -drehen beim Laufen (rad)
+        public float botRunSway = 3f; // Wiegen des Rumpfs beim Laufen (Grad)
+        public float botRunStraighten = 6f; // so schnell richtet er sich beim Loslaufen gerade
+        public float botRunBob = .05f; // Auf und Ab des Rumpfs beim Laufen (m)
+        public float botSprayWiggle = .3f; // Handgelenk beim Sprühen (rad)
+        public float botSprayAngle = 22f; // die Dose steht so weit links vor dem Ziel (Grad)
+        public float botSprayNear = .16f; // Abstand der Düse zum Ziel (m)
+        public float botSprayTurn = 9f; // Tempo der Plattform beim Zudrehen zur Dose
+        public float sprayWaySide = 1.25f; // Umweg des Arms vor der Hülle: zur Seite (m)
+        public float sprayWayFront = 2f; // Umweg des Arms vor der Hülle: nach vorne (m)
+        public float sprayElbowOut = .55f; // Ellbogen beim Greifen nach außen
+        public float sprayLook = .25f; // Kopf schaut beim Sprühen hin (rad)
+        public float sprayLiftHair = .9f; // Zielpunkt auf dem Haar, höher oder tiefer
+        public float sprayLiftSkin = -.2f;
+        public float sprayLiftBeard = -.15f;
+        public float sprayLiftPack = .1f;
+        public float sprayMist = 22f; // Farbtropfen im Strahl
+        public float sprayMistWide = .1f; // Streuung am Ziel (m)
+        public float sprayMistSize = .07f;
+        public float sprayFingerLift = 6f; // Zeigefinger hebt sich ohne Druck (Grad)
+        public float barberTime = 1.2f; // Dauer der Friseurbewegung (s)
+        public float barberSwap = .5f; // Anteil, nach dem die neue Frisur erscheint
+        public float barberSnip = 6f; // Schnitte je Sekunde
+        public float barberScissorOpen = 20f; // Öffnung der Schere (Grad)
+        public float barberStroke = .07f; // Weg von Kamm und Klinge (m)
+        public float barberWide = .2f; // Abstand des Kamms zur Kopfmitte (m)
+        public float barberChinDrop = .1f; // Rasur: Werkzeuge tiefer als das Kinn (m)
+        public float barberTopLift = 2f; // Arbeitshöhe am Kopf
+        public float barberFoamGap = .16f; // Abstand des Schaumspenders zum Kinn (m)
+        public float barberFoamCount = 14f;
+        public float barberFoamSize = .8f;
+        public float barberGain = .8f;
+        public float editorMusic = 1f; // Lautstärke der Actionmusik im Figureneditor
+        public float randomBeard = 50f; // Zufallsknopf: Bart mit dieser Wahrscheinlichkeit (%)
+        public float cancelConfirm = 3f; // Sekunden für den zweiten Druck auf Cancel, 0 = sofort
+        public float cancelRed = .42f; // Helligkeit des dunkelroten Knopfs
+        public float botGrip = .75f; // Griff um die Farbdose: 0 offen, 1 Faust
         public float botBelly = 2.21f;
         public float botHover = .035f;
         public float botGape = 42f;
@@ -472,6 +513,47 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Stage", nameof(Tuning.portraitDash), "Character screen: portrait dash speed", "x", .5f, 20f);
         yield return Cfg("Crane Rescue", nameof(Tuning.craneMood), "Crane mood (-1 tired and sad, 1 proud)", "", -1f, 1f);
         yield return Cfg("Robot Stage", nameof(Tuning.botPaintTime), "Paint can after a colour change", "s", .6f, 3f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botRunPace), "Run pace to the portrait", "rad/s", 4f, 25f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botRunLeg), "Run leg swing", "deg", 0f, 60f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botRunLift), "Run leg lift", "m", 0f, .4f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botRunArm), "Run arm swing", "m", 0f, 1f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botRunHead), "Run head swing", "rad", 0f, .5f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botRunSway), "Run body sway", "deg", 0f, 12f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botRunStraighten), "Straightens up when it runs", "x", .5f, 30f);
+        yield return Cfg("Robot Spray", nameof(Tuning.botSprayAngle), "Can stands to the left by", "deg", 0f, 70f);
+        yield return Cfg("Robot Spray", nameof(Tuning.botSprayNear), "Nozzle distance to the target", "m", .03f, .8f);
+        yield return Cfg("Robot Spray", nameof(Tuning.botSprayTurn), "Platform turns to the can", "x", 1f, 30f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayWaySide), "Arm path: sideways", "m", 0f, 2.5f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayWayFront), "Arm path: to the front", "m", 0f, 3f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayElbowOut), "Elbow points out", "", 0f, 3f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayLook), "Head looks at the spot", "rad", 0f, .8f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayLiftHair), "Aim on hair: higher", "", -1f, 2f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayLiftSkin), "Aim on skin: higher", "", -1f, 2f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayLiftBeard), "Aim on beard: higher", "", -1f, 2f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayLiftPack), "Aim on backpack: higher", "", -1f, 2f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayMist), "Paint drops", "", 0f, 60f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayMistWide), "Paint cone at the target", "m", 0f, .4f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayMistSize), "Paint drop size", "m", .01f, .2f);
+        yield return Cfg("Robot Spray", nameof(Tuning.sprayFingerLift), "Trigger finger lifts", "deg", 0f, 45f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberTime), "Barber: duration", "s", .4f, 4f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberSwap), "Barber: new style appears at", "x", 0f, 1f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberSnip), "Barber: snips per second", "1/s", 1f, 15f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberScissorOpen), "Scissors open", "deg", 0f, 24f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberStroke), "Comb and blade stroke", "m", 0f, .25f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberWide), "Comb beside the head", "m", 0f, .6f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberTopLift), "Tools work higher on the head", "", 0f, 4f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberChinDrop), "Blade below the chin", "m", -.1f, .3f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberFoamGap), "Foam dispenser to chin", "m", .05f, .6f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberFoamCount), "Foam blobs", "", 0f, 40f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberFoamSize), "Foam blob size", "x", .2f, 3f);
+        yield return Cfg("Robot Barber", nameof(Tuning.barberGain), "Barber sounds", "x", 0f, 2f);
+        yield return Cfg("Robot Barber", nameof(Tuning.randomBeard), "Random look: beard chance", "%", 0f, 100f);
+        yield return Cfg("Robot Stage", nameof(Tuning.editorMusic), "Character screen: action music", "x", 0f, 2f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelConfirm), "Cancel expedition: confirm within", "s", 0f, 10f);
+        yield return Cfg("Robot Stage", nameof(Tuning.cancelRed), "Cancel button brightness", "", .1f, 1f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botRunBob), "Run bob", "m", 0f, .2f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botSprayWiggle), "Spray wrist swing", "rad", 0f, 1f);
+        yield return Cfg("Robot Stage", nameof(Tuning.botGrip), "Grip around the paint can", "", 0f, 1f);
         yield return Cfg("Robot Stage", nameof(Tuning.botBelly), "Belly height", "m", 1.97f, 2.5f);
         yield return Cfg("Robot Stage", nameof(Tuning.botHover), "Hovers up and down by", "m", 0f, .2f);
         yield return Cfg("Robot Stage", nameof(Tuning.botGape), "Open belly doors slide by", "°", 20f, 60f);

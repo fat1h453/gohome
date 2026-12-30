@@ -202,3 +202,15 @@ Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [[KI-PLAN|KI-PLAN.m
 | `Debug/DebugMenu` | Seiten nach Überpunkten (`ToolCategories`) |
 | `Story/Motorbike`, `Debug/BikeTuning` | Motorrad, Rampe, Highway, Stadt |
 | `Blender/build_highway.py` | `bikeRust`, `carHood`, `hwRoad`, `hwLamp`, `cityCore` in `HighwayModels.bytes` |
+
+## Auftrag vom 30.12.2026 · Figureneditor, Kamera, Motorrad, Fehler
+
+| Thema | Stand | Ort |
+|---|---|---|
+| Sprühen | Dose in der Hand, Zeigefinger drückt den Sprühkopf, Düse direkt am gefärbten Teil (Haut, Haar, Bart, Rucksack). Für den Rucksack dreht sich die Plattform. | `Rendering/BotPaint` |
+| Friseur | Frisurwechsel mit Schere und Kamm, Bartwechsel mit Schaum, Trimmer und Klinge | `Rendering/BotBarber` |
+| Figureneditor | Bartfarben mit „kein Bart“, Random mit Bart, Abbruchknopf, Debug-Menü P, Actionmusik, Laufschritt zur Porträtansicht | `UI/CharacterEditor`, `Story/CapsuleLaunch`, `Audio` |
+| Nach der Bruchlandung | Weiche Kamerafahrt zur Erde und zurück, Erde rückt auf freie Sicht | `Rendering/Camera`, `Rendering/Heaven` |
+| Motorrad | Gas, Luftwiderstand, Einspurmodell beim Lenken, Schräglage, Federung, Nickbewegung in der Luft | `Story/Motorbike` |
+| Fehler | Känguru hoppelt nach dem Seil weiter; unter dem Schildkrötenwasser nur Grundschaden; Beine laufen auf dem Schrottplatz | `Creatures`, `World/Climate`, `Story/CraneRescue` |
+| Autoplanet | Erscheint am Himmel als riesiger Reifen (`roadGlobe`) | `Blender/build_vehicles.py` |

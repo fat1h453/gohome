@@ -71,7 +71,7 @@ public sealed partial class Fernlicht
     {
         if (!GoingToSleep)
             return;
-        dt = Min(dt, .05f);
+        dt = Min(dt, .05f) * cfg.quitPace;
         float before = farewell,
             snoring = cfg.quitLieTime + .3f;
         farewell += dt;

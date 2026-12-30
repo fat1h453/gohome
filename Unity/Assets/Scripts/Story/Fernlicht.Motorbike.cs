@@ -35,6 +35,15 @@ public sealed partial class Fernlicht
         friendSeat; // Sitzhaltung des Inuit auf dem Motorrad
     int bikeHits;
     float bikeLaunch; // Tempo an der Rampenkante beim Abflug
+    // Fahrverhalten: Gasannahme, Lenkeinschlag, Schräglage (Grad, rechts positiv), Nick- und Federweg samt Tempo
+    float bikeGas,
+        bikeSteerNow,
+        bikeLean,
+        bikeDip,
+        bikeDipSpeed,
+        bikeSag,
+        bikeSagSpeed,
+        bikeLaunchX;
     bool bikeDriven; // die Figur fährt selbst, nachdem der Motor sie zum Anlauf gebracht hat
     // Stützautos: je zwei Hauben ein Auto, das freiwillig unter die Rampe fährt
     const int SupportCars = Hoods / 2;
@@ -67,6 +76,7 @@ public sealed partial class Fernlicht
         bikeClock = bikeTry = bikeShake = bikeSpeed = bikePitch = friendStrike = friendSeat = 0;
         bikeHits = 0;
         bikeLaunch = 0;
+        bikeGas = bikeSteerNow = bikeLean = bikeDip = bikeDipSpeed = bikeSag = bikeSagSpeed = bikeLaunchX = 0;
         bikeDriven = false;
         supportCount = 0;
         friendHitAge = 99;
@@ -130,6 +140,8 @@ public sealed partial class Fernlicht
         bikeShake = Max(0, bikeShake - dt * 3);
         friendStrike = Max(0, friendStrike - dt * 4);
         Vector3 me = HeroPoint - CarFloor;
+        float speedBefore = bikeSpeed,
+            turnBefore = bikeTurn;
         switch (bike)
         {
             case Bike.Rusty:
@@ -182,8 +194,81 @@ public sealed partial class Fernlicht
                     LeaveCity();
                 break;
         }
+        TickBikeSprings(speedBefore, turnBefore, dt);
         if (OnBikeSeat)
             SitOnBike();
+    }
+
+    /// <summary>
+    /// Schräglage und Federung: In der Kurve legt sich das Motorrad so weit hinein, wie Tempo und Lenkradius es
+    /// verlangen. Beim Gasgeben hebt sich der Bug, beim Bremsen taucht er ein, nach der Landung federt es nach.
+    /// </summary>
+    void TickBikeSprings(float speedBefore, float turnBefore, float dt)
+    {
+        if (dt <= 0)
+            return;
+        bool rolling = bike == Bike.Ride || bike == Bike.Highway || bike == Bike.City;
+        float yawRate = Mathf.DeltaAngle(turnBefore, bikeTurn) * Mathf.Deg2Rad / dt,
+            lean = rolling
+                ? Mathf.Clamp(Mathf.Atan(bikeSpeed * yawRate / 9.8f) * Mathf.Rad2Deg * cfg.bikeLeanGain, -cfg.bikeLeanMax, cfg.bikeLeanMax)
+                : 0,
+            accel = rolling ? Mathf.Clamp((bikeSpeed - speedBefore) / dt, -20, 20) : 0;
+        bikeLean = Lerp(bikeLean, lean, Ease(cfg.bikeLeanRate, dt));
+        float dipGoal = accel * cfg.bikeSquat;
+        // Vollgas aus dem Stand hebt das Vorderrad
+        if (bike == Bike.Ride && bikeDriven && bikeAt.z < RampStart)
+            dipGoal += cfg.bikeWheelie * Sat(accel / Max(1, cfg.bikePull) * 1.3f) * Sat(1 - bikeSpeed / 9);
+        bikeDipSpeed += ((dipGoal - bikeDip) * cfg.bikeSpring - bikeDipSpeed * cfg.bikeDamping) * dt;
+        bikeDip += bikeDipSpeed * dt;
+        bikeSagSpeed += (-bikeSag * cfg.bikeSpring - bikeSagSpeed * cfg.bikeDamping) * dt;
+        bikeSag += bikeSagSpeed * dt;
+    }
+
+    /// <summary>Motorkraft: voll bis zum Drehmomentende, darüber begrenzt die Leistung, dazu Luft- und Rollwiderstand.</summary>
+    float BikeDrive(float gas, float brake, float dt)
+    {
+        bikeGas = Lerp(bikeGas, gas, Ease(cfg.bikeThrottleRate, dt));
+        float torque = Min(1, cfg.bikePowerFrom / Max(1, Abs(bikeSpeed))),
+            sign = Abs(bikeSpeed) < .05f ? 0 : Mathf.Sign(bikeSpeed);
+        return bikeGas * cfg.bikePull * torque
+            - brake * cfg.bikeBrake * (bikeSpeed > 0 ? 1 : .3f)
+            - sign * (cfg.bikeRoll + cfg.bikeDrag * bikeSpeed * bikeSpeed);
+    }
+
+    /// <summary>
+    /// Lenken wie ein Zweirad: Der Einschlag folgt dem Stick verzögert und wird mit dem Tempo kleiner, die Drehrate ergibt
+    /// sich aus Radstand und Einschlag und ist durch die Haftung begrenzt. assist richtet zur Mitte der Spur aus.
+    /// </summary>
+    void BikeSteering(float input, float assist, float steer, float dt)
+    {
+        bikeSteerNow = Lerp(bikeSteerNow, Mathf.Clamp(input, -1, 1), Ease(cfg.bikeSteerRate, dt));
+        float speed = Abs(bikeSpeed),
+            angle = bikeSteerNow * steer * Mathf.Deg2Rad / (1 + speed / 8),
+            rate = bikeSpeed / Max(.3f, cfg.bikeWheelbase) * Mathf.Tan(angle),
+            grip = cfg.bikeGrip * 9.8f / Max(1, speed);
+        rate = Mathf.Clamp(rate, -grip, grip);
+        float heading = bikeTurn + rate * Mathf.Rad2Deg * dt,
+            // Ohne Lenken richtet sich das Motorrad selbst auf und zieht zur Spurmitte zurück
+            home = Mathf.Atan2(cfg.bikeSpotX - bikeAt.x, 7) * Mathf.Rad2Deg * assist;
+        float keep = assist * (1 - Abs(bikeSteerNow)) * cfg.bikeSelfRight * Sat(speed / 4);
+        heading = Mathf.LerpAngle(heading, home, Ease(keep, dt));
+        bikeTurn = Mathf.Clamp(Mathf.DeltaAngle(0, heading), -35, 35);
+    }
+
+    /// <summary>Bewegt das Motorrad in Fahrtrichtung und hält es zwischen den Spurrändern.</summary>
+    void BikeRollOn(float width, float dt)
+    {
+        float a = bikeTurn * Mathf.Deg2Rad;
+        bikeAt.x += Sin(a) * bikeSpeed * dt;
+        bikeAt.z += Cos(a) * bikeSpeed * dt;
+        float left = cfg.bikeSpotX - width,
+            right = cfg.bikeSpotX + width;
+        if (bikeAt.x < left || bikeAt.x > right)
+        {
+            // Am Rand streift es entlang und richtet sich wieder parallel aus
+            bikeAt.x = Mathf.Clamp(bikeAt.x, left, right);
+            bikeTurn = Mathf.LerpAngle(bikeTurn, 0, Ease(10, dt));
+        }
     }
 
     /// <summary>Anlassen, husten, abwürgen.</summary>
@@ -252,7 +337,7 @@ public sealed partial class Fernlicht
     }
 
     Vector3 SeatSpot(float along, float high) =>
-        CarFloor + bikeAt + Quaternion.Euler(-bikePitch, bikeTurn, 0) * new Vector3(0, high, along) * cfg.vehicleScale;
+        CarFloor + bikeAt + Vector3.down * bikeSag + Quaternion.Euler(-bikePitch - bikeDip, bikeTurn, -bikeLean) * new Vector3(0, high, along) * cfg.vehicleScale;
 
     void SitOnBike()
     {
@@ -459,9 +544,7 @@ public sealed partial class Fernlicht
             return;
         }
         bool onRamp = bikeAt.z >= RampStart;
-        float gas = Sat(throttle),
-            brake = Sat(-throttle),
-            accel = gas * cfg.bikePull - brake * cfg.bikeBrake - Mathf.Sign(bikeSpeed) * cfg.bikeRoll;
+        float accel = BikeDrive(Sat(throttle), Sat(-throttle), dt);
         if (onRamp)
             accel -= 9.8f * RampSin;
         if (Abs(bikeSpeed) < .05f && Abs(accel) <= cfg.bikeRoll)
@@ -469,17 +552,18 @@ public sealed partial class Fernlicht
         else
             bikeSpeed += accel * dt;
         bikeSpeed = Mathf.Clamp(bikeSpeed, -cfg.bikeReverse, cfg.bikeSpeed);
-        // Lenkung nur in Fahrt, Spur bleibt zwischen Rampe und Zaun
-        bikeAt.x = Mathf.Clamp(bikeAt.x + Mathf.Clamp(rudder, -1, 1) * cfg.bikeSteer * Sat(Abs(bikeSpeed) / 4) * dt, cfg.bikeSpotX - 2.5f, cfg.bikeSpotX + 2.5f);
-        bikeAt.z += bikeSpeed * dt;
+        // Auf der Rampe und kurz davor hilft die Ausrichtung, damit der Sprung gerade wird
+        float lined = Sat((bikeAt.z - (RampStart - 2)) / 2);
+        BikeSteering(rudder, Lerp(.5f, cfg.bikeRampAssist, lined), cfg.bikeLock * (1 - .6f * lined), dt);
+        BikeRollOn(Lerp(2.5f, .8f, lined), dt);
         if (bikeAt.z < start.z)
         {
             bikeAt.z = start.z;
             bikeSpeed = Max(0, bikeSpeed);
         }
+        onRamp = bikeAt.z >= RampStart;
         bikeAt.y = onRamp ? RampHeight(bikeAt.z) : 0;
-        bikeTurn = Mathf.LerpAngle(bikeTurn, 0, Sat(dt * 12));
-        bikePitch = onRamp ? Mathf.Atan2(cfg.rampHigh, cfg.rampLong) * Mathf.Rad2Deg : 0;
+        bikePitch = Mathf.MoveTowards(bikePitch, onRamp ? Mathf.Atan2(cfg.rampHigh, cfg.rampLong) * Mathf.Rad2Deg : 0, dt * 110);
         if (Whole(bikeClock * 10) != Whole((bikeClock - dt) * 10))
             BikeSmoke("coal", 2, .07f);
         if (bikeAt.z >= RampLip - .01f)
@@ -488,6 +572,7 @@ public sealed partial class Fernlicht
             {
                 // Abflug mit dem Tempo von der Kante
                 bikeLaunch = bikeSpeed;
+                bikeLaunchX = bikeAt.x;
                 BikeStage(Bike.Jump);
                 BikeSound("jet", .8f);
             }
@@ -507,13 +592,20 @@ public sealed partial class Fernlicht
             vy = bikeLaunch * Sin(cfg.bikeLaunch * Mathf.Deg2Rad),
             t = bikeClock,
             y = cfg.rampHigh + vy * t - 4.9f * t * t;
-        bikeAt = new Vector3(cfg.bikeSpotX, Max(0, y), RampLip + vx * t);
-        bikePitch = Mathf.Atan2(vy - 9.8f * t, Max(.1f, vx)) * Mathf.Rad2Deg;
+        bikeAt = new Vector3(Lerp(bikeLaunchX, cfg.bikeSpotX, Smooth01(Sat(t * 1.5f))), Max(0, y), RampLip + vx * t);
+        // In der Luft folgt der Bug der Flugbahn nur träge, mit Gas hebt, mit der Bremse senkt man ihn
+        float path = Mathf.Atan2(vy - 9.8f * t, Max(.1f, vx)) * Mathf.Rad2Deg;
+        bikePitch = Mathf.MoveTowards(bikePitch, path, cfg.bikeAirRate * dt) + Mathf.Clamp(throttle, -1, 1) * cfg.bikeAirControl * dt;
+        bikeTurn = Mathf.LerpAngle(bikeTurn, 0, Ease(3, dt));
         if (y <= 0)
         {
             // Die Landung hinter dem Zaun bleibt auf der Spur, das Tempo geht in den Highway über
+            // Harte Landung: Die Federn tauchen tief ein, das Vorderrad schlägt nach, etwas Tempo geht verloren
+            bikeSagSpeed = (9.8f * t - vy) * cfg.bikeLandSag;
+            bikeDipSpeed = -(9.8f * t - vy) * cfg.bikeLandSag * 40;
             BikeStage(Bike.Highway);
-            bikeSpeed = vx;
+            bikeSpeed = vx * .93f;
+            bikeGas = 0;
             bikeAt.y = 0;
             bikePitch = 0;
             shake = Max(shake, .3f);
@@ -528,14 +620,12 @@ public sealed partial class Fernlicht
         // Gas und Bremse der Figur. Ohne Gas rollt es nur langsam weiter, damit man die Stadt erreicht.
         float gas = Sat(throttle),
             brake = Sat(-throttle);
-        if (gas > 0)
-            bikeSpeed = Min(cfg.highwayPace, bikeSpeed + cfg.bikePull * gas * dt);
-        else
-            bikeSpeed = Max(cfg.highwayCreep, bikeSpeed - cfg.bikeBrake * brake * dt - cfg.bikeRoll * dt);
-        float steer = Mathf.Clamp(rudder, -1, 1); // Stick, A/D oder Touch; die Kamera blickt fest nach vorne
-        bikeAt.x = Mathf.Clamp(bikeAt.x + steer * cfg.highwaySteer * dt, cfg.bikeSpotX - 3.6f, cfg.bikeSpotX + 3.6f);
-        bikeAt.z += bikeSpeed * dt;
-        bikeTurn = Mathf.LerpAngle(bikeTurn, steer * 8, Sat(dt * 6));
+        bikeSpeed = Mathf.Clamp(bikeSpeed + BikeDrive(gas, brake, dt) * dt, cfg.highwayCreep, cfg.highwayPace);
+        // Nach der Landung geht die Schrägstellung der Nase zurück
+        bikePitch = Mathf.MoveTowards(bikePitch, 0, dt * 160);
+        // Stick, A/D oder Touch; die Kamera blickt fest nach vorne
+        BikeSteering(rudder, 1, cfg.highwayLock, dt);
+        BikeRollOn(3.6f, dt);
         if (Whole(bikeClock) != Whole(bikeClock - dt))
             BikeSound("craneMotor", .5f);
         if (bikeAt.z >= CityZ - cfg.cityStop - cfg.cityRoll)
@@ -549,6 +639,7 @@ public sealed partial class Fernlicht
         bikeAt = BikeHome;
         bikeTurn = cfg.bikeSpotTurn;
         bikePitch = bikeSpeed = friendSeat = 0;
+        bikeGas = bikeSteerNow = bikeLean = bikeDip = bikeDipSpeed = bikeSag = bikeSagSpeed = 0;
         Vector3 floor = CarFloor;
         (x, y, z) = (floor.x + bikeAt.x + 2.5f, floor.y, floor.z + bikeAt.z - 2);
         friendAt = new Vector3(x + 1.2f, floor.y, z - .8f);
@@ -625,13 +716,14 @@ public sealed partial class Fernlicht
         float seated = OnBikeSeat ? 0 : Sat(bikeShake) * .08f;
         DrawLiveCar(
             "bikeRust",
-            floor + bikeAt + Vector3.up * seated,
+            floor + bikeAt + Vector3.up * (seated - Mathf.Clamp(bikeSag, -.15f, .25f)),
             bikeTurn + jolt,
             BikeCheers ? 1 : -1,
             91,
             OnBikeSeat ? floor + bikeAt + Quaternion.Euler(0, bikeTurn, 0) * new Vector3(0, 1, 9) : HeroPoint + Vector3.up,
             0,
-            bikePitch + jolt
+            bikePitch + bikeDip + jolt,
+            roll: -bikeLean
         );
         if (bike == Bike.Offer)
         {

@@ -3,11 +3,31 @@ using UnityEngine;
 // Tastatur und Touch-Eingabe.
 public sealed partial class Fernlicht
 {
+#if UNITY_EDITOR
+    /// <summary>Nur Prüfungen: lässt Tasten per Code drücken, damit echte Eingabe getestet werden kann.</summary>
+    public static System.Func<KeyCode, bool> TestHeldKey;
+    public static System.Func<KeyCode, bool> TestDownKey;
+#endif
+
     /// <summary>Taste wurde in diesem Bild gedrückt.</summary>
-    static bool Down(KeyCode key) => Input.GetKeyDown(key);
+    static bool Down(KeyCode key)
+    {
+#if UNITY_EDITOR
+        if (TestDownKey != null)
+            return TestDownKey(key);
+#endif
+        return Input.GetKeyDown(key);
+    }
 
     /// <summary>1, solange eine Taste gehalten wird, sonst 0.</summary>
-    static float Held(KeyCode key) => Input.GetKey(key) ? 1 : 0;
+    static float Held(KeyCode key)
+    {
+#if UNITY_EDITOR
+        if (TestHeldKey != null)
+            return TestHeldKey(key) ? 1 : 0;
+#endif
+        return Input.GetKey(key) ? 1 : 0;
+    }
 
     /// <summary>Lage des Touch-Steuerkreuzes ohne eigene Anpassung.</summary>
     static Rect MobilePadStandard()

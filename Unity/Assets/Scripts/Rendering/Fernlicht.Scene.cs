@@ -129,7 +129,8 @@ public sealed partial class Fernlicht
         )
         {
             if (InCapsule) DrawPodActors();
-            else Person(x, y, z, dir, coat ? 1 : 0, false);
+            // Auf dem Motorradsitz liegt der Sitzpunkt in Hüfthöhe, die Figur wird deshalb tiefer gezeichnet
+            else Person(x, InYard && OnBikeSeat ? y - cfg.bikeSitDrop : y, z, dir, coat ? 1 : 0, false);
             DrawCeremony();
             // Beide Hände sind jetzt für dieses Bild bekannt.
             if (story == StoryPortrait && keyFlight >= 0)
@@ -504,7 +505,7 @@ public sealed partial class Fernlicht
             0,
             viewCamera,
             0,
-            GlowBlock(id),
+            id == "sprayCanBody" ? PaintBlock() : id == "beardM" || id == "beardF" ? BeardBlock() : GlowBlock(id),
             UnityEngine.Rendering.ShadowCastingMode.Off,
             false,
             null,

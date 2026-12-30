@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "KI-PLAN.md",
+                "file": "CLAUDE.md",
                 "mode": "preview",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "KI-PLAN"
+              "title": "CLAUDE"
             }
           }
         ]
@@ -36,7 +36,7 @@
             "state": {
               "type": "localgraph",
               "state": {
-                "file": "KI-PLAN.md",
+                "file": "CLAUDE.md",
                 "options": {
                   "collapse-filter": true,
                   "search": "",
@@ -234,21 +234,22 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "113da9eb02ef8607",
+  "active": "1c22968ee3ea1ac1",
   "lastOpenFiles": [
-    "CLAUDE.md",
-    "README.md.tmp.34520.fb242d72f1c9",
-    "BUGFIXES.md.tmp.34520.f9fc66196aaf",
-    "Debugmenu.md.tmp.34520.dc54102cb17a",
-    "ENTWICKLER.md.tmp.34520.b0bdfdcfe3d2",
-    "BUGFIXES.md.tmp.41104.41c2aa66969d",
-    "ENTWICKLER.md.tmp.13204.8fc879b32441",
-    "sedLusg0K",
     "KI-PLAN.md",
-    "sedfGvS4z",
+    "Debugmenu.md.tmp.45620.0d9d73bafc8c",
+    "CLAUDE.md",
+    "BUGFIXES.md.tmp.45620.ade2e207bfdf",
+    "Debugmenu.md.tmp.37524.95c800562486",
+    "BUGFIXES.md.tmp.37524.4838f1e07724",
+    "BUGFIXES.md.tmp.37524.89abf155d59f",
+    "BUGFIXES.md.tmp.37524.5e88057a7fda",
+    "BUGFIXES.md.tmp.37524.6702608e43c9",
+    "BUGFIXES.md.tmp.37524.9127de51dc14",
+    "ENTWICKLER.md.tmp.37524.f7ae4d36b303",
+    "Debugmenu.md.tmp.37524.17459c6e56ef",
     "BESTAND.md",
     "RUECKFRAGEN.md",
-    "README.txt.md",
-    "README.txt"
+    "README.txt.md"
   ]
 }

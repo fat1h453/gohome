@@ -103,7 +103,7 @@ public sealed partial class Fernlicht
         if (rideWay == 0 || InGameView)
             return;
         float seconds =
-            (rideWay > 0 ? cfg.menuOpenTime : cfg.menuCloseTime) * (mild ? cfg.menuMildTime : 1);
+            (rideWay > 0 ? cfg.menuOpenTime : cfg.menuCloseTime) * (mild ? cfg.menuMildTime : 1) / (quitting ? Max(.05f, cfg.quitPace) : 1);
         menuRide = Mathf.Clamp01(menuRide + rideWay * dt / Max(.001f, seconds));
         if (rideWay > 0 && menuRide >= 1)
             rideWay = 0;

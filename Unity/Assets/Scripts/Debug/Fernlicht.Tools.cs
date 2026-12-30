@@ -1554,6 +1554,7 @@ public sealed partial class Fernlicht
             Cfg(PageMenus, nameof(Tuning.menuFov), "Field of view at the hologram", "°", 25, 70),
             Cfg(PageMenus, nameof(Tuning.noticeTime), "Message after intro (0 = off)", "s", 0, 20),
             Cfg(PageMenus, nameof(Tuning.noticeSize), "Message text size", "", 16, 60),
+            Cfg(PageMenus, nameof(Tuning.quitPace), "Quit: bedtime speed", "x", .25f, 6),
             Cfg(PageMenus, nameof(Tuning.quitLieTime), "Quit: lying down", "s", .5f, 10),
             Cfg(PageMenus, nameof(Tuning.quitSleepTime), "Quit: sleeping", "s", 0, 20),
             Cfg(PageMenus, nameof(Tuning.quitFadeTime), "Quit: fade to black", "s", .1f, 5),

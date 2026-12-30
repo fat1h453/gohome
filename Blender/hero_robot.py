@@ -196,6 +196,56 @@ def bothand():
     for i in range(4):m.ell((.405,.155-.103*i,0),(.052,.050,.060),JO,18,12)
     m.ell((.165,.205,-.015),(.120,.065,.105),JO,20,12);m.ell((.20,0,.122),(.03,.03,.012),RD,16,8)
     return m
+GRIP_CAN=1.6/.74  # Dose (1.6) gemessen im Massstab der Hand (BotArm .74), beide Werte stehen in Rendering
+GRIP_AT=(.31,-.11,-.245)  # Griffmitte der Dose (Dose lokal y=.16) in Handkoordinaten; Dosenachse +y, Duese nach -z
+GRIP_INDEX=(.400,.155,-.030)  # Grundgelenk des Zeigefingers in Handkoordinaten, Ursprung von armGripIndex
+HEAD_DOWN=.012  # so weit senkt sich der Spruehkopf beim Druecken (Dosenmass)
+def bothandgrip(index=False):
+    """Linke Hand als Faust um die Spruehdose. Ursprung und Massstab wie armHand, Handflaeche nach -z.
+    Drei Finger umschliessen den Korpus, der Daumen kommt von der Gegenseite. index=True baut nur den Zeigefinger
+    (armGripIndex, Ursprung GRIP_INDEX): Er liegt gedrueckt auf dem Spruehkopf, eine positive Drehung um x hebt ihn an."""
+    m=Mo("armGripIndex" if index else "armHandGrip");gx,gy,gz=GRIP_AT;rc=.065*GRIP_CAN;PW=lambda v,e:math.copysign(abs(v)**e,v)
+    def solid(a,b,prof,col,n,flat=1,e=1,up=(0,1,0),turn=.5):
+        """Glied von a nach b: prof = (Weg laengs, Radius), flat streckt den Querschnitt entlang up"""
+        a,b=V(a),V(b);d=(b-a).normalized();u=(V(up)-d*V(up).dot(d)).normalized();w=d.cross(u)
+        m.loft([[tuple(a+d*q+u*(r*flat*PW(cos(tau*(i+turn)/n),e))+w*(r*PW(sin(tau*(i+turn)/n),e))) for i in range(n)] for q,r in prof],col)
+    def block(x0,x1,hy,hz,cut,edge,z,col):
+        """Quader entlang x mit gebrochenen Kanten"""
+        def ring(x,g):
+            y,q=hy-g,hz-g;c=cut;return [(x,sy*p,z+sz*o) for sy,sz,p,o in((1,1,y-c,q),(1,1,y,q-c),(1,-1,y,q-c),(1,-1,y-c,q),(-1,-1,y-c,q),(-1,-1,y,q-c),(-1,1,y,q-c),(-1,1,y-c,q))]
+        m.loft([r[::-1] for r in(ring(x0,edge),ring(x0+edge,0),ring(x1-edge,0),ring(x1,edge))],col)
+    def finger(P,up):
+        for a,b in zip(P,P[1:]):
+            l=(V(b)-V(a)).length;solid(a,b,[(.010,.040),(.026,.050),(l-.030,.049),(l-.008,.037)],AR,7,up=up)
+        m.tube([V(P[0])]+P[1:-1]+[V(P[-1])+(V(P[-1])-V(P[-2])).normalized()*.012],.033,JO,4,up=up)
+    def tangent(p,R,l,s):
+        """Naechstes Gelenk: Das Glied beruehrt den Kreis um die Dosenachse"""
+        x,z=gx-p[0],gz-p[2];d=hypot(x,z);a=atan2(z,x)+s*math.asin(min(1,R/d));return (p[0]+l*cos(a),p[1],p[2]+l*sin(a))
+    if index:
+        m.m=T(-GRIP_INDEX[0],-GRIP_INDEX[1],-GRIP_INDEX[2])
+        top=gy+(.393-HEAD_DOWN-.16)*GRIP_CAN  # Oberkante des gedrueckten Spruehkopfs
+        # Bogen ueber die Dose, die Kuppe kommt von hinten oben auf den Kopf und laesst die Duese frei
+        P=[GRIP_INDEX,(.425,.325,.015),(.392,top+.112,-.070),(gx+.004,top+.052,gz-.030)]
+        finger(P,(1,0,0));m.ell(P[0],(.050,.050,.050),JO,14,10)
+        for q in P[1:3]:m.ell(q,(.044,.044,.044),JO,12,8)
+        d=(V(P[3])-V(P[2])).normalized();m.ell(V(P[3])-d*.012,(.047,.043,.047),AR,14,10)
+        m.lathe((gx,top-.001,gz-.012),(0,1,0),[(0,.034),(.012,.042),(.030,.040)],JOD,16)  # Gummikuppe auf dem Spruehkopf
+        return m
+    m.ell(GRIP_INDEX,(.058,.056,.058),JOD,16,10)  # Gelenkpfanne des Zeigefingers
+    block(.015,.415,.20,.105,.055,.045,0,AR);block(.08,.32,.12,.030,.022,.018,.092,CR)
+    solid((-.046,0,0),(1,0,0),[(0,.135),(.018,.166),(.054,.166),(.075,.135)],JOD,10)
+    solid((.20,0,.110),(.20,0,1),[(0,.034),(.020,.024)],RD,6)
+    for i in(1,2,3):
+        P=[(.41,.155-.103*i,-.07)]
+        for k in range(3):P.append(tangent(P[-1],rc+.048,.15,1))
+        finger(P,(0,1,0))
+    # Daumen: Ballen, zwei Glieder, dunkles Scharnier
+    A=(.135,.165,-.075);B=tangent(A,rc+.064,.185,-1);B=(B[0],.135,B[2]);C=tangent(B,rc+.058,.165,-1);C=(C[0],.115,C[2])
+    solid((.235,.185,.0),A,[(-.02,.045),(.03,.078),(.105,.082),(.150,.050)],JO,8)
+    solid(A,B,[(0,.050),(.03,.066),(.150,.064),(.176,.050)],AR,8,1.12,.85)
+    solid(B,C,[(.008,.048),(.03,.060),(.125,.058),(.172,.030)],AR,8,1.15,.85)
+    solid((B[0],B[1]-.062,B[2]),(B[0],1,B[2]),[(0,.040),(.124,.040)],JO,6,up=(1,0,0))
+    return m
 def botfinger():
     m=Mo("armFinger");m.lathe((0,0,0),(1,0,0),[(-.004,.02),(.004,.040),(.02,.049),(.09,.050),(.125,.046),(.142,.034),(.147,.003)],AR,20);m.torus((.035,0,0),(1,0,0),.047,.010,CR,20,8);m.ell((.15,0,0),(.036,.036,.036),JO,14,10);return m
 # Daumen: (x, y, halbe Tiefe in x, halbe Breite in z). Das Grundglied lehnt leicht vor, das Endglied deutlich nach hinten (-x)
@@ -248,6 +298,129 @@ def spray():
     ring=[(sin(a)*.040*(1-.55*max(0,cos(a))**2),.045*-cos(a)+(.030*max(0,-cos(a))**3)) for a in(tau*i/28 for i in range(28))]
     lay=lambda x,y,r:(r*sin(x/.1305),y-.030,r*cos(x/.1305))
     m.loft([[lay(x*k,y*k,r) for x,y in ring] for k,r in((1,.1290),(1,.1335),(.90,.1350),(.05,.1355))],CR)
+    return m
+def spraybody():
+    """Korpus der Spruehdose zum Einfaerben: Ursprung Mitte des Bodens, Achse y, Durchmesser .13. Eine einzige geschlossene
+    Huelle in einer Farbe; Alpha 120 nimmt _PackTint an, _CharacterTint wirkt ohnehin auf das ganze Modell."""
+    m=Mo("sprayCanBody")
+    m.lathe((0,0,0),(0,1,0),[(0,.055),(.004,.0622),(.010,.0650),(.017,.0646),(.022,.0622),(.027,.0635),(.288,.0635),(.293,.0622),(.298,.0650),(.305,.0650),(.311,.0622),(.320,.0550),(.329,.0430),(.336,.0290)],(236,236,236,120),44)
+    return m
+def spraycap():
+    """Ventilteller und Schaft, gleicher Ursprung wie der Korpus. Der Schaft reicht in den Spruehkopf hinein."""
+    m=Mo("sprayCanCap")
+    m.lathe((0,0,0),(0,1,0),[(.326,.026),(.330,.0305),(.336,.0305),(.340,.0250),(.341,.0110),(.366,.0110)],JOD,40)
+    return m
+def sprayhead():
+    """Spruehkopf mit Duese, gleicher Ursprung. Beim Druecken senkt ihn C# um HEAD_DOWN. Die Duese spritzt nach +z und
+    endet bei (0,.374,.060), dort setzt der Strahl in Rendering/Fernlicht.BotPaint.cs an."""
+    m=Mo("sprayCanHead")
+    m.lathe((0,0,0),(0,1,0),[(.355,.0210),(.359,.0230),(.383,.0215),(.390,.0170),(.393,.0090)],(38,41,50),40)
+    m.lathe((0,.374,.010),(0,0,1),[(0,.0100),(.036,.0090),(.045,.0085),(.0485,.0060)],JOD,20)
+    m.lathe((0,.374,.052),(0,0,1),[(0,.0036),(.008,.0030)],CR,14)  # Duesenoeffnung
+    return m
+# --- Friseurwerkzeuge. Sie ersetzen die Hand: Ursprung Handgelenk, x nach vorne, Handflaeche nach -z, Daumen +y
+BLADE=(226,234,238);WHITE=(250,250,246)
+SHEAR=(.60,0,0)  # Drehpunkt der Scherenblaetter in Handkoordinaten
+def plate(m,P,a,b,g,col,axis='z'):
+    """Vieleck P (gegen den Uhrzeigersinn) von a bis b ausgezogen, Kanten um g gebrochen. axis z: P=(x,y), axis y: P=(x,z)"""
+    n=len(P)
+    def inset(g):
+        r=[]
+        for i in range(n):
+            p,q,o=(V((*P[k%n],0)) for k in(i,i-1,i+1));d,e=(p-q).normalized(),(o-p).normalized()
+            u,w=V((-d.y,d.x,0)),V((-e.y,e.x,0));k=(u+w)/max(.35,1+u.dot(w));r.append(p+k*g)
+        return r
+    A,B=inset(g),inset(0);put=(lambda p,h:(p.x,p.y,h)) if axis=='z' else (lambda p,h:(p.x,h,p.y))
+    m.loft([[put(p,h) for p in R] for R,h in((A,a),(B,a+g),(B,b-g),(A,b))],col)
+def cuff(m,x=.17):
+    """Manschette wie die Handwurzel, vorne ein dunkler Flansch bis x"""
+    m.torus((-.01,0,0),(1,0,0),.13,.036,JOD,32,10)
+    m.lathe((.0,0,0),(1,0,0),[(0,.130),(.015,.168),(.085,.172),(.100,.160)],AR,32);m.torus((.098,0,0),(1,0,0),.158,.018,CR,34,8)
+    m.lathe((.10,0,0),(1,0,0),[(0,.150),(.03,.146),(x-.115,.105),(x-.10,.085)],JO,30)
+    for s in(-1,1):m.lathe((.050,0,s*.160),(0,0,s),[(0,.034),(.020,.030),(.022,.003)],RD,14)
+def shearbase():
+    """Manschette und Gelenkbock. Der Arm laeuft hinter den Blaettern (z>.045), damit die Griffaugen frei schwingen"""
+    m=Mo("barberShearBase");cuff(m);x,y,z=SHEAR
+    plate(m,[(.12,-.075),(.30,-.050),(x,-.062),(x+.045,-.045),(x+.062,0),(x+.045,.045),(x,.062),(.30,.050),(.12,.075)],.048,.092,.010,JO)
+    m.lathe((x,y,.090),(0,0,1),[(0,.052),(.014,.052),(.022,.040),(.024,.003)],GO,22)
+    m.lathe((x,y,-.050),(0,0,1),[(0,.003),(.002,.036),(.010,.046),(.018,.046)],GO,22);m.tube([(x,y,-.035),(x,y,.09)],.018,CH,10)
+    return m
+def shearblade(s,name):
+    """Scherenblatt, Drehpunkt im Ursprung, Schneide auf der x-Achse. s=1 (A) oeffnet mit +z, s=-1 (B) mit -z"""
+    m=Mo(name);P=[(.56,-.004),(.545,.016),(.44,.052),(.25,.080),(.06,.080),(-.04,.058),(-.11,.010),(-.205,-.055),(-.225,-.105),(-.12,-.062),(-.04,-.055),(.05,-.040),(.10,-.008)]
+    P=P if s>0 else [(x,-y) for x,y in P][::-1];z=-.016*s
+    plate(m,P,z-.014,z+.014,.006,BLADE)
+    E=[(.54,-.003),(.44,.018),(.12,.022),(.10,-.007)];E=E if s>0 else [(x,-y) for x,y in E][::-1]
+    plate(m,E,z-.0155,z+.0155,.001,CH)  # Schliff
+    m.torus((-.300,-s*.150,0),(0,0,1),.088,.026,RD,34,10)
+    if s<0:m.tube(smooth([(-.375,.205,0),(-.425,.235,0),(-.450,.285,0)],3),lambda t:.022*(1-.35*t),RD,10)  # Fingerhaken
+    return m
+def comb():
+    """Kamm: Ruecken entlang x, Zinken nach -z, hinten grob, vorne fein"""
+    m=Mo("barberComb");cuff(m);m.lathe((.14,0,.015),(1,0,0),[(0,.085),(.05,.070),(.13,.055)],JOD,20)
+    z0,z1=-.255,.0
+    plate(m,[(.22,.0),(1.10,.0),(1.12,.03),(1.10,.075),(.95,.105),(.40,.115),(.24,.090),(.20,.045)],-.038,.038,.012,TE,'y')
+    for s in(-1,1):m.rbox((.66,s*.038,.058),(.62,.010,.026),.004,GO)
+    def tooth(x,w,tip,h=.024):plate(m,[(x-w*.28,tip+.008),(x,tip),(x+w*.28,tip+.008),(x+w/2,z1+.01),(x-w/2,z1+.01)],-h,h,.004,TE,'y')
+    tooth(.245,.044,z0,.030);tooth(1.085,.044,z0,.030)
+    for k in range(7):tooth(.305+.054*k,.030,z0)
+    for k in range(12):tooth(.678+.0325*k,.018,z0,.020)
+    return m
+def trimmer():
+    """Haarschneidemaschine: Schneidkopf mit Kammaufsatz nach +x, glatte Seite nach -z"""
+    m=Mo("barberTrimmer");cuff(m);P=lambda v:math.copysign(abs(v)**.62,v);n=26
+    K=[(.12,.095,.085),(.17,.130,.110),(.34,.128,.112),(.52,.108,.096),(.66,.122,.090),(.735,.142,.074)]
+    def body(a,b,col,g=0,k=6):
+        r=[]
+        for j in range(k+1):
+            x=a+(b-a)*j/k;h,d=cr(K,x);r.append([(x,(h+g)*P(cos(tau*i/n)),(d+g)*P(sin(tau*i/n))) for i in range(n)])
+        m.loft(r,col)
+    body(.12,.36,TE);body(.36,.40,CR,.006,2);body(.40,.735,TE);body(.665,.70,GO,.006,2)
+    m.rbox((.47,0,.105),(.15,.075,.035),.014,JOD);m.rbox((.50,0,.128),(.055,.060,.030),.010,RD);m.ell((.31,0,.112),(.020,.020,.012),NE,12,8)
+    # Scherkopf: zwei Zahnplatten
+    for x1,z,h,col,c in((.850,.022,.150,CH,9),(.835,-.004,.138,BLADE,8)):
+        m.rbox((.765,0,z),(.12,h*2,.022),.006,col)
+        for k in range(c):
+            y=-h+2*h*(k+.5)/c;w=h/c*.62;plate(m,[(.815,y-w),(x1+.03,y-w*.35),(x1+.03,y+w*.35),(.815,y+w)],z-.010,z+.010,.002,col)
+    # Kammaufsatz
+    m.rbox((.735,0,-.060),(.100,.290,.050),.014,CR)
+    for s in(-1,1):m.rbox((.735,s*.148,-.020),(.075,.022,.100),.009,CR)
+    for k in range(7):
+        y=-.129+.043*k;plate(m,[(.740,-.082),(.880,-.074),(.985,-.036),(1.010,.004),(.985,.004),(.900,-.030),(.740,-.040)],y-.0085,y+.0085,.003,CR,'y')
+    return m
+def razor():
+    """Aufgeklapptes Rasiermesser: Klinge entlang x, Schneide nach -z, Griffschalen nach +z"""
+    m=Mo("barberRazor");cuff(m);m.lathe((.14,0,.02),(1,0,0),[(0,.085),(.04,.062),(.10,.050)],JOD,20)
+    m.tube([(.20,0,.035),(.30,0,.045),(.37,0,.050)],.030,CH,12,1,up=(0,1,0))
+    rows=[]
+    for x,zt,zb in((.345,.075,.020),(.365,.080,-.050),(.390,.082,-.095),(.430,.082,-.125),(.62,.082,-.130),(.88,.082,-.130),(.935,.076,-.118),(.965,.060,-.080),(.980,.035,-.030)):
+        h=zt-zb;rows.append([(x,y,zt-h*q) for y,q in((.0,.0),(.024,.05),(.024,.16),(.010,.45),(.007,.80),(.0015,1),(-.0015,1),(-.007,.80),(-.010,.45),(-.024,.16),(-.024,.05))])
+    m.loft(rows,lambda j,i,p:WHITE if i in(5,6) else (BLADE if i in(4,7) else CH))
+    # Griffschalen, Niete am Drehpunkt und am Ende
+    C=smooth([(.235,0,-.005),(.215,0,.10),(.225,0,.27),(.280,0,.44),(.365,0,.58)],5)
+    for s in(-1,1):m.tube([p+V((0,s*.040,0)) for p in C],lambda t:.040+.014*sin(pi*t)-.010*t,RD,12,.42,up=(0,1,0))
+    m.tube([p for p in C[-5:]],.028,GO,10)
+    for p in(C[2],C[-3]):m.lathe((p.x,-.064,p.z),(0,1,0),[(0,.003),(.002,.018),(.126,.018),(.128,.003)],GO,14)
+    return m
+FOAM=(.665,.365,0)  # Muendung des Schaumspenders in Handkoordinaten, Strahl nach +x
+def foam():
+    """Rasierschaum: aufrechte Dose mit Barbierstreifen, Ausleger nach +x"""
+    m=Mo("barberFoam");cuff(m);cx,R=.37,.155;up=(0,1,0);o=(cx,0,0)
+    m.lathe((.14,-.02,0),(1,0,0),[(0,.085),(.10,.075)],JOD,18);m.torus((cx,-.02,0),up,R+.004,.026,JO,36,10)
+    m.lathe(o,up,[(-.335,.130),(-.345,.145),(-.335,.162),(-.315,.162),(-.305,.150)],CH,36)
+    n=6;y0,y1=-.310,.215
+    for k in range(n):  # sechs Wendelstreifen, damit die Farbkanten scharf bleiben
+        a=tau*k/n;m.loft([[(cx+R*sin(a+tau/n*i/4+1.5*j/8),y0+(y1-y0)*j/8,R*cos(a+tau/n*i/4+1.5*j/8)) for i in range(5)] for j in range(9)],(RD,WHITE,TE,WHITE,RD,WHITE)[k],(0,0),closed=False)
+    m.lathe(o,up,[(.205,.150),(.215,.163),(.235,.163),(.250,.150),(.285,.105),(.300,.070)],CH,36)
+    m.lathe(o,up,[(.295,.075),(.300,.082),(.385,.078),(.405,.066),(.410,.050)],GO,28)
+    m.tube([(cx+.03,.365,0),(cx+.17,.365,0),(FOAM[0]-.045,.365,0)],lambda t:.046-.012*t,GO,14)
+    m.lathe((FOAM[0]-.050,.365,0),(1,0,0),[(0,.040),(.020,.040),(.024,.028)],JOD,18)
+    for x,y,z,r in((-.018,0,0,.030),(-.006,.018,.010,.020),(-.004,-.012,-.014,.020)):m.ell((FOAM[0]+x,.365+y,z),(r,r,r),WHITE,12,8)
+    return m
+def puff():
+    m=Mo("barberPuff");m.ell((0,0,0),(.043,.040,.043),WHITE,14,10);rng=random.Random(9)
+    for k in range(9):
+        y=1-2*(k+.5)/9;a=2.4*k;q=sqrt(1-y*y);r=rng.uniform(.019,.026);d=.060-r;m.ell((d*q*sin(a),d*y,d*q*cos(a)),(r,r,r),WHITE if k%3 else (232,240,246),11,8)
     return m
 W_,H_,C_,B_=1.25,.80,.30,.17  # halbe Breite, halbe Hoehe, Schraege, Rahmenbreite
 BREAK=(-.98,.62)  # hier reisst beim Absturz die Ecke ab. Vom Betrachter aus oben rechts, sobald das Terminal steht
@@ -380,4 +553,4 @@ def torn_upper():
         m.tube(P,.019,c_,7);m.tube([P[-1],P[-1]+V((-.05,-.02,.01))],lambda t:.010*(1-.7*t),COP,6)
     return m
 def build():
-    return [coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button(),spray()]
+    return [coarse(shell,.42),coarse(door,.45),pelvis(),leg(),botupper(),torn_upper(),botfore(),bothand(),botfinger(),botthumb(),botkey(),coarse(terminal,.48),coarse(terminal,.48,True),eye(),smile(),dial(),tool(),pinion(),button(),spray(),spraybody(),spraycap(),sprayhead(),bothandgrip(),bothandgrip(True),shearbase(),shearblade(1,"barberBladeA"),shearblade(-1,"barberBladeB"),comb(),trimmer(),razor(),foam(),puff()]

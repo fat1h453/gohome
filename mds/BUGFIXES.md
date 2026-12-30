@@ -13,6 +13,23 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand zum Auftrag vom 30.12.2026 (15 Punkte)
+
+Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCapsuleAlone` | 168 Prüfungen erfolgreich, 0 Fehler |
+| `FernGear.CheckRescueAlone` | 145 Prüfungen, 0 Fehler |
+| `FernGear.CheckGaitAlone` | 175 Prüfungen, 0 Fehler |
+| `FernGear.CheckPlanAlone`, `CheckVoyageAlone` | 80 und 32 Prüfungen, 0 Fehler |
+| `FernSky.Check` | 15 Prüfungen, 0 Fehler |
+| `FernHolo.Motorbike`, `.Yard`, `.HeatShield`, `.Menu`, `.DebugGroups`, `.KangarooBoxing` | Bestanden |
+| `FernHolo.Kangaroo` | Erster Lauf 1 Fehler (Tritt: 9,2 m weit, 0,7 m hoch), Wiederholung bestanden. Schon früher als wacklig vermerkt |
+| `FernGear.ShowEditorAlone` (neu) | Bilder zu Sprühen, Friseur, Rasur und Lauf angesehen |
+
+Nicht geprüft: Bedienung im laufenden Spiel und am Controller, Musik beim Hören, Kamerafahrt zur Erde und Reifenplanet als Bild, neuer Abbruchknopf im Bild. `FernCheck.Run` und `FernPerf.Run` nicht gelaufen. CSharpier nicht möglich (kein .NET SDK).
+
 ## Prüfstand zu KI-Auftrag 01, 02, 03 und 09
 
 29.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, alle Prüfungen einzeln nacheinander. Auf Wunsch nur geprüft, `Game-Build/` wurde nicht erneuert.
@@ -475,7 +492,7 @@ Der erreichte Stand steht oben. Noch offen:
 
 ## Prüfstand zum Auftrag Car Planet, Menü, Figureneditor und Himmel (15 Punkte)
 
-- **1 Laufanimation:** Fuß und Körper nehmen auf Wracks und auf dem Lavadeck dieselbe Bodenhöhe (`StandFloor` in `Player/Fernlicht.Footwork.cs`). Vorher nahmen die Füße nur `H()`. Ursache aus dem Code abgeleitet, auf einem Wrack nicht gemessen. `FernGear.CheckGaitAlone` 159 Prüfungen ok.
+- **1 Laufanimation:** Fuß und Körper nehmen auf Wracks und auf dem Lavadeck dieselbe Bodenhöhe (`StandFloor` in `Player/Fernlicht.Footwork.cs`). Vorher nahmen die Füße nur `H()`. Dabei zeigte sich: `solvedFloor` wird von Kreaturen im selben Bild überschrieben. Die Figur merkt sich deshalb ihre Standhöhe direkt nach ihrer Kollisionsprüfung (`footSolid` in `Player/Fernlicht.Movement.cs`). Neue Wrack-Prüfung `CheckWreckGait` in `Editor/FernGait.cs`: Stand auf dem Dach, Gehen, Ducken und Rennen mit Schrittmessung. `FernGear.CheckGaitAlone` 175 Prüfungen, 0 Fehler. `FernHolo.Motorbike` 9 Schritte ok, `FernGear.CheckCapsuleAlone` 168 ok.
 - **2 Motorrad fahren:** Gas, Bremse, Lenkung, Hangabtrieb, ballistischer Zaunsprung, Zurückrollen bei zu wenig Tempo (`Story/Fernlicht.Motorbike.cs`). `FernHolo.Motorbike` ok (9 Schritte, Zaunabstand 0,63 m).
 - **3 Rampenbau:** Haken reißt Hauben einzeln ab, je zwei Hauben stützt ein Auto, das unter die Rampe fährt. Kamera folgt dem Haken. Spenderautos zeigen nach dem Abriss den offenen Motorraum (Modelle `junkCarNoHood`, `littleCarNoHood` und Fernmodelle in `VehicleModels.bytes`, Quelle `Blender/build_vehicles.py`, `Blender/build_nohood.py`). `FernHolo.Motorbike` ok. Der Motorraum ist im Bild nicht geprüft.
 - **4 Kranauto:** Stimmung `craneMood`. `FernGear.CheckRescueAlone` 145 Prüfungen ok.
@@ -488,6 +505,24 @@ Der erreichte Stand steht oben. Noch offen:
 - **11 Erde höher:** `earthHeight` 24, `earthReachLift` 16. `FernSky.Check` 15 Prüfungen ok. Baumverdeckung nicht gemessen.
 - **12 Kamera bei der Erde:** Kamera hält und zoomt (FOV 42). `FernSky.Check` ok.
 - **13/14 Glühwürmchen:** Glühwürmchen je Farbe, Teile-Marker rot/grün. `FernGear.CheckPlanAlone` 80 Prüfungen ok. Nicht im Bild geprüft.
-- **Editor-Build:** Log meldet "Build Finished, Result: Success", `Game-Build` enthält den neuen Stand (siehe unten).
-- **Editor-Build:** `Game-Build` enthält den neuen Stand (Assembly-CSharp.dll und Daten am 30.12.2026 geändert). Die `Fernlicht.exe` selbst wird von Unity nicht neu geschrieben.
-- **Offen:** CSharpier (kein .NET SDK), `pack_windows.py` (kein .NET SDK), Laufen auf einem Wrack (nicht gemessen), Sichtprüfungen im Spiel (Farbdose, Glühwürmchen, Erdhöhe, Bart, Porträt, Stützautos, Motorraum, Dunkelheit nach dem Auflösungswechsel).
+- **Editor-Build:** `Game-Build` ist am 30.12.2026 (02:27) mit dem aktuellen Stand neu gebaut, Log meldet "Build Finished, Result: Success". Die `Fernlicht.exe` selbst wird von Unity nicht neu geschrieben, die Daten und `Assembly-CSharp.dll` schon.
+- **Offen:** CSharpier (kein .NET SDK), `pack_windows.py` (kein .NET SDK), Sichtprüfungen im Spiel (Glühwürmchen, Erdhöhe, Bart, Stützautos, Motorraum, Dunkelheit nach dem Auflösungswechsel).
+
+### Nachtrag Sprühdose und Porträt (Sichtprüfung im Editor)
+
+- **Porträt:** Die Fahrt zur Nahaufnahme läuft im Simulationsschritt (`UpdatePortraitDash` in `Story/Fernlicht.CapsuleLaunch.cs`), nicht mehr im Zeichnen. Der Roboter läuft dabei mit Beinschwung und Auf und Ab (`botRunPace`, `botRunStride`, `botRunBob`). Tempo auf 1,6 gesenkt. Bild: Porträt wächst, Full Body wird wieder kleiner. Das Kabinenlicht folgt der Fahrt, sonst lag das Gesicht im Schatten.
+- **Sprühdose:** Neues Modell `sprayCanBody` (eingefärbt über `_CharacterTint`) und `sprayCanCap` in `HeroModels.bytes` (Quelle `Blender/hero_robot.py`, `spraybody()` und `spraycap()`). Die Dose zeigt mit der Düse auf den gewählten Teil (`PaintFocus`), steht aufrecht und ist vor dem Unterarm sichtbar. Die linke Handfläche zeigt zur Dose (`leftTurn`). Bild geprüft: Farbe stimmt, Dose sichtbar, Sprühpunkte von der Düse zur Figur.
+- **Armdurchdringung:** Die Sprühpose liegt außen vor der Hülle (`PaintArm`), der Arm schneidet nicht mehr durch den Rumpf.
+- **Plattform:** Die Beine drehen mit der Plattform (`CapsuleBot.cs`), die untere Kugel durchdringt sie nicht mehr. Bild bei 1,2 rad geprüft.
+- **Griff:** Neues Handmodell `armHandGrip` (Faust um die Dose, Quelle `Blender/hero_robot.py`, `bothandgrip()`), wird zum Sprühen statt `armHand` gezeichnet. Die Dose hängt an dieser Hand (`leftHand` in `Rendering/Fernlicht.BotPaint.cs`). Bild geprüft: Finger liegen um den Korpus, Düse zeigt zur Figur.
+- **Prüfung:** `FernGear.CheckCapsuleAlone` 168 Prüfungen, 0 Fehler (nach allen Änderungen dieser Runde).
+- **Bart (8):** Bild geprüft (`FernGear.ShowBeardAlone`, neu in `Editor/FernBeardShow.cs`): Ohne Schalter kein Bart bei Mann und Frau, mit Schalter Bart bei beiden.
+- **Erde (11):** `FernSky.Check` 15 Prüfungen ok, Bild `erde_frei.png`: Erde liegt frei über den Blättern. Baumverdeckung an allen Spawnpunkten nicht gemessen.
+- **Stützautos (3):** `FernHolo.Motorbike` 9 Schritte ok, Räder auf der Rampe, Abweichung 0 cm. Es entstehen keine Bilder, der Motorraum und die Stützautos sind nicht im Bild geprüft.
+
+### Nachtrag Laufanimation auf dem Schrottplatz (starre Beine)
+
+- **Ursache:** `LimpLegs` (`Story/Fernlicht.CraneRescue.cs`) überschrieb nach der Bruchlandung `thigh` und `shin` jedes Bild mit der festen Hinkepose. Die Schrittrechnung in `Player/Fernlicht.Footwork.cs` lief zwar, wurde aber nie gezeichnet. Im Bild blieben die Beine starr.
+- **Fix:** Die Hinkepose wirkt nur noch im Stand (`* (1 - striding)`). Beim Gehen zeichnen die berechneten Beine.
+- **Bild geprüft:** Echte Tasteneingabe (W gehalten) nach dem Absteigen, Vollbilder über einen Schrittzyklus (`FernHolo.RealInputWalk`): Schritte und Schwungbein sichtbar. Vorher waren die Winkel im Zeichnen konstant (−0,020 / 0,060 bzw. −0,120 / 0,180).
+- **Prüfung:** `FernGear.CheckRescueAlone` 145 Prüfungen, 0 Fehler. `FernGear.CheckGaitAlone` 172 erfolgreich, 3 Fehler „Die Hand steckt 13 cm im Kopf“. Diese 3 Fehler gibt es auch ohne diesen Fix (geprüft), sie sind nicht durch die Beinänderung entstanden und noch offen.

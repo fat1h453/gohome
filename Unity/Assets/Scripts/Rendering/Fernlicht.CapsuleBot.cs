@@ -46,8 +46,17 @@ public sealed partial class Fernlicht
             pinion, // Drehung des Ritzels
             dial, // Drehung des Zahnrads an seiner Seite
             punch, // Schlagknopf am Kopf eingedrückt
-            elbow; // 1 = rechter Ellbogen vor dem Körper statt außen
+            elbow, // 1 = rechter Ellbogen vor dem Körper statt außen
+            leftGrip, // 1 = linke Hand umfasst die Farbdose
+            leftAim; // so stark gilt leftTurn
+        public Quaternion leftTurn; // Richtung der linken Handfläche zur Farbdose, wie rightTurn
         public Vector2 eyes; // die Augen wandern auf dem Bildschirm mit dem Blick
+        public float elbowLeft, // 1 = Ellbogen vor dem Körper, der Arm greift vorne um die Hülle herum
+            elbowRight;
+        public string toolLeft, // Werkzeug anstelle der Hand (Friseur), null = Hand
+            toolRight;
+        public float walk, // 1 = Gehschritt
+            walkStep; // Phase des Schritts (rad)
     }
 
     BotPose BotAtRest(float open) =>
@@ -95,9 +104,11 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet den ganzen Roboter. root: Kabinenboden, z zeigt nach vorne. Liefert die Knopfoberseite in der Welt.</summary>
     Vector3 DrawCapsuleBot(Matrix4x4 root, BotPose p)
     {
-        float paint = PaintAmount();
-        if (paint > 0)
-            p.left = Vector3.Lerp(p.left, PaintArm, paint); // linker Arm holt die Farbdose
+        if (characterEditorOpen && launchTime < 0)
+        {
+            PaintPose(root, ref p);
+            BarberPose(root, ref p);
+        }
         Matrix4x4 tall = root * Matrix4x4.Scale(new Vector3(1, BotStretch, 1));
         BotPiece("botShell", tall);
         // Im Figureneditor dreht sich die Plattform mit der Figur, die darauf steht
@@ -118,20 +129,26 @@ public sealed partial class Fernlicht
                     * back
                     * Matrix4x4.Scale(new Vector3(s, 1, 1))
             );
+        // Die Beine drehen mit der Plattform mit, sonst schneidet der sich drehende Unterteil durch sie hindurch
         for (int s = -1; s <= 1; s += 2)
             BotPiece(
                 "botLeg",
-                root
+                platform
                     * Matrix4x4.TRS(
-                        new Vector3(.48f * s, -.42f, 0),
-                        Quaternion.Euler(5 * p.leg * s, 0, 2.5f * s * Abs(p.leg)),
+                        // Beim Gehen hebt sich das vorschwingende Bein
+                        new Vector3(.48f * s, -.42f + cfg.botRunLift * p.walk * Max(0, s * -Cos(p.walkStep)), 0),
+                        Quaternion.Euler(5 * p.leg * s + cfg.botRunLeg * p.walk * Sin(p.walkStep) * -s, 0, 2.5f * s * Abs(p.leg)),
                         Vector3.one
                     )
             );
         DrawBotHead(root, p);
         Matrix4x4 left = DrawBotArm(root, -1, p.left, p.leftUp, null, p);
-        DrawPaint(root, left);
         DrawBotArm(root, 1, p.right, 0, p.tap, p);
+        if (characterEditorOpen && launchTime < 0)
+        {
+            DrawPaint(root);
+            DrawBarberFoam(root);
+        }
         BotPiece("botDial", root * Matrix4x4.TRS(DialSpot, Quaternion.Euler(0, 0, -p.dial * Mathf.Rad2Deg), Vector3.one));
         // Der grüne Knopf schwebt wie später am Wrack über der Fassung des linken Unterarms
         float wide = cfg.keyWide / Max(.1f, cfg.armSize);
@@ -142,7 +159,9 @@ public sealed partial class Fernlicht
                 Quaternion.identity,
                 new Vector3(1, 1 - .4f * p.press, 1) * wide
             );
-        BotPiece("armKey", key);
+        // Beim Sprühen und Frisieren verschwindet der Knopf, er stünde sonst groß vor dem Gesicht
+        if (!characterEditorOpen || launchTime >= 0 || PaintAmount() + BarberAmount() < .3f)
+            BotPiece("armKey", key);
         return key.GetColumn(3);
     }
 
@@ -210,6 +229,8 @@ public sealed partial class Fernlicht
         Vector3 pole = new Vector3(side, -.1f, -.25f);
         if (side > 0)
             pole = Vector3.Lerp(pole, new Vector3(.45f, -.35f, 1), p.elbow); // zum Schlag beugt sich der Arm nach vorne
+        // Zum Sprühen und Frisieren weicht der Ellbogen nach vorne aus, sonst schnitte der Arm durch die Hülle
+        pole = Vector3.Slerp(pole, new Vector3(side * cfg.sprayElbowOut, -.2f, 1), side < 0 ? p.elbowLeft : p.elbowRight);
         pole = (pole - dir * Vector3.Dot(pole, dir)).normalized;
         Vector3 elbow = shoulder + dir * along + pole * away;
         wrist = shoulder + dir * span;
@@ -228,6 +249,8 @@ public sealed partial class Fernlicht
             Quaternion turn = AlongX(forward, Vector3.Slerp(Vector3.forward, Vector3.up, up));
             if (side > 0 && p.rightAim > 0)
                 turn = Quaternion.Slerp(turn, p.rightTurn, p.rightAim);
+            if (side < 0 && p.leftAim > 0)
+                turn = Quaternion.Slerp(turn, p.leftTurn, p.leftAim);
             hand = root * Matrix4x4.TRS(wrist, turn, mirror);
         }
         else
@@ -243,7 +266,12 @@ public sealed partial class Fernlicht
                 );
             hand = root * Matrix4x4.TRS(end, aimed, mirror);
         }
-        if (side > 0 && tap == null)
+        string held = side < 0 ? p.toolLeft : p.toolRight;
+        if (side < 0 && tap == null)
+            leftHand = hand; // an ihr hängen Dose und Schaumspender
+        if (held != null && tap == null)
+            DrawBarberTool(held, hand);
+        else if (side > 0 && tap == null)
         {
             // Zum Werkzeug schließt er die Faust, zieht die Finger ein und fährt die Gabel mit dem Ritzel aus
             float fold = Sat(p.tool * 2),
@@ -260,8 +288,11 @@ public sealed partial class Fernlicht
                 );
             }
         }
+        else if (side < 0 && tap == null && p.leftGrip > .5f)
+            // Zum Sprühen umfasst die Faust die Dose; der Zeigefinger kommt einzeln, siehe DrawPaint
+            BotPiece("armHandGrip", hand);
         else
-            DrawArmHand(hand, tap == null ? .22f : 1, tap != null, tap == null ? -35 : 20);
+            DrawArmHand(hand, tap == null ? Lerp(.22f, cfg.botGrip, p.leftGrip) : 1, tap != null, tap == null ? -35 : 20);
         return lower;
     }
 

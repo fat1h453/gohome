@@ -102,8 +102,10 @@ public sealed partial class Fernlicht
         float nod = headNod.at;
         void Head(string id) =>
             Put(id, 0, .756f, .041f, headTurn.at, nod, headTilt.at, 1, 1, 1, true);
+        if (characterEditorOpen && renderingPlayer)
+            editorHead = parent * Matrix4x4.TRS(new Vector3(0, .756f, .041f), Rotation(headTurn.at, nod, headTilt.at), Vector3.one);
         Head(FaceModel());
-        if (Bearded)
+        if (ShownBeard)
             Head(characterGender == 0 ? "beardM" : "beardF");
         if (!FreshLook) // im Figureneditor ist das Gesicht noch sauber und heil
             for (int i = 0; i < 3; i++)
@@ -119,12 +121,12 @@ public sealed partial class Fernlicht
         if (suit == 1)
         {
             Put("polarHood", 0, .756f + cfg.hoodHigh, .041f, headTurn.at, nod, headTilt.at, 1, 1, 1, true);
-            if (characterHairStyle != 3)
-                Head("locksHood" + characterHairStyle); // dieselbe Frisur, passend für die Kapuze
+            if (ShownHair != 3)
+                Head("locksHood" + ShownHair); // dieselbe Frisur, passend für die Kapuze
             return;
         }
-        if (characterHairStyle != 3)
-            Head("locks" + characterHairStyle + "0");
+        if (ShownHair != 3)
+            Head("locks" + ShownHair + "0");
     }
 
     /// <summary>Zeichnet einen Arm und liefert die Mitte der Hand im Koordinatensystem des Oberkörpers.</summary>

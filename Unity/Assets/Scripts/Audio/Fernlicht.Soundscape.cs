@@ -284,8 +284,9 @@ public sealed partial class Fernlicht
         float night = NightTone();
         for (int i = 0; i < breeze.Length; i++)
         {
+            // Im Figureneditor schweigt die Landschaft, sonst klänge dort der Dschungel mit
             float level =
-                k == i ? nature * BedVolume(i) * (state == StatePaused ? .28f : 1) : 0;
+                k == i && !characterEditorOpen ? nature * BedVolume(i) * (state == StatePaused ? .28f : 1) : 0;
             // Gleichbleibende Lautheit während der Überblendung
             float day = level * dayBedGain[i] * Cos(night * 1.5707963f),
                 dark = level * nightBedGain[i] * Sin(night * 1.5707963f);

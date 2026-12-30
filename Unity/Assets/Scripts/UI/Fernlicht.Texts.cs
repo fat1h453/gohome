@@ -866,9 +866,10 @@ public sealed partial class Fernlicht
         ("look.fullBody", TextLook, "Show full body", "Full body"),
         ("look.winter", TextLook, "Winter view", "Winter view"),
         ("look.random", TextLook, "Random look", "Random"),
-        ("look.beardOn", TextLook, "Beard on", "Beard: on"),
-        ("look.beardOff", TextLook, "Beard off", "Beard: off"),
+        ("look.beardColor", TextLook, "Beard color", "Beard color"),
         ("look.start", TextLook, "Start button", "Start expedition"),
+        ("look.cancel", TextLook, "Cancel button", "Cancel expedition"),
+        ("look.cancelSure", TextLook, "Cancel button, second press", "Really cancel?"),
         ("look.terminal", TextLook, "Robot screen", "// Initializing Traveler ..."),
         ("launch.skip", TextLook, "Skip the launch", "Press any button to skip"),
         // Bedienhinweise am unteren Rand der Fenster

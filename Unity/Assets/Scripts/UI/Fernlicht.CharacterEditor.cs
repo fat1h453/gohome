@@ -25,32 +25,28 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet den Figureneditor beim Spielstart.</summary>
     void DrawCharacterEditor()
     {
-        Rect window = Place(490, 678, characterScale, new Vector2(.03f, .5f));
+        Rect window = Place(490, 668, characterScale, new Vector2(.03f, .5f));
         editorEdge = window.xMax / Mathf.Max(1, ScreenW);
         DrawWindow(window, Txt("look.title"));
-        LookRow(62, Txt("look.model"), ref characterGender, modelNames);
-        LookRow(136, Txt("look.skin"), ref characterSkinTone, null, SkinToneColors, PaintBody);
-        LookRow(210, Txt("look.hair"), ref characterHairStyle, hairNames);
-        LookRow(332, Txt("look.hairColor"), ref characterHairTone, null, HairToneColors, PaintHair);
-        LookRow(406, Txt("look.pack"), ref characterPack, null, PackColors, PaintPack);
-        if (MenuButton(At(28, 492, 139, 42), Txt(portrait ? "look.fullBody" : "look.portrait")))
+        LookRow(58, Txt("look.model"), ref characterGender, modelNames);
+        LookRow(124, Txt("look.skin"), ref characterSkinTone, null, SkinToneColors, PaintBody);
+        LookRow(190, Txt("look.hair"), ref characterHairStyle, hairNames, null, BarberCut);
+        LookRow(308, Txt("look.hairColor"), ref characterHairTone, null, HairToneColors, PaintHair);
+        BeardRow(374, Txt("look.beardColor"));
+        LookRow(440, Txt("look.pack"), ref characterPack, null, PackColors, PaintPack);
+        if (MenuButton(At(28, 514, 139, 42), Txt(portrait ? "look.fullBody" : "look.portrait")))
             portrait = !portrait;
-        if (MenuButton(At(323, 492, 139, 42), Txt("look.random")))
+        if (MenuButton(At(323, 514, 139, 42), Txt("look.random")))
             RandomLookPressed();
-        if (MenuButton(At(175, 492, 140, 42), Txt("look.winter"), previewWinter))
+        if (MenuButton(At(175, 514, 140, 42), Txt("look.winter"), previewWinter))
         {
             previewWinter = !previewWinter;
             SmashButton();
         }
-        if (MenuButton(At(28, 550, 300, 58), Txt("look.start"), true, 23))
+        if (MenuButton(At(28, 566, 278, 56), Txt("look.start"), true, 23))
             LaunchCapsule();
-        if (MenuButton(At(334, 550, 128, 58), Txt(Bearded ? "look.beardOn" : "look.beardOff"), Bearded))
-        {
-            characterBeard = Bearded ? 0 : 1;
-            SetCharacterAppearance();
-            SmashButton();
-        }
-        DrawHints(At(28, 622, 434, 24), Txt("hint.look.pad"), Txt("hint.look.keys"));
+        CancelButton(At(314, 566, 148, 56));
+        DrawHints(At(28, 630, 434, 24), Txt("hint.look.pad"), Txt("hint.look.keys"));
         DragFigure(window);
     }
 
@@ -81,29 +77,112 @@ public sealed partial class Fernlicht
     void TurnFigure(float angle) =>
         turnAngle = Mathf.Repeat(turnAngle + angle * cfg.lookDrag, 2 * Mathf.PI);
 
+    const int BarberCut = -2; // Zeile der Frisuren: Friseurbewegung statt Schlag
+    float cancelUntil; // bis dahin bestätigt ein zweiter Druck den Abbruch
+    Texture2D crossedCircle; // Symbol "kein Bart"
+
     /// <summary>Zeile mit Überschrift und Auswahl aus Texten (names enthält ihre Schlüssel) oder Farben.</summary>
-    /// <summary>paint: Teil der Figur, den die Farbdose bei einer Farbwahl besprüht; -1 = Schlag wie bisher.</summary>
+    /// <summary>paint: Teil der Figur, den die Farbdose bei einer Farbwahl besprüht; -1 = Schlag, BarberCut = Friseur.</summary>
     void LookRow(float top, string title, ref int value, string[] names, Color[] tones = null, int paint = -1)
     {
-        Write(At(28, top, 434, 26), title, 19, Brass, bold: true);
+        Write(At(28, top, 434, 24), title, 18, Brass, bold: true);
         int count = tones == null ? names.Length : tones.Length;
         int columns = tones == null && count == 6 ? 3 : count;
         float width = 442f / columns;
         for (int i = 0; i < count; i++)
         {
-            Rect area = At(28 + i % columns * width, top + 28 + i / columns * 48, width - 8, 42);
+            Rect area = At(28 + i % columns * width, top + 24 + i / columns * 46, width - 8, 40);
             if (MenuButton(area, tones == null ? Txt(names[i]) : null, value == i))
             {
+                int before = value;
                 value = i;
                 RememberLook();
                 SetCharacterAppearance();
-                if (paint >= 0)
+                if (paint == BarberCut)
+                {
+                    if (before != i)
+                        StartBarber(BarberHair, before, Bearded, BeardTone);
+                }
+                else if (paint >= 0)
                     PaintBot(paint, tones[i]);
                 else
                     SmashButton();
             }
             if (tones != null)
-                Fill(At(35 + i * width, top + 35, width - 22, 28), tones[i]);
+                Fill(At(35 + i * width, top + 30, width - 22, 28), tones[i]);
         }
+    }
+
+    /// <summary>Bartfarben, ganz links der durchgestrichene Kreis: kein Bart.</summary>
+    void BeardRow(float top, string title)
+    {
+        Write(At(28, top, 434, 24), title, 18, Brass, bold: true);
+        int count = HairToneColors.Length + 1;
+        float width = 442f / count;
+        for (int i = 0; i < count; i++)
+        {
+            int tone = i - 1;
+            bool chosen = i == 0 ? !Bearded : Bearded && BeardTone == tone;
+            if (MenuButton(At(28 + i * width, top + 24, width - 8, 40), null, chosen))
+                ChooseBeard(tone);
+            if (i == 0)
+                GUI.DrawTexture(At(28 + (width - 8) / 2 - 14, top + 30, 28, 28), CrossedCircle());
+            else
+                Fill(At(34 + i * width, top + 30, width - 20, 28), HairToneColors[tone]);
+        }
+    }
+
+    /// <summary>Wahl in der Bartzeile, tone -1 = kein Bart. Kommt oder geht der Bart, arbeitet der Friseur, sonst die Dose.</summary>
+    void ChooseBeard(int tone)
+    {
+        bool had = Bearded;
+        int oldTone = BeardTone;
+        characterBeard = tone < 0 ? 0 : 1;
+        if (tone >= 0)
+            characterBeardTone = tone;
+        SetCharacterAppearance();
+        if (had != Bearded)
+            StartBarber(BarberBeard, characterHairStyle, had, oldTone);
+        else if (Bearded)
+            PaintBot(PaintBeard, HairToneColors[tone]);
+    }
+
+    /// <summary>Schmaler dunkelroter Knopf: bricht die Expedition ab und beendet das Spiel, nach Rückfrage.</summary>
+    void CancelButton(Rect area)
+    {
+        bool asking = Time.unscaledTime < cancelUntil;
+        bool hit = MenuButton(area, null);
+        float rim = 4 * uiScale;
+        Color red = new Color(cfg.cancelRed, cfg.cancelRed * .1f, cfg.cancelRed * .12f, 1);
+        if (Hovered(area) || asking)
+            red = Color.Lerp(red, Color.white, asking ? .18f : .1f);
+        Fill(new Rect(area.x + rim, area.y + rim, area.width - 2 * rim, area.height - 2 * rim), red);
+        Write(area, Txt(asking ? "look.cancelSure" : "look.cancel"), 15, Cream, TextAnchor.MiddleCenter, true);
+        if (!hit)
+            return;
+        if (asking || cfg.cancelConfirm <= 0)
+            QuitGame();
+        else
+            cancelUntil = Time.unscaledTime + cfg.cancelConfirm;
+    }
+
+    Texture2D CrossedCircle()
+    {
+        if (crossedCircle)
+            return crossedCircle;
+        const int n = 64;
+        crossedCircle = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave };
+        for (int y = 0; y < n; y++)
+        for (int x = 0; x < n; x++)
+        {
+            float a = x - (n - 1) / 2f,
+                b = y - (n - 1) / 2f,
+                ring = Abs(Sqrt(a * a + b * b) - 25) - 4,
+                bar = Max(Abs(a - b) * .7071f - 4, Sqrt(a * a + b * b) - 26);
+            float alpha = Sat(.5f - Min(ring, bar));
+            crossedCircle.SetPixel(x, y, new Color(Cream.r, Cream.g, Cream.b, alpha));
+        }
+        crossedCircle.Apply();
+        return crossedCircle;
     }
 }

@@ -20,6 +20,11 @@ public sealed partial class Fernlicht
         public float skyObjectSize = 1.7f; // scheinbare Größe (Grad)
         public float skyTrail = 1; // Länge der Kondensstreifen und Schweife
 
+        public float earthCamIn = 1.4f; // so lange fährt die Kamera auf die Erde zu (s)
+        public float earthCamOut = 2.6f; // so lange gleitet sie zurück ins Spiel (s)
+        public float earthCamZoom = 42f; // Brennweite bei der Erde (Grad)
+        public float earthClearRange = 90f; // so weit darf die Erde zur Seite rücken, um freie Sicht zu haben (Grad), 0 = nie
+        public float earthClearWide = 2.5f; // Breite der freien Schneise (m)
         public float earthReachDelay = 1.6f; // Pause nach dem Aufwachen (s)
         public float earthReachTime = 3.4f; // Dauer der Geste (s), 0 = aus
         public float earthReachSide = 32; // Arm nach außen (Grad)
@@ -42,6 +47,11 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.skySpeed), "Flying speed", "x", .1f, 4f);
         yield return Cfg(page, nameof(Tuning.skyObjectSize), "Flying object size", "°", .5f, 6f);
         yield return Cfg(page, nameof(Tuning.skyTrail), "Contrail length", "x", 0f, 3f);
+        yield return Cfg(page, nameof(Tuning.earthCamIn), "Camera moves to the Earth in", "s", .1f, 6f);
+        yield return Cfg(page, nameof(Tuning.earthCamOut), "Camera returns to play in", "s", .1f, 8f);
+        yield return Cfg(page, nameof(Tuning.earthCamZoom), "Camera zoom on the Earth", "°", 20f, 56f);
+        yield return Cfg(page, nameof(Tuning.earthClearRange), "Earth moves sideways for a clear view", "°", 0f, 180f);
+        yield return Cfg(page, nameof(Tuning.earthClearWide), "Clear corridor width", "m", 0f, 8f);
         yield return Cfg(page, nameof(Tuning.earthReachDelay), "Reach for Earth after", "s", 1.4f, 8f);
         yield return Cfg(page, nameof(Tuning.earthReachTime), "Reach for Earth lasts", "s", 0f, 8f);
         yield return Cfg(page, nameof(Tuning.earthReachSide), "Arm swung outwards", "°", -30f, 80f);

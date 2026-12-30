@@ -82,6 +82,7 @@ public sealed partial class Fernlicht
         public float noticeTime = 5.5f; // Dauer des Hinweises nach dem Intro (s), 0 = aus
         public float noticeSize = 34.0f; // Schriftgröße des Hinweises
         public float quitSleep = 1.0f; // beim Beenden legt sich die Figur schlafen (1 = ja)
+        public float quitPace = 1f; // Tempo des ganzen Schlafengehens (2 = doppelt so schnell)
         public float quitLieTime = 3.0f; // so lange legt sie sich hin (s)
         public float quitSleepTime = 3.2f; // so lange schläft sie (s)
         public float quitFadeTime = 1.2f; // Abblenden danach (s)
@@ -311,6 +312,7 @@ public sealed partial class Fernlicht
         public float exposure = 1.0f; // Faktor für alle Klimaschäden
         public float jungle = 0.18f; // Lebensverlust pro Sekunde im Dschungel
         public float autumn = 0.58f; // Lebensverlust pro Sekunde im Herbst
+        public float sprayClimate = 0.18f; // Lebensverlust pro Sekunde unter dem Wasser der Schildkröte (wie Dschungel)
         public float desert = 2.65f; // Lebensverlust pro Sekunde in der Wüste
         public float frost = 6.4f; // Lebensverlust pro Sekunde im Schnee ohne Anzug
         public float insulated = 0.51f; // Lebensverlust pro Sekunde im Schnee mit Anzug

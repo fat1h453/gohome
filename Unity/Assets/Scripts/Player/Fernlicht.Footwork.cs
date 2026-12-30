@@ -225,7 +225,9 @@ public sealed partial class Fernlicht
     /// Boden, auf dem der Körper an dieser Stelle steht: Gelände, Wrackdach und das Holzdeck der Lavastrecke.
     /// Füße und Körper nehmen dieselbe Höhe, sonst ruckelt der Fuß oder bleibt am falschen Boden hängen.
     /// </summary>
-    float StandFloor(float a, float c) => DeckFloor(a, c, Max(solvedFloor, H(a, c)));
+    float StandFloor(float a, float c) => DeckFloor(a, c, Max(footSolid, H(a, c)));
+
+    float footSolid = -100; // Standhöhe auf Hindernissen, wie die Figur sie in ihrem letzten Schritt bestimmt hat
 
     /// <summary>
     /// Platz eines Fußes zur Schrittphase, ohne Höhe. Im Stand wandert er mit der Laufgeschwindigkeit nach hinten, im

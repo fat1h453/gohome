@@ -2361,8 +2361,21 @@ Bühne des Kapselroboters im Figureneditor.
 | Light in the belly | Licht in der Kabine | 0 bis 3 x | 1,1 |
 | Eye glow | Leuchten der Augen | 0 bis 3 x | 1 |
 | Volume | Lautstärke des Roboters, gilt für alle seine Klänge | 0 bis 2 x | 0,8 |
-| Portrait dash speed | Tempo, mit dem Roboter und Figur zur Porträtansicht fahren | 0,5 bis 20 | 5 |
+| Portrait dash speed | Tempo, mit dem Roboter und Figur zur Porträtansicht fahren | 0,5 bis 20 | 1,6 |
 | Paint can after colour change | Dauer des Sprühens nach einer Farbwahl im Figureneditor | 0,6 bis 3 s | 1,4 |
+| Run pace to the portrait | Schrittrhythmus des Roboters beim Laufen zur Nahaufnahme | 4 bis 25 rad/s | 13 |
+| Run leg swing | Beinschwung beim Laufen | 0 bis 60° | 30 |
+| Run leg lift | Fuß hebt beim Laufschritt ab | 0 bis 0,4 m | 0,14 |
+| Run arm swing | Armschwung beim Laufen | 0 bis 1 m | 0,45 |
+| Run head swing | Kopf schwingt beim Laufen | 0 bis 0,5 rad | 0,13 |
+| Run body sway | Rumpf wiegt beim Laufen | 0 bis 12° | 3 |
+| Straightens up when it runs | So schnell dreht sich der Roboter beim Laufen gerade | 0,5 bis 30 x | 6 |
+| Character screen: action music | Lautstärke der Actionmusik im Figureneditor (`score7.wav`) | 0 bis 2 x | 1 |
+| Cancel expedition: confirm within | Zeit für den zweiten Druck auf den Abbruchknopf | 0 bis 10 s | 3 |
+| Cancel button brightness | Helligkeit des dunkelroten Knopfs | 0,1 bis 1 | 0,42 |
+| Run bob | Auf und Ab des Rumpfs beim Laufen | 0 bis 0,2 m | 0,05 |
+| Spray wrist swing | Handgelenk beim Sprühen | 0 bis 1 rad | 0,3 |
+| Grip around the paint can | Griff der linken Hand um die Farbdose: 0 offen, 1 Faust | 0 bis 1 | 0,75 |
 
 ### Robot Gaze
 
@@ -2644,6 +2657,7 @@ Verrostetes Motorrad auf dem Schrottplatz: Startversuche, Teamwork mit dem Inuit
 | Drift sweeps out | 0 bis 8 m | 3 |
 | Jump onto seat within | 0,8 bis 4 m | 1,8 |
 | Seat height | 0,3 bis 1,6 m | 0,955 |
+| Seated figure drops by | 0 bis 1,5 m | 0,9 |
 | Seat: traveler | -1 bis 1 m | -0,22 |
 | Seat: Inuit | -1,2 bis 0,5 m | -0,7 |
 | Inuit jumps on after | 0 bis 3 s | 0,6 |
@@ -2657,7 +2671,25 @@ Verrostetes Motorrad auf dem Schrottplatz: Startversuche, Teamwork mit dem Inuit
 | Brake | 1 bis 30 m/s² | 10 |
 | Rolling resistance | 0 bis 2 m/s² | 0,25 |
 | Rolls back at most | 0 bis 6 m/s | 2,5 |
-| Steering on the yard | 0 bis 8 m/s | 3 |
+| Steering lock on the yard | 0 bis 45° | 24 |
+| Handlebar follows the stick | 1 bis 20 1/s | 5 |
+| Throttle response | 1 bis 30 1/s | 6 |
+| Full torque up to | 4 bis 30 m/s | 12 |
+| Air drag | 0 bis 0,02 | 0,003 |
+| Wheelbase | 0,6 bis 3 m | 1,4 |
+| Tyre grip | 0,2 bis 2 g | 0,9 |
+| Straightens on its own | 0 bis 6 x | 1,6 |
+| Lines up with the ramp | 0 bis 2 x | 1 |
+| Lean into corners | 0 bis 2,5 x | 1 |
+| Lean at most | 0 bis 55° | 38 |
+| Lean speed | 1 bis 20 1/s | 6 |
+| Nose lifts and dives | 0 bis 2 °/(m/s²) | 0,45 |
+| Wheelie at full throttle | 0 bis 30° | 9 |
+| Suspension stiffness | 20 bis 300 | 90 |
+| Suspension damping | 1 bis 30 | 9 |
+| Compression on landing | 0 bis 1 x | 0,25 |
+| Nose follows the arc | 0 bis 200°/s | 55 |
+| Throttle tilts in the air | 0 bis 120°/s | 30 |
 | Support car drives under the ramp | 0,3 bis 4 s | 1,5 |
 
 ### Highway
@@ -3849,7 +3881,10 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Show portrait | Nahansicht | `look.portrait` | Portrait |
 | Show full body | Ganze Figur | `look.fullBody` | Full body |
 | Winter view | Ansicht im Winteranzug | `look.winter` | Winter view |
-| Random | Würfelt ein neues Aussehen | `look.random` | Random |
+| Random | Würfelt ein neues Aussehen, auch Bart an/aus und Bartfarbe | `look.random` | Random |
+| Beard color | Bartfarben, links der durchgestrichene Kreis für keinen Bart | `look.beardColor` | Beard color |
+| Cancel expedition | Dunkelroter Knopf neben dem Start, beendet das Spiel | `look.cancel` | Cancel expedition |
+| Cancel expedition: ask | Beschriftung nach dem ersten Druck | `look.cancelSure` | Really cancel? |
 | Start button | Startknopf | `look.start` | Start expedition |
 | Robot screen | Text auf dem Bildschirm des Roboters, Punkte am Ende laufen mit | `look.terminal` | // Initializing Traveler ... |
 | Skip the launch | Hinweis zum Überspringen des Starts | `launch.skip` | Press any button to skip |
@@ -3898,6 +3933,39 @@ Neue Regler, Schaltflächen und Texte hier mit Beschreibung, Bereich und Vorgabe
 - Schrottplatz: **Yard Fence**, **Yard Scrap**, **Yard Steam**, **Yard Wake**, **Yard Play**.
 - Metallpanzer und grüner Blockeffekt: **Turtle Shield**. Wölfe am Iglu: **Inuit**. Büffel am Schießstand: **Knights**.
 - Daumen am Speicherarm: **Terminal**. Lidöffnung der Autos: **Living Cars**. Lautstärke der Burgmusik wie bisher über die Musikregler der Burg.
+
+## Regler · Sprühen, Friseur, Kamera und Physik (30.12.2026)
+
+Seiten **Robot Spray** und **Robot Barber** unter Robot. Debug-Menü P öffnet sich auch im Figureneditor.
+
+| Seite · Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Robot Spray · Can stands to the left by | Winkel, aus dem die Dose auf das Ziel zeigt | 0 bis 70° | 22 |
+| Robot Spray · Nozzle distance to the target | Abstand der Düse zum gefärbten Teil | 0,03 bis 0,8 m | 0,16 |
+| Robot Spray · Platform turns to the can | Tempo, mit dem die Plattform den Rucksack zur Dose dreht | 1 bis 30 x | 9 |
+| Robot Spray · Arm path: sideways / to the front | Bogen des Arms vor der Hülle vorbei | 0 bis 2,5 / 3 m | 1,25 / 2 |
+| Robot Spray · Elbow points out | Ellbogen weg vom Körper | 0 bis 3 | 0,55 |
+| Robot Spray · Head looks at the spot | Blick zur Sprühstelle | 0 bis 0,8 rad | 0,25 |
+| Robot Spray · Aim on hair / skin / beard / backpack: higher | Zielhöhe je Bauteil | −1 bis 2 | 0,9 / −0,2 / −0,15 / 0,1 |
+| Robot Spray · Paint drops / cone / drop size | Farbnebel | 0 bis 60; 0 bis 0,4 m; 0,01 bis 0,2 m | 22 / 0,1 / 0,07 |
+| Robot Spray · Trigger finger lifts | Zeigefinger hebt vor dem Drücken | 0 bis 45° | 6 |
+| Robot Barber · Barber: duration | Dauer von Haarschnitt und Rasur | 0,4 bis 4 s | 1,2 |
+| Robot Barber · new style appears at | Anteil der Dauer, ab dem die neue Frisur erscheint | 0 bis 1 | 0,5 |
+| Robot Barber · snips per second / Scissors open | Schere | 1 bis 15; 0 bis 24° | 6 / 20 |
+| Robot Barber · Comb and blade stroke / Comb beside the head | Bewegung der Werkzeuge | 0 bis 0,25 m; 0 bis 0,6 m | 0,07 / 0,2 |
+| Robot Barber · Tools work higher / Blade below the chin | Arbeitshöhe | 0 bis 4; −0,1 bis 0,3 m | 2 / 0,1 |
+| Robot Barber · Foam dispenser to chin / blobs / size | Rasierschaum | 0,05 bis 0,6 m; 0 bis 40; 0,2 bis 3 x | 0,16 / 14 / 0,8 |
+| Robot Barber · Barber sounds | Lautstärke | 0 bis 2 x | 0,8 |
+| Robot Barber · Random look: beard chance | Wahrscheinlichkeit für Bart bei Random | 0 bis 100 % | 50 |
+| Turtle Spray · Desert damage under the water | Wüstenschaden, solange die Schildkröte sprüht | 0 bis 1 HP/s | 0,18 |
+| Kangaroo Rope · Pogo sticks: length | Länge der Pogo-Stangen | 0,5 bis 5 x | 1 |
+| Kangaroo Rope · Running away: jump takes | Dauer eines Fluchtsprungs | 0,4 bis 2 x | 0,8 |
+| Menus · Quit: bedtime speed | Tempo des ganzen Schlafengehens (`Quit: lying down` regelt wie bisher die Liegezeit) | 0,25 bis 6 x | 1 |
+| Sky · Camera moves to the Earth in / returns to play in | Kamerafahrt nach der Bruchlandung | 0,1 bis 6 s; 0,1 bis 8 s | 1,4 / 2,6 |
+| Sky · Camera zoom on the Earth | Brennweite beim Blick zur Erde | 20 bis 56° | 42 |
+| Sky · Earth moves sideways for a clear view / Clear corridor width | Die Erde rückt dorthin, wo wenig Bäume stehen | 0 bis 180°; 0 bis 8 m | 90 / 2,5 |
+
+Die Lenkregler `Steering lock on the yard` (Vorgabe 24°) und `on the highway` (16°) sind Winkel in Grad und haben neue Schlüssel (`bikeLock`, `highwayLock`); alte Werte in m/s werden ignoriert.
 
 ## Regler · Kartenmodelle
 

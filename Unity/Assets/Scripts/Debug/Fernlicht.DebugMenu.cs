@@ -95,6 +95,8 @@ public sealed partial class Fernlicht
         "Rich and Poor",
         "Traveler Outfit",
         "Robot Stage",
+        "Robot Spray",
+        "Robot Barber",
         "Robot Gaze",
         "Robot Text",
         "Robot Dial",
@@ -179,7 +181,7 @@ public sealed partial class Fernlicht
             "Robot",
             new[]
             {
-                "Robot Stage", "Robot Gaze", "Robot Text", "Robot Dial", "Robot Punch", "Robot Launch",
+                "Robot Stage", "Robot Spray", "Robot Barber", "Robot Gaze", "Robot Text", "Robot Dial", "Robot Punch", "Robot Launch",
                 "Robot Crash",
             }
         ),

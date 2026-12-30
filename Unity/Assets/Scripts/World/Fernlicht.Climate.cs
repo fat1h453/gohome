@@ -77,7 +77,8 @@ public sealed partial class Fernlicht
                             ? cfg.autumn
                             : (
                                 biome == BiomeDesert
-                                    ? DesertRate(heat, ShieldRaised || SprayOn)
+                                    // Unter dem Wasser der Schildkröte wirkt nur der gewöhnliche Klimaschaden
+                                    ? SprayOn ? cfg.sprayClimate : DesertRate(heat, ShieldRaised)
                                     : (coat ? cfg.insulated * (1 - elfWarmth) : cfg.frost)
                             )
                     );

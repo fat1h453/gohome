@@ -131,6 +131,7 @@ public sealed partial class Fernlicht
     int characterPalette = 0; // Anzugfarbe
     int characterPack = 0; // Farbe des Rückenteils
     int characterBeard = -1; // Bart: -1 = Vorgabe (Mann mit Bart, Frau ohne), 0 = aus, 1 = an
+    int characterBeardTone = -1; // Bartfarbe, -1 = wie die Haare
     int dayMode = 0; // 0 = automatisch, 1 = Tag, 2 = Nacht
     float grapple = 0; // Restweg des Greifhakenflugs von 1 bis 0
     float latch = 0; // Sperrzeit nach einem Greifhakenflug

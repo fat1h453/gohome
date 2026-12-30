@@ -8,23 +8,31 @@ public sealed partial class Fernlicht
     Vector3 earthHeld; // Standort der Kamera bei Beginn der Geste
 
     /// <summary>
-    /// Während der Hand zur Erde bleibt die Kamera an ihrem Platz stehen und zoomt leicht auf die Erde. Danach
-    /// gleitet sie zurück. Reduzierte Bewegung schaltet sofort um, Bewegung der Kamera fällt dann ganz weg.
+    /// Während der Hand zur Erde bleibt die Kamera an ihrem Platz stehen und zoomt leicht auf die Erde. Danach gleitet
+    /// sie zurück. Standort, Blickrichtung und Brennweite gehen gemeinsam und mit weichem Anlauf über, es gibt keinen
+    /// Sprung. Reduzierte Bewegung schaltet die Fahrt ab.
     /// </summary>
     void EarthReachCamera()
     {
         bool reaching = gesture == GestureEarth && !mild && !characterEditorOpen;
-        if (reaching && earthCam <= .001f)
+        if (reaching && earthCam <= 0)
             earthHeld = new Vector3(cx, cy, cz);
-        earthCam = Lerp(earthCam, reaching ? 1 : 0, Sat((clock - earthCamClock) * 4));
+        float step = Mathf.Clamp(clock - earthCamClock, 0, .1f);
         earthCamClock = clock;
-        if (earthCam <= .001f)
+        earthCam = mild
+            ? 0
+            : Mathf.MoveTowards(earthCam, reaching ? 1 : 0, step / Max(.05f, reaching ? cfg.earthCamIn : cfg.earthCamOut));
+        if (earthCam <= 0)
             return;
-        float k = Curve(earthCam);
+        float k = Smooth01(earthCam),
+            normalAng = ang,
+            normalPan = pan;
         (cx, cy, cz) = (Lerp(cx, earthHeld.x, k), Lerp(cy, earthHeld.y, k), Lerp(cz, earthHeld.z, k));
         Vector3 earth = new Vector3(cx, cy, cz) + EarthWay() * EarthFar;
         LookAt(earth.x, earth.y, earth.z);
-        fov = Lerp(fov, 42, k);
+        ang = normalAng + Delta(ang - normalAng) * k;
+        pan = Lerp(normalPan, pan, k);
+        fov = Lerp(fov, cfg.earthCamZoom, k);
         roll *= 1 - k;
     }
 

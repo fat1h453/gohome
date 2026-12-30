@@ -312,7 +312,8 @@ public sealed partial class Fernlicht
     /// </summary>
     float LimpLegs(float h, float hip)
     {
-        float part = InRescue ? Smooth01(courtClock / .6f) : 1;
+        // Beim Gehen gilt die Schrittrechnung der Füße, sonst bliebe das Bein starr in der Hinkepose
+        float part = (InRescue ? Smooth01(courtClock / .6f) : 1) * (1 - Sat(Max(striding * 4, walkRate * 3))); // schon beim langsamsten Schritt
         hip = Lerp(hip, h + LimpHip, part);
         foreach (Foot leg in feet)
         {

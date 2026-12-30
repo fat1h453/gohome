@@ -37,7 +37,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         Spawn();
         LoadTuning();
         // Die Figur schaut zur Erde und streckt kurz darauf die Hand nach ihr aus
-        yaw = dir = cfg.earthBearing * Mathf.Deg2Rad;
+        yaw = dir = EarthBearing * Mathf.Deg2Rad;
         pitch = -.1f;
         earthWait = cfg.earthReachDelay;
         life = maxLife * .3f;
@@ -450,6 +450,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         characterHairTone = PlayerPrefs.GetInt("fernlicht.characterHairTone", 0);
         characterPack = PlayerPrefs.GetInt("fernlicht.characterPack", 0);
         characterBeard = PlayerPrefs.GetInt("fernlicht.characterBeard", -1);
+        characterBeardTone = PlayerPrefs.GetInt("fernlicht.characterBeardTone", -1);
         SetCharacterAppearance();
         foreach (Material material in materials)
             material.enableInstancing = true;
@@ -710,7 +711,8 @@ public sealed partial class Fernlicht : MonoBehaviour
             }
         }
         else if (
-            (Down(KeyCode.P) || Down(PadView)) && (state == StatePlaying || state == StatePaused)
+            (Down(KeyCode.P) || Down(PadView))
+            && (state == StatePlaying || state == StatePaused || characterEditorOpen && launchTime < 0)
         )
             OpenTools();
         else if (quitAsk && state == StateDead && (Down(KeyCode.Escape) || Down(PadB)))
