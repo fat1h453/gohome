@@ -6,12 +6,13 @@ oder geänderte Dateien aus Unity/Assets/Resources (.bytes, .csv, .wav) in resou
 Grenzen: Shader, Texturen, Szene und ProjectSettings übernimmt das Werkzeug nicht. Neue Klänge liegen als
 PCM vor. Serialisierte Felder von Fernlicht dürfen sich nicht ändern. Dafür bleibt Unity zuständig.
 
-Aufruf: python3 Tools/pack_windows.py [--build ORDNER] [--dll FERTIGE.dll]
+Aufruf: py -3 Tools/pack_windows.py [--build ORDNER] [--dll FERTIGE.dll] (Linux: python3)
 """
 
 import argparse
 import glob
 import os
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -148,29 +149,56 @@ def audio_clip(name, channels, rate, length, offset, size):
     )
 
 
+def find_compiler():
+    """Liefert dotnet und den csc.dll des neuesten SDK, unter Windows wie unter Linux."""
+    roots = [os.environ.get("DOTNET_ROOT")]
+    found = shutil.which("dotnet")
+    if found:
+        roots.append(os.path.dirname(os.path.realpath(found)))
+    roots += [
+        os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "dotnet"),
+        "/usr/lib/dotnet",
+        "/usr/share/dotnet",
+    ]
+    program = "dotnet.exe" if os.name == "nt" else "dotnet"
+    for root in filter(None, roots):
+        host = os.path.join(root, program)
+        compilers = glob.glob(os.path.join(glob.escape(root), "sdk/*/Roslyn/bincore/csc.dll"))
+        if os.path.isfile(host) and compilers:
+            # Nach Zahlen ordnen, sonst läge SDK 10 vor SDK 8
+            return host, max(compilers, key=sdk_version)
+    raise SystemExit(".NET SDK fehlt")
+
+
+def sdk_version(compiler):
+    name = os.path.normpath(compiler).split(os.sep)[-4]
+    return [int(part) for part in name.split("-")[0].split(".")]
+
+
 def compile_scripts(managed, target):
-    compiler = sorted(glob.glob("/usr/lib/dotnet/sdk/*/Roslyn/bincore/csc.dll"))
-    assert compiler, ".NET SDK fehlt"
+    host, compiler = find_compiler()
     lines = [
-        "-r:" + f
-        for f in sorted(glob.glob(managed + "/*.dll"))
+        '-r:"%s"' % f
+        for f in sorted(glob.glob(glob.escape(managed) + "/*.dll"))
         if os.path.basename(f) != "Assembly-CSharp.dll"
     ]
     lines += sorted(
-        glob.glob(os.path.join(ROOT, "Unity/Assets/Scripts/**/*.cs"), recursive=True)
+        glob.glob(os.path.join(glob.escape(ROOT), "Unity/Assets/Scripts/**/*.cs"), recursive=True)
     )
     defines = (
         "UNITY_6000,UNITY_6000_3,UNITY_6000_3_OR_NEWER,UNITY_6000_0_OR_NEWER,UNITY_STANDALONE,"
         "UNITY_STANDALONE_WIN,UNITY_64,ENABLE_MONO,ENABLE_LEGACY_INPUT_MANAGER,NET_STANDARD_2_1,NET_STANDARD"
     )
-    with tempfile.NamedTemporaryFile("w", suffix=".rsp", delete=False) as f:
-        f.write("\n".join('"%s"' % l if not l.startswith("-r:") else l for l in lines))
+    with tempfile.NamedTemporaryFile("w", suffix=".rsp", encoding="utf-8", delete=False) as f:
+        f.write("\n".join(l if l.startswith("-r:") else '"%s"' % l for l in lines))
     try:
         subprocess.run(
-            ["dotnet", compiler[-1], "-noconfig", "-nologo", "-nostdlib+", "-langversion:9.0"]
+            [host, compiler, "-noconfig", "-nologo", "-nostdlib+", "-langversion:9.0"]
             + ["-target:library", "-optimize+", "-debug-", "-deterministic", "-define:" + defines]
             + ["-nowarn:0169,0649,0414,1701,1702", "-out:" + target, "@" + f.name],
             check=True,
+            # Ohne eigenes Fenster, damit Vollbildspiele den Fokus behalten
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     finally:
         os.remove(f.name)
@@ -197,7 +225,7 @@ def pack_resources(data):
         if place == here
     }
     changed = []
-    for file in sorted(glob.glob(folder + "/**/*", recursive=True)):
+    for file in sorted(glob.glob(glob.escape(folder) + "/**/*", recursive=True)):
         stem, ending = os.path.splitext(os.path.relpath(file, folder).replace(os.sep, "/"))
         if ending not in (".bytes", ".csv", ".txt", ".wav"):
             continue

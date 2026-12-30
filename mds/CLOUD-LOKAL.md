@@ -64,6 +64,6 @@ Ein Ergebnis aus Wine wird als solches gekennzeichnet und ersetzt keine lokale P
 
 Cloud und lokal nicht gleichzeitig an `Game-Build/` oder an denselben `.bytes`-Dateien arbeiten lassen. Binärdateien lassen sich nicht zusammenführen.
 
-## Bekannte Stolperstelle
+## Offen zu `pack_windows.py`
 
-`Tools/pack_windows.py` sucht den C#-Compiler nur unter `/usr/lib/dotnet`, also unter Linux. Der in [[CLAUDE]] genannte Regelfall `py -3 Tools/pack_windows.py` kann unter Windows deshalb so nicht übersetzen. Lokal bis zu einer Anpassung den Editor-Build nutzen oder mit `--dll` eine fertige Assembly übergeben.
+Das Werkzeug sucht das .NET SDK jetzt unter Windows und Linux. Ein echter Übersetzungslauf mit dieser Fassung steht auf beiden Systemen noch aus.
