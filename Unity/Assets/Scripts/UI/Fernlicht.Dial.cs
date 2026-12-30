@@ -59,6 +59,9 @@ public sealed partial class Fernlicht
     Vector2 KnobGrip() => KnobPlace() - new Vector2(DialReach / DialKnobWidth * dialPixel, 0);
 
     /// <summary>Vergrößerung der Modelle gegenüber ihren Maßen.</summary>
+    // +x der Modelle zeigt vom rechten Bildrand weg, die Gummiseite liegt damit plan am Rand
+    Quaternion DialFace => viewCamera.transform.rotation * Quaternion.Euler(0, 180 + cfg.dialTwist, 0);
+
     float DialSize => dialPixel * menuTall / ScreenH / DialKnobWidth;
 
     /// <summary>
@@ -83,7 +86,7 @@ public sealed partial class Fernlicht
         float size = DialSize,
             apart = (DialWheel + cfg.dialGrip * DialKnobWidth * .5f) * size,
             roll = mild ? 0 : Sin(dialKick * 3.1415927f) * DialWheel * size * cfg.dialRoll * dialWay;
-        Vector3 middle = DialAnchor + menuPlane.rotation * new Vector3(-DialReach * size, 0, 0),
+        Vector3 middle = DialAnchor + DialFace * new Vector3(DialReach * size, 0, 0),
             up = menuPlane.MultiplyVector(Vector3.up).normalized,
             toViewer = -menuPlane.MultiplyVector(Vector3.forward).normalized;
         index = middle + up * apart + toViewer * roll;
@@ -143,8 +146,7 @@ public sealed partial class Fernlicht
         float size = DialSize,
             away = mild ? 0 : 1 - Curve(dialStick), // Anflug von innen zum Rand
             squash = mild ? 0 : cfg.dialSquash * Mathf.Exp(-dialLanded * 14) * Cos(dialLanded * 42);
-        // Vorderseite der Tafel ist +z, zum Betrachter gedreht zeigt das +x der Modelle vom Rand weg nach links
-        Quaternion face = menuPlane.rotation * Quaternion.Euler(0, 180, 0);
+        Quaternion face = DialFace;
         Vector3 at = DialAnchor + face * new Vector3(away * .12f, 0, 0);
         // Beim Aufprall staucht sich der Napf längs und wird breiter
         var scale = new Vector3(1 - squash, 1 + squash * .6f, 1 + squash * .6f) * size;

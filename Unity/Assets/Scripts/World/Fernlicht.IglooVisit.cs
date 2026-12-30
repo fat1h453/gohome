@@ -246,6 +246,7 @@ public sealed partial class Fernlicht
     void DeliverFish()
     {
         Advance(StageRescue);
+        CookFish();
         ending = EndingInvited;
         dialog = 1;
         hostWait = cfg.hostWait;

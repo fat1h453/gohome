@@ -124,6 +124,7 @@ public sealed partial class Fernlicht
     void TickTouch(float dt)
     {
         TickDial(dt);
+        TickButter(dt);
         if (!MenuProjected)
         {
             if (touchKind != TouchNone || Slapping || slapShake > 0)
@@ -322,7 +323,7 @@ public sealed partial class Fernlicht
             up = menuPlane.MultiplyVector(Vector3.up).normalized,
             toViewer = -menuPlane.MultiplyVector(Vector3.forward).normalized,
             middle = menuPlane.MultiplyPoint3x4(touchNow * menuTall),
-            axis = (right * .55f + up * .83f).normalized;
+            axis = Quaternion.AngleAxis(cfg.thumbPose, toViewer) * (right * .55f + up * .83f).normalized;
         float apart = .5f * menuTall * Lerp(cfg.pinchClosed, cfg.pinchOpen * cfg.touchSpread, touchPinch),
             size = grown * scale * cfg.pinchHandSize;
         pinchIndexAt = middle + axis * apart;
@@ -360,16 +361,67 @@ public sealed partial class Fernlicht
         parent = Matrix4x4.TRS(elbow, turn, Vector3.one * scale);
         Matrix4x4 hand = parent;
         Part(UpperModels[look], 0, UpperArm, 0, 0, 0);
-        Part(TouchFore[look], 0, 0, 0, 0, 0);
+        Part(GripPalm[look], 0, 0, 0, 0, 0);
+        CurledFingers(look, hand, grown, toViewer);
         PinchFinger(look, hand.MultiplyPoint3x4(index), pinchIndexAt, .046f * size, .040f * size,
             turningDial ? up - right * .5f + toViewer * .4f : toViewer + (right + up) * .2f, back, size);
         PinchFinger(look, hand.MultiplyPoint3x4(thumb), pinchThumbAt, .042f * size, .036f * size,
             turningDial ? right - up * .4f + toViewer * .4f : toViewer * .6f - right, back, size * 1.12f);
     }
 
+    static readonly string[] GripPalm = { "grippalm00", "grippalm01", "grippalm10", "grippalm11" };
+
+    // Mittel-, Ringfinger und kleiner Finger: Grundgelenk im Handraum und Längen der drei Glieder
+    static readonly (Vector3 at, float a, float b, float c)[] CurlFingers =
+    {
+        (new Vector3(.005f, -.329f, .0115f), .043f, .030f, .026f),
+        (new Vector3(.004f, -.326f, -.0115f), .040f, .027f, .025f),
+        (new Vector3(.001f, -.318f, -.0335f), .033f, .021f, .022f),
+    };
+
+    /// <summary>Schiebt einen Punkt vor das Display: Kein Finger taucht in die Tafel.</summary>
+    Vector3 InFront(Vector3 spot)
+    {
+        Vector3 toViewer = -menuPlane.MultiplyVector(Vector3.forward).normalized,
+            on = menuPlane.MultiplyPoint3x4(Vector3.zero);
+        float gap = Vector3.Dot(spot - on, toViewer),
+            least = cfg.handGap * menuTall;
+        return gap < least ? spot + toViewer * (least - gap) : spot;
+    }
+
+    /// <summary>Die drei übrigen Finger beugen sich Glied für Glied zur Handfläche (-x) und hängen an der Hand.</summary>
+    void CurledFingers(int look, Matrix4x4 hand, float grown, Vector3 toViewer)
+    {
+        for (int i = 0; i < CurlFingers.Length; i++)
+        {
+            var (at, a, b, c) = CurlFingers[i];
+            float bend = i == 0 ? cfg.curlMiddle : i == 1 ? cfg.curlRing : cfg.curlLittle;
+            Vector3 joint = hand.MultiplyPoint3x4(new Vector3(at.x * grown, -.262f + (at.y + .262f) * grown, at.z * grown));
+            float angle = 0;
+            for (int part = 0; part < 3; part++)
+            {
+                angle += bend * (part == 1 ? 1.2f : 1) * Mathf.Deg2Rad;
+                float length = (part == 0 ? a : part == 1 ? b : c) * grown * hand.lossyScale.x;
+                Vector3 way = hand.MultiplyVector(new Vector3(-Sin(angle), -Cos(angle), 0)).normalized,
+                    end = InFront(joint + way * length),
+                    along = (end - joint).normalized,
+                    nail = Vector3.ProjectOnPlane(hand.MultiplyVector(new Vector3(Cos(angle), -Sin(angle), 0)), along).normalized;
+                float thick = grown * hand.lossyScale.x;
+                ExtraPiece(
+                    part == 2 ? PinchTip[look] : PinchSegment[look],
+                    joint,
+                    Quaternion.LookRotation(Vector3.Cross(nail, -along), -along),
+                    new Vector3(thick, (end - joint).magnitude / .04f, thick)
+                );
+                joint = end;
+            }
+        }
+    }
+
     /// <summary>Zwei Glieder vom Grundgelenk zur Kuppe. bend: dorthin knickt das Mittelgelenk, nail: Seite des Nagels.</summary>
     void PinchFinger(int look, Vector3 from, Vector3 to, float first, float second, Vector3 bend, Vector3 nail, float thick)
     {
+        to = InFront(to);
         Vector3 way = to - from;
         float far = Max(.0001f, way.magnitude),
             stretch = Max(1, far / ((first + second) * .98f)); // reicht es nicht, streckt sich der Finger
@@ -379,6 +431,7 @@ public sealed partial class Fernlicht
         float near = Mathf.Clamp((first * first + far * far - second * second) / (2 * first * far), -1, 1);
         Vector3 knee = from + way * (first * near)
             + Vector3.ProjectOnPlane(bend, way).normalized * (first * Sqrt(1 - near * near));
+        knee = InFront(knee);
         void Segment(string model, Vector3 a, Vector3 b)
         {
             Vector3 along = (b - a).normalized,

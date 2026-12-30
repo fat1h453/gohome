@@ -222,7 +222,10 @@ public sealed partial class Fernlicht
     void StepLimit(int way)
     {
         int at = Mathf.Max(0, Array.IndexOf(FrameLimits, frameLimit));
+        int before = frameLimit;
         frameLimit = FrameLimits[(at + way + FrameLimits.Length) % FrameLimits.Length];
+        if (frameLimit >= ButterLimit && before < ButterLimit)
+            PlayButter();
         KeepScreen(false);
     }
 

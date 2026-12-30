@@ -80,6 +80,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             return;
         if (state == StatePaused)
             return;
+        TickLookHold(dt);
         if (state == StateDead)
         {
             TickWeather(dt); // Regen und Blitze sollen nicht in der Luft stehen bleiben
@@ -220,6 +221,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             TickVisit(dt);
         else
             Travel(dt);
+        TickLava(dt);
         if (!InRealm && !Carried && !Visiting) TryBoard();
         if (OnShell || ejecting)
         {
@@ -502,6 +504,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "HeroModels", // Spielfigur, Kapselroboter und Terminal, muss zuletzt kommen
                 "ShoeModels", // Schuhe der Spielfigur in weiteren Farben
                 "TouchModels", // Zeigehand und Monitor für das Hologramm-Menü, eigene Namen
+                "ErrandModels", // Alltag der Fahrzeuge, Topf und Feuer, Butter, Reifenplanet
             }
         )
         {

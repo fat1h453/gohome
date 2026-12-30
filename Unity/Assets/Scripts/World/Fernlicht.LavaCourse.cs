@@ -66,6 +66,9 @@ public sealed partial class Fernlicht
         Vector3 local = course.Local(p);
         if (Abs(local.x)<=9 && Abs(local.z)<=10) top = Max(top,course.centre.y);
         top = Max(top,Ramp(course.centre - course.forward*8,ReturnRamp,2));
+        // Lavabahn: nur wer oben ist, steht auf ihr. Darunter läuft man ungehindert durch.
+        float bed = LavaBed(a, c, out _);
+        if (bed > top && bed <= y + .45f) top = bed;
         if (top > y + .25f && !grounded && v > 0) return floor;
         return Max(top,floor);
     }
@@ -80,6 +83,79 @@ public sealed partial class Fernlicht
         }
     }
 
+    const int LavaParts = 32; // dieselbe Teilung wie das gezeichnete Bett
+
+    /// <summary>Höhe des Lavabetts unter einem Punkt, -100 daneben. near ist der nächste Punkt der Mittellinie.</summary>
+    float LavaBed(float a, float c, out Vector3 near)
+    {
+        near = default;
+        if (course.length <= 0 || InRealm) return -100;
+        float best = Sq(course.width * .5f + .05f), height = -100;
+        Vector3 last = course.At(0);
+        for (int i = 1; i <= LavaParts; i++)
+        {
+            Vector3 next = course.At(i / (float)LavaParts), d = next - last;
+            float t = Sat(((a - last.x) * d.x + (c - last.z) * d.z) / Max(.0001f, d.x * d.x + d.z * d.z));
+            Vector3 q = last + d * t;
+            float far = Sq(q.x - a) + Sq(q.z - c);
+            if (far <= best)
+                (best, height, near) = (far, q.y, q);
+            last = next;
+        }
+        return height;
+    }
+
+    float lavaStay, lavaBite; // Sekunden auf der Bahn, Zeit bis zum nächsten Brandschaden
+    bool lavaHeld; // die Figur stand im letzten Schritt auf dem Bett, das Geländer hält sie
+
+    /// <summary>Geländer der Bahn und Verbrennung ohne Schild. Läuft nach der Bewegung.</summary>
+    void TickLava(float dt)
+    {
+        if (OnShell || InRealm || course.length <= 0)
+        {
+            lavaStay = lavaBite = 0;
+            lavaHeld = false;
+            return;
+        }
+        Vector3 along = course.entrance - course.finish;
+        // Geländer: wer auf der Bahn stand, kommt seitlich nur im Sprung darüber hinaus
+        if (lavaHeld && LavaBed(x, z, out _) <= -100)
+        {
+            float t = Sat(Vector3.Dot(HeroPoint - course.finish, along) / Max(.01f, along.sqrMagnitude));
+            if (t > .02f && t < .98f)
+            {
+                Vector3 q = course.At(1 - t), off = new Vector3(x - q.x, 0, z - q.z);
+                if (y < q.y + .6f && off.magnitude < course.width * .5f + .6f)
+                {
+                    off = off.normalized * (course.width * .5f - .05f);
+                    x = q.x + off.x;
+                    z = q.z + off.z;
+                    y = Max(y, q.y);
+                }
+            }
+        }
+        float bed = LavaBed(x, z, out _);
+        lavaHeld = bed > -100 && y > bed - .4f && y < bed + .6f;
+        if (!lavaHeld || shieldOwned || state != StatePlaying)
+        {
+            lavaStay = lavaBite = 0;
+            return;
+        }
+        lavaStay += dt;
+        if (lavaStay < cfg.lavaDelay || cfg.lavaDamage <= 0)
+            return;
+        lavaBite -= dt;
+        if (lavaBite > 0)
+            return;
+        lavaBite = .5f;
+        life -= .5f * cfg.lavaDamage * cfg.damage;
+        ouch = .33f;
+        Sound("burn", cfg.lavaBurnVolume);
+        if (clock>=slideWarn) { if (cfg.needShellNotice>0) Remark("story.lavaBurn",cfg.needShellNotice); slideWarn=clock+cfg.shellReminder; }
+        if (life <= 0)
+            BeginDeath();
+    }
+
     void TryBoard()
     {
         if (InRealm || !grounded || Visiting || Carried || grapple>0 || Flinging || state!=StatePlaying) return;
@@ -88,17 +164,7 @@ public sealed partial class Fernlicht
         if (near>cfg.slideEntry || entryLocked || ejecting) return;
         if (!shieldOwned)
         {
-            Vector3 back = course.start - course.entrance;
-            back.y = 0;
-            back.Normalize();
-            float limit = Min(.48f, cfg.slideEntry * .65f);
-            float gap = Vector3.Dot(HeroPoint - course.entrance, back);
-            if (gap < limit)
-            {
-                x += back.x * (limit - gap);
-                z += back.z * (limit - gap);
-                u = w = 0;
-            }
+            // Man darf auf die Bahn, verbrennt sich dort aber (TickLava)
             if (clock>=slideWarn) { if (cfg.needShellNotice>0) Remark("story.needShell",cfg.needShellNotice); slideWarn=clock+cfg.shellReminder; }
             return;
         }

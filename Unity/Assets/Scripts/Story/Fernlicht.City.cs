@@ -44,6 +44,10 @@ public sealed partial class Fernlicht
         new Vector4(20, 94, 1.6f, 3.15f),
         new Vector4(-20, 125, 5, 5), // Parkturm
         new Vector4(0, 183.3f, 16.5f, 11.4f), // Palast
+        new Vector4(-20.6f, 58.9f, 10, 9.1f), // Tiefgarage
+        new Vector4(22, 108, 6.9f, 7.4f), // Villa
+        new Vector4(34.4f, 124.6f, 5.6f, 1.8f), // Aufzug am Appartement
+        new Vector4(-16, 148, .8f, 1.6f), // Benzinbar
     };
 
     static readonly string[] ParadeCars = { "luxLimo", "sportCar", "luxCar", "luxLimo", "superCar", "luxCar" };
@@ -176,6 +180,8 @@ public sealed partial class Fernlicht
         }
         Vector2 me = BikeInCity;
         TickPlanet(me, dt);
+        TickErrands(dt);
+        TickSnobs(dt);
         for (int i = 0; i < cityOpen.Length; i++)
         {
             bool near = (CityStations[i] - me).sqrMagnitude < cfg.cityOpenAt * cfg.cityOpenAt;
@@ -229,8 +235,12 @@ public sealed partial class Fernlicht
             return;
         Vector3 gate = floor + CitySpot(0, 0);
         // Boden unter der Stadt, sonst schwebte sie über dem Rand des Platzes
-        for (int i = 0; i < 3; i++)
-            ExtraPiece("motorLand", gate + new Vector3(0, -.7f, (25 + 75 * i) * CityScale), Quaternion.identity, Vector3.one);
+        // Nah liegt der Boden mit dem Loch für die Tiefgarage darunter
+        if (away > cfg.carDetail * 2)
+            for (int i = 0; i < 3; i++)
+                ExtraPiece("motorLand", gate + new Vector3(0, -.7f, (25 + 75 * i) * CityScale), Quaternion.identity, Vector3.one);
+        else
+            ExtraPiece("erCityLand", gate, Quaternion.identity, Vector3.one * CityScale);
         ExtraPiece(away > cfg.carDetail * 2 ? "cityCore~" : "cityCore", gate, Quaternion.identity, Vector3.one * CityScale);
         if (away > cfg.carDetail * 2)
             return;
@@ -242,6 +252,7 @@ public sealed partial class Fernlicht
         DrawCityPark(floor);
         DrawCityParade(floor);
         DrawPlanet(floor);
+        DrawErrands(floor);
     }
 
     /// <summary>Schranke öffnet von selbst, der rote Teppich rollt aus, Drohnen werfen Konfetti.</summary>

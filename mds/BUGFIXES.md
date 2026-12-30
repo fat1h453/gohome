@@ -13,6 +13,26 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: KI-Plan 01 bis 18 (31.12.2026)
+
+Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.Errands` (neu: 02, 03, 07, 10, 11, 15, 16, 01) | BESTANDEN |
+| `FernHolo.Seats` (neu: 12, 18), `CarLife` (neu: 13, 14, 17), `Pot` (neu: 06), `Knob` (04), `Butter` (05) | BESTANDEN, Bilder angesehen |
+| `FernHolo.Menu`, `DebugGroups`, `Planet`, `Stage`, `Motorbike`, `Yard`, `Wake`, `FernGear.CheckCourtAlone` | BESTANDEN |
+| `FernPerf.Run` (PC, Editor) | gelaufen, Biom 0 und 1 bei 7 bis 9 ms je Bild; die Stadt wurde dabei nicht gemessen |
+| `FernCheck.Run` | bricht in `FernTerminal.CheckSaving` ab (`savedAt` leer). Am Commit davor identisch |
+
+**Offen**
+
+- 05 Auflösungswechsel: nicht geändert. Im fensterlosen Lauf nicht nachstellbar; Vergleichsbilder im Fenster fehlen.
+- 08 Lavabahn und 09 Froschsprung/Gitarrenhieb: eingebaut, keine eigene Prüfung und keine Bilder.
+- 13: 60 Bilder/s in der Stadt mit Fahrzeugalltag nicht gemessen.
+- Klang aller neuen Geräusche und der Stadtmusik, Controller und Steam Deck am Gerät.
+- CSharpier ist nicht installiert, die Dateien sind nicht formatiert.
+
 ## Prüfstand: Car Planet (KI-Plan 01 bis 16)
 
 30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.

@@ -34,8 +34,9 @@ public sealed partial class Fernlicht
         float hip = h + SolveLegs(h);
         if (Mounted)
         {
-            hip = h;
-            RiderLegs(a, h, c);
+            // Die Figur wird um bikeSitDrop tiefer angesetzt, ihre Hüfte gehört trotzdem auf die Sitzbank
+            hip = h + (cfg.bikeSitDrop + cfg.rideHipUp - riderDrop) * MountPart;
+            RiderLegs(a, hip, c);
         }
         else if (OnShell)
         {
@@ -50,7 +51,8 @@ public sealed partial class Fernlicht
         }
         else if (!characterEditorOpen)
             hip = FoldLegs(h, hip);
-        if (AfterCrash || InCapsule)
+        // Auf dem Sattel nicht: die Hinkepose überschriebe sonst die Sitzbeine
+        if ((AfterCrash || InCapsule) && !Mounted)
             hip = LimpLegs(h, hip);
         if (InCapsule)
             foreach (Foot leg in feet)
@@ -259,6 +261,7 @@ public sealed partial class Fernlicht
         c -= aside * Sin(face);
         hip += raise;
         bool rides = friendFree && Mounted && friendSeat >= 1;
+        friendRides = rides;
         if (rides)
         {
             // Er sitzt hinten, federt mit und kippt mit dem Motorrad
@@ -323,9 +326,9 @@ public sealed partial class Fernlicht
             if (rides)
             {
                 // Beide Flossen nach vorn um den Fahrer
-                arm = -1.25f;
-                elbow = -.35f;
-                side = s * .02f;
+                arm = cfg.friendArm * Mathf.Deg2Rad;
+                elbow = cfg.friendElbow * Mathf.Deg2Rad;
+                side = s * cfg.friendArmWide;
             }
             if (friendFree && s == 1)
             {

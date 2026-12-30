@@ -126,8 +126,14 @@ public sealed partial class Fernlicht
         "Menu Dial",
         "Sky",
         "Rooster",
+        "Penguin Voice",
         "Penguin",
         "Yard Bike",
+        "Rider Pose",
+        "Butter",
+        "Car Life",
+        "Snobs",
+        "Tyre Planet",
         "Bike Physics",
         "Highway",
         "Cinema",
@@ -186,7 +192,7 @@ public sealed partial class Fernlicht
             new[]
             {
                 "Car Planet", "Scrapyard", "Yard Fence", "Yard Scrap", "Yard Steam", "Yard Wake", "Yard Play",
-                "Living Cars", "Rich and Poor", "Crane Rescue", "Tow Hook", "Yard Bike", "Bike Physics", "Highway",
+                "Living Cars", "Rich and Poor", "Crane Rescue", "Tow Hook", "Yard Bike", "Rider Pose", "Butter", "Car Life", "Snobs", "Tyre Planet", "Bike Physics", "Highway",
             }
         ),
         (
@@ -207,7 +213,7 @@ public sealed partial class Fernlicht
         ),
         (
             "Sound",
-            new[] { PageAudio, "Rooster", "SFX Storm", "SFX Desert", "SFX Court", "Cell Sound" }
+            new[] { PageAudio, "Rooster", "Penguin Voice", "SFX Storm", "SFX Desert", "SFX Court", "Cell Sound" }
         ),
         (
             "Menus",
@@ -438,6 +444,26 @@ public sealed partial class Fernlicht
                 break;
             case "Rooster":
                 DrawRoosterTools();
+                break;
+            case "Car Life":
+                DrawErrandTools();
+                break;
+            case "Cook Pot":
+                if (GridButton(0, "Cook the fish now", false))
+                    CookFish();
+                EndGrid(1);
+                break;
+            case "Butter":
+                ToolNote("Plays in front of the options menu. It starts by itself at an FPS limit of 120 or higher.");
+                if (GridButton(0, "Play gimmick", false))
+                    PlayButter();
+                EndGrid(1);
+                break;
+            case "Rider Pose":
+                DrawRiderTools();
+                break;
+            case "Penguin Voice":
+                DrawPenguinVoiceTools();
                 break;
             case PageGlow:
                 ToolNote(

@@ -20,8 +20,8 @@ public sealed partial class Fernlicht
         public float bikeSeatReach = 1.8f; // Sprungfenster um den Sitz (m)
         public float bikeSeatHigh = .955f;
         public float bikeSitDrop = .9f; // so tief sitzt die gezeichnete Figur unter dem Sitzpunkt (Hüfte auf dem Sitz, m)
-        public float bikeSeatFront = -.22f;
-        public float bikeSeatBack = -.7f;
+        public float bikeSeatFront = -.14f;
+        public float bikeSeatBack = -.86f;
         public float bikeFriendWait = .6f; // bis der Inuit nachspringt (s)
         public float bikeCamera = 7; // Abstand (m)
         public float bikeCameraHigh = 3;

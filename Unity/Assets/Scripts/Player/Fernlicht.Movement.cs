@@ -29,8 +29,14 @@ public sealed partial class Fernlicht
         }
         // Während der Kamerazoom zur Erde läuft, bleiben Stick und Maus ohne Wirkung. Die Eingaben gelten je Bild und
         // stauen sich nicht auf, danach springt also nichts.
-        if (EarthZooms)
+        if (EarthZooms || LookHeld)
             dx = dy = 0;
+        if (Uppercut) // im Flug ohne Steuerung, nur der Blick bleibt frei
+        {
+            a = b = 0;
+            run = low = leap = interact = fire = pressed = focus = false;
+            jumpHeld = false;
+        }
         dx *= cfg.sensitivity;
         dy *= cfg.sensitivity;
         if (InYard && OnBikeSeat)
@@ -71,6 +77,11 @@ public sealed partial class Fernlicht
         if (StoryHolds)
         {
             HoldByStory();
+            return;
+        }
+        if (Uppercut)
+        {
+            TickUppercut(dt);
             return;
         }
         if (Swimming)

@@ -76,6 +76,10 @@ public sealed partial class Fernlicht
             sigh = sad * cfg.sadSigh * Sq(Max(0, Sin((clock / Max(1, cfg.sadSighEvery) + Scatter(seed + 9)) * Mathf.PI * 2)));
         sigh *= sigh;
         nose -= cfg.sadNose * sad + 2 * sigh; // hängende Front
+        bool lux = mood > 0 && Luxury(model);
+        float snub = lux ? Snub(at, seed) : 0;
+        if (lux)
+            nose += cfg.luxNose + 3 * snub;
         look = Vector3.Lerp(look, at + Quaternion.Euler(0, turn, 0) * new Vector3(0, -.6f, 4.5f), sad * cfg.sadGlance);
         Matrix4x4 body = Matrix4x4.TRS(
             at + Vector3.up * hop,
@@ -96,14 +100,19 @@ public sealed partial class Fernlicht
             Vector3 aim = body.inverse.MultiplyPoint3x4(look) - place;
             float side = Mathf.Clamp(Mathf.Atan2(aim.x, Max(.1f, aim.z)) * Mathf.Rad2Deg, -34, 34),
                 high = Mathf.Clamp(Mathf.Atan2(aim.y, Max(.4f, Dist(aim.x, aim.z))) * Mathf.Rad2Deg, -22, 26);
+            if (snub > 0) // schaut demonstrativ zur anderen Seite und nach oben
+            {
+                side = Lerp(side, side > 0 ? -34 : 34, snub);
+                high = Lerp(high, 18, snub);
+            }
             parent = body * Matrix4x4.TRS(place, Quaternion.Euler(-high, side, 0), Vector3.one * eyes);
             Put("carEye", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             // Das Lid ist eine Kugelschale um den Augapfel und dreht sich um dessen Mitte, so stößt es nie an ihn. Traurige
             // Lider hängen außen, stolze sinken lässig. Geschlossen liegt die Kante weit unten.
-            float slant = shape.eye.x == 0 ? 0 : s * mood * 20,
-                lid = Lerp(70, mood < 0 ? -cfg.lidSad + 16 * sad + 14 * sigh : -cfg.lidProud, blink); // trübe, halb gesenkt
+            float slant = shape.eye.x == 0 ? 0 : s * (lux ? cfg.luxSlant : Min(0, mood) * 20),
+                lid = Lerp(70, lux ? cfg.luxLid + 14 * snub : mood < 0 ? -cfg.lidSad + 16 * sad + 14 * sigh : -cfg.lidProud, blink); // trübe, halb gesenkt
             parent = body * Matrix4x4.TRS(place, Quaternion.Euler(0, 0, slant) * Quaternion.Euler(lid, 0, 0), Vector3.one * eyes);
-            Put("carLid", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            Put(lux ? "erLuxLid" : "carLid", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
         if (model == "junkPlane")
         {

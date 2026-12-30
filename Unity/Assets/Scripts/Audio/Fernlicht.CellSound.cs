@@ -15,7 +15,8 @@ public sealed partial class Fernlicht
 
     /// <summary>Tempo der Überblendung. Dramatische Musik setzt schnell ein, der Einschlag schneidet die Trompeten ab.</summary>
     float TunePace(int tune, bool rises) =>
-        tune == TuneEpic && rises ? 6
+        tune == TuneRich ? 1.6f / Max(.05f, rises ? cfg.richFadeIn : cfg.richFadeOut)
+        : tune == TuneEpic && rises ? 6
         : tune == TuneWar && rises ? 1.6f / Max(.05f, cfg.warMusicFade)
         : tune == TuneTrumpets && rises ? 1.6f / Max(.05f, cfg.trumpetMusicFade)
         : tune == TuneTrumpets && courtScene >= SkidScene ? 7

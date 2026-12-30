@@ -571,6 +571,12 @@ public sealed partial class Fernlicht
             "That's all three. Back to the inventor!"
         ),
         ("feedback.brew", TextFeedback, "Inventor mixes", "What is he mixing there?"),
+        ("story.lavaBurn", TextFeedback, "Lava burn", "The lava burns! I need the turtle shield."),
+        ("butter.smooth", TextFeedback, "120 FPS gimmick", "Smooth as butter"),
+        ("snob.0", TextFeedback, "Luxury car", "Is that rust? How vintage."),
+        ("snob.1", TextFeedback, "Luxury car", "Do not breathe on the paint."),
+        ("snob.2", TextFeedback, "Luxury car", "Deliveries use the back road."),
+        ("snob.3", TextFeedback, "Luxury car", "I was washed this morning. Twice."),
         ("story.needShell", TextFeedback, "Lava entrance", "I need the turtle shield to ride the lava."),
         ("story.findRadio", TextFeedback, "Desert signal", "My antenna is gone. Look for the lava slide by the third desert ledge."),
         ("story.belly", TextFeedback, "Swallowed radio", "Something is blinking inside. Jump on the bulge!"),

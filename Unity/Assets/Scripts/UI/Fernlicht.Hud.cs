@@ -431,7 +431,7 @@ public sealed partial class Fernlicht
         DrawPlate(area, platePanel, .62f);
         bool night = daylight < .35f;
         // Tagsüber läuft die Sonne von links nach rechts, nachts der Mond
-        float path = Mathf.Repeat(dayPhase * 2 + .5f, 1);
+        float path = Mathf.Repeat(SunPhase(dayPhase) * 2 + .5f, 1);
         for (int i = 0; i <= 8; i++)
         {
             float k = i / 8f;

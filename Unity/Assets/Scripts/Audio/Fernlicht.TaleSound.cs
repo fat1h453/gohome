@@ -13,8 +13,9 @@ public sealed partial class Fernlicht
         TuneWestern = 5, // traurige Gitarre auf dem Schrottplatz
         TuneSoar = 6, // ruhiger Teil des Drachenflugs
         TuneRescue = 7, // Kran und Abschleppauto bergen die Zelle
-        TuneTrumpets = 4; // die Zelle fliegt durch das Universum
-    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate", "musicWar", "musicTrumpets", "musicWestern", "musicSoar", "musicRescue" };
+        TuneTrumpets = 4, // die Zelle fliegt durch das Universum
+        TuneRich = 8; // Stadt der reichen Fahrzeuge
+    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate", "musicWar", "musicTrumpets", "musicWestern", "musicSoar", "musicRescue", "musicRich" };
 
     readonly AudioSource[] tunes = new AudioSource[TuneClips.Length];
     readonly float[] tuneLevel = new float[TuneClips.Length];
@@ -27,6 +28,7 @@ public sealed partial class Fernlicht
 
     void StartTunes()
     {
+        clips["musicRich"] = RichTune();
         for (int i = 0; i < tunes.Length; i++)
         {
             tunes[i] = gameObject.AddComponent<AudioSource>();
@@ -41,7 +43,7 @@ public sealed partial class Fernlicht
     /// <summary>Musik des Ortes: königlich ab der Ankunft, episch im Wurf und Flug, danach die der Piraten.</summary>
     int TuneNow =>
         !InRealm ? TuneNone
-        : InYard ? (bike == Bike.City ? TuneSoar : TuneWestern)
+        : InYard ? (InRichTown ? TuneRich : bike == Bike.City ? TuneNone : TuneWestern)
         : courtScene >= MagicScene ? CellTune
         : story == StoryFlight && DuelPart > .05f && DuelPart < DuelStarts ? TuneSoar
         : story == StoryToss || story == StoryFlight ? TuneEpic
@@ -60,7 +62,8 @@ public sealed partial class Fernlicht
         : tune == TuneWar ? cfg.warMusic
         : tune == TuneTrumpets ? cfg.trumpetMusic
         : tune == TuneWestern ? cfg.westernMusic
-        : tune == TuneSoar ? (InYard && bike == Bike.City ? cfg.cityMusic : cfg.soarMusic)
+        : tune == TuneSoar ? cfg.soarMusic
+        : tune == TuneRich ? cfg.cityMusic
         : tune == TuneRescue ? cfg.rescueMusic
         : cfg.pirateMusic;
 

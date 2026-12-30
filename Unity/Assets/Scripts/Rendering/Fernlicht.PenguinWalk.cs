@@ -101,10 +101,13 @@ public sealed partial class Fernlicht
                 shin = Lerp(KneeShare * swing + .22f * lifted, .02f, sit),
                 apart = 0,
                 toes = cfg.waddleToes * s * (1 - .5f * sit);
+            float wide = PenguinFoot;
+            if (friendRides) // die Beine greifen neben dem Fahrer und der Bank nach unten
+                (wide, thigh, shin) = (cfg.friendLegWide, cfg.friendThigh * Mathf.Deg2Rad, cfg.friendShin * Mathf.Deg2Rad);
             if (inPodNpc)
                 KickLegs(true, s, ref thigh, ref shin, ref apart);
-            Part("thigh2", PenguinFoot * s, -.051f, 0, thigh, 0);
-            Put("shin2", PenguinFoot * s, -.051f - .413f * Cos(thigh), -.413f * Sin(thigh), toes, shin, 0, 1, 1, 1, true);
+            Part("thigh2", wide * s, -.051f, 0, thigh, 0);
+            Put("shin2", wide * s, -.051f - .413f * Cos(thigh), -.413f * Sin(thigh), toes, shin, 0, 1, 1, 1, true);
         }
     }
 

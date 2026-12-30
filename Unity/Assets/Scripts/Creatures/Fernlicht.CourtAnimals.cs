@@ -37,6 +37,7 @@ public sealed partial class Fernlicht
 
     void ResetCourt()
     {
+        upperClock = -1;
         bardSong = 0;
         bardPause = 1.5f;
         smithWork = 1;
@@ -84,6 +85,17 @@ public sealed partial class Fernlicht
         float a = RealmX + spot.x - f.at.x,
             c = spot.y - f.at.z,
             far = Dist(a, c);
+        if (far > .08f && f.kind == FolkFrog)
+        {
+            f.dir += Delta(Atan2(a, c) - f.dir) * Sat(dt * 8);
+            float step = Min(far, HopPace(f, true, dt) * dt);
+            f.at.x += a / far * step;
+            f.at.z += c / far * step;
+            f.pace = 0;
+            return false;
+        }
+        if (f.kind == FolkFrog)
+            HopPace(f, false, dt);
         if (far > .08f)
         {
             float home = Atan2(a, c),

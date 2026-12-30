@@ -279,6 +279,8 @@ def hw_lamp():
 NIGHT, OCEAN, PLUM, JADE, WINE = rgb(38, 58, 104), rgb(26, 92, 116), rgb(84, 56, 112), rgb(30, 104, 98), rgb(112, 46, 74)
 HONEY, ROSE, IVORY = rgb(206, 150, 96), rgb(186, 108, 98), rgb(222, 200, 168)
 CORRIDOR, LANE_END, CITY_END = 32.0, 170.0, 200.0  # frei befahrbar: |x| < CORRIDOR, z bis LANE_END
+GARAGE_HOLE = (-30.6, -10.6, 49.8, 68.0)  # x von, bis, z von, bis: Hier fehlt nah der Boden, das Dach von erGarage schliesst ihn
+GUEST = (8, 1, 1)  # freier Stellplatz fuer den Fahrzeugaufzug: Turm k = 8 rechts der Allee (Mitte x 41, z 124.6), Etage 1
 REAR = False  # Fenster auch auf der Rueckseite
 
 
@@ -411,10 +413,24 @@ def rotor_sign(city, x, y, z, r):
         city.face([(p, y + 0.30, q) for p, q in rect(x, z, r * 0.62, r * 0.09, a)], MARBLE)
 
 
-def rack(city, w, d, high, tone, neon, seed, sight=0.0, sides=(1, 1, 1, 0), twist_=0.0, step=0, lift=1, ramp=-1, less=0, roof="spire", storey_=FLOOR):
+def open_curb(city, first, front, y):
+    """Teilt die vordere Kante der Etage: Zwischen x = -1.5 und 1.5 endet sie auf Bodenhoehe."""
+    for k in range(first, len(city.faces)):
+        points, color = city.faces[k]
+        if any(abs(p.z - front) > 1e-3 for p in points) or max(p.y for p in points) < y + 0.1:
+            continue
+        low, wide, tone = min(p.y for p in points), max(p.x for p in points), color[-1] if isinstance(color[0], tuple) else color
+        flat_ = lambda a, b, top: ([Vector((a, low, front)), Vector((b, low, front)), Vector((b, top, front)), Vector((a, top, front))], tone)
+        city.faces[k] = flat_(-wide, -1.5, y + 0.18)
+        city.faces += [flat_(1.5, wide, y + 0.18), flat_(-1.5, 1.5, y)]
+        return
+
+
+def rack(city, w, d, high, tone, neon, seed, sight=0.0, sides=(1, 1, 1, 0), twist_=0.0, step=0, lift=1, ramp=-1, less=0, roof="spire", storey_=FLOOR, guest=0):
     """Appartement-Turm aus offenen Stellplatz-Etagen, Mitte im Ursprung, Schauseite +z.
 
     w, d: halbe Breite und Tiefe. sides: belegte Seiten (+z, -x, +x, -z). twist_: Drehung je Etage, step: Absatz alle step Etagen.
+    guest: Auf dieser Etage bleibt vorne der mittlere Platz frei, 3 breit und 5 tief, der Bordstein ist dort unterbrochen.
     lift/ramp: Seite (-1, 1) mit glaesernem Lift oder Zickzack-Rampe, 0 = keine. Unter sight verdecken ihn andere Haeuser."""
     rng = random.Random(seed)
     floors = max(3, int((high - 3.0) / storey_))
@@ -424,14 +440,17 @@ def rack(city, w, d, high, tone, neon, seed, sight=0.0, sides=(1, 1, 1, 0), twis
         hw, hd = w * k, d * k
         hidden = y + storey_ < sight
         if i and not hidden:
+            first = len(city.faces)
             slab(city, turn_ring(rect(0, 0, hw, hd), a), y, tone, neon, i == floors or step and i % step == 0)
+            if guest and i == guest:
+                open_curb(city, first, hd, y)
         if i == floors:
             break
         k = size(i)
         hw, hd = w * k, d * k
         # Kern mit warm beleuchteter Rueckwand der Stellplaetze
         back = -(hd - 3.9) if sides[3] else -(hd - 0.3)
-        cx, cz = max(0.9, hw - 3.9), max(back + 0.6, hd - 3.9)
+        cx, cz = max(0.9, hw - 3.9), max(back + 0.6, hd - (5.1 if guest and i == guest else 3.9))
         core = turn_ring([(-cx, back), (cx, back), (cx, cz), (-cx, cz)], a)
         light = (AMBER, mix(AMBER, ROSE, 0.45), AMBER, mix(AMBER, GLOW, 0.35))[(i + seed) % 4]
         if hidden:
@@ -447,7 +466,7 @@ def rack(city, w, d, high, tone, neon, seed, sight=0.0, sides=(1, 1, 1, 0), twis
         cells = max(2, int(2 * hw / 2.6))
         for on, z, way in ((sides[0], hd - 1.95, 0.0), (sides[3], 1.95 - hd, PI)):
             for q in range(cells if on else 0):
-                park(-hw + 2 * hw * (q + 0.5) / cells, z, way)
+                park(-hw + 2 * hw * (q + 0.5) / cells, z, way, bool(guest) and i == guest and way == 0 and q == cells // 2)
         low, top = (3.9 - hd if sides[3] else 0.2 - hd), hd - 3.9
         side_cells = max(1, int((top - low) / 2.3))
         for on, s in ((sides[1], -1), (sides[2], 1)):
@@ -713,6 +732,37 @@ def palace(city):
             p.x, p.y, p.z = p.x * 1.5, p.y * 1.5, p.z * 1.5 + 184
 
 
+def punch(city, hole):
+    """Schneidet ein Rechteck (x von, bis, z von, bis) aus allen flachen Bodenfeldern. Ecken behalten ihre Farbverlaeufe."""
+    x0, x1, z0, z1 = hole
+    faces, city.faces = city.faces, []
+    for points, color in faces:
+        tones = [Vector(c) for c in color] if isinstance(color[0], tuple) else [Vector(color)] * len(points)
+        rest = list(zip(points, tones))
+        flat_ = all(-0.05 < p.y < 0.02 for p in points)
+        if not flat_ or max(p.x for p in points) <= x0 or min(p.x for p in points) >= x1 or max(p.z for p in points) <= z0 or min(p.z for p in points) >= z1:
+            city.faces.append((points, color))
+            continue
+        for axis, limit, way in ((0, x0, 1), (0, x1, -1), (2, z0, 1), (2, z1, -1)):
+            out, keep = [], []
+            for (a, c), (b, d) in zip(rest, rest[1:] + rest[:1]):
+                p, q = (a[axis] - limit) * way, (b[axis] - limit) * way
+                if p <= 0:
+                    out.append((a, c))
+                if p >= 0:
+                    keep.append((a, c))
+                if p * q < 0:
+                    t = p / (p - q)
+                    cut = (a.lerp(b, t), c.lerp(d, t))
+                    out.append(cut)
+                    keep.append(cut)
+            if len({tuple(round(v, 4) for v in p) for p, _ in out}) > 2 and max((p[axis] - limit) * -way for p, _ in out) > 1e-4:
+                city.faces.append(([p for p, _ in out], [tuple(c) for _, c in out]))
+            rest = keep
+            if len(rest) < 3:
+                break
+
+
 def ground(city):
     """Allee und polierte Plaza auf y = 0 im Anschluss an hwRoad, daneben die erhoehten Viertel."""
     edge, tile, gold = CORRIDOR, LANE_END / 10, 0.3
@@ -768,6 +818,8 @@ def ground(city):
             city.turned((s * 32.9, 0.25, z), [(0, 0.20, BRASS), (4.2, 0.10, BRASS)], 5)
             city.turned((s * 32.9, 4.4, z), [(0, 0.1, HOT), (0.40, 0.50, HOT), (0.95, 0, HOT)], 6)
             z += 5
+            if s > 0 and abs(z - 124.6) < 2.6:  # dort steht der Fahrzeugaufzug vor dem Turm (GUEST)
+                continue
             city.turned((s * 33.3, 0.25, z), [(0, 0.55, MARBLE), (0.5, 0.65, GOLD), (0.5, 0.17, LEATHER), (2.0, 0.13, LEATHER)], 6)
             city.turned((s * 33.3, 2.0, z), [(0, 0.2, rgb(40, 118, 88)), (0.6, 1.05, rgb(52, 142, 96)), (1.6, 0.95, rgb(84, 172, 104)), (2.4, 0, rgb(84, 172, 104))], 7)
 
@@ -809,6 +861,8 @@ def city_core():
     global FAR
     city = Plain("cityCore", 0.035)
     ground(city)
+    if not FAR:
+        punch(city, GARAGE_HOLE)
     far, FAR = FAR, False  # Tor und Palast gleichen sich nah und fern, sonst springt die Form beim Heranfahren
     gate(city)
     palace(city)
@@ -824,7 +878,7 @@ def city_core():
             tone, neon = warm[(k + g) % 3] if k % 2 == 0 else deep[(k + g) % 5], (GLOW, PINK, HOT)[seed % 3]
             high = 19 + 7 * noise_at(k, seed) + 4 * (k % 3)
             if kind == "rack":
-                rack(city, 4.6, 4.8, high, tone, neon, seed, lift=s, ramp=-s, roof=("wheel", "pad")[k % 2])
+                rack(city, 4.6, 4.8, high, tone, neon, seed, lift=s, ramp=-s, roof=("wheel", "pad")[k % 2], guest=GUEST[2] if (k, s) == GUEST[:2] else 0)
             elif kind == "step":
                 rack(city, 5.6, 5.0, high + 4, tone, neon, seed, step=3, roof="spire")
             elif kind == "twist":

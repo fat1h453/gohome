@@ -352,3 +352,22 @@ Highway und Stadt werden erst ab dem Sprung gezeichnet, auf dem Platz fehlt die 
 | `Editor/FernPlanet.cs` | Prüfung `FernHolo.Planet` |
 
 Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Die Stadt ist hinter dem Palast bis z = 300 befahrbar.
+
+## Auftrag vom 31.12.2026 · KI-Plan 01 bis 18
+
+| Stelle | Inhalt |
+|---|---|
+| `World/CarErrands` | Alltag der Fahrzeuge: Rundfahrt, fünf Ziele, Flugzeug |
+| `World/Snobs` | arrogante Luxuswagen |
+| `World/IglooPot` | Reiben, Funken, Feuer, Luke, Fisch |
+| `World/LavaCourse` | Boden und Geländer der Lavabahn, Verbrennung |
+| `Story/CourtStrikes` | Froschsprünge, Gitarrenhieb, Uppercut |
+| `Story/TyrePlanet` | drehender Reifenplanet |
+| `Input/LookHold` | Kamera erst nach der Animation |
+| `Audio/PenguinVoice`, `Audio/RichMusic` | erzeugte Pinguinrufe und Stadtmusik |
+| `Player/GearLoss` | Gegenstände weg auf dem Autoplaneten |
+| `UI/Butter` | 120-FPS-Gimmick |
+| `Blender/build_errands.py` | `ErrandModels.bytes` |
+
+Hinkepose (`LimpLegs`) gilt nicht auf dem Motorradsattel; sie überschrieb dort die Sitzbeine.
+

@@ -204,54 +204,54 @@ public sealed partial class Fernlicht
         GardenSpot = new Vector2(20, 150),
         WaiterSpot = new Vector2(-12.5f, 47);
 
-    void Box(ref float a, ref float c, float x0, float z0, float halfX, float halfZ, float round) =>
+    void CityBox(ref float a, ref float c, float x0, float z0, float halfX, float halfZ, float round) =>
         PushOut(ref a, ref c, x0, z0, halfX + round, halfZ + round);
 
     /// <summary>Feste Teile der neuen Orte. high: Höhe über dem Boden in Stadtmaßen.</summary>
     void PlanetSolids(ref float a, ref float c, float high, float round)
     {
         for (int i = 0; i < SignCount; i++)
-            Box(ref a, ref c, SignSpot(i).x, SignSpot(i).y, .2f, .2f, round);
+            CityBox(ref a, ref c, SignSpot(i).x, SignSpot(i).y, .2f, .2f, round);
         if (cfg.cafeOn >= .5f)
-            Box(ref a, ref c, CafeSpot.x, CafeSpot.y, 4, 5, round);
+            CityBox(ref a, ref c, CafeSpot.x, CafeSpot.y, 4, 5, round);
         if (cfg.salonOn >= .5f)
-            Box(ref a, ref c, SalonSpot.x, SalonSpot.y, 4, 5, round);
+            CityBox(ref a, ref c, SalonSpot.x, SalonSpot.y, 4, 5, round);
         if (cfg.cinemaOn >= .5f)
-            Box(ref a, ref c, CinemaSpot.x, CinemaSpot.y, 7.2f, .5f, round);
+            CityBox(ref a, ref c, CinemaSpot.x, CinemaSpot.y, 7.2f, .5f, round);
         if (showClock < 0)
-            Box(ref a, ref c, WaiterSpot.x, WaiterSpot.y, 1.1f, 2.3f, round);
+            CityBox(ref a, ref c, WaiterSpot.x, WaiterSpot.y, 1.1f, 2.3f, round);
         // Der Pokalgarten: nur im Sprung über die Mauer
         if (high < .8f)
         {
             for (int s = -1; s <= 1; s += 2)
             {
-                Box(ref a, ref c, GardenSpot.x, GardenSpot.y + 6 * s, 6.2f, .2f, round);
-                Box(ref a, ref c, GardenSpot.x + 6 * s, GardenSpot.y, .2f, 6, round);
+                CityBox(ref a, ref c, GardenSpot.x, GardenSpot.y + 6 * s, 6.2f, .2f, round);
+                CityBox(ref a, ref c, GardenSpot.x + 6 * s, GardenSpot.y, .2f, 6, round);
             }
         }
-        Box(ref a, ref c, GardenSpot.x, GardenSpot.y, .7f, .7f, round);
+        CityBox(ref a, ref c, GardenSpot.x, GardenSpot.y, .7f, .7f, round);
         // Aufzug: Schacht, Seile an den Seiten, Türsteher
         for (int s = -1; s <= 1; s += 2)
         {
-            Box(ref a, ref c, ShaftSpot.x + 2.45f * s, ShaftSpot.y, .15f, 2.5f, round * .3f);
-            Box(ref a, ref c, ShaftSpot.x + 2.1f * s, RopeSpot.y + 2, .15f, 1.1f, round * .3f);
+            CityBox(ref a, ref c, ShaftSpot.x + 2.45f * s, ShaftSpot.y, .15f, 2.5f, round * .3f);
+            CityBox(ref a, ref c, ShaftSpot.x + 2.1f * s, RopeSpot.y + 2, .15f, 1.1f, round * .3f);
         }
-        Box(ref a, ref c, ShaftSpot.x, ShaftSpot.y + 2.5f, 2.5f, .15f, round * .3f);
+        CityBox(ref a, ref c, ShaftSpot.x, ShaftSpot.y + 2.5f, 2.5f, .15f, round * .3f);
         if (ropeOpen < 1)
-            Box(ref a, ref c, RopeSpot.x, RopeSpot.y + 1, 2.1f, .15f, round);
-        Box(ref a, ref c, RopeSpot.x + 4.2f, RopeSpot.y, 1.3f, 2.2f, round);
+            CityBox(ref a, ref c, RopeSpot.x, RopeSpot.y + 1, 2.1f, .15f, round);
+        CityBox(ref a, ref c, RopeSpot.x + 4.2f, RopeSpot.y, 1.3f, 2.2f, round);
         // Villa-Garagen
         for (int i = 0; i < Villas; i++)
-            Box(ref a, ref c, VillaSpot(i).x, VillaSpot(i).y, 5, 3.5f, round);
+            CityBox(ref a, ref c, VillaSpot(i).x, VillaSpot(i).y, 5, 3.5f, round);
         if (cfg.airDensity > 0)
         {
             var (plane, height, _) = Airliner();
             if (height < 1.5f)
-                Box(ref a, ref c, plane.x, plane.y, 1.6f, 3.5f, round);
+                CityBox(ref a, ref c, plane.x, plane.y, 1.6f, 3.5f, round);
         }
         for (int i = 0; i < Helis; i++)
             if (HeliHigh(i) < 2)
-                Box(ref a, ref c, HeliSpot(i).x, HeliSpot(i).y, 1.4f, 2.6f, round);
+                CityBox(ref a, ref c, HeliSpot(i).x, HeliSpot(i).y, 1.4f, 2.6f, round);
     }
 
     int Villas => Mathf.RoundToInt(3 * Sat(cfg.airDensity));

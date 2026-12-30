@@ -208,6 +208,7 @@ public sealed partial class Fernlicht
             DrawOptions();
         }
         menuTouching = false;
+        DrawButterText();
         if (e.type != EventType.Used)
             e.mousePosition = mouse;
     }
@@ -319,7 +320,9 @@ public sealed partial class Fernlicht
         DrawMenuMesh(menuMesh);
         DrawMonitors(shown);
         DrawDial(shown);
-        DrawFloatingHand();
+        if (butterClock < 0 || butterClock > cfg.butterTime)
+            DrawFloatingHand();
+        DrawButter();
     }
 
     void DrawMenuMesh(Mesh mesh) =>

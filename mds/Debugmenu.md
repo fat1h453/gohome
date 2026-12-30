@@ -4564,3 +4564,28 @@ Erdzoom und Sicht auf die Erde stehen bei **Sky**, alles andere auf den vorhande
 | `bouncer.ok` | Character. I like it. Go on up. |
 
 Entfallen: „Speed per gear“ (der Motor hat keine Gänge mehr) und „One push step takes“ (die Schritte folgen jetzt dem Weg).
+
+## KI-Plan 01 bis 18 (31.12.2026)
+
+| Seite | Regler und Knöpfe | Punkt |
+|---|---|---|
+| Cam | Delay until camera is free | 01 |
+| Rooster | Volume, Pitch, Offset to sunrise (Spielminuten); Crow now, Jump to just before sunrise. Die früheren Regler Helligkeit, Anzahl und Pause entfallen | 02 |
+| Day | Sunrise at (1 bis 11 Uhr), Sunset at (13 bis 23 Uhr) | 03 |
+| Menu Dial | Middle/Ring/Little finger bend, Thumb position, Finger distance to screen, Suction cup turn | 04 |
+| Butter | Spreading time, Strokes, Text shown for, Volume, Plate size; Play gimmick | 05 |
+| Cook Pot | Rubbing: Takt, Strichlänge, Funken, Lautstärke, Hörweite; Strokes until the flame, Glimmen bis Kochfeuer, Fire size, Hatch time, Fish flight time/height, Sizzling time/volume; Cook the fish now. Flint swing, Abstand beim Schlag und Abklingen entfallen | 06 |
+| Yard Play | Car planet takes all items (suit stays) | 07 |
+| Lava Slide | Burn damage per second, Delay before burning, Burn sound volume | 08 |
+| Castle Fight | Frog: hop length/height/pause, swing speed, hit volume; Uppercut: flight height, flight time, bat crack volume | 09, 10 |
+| Penguin Voice | Lautstärke und Tonhöhe je Anlass (Talk, Agony, Awe, Gasp, Groan, Sigh, Strain, Snore), je ein Testknopf | 11 |
+| Yard Bike / Bikes | Rider hip above the seat | 12, 18 |
+| Rider Pose | Inuit: Flossen, Ellbogen, Beine; Hüfte beim Schieben und im Halt, Winkel der Pose; Free, Sit, Lean left, Lean right, Push | 12, 18 |
+| Car Life | Vehicles, Häufigkeit je Ziel, Aufenthalt, Fahr-, Aufzug-, Flugtempo, Gesprächstakt, Lautstärken; Force je Ziel, Force take-off | 13 |
+| Snobs | Eyelids, slant, raised front, Blickabstand, Wegdrehen, Spruchtakt, Lautstärke | 14 |
+| Highway | Rich city music: fade in, fade out; Rich city area begins (Lautstärke: City music volume) | 15 |
+| Yard Play | Yard ambience fade in from touchdown | 16 |
+| Tyre Planet | Spin speed, Glint size, Glints per second, Turned towards you | 17 |
+
+Neue Texte unter Texts: `story.lavaBurn`, `snob.0` bis `snob.3`, `butter.smooth`.
+

@@ -12,13 +12,15 @@ public sealed partial class Fernlicht
     Material yardRainMaterial;
     AudioSource yardRainSound;
 
-    bool YardGloom => InYard && bike < Bike.Jump;
+    // Das Ambiente beginnt mit dem ersten Aufsetzen der Zelle, nicht erst nach der Landeszene
+    bool YardGloom =>
+        InYard && bike < Bike.Jump || courtScene == SkidScene || courtScene == RescueScene || courtScene == FinalScene;
 
     /// <summary>Einmal je Bild: Wetterübergang, Shaderwerte und Prasseln.</summary>
     void MixYardWeather(float dt)
     {
         // Beim Sprung über den Zaun reißt es in weniger als einer Sekunde auf
-        yardSoak = Mathf.MoveTowards(yardSoak, YardGloom ? 1 : 0, dt * (YardGloom ? .5f : 1.4f));
+        yardSoak = Mathf.MoveTowards(yardSoak, YardGloom ? 1 : 0, dt * (YardGloom ? 1 / Max(.1f, cfg.yardFadeIn) : 1.4f));
         cityGlow = Mathf.MoveTowards(cityGlow, InYard && bike == Bike.City ? 1 : 0, dt * .5f);
         Shader.SetGlobalFloat("_Gloom", yardSoak * cfg.yardGrey);
         Shader.SetGlobalFloat("_Haze", yardSoak * cfg.yardHaze);

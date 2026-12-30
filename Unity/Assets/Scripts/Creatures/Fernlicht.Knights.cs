@@ -66,6 +66,7 @@ public sealed partial class Fernlicht
         public Vector3 leapFrom;
         public Vector3 counterAim;
         public float settle; // gleitet nach der Rückkehr in die Übung zurück, 1 bis 0
+        public float hop; // Takt der Froschsprünge, 0 = steht
     }
 
     static readonly Vector2 MagpieSpot = new Vector2(-2.35f, KeepZ - 4.35f); // rechts neben dem König, von ihm aus

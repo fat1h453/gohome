@@ -182,7 +182,7 @@ public sealed partial class Fernlicht
         {
             case CounterReel:
                 // Zwei Schritte zurück, dann fester Stand
-                StepFolk(f, toFigure + 3.1415927f, 1.7f * Sat(1 - t * 3), dt);
+                StepFolk(f, toFigure + 3.1415927f, f.kind == FolkFrog ? HopPace(f, t < .2f, dt) : 1.7f * Sat(1 - t * 3), dt);
                 f.dir += Delta(toFigure - f.dir) * Sat(dt * 9);
                 if (t > (Dashes(f) ? cfg.counterReel : .5f))
                 {
@@ -193,6 +193,19 @@ public sealed partial class Fernlicht
                 break;
             case CounterClose:
                 f.dir += Delta(toFigure - f.dir) * Sat(dt * 8);
+                if (f.kind == FolkFrog)
+                {
+                    float hop = HopPace(f, near > StrikeFrom(f), dt);
+                    StepFolk(f, f.dir, Min(hop, Max(0, near - .9f) / dt), dt);
+                    if (f.hop <= 0 || t > Max(5, cfg.counterChase))
+                    {
+                        SetCounter(f, CounterStrike);
+                        f.hop = 0;
+                        f.counterAim = new Vector3(x, y, z);
+                        f.leapFrom = f.at;
+                    }
+                    break;
+                }
                 if (near > StrikeFrom(f) || f.kind == FolkBuffalo && Blocked(f.at))
                     speed = Dashes(f) ? cfg.counterDash : cfg.counterPace;
                 if (Dashes(f) && speed > 0 && Whole(t * 40) != Whole((t - dt) * 40))
@@ -213,9 +226,13 @@ public sealed partial class Fernlicht
                     TickSalto(f, t);
                 else if (f.kind == FolkBuffalo)
                     TickDoubleShot(f, t, toFigure, dt);
+                else if (f.kind == FolkFrog)
+                    TickGuitar(f, toFigure, dt);
+                else if (f.kind == FolkBadger)
+                    TickUpper(f, toFigure, dt);
                 else
                     TickSlap(f, t, toFigure, dt);
-                if (t >= StrikeSeconds(f))
+                if (t >= StrikeSeconds(f) / (f.kind == FolkFrog ? cfg.frogSwing : 1))
                     SetCounter(f, CounterReturn);
                 break;
             case CounterReturn:
@@ -224,7 +241,7 @@ public sealed partial class Fernlicht
                     c = f.counterHome.z - f.at.z,
                     far = Dist(a, c);
                 // Streifengänger setzen ihren Weg von hier aus fort, die anderen gehen an ihren Platz zurück
-                if (f.role == RoleStroll || far < .3f || t > 12)
+                if (f.role == RoleStroll || far < .3f && f.hop <= 0 || t > 20)
                 {
                     f.counter = CounterNone;
                     f.settle = 1;
@@ -234,6 +251,11 @@ public sealed partial class Fernlicht
                 }
                 float home = Atan2(a, c);
                 f.dir += Delta(home - f.dir) * Sat(dt * 5);
+                if (f.kind == FolkFrog)
+                {
+                    StepFolk(f, f.dir, Min(HopPace(f, far >= .3f, dt), far / dt), dt);
+                    break;
+                }
                 speed = 1.4f * Sat(1.3f - Abs(Delta(home - f.dir)));
                 StepFolk(f, f.dir, speed, dt);
                 break;
@@ -325,11 +347,7 @@ public sealed partial class Fernlicht
         slapped = clock;
         // Die Hand kommt von links nach rechts aus Sicht des Fuchses
         var side = new Vector3(Cos(f.dir), 0, -Sin(f.dir));
-        float damage =
-            f.kind == FolkFrog ? cfg.counterFrog
-            : f.kind == FolkBadger ? cfg.counterBadger
-            : cfg.counterFox;
-        Smack(f, damage, side, 2.4f, 0);
+        Smack(f, cfg.counterFox, side, 2.4f, 0);
     }
 
     float slapped = -9; // Spieluhr der letzten Ohrfeige
@@ -372,6 +390,8 @@ public sealed partial class Fernlicht
     void CounterBody(Folk f, ref float jump, ref float flip, ref float lean)
     {
         float t = f.counterTime;
+        if (f.kind == FolkFrog || f.kind == FolkBadger)
+            return; // eigene Haltung, siehe StrikePose
         if (f.counter == CounterReel)
         {
             lean -= .5f * Sin(Sat(t / .5f) * 3.1415927f);
@@ -408,6 +428,11 @@ public sealed partial class Fernlicht
         float t = f.counterTime;
         if (f.counter == CounterNone || f.counter == CounterReturn)
             return;
+        if (f.kind == FolkFrog || f.kind == FolkBadger)
+        {
+            StrikeHands(f, s, ref hand, ref point);
+            return;
+        }
         bool strikes = f.counter == CounterStrike;
         if (f.kind == FolkLizard)
         {

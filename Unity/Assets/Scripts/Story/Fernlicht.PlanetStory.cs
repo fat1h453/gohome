@@ -90,6 +90,8 @@ public sealed partial class Fernlicht
             lookLift = Lerp(lookLift, 0, k);
         }
         riderLean = Lerp(riderLean, bikeLean, Ease(cfg.rideLag, dt));
+        float down = bikePushing ? cfg.ridePushDrop : Abs(bikeSpeed) < .4f && !bikeAir && !BikeBurns ? cfg.rideHaltDrop : 0;
+        riderDrop = Lerp(riderDrop, down, Ease(7, dt));
         jumpCool -= dt;
         barrierShake = Max(0, barrierShake - dt);
         if (barrierClock >= 0)

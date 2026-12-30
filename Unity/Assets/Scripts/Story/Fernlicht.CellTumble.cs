@@ -228,7 +228,7 @@ public sealed partial class Fernlicht
         float far = globe.magnitude,
             near = Min(far, 270);
         Vector3 place = eye + globe * (near / far);
-        Obj("roadGlobe", place.x, place.y, place.z, .3f + .05f * t, 74 * near / far);
+        DrawTyrePlanet(place, 74 * near / far);
         float stretch = mild ? .15f : cfg.starLength * (1 + 9 * hyper + 3 * path);
         for (int i = 0; i < Whole(cfg.starStreaks); i++)
         {

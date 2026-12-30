@@ -135,7 +135,9 @@ public sealed partial class Fernlicht
         string call = (i == 0 ? "hero" : "friend") + kind;
         if (!clips.ContainsKey(call) || cfg.cineVoice <= 0)
             return;
-        foley.PlayOneShot(clips[call], .7f * cfg.cineVoice);
+        float loud = .7f * cfg.cineVoice;
+        AudioClip voice = Voiced(call, clips[call], ref loud);
+        foley.PlayOneShot(voice, loud);
         float open = .7f * CallLength(call);
         if (story == StoryFlight)
             voiceHold = open;

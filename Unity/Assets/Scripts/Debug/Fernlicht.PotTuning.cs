@@ -31,15 +31,20 @@ public sealed partial class Fernlicht
         public float potSize = 1;
         public float potDisplayHigh = .7f; // Display über dem Drehpunkt des Topfs (m)
 
-        public float flintBeat = .9f; // Takt: Zeit von Schlag zu Schlag (s)
+        public float flintBeat = .9f; // Takt: ein Hin und Her (s)
         public float flintDrop = .5f; // Feuersteine unter dem Topf (m)
-        public float flintGap = .28f; // weitester Abstand je Stein von der Mitte (m)
-        public float flintTouch = .07f; // Abstand je Stein beim Schlag (m)
+        public float flintGap = .05f; // Länge des Strichs je Stein (m)
         public float flintSparks = 9;
         public float flintVolume = .45f;
         public float flintHear = 14; // hörbar bis (m)
+        public float flintToFire = 6; // Striche bis zur Flamme
+        public float fireGrow = 2.5f; // s vom Glimmen zum Kochfeuer
         public float potFlame = .45f; // Größe des Feuers, 0 = aus
-        public float potFlareFade = .45f; // so lange klingt der Ausbruch ab (s)
+        public float potLidTime = .6f; // Luke auf und zu (s)
+        public float fishTime = 1.1f; // Flug des Fischs (s)
+        public float fishHigh = 1.1f; // Bogenhöhe (m)
+        public float sizzleTime = 6;
+        public float sizzleVolume = .8f;
     }
 
     IEnumerable<Tool> PotTools()
@@ -69,14 +74,20 @@ public sealed partial class Fernlicht
         yield return Cfg("Cook Pot", nameof(Tuning.potTurn), "Turn", "°", -180, 180);
         yield return Cfg("Cook Pot", nameof(Tuning.potSize), "Size", "x", .4f, 2.5f);
         yield return Cfg("Cook Pot", nameof(Tuning.potDisplayHigh), "Display height", "m", 0, 2);
-        yield return Cfg("Cook Pot", nameof(Tuning.flintBeat), "Flint beat", "s", .3f, 3);
-        yield return Cfg("Cook Pot", nameof(Tuning.flintDrop), "Flints below the pot", "m", .1f, 1.5f);
-        yield return Cfg("Cook Pot", nameof(Tuning.flintGap), "Flint swing", "m", .05f, 1);
-        yield return Cfg("Cook Pot", nameof(Tuning.flintTouch), "Flint distance on strike", "m", 0, .3f);
-        yield return Cfg("Cook Pot", nameof(Tuning.flintSparks), "Sparks per strike", "", 0, 30, whole: true);
-        yield return Cfg("Cook Pot", nameof(Tuning.flintVolume), "Strike volume", "x", 0, 1.5f);
-        yield return Cfg("Cook Pot", nameof(Tuning.flintHear), "Strikes audible up to", "m", 0, 40);
-        yield return Cfg("Cook Pot", nameof(Tuning.potFlame), "Fire size", "x", 0, 2);
-        yield return Cfg("Cook Pot", nameof(Tuning.potFlareFade), "Fire burst fades in", "s", .05f, 2);
+        const string pot = "Cook Pot";
+        yield return Cfg(pot, nameof(Tuning.flintBeat), "Rubbing: one back and forth", "s", .3f, 3);
+        yield return Cfg(pot, nameof(Tuning.flintDrop), "Flints below the pot", "m", .1f, 1.5f);
+        yield return Cfg(pot, nameof(Tuning.flintGap), "Rubbing stroke length", "m", .01f, .1f);
+        yield return Cfg(pot, nameof(Tuning.flintSparks), "Sparks per stroke", "", 0, 30, whole: true);
+        yield return Cfg(pot, nameof(Tuning.flintVolume), "Rubbing volume", "x", 0, 1.5f);
+        yield return Cfg(pot, nameof(Tuning.flintHear), "Rubbing audible up to", "m", 0, 40);
+        yield return Cfg(pot, nameof(Tuning.flintToFire), "Strokes until the flame", "", 1, 30, whole: true);
+        yield return Cfg(pot, nameof(Tuning.fireGrow), "From embers to cook fire", "s", .2f, 10);
+        yield return Cfg(pot, nameof(Tuning.potFlame), "Fire size", "x", 0, 2);
+        yield return Cfg(pot, nameof(Tuning.potLidTime), "Hatch speed (time)", "s", .1f, 3);
+        yield return Cfg(pot, nameof(Tuning.fishTime), "Fish flight time", "s", .2f, 4);
+        yield return Cfg(pot, nameof(Tuning.fishHigh), "Fish flight height", "m", 0, 3);
+        yield return Cfg(pot, nameof(Tuning.sizzleTime), "Sizzling time", "s", 1, 30);
+        yield return Cfg(pot, nameof(Tuning.sizzleVolume), "Sizzle volume", "x", 0, 1.5f);
     }
 }

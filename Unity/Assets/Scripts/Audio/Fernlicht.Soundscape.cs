@@ -164,6 +164,7 @@ public sealed partial class Fernlicht
     {
         if (!clips.TryGetValue(id, out AudioClip clip))
             return;
+        clip = Voiced(id, clip, ref volume);
         if (!soundscapeReady)
             PrepareSoundscape();
         var place = new Vector3(a, b, c);

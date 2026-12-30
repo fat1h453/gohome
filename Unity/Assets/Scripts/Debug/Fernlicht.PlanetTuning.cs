@@ -26,6 +26,7 @@ public sealed partial class Fernlicht
         public float rideLag = 9f;
         public float rideSeatUp = 0f;
         public float friendSeatUp = 0f;
+        public float rideHipUp = .08f; // Gesäß über dem Sitzpunkt (m)
 
         // 06 Motorklang
         public float humBase = .75f;
@@ -125,6 +126,7 @@ public sealed partial class Fernlicht
         yield return T(Bikes, nameof(Tuning.rideBarAngle), "Handlebar turns", "°", 0, 45);
         yield return T(Bikes, nameof(Tuning.rideTurn), "Riders steer along", "x", 0, 2);
         yield return T(Bikes, nameof(Tuning.rideLag), "Riders follow the lean", "1/s", 2, 30);
+        yield return T(Bikes, nameof(Tuning.rideHipUp), "Rider hip above the seat", "m", -.2f, .35f);
         yield return T(Bikes, nameof(Tuning.rideSeatUp), "Rider seat offset", "m", -.2f, .3f);
         yield return T(Bikes, nameof(Tuning.friendSeatUp), "Passenger seat offset", "m", -.2f, .3f);
         yield return T(Bikes, nameof(Tuning.humBase), "Engine: base pitch", "x", .3f, 1.5f);

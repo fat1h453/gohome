@@ -91,7 +91,9 @@ public sealed partial class Fernlicht
             TickCourt(dt);
             return true;
         }
+        if (AfterCrash && cfg.yardStrip > .5f) LoseGear();
         if (InYard) TickYard(dt);
+        if (InYard && OnBikeSeat) HoldRidePose(dt);
         if (InYard && OnBikeSeat)
         {
             jump=use=tap=shoot=false;

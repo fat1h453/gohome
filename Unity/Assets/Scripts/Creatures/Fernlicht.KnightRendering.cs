@@ -76,6 +76,11 @@ public sealed partial class Fernlicht
             lean += .09f; // mächtiger Nacken, der Kopf hängt etwas vor
         CourtBody(f, busy, ref jump, ref lean);
         CounterBody(f, ref jump, ref flip, ref lean);
+        float crouched = 0;
+        if (f.kind == FolkFrog)
+            HopPose(f, ref jump, ref crouched);
+        StrikePose(f, ref jump, ref crouched, ref lean);
+        drop += crouched;
         if (f.kind == FolkQueen && Offering)
             lean += .33f*Sin(Mathf.PI*Sat(courtClock/GemTransfer));
         Matrix4x4 ground = Matrix4x4.TRS(
@@ -217,7 +222,18 @@ public sealed partial class Fernlicht
                 DrawBirdExtras(f, pelvis, lean + bow, t, cycle, moving);
                 break;
             case FolkFrog:
-                DrawLute(f, pelvis);
+                if (f.counter == CounterStrike)
+                {
+                    var (grip, to, part) = GuitarSwing(f);
+                    parent = pelvis * Matrix4x4.TRS(
+                        Vector3.Lerp(new Vector3(.05f, .17f, .27f), grip + to * .32f, part),
+                        Quaternion.Slerp(Quaternion.Euler(0, 0, 154), Quaternion.FromToRotation(Vector3.up, to), part),
+                        Vector3.one
+                    );
+                    Put("froLute", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+                }
+                else
+                    DrawLute(f, pelvis);
                 break;
             case FolkBadger:
                 Piece(

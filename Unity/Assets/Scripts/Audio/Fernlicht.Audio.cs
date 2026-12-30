@@ -159,6 +159,8 @@ public sealed partial class Fernlicht
     {
         if (!clips.TryGetValue(id, out var clip))
             return;
+        if (id != "snore") // das Schnarchen ohne Ort gehört der Figur beim Verabschieden
+            clip = Voiced(id, clip, ref volume);
         DuckFor(id, clip);
         if (bodyClips.Contains(id))
             foley.PlayOneShot(clip, volume * .52f);

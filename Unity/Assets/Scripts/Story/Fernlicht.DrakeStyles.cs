@@ -70,6 +70,7 @@ public sealed partial class Fernlicht
     /// <summary>Modelle, deren Farben zur Laufzeit gelesen werden und deshalb im Arbeitsspeicher bleiben.</summary>
     static bool Repainted(string id) =>
         id == "lizBlade"
+        || id is "erButter" or "erButterSoft" // werden beim Streichen ineinander überblendet
         || id is "bikeDirt" or "bikeDirtSteer" or "bikeDirtWheel" // je nach Stärke wird nur ein Teil gezeichnet
         || id is "glowBugLamp" or "badBlade" // je Farbe eine Kopie, siehe TintedCopy
         || id is "brainGlass" or "ufoLidGlass"
