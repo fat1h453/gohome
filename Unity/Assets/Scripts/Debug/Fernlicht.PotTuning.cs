@@ -13,8 +13,8 @@ public sealed partial class Fernlicht
         public float acheTime = 3.2f; // so lange hält er sich beim Knurren den Bauch (s)
         public float acheHunch = .2f; // dabei krümmt er sich zusätzlich (rad)
         public float acheRub = 6; // Tempo, mit dem die Hand reibt
-        public float acheHandHigh = .13f; // Platz der Hand am Bauch: Höhe (m)
-        public float acheHandFront = .24f; // und Abstand nach vorne (m)
+        public float acheHandHigh = .08f; // Platz der Hand am Bauch: Höhe (m)
+        public float acheHandFront = .35f; // und Abstand nach vorne (m)
 
         public float laserVolume = .75f; // Laserschuss des Inuit
         public float laserPitch = 1; // Tonhöhe

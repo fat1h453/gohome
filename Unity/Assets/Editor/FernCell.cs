@@ -392,7 +392,7 @@ public static partial class FernGear
                     Matrix4x4 inside = Matrix4x4.TRS((Vector3)Get("podCentre"), (Quaternion)Get("podTurn"), Vector3.one * (float)Property("PodScale")).inverse;
                     foreach (var (id, place, hero) in DrawnNow())
                     {
-                        bool inuit = id is "body2" or "head2" or "upper2" or "fore2" or "thigh2" or "shin2";
+                        bool inuit = id is "body2" or "belly2" or "beak2" or "head2" or "upper2" or "fore2" or "thigh2" or "shin2";
                         if (!hero && !inuit || !(meshes[id] is Mesh mesh))
                             continue;
                         if (!cornersOf.TryGetValue(id, out Vector3[] own))

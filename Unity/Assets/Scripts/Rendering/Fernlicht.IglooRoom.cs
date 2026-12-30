@@ -101,25 +101,4 @@ public sealed partial class Fernlicht
         arms[1].spread.Aim(.22f, sit * talk);
         headNod.goal += .05f * nodding * sit * Sat(Sin(clock * 1.3f)) * Sin(clock * 6);
     }
-
-    /// <summary>Beine des Inuit: stehen, gehen oder sitzen. hip ist die Höhe seiner Hüfte in der Welt.</summary>
-    void DrawInuitLegs()
-    {
-        float sit = Curve(hostSeat);
-        for (int s = -1; s <= 1; s += 2)
-        {
-            float beat = hostStride + (s > 0 ? 0 : 3.1415927f),
-                thigh = Lerp(-.078f - .42f * Sin(beat) * hostPace, -1.42f, sit),
-                shin = Lerp(.075f + .7f * Max(0, Cos(beat)) * hostPace, .02f, sit) + thigh * (1 - sit) * hostPace * .5f;
-            float apart = 0;
-            if (inPodNpc)
-                KickLegs(true, s, ref thigh, ref shin, ref apart);
-            Part("thigh2", .127f * s, -.051f, 0, thigh, 0);
-            Part("shin2", .127f * s, -.051f - .413f * Cos(thigh), -.413f * Sin(thigh), shin, 0);
-        }
-    }
-
-    /// <summary>Höhe der Hüfte des Inuit über dem Boden.</summary>
-    float InuitHip() =>
-        Lerp(.911f - .02f * hostPace * Abs(Cos(hostStride)), .53f, Curve(hostSeat));
 }

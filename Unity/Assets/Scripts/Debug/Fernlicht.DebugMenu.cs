@@ -122,6 +122,7 @@ public sealed partial class Fernlicht
         "Menu Dial",
         "Sky",
         "Rooster",
+        "Penguin",
         "Yard Bike",
         "Bike Physics",
         "Highway",
@@ -147,7 +148,7 @@ public sealed partial class Fernlicht
             "Animals",
             new[]
             {
-                PageWildlife, PageAnimals, PageGuard, "Kangaroo", "Kangaroo Rope", "Kangaroo Boxing",
+                PageWildlife, PageAnimals, PageGuard, "Penguin", "Kangaroo", "Kangaroo Rope", "Kangaroo Boxing",
                 "Snail Reverse", "Dragonfly", "Panic", "Panic Faces",
             }
         ),

@@ -641,7 +641,7 @@ public sealed partial class Fernlicht
         float face = friendWalks ? Atan2(goal.x - friendAt.x, goal.z - friendAt.z) : Atan2(spot.x - friendAt.x, spot.z - friendAt.z);
         friendDir += Delta(face - friendDir) * Sat(dt * 8);
         friendPace = Lerp(friendPace, friendWalks ? Sat(speed / 3.2f) : 0, dt * 9);
-        friendStride += dt * (friendWalks ? GaitRate(speed) : 0);
+        friendStride += dt * (friendWalks ? PenguinRate(speed, friendPace) : 0);
         friendTrail.Clear();
         return true;
     }

@@ -1,10 +1,14 @@
-"""Der Inuit: Funker und Mechaniker am Iglu, gebaut mit dem Formenbaukasten der Spielfigur (hero_forms.py).
+"""Der Inuit: ein Pinguin auf zwei Beinen, Funker und Mechaniker am Iglu, gebaut mit dem Formenbaukasten der Spielfigur
+(hero_forms.py).
 
-Aufruf ueber build_structures.py, die Modelle liegen in StructureModels.bytes. Erscheinung wie bisher: blauer Parka
-mit Pelzkragen und Webborte, Kamik-Stiefel, Schneebrille mit Sehschlitz auf der Kapuze, beheizter Rucksack.
-Drehpunkte und Masse passen zu DrawInuit (Fernlicht.PersonRendering.cs), DrawInuitLegs (Fernlicht.IglooRoom.cs) und
-DrawCaptive (Fernlicht.InuitCell.cs): Oberarm .297, Unterarm .285 bis zur Faust, Oberschenkel .413, Sohle bei -.45.
-panicMask und panicMouth liegen vor dem Gesicht, deshalb darf es an Augen und Mund nicht weiter vorstehen.
+Aufruf ueber build_structures.py, die Modelle liegen in StructureModels.bytes. Kleidung wie immer: blauer Parka mit
+Pelzkragen und Webborte, Kamik-Schaefte, Schneebrille mit Sehschlitz auf der Kapuze, beheizter Rucksack. Darin steckt ein
+runder Pinguin mit Schnabel, Flossen und orangen Schwimmfuessen.
+Drehpunkte und Masse passen zu DrawInuit (Fernlicht.PersonRendering.cs), Fernlicht.PenguinWalk.cs und DrawCaptive
+(Fernlicht.InuitCell.cs): Oberarm .297, Unterarm .285 bis zur Flossenmitte, Oberschenkel .413, Sohle bei -.45.
+belly2 ist der untere Bauch samt Saum, Ursprung bei y = -.16 des Koerpers: Im Sitzen staucht ihn Unity zusammen.
+beak2 ist der Unterschnabel, Ursprung im Kiefergelenk JAW des Kopfs: Er klappt beim Reden und Schreien auf.
+panicMask liegt vor dem Gesicht, deshalb darf es an den Augen nicht weiter vorstehen.
 Farben 0 bis 255 ohne Alphawert: 41 und 82 wuerden Haut- und Haarfarbe der Spielfigur annehmen.
 """
 from hero_forms import *
@@ -19,6 +23,10 @@ PANT,PANTD=(61,69,92),(48,56,76)
 BOOT,BOOTD=(194,168,133),(166,138,104)
 TEAL,COPPER,COPPERD,BRASS=(41,107,128),(189,110,61),(115,64,46),(199,143,64)
 DARK,HOT,AMBER,CYAN=(26,31,43),(255,237,92),(255,227,135),(107,255,240)
+INK,INKD,INKL=(38,42,58),(24,27,40),(66,74,96)  # dunkles Gefieder
+DOWN,DOWND=(240,240,234),(204,212,220)  # helles Gefieder
+GOLD,BEAK,BEAKD,BEAKL=(248,186,62),(240,138,38),(186,88,26),(255,176,84)
+JAW=(0,-.066,.118)  # Kiefergelenk, siehe BeakJoint in Fernlicht.PenguinWalk.cs
 BONE,BONED=(230,214,178),(189,168,135)
 SMOOTH=lambda c:(*c,255)  # vier Werte schalten in Body.wrap die Knitterfalten ab
 
@@ -71,25 +79,23 @@ def strip(m,B,w,y0,y1,lift,col,k=16):
 
 
 def coat():
-    B=Body([(-.262,.283,.223,.223,0,0),(-.18,.280,.222,.222,0,0),(-.08,.270,.214,.214,0,0),(.06,.260,.204,.204,0,0),(.20,.264,.203,.203,0,0),
-            (.34,.270,.198,.198,0,0),(.46,.254,.180,.186,0,-.004),(.55,.202,.150,.166,0,-.008),(.62,.135,.117,.135,0,-.010)],.90)
+    # Tropfenform: unten breit, oben ohne Hals in den Kopf
+    B=Body([(-.62,.215,.205,.190,0,0),(-.54,.278,.272,.250,0,0),(-.44,.322,.318,.282,0,0),(-.32,.345,.340,.294,0,0),(-.16,.345,.338,.285,0,0),(0,.328,.312,.266,0,0),(.14,.305,.272,.244,0,0),
+            (.27,.288,.234,.226,0,0),(.39,.270,.202,.206,0,0),(.48,.246,.180,.190,0,-.004),(.55,.202,.152,.168,0,-.008),(.62,.135,.117,.135,0,-.010)],.94)
     B.puff,B.crease=.8,.0045
     return B
 def body():
     m=Mo("body2");B=coat()
-    # Schoss, Webborte zwischen zwei ockerfarbenen Litzen, Leib, helle Schulterpasse
-    B.wrap(m,-.262,-.180,PARKAD,.005,0,84,5,(1,0))
-    braid(m,B,-.178,-.094,18,RED,CREAM,.004,96)
-    for y in(-.180,-.092):B.ring(m,y,.0095,OCHRE,.005,84,7)
-    B.wrap(m,-.092,.105,lambda j,i,p:mx(PARKAD,PARKA,min(1,(p[1]+.10)/.16)),.008,0,84,9)
+    # Leib, helle Schulterpasse. Schoss und Saum stehen in belly()
+    B.wrap(m,-.17,-.035,lambda j,i,p:mx(PARKAD,PARKA,.55),.009,0,84,7,(1,0),sharp=.45)
+    B.wrap(m,-.035,.105,lambda j,i,p:mx(PARKAD,PARKA,min(1,(p[1]+.10)/.16)),.009,0,84,8,sharp=.45)
     for a,b in((.125,.235),(.235,.348),(.348,.462)):B.wrap(m,a,b,lambda j,i,p:mx(PARKA,PARKAD,.22 if j in(0,7) else 0),.010,0,84,7,sharp=.45)
     B.wrap(m,.462,.622,lambda j,i,p:PARKAL,.012,.001,84,9,(0,1),sharp=.45)
     B.ring(m,.462,.0055,OCHRE,.003,84)
-    fur(m,ring_of(B,-.246,.014,34),.034,seed=11,lay=(0,-.35,0))
     # Blende mit Knebelverschluessen
-    strip(m,B,.078,-.045,.462,.0185,PARKAL)
-    for s in(-1,1):B.line(m,[(s*.115,-.035),(s*.115,.205),(s*.120,.45)],.0020,mx(PARKAL,CREAM,.35),.0200,6,5)
-    for y in(.015,.205,.300,.395):
+    strip(m,B,.078,-.165,.462,.0185,PARKAL)
+    for s in(-1,1):B.line(m,[(s*.115,-.155),(s*.115,.205),(s*.120,.45)],.0020,mx(PARKAL,CREAM,.35),.0200,6,5)
+    for y in(-.110,.005,.205,.300,.395):
         c=V(B.at(0,y,.026))
         for s in(-1,1):m.tube([c+V((s*.050,0,-.010)),c+V((s*.030,.007,.001)),c+V((s*.008,0,.003)),c+V((s*.030,-.007,.001)),c+V((s*.050,0,-.010))],.0032,LEAD,6)
         m.tube([c+V((-.032,0,.002)),c+V((0,0,.004)),c+V((.032,0,.002))],lambda t:.0060+.0050*sin(pi*t),CREAM,9)
@@ -109,6 +115,30 @@ def body():
     # Pelzkragen, darauf sitzt der Kopf. Vorn liegt er tiefer, sonst stechen Bueschel durch den Kinnbart
     fur(m,[(.166*sin(tau*i/32),.578-.020*cos(tau*i/32)-.030*max(0,cos(tau*i/32))**3,.166*cos(tau*i/32)) for i in range(32)],.056,seed=12,lay=(0,-.15,0),rows=3)
     return finish(m,1)
+
+
+def belly():
+    """Unterer Bauch: Schoss des Parkas, Webborte, Pelzsaum, darunter Bauchfedern und hinten die Schwanzfedern"""
+    m=Mo("belly2");B=coat()
+    B.wrap(m,-.36,-.150,lambda j,i,p:mx(PARKAD,PARKA,.45),.010,.001,84,9,(0,1),sharp=.45)
+    B.wrap(m,-.500,-.450,PARKAD,.005,0,84,4)
+    braid(m,B,-.448,-.364,20,RED,CREAM,.004,96)
+    for y in(-.450,-.362):B.ring(m,y,.0095,OCHRE,.005,84,7)
+    fur(m,ring_of(B,-.496,.012,38),.036,seed=11,lay=(0,-.35,0))
+    # Bauchfedern schauen unter dem Saum hervor, vorne hell, hinten dunkel
+    side=lambda p:max(0,min(1,.5+p[2]*7))
+    B.wrap(m,-.612,-.480,lambda j,i,p:mx(INK,DOWN,side(p)),.012,-.012,60,8,(1,0),sharp=.5)
+    rng=random.Random(4)
+    for r,(y,n) in enumerate(((-.520,26),(-.558,22),(-.590,16))):
+        for i in range(n):
+            a=tau*(i+.5*(r%2))/n;p=V(B.at(a,y,-.004));o=V((sin(a),0,cos(a)));l=rng.uniform(.040,.058)
+            c=mx(mx(INK,INKL,.3*(i%3==0)),mx(DOWN,DOWND,.6*(i%2)),side(p))
+            m.tube([p,p+o*.012+V((0,-l*.5,0)),p+o*.004+V((0,-l,0))],lambda t:.017*(1-.80*t*t),c,7,.5,up=tuple(o))
+    # Schwanz
+    for k in range(5):
+        x=(k-2)*.052;p=V((x,-.470+.012*abs(k-2),-.262));m.tube(smooth([p,p+V((x*.35,-.050,-.075)),p+V((x*.7,-.075+.014*abs(k-2),-.150+.022*abs(k-2)))],3),lambda t:.034*(1-.72*t**1.6),mx(INK,INKL,.25*(k%2)),9,.42,up=(0,1,0))
+    m.v=[(x,y+.16,z) for x,y,z in m.v]
+    return finish(m,2)
 
 
 # --- Kopf ---
@@ -141,15 +171,18 @@ def head(name="head2",sad=False,hungry=False):
         if k:m.tube([hood(tau*i/N,a,.002) for i in range(N)],.0030,PARKAD,6,closed=True)
     for q in(-1,1):m.tube([hood(q*.205,z,.008) for z in(-.31,-.28,-.23,-.17,-.10,-.03,.05)],.0024,mx(PARKAL,CREAM,.3),6)
     m.tube([hood(0,.045-.372*i/20,.007) for i in range(21)]+[(0,.105,-.341),(0,.075,-.343)],.0105,OCHRE,9)
-    # Gesicht
-    n=52;R=[1,.985,.955,.91,.85,.77,.68,.59,.50,.41,.32,.23,.14,.06,.004]
+    # Gesicht: dunkle Haube mit Spitze zwischen den Augen, helle Wangen, goldene Schlaefenflecken
+    n=64;R=[1,.985,.955,.91,.86,.80,.73,.66,.59,.52,.45,.38,.31,.24,.17,.10,.004]
     def tint(j,i,p):
-        x,y,z=p;b=exp(-((abs(x)-.116)**2/.0014+(y+.062)**2/.0009));c=mx(SKIN,WARM,.30*max(0,min(1,(-.07-y)/.10)))
-        c=mx(c,(212,104,86),(.45 if sad else .95)*b);c=mx(c,(140,86,64),.45*exp(-((abs(x)-.078)**2/.0016+(y-.022)**2/.0016)))
+        x,y,z=p;A=abs(x);edge=.010*noise.noise(V((x*42,y*42,2)))
+        cap=.100-.62*max(0,.052-A)-5.2*max(0,A-.118)**1.30*2.2+edge  # untere Kante der dunklen Haube
+        k=max(0,min(1,(y-cap)/.012+.5));c=mx(mx(DOWN,DOWND,.35*max(0,min(1,(-.09-y)/.12))),INK,k)
+        g=exp(-((A-.166)/.026)**2-((y+.030)/.062)**2);c=mx(c,GOLD,min(1,1.5*g)*(1-.25*k))
+        c=mx(c,(246,170,150),(.25 if sad else .60)*exp(-((A-.118)**2/.0011+(y+.074)**2/.0006))*(1-k))
         if hungry:  # fahl, Schatten in den hohlen Wangen und unter den Augen
-            g=lambda cx,cy,sx,sy:exp(-((abs(x)-cx)/sx)**2-((y-cy)/sy)**2)
-            c=mx(mx(SKIN,(186,146,112),.45),(104,60,48),min(.85,.80*g(.124,-.094,.030,.044)+.55*g(.078,-.022,.040,.016)+.35*g(.078,.026,.044,.034)))
-        return mx(c,(120,74,56),.55*max(0,min(1,(hypot(x/FX,(y-FC)/FY)-.80)/.2)))
+            g=lambda cx,cy,sx,sy:exp(-((A-cx)/sx)**2-((y-cy)/sy)**2)
+            c=mx(c,(150,156,170),min(.75,.75*g(.124,-.094,.030,.044)+.60*g(.078,-.026,.040,.016))*(1-k))
+        return mx(c,INKD,.55*max(0,min(1,(hypot(x/FX,(y-FC)/FY)-.84)/.16)))
     m.loft([[(FX*r*sin(tau*i/n),FC+FY*r*cos(tau*i/n),skin_z(FX*r*sin(tau*i/n),FC+FY*r*cos(tau*i/n))) for i in range(n)] for r in R],tint,(0,1))
     def on(x,y,o=0):
         e=.004;g=V((skin_z(x-e,y)-skin_z(x+e,y),skin_z(x,y-e)-skin_z(x,y+e),2*e)).normalized();return V((x,y,skin_z(x,y)))+(g*.5+V((0,0,.5)))*o
@@ -164,7 +197,7 @@ def head(name="head2",sad=False,hungry=False):
             rr.append(r)
         m.loft(rr,col)
     def stroke(pts,r,c,o=.002,flat=.7,n=9,sm=4):m.tube([on(p.x,p.y,o) for p in smooth([(a,b,0) for a,b in pts],sm)],r,c,n,flat,up=(0,0,1))
-    ex,ey,rx=.079,.021,.0350;U,D=(.0270,.0270) if sad else (.0060,.0250) if hungry else (.0385,.0290);FOLD=(122,76,58)
+    ex,ey,rx=.082,.021,.0375;U,D=(.0270,.0270) if sad else (.0060,.0250) if hungry else (.0410,.0330);FOLD=(120,130,146)
     for s in(-1,1):
         # Augen: dunkel und freundlich, mit Lidstrich, Glanzpunkt und Lachfalten
         bow=lambda x:max(0,1-min(1,abs(x-s*ex)/rx)**2.2)**.65;out=lambda x:(x*s-ex)/rx
@@ -175,20 +208,18 @@ def head(name="head2",sad=False,hungry=False):
         for r,o,c,dy in((.0262,.0100,(34,20,19),0),(.0232,.0108,(70,39,29),0),(.0160,.0114,(108,62,40),-.009),(.0150,.0121,(20,13,15),.001)):dome(cx,cy+dy,r,r*1.16,o-.001,o+.0006,c,22,clip)
         dome(cx+.0085,cy+(.0040 if hungry else .0100),.0066,.0070,.0130,.0142,(255,255,255),12,clip);dome(cx-.0080,cy-.0110,.0032,.0032,.0130,.0138,(214,196,184),9,clip)
         N_=lambda F,dy,a=-1,b=1,k=8:[(s*ex+rx*s*(a+(b-a)*i/k),F(s*ex+rx*s*(a+(b-a)*i/k)*.999)+dy) for i in range(k+1)]
-        stroke(N_(hi,.0050),lambda t:(.0078 if sad else .0056)*(.55+.45*sin(pi*t)),mx(SKIN,WARM,.35),.0058,.75)
+        stroke(N_(hi,.0050),lambda t:(.0078 if sad else .0056)*(.55+.45*sin(pi*t)),mx(INK,INKL,.35),.0058,.75)
         stroke(N_(hi,.0135 if sad else .0110),lambda t:.0018*sin(pi*t)+.0004,FOLD,.0020)
         stroke(N_(hi,0),lambda t:.0024+.0022*sin(pi*t**.8),HAIR,.0092)
-        stroke(N_(lo,-.0014),lambda t:.0008+.0012*sin(pi*t),mx(SKIN,HAIR,.35),.0055)
+        stroke(N_(lo,-.0014),lambda t:.0008+.0012*sin(pi*t),mx(DOWND,INK,.55),.0055)
         if hungry:
             # schweres Oberlid bis ueber die halbe Iris, Lidfalte darueber, Traenensack
             top=lambda x:ey+.0360*bow(x)-tip*out(x)
-            grid(X,lambda x:hi(x)-.0004,top,lambda u,v:.0010+.0135*sqrt(max(0,1-u*u))*sqrt(max(0,1-max(0,v*.5+.5)**2.4)),lambda j,i,p:mx((168,118,90),(128,80,62),j/6),6)
+            grid(X,lambda x:hi(x)-.0004,top,lambda u,v:.0010+.0135*sqrt(max(0,1-u*u))*sqrt(max(0,1-max(0,v*.5+.5)**2.4)),lambda j,i,p:mx((104,112,132),(58,64,82),j/6),6)
             stroke(N_(hi,-.0006),lambda t:.0030+.0026*sin(pi*t**.8),HAIR,.0135)
             stroke(N_(top,.0010),lambda t:.0026*sin(pi*t)+.0005,FOLD,.0022)
-            for k in(0,1):stroke([(s*(ex-.030),ey-.032-.012*k),(s*(ex-.002),ey-.044-.013*k),(s*(ex+.030),ey-.036-.012*k)],lambda t:.0026*sin(pi*t)+.0003,(104,62,50),.0012)
-            # Falte von der Nase am Mund vorbei, Kante des Jochbeins
-            stroke([(s*.036,-.036),(s*.062,-.066),(s*.076,-.102),(s*.074,-.134)],lambda t:.0036*sin(pi*t)+.0006,(104,62,50),.0012)
-            stroke([(s*.150,-.040),(s*.126,-.056),(s*.104,-.086)],lambda t:.0034*sin(pi*t)+.0004,(104,62,50),.0008)
+            for k in(0,1):stroke([(s*(ex-.030),ey-.032-.012*k),(s*(ex-.002),ey-.044-.013*k),(s*(ex+.030),ey-.036-.012*k)],lambda t:.0026*sin(pi*t)+.0003,(128,136,152),.0012)
+            stroke([(s*.150,-.040),(s*.126,-.056),(s*.104,-.086)],lambda t:.0034*sin(pi*t)+.0004,(128,136,152),.0008)
         elif sad:
             # Falten unter den Augen, Traenen auf den Wangen
             for k in(0,1):stroke([(s*(ex-.028),ey-.036-.010*k),(s*ex,ey-.046-.011*k),(s*(ex+.026),ey-.044-.010*k)],lambda t:.0018*sin(pi*t)+.0003,FOLD,.0012)
@@ -197,54 +228,29 @@ def head(name="head2",sad=False,hungry=False):
                 p=on(s*x,y,.003);m.ell(p,(r,r*1.25,r*.7),(166,226,250),14,9);m.ell(p+V((0,r*1.25,0)),(r*.55,r*.9,r*.45),(166,226,250),10,7)
         else:
             stroke([(s*(ex-.026),ey-.034),(s*ex,ey-.040),(s*(ex+.027),ey-.032)],lambda t:.0015*sin(pi*t)+.0003,FOLD,.0010)
-            for dy,l in((.010,.017),(-.004,.016)):stroke([(s*(ex+rx+.006),ey+dy*.7),(s*(ex+rx+.006+l),ey+dy*1.7)],lambda t:.0018*(1-.8*t),FOLD,.0008,sm=3)
-        # Brauen, etwas ergraut, aus einzelnen Haarstrichen
+        # Brauen aus hellen Federchen auf der dunklen Haube, sie tragen die Miene
         P=smooth([(x,y,0) for x,y in (((.026,.118),(.062,.104),(.096,.082),(.126,.052)) if sad else ((.017,.120),(.044,.112),(.082,.082),(.128,.066)) if hungry else ((.036,.082),(.064,.099),(.096,.101),(.126,.080)))],4);L=len(P)-1
-        m.tube([on(s*p.x,p.y,.004) for p in P],lambda t:.0122*(1-.62*t**2),(62,55,60),10,.55,up=(0,0,1))
+        m.tube([on(s*p.x,p.y,.004) for p in P],lambda t:.0100*(1-.62*t**2),(222,214,196),10,.55,up=(0,0,1))
         for k in range(1,L,1):
-            p,q=P[k],P[min(L,k+2)];h=(-1)**k*.0035;m.tube([on(s*p.x,p.y+h-.002,.0085),on(s*(q.x+.003),q.y+h*1.5+.003,.0070)],lambda t:.0026*(1-.7*t),(104,96,99) if k%3==0 else (78,71,76),6)
-        # Schlaefenhaar unter der Kapuze
-        for k in range(3):m.tube(smooth([on(s*(.142+.014*k),.140-.012*k,.004),on(s*(.172+.007*k),.070-.006*k,.004),on(s*(.186+.003*k),.005-.012*k,.004)],3),lambda t:.0165*(1-.75*t),mx(HAIR,(70,62,72),.18*k),8)
-    # Nase: Ruecken, runde Spitze, Fluegel (Hoehe, halbe Breite, Tiefe)
-    NO=[(.034,.0100,.001),(.018,.0125,.006),(.004,.0180,.015),(-.008,.0240,.025),(-.020,.0275,.031),(-.031,.0275,.029),(-.041,.0220,.018),(-.047,.0120,.002)]
-    m.loft([[tuple(on(w*(i/6-1),y,-.002)+V((0,0,h*(1-abs(i/6-1)**1.7)))) for i in range(13)] for y,w,h in NO[::-1]],lambda j,i,p:mx(SKIN,WARM,.60 if j<5 else .20),(0,0),closed=False)
-    for s in(-1,1):m.ell(on(s*.0115,-.0405,0)+V((0,0,.0125)),(.0055,.0032,.0055),(92,48,40),8,5)
-    # Mund
-    LINE,LIP=(92,36,32),(166,88,72)
-    if sad:  # weit offen, Mundwinkel nach unten
-        dome(0,-.096,.047,.034,.0020,.0062,LIP,28);dome(0,-.097,.039,.0265,.0068,.0076,(66,20,22),26);dome(0,-.110,.024,.0105,.0080,.0100,(196,88,84),18)
-        grid([.027*(i/5-1) for i in range(11)],lambda x:-.0835-.0025*abs(x)/.027,lambda x:-.0755-.0100*(x/.027)**2,lambda u,v:.0088,(236,228,210),2)
-        for s in(-1,1):stroke([(s*.040,-.082),(s*.055,-.100),(s*.062,-.122)],lambda t:.0030*sin(pi*t)+.0008,FOLD,.0020)
-        for y,w in((.128,.040),(.146,.030)):stroke([(-w,y-.007),(-w*.4,y+.002),(0,y-.004),(w*.4,y+.002),(w,y-.007)],lambda t:.0020*sin(pi*t)+.0004,FOLD,.0010)
-        for s in(-1,1):stroke([(s*.010,.100),(s*.007,.084),(s*.011,.070)],lambda t:.0020*sin(pi*t)+.0004,FOLD,.0010)
-    elif hungry:  # leicht offen, Mundwinkel haengen, Zungenspitze liegt auf der Unterlippe
-        MW=.050;X=[MW*(i/9-1) for i in range(19)];q=lambda x:min(1,abs(x)/MW)
-        up_=lambda x:-.0790-.0310*q(x)**1.9;lo_=lambda x:-.1090-.0010*q(x)**2;lo_=lambda x,l=lo_:min(up_(x),l(x))
-        grid(X,lo_,up_,lambda u,v:.0040,(58,18,20),4)
-        grid([.030*(i/5-1) for i in range(11)],lambda x:up_(x)-.0060,lambda x:up_(x)+.0005,lambda u,v:.0056,(226,216,196),2)
-        stroke([(x,up_(x)+.0020) for x in X[::2]],lambda t:.0026+.0036*sin(pi*t),mx(SKIN,LIP,.75),.0042,sm=2)
-        stroke([(x,lo_(x)-.0020) for x in X[::2]],lambda t:.0024+.0050*sin(pi*t),LIP,.0042,sm=2)
-        dome(.007,-.1090,.0190,.0155,.0085,.0150,(214,92,92),22);stroke([(.007,-.099),(.007,-.108),(.0072,-.116)],lambda t:.0016*(1-.6*t),(160,54,60),.0150,sm=3)
-        for s in(-1,1):stroke([(s*.049,-.106),(s*.058,-.118),(s*.061,-.134)],lambda t:.0034*sin(pi*t)+.0008,(104,62,50),.0020)
-        # Stirn: Querfalten steigen zur Mitte, zwei tiefe Falten zwischen den Brauen
-        for y,w in((.136,.050),(.154,.036)):stroke([(-w,y-.012),(-w*.4,y),(0,y+.003),(w*.4,y),(w,y-.012)],lambda t:.0026*sin(pi*t)+.0004,(104,62,50),.0010)
-        for s in(-1,1):stroke([(s*.006,.112),(s*.004,.092),(s*.010,.070)],lambda t:.0030*sin(pi*t)+.0004,(104,62,50),.0010)
-    else:
-        MW=.058;mid=lambda x:-.103+.021*(abs(x)/MW)**1.7;X=[MW*(i/9-1) for i in range(19)]
-        grid(X,mid,lambda x:mid(x)+.0070*(1-abs(x/MW)**1.5)*(1-.25*exp(-(x/.009)**2)),lambda u,v:.0006+.0034*(1-u*u)*(1-(v*.5+.1)**2),mx(SKIN,LIP,.75),3)
-        grid(X,lambda x:mid(x)-.0105*(1-(x/MW)**2)**.8,mid,lambda u,v:.0006+.0048*(1-u*u)*(1-v*v*.8),LIP,4)
-        stroke([(x,mid(x)) for x in X[::2]],lambda t:.0016+.0020*sin(pi*t),LINE,.0036,sm=2)
-        for s in(-1,1):stroke([(s*.059,-.075),(s*.064,-.082),(s*.063,-.090)],lambda t:.0020*sin(pi*t)+.0004,FOLD,.0010,sm=3)
-    # Kinnbart in Grau
-    dome(0,-.166,.045,.034,.004,.017,(76,69,71),24)
-    for row,(y,w,c) in enumerate(((-.146,.044,(76,69,71)),(-.158,.038,(112,105,105)),(-.170,.026,(94,87,88)))):
-        for k in range(7-row):
-            u=2*k/(6-row)-1;x=u*w;p=on(x,y-.004*(1-u*u),.007+.004*row);l=.034+.008*(1-u*u)
-            m.tube([p,p+V((-x*.10,-l*.5,.008)),p+V((-x*.35,-l,.001))],lambda t:.0095*(1-.80*t**1.6),mx(c,(140,133,132),.25*((k+row)%2)),8)
-    # Haaransatz
+            p,q=P[k],P[min(L,k+2)];h=(-1)**k*.0035;m.tube([on(s*p.x,p.y+h-.002,.0085),on(s*(q.x+.003),q.y+h*1.5+.003,.0070)],lambda t:.0026*(1-.7*t),(240,232,214) if k%3==0 else (204,196,180),6)
+    # Schnabel: kraeftiger Oberschnabel mit Hakenspitze. Der Unterschnabel ist beak2
+    top=[(.120,.050,-.022,.030),(.150,.049,-.024,.031),(.180,.045,-.030,.029),(.210,.038,-.038,.025),(.238,.029,-.048,.020),(.260,.018,-.059,.014),(.273,.008,-.070,.008),(.277,.0008,-.076,.002)]
+    rows=[]
+    for z,w,y,h in top:
+        rows.append([(w*cos(t),y+(h*sin(t)**.85 if sin(t)>0 else -.0135*(w/.05)*(-sin(t))**.6),z) for t in(tau*(i+.5)/22 for i in range(22))])
+    m.loft(rows,lambda j,i,p:mx(BEAKD,BEAK,.35+.5*j/3) if j<3 else BEAK if j<6 else (120,60,30),(0,1))
+    m.tube([(0,-.0215+.0305,.150),(0,-.030+.0290,.180),(0,-.038+.0250,.210),(0,-.048+.0200,.238)],lambda t:.0062*(1-.5*t),BEAKL,8)
+    for q in(-1,1):m.ell((q*.0300,-.0140,.168),(.0040,.0050,.0085),(112,56,28),10,7)
+    # Kranz kurzer Federn am Schnabelansatz
+    for i in range(13):
+        t=-.25+(pi+.5)*i/12;c,z=V((.058*cos(t),-.034+.042*sin(t),0)),0;q=on(c.x,c.y,.001);d=V((cos(t),sin(t),.30)).normalized()
+        m.tube([q-d*.010,q+d*.005,q+d*.012+V((0,0,-.005))],lambda u:.0120*(1-.6*u),mx(DOWN,DOWND,.4*(i%2)) if c.y<.0 else mx(INK,INKL,.3*(i%2)),7,.6)
+    if sad:
+        for y,w in((.128,.040),(.146,.030)):stroke([(-w,y-.007),(-w*.4,y+.002),(0,y-.004),(w*.4,y+.002),(w,y-.007)],lambda t:.0020*sin(pi*t)+.0004,INKL,.0010)
+    # Federschopf unter der Kapuze
     for i in range(9):
         x=-.128+i*.030;d=.012 if i%2 else 0
-        m.tube(smooth([on(x,.192-abs(x)*.25,.004),on(x+.010,.158-d-abs(x)*.12,.013),on(x+.028,.126-d*.6-abs(x)*.10,.003)],3),lambda t:.0205*(1-.85*t**1.4),mx(HAIR,(74,66,78),.30*(i%3==1)),8)
+        m.tube(smooth([on(x,.192-abs(x)*.25,.004),on(x+.010,.158-d-abs(x)*.12,.013),on(x+.028,.126-d*.6-abs(x)*.10,.003)],3),lambda t:.0205*(1-.85*t**1.4),mx(INK,INKL,.40*(i%3==1)),8)
     # Pelzrand
     fur(m,[(.228*sin(tau*i/44),.012+.248*cos(tau*i/44),.098-.012*cos(tau*i/44)) for i in range(44)],.049,seed=21,lay=(0,0,.25),rows=3)
     # Schneebrille aus Knochen mit Sehschlitz, auf die Kapuze geschoben
@@ -262,13 +268,21 @@ def head(name="head2",sad=False,hungry=False):
         m.ell(arc(s*1.05,0,.012),(.0075,.0075,.0075),BRASS,10,6)
         ribbon(m,[arc(s*1.10,0,.004)]+[hood(s*(.62+2.52*t),.045-.285*sin(t*pi/2),.0125) for t in(i/28 for i in range(29))],.0125,LEA,(s*.8,.6,0),.35)
     return finish(m,3+sad,.035)
+def beak():
+    """Unterschnabel mit Zunge, Ursprung im Kiefergelenk. Geschlossen liegt er unter dem Oberschnabel"""
+    m=Mo("beak2")
+    low=[(.004,.042,.020),(.030,.041,.022),(.060,.036,.020),(.090,.028,.016),(.114,.017,.011),(.128,.006,.005),(.131,.0008,.001)]
+    m.loft([[(w*cos(t),(.004 if sin(t)>0 else 0)-(h*(-sin(t))**.8 if sin(t)<0 else 0)-.10*z*z*3,z) for t in(tau*(i+.5)/20 for i in range(20))] for z,w,h in low],lambda j,i,p:(150,48,48) if p[1]>-.0005-.30*p[2]**2 and j<5 else mx(BEAKD,BEAK,.55),(1,1))
+    m.loft([[(w*cos(t),.004+h*max(0,sin(t))-.30*z*z,z) for t in(pi*i/9 for i in range(10))] for z,w,h in((.012,.018,.004),(.045,.022,.009),(.078,.018,.009),(.094,.009,.005),(.098,.001,.001))],(226,104,104),(0,0),closed=False)
+    return finish(m,12,.03)
 def head_sad():return head("head2Sad",True)
 def head_hungry():return head("head2Hungry",hungry=True)
 
 
 # --- Glieder ---
 def upper():
-    m=Mo("upper2");B=Body([(-.34,.080,.082,.082,0,0),(-.27,.095,.097,.097,0,0),(-.16,.104,.106,.106,0,0),(-.05,.103,.107,.107,0,0),(.02,.092,.096,.096,0,0),(.06,.070,.074,.074,0,0),(.088,.036,.040,.040,0,0)])
+    """Oberer Aermel: flach wie eine Flosse, seitlich schmal"""
+    m=Mo("upper2");B=Body([(-.34,.056,.098,.098,0,0),(-.27,.064,.112,.112,0,0),(-.16,.071,.118,.118,0,0),(-.05,.076,.115,.115,0,0),(.02,.072,.100,.100,0,0),(.06,.058,.076,.076,0,0),(.088,.030,.040,.040,0,0)],.92)
     B.puff,B.crease=.85,.006
     B.wrap(m,-.34,-.245,mx(PARKA,PARKAD,.4),.006,0,54,6,(1,0));B.wrap(m,-.245,-.146,PARKA,.007,0,54,6)
     braid(m,B,-.144,-.076,10,RED,CREAM,.002,60)
@@ -276,19 +290,18 @@ def upper():
     B.wrap(m,-.074,.088,lambda j,i,p:PARKAL,.009,0,54,10,(0,1),sharp=.4)
     return finish(m,5)
 def fore():
-    m=Mo("fore2");B=Body([(-.215,.078,.078,.078,0,0),(-.14,.087,.089,.089,0,0),(-.05,.087,.089,.089,0,0),(.03,.080,.082,.082,0,0),(.062,.058,.060,.060,0,0),(.078,.034,.034,.034,0,0)])
+    """Kurzer Aermel mit Pelzbund, darunter die Flosse: dunkel, an der Kante heller, zur Spitze hin schmal"""
+    m=Mo("fore2");B=Body([(-.150,.056,.098,.098,0,0),(-.09,.062,.104,.104,0,0),(-.02,.063,.104,.104,0,0),(.03,.058,.096,.096,0,0),(.062,.044,.070,.070,0,0),(.078,.026,.038,.038,0,0)],.92)
     B.puff,B.crease=.85,.006
-    B.wrap(m,-.215,-.125,mx(PARKA,PARKAD,.4),.006,0,52,6,(1,0));B.wrap(m,-.125,-.035,PARKA,.007,0,52,6);B.wrap(m,-.035,.078,mx(PARKA,PARKAD,.4),.006,0,52,6,(0,1),sharp=.4)
-    # Faeustling aus Leder: locker geschlossen, Daumen vorn, Naht rundum, Kupferspange am Bund
-    G=Body([(-.366,.020,.026,.022,0,.016),(-.358,.040,.052,.042,0,.015),(-.338,.055,.070,.058,0,.013),(-.300,.063,.078,.068,0,.011),(-.262,.062,.072,.066,0,.008),(-.225,.056,.062,.060,0,.004),(-.200,.056,.060,.060,0,.002)],.92)
-    G.crease=.004;G.wrap(m,-.366,-.200,lambda j,i,p:mx(MITT,MITTD,.45*max(0,min(1,(-.325-p[1])*22))),.002,0,56,12,(1,0))
-    for a in(pi/2,-pi/2):G.line(m,[(a,-.245),(a,-.300),(a,-.350)],.0024,MITTD,.003,6)
-    for k in range(3):
-        a=-.55-.42*k;G.line(m,[(a-.75,-.318),(a-.75,-.352)],.0022,MITTD,.002,6)
-    T_=smooth([(0,-.236,.044),(0,-.262,.074),(0,-.290,.090),(0,-.318,.094)],4)
-    m.tube(T_,lambda t:.0255*(1-.18*t),MITT,13);m.ell(T_[-1],(.0208,.0208,.0208),MITT,14,9);m.tube([p+V((0,.004+.008*i/12,.0240*(1-.18*i/12))) for i,p in enumerate(T_)],.0020,MITTD,5)
-    G.ring(m,-.234,.0085,COPPER,.004,52,8,1.3);G.patch(m,.0,-.234,.026,.026,BRASS,.008,.4,off=.010,n=16)
-    fur(m,ring_of(B,-.200,.004,18),.026,seed=31,lay=(0,-.3,0))
+    B.wrap(m,-.150,-.065,PARKA,.007,0,52,6,(1,0));B.wrap(m,-.065,.078,mx(PARKA,PARKAD,.4),.006,0,52,7,(0,1),sharp=.4)
+    F=Body([(-.420,.006,.012,.010,0,.030),(-.408,.013,.036,.028,0,.026),(-.380,.021,.060,.046,0,.019),(-.330,.027,.078,.060,0,.012),(-.260,.032,.088,.070,0,.005),(-.190,.036,.088,.078,0,0),(-.120,.038,.084,.080,0,0)],.96)
+    F.crease=0;F.wrap(m,-.420,-.120,lambda j,i,p:mx(INK,INKL,min(1,max(0,(abs(p[2]-.012)-.052)*30))),.002,0,60,16,(1,0))
+    for r,(y,n) in enumerate(((-.205,6),(-.250,6),(-.298,5),(-.342,4))):  # Federschuppen auf beiden Seiten
+        for s in(-1,1):
+            for i in range(n):
+                a=s*pi/2+(i-(n-1)/2)*.20;p=V(F.at(a,y,.001));m.tube([p,p+V((s*.004,-.020,0)),p+V((s*.001,-.040,0))],lambda t:.0105*(1-.70*t*t),mx(INK,INKL,.25+.35*((i+r)%2)),7,.35,up=(s,0,0))
+    B.ring(m,-.128,.0085,OCHRE,.004,52,8)
+    fur(m,ring_of(B,-.150,.002,20),.026,seed=31,lay=(0,-.3,0))
     return finish(m,6)
 def thigh():
     m=Mo("thigh2");B=Body([(-.46,.074,.081,.081,0,0),(-.38,.091,.101,.101,0,0),(-.22,.106,.116,.116,0,0),(-.06,.113,.123,.123,0,0),(.04,.106,.117,.117,0,0),(.085,.080,.090,.090,0,0),(.108,.045,.052,.052,0,0)])
@@ -307,27 +320,28 @@ def shin():
     braid(m,B,-.216,-.146,12,RED,(77,46,36),.002,60)
     for y in(-.218,-.144):B.ring(m,y,.0075,OCHRE,.004,54)
     fur(m,ring_of(B,-.078,.004,24),.025,seed=41,lay=(0,-.35,0))
-    # Fuss: weiches Oberleder mit gekraeuselter Spitze
-    K=[(-.108,.030,.020,-.398),(-.098,.062,.040,-.388),(-.07,.086,.056,-.376),(-.02,.099,.066,-.368),(.05,.105,.070,-.366),(.11,.106,.064,-.374),(.17,.097,.050,-.388),(.215,.072,.034,-.400),(.236,.036,.016,-.410)]
-    P=lambda v:math.copysign(abs(v)**.88,v);Z=[-.108,-.103,-.092,-.07,-.04,0,.04,.08,.12,.155,.185,.207,.222,.232,.236]
-    def vamp(a,z,o=0):
-        w,h,y=cr(K,z);return (P(sin(a))*(w+o),max(-.432,y+P(cos(a))*(h+o)),z+o*.4*(z-.06)/.17)
-    m.loft([[vamp(tau*i/26,z) for i in range(26)] for z in Z],lambda j,i,p:mx(BOOTD,BOOT,max(0,min(1,(p[1]+.42)*11))))
-    toe=smooth([vamp(a,z,.001) for a,z in((-1.18,.035),(-1.02,.105),(-.70,.160),(0,.186),(.70,.160),(1.02,.105),(1.18,.035))],4);m.tube(toe,.0042,BOOTD,7)
-    for i in range(3,len(toe)-3,2):
-        p=toe[i];d=V((p.x*.9,0,p.z-.075)).normalized();m.tube([p+V((0,.001,0)),p+d*.011+V((0,-.0035,0)),p+d*.021+V((0,-.013,0))],lambda t:.0040*(1-.5*t),mx(BOOT,BOOTD,.45),6)
-    # Sohle mit Rillen
-    S=[(-.120,.030),(-.108,.064),(-.05,.100),(.08,.114),(.17,.106),(.222,.080),(.248,.034)];side=[-.120,-.114,-.10,-.075,-.045,0,.05,.10,.15,.19,.22,.238,.248]
-    line=[(cr(S,z)[0],z) for z in side]+[(-cr(S,z)[0],z) for z in side[::-1]]
-    m.loft([[(x*q,y,.064+(z-.064)*q) for x,z in line] for y,q in((-.450,.965),(-.444,.995),(-.436,1),(-.433,.985),(-.430,1),(-.420,1),(-.415,.97))],lambda j,i,p:LEAD if j in(0,3) else LEA)
+    # Schwimmfuss: drei Zehen mit Haut dazwischen, dunkle Krallen
+    OR,ORD,ORL=(240,140,44),(190,96,30),(255,178,92);toes=((-.62,.215,.040),(0,.250,.044),(.62,.215,.040))
+    m.loft([[(x*q+.0*y,y,z*q-.02) for x,z in((.078*sin(tau*i/24),.088*cos(tau*i/24)) for i in range(24))] for y,q in((-.450,.80),(-.446,.98),(-.436,1.05),(-.410,1.0),(-.375,.82),(-.340,.72))],lambda j,i,p:ORD if j<2 else OR,(1,1))
+    tip=[V((l*sin(a),0,l*cos(a))) for a,l,_ in toes];rim=[]
+    for k in range(3):
+        if k:rim+=[(tip[k-1].lerp(tip[k],t))*(1-.09*sin(pi*t)) for t in(.25,.5,.75)]
+        rim.append(tip[k])
+    edge=[V((-.070,0,.020))]+rim+[V((.070,0,.020))]
+    for y0,y1,c in((-.449,-.449,ORD),(-.372,-.424,OR)):
+        m.loft([[(p.x*q,y0+(y1-y0)*q,p.z*q) for p in edge] for q in(.12,.5,.8,1)],lambda j,i,p,c=c:mx(c,ORL,.35*j/3) if c==OR else c,(0,0),closed=False)
+    m.loft([[(p.x,y,p.z) for p in edge] for y in(-.449,-.424)],ORD,(0,0),closed=False)
+    for a,l,r in toes:
+        d=V((sin(a),0,cos(a)));m.tube(smooth([d*.02+V((0,-.390,0)),d*l*.45+V((0,-.398,0)),d*l*.80+V((0,-.420,0)),d*l+V((0,-.432,0))],3),lambda t,r=r:r*(.92-.42*t),lambda j,i,p:mx(OR,ORL,max(0,min(1,(p[1]+.42)*14))),14,.8)
+        m.tube([d*(l-.004)+V((0,-.428,0)),d*(l+.022)+V((0,-.430,0)),d*(l+.040)+V((0,-.444,0))],lambda t:.0125*(1-.8*t),(70,52,48),9)
     # Riemen mit Kupferschnalle
     B.ring(m,-.318,.0095,LEA,.006,54,8,1.7);B.patch(m,0,-.318,.044,.042,COPPER,.009,.35,off=.012,n=18);B.patch(m,0,-.318,.024,.022,LEAD,.003,.4,off=.020,n=14)
     m.tube([B.at(-.10,-.318,.0245),B.at(.12,-.318,.0245)],.0028,BRASS,6)
-    for s in(-1,1):ribbon(m,smooth([B.at(s*1.25,-.318,.008),vamp(s*1.05,.018,.004),vamp(s*1.45,.052,.004)],4),.0095,LEA,(s,.5,0),.35)
+    fur(m,ring_of(B,-.392,-.004,22),.022,seed=42,lay=(0,-.35,0))
     return finish(m,8)
 def pack():
     """Rucksack: Heizkessel mit Bullauge, gerollte Decke, Funkantenne, Schultergurte"""
-    m=Mo("harness2");z=-.225;B=coat()
+    m=Mo("harness2");z=-.258;B=coat()
     m.rbox((0,.265,z-.100),(.335,.40,.17),.034,TEAL,5);m.rbox((0,.265,z-.028),(.38,.44,.05),.016,COPPERD,4)
     m.rbox((0,.055,z-.100),(.37,.052,.19),.016,COPPER,4);m.rbox((0,.473,z-.100),(.345,.044,.182),.015,COPPER,4)
     for y in(.150,.408):m.rbox((0,y,z-.100),(.345,.016,.180),.006,BRASS,3)

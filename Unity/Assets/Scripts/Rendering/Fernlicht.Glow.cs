@@ -44,7 +44,7 @@ public sealed partial class Fernlicht
             Kind(() => cfg.glowChest, "chest"),
             Kind(() => cfg.glowCrate, "crate"),
             Kind(() => cfg.glowItems, "rope", "fishingRod", "grapnel", "sting"),
-            Kind(() => cfg.glowInuit, "harness2", "body2", "gun2", "comms2"),
+            Kind(() => cfg.glowInuit, "harness2", "body2", "belly2", "gun2", "comms2"),
             Kind(() => cfg.glowRoom, "kitGlowBulbs", "kitIglooRoom", "kitTable", "kitChair"),
             Kind(() => cfg.glowStar, "starBody", "starArmL", "starArmR", "starProp", "starLed"),
             Kind(() => cfg.glowSignal, "signalMast"),

@@ -174,7 +174,7 @@ public static partial class FernGear
                 feet = 99;
             foreach (var (id, at, hero) in DrawnNow())
             {
-                bool inuit = id is "body2" or "harness2" or "head2" or "upper2" or "fore2" or "thigh2" or "shin2";
+                bool inuit = id is "body2" or "belly2" or "beak2" or "harness2" or "head2" or "upper2" or "fore2" or "thigh2" or "shin2";
                 if ((i == 0 ? !hero : hero || !inuit) || !(meshes[id] is Mesh))
                     continue;
                 foreach (Vector3 corner in ((Mesh)meshes[id]).vertices)

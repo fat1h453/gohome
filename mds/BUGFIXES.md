@@ -49,6 +49,12 @@ Sitzplätze kommen aus den Modellpunkten (`Creatures/Fernlicht.LandSeats.cs`): J
 
 Starthebel, vier neue Barttypen und Symbole in `HeroModels.bytes` gebaut (194 Modelle, die übrigen unverändert) und in Blender angesehen. Das Menü wurde mit derselben Aufteilung und Lichtrechnung außerhalb von Unity nachgezeichnet: textfrei, alle Zeilen passen, dunkles Haar bleibt erkennbar. Alte Spielstände behalten den Vollbart (`characterBeardStyle` fehlt = 0). **Offen:** Ansicht und Bedienung im Spiel mit Maus und Controller, Zug des Hebels samt Klang, Friseur bei den neuen Bärten, `FernLook`, `FernUi`.
 
+### 6 · Pinguin
+
+Der Inuit ist jetzt ein Pinguin (`Blender/inuit_forms.py`), Kleidung, Größe und Rolle sind gleich geblieben. Neu sind die Modelle `belly2` (Bauch mit Saum, staucht sich im Sitzen) und `beak2` (Unterschnabel, öffnet sich beim Reden, Schreien und Hungern). Der Watschelgang steht in `Fernlicht.PenguinWalk.cs`. Der Export mit `bpy` lief durch, `HeroModels.bytes` enthält keine gleichnamigen Modelle. Gang, Sitzen und alle drei Gesichter wurden außerhalb von Unity als Bild angesehen, mit nachgebauten Formeln. Eigene Typprüfung ohne neue Meldung.
+
+**Ungeprüft in Unity.** Rutschen der Füße, Zelle und Zellflug, Griff an den Bauch, Waffe, Winken, Mitfahrt auf dem Motorrad, Banner im Thronsaal, Bildzeit. `FernCell` und `FernRescue` kennen die beiden neuen Teile, liefen aber nicht.
+
 ### 7 · Hahn
 
 `roosterCrow.wav` erzeugt und gemessen (3,3 s, Spitze 0,70, keine Übersteuerung). **Offen:** nach Gehör prüfen, Zeitpunkt im Spiel.

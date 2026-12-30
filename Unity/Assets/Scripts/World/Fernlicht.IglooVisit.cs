@@ -319,8 +319,8 @@ public sealed partial class Fernlicht
                 moved = -Min(hostWay, cfg.hostSpeed * dt);
         }
         hostWay += moved;
-        hostPace = Lerp(hostPace, moved != 0 ? 1 : 0, dt * 9);
-        hostStride += Abs(moved) * 4.4f;
+        hostPace = Lerp(hostPace, moved != 0 ? Sat(cfg.hostSpeed / 3.2f) : 0, dt * 9);
+        hostStride += Min(Abs(moved) * PenguinPhase(hostPace), cfg.waddleFastest * dt);
         if (!HostAway)
             return;
         Vector3 at = HostAt();

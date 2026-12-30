@@ -214,12 +214,21 @@ public sealed partial class Fernlicht
         float breath = .012f * LoopPose(36, clock * 2.68f),
             hip = h + InuitHip(),
             rock = speaking * .023f * Sin(clock * 4);
-        Root(a, hip, c, face, 0, 0, 1);
+        // Watscheln: Der ganze Körper kippt über den Standfuß, siehe Fernlicht.PenguinWalk.cs
+        float lean = PenguinLean(),
+            sit = Curve(hostSeat),
+            twist = -cfg.waddleTwist * Waddle(hostPace) * (1 - sit) * Cos(hostStride);
+        PenguinShift(lean, out float aside, out float raise);
+        a += aside * Cos(face);
+        c -= aside * Sin(face);
+        hip += raise;
+        Root(a, hip, c, face, 0, -lean, 1);
         DrawInuitLegs();
         float ache = BellyAche(),
             hunch = HungryFace ? cfg.hungryHunch + cfg.acheHunch * ache : 0; // krümmt sich vor Hunger
-        Root(a, hip + breath, c, face, .3f * Sin(3.1415927f * hostSeat) + hunch, rock, 1);
+        Root(a, hip + breath, c, face + twist, .3f * Sin(3.1415927f * hostSeat) + hunch, rock - lean, 1);
         Part("body2", 0, 0, 0, 0, 0);
+        DrawPenguinBelly(0, inPodNpc ? .5f : sit);
         Part("harness2", 0, 0, 0, 0, 0);
 
         float nod =
@@ -231,18 +240,29 @@ public sealed partial class Fernlicht
             nod += .053f * Sin(clock * 14);
         bool rubs = inPodNpc && RubPart(1) > 0;
         float daze = inPodNpc && !Waking ? MoodTilt(1) : 0;
-        Put(HungryFace ? "head2Hungry" : "head2", 0, .756f, .041f, Sin(clock * 1.3f) * .076f, nod + (rubs ? RubNod(1) : 0), -rock * .56f + (rubs ? RubTilt(1) : 0) + daze, 1, 1, 1, true);
+        DrawPenguinHead(
+            HungryFace ? "head2Hungry" : "head2",
+            Matrix4x4.TRS(
+                HeadJoint,
+                Rotation(
+                    Sin(clock * 1.3f) * .076f - .8f * twist,
+                    nod + (rubs ? RubNod(1) : 0),
+                    -rock * .56f + (rubs ? RubTilt(1) : 0) + daze + cfg.waddleHead * lean
+                ),
+                Vector3.one
+            ),
+            BeakOpen(speaking)
+        );
 
         if (inPodNpc && !Waking && cfg.inuitFear>0)
             Put("panicMask",0,.756f,.041f,Sin(clock*1.3f)*.076f,nod,daze,cfg.panicFace,(.6f+.004f*cfg.inuitFear)*cfg.panicFace*FaceShape(1).eyes,1,true);
-        if (inPodNpc && !Waking && cfg.inuitFear>0) DrawScream(Sin(clock*1.3f)*.076f,nod,daze,friendMouth,1);
         float aiming = ClipPose(47, guardBlend),
             recoil = ClipPose(71, 1 - inuitBeamTimer / .14f);
         for (int s = -1; s <= 1; s += 2)
         {
             float arm = .172f + breath * .85f,
                 elbow = -.293f,
-                side = s * .127f;
+                side = s * (cfg.flipperOut - .12f * sit + cfg.flipperFlap * Waddle(hostPace) * (1 - sit) * (.5f + .5f * Sin(2 * hostStride + s)));
             if (s == 1)
             {
                 arm -= speaking * (.63f + .24f * Sin(clock * 3));
@@ -250,7 +270,7 @@ public sealed partial class Fernlicht
             }
             // Im Sitzen liegen die Hände auf den Knien, im Gehen schwingen sie mit
             arm +=
-                .4f * hostPace * Sin(hostStride) * s
+                (.16f + .12f * Sin(hostStride) * s) * Waddle(hostPace) // leicht nach hinten gestreckt
                 - .62f * hostSeat * (s == 1 ? 1 - speaking : 1);
             elbow -= .6f * hostSeat * (s == 1 ? 1 - speaking : 1);
             arm = Lerp(arm, (s == 1 ? -1.03f : -.89f) + guardPitch, aiming) + recoil;

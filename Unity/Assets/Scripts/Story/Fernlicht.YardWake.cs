@@ -262,7 +262,7 @@ public sealed partial class Fernlicht
             friendTrail.RemoveRange(0, friendTrail.Count - 1); // schon bei ihr, die alte Spur ist überholt
         friendDir += Delta(face - friendDir) * Sat(dt * 8);
         friendPace = Lerp(friendPace, Sat(speed / 3.2f), dt * 9);
-        friendStride += dt * (friendWalks ? GaitRate(speed) : 0);
+        friendStride += dt * (friendWalks ? PenguinRate(speed, friendPace) : 0);
     }
 
     bool friendFree; // der Inuit wird gerade auf dem Schrottplatz gezeichnet, seine Waffe blieb in der Burg

@@ -392,6 +392,7 @@ public sealed partial class Fernlicht
         }
         parent = seat;
         Part("body2", 0, 0, 0, .12f, 0);
+        DrawPenguinBelly(.12f, 1);
         Part("harness2", 0, 0, 0, .12f, 0);
         float shake = .22f * pain * Sin(clock * 5.3f);
         Matrix4x4 head =
@@ -401,8 +402,8 @@ public sealed partial class Fernlicht
                 Rotation(shake, .3f + .1f * Sin(clock * 2.3f), .08f * Sin(clock * 3)),
                 Vector3.one
             );
-        parent = head;
-        Put("head2Sad", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        parent = Matrix4x4.identity;
+        DrawPenguinHead("head2Sad", head, .16f + .3f * pain * Abs(Sin(clock * 2.3f)));
         for (int s = -1; s <= 1; s += 2)
         {
             Vector3 hand = seat.inverse.MultiplyPoint3x4(
@@ -438,7 +439,7 @@ public sealed partial class Fernlicht
         BeginBright();
         Put("actBanner", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         // Der Kopf ist derselbe wie beim Inuit selbst, nur flach wie ein Wappen
-        Put("head2", .78f, -1.02f, .07f, 0, 0, 0, 1.3f, 1.3f, .5f, true);
+        DrawPenguinHead("head2", Matrix4x4.TRS(new Vector3(.78f, -1.02f, .07f), Quaternion.identity, new Vector3(1.3f, 1.3f, .5f)), 0);
         // Der Diamant dreht sich und funkelt
         parent = cloth * Matrix4x4.Translate(new Vector3(-.78f, -.8f, .16f));
         Put("actDiamond", 0, 0, 0, .7f * Sin(clock * .9f), 0, 0, 1, 1, 1, true);
