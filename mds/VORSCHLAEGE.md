@@ -68,3 +68,15 @@ Der Arm am Wrack könnte beim ersten Speichern kurz den Rufton vom Start spielen
 ## Optionale Ideen · Warnung beim Beenden
 
 - Unter dem Zeitstempel zusätzlich anzeigen, wie lange das her ist, etwa „7 minutes ago“.
+
+## Optionale Ideen · Fortsetzung der Gesamtstory
+
+Brainstorming vom 30.12.2026, kein Auftrag. Erzählweise: Bilder statt Erklärungen, kurze ehrliche Sätze, trockener Witz, Märchenlogik, Gegner werden Freunde, Kleines kehrt groß zurück. Er will nur heim, und der Weg führt immer weiter weg.
+
+Empfohlene Reihenfolge: 1 → 4 → 3 → 5, Idee 2 als kurze Szene in der Stadt. Aus „Ich will heim“ wird „Ich helfe anderen heim“ und am Ende „Heim ist, wo alle sitzen“.
+
+1. **Was die Stadt wegwirft:** Die alten Felgen aus der Teile-Boutique regnen auf den Schrottplatz. Die Stadt ist nicht böse, sie hat nur nie nach unten geschaut. Mit dem Magneten fängt man die Teile und macht die traurigen Autos heil. Eines springt zum ersten Mal wieder. „These are still good.“
+2. **Die Wäsche:** Das Motorrad kommt glänzend aus dem Waschpalast, hustet und hupt aber nicht mehr wie früher. Die Figur fährt absichtlich durch eine Pfütze. „There you are.“
+3. **Der Kapselroboter:** In den Welten tauchen seine Teile auf, etwa eine Hand als Wetterfahne beim Dachs oder ein Bein als Mast bei den Koalas. Sein Kopf ist das Speicherterminal. Zusammengesetzt erinnert er sich an den Heimweg.
+4. **Der Inuit will auch heim:** In der warmen Stadt wird er immer langsamer. Sein Iglu steht leer, die Wölfe sind noch da. Diesmal bringt die Figur ihn nach Hause, mit der Angelrute und ohne seine Pistole. „You followed me. Now I follow you.“
+5. **Das leere Zuhause (Finale):** Zu Hause ist alles wie früher und ganz still. Die Figur kocht Suppe, füllt zwei Schüsseln und baut einen Stuhl mit sechs Beinen, wie beim Inuit. Dann richtet sie die Antenne aus, und nach und nach kommen Gorilla, Drache, UFO, Libelle und Motorrad. „Sit down. There is enough.“
