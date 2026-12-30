@@ -32,16 +32,20 @@ public sealed partial class Fernlicht
         UpdateBody(a, h, c, face);
         TurnFigure(a, h, c);
         float hip = h + SolveLegs(h);
-        bool mounted = InYard && OnBikeSeat;
-        if (OnShell || mounted)
+        if (Mounted)
+        {
+            hip = h;
+            RiderLegs(a, h, c);
+        }
+        else if (OnShell)
         {
             hip = h;
             foreach (Foot leg in feet)
             {
                 leg.hip = new Vector3(a,h,c) + Rotation(bodyFace,0,0)*new Vector3(.13f*leg.side,-.05f,0);
-                leg.thigh = mounted ? -1.42f : -1.78f;
-                leg.shin = mounted ? .05f : -.44f;
-                leg.spread = leg.side*(mounted ? .34f : .28f);
+                leg.thigh = -1.78f;
+                leg.shin = -.44f;
+                leg.spread = leg.side*.28f;
             }
         }
         else if (!characterEditorOpen)
@@ -254,11 +258,22 @@ public sealed partial class Fernlicht
         a += aside * Cos(face);
         c -= aside * Sin(face);
         hip += raise;
+        bool rides = friendFree && Mounted && friendSeat >= 1;
+        if (rides)
+        {
+            // Er sitzt hinten, federt mit und kippt mit dem Motorrad
+            var seat = new Vector3(a, h, c);
+            figureMoved = true;
+            figureTurn = Matrix4x4.Translate(seat) * Matrix4x4.Rotate(BikeTilt) * Matrix4x4.Translate(-seat);
+            hip += .5f * bikeSag * cfg.rideSway + (bikeAir ? .05f * cfg.rideSway : 0);
+        }
         Root(a, hip, c, face, 0, -lean, 1);
         DrawInuitLegs();
         float ache = BellyAche(),
             hunch = HungryFace ? cfg.hungryHunch + cfg.acheHunch * ache : 0; // krümmt sich vor Hunger
-        Root(a, hip + breath, c, face + twist, .3f * Sin(3.1415927f * hostSeat) + hunch, rock - lean, 1);
+        if (rides) // er lehnt sich an den Fahrer, beim Gasgeben klammert er, beim Bremsen rutscht er nach vorn
+            hunch += .22f * cfg.rideLean + cfg.rideSway * (.14f * bikeGas * Sat(1 - Abs(bikeSpeed) / 25) + .12f * BikeBrakeInput() + .008f * bikeDip);
+        Root(a, hip + breath, c, face + twist, .3f * Sin(3.1415927f * hostSeat) + hunch, rock - lean - (rides ? cfg.rideSway * bikeLean * .004f : 0), 1);
         Part("body2", 0, 0, 0, 0, 0);
         DrawPenguinBelly(0, inPodNpc ? .5f : sit);
 
@@ -305,6 +320,13 @@ public sealed partial class Fernlicht
                 - .62f * hostSeat * (s == 1 ? 1 - speaking : 1);
             elbow -= .6f * hostSeat * (s == 1 ? 1 - speaking : 1);
             arm = Lerp(arm, (s == 1 ? -1.03f : -.89f) + guardPitch, aiming) + recoil;
+            if (rides)
+            {
+                // Beide Flossen nach vorn um den Fahrer
+                arm = -1.25f;
+                elbow = -.35f;
+                side = s * .02f;
+            }
             if (friendFree && s == 1)
             {
                 arm -= 1.5f * friendStrike;
@@ -349,6 +371,8 @@ public sealed partial class Fernlicht
             if (s == 1 && !inPodNpc && !friendFree && (!inuitRides || RescueBlend <= 0) && (hostSeat <= .5f || inuitRides)) // im Iglu lehnt sie an der Wand
                 DrawInuitWeapon(joint, arm + elbow, side, aiming);
         }
+        if (rides)
+            figureMoved = false;
     }
 
     /// <summary>Waffe in der rechten Hand des Inuit samt Mündungsfeuer.</summary>

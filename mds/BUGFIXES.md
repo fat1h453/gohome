@@ -13,6 +13,20 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: Schrottplatz und Stadt (KI-Plan vom 30.12.2026)
+
+30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.Stage` (neu, `Editor/FernStage.cs`) | bestanden: Blicksperre, Erde in fünf Welten zu mindestens 92 % frei, keine Stadt vom Platz aus, kein Wagen springt, Durchdrehen, Schieben, freie Fahrt ohne Zaundurchbruch, Stationen gezeichnet. Bilder gesichtet |
+| `FernHolo.Motorbike`, `FernHolo.Yard` | bestanden |
+| `FernPerf.Run` (PC, 1280 × 800) | Schrottplatz 5,0 ms, Highway 4,7 ms, Stadt 2,7 ms je Bild |
+
+- **Geändert an Prüfungen:** `Motorbike` stellt das Motorrad selbst an den Anlauf, seit man frei fährt, und endet in der Stadt statt wieder auf dem Platz.
+- **Behoben beim Prüfen:** Der Regen war unsichtbar, weil Unity ihn weit vom Ursprung ausblendete. Das Motorrad blieb beim Entlangschleifen an Hindernissen kleben.
+- **Offen:** Steam Deck (60 fps, Controller, Trigger), Klang von Regen, Stadtmusik, Hupen und Quietschen, Übergang beim Sprung in Bewegung. CSharpier fehlt, die Dateien sind nicht formatiert. Andere Prüfungen als die genannten liefen nicht.
+
 ## Prüfstand: Teleskop-Knopf, Zoomstufen, Würfel, Hebel, Erdblick
 
 30.12.2026, Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.

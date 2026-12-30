@@ -327,3 +327,16 @@ Nichts davon lief bisher in Unity, siehe [[BUGFIXES]].
 | Hebel | Sprung erst aus der Kabine, dann vor dem Rumpf hoch; Hängepose ohne Durchdringung. | `Rendering/LeverStruggle` |
 | Tempo | Debug-Seite Editor Speed. | `Debug/ScopeTuning` |
 | Aufwachen | Keine Bewegung, bis der Blick zur Erde und die Kamerafahrt vorbei sind. | `Player/Movement`, `Player/Gestures` |
+
+## Auftrag vom 30.12.2026 · Schrottplatz und Stadt
+
+| Stelle | Inhalt |
+|---|---|
+| `Story/YardRide` | freie Fahrt mit Collidern, durchdrehendes Hinterrad, Schieben mit den Beinen |
+| `Story/Rider` | Sitzhaltung von Figur und Inuit |
+| `Story/City` | befahrbare Stadt, Stationen, Verkehr, Collider |
+| `World/YardWeather` | Regen, grauer Himmel, Pfützen, Pampa; globale Shaderwerte `_Gloom`, `_Haze`, `_Warm` in `Island.shader` |
+| `Blender/build_city.py` | `CityModels.bytes` |
+| `Blender/build_highway.py` | `cityCore` als befahrbarer Boulevard |
+
+Highway und Stadt werden erst ab dem Sprung gezeichnet, auf dem Platz fehlt die reiche Seite. „To be continued“ und die Rückkehr aus der Stadt gibt es nicht mehr.

@@ -127,7 +127,7 @@ public sealed partial class Fernlicht
     /// <summary>Schild am linken Arm. hand gilt im Raum des Oberkörpers.</summary>
     void DrawShieldOnArm(Vector3 hand)
     {
-        if (!ShieldReady)
+        if (!ShieldReady || Mounted) // auf dem Motorrad ragte er in den Motor
             return;
         Matrix4x4 torso = parent;
         float raised = Curve(shieldUp),

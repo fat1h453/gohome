@@ -577,7 +577,6 @@ public sealed partial class Fernlicht
         ("story.waitRadio", TextFeedback, "Radio found", "Signal sent. A rotor in the distance!"),
         ("story.clearSky", TextFeedback, "Pickup needs space", "Find open sky for the pickup."),
         ("story.queen", TextFeedback, "The audience", "Take the diamond to the queen's throne."),
-        ("story.toBeContinued", TextFeedback, "Final title", "To be continued…"),
         ("feedback.diamond", TextFeedback, "The diamond", "The diamond! Now I can free the Inuit."),
         (
             "feedback.honour",
@@ -690,10 +689,8 @@ public sealed partial class Fernlicht
         ("prompt.key", TextHud, "Use prompt: keyboard", "E"),
         ("prompt.pad", TextHud, "Use prompt: controller", "X"),
         ("prompt.sit", TextHud, "Use prompt: chair", "Sit down"),
-        ("bike.more", TextHud, "Highway: the end", "To be continued"),
         ("bike.helpPad", TextHud, "Motorbike: controls (controller)", "RT throttle · LT brake · left stick leans · A rear brake"),
         ("bike.helpKeys", TextHud, "Motorbike: controls (keyboard)", "W throttle · S brake · A and D lean · Space rear brake"),
-        ("bike.back", TextHud, "Highway: back to the yard", "Press any button to return"),
         ("prompt.next", TextHud, "Use prompt: next line", "Next"),
         ("prompt.follow", TextHud, "Use prompt: gorilla", "Follow me"),
         ("prompt.stay", TextHud, "Use prompt: gorilla follows", "Go home"),

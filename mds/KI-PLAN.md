@@ -2,7 +2,7 @@
 tags:
   - ki-auftrag
   - go-home
-status: offen
+status: umgesetzt
 stand: 2026-12-30
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
@@ -45,7 +45,7 @@ Der Android-Build ist ausgenommen. Das Spiel muss auf dem Steam Deck verifizierb
 
 ## 01 · Kamera beim Erdzoom sperren
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Solange der Kamerazoom zur Erde läuft (Hin, Halten, Zurück), bewegen Stick und Maus die Kamera nicht.
 - Danach ist die Steuerung sofort wieder frei, ohne Kamerasprung durch aufgestaute Eingaben.
@@ -55,7 +55,7 @@ Abnahme: Während des Zooms bleibt das Bild trotz Eingabe ruhig.
 
 ## 02 · Erde nach dem Absturz sichtbar
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Nach dem Flugzeugabsturz darf die Erde nie vollständig verdeckt sein, weder von Bäumen noch von Gelände, Wrack oder Figur. Sonst hat die Kamerafahrt keinen Sinn.
 - Ansatz: Die vorhandene Ausweichlogik (`EarthBearing`, `ClearestShift`, `TreesBefore` in `Rendering/Fernlicht.Heaven.cs`) auf alle Verdecker erweitern. Weltdaten und `Rand`-Folge bleiben unverändert.
@@ -64,7 +64,7 @@ Abnahme: An mehreren Absturzstellen ist beim Zoom der größte Teil der Erde zu 
 
 ## 03 · Schrottplatz: Premisse und Pampa
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Alles auf dem Schrottplatz ist mechanisch und fast kaputt: Rost, lose Teile, stotternde Antriebe, flackernde Lampen, quietschende Gelenke. Nichts läuft automatisch oder glatt.
 - Ringsum ist nur leere Pampa: keine Stadt, keine Skyline, keine Lichter am Horizont.
@@ -74,7 +74,7 @@ Abnahme: Vom Schrottplatz aus ist in keiner Richtung etwas von der Stadt zu sehe
 
 ## 04 · Traurige Fahrzeuge
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Die Fahrzeuge springen nicht mehr, auch nicht beim Betteln (`begHop`) und beim Jubel (`BikeCheers`).
 - Sie wirken depressiv: hängende Front, gesenkte trübe Scheinwerfer, langsames Seufzen, matter Blick zum Boden.
@@ -85,7 +85,7 @@ Abnahme: Kein Fahrzeug hebt vom Boden ab. Die Stimmung ist ohne Text erkennbar.
 
 ## 05 · Tristes Wetter und Regen
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Auf dem Schrottplatz herrschen dauerhaft grauer Himmel, gedämpftes Licht, Dunst und ein schwerer, trister Regen mit Pfützen und leisem Prasseln.
 - Dieses Wetter gibt es nur dort. Highway und Stadt sind trocken und klar. Die anderen Gebiete behalten ihr bisheriges Wetter.
@@ -96,7 +96,7 @@ Abnahme: 60 Bilder/s auch bei vollem Regen. Ein Blitz, falls vorhanden, folgt de
 
 ## 06 · Motorradfahr-Animation
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Figur und Inuit stehen nicht mehr im Motorrad, sondern sitzen sichtbar darauf.
 - Fahrer: Hände am Lenker, Knie angewinkelt, Füße auf den Rasten, Fuß am Boden beim Halt.
@@ -108,7 +108,7 @@ Abnahme: In keiner Kameraansicht durchdringen Beine oder Körper das Motorrad.
 
 ## 07 · Freie Fahrt auf dem Schrottplatz
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Mit dem Motorrad ist der ganze Schrottplatz befahrbar. Nur Collider begrenzen die Fahrt, keine Spur und keine Lenkgrenze.
 - Zaun, Wracks, Schrotthaufen und Aufbauten erhalten passende Collider. Niemand fährt durch sie hindurch oder bleibt dauerhaft hängen.
@@ -119,7 +119,7 @@ Abnahme: Jede freie Fläche ist erreichbar, auch mit vollem Lenkeinschlag im Kre
 
 ## 08 · Durchdrehende Reifen
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Gas im Stand lässt das Hinterrad durchdrehen und qualmen. Danach greift der Reifen und das Motorrad fährt los.
 - Mit Qualm, Quietschen, Reifenspur und leichtem Ausbrechen des Hecks. Bei Nässe zusätzlich Spritzwasser.
@@ -129,7 +129,7 @@ Abnahme: Der Effekt erscheint nur beim Anfahren aus dem Stand.
 
 ## 09 · Rückwärts mit den Beinen
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Kein motorischer Rückwärtsgang. Zurück geht es nur durch Schieben mit den Beinen.
 - Im Stand Bremse oder linken Trigger halten: Die Figur stößt sich Schritt für Schritt nach hinten ab, langsam und ruckweise, Lenken bleibt möglich.
@@ -140,7 +140,7 @@ Abnahme: Die Beine bewegen sich passend zur Strecke, ohne über den Boden zu gle
 
 ## 10 · Die luxuriöse Stadt
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 ### Auftrag
 
@@ -182,7 +182,7 @@ Status: offen
 
 ## 11 · Alles im Debug-Menü
 
-Status: offen
+Status: umgesetzt, Gerätetest offen
 
 - Jeder neue Wert, jede Zeit, jeder Effekt, jede Lautstärke und jeder englische Text ist im Debug-Menü P einstellbar und in [[Debugmenu]] beschrieben.
 - Dazu gehören: Kamerasperre, Sichtbarkeit der Erde, Stimmung der Fahrzeuge, Regen und Licht, Sitzposen, Fahrbereich, Reifenqualm, Schiebetempo, Stadt und Stationen.

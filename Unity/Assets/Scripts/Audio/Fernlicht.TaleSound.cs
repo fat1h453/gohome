@@ -41,7 +41,7 @@ public sealed partial class Fernlicht
     /// <summary>Musik des Ortes: königlich ab der Ankunft, episch im Wurf und Flug, danach die der Piraten.</summary>
     int TuneNow =>
         !InRealm ? TuneNone
-        : InYard ? TuneWestern
+        : InYard ? (bike == Bike.City ? TuneSoar : TuneWestern)
         : courtScene >= MagicScene ? CellTune
         : story == StoryFlight && DuelPart > .05f && DuelPart < DuelStarts ? TuneSoar
         : story == StoryToss || story == StoryFlight ? TuneEpic
@@ -60,7 +60,7 @@ public sealed partial class Fernlicht
         : tune == TuneWar ? cfg.warMusic
         : tune == TuneTrumpets ? cfg.trumpetMusic
         : tune == TuneWestern ? cfg.westernMusic
-        : tune == TuneSoar ? cfg.soarMusic
+        : tune == TuneSoar ? (InYard && bike == Bike.City ? cfg.cityMusic : cfg.soarMusic)
         : tune == TuneRescue ? cfg.rescueMusic
         : cfg.pirateMusic;
 

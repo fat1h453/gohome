@@ -217,15 +217,6 @@ public sealed partial class Fernlicht
         uiScale = area.width / width;
     }
 
-    void DrawToBeContinued()
-    {
-        string title = Txt("story.toBeContinued");
-        if (Blank(title)) return;
-        Rect band = new Rect(0,ScreenH*.78f,ScreenW,ScreenH*.13f);
-        Fill(band,new Color(.025f,.055f,.09f,.78f));
-        Write(band,title,32,Cream,TextAnchor.MiddleCenter,true);
-    }
-
     /// <summary>Zeichnet alle Anzeigen des laufenden Spiels.</summary>
     void DrawHud()
     {
@@ -234,10 +225,8 @@ public sealed partial class Fernlicht
         DrawCineBars();
         if (courtScene>0)
         {
-            if (courtScene==FinalScene && !WakeScene && courtClock>=cfg.finalDelay) DrawToBeContinued();
             return;
         }
-        if (InYard && yardClock>=cfg.finalDelay && yardClock<cfg.finalDelay+cfg.yardNotice) DrawToBeContinued();
         if (!CineHidesHud)
             HudElements();
         if (state == StatePlaying && !CineHidesHud)

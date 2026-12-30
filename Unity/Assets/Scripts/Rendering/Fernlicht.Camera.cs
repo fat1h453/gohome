@@ -23,7 +23,7 @@ public sealed partial class Fernlicht
         }
         bool reaching = gesture == GestureEarth && !mild && !characterEditorOpen;
         if (reaching && earthCam <= 0)
-            earthHeld = new Vector3(cx, cy, cz);
+            earthHeld = EarthViewSpot(new Vector3(cx, cy, cz));
         float step = Mathf.Clamp(clock - earthCamClock, 0, .1f);
         earthCamClock = clock;
         earthCam = mild
@@ -74,6 +74,7 @@ public sealed partial class Fernlicht
         if (InYard && OnBikeSeat)
         {
             BikeCamera();
+            ProbeCamera();
             return;
         }
         FollowFlight();
@@ -153,6 +154,12 @@ public sealed partial class Fernlicht
         DazeCamera();
         FlingCamera();
         CrashCamera();
+        ProbeCamera();
+    }
+
+    /// <summary>Freie Kamera der Editor-Prüfungen.</summary>
+    void ProbeCamera()
+    {
 #if UNITY_EDITOR
         if (cameraProbe != null)
         {

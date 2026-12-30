@@ -111,14 +111,17 @@ public sealed partial class Fernlicht
 
         // Hinterrad: Beim Beschleunigen drückt das Gewicht nach hinten und gibt ihm mehr Haftung
         bikeGas = Lerp(bikeGas, gas, Ease(cfg.bikeThrottleRate, dt));
+        bool burns = TickBurnout(gas, dt);
         float pull = bikeGas * cfg.bikePull * Min(1, cfg.bikePowerFrom / Max(1, speed)),
             hold = .5f * grip / Max(.25f, 1 - cfg.bikeGrip * tall / wheels);
         bikeSpin = Lerp(bikeSpin, Sat((pull - hold) / Max(.5f, .35f * hold)), Ease(9, dt));
-        pull = Min(pull, hold);
+        pull = burns ? 0 : Min(pull, hold);
+        if (burns)
+            bikeSpin = 1;
         // Bremse: höchstens die Haftung und nie so stark, dass das Motorrad über das Vorderrad kippt
         float stop = Min(brake * cfg.bikeBrake + (slide ? cfg.bikeSlideBrake : 0), Min(grip, .5f * load * wheels / tall));
         if (bikeSpeed <= .05f)
-            stop = slide ? 0 : brake * 3; // im Stand schiebt die Figur mit den Füßen zurück
+            stop = 0; // im Stand schiebt die Figur mit den Füßen zurück, siehe TickPush
         float way = speed < .05f ? 0 : Mathf.Sign(bikeSpeed),
             drag = way * (cfg.bikeRoll + cfg.bikeDrag * bikeSpeed * bikeSpeed),
             force = pull - stop,
@@ -131,6 +134,7 @@ public sealed partial class Fernlicht
         if (before > 0 && bikeSpeed < 0 && brake > gas)
             bikeSpeed = 0; // erst anhalten, dann zurückschieben
         bikeSpeed = Mathf.Clamp(bikeSpeed, -cfg.bikeReverse, Max(top, before - 4 * dt));
+        TickPush(gas, brake, slide, dt);
         speed = Abs(bikeSpeed);
 
         // Kammscher Kreis: Was Gas und Bremse verbrauchen, fehlt in der Kurve
@@ -153,7 +157,9 @@ public sealed partial class Fernlicht
             turn *= cfg.bikeSlideTurn;
         float range = cfg.bikeTurnMost;
         bikeTurn += turn * Mathf.Rad2Deg * dt;
-        if (Abs(bikeTurn) > range) // die Strecke geht nur nach vorne
+        if (BikeRoams)
+            bikeTurn = Mathf.DeltaAngle(0, bikeTurn);
+        else if (Abs(bikeTurn) > range) // die Strecke geht nur nach vorne
         {
             bikeTurn = Mathf.Clamp(bikeTurn, -range, range);
             bikeLeanSpeed -= bikeLean * 6 * dt;
@@ -163,7 +169,9 @@ public sealed partial class Fernlicht
         float tail = speed < 3 ? 0
             : slide ? bikeSteerNow * cfg.bikeSlideAngle
             : bikeSpin * bikeSteerNow * .3f * cfg.bikeSlideAngle;
-        bikeSlip = Lerp(bikeSlip, tail, Ease(Abs(tail) > Abs(bikeSlip) ? 6 : 4, dt));
+        if (burns) // das Heck bricht leicht aus
+            tail = cfg.burnSway * Sin(burnClock * 13);
+        bikeSlip = Lerp(bikeSlip, tail, Ease(burns ? 12 : Abs(tail) > Abs(bikeSlip) ? 6 : 4, dt));
         BikeTyreSmoke(slide && speed > 3, dt);
 
         // Federn: Gewicht nach hinten hebt den Bug, der Andruck drückt beide Räder ein
@@ -176,7 +184,8 @@ public sealed partial class Fernlicht
             a = bikeTurn * Mathf.Deg2Rad;
         bikeAt.x += Sin(a) * move;
         bikeAt.z += Cos(a) * move;
-        BikeEdge(width, dt);
+        if (!BikeRoams)
+            BikeEdge(width, dt);
         bikeWobble = Max(0, bikeWobble - dt / Max(.1f, cfg.bikeWobbleTime));
     }
 

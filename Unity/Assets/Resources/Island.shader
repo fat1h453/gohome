@@ -52,7 +52,7 @@ Shader "Fernlicht/Atmosphere" {
    #pragma multi_compile __ FERN_LITE // einfache Grafik fuer Tablets, siehe Fernlicht.Quality.cs
    #pragma instancing_options assumeuniformscaling
    #include "UnityCG.cginc"
-   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Metal, _MetalShine, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow, _DrillCut, _MetalTint; float4 station;
+   float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Metal, _MetalShine, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow, _DrillCut, _MetalTint; float4 station; float _Gloom, _Haze, _Warm;
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
    float _NightLight, _Flash, _Downpour, _GlowRange, _CanisterShow, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
@@ -311,7 +311,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   c*=1.0-.49*exp(-dot(footDistance,footDistance));
   float lowMist=exp(-.292*max(pos.y,0.0))*(.81+.19*sin(pos.z*.33+pos.x*.24+_Phase*.126));
   float path=max(0.0,dep-5.0);
-  float fog=1.0-exp(-path*(.012+.00091*path+.024*lowMist+.00127*_Mood.z*path)*(1.0+1.5*_Canister)*_FogScale);
+  float fog=1.0-exp(-path*(.012+.00091*path+.024*lowMist+.00127*_Mood.z*path)*(1.0+1.5*_Canister)*_FogScale*(1.0+1.6*_Haze));
   if(_CanisterShow>0.0)fog=min(fog,1.0-_CanisterShow*glowNear); // Atmungskanister leuchten durch den Nebel
   canisterFog=fog*_Canister;
   float dune=sin(pos.x*3.1+pos.z*6.2+sin(pos.x*.86+pos.z*.56)*2.1);
@@ -339,6 +339,10 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  if(_Kind==1)c+=_Mood.y*float3(1.0,.87,.61)*smoothstep(.9981,.9986,sunArc);
  c+=float3(.032,.039,.066)*pow(max(daylight,0.0),5.0);
  c=lerp(c,c*float3(1.13,.95,.86),_Dusk*.55);
+ // Schrottplatz: entsaettigt und gedaempft, Himmel bleigrau. Stadt: warmes Licht
+ if(_Kind==1)c=lerp(c,float3(.30,.32,.35)+.04*sin(dir.x*5.0+dir.z*3.0+2.0*sin(dir.y*9.0+_Phase*.03)),_Gloom);
+ c=lerp(c,dot(c,float3(.2126,.7152,.0722))*float3(.82,.86,.93),_Gloom*.72);
+ c*=lerp(float3(1.0,1.0,1.0),float3(1.14,1.02,.84),_Warm);
  float nightBlend=1.0-_Daylight;
  float luminance=dot(c,float3(.2126,.7152,.0722));
  float3 nightColor=(c*float3(.24,.34,.57)+float3(.006,.011,.035))*_NightLight; // _NightLight: Debug-Seite Day / night

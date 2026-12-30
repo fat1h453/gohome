@@ -25,6 +25,10 @@ public sealed partial class Fernlicht
         public float earthCamZoom = 42f; // Brennweite bei der Erde (Grad)
         public float earthClearRange = 90f; // so weit darf die Erde zur Seite rücken, um freie Sicht zu haben (Grad), 0 = nie
         public float earthClearWide = 2.5f; // Breite der freien Schneise (m)
+        public float earthCamLock = 1; // 1 = Blick ist während des Zooms gesperrt
+        public float earthSeen = .9f; // so viel der Erde soll mindestens frei liegen (0 bis 1)
+        public float earthCamRise = 12; // so hoch darf die Kamera dafür höchstens steigen (m)
+        public float earthCamAside = 4; // so weit darf sie dafür zur Seite rücken (m)
         public float earthReachDelay = 1.6f; // Pause nach dem Aufwachen (s)
         public float earthReachTime = 3.4f; // Dauer der Geste (s), 0 = aus
         public float earthReachSide = 32; // Arm nach außen (Grad)
@@ -52,6 +56,10 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.earthCamZoom), "Camera zoom on the Earth", "°", 20f, 56f);
         yield return Cfg(page, nameof(Tuning.earthClearRange), "Earth moves sideways for a clear view", "°", 0f, 180f);
         yield return Cfg(page, nameof(Tuning.earthClearWide), "Clear corridor width", "m", 0f, 8f);
+        yield return Cfg(page, nameof(Tuning.earthCamLock), "Look locked during the Earth zoom", "", 0f, 1f, whole: true);
+        yield return Cfg(page, nameof(Tuning.earthSeen), "Earth left uncovered at least", "x", 0f, 1f);
+        yield return Cfg(page, nameof(Tuning.earthCamRise), "Camera may rise for the Earth", "m", 0f, 30f);
+        yield return Cfg(page, nameof(Tuning.earthCamAside), "Camera may move aside for the Earth", "m", 0f, 10f);
         yield return Cfg(page, nameof(Tuning.earthReachDelay), "Reach for Earth after", "s", 1.4f, 8f);
         yield return Cfg(page, nameof(Tuning.earthReachTime), "Reach for Earth lasts", "s", 0f, 8f);
         yield return Cfg(page, nameof(Tuning.earthReachSide), "Arm swung outwards", "°", -30f, 80f);

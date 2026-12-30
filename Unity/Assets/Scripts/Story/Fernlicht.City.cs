@@ -1,0 +1,378 @@
+using UnityEngine;
+
+// Die luxuriöse Stadt am Ende des Highways: eine reine Fahrzeugstadt. Man fährt ohne Schnitt hinein, bleibt auf dem
+// Motorrad und fährt frei, begrenzt durch Collider. Alles läuft mühelos und vollautomatisch.
+// Lage in Metern relativ zum Stadttor (x nach rechts, z in die Stadt), mal cfg.citySize.
+// Modelle: Blender/build_highway.py (cityCore) und Blender/build_city.py. Regler: Debug-Seite "Highway".
+public sealed partial class Fernlicht
+{
+    const int CityGate = 0,
+        CityWash = 1,
+        CityFuel = 2,
+        CityShop = 3,
+        CitySpa = 4,
+        CityPark = 5;
+
+    static readonly Vector2[] CityStations =
+    {
+        new Vector2(0, 2),
+        new Vector2(-18, 40),
+        new Vector2(18, 40),
+        new Vector2(-20, 80),
+        new Vector2(20, 80),
+        new Vector2(-20, 125),
+    };
+
+    // Feste Hindernisse: Mitte x, Mitte z, halbe Breite, halbe Tiefe
+    static readonly Vector4[] CitySolids =
+    {
+        new Vector4(10.6f, 2.5f, 2.7f, 2), // Pylone des Tors
+        new Vector4(-10.6f, 2.5f, 2.7f, 2),
+        new Vector4(14.6f, 2.5f, 1.7f, 1.7f),
+        new Vector4(-14.6f, 2.5f, 1.7f, 1.7f),
+        new Vector4(23, 1.7f, 7, .5f), // Flügelmauern bis an den Rand
+        new Vector4(-23, 1.7f, 7, .5f),
+        new Vector4(30.5f, 1.7f, 1, .5f),
+        new Vector4(-30.5f, 1.7f, 1, .5f),
+        new Vector4(-21.6f, 40, .6f, 4), // Pfeiler des Waschpalasts
+        new Vector4(-14.4f, 40, .6f, 4),
+        new Vector4(18, 40, 5, 5), // Brunnen
+        new Vector4(-20, 80, 4.2f, 7), // Boutique
+        new Vector4(-12.6f, 80, 1.1f, 3.15f), // Kunde vor der Boutique
+        new Vector4(20, 66, 1.6f, 3.15f), // Hebebühnen
+        new Vector4(20, 80, 1.6f, 3.15f),
+        new Vector4(20, 94, 1.6f, 3.15f),
+        new Vector4(-20, 125, 5, 5), // Parkturm
+        new Vector4(0, 182, 12, 10), // Palast
+    };
+
+    static readonly string[] ParadeCars = { "luxLimo", "sportCar", "luxCar", "luxLimo", "superCar", "luxCar" };
+
+    readonly float[] cityOpen = new float[6]; // 0 = ruht, 1 = in vollem Gang
+    readonly float[] paradeAt = new float[6], // Weg auf der Rundfahrt (m)
+        paradeGreet = new float[6];
+
+    float CityScale => Max(.5f, cfg.citySize);
+
+    /// <summary>Stelle in der Stadt, relativ zu CarFloor.</summary>
+    Vector3 CitySpot(float a, float c, float high = 0) => new Vector3(cfg.bikeSpotX + a * CityScale, high * CityScale, CityZ + c * CityScale);
+
+    Vector2 BikeInCity => new Vector2(bikeAt.x - cfg.bikeSpotX, bikeAt.z - CityZ) / CityScale;
+
+    /// <summary>Rundfahrt auf dem Boulevard: rechts hinein, hinten wenden, links zurück.</summary>
+    (Vector2 at, float turn) Parade(float way)
+    {
+        const float Lane = 7,
+            From = 20,
+            To = 150;
+        float straight = To - From,
+            bend = Mathf.PI * Lane,
+            s = Mathf.Repeat(way, 2 * straight + 2 * bend);
+        if (s < straight)
+            return (new Vector2(Lane, From + s), 0);
+        s -= straight;
+        if (s < bend)
+        {
+            float a = s / Lane;
+            return (new Vector2(Lane * Cos(a), To + Lane * Sin(a)), -a * Mathf.Rad2Deg);
+        }
+        s -= bend;
+        if (s < straight)
+            return (new Vector2(-Lane, To - s), 180);
+        s -= straight;
+        float b = s / Lane;
+        return (new Vector2(-Lane * Cos(b), From - Lane * Sin(b)), 180 - b * Mathf.Rad2Deg);
+    }
+
+    int ParadeCount => Mathf.Clamp(Whole(cfg.cityParade), 0, ParadeCars.Length);
+
+    float ParadeLength => 2 * 130 + 2 * Mathf.PI * 7;
+
+    /// <summary>Schiebt einen Punkt (relativ zu CarFloor) aus Bauten, Autos und dem Stadtrand.</summary>
+    Vector3 CityFree(Vector3 spot)
+    {
+        float scale = CityScale,
+            round = cfg.bikeRound / scale,
+            a = (spot.x - cfg.bikeSpotX) / scale,
+            c = (spot.z - CityZ) / scale;
+        foreach (Vector4 box in CitySolids)
+            PushOut(ref a, ref c, box.x, box.y, box.z + round, box.w + round);
+        for (int i = 0; i < ParadeCount; i++)
+        {
+            var (at, turn) = Parade(paradeAt[i]);
+            float long_ = ParadeCars[i] == "luxLimo" ? 4 : 2.3f,
+                ca = Abs(Cos(turn * Mathf.Deg2Rad)),
+                sa = Abs(Sin(turn * Mathf.Deg2Rad));
+            PushOut(ref a, ref c, at.x, at.y, ca * 1.1f + sa * long_ + round, sa * 1.1f + ca * long_ + round);
+        }
+        // Ränder: beim Tor nur die Durchfahrt, dahinter der ganze Boulevard
+        float wide = c < 6 ? 7.6f : 31.4f;
+        a = Mathf.Clamp(a, -wide + round, wide - round);
+        c = Mathf.Clamp(c, -14, 171);
+        return new Vector3(cfg.bikeSpotX + a * scale, spot.y, CityZ + c * scale);
+    }
+
+    static void PushOut(ref float a, ref float c, float x0, float z0, float halfX, float halfZ)
+    {
+        float dx = a - x0,
+            dz = c - z0,
+            inX = halfX - Mathf.Abs(dx),
+            inZ = halfZ - Mathf.Abs(dz);
+        if (inX <= 0 || inZ <= 0)
+            return;
+        if (inX < inZ)
+            a = x0 + (dx < 0 ? -halfX : halfX);
+        else
+            c = z0 + (dz < 0 ? -halfZ : halfZ);
+    }
+
+    void EnterCity()
+    {
+        System.Array.Clear(cityOpen, 0, cityOpen.Length);
+        for (int i = 0; i < paradeAt.Length; i++)
+            paradeAt[i] = ParadeLength * i / paradeAt.Length;
+    }
+
+    /// <summary>Ein Schritt in der Stadt: freie Fahrt, Stationen und Verkehr.</summary>
+    void TickCity(float dt)
+    {
+        if (bikeClock <= dt * 1.5f)
+            EnterCity();
+        if (bikeAir)
+        {
+            if (BikeFly(BikeGasInput(), BikeBrakeInput(), rudder, 8, dt))
+                BikeTouchDown();
+        }
+        else
+        {
+            BikeRoll(BikeGasInput(), BikeBrakeInput(), rudder, jumpHeld, cfg.cityPace, 99, bikeTurn, 0, dt);
+            BikeBump(CityFree, dt);
+            bikeAt = CityFree(bikeAt); // letzte Sicherung, auch quer zum Rad
+            bikeAt.y = Mathf.MoveTowards(bikeAt.y, 0, 6 * dt);
+            bikePitch = Lerp(bikePitch, 0, Ease(10, dt));
+        }
+        Vector2 me = BikeInCity;
+        for (int i = 0; i < cityOpen.Length; i++)
+        {
+            bool near = (CityStations[i] - me).sqrMagnitude < cfg.cityOpenAt * cfg.cityOpenAt;
+            float before = cityOpen[i];
+            cityOpen[i] = Mathf.MoveTowards(before, near ? 1 : 0, dt / Max(.1f, cfg.cityOpenTime));
+            if (before <= 0 && cityOpen[i] > 0)
+                CityChime(i);
+        }
+        for (int i = 0; i < ParadeCount; i++)
+        {
+            var (at, turn) = Parade(paradeAt[i]);
+            Vector2 gap = me - at,
+                ahead = new Vector2(Sin(turn * Mathf.Deg2Rad), Cos(turn * Mathf.Deg2Rad));
+            float front = Vector2.Dot(gap, ahead);
+            // Höflich: Steht das Motorrad davor, wartet der Wagen
+            if (!(front > 0 && front < 7 && Abs(gap.x * ahead.y - gap.y * ahead.x) < 2.2f))
+                paradeAt[i] += cfg.cityParadePace * dt;
+            paradeGreet[i] -= dt;
+            if (paradeGreet[i] <= 0 && gap.sqrMagnitude < 90)
+            {
+                paradeGreet[i] = cfg.cityGreetEvery * (1 + .3f * Scatter(i + 40));
+                Vector3 spot = CarFloor + CitySpot(at.x, at.y, 1);
+                SoundAt("carHorn", cfg.cityHorn, spot.x, spot.y, spot.z);
+            }
+        }
+    }
+
+    void CityChime(int station)
+    {
+        Vector2 s = CityStations[station];
+        Vector3 at = CarFloor + CitySpot(s.x, s.y, 2);
+        SoundAt(station == CityGate ? "magnetClang" : "botServo", cfg.citySounds, at.x, at.y, at.z);
+    }
+
+    void CityPiece(string id, Vector3 floor, float a, float c, float high, float turn, float scale = 1) =>
+        ExtraPiece(id, floor + CitySpot(a, c, high), Quaternion.Euler(0, turn, 0), Vector3.one * (scale * CityScale));
+
+    void CityCar(string model, Vector3 floor, float a, float c, float high, float turn, int seed)
+    {
+        Vector3 at = floor + CitySpot(a, c, high);
+        if (!InView(at.x, at.z, 5) || !meshes.ContainsKey(model))
+            return;
+        Vector3 bike_ = floor + bikeAt + Vector3.up;
+        DrawLiveCar(model, at, turn, 1, seed, (bike_ - at).sqrMagnitude < 300 ? bike_ : at + Quaternion.Euler(0, turn, 0) * new Vector3(0, 1, 12));
+    }
+
+    void DrawCity(Vector3 floor, float eye)
+    {
+        float away = CityZ - eye;
+        if (away >= cfg.cityView)
+            return;
+        Vector3 gate = floor + CitySpot(0, 0);
+        // Boden unter der Stadt, sonst schwebte sie über dem Rand des Platzes
+        for (int i = 0; i < 3; i++)
+            ExtraPiece("motorLand", gate + new Vector3(0, -.7f, (25 + 75 * i) * CityScale), Quaternion.identity, Vector3.one);
+        ExtraPiece(away > cfg.carDetail * 2 ? "cityCore~" : "cityCore", gate, Quaternion.identity, Vector3.one * CityScale);
+        if (away > cfg.carDetail * 2)
+            return;
+        DrawCityGate(floor);
+        DrawCityWash(floor);
+        DrawCityFuel(floor);
+        DrawCityShop(floor);
+        DrawCitySpa(floor);
+        DrawCityPark(floor);
+        DrawCityParade(floor);
+    }
+
+    /// <summary>Schranke öffnet von selbst, der rote Teppich rollt aus, Drohnen werfen Konfetti.</summary>
+    void DrawCityGate(Vector3 floor)
+    {
+        float k = Smooth01(cityOpen[CityGate]);
+        for (int s = -1; s <= 1; s += 2)
+        {
+            CityPiece("barrierPost", floor, 7.8f * s, -3, 0, 0);
+            ExtraPiece("cityBarrier", floor + CitySpot(7.8f * s, -3, 1.1f), Quaternion.Euler(0, s > 0 ? 180 : 0, 82 * k), Vector3.one * CityScale);
+        }
+        if (k > 0)
+            ExtraPiece("redCarpet", floor + CitySpot(0, 4, .02f), Quaternion.identity, new Vector3(1, 1, 30 * k) * CityScale);
+        for (int i = 0; i < 4; i++)
+        {
+            float a = clock * .7f + i * Mathf.PI / 2;
+            CityPiece("drone", floor, 6 * Sin(a), 8 + 5 * Cos(a), 5.5f + .4f * Sin(clock * 3 + i), a * Mathf.Rad2Deg);
+        }
+        int count = Whole(cfg.cityConfetti * (mild ? .4f : 1) * k);
+        for (int i = 0; i < count; i++)
+        {
+            float fall = Mathf.Repeat(clock * (.18f + .1f * Scatter(i + 7)) + Scatter(i), 1);
+            ExtraPiece(
+                "confetti",
+                floor + CitySpot(14 * Scatter(i + 11) - 7 + .4f * Sin(clock * 2 + i), 2 + 14 * Scatter(i + 23), 6.5f * (1 - fall)),
+                Quaternion.Euler(clock * 160 + i * 31, i * 57, clock * 90),
+                Vector3.one * CityScale
+            );
+        }
+    }
+
+    /// <summary>Schaum, Bürsten und ein Politurroboter, auch für das Motorrad.</summary>
+    void DrawCityWash(Vector3 floor)
+    {
+        Vector2 spot = CityStations[CityWash],
+            me = BikeInCity - spot;
+        bool inside = Abs(me.x) < 3 && Abs(me.y) < 4.5f;
+        float k = cityOpen[CityWash];
+        CityPiece("washArch", floor, spot.x, spot.y, 0, 0);
+        for (int s = -1; s <= 1; s += 2)
+            CityPiece("washBrush", floor, spot.x + 2.4f * s, spot.y + 1.5f * s, 0, clock * 380 * s * Sat(k * 2));
+        // Ein Sportwagen rollt immer wieder durch
+        float ride = Mathf.Repeat(clock * .07f, 1);
+        if (!inside)
+            CityCar("sportCar", floor, spot.x, spot.y - 7 + 14 * ride, 0, 0, 201);
+        int foam = Whole(cfg.cityFoam * k);
+        Vector2 target = inside ? me : new Vector2(0, -7 + 14 * ride);
+        for (int i = 0; i < foam; i++)
+        {
+            float t = Mathf.Repeat(clock * .8f + Scatter(i + 3), 1);
+            CityPiece("foam", floor, spot.x + target.x + 1.5f * Scatter(i + 1) - .75f, spot.y + target.y + 2.4f * Scatter(i + 2) - 1.2f, 2.6f * (1 - t), i * 40, .5f + .7f * Sin(t * Mathf.PI));
+        }
+        float round = clock * 2.2f;
+        CityPiece("polishBot", floor, spot.x + target.x + 1.5f * Sin(round), spot.y + target.y + 1.5f * Cos(round), 0, round * Mathf.Rad2Deg + 180);
+    }
+
+    /// <summary>Treibstoff sprudelt aus goldenen Becken, Autos baden darin.</summary>
+    void DrawCityFuel(Vector3 floor)
+    {
+        Vector2 spot = CityStations[CityFuel];
+        float k = .35f + .65f * cityOpen[CityFuel];
+        CityPiece("fuelFountain", floor, spot.x, spot.y, 0, 0);
+        for (int i = 0; i < 7; i++)
+        {
+            float a = i * .9f,
+                r = i == 0 ? 0 : 2.3f,
+                high = (i == 0 ? 1.4f : 1.6f) * k * (1 + .22f * Sin(clock * 5 + i * 1.7f));
+            ExtraPiece("fuelJet", floor + CitySpot(spot.x + r * Sin(a), spot.y + r * Cos(a), i == 0 ? 4.3f : .35f), Quaternion.identity, new Vector3(1, high, 1) * CityScale);
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            float a = clock * .18f + i * 2.1f;
+            CityCar(RichCars[i], floor, spot.x + 3.4f * Sin(a), spot.y + 3.4f * Cos(a), .05f + .05f * Sin(clock * 2 + i), a * Mathf.Rad2Deg + 90, 210 + i);
+        }
+    }
+
+    /// <summary>Greifarme tauschen makellose Felgen nur zum Spaß, die alten fliegen weg.</summary>
+    void DrawCityShop(Vector3 floor)
+    {
+        Vector2 spot = CityStations[CityShop];
+        float k = cityOpen[CityShop];
+        CityPiece("boutique", floor, spot.x, spot.y, 0, 0);
+        CityCar("luxCar", floor, spot.x + 7.4f, spot.y, 0, 0, 220);
+        ExtraPiece("cityGantry", floor + CitySpot(spot.x + 7.4f, spot.y), Quaternion.identity, new Vector3(1, 3.4f, 1) * CityScale);
+        for (int s = -1; s <= 1; s += 2)
+        {
+            float swing = 28 * Sin(clock * 3 + s) * k;
+            ExtraPiece("gripArm", floor + CitySpot(spot.x + 7.4f, spot.y + 1.5f * s, 3.4f), Quaternion.Euler(0, 0, swing) , Vector3.one * CityScale);
+            float t = Mathf.Repeat(clock * .45f + (s > 0 ? .5f : 0), 1);
+            if (k > .5f)
+                ExtraPiece(
+                    "luxRim",
+                    floor + CitySpot(spot.x + 8.5f + 7 * t, spot.y + 1.5f * s + 3 * s * t, .4f + 4 * t * (1 - t)),
+                    Quaternion.Euler(t * 720, 0, t * 300),
+                    Vector3.one * CityScale
+                );
+        }
+    }
+
+    /// <summary>Fahrzeuge liegen auf Hebebühnen und werden massiert.</summary>
+    void DrawCitySpa(Vector3 floor)
+    {
+        float k = .3f + .7f * cityOpen[CitySpa];
+        for (int i = 0; i < 3; i++)
+        {
+            float z = 66 + 14 * i;
+            CityPiece("spaLift", floor, 20, z, 0, 0);
+            ExtraPiece("cityGantry", floor + CitySpot(20, z), Quaternion.identity, new Vector3(1, 4.3f, 1) * CityScale);
+            CityCar(RichCars[(i + 1) % 3], floor, 20, z, 1.2f + .06f * Sin(clock * 1.3f + i) * k, 0, 230 + i);
+            for (int s = -1; s <= 1; s += 2)
+                ExtraPiece(
+                    "spaHand",
+                    floor + CitySpot(20 + .4f * s, z + .9f * s + .5f * Sin(clock * 2.6f * k + i + s), 4.3f + .12f * Sin(clock * 7 + s) * k),
+                    Quaternion.Euler(8 * Sin(clock * 2.6f + i), 0, 0),
+                    Vector3.one * CityScale
+                );
+        }
+    }
+
+    /// <summary>Der Lift parkt, dreht und zeigt Sportwagen wie Schmuck.</summary>
+    void DrawCityPark(Vector3 floor)
+    {
+        Vector2 spot = CityStations[CityPark];
+        CityPiece(Dist(floor.x + CitySpot(spot.x, spot.y).x - cx, floor.z + CitySpot(spot.x, spot.y).z - cz) > cfg.carDetail ? "parkTower~" : "parkTower", floor, spot.x, spot.y, 0, 0);
+        float cycle = Mathf.Repeat(clock * .07f, 1),
+            high = .3f + 11 * Smooth01(Sat(1.5f - 3 * Abs(cycle - .5f))),
+            turn = clock * 25;
+        CityPiece("parkPlate", floor, spot.x, spot.y, high, turn);
+        CityCar("superCar", floor, spot.x, spot.y, high, turn, 240);
+        for (int i = 0; i < 4; i++)
+            DrawGlow(floor + CitySpot(spot.x + 3 * Sin(i * 1.57f), spot.y + 3 * Cos(i * 1.57f), high + 2.4f), .7f, .5f * Sat(Sin(clock * 2 + i)), new Color(1, .9f, .6f));
+    }
+
+    /// <summary>Stretchlimousinen, Lichthupe und Feuerwerk aus den Auspuffrohren.</summary>
+    void DrawCityParade(Vector3 floor)
+    {
+        for (int i = 0; i < ParadeCount; i++)
+        {
+            var (at, turn) = Parade(paradeAt[i]);
+            CityCar(ParadeCars[i], floor, at.x, at.y, 0, turn, 250 + i);
+            Vector3 fwd = Quaternion.Euler(0, turn, 0) * Vector3.forward,
+                mid = floor + CitySpot(at.x, at.y, .8f);
+            // Lichthupe zum Gruß
+            float greet = cfg.cityGreetEvery - paradeGreet[i];
+            if (greet < .8f && flashes && ((int)(greet * 6) & 1) == 0)
+                DrawGlow(mid + fwd * 2.4f, 1.6f, .8f, new Color(1, .95f, .75f));
+            float boom = Mathf.Repeat(clock * .25f + i * .37f, 1);
+            if (mild || boom > .5f || cfg.cityFireworks <= 0)
+                continue;
+            float t = boom * 2;
+            for (int k = 0; k < 8; k++)
+            {
+                float a = k * Mathf.PI / 4;
+                Vector3 star = mid - fwd * 2.6f + Vector3.up * (4.5f * t) + new Vector3(Sin(a), .4f * Cos(a * 2), Cos(a)) * (1.6f * t * t);
+                ExtraPiece("exhaustStar", star, Quaternion.Euler(t * 300, k * 45, 0), Vector3.one * (cfg.cityFireworks * (1 - t)));
+            }
+        }
+    }
+}

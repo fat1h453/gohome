@@ -1619,6 +1619,7 @@ public sealed partial class Fernlicht
         list.AddRange(PlanTools());
         list.AddRange(HoloTools());
         list.AddRange(YardTools());
+        list.AddRange(StageTools());
         list.AddRange(SaveWarningTools());
         list.AddRange(PotTools());
         list.AddRange(BikeTools());

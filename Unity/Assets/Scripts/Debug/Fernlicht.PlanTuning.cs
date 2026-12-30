@@ -151,7 +151,6 @@ public sealed partial class Fernlicht
         public float carEyes = 1.15f;
         public float carBreath = .7f;
         public float beggarCount = 6f;
-        public float begHop = 1f;
         public float cupSize = 1.7f;
         public float hornEvery = 6f;
         public float borderAt = 14f;
@@ -512,7 +511,6 @@ public sealed partial class Fernlicht
         yield return Cfg("Living Cars", nameof(Tuning.carEyes), "Eye size", "x", .4f, 2.5f);
         yield return Cfg("Living Cars", nameof(Tuning.carBreath), "Engine trembling", "x", 0f, 3f);
         yield return Cfg("Living Cars", nameof(Tuning.beggarCount), "Begging vehicles", "", 0f, 8f, whole: true);
-        yield return Cfg("Living Cars", nameof(Tuning.begHop), "Pleading hops", "x", 0f, 3f);
         yield return Cfg("Living Cars", nameof(Tuning.cupSize), "Coin cup", "x", .5f, 4f);
         yield return Cfg("Living Cars", nameof(Tuning.hornEvery), "Horns every", "s", 1f, 30f);
         yield return Cfg("Rich and Poor", nameof(Tuning.borderAt), "Border position", "m", 10f, 30f);

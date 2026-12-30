@@ -87,7 +87,6 @@ public sealed partial class Fernlicht
         // Freies Spiel auf dem Schrottplatz
         public float yardOpen = 1; // 0 = Schlussbild mit Kamerafahrt wie früher
         public float yardBlend = 1.8f; // Übergang zur Spielkamera (s)
-        public float yardNotice = 5; // so lange steht „To be continued“ (s)
         public float yardFog = 0;
         public float yardGold = .3f; // warmes, staubiges Licht
         public float friendFollow = 1;
@@ -169,7 +168,6 @@ public sealed partial class Fernlicht
 
         yield return Cfg("Yard Play", nameof(Tuning.yardOpen), "Playable after standing up", "", 0, 1, whole: true);
         yield return Cfg("Yard Play", nameof(Tuning.yardBlend), "Blend to the game camera", "s", 0, 6);
-        yield return Cfg("Yard Play", nameof(Tuning.yardNotice), "Show \"To be continued\" for", "s", 0, 20);
         yield return Cfg("Yard Play", nameof(Tuning.yardFog), "Fog", "x", 0, 2);
         yield return Cfg("Yard Play", nameof(Tuning.yardGold), "Warm light", "", 0, 1);
         yield return Cfg("Yard Play", nameof(Tuning.friendFollow), "Inuit follows", "", 0, 1, whole: true);

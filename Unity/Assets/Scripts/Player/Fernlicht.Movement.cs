@@ -27,6 +27,10 @@ public sealed partial class Fernlicht
             run = low = leap = false;
             jumpHeld = false;
         }
+        // Während der Kamerazoom zur Erde läuft, bleiben Stick und Maus ohne Wirkung. Die Eingaben gelten je Bild und
+        // stauen sich nicht auf, danach springt also nichts.
+        if (EarthZooms)
+            dx = dy = 0;
         dx *= cfg.sensitivity;
         dy *= cfg.sensitivity;
         yaw += dx;

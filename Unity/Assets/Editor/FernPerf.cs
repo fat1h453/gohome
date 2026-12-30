@@ -105,11 +105,42 @@ public static class FernPerf
                     $"FernPerf: Biom {biome}  frühere Werte {spent[0]:0.00} ms  Vorgaben {spent[1]:0.00} ms je Bild"
                 );
             }
+            MeasureStage(screen);
             UnityEngine.Object.DestroyImmediate(screen);
         }
         finally
         {
             restore();
+        }
+    }
+
+    /// <summary>Verregneter Schrottplatz, Highway und Stadt vom Motorrad aus.</summary>
+    static void MeasureStage(RenderTexture screen)
+    {
+        Call("ChapterJump", 17);
+        object cfg = Get("cfg");
+        float Value(string name) => (float)cfg.GetType().GetField(name, Any).GetValue(cfg);
+        Type stages = typeof(Fernlicht).GetNestedType("Bike", Any);
+        float Line(string name) => (float)typeof(Fernlicht).GetProperty(name, Any).GetValue(game);
+        for (int place = 0; place < 3; place++)
+        {
+            string name = place == 0 ? "Schrottplatz" : place == 1 ? "Highway" : "Stadt";
+            Set("bike", Enum.Parse(stages, place == 0 ? "Ride" : place == 1 ? "Highway" : "City"));
+            float z = place == 0 ? Value("bikeSpotZ") : place == 1 ? Line("CityZ") - 90 : Line("CityZ") + 20;
+            Set("bikeAt", new Vector3(Value("bikeSpotX"), 0, z));
+            Set("bikeTurn", 0f);
+            Set("yardSoak", place == 0 ? 1f : 0f);
+            Set("cityGlow", place == 2 ? 1f : 0f);
+            Call("MixYardWeather", 0f);
+            Call("SitOnBike");
+            double spent = 0;
+            for (int round = 0; round < 6; round++)
+            {
+                double time = Measure(screen);
+                if (round > 0)
+                    spent += time / 5;
+            }
+            Debug.Log($"FernPerf: {name}  {spent:0.00} ms je Bild");
         }
     }
 

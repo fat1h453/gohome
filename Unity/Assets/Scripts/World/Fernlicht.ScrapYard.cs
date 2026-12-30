@@ -208,12 +208,15 @@ public sealed partial class Fernlicht
         {
             int steps = Mathf.CeilToInt(cfg.rampHigh / .2f);
             for (int i = 0; i < steps; i++)
+            {
                 YardBox(cfg.bikeSpotX, RampStart + cfg.rampLong * (i + .5f) / steps, 0, 1.8f, RampHeight(RampStart + cfg.rampLong * (i + 1) / steps), cfg.rampLong / steps);
+                yardSolids[^1].id = "yardRamp"; // das Motorrad fährt darauf, die Figur läuft darauf
+            }
         }
         Vector3 tow = TowSpot(beats[BeatEnd]) - CarFloor;
         YardCar("towCar", tow, 90, 1);
         foreach (Parked p in parked)
-            if (p.crowd != Crowd.Rich)
+            if (p.crowd != Crowd.Rich && !SupportsRamp(p))
                 YardCar(p.model, p.at, p.turn, size);
         foreach (YardThing t in yardScrap)
         {
@@ -393,6 +396,7 @@ public sealed partial class Fernlicht
         Side(new Vector3(west, 0, south), new Vector3(BorderX, 0, south), 0, c < south + .4f, -1);
         Side(new Vector3(BorderX, 0, north), new Vector3(west, 0, north), 180, c > north - .4f, -1);
         Side(new Vector3(west, 0, north), new Vector3(west, 0, south), 90, a < west + .4f, Whole((north - south) / 12));
+        Side(new Vector3(BorderX, 0, south), new Vector3(BorderX, 0, north), 270, a > BorderX - .4f, -1);
     }
 
     /// <summary>Alles, was die Figur auf dem Schrottplatz sieht, außer ihr selbst.</summary>

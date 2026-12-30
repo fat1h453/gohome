@@ -115,6 +115,111 @@ public sealed partial class Fernlicht
         return best;
     }
 
+    // Messpunkte auf der Scheibe der Erde: Mitte, innerer und äußerer Ring
+    static readonly Vector2[] EarthDisk = EarthSamples();
+
+    static Vector2[] EarthSamples()
+    {
+        var spots = new Vector2[13];
+        for (int i = 1; i < spots.Length; i++)
+        {
+            float turn = i * Mathf.PI / (i <= 4 ? 2 : 4),
+                out_ = i <= 4 ? .45f : .88f;
+            spots[i] = new Vector2(Sin(turn), Cos(turn)) * out_;
+        }
+        return spots;
+    }
+
+    /// <summary>Anteil der Erde, den man von eye aus sieht: nichts davor vom Gelände, Baum, Wrack, Bau oder der Figur.</summary>
+    float EarthVisible(Vector3 eye)
+    {
+        Vector3 way = EarthWay(),
+            side = Vector3.Cross(Vector3.up, way).normalized,
+            up = Vector3.Cross(way, side);
+        float radius = Mathf.Tan(cfg.earthRadius * Mathf.Deg2Rad);
+        int free = 0;
+        foreach (Vector2 spot in EarthDisk)
+        {
+            Vector3 ray = (way + (side * spot.x + up * spot.y) * radius).normalized;
+            if (!Covered(eye, ray))
+                free++;
+        }
+        return free / (float)EarthDisk.Length;
+    }
+
+    bool Covered(Vector3 eye, Vector3 ray)
+    {
+        const float reach = 70;
+        // Gelände
+        for (float t = 1.5f; t < reach; t += 1.5f)
+        {
+            Vector3 p = eye + ray * t;
+            if (H(p.x, p.z) > p.y)
+                return true;
+        }
+        // Wrack, Bauten und Stämme
+        if (Segment(eye.x, eye.y, eye.z, ray.x * reach, ray.y * reach, ray.z * reach, .1f, false) < 1)
+            return true;
+        float flat = Mathf.Sqrt(ray.x * ray.x + ray.z * ray.z);
+        if (flat < .01f)
+            return false;
+        float fx = ray.x / flat,
+            fz = ray.z / flat,
+            rise = ray.y / flat;
+        // Baumkronen
+        foreach (Thing t in rocks)
+        {
+            float along = (t.x - eye.x) * fx + (t.z - eye.z) * fz;
+            if (along < 0 || along > reach || Abs((t.x - eye.x) * fz - (t.z - eye.z) * fx) > t.r + cfg.earthClearWide * .4f)
+                continue;
+            float height = eye.y + along * rise;
+            if (height > t.y + .3f && height < t.y + 4 * t.s)
+                return true;
+        }
+        // Die Figur selbst
+        float near = (bodyX - eye.x) * fx + (bodyZ - eye.z) * fz;
+        if (near > 0 && Abs((bodyX - eye.x) * fz - (bodyZ - eye.z) * fx) < .45f)
+        {
+            float height = eye.y + near * rise;
+            if (height > bodyY && height < bodyY + 1.95f)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Standort der Kamera für den Blick zur Erde. Verdeckt etwas die Erde, steigt sie so wenig wie nötig oder rückt
+    /// zur Seite. Gerechnet wird einmal beim Start der Geste, ohne Zufall.
+    /// </summary>
+    Vector3 EarthViewSpot(Vector3 from)
+    {
+        Vector3 way = EarthWay(),
+            side = Vector3.Cross(Vector3.up, way).normalized,
+            best = from;
+        float bestSeen = EarthVisible(from),
+            bestCost = 0;
+        if (bestSeen >= cfg.earthSeen)
+            return from;
+        for (float lift = 0; lift <= cfg.earthCamRise + .01f; lift += .75f)
+        for (float aside = 0; aside <= cfg.earthCamAside + .01f; aside += 1.33f)
+        for (int s = -1; s <= 1; s += 2)
+        {
+            float cost = lift + aside * 1.2f;
+            if (cost <= 0 || bestSeen >= cfg.earthSeen && cost >= bestCost)
+                continue;
+            Vector3 spot = from + Vector3.up * lift + side * (aside * s);
+            if (H(spot.x, spot.z) + .4f > spot.y)
+                continue;
+            float seen = EarthVisible(spot);
+            bool better = bestSeen >= cfg.earthSeen
+                ? seen >= cfg.earthSeen
+                : seen > bestSeen + .001f || seen >= cfg.earthSeen;
+            if (better)
+                (best, bestSeen, bestCost) = (spot, seen, cost);
+        }
+        return best;
+    }
+
     void DrawHeaven()
     {
         if (!skyEarth)
@@ -131,6 +236,8 @@ public sealed partial class Fernlicht
         SkyShade(skyVeil, EarthFar);
         SkyShade(skyCraft, CraftFar);
         SkyShade(skyStreak, CraftFar);
+        if (yardSoak > .5f)
+            return; // unter der Wolkendecke des Schrottplatzes gibt es keinen Himmel zu sehen
         var eye = new Vector3(cx, cy, cz);
         DrawEarth(eye);
         DrawSkyTraffic(eye);

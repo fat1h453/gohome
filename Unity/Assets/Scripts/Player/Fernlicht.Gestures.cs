@@ -164,6 +164,9 @@ public sealed partial class Fernlicht
     /// <summary>Der Blick zur Erde steht an, läuft oder die Kamera fährt noch zurück: keine Bewegung.</summary>
     bool EarthHolds => earthWait >= 0 && !EarthPassed || gesture == GestureEarth || earthCam > 0;
 
+    /// <summary>Die Kamera fährt zur Erde, hält dort oder gleitet zurück.</summary>
+    bool EarthZooms => cfg.earthCamLock > 0 && (earthCam > 0 || gesture == GestureEarth && !mild);
+
     /// <summary>Punkt in Richtung der Erde, von der Schulter der Figur aus.</summary>
     Vector3 EarthSpot() => new Vector3(bodyX, bodyY + 1.3f, bodyZ) + EarthWay() * 4;
 

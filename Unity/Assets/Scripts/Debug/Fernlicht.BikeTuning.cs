@@ -61,7 +61,6 @@ public sealed partial class Fernlicht
         public float highwayView = 140; // gezeichnete Strecke (m)
         public float cityView = 190; // die Stadt taucht ab hier auf (m)
         public float citySize = 1;
-        public float cityStop = 16; // Halt vor dem Tor (m)
         public float bikeRunUp = 8; // Anlauf vor der Rampe (m)
         public float bikeHintTime = 7; // Steuerung eingeblendet (s), 0 = aus
         public float bikeGravity = 9.8f; // m/s²
@@ -91,7 +90,6 @@ public sealed partial class Fernlicht
         public float kickLong = 5; // m
         public float kickHigh = .8f; // m
         public float kickSide = 1.6f; // abwechselnd rechts und links der Mitte (m)
-        public float cityRoll = 40; // Ausrollweg davor (m)
     }
 
     IEnumerable<Tool> BikeTools()
@@ -155,8 +153,6 @@ public sealed partial class Fernlicht
         yield return Cfg(Road, nameof(Tuning.highwayView), "Road drawn ahead", "m", 40, 300);
         yield return Cfg(Road, nameof(Tuning.cityView), "City appears within", "m", 40, 400);
         yield return Cfg(Road, nameof(Tuning.citySize), "City size", "x", .4f, 2);
-        yield return Cfg(Road, nameof(Tuning.cityStop), "Stop before the gate", "m", 4, 60);
-        yield return Cfg(Road, nameof(Tuning.cityRoll), "Rolls to a stop over", "m", 4, 60);
         yield return Cfg(Bikes, nameof(Tuning.bikeRunUp), "Run-up before the ramp", "m", 3, 8);
         yield return Cfg(Bikes, nameof(Tuning.bikeHintTime), "Controls shown for", "s", 0, 20);
         yield return Cfg(Physics, nameof(Tuning.bikeGravity), "Gravity", "m/s²", 3, 20);

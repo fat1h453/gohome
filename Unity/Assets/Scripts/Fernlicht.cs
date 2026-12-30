@@ -320,6 +320,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             accum -= 1f / 90;
         }
         MixTunes(dt);
+        MixYardWeather(dt);
         // Im Figureneditor klingt die Abenteurer-Musik, sonst die Biom-Musik
         bool editing = characterEditorOpen && !TunesRule;
         float level = (state == StatePaused ? .19f : .386f);
@@ -493,6 +494,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "ScrapyardModels", // Zaun, Autoleichen und Schrott auf dem Autoplaneten
                 "SkyModels", // Erde und Flugobjekte am Himmel
                 "HighwayModels", // Motorrad, Motorhaube, Highway und Großstadt
+                "CityModels", // Stationen der Stadt, Wetter- und Pampa-Requisiten
                 "CourtModels", // Frosch-Barde, Dachs-Schmied und Burgschnecke im Ritter-Universum
                 "BugModels", // Glühwürmchen am Terminal des Erfinders
                 "HeroModels", // Spielfigur, Kapselroboter und Terminal, muss zuletzt kommen
@@ -831,7 +833,6 @@ public sealed partial class Fernlicht : MonoBehaviour
         TickCapsule(dt);
         TickMenuRide(dt);
         TickFarewell(dt);
-        NoteCityKey();
         CountPlayTime(dt);
         Tick(dt);
         SyncBodies();

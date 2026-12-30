@@ -30,6 +30,7 @@ public sealed partial class Fernlicht
             "junkPlane" => new LiveBody(0, 1.02f, 1.98f, 1.6f),
             "craneBase" => new LiveBody(.66f, 1.18f, 3.3f, 1.3f),
             "digBase" => new LiveBody(.8f, 1.66f, 1.1f, .95f),
+            "luxLimo" => new LiveBody(.6f, .64f, 3.35f, .92f),
             "jetPlane" => new LiveBody(0, 1.02f, 2.36f, 1.45f),
             _ => new LiveBody(.6f, .6f, 2.1f, .86f), // Sportwagen
         };
@@ -52,7 +53,7 @@ public sealed partial class Fernlicht
             return;
         hornWait = Max(1, cfg.hornEvery) * BetweenTimes(.7f, 1.3f);
         // Arme Autos hupen müde, drüben heult ein Sportwagen auf
-        bool rich = Whole(clock) % 2 == 0;
+        bool rich = !InYard && Whole(clock) % 2 == 0;
         Cue(ExtraSound.CarHorn, rich ? "sportMotor" : "carHorn", CarFloor + new Vector3(rich ? BorderX + 6 : -4, 1, 4));
     }
 
@@ -63,11 +64,17 @@ public sealed partial class Fernlicht
     {
         if (size <= 0)
             size = cfg.vehicleScale;
-        float breath = cfg.carBreath * Sin(clock * (mood < 0 ? 9 : 2.4f) + seed * 1.7f);
+        // Bedrückte Wagen atmen schwer und langsam, ab und zu sinken sie mit einem Seufzer ein
+        float sad = Sat(-mood),
+            breath = cfg.carBreath * Sin(clock * Lerp(2.4f, 1.1f, sad) + seed * 1.7f),
+            sigh = sad * cfg.sadSigh * Sq(Max(0, Sin((clock / Max(1, cfg.sadSighEvery) + Scatter(seed + 9)) * Mathf.PI * 2)));
+        sigh *= sigh;
+        nose -= cfg.sadNose * sad + 2 * sigh; // hängende Front
+        look = Vector3.Lerp(look, at + Quaternion.Euler(0, turn, 0) * new Vector3(0, -.6f, 4.5f), sad * cfg.sadGlance);
         Matrix4x4 body = Matrix4x4.TRS(
             at + Vector3.up * hop,
-            Quaternion.Euler((mood < 0 ? 1.2f * breath : 0) - nose, turn, 1.6f * breath + roll),
-            new Vector3(size, size * (1 + .02f * breath), size)
+            Quaternion.Euler(-nose, turn, 1.6f * breath * (1 - .6f * sad) + roll),
+            new Vector3(size, size * (1 + .02f * breath - .025f * sigh), size)
         );
         parent = body;
         string far = model + "~"; // Fernmodell aus Blender/build_vehicles.py
@@ -88,7 +95,7 @@ public sealed partial class Fernlicht
             // Das Lid ist eine Kugelschale um den Augapfel und dreht sich um dessen Mitte, so stößt es nie an ihn. Traurige
             // Lider hängen außen, stolze sinken lässig. Geschlossen liegt die Kante weit unten.
             float slant = shape.eye.x == 0 ? 0 : s * mood * 20,
-                lid = Lerp(70, mood < 0 ? -cfg.lidSad : -cfg.lidProud, blink);
+                lid = Lerp(70, mood < 0 ? -cfg.lidSad + 16 * sad + 14 * sigh : -cfg.lidProud, blink); // trübe, halb gesenkt
             parent = body * Matrix4x4.TRS(place, Quaternion.Euler(0, 0, slant) * Quaternion.Euler(lid, 0, 0), Vector3.one * eyes);
             Put("carLid", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
@@ -100,14 +107,29 @@ public sealed partial class Fernlicht
         return body;
     }
 
+    /// <summary>
+    /// Ein Wagen des Schrottplatzes: bedrückt, nie vom Boden weg. Läuft das Motorrad, blinkt er schwach und wippt leicht.
+    /// </summary>
+    void DrawHopefulCar(string model, Vector3 at, float turn, int seed, Vector3 look)
+    {
+        float mood = Lerp(-1, .35f, carJoy),
+            rock = cfg.cheerRock * Sin(clock * 2.6f + seed) * carJoy;
+        Matrix4x4 body = DrawLiveCar(model, at, turn, mood, seed, look, 0, 0, 0, rock);
+        LiveBody shape = BodyOf(model);
+        float blink = carJoy * cfg.cheerBlink * Sat(Sin(clock * 2.2f + seed * 2) * 2 - .6f);
+        if (blink <= 0)
+            return;
+        for (int s = shape.eye.x == 0 ? 1 : -1; s <= 1; s += 2)
+            DrawGlow(body.MultiplyPoint3x4(new Vector3(s * shape.eye.x, shape.eye.y, shape.eye.z + .25f)), .55f, .4f * blink, new Color(1, .86f, .5f));
+    }
+
     /// <summary>Bettelndes Auto am Straßenrand: Auf der Motorhaube steht der Becher mit Münzen.</summary>
     void DrawBeggar(string model, Vector3 at, float turn, int seed, Vector3 look)
     {
-        float plea = Mathf.Repeat(clock * .4f + .37f * seed, 1),
-            hop = .1f * Max(0, Sin(plea * 12.566f)) * Sat((.5f - plea) * 9) * cfg.begHop;
         if (InYard)
-            hop = BikeCheers ? .22f * Abs(Sin(clock * 6 + seed)) : 0;
-        DrawLiveCar(model, at, turn, InYard && BikeCheers ? 1 : -1, seed, look, hop);
+            DrawHopefulCar(model, at, turn, seed, look);
+        else
+            DrawLiveCar(model, at, turn, -1, seed, look);
         Vector3 bonnet = model switch
         {
             "junkVan" => new Vector3(.2f, 1.2f, 1.72f),
@@ -115,8 +137,8 @@ public sealed partial class Fernlicht
             "junkPlane" => new Vector3(0, 1.41f, .95f),
             _ => new Vector3(.12f, .935f, 1.2f),
         };
-        Vector3 cup = at + Quaternion.Euler(0, turn, 0) * (bonnet * cfg.vehicleScale) + Vector3.up * (hop * 1.6f);
-        ExtraPiece("coinCup", cup, Quaternion.Euler(6 * Sin(clock * 14) * Sat(hop * 20), 40 * seed, 0), Vector3.one * (cfg.cupSize * cfg.vehicleScale));
+        Vector3 cup = at + Quaternion.Euler(0, turn, 0) * (bonnet * cfg.vehicleScale);
+        ExtraPiece("coinCup", cup, Quaternion.Euler(0, 40 * seed, 0), Vector3.one * (cfg.cupSize * cfg.vehicleScale));
         DrawGlow(cup + Vector3.up * .3f * cfg.cupSize, .5f, .3f + .3f * Sat(Sin(clock * 3 + seed)), new Color(1, .8f, .25f));
     }
 
@@ -129,7 +151,9 @@ public sealed partial class Fernlicht
         bool hit = courtScene > DescentScene || InYard;
         ExtraPiece("motorLand", floor + Vector3.down * .16f, Quaternion.identity, Vector3.one);
         ExtraPiece("scrapField", floor + new Vector3(BorderX - 31, .02f, 20), Quaternion.identity, Vector3.one);
-        ExtraPiece("richField", floor + new Vector3(BorderX + 15.8f, .02f, 20), Quaternion.identity, new Vector3(.5f, 1, 1));
+        // Auf dem Schrottplatz ist von der reichen Seite nichts zu sehen
+        if (!InYard)
+            ExtraPiece("richField", floor + new Vector3(BorderX + 15.8f, .02f, 20), Quaternion.identity, new Vector3(.5f, 1, 1));
         if (hit)
         {
             float grown = courtScene == SkidScene ? Smooth01(courtClock * 5) : 1;
@@ -152,12 +176,22 @@ public sealed partial class Fernlicht
             }
         }
         ParkVehicles();
+        if (InYard && bike == Bike.City)
+        {
+            DrawBike(floor); // der Platz liegt weit hinter der Stadt
+            return;
+        }
         DrawYard(floor);
         DrawScrapyard(floor);
         DrawPoorFolk(floor, me);
         DrawBike(floor);
-        DrawBorder(floor);
-        DrawRichFolk(floor);
+        if (InYard)
+            DrawPampa(floor);
+        else
+        {
+            DrawBorder(floor);
+            DrawRichFolk(floor);
+        }
         if (courtScene == SkidScene)
             TrailFX(ExtraFX.DustFx, podCentre - Vector3.up * PodScale, Vector3.up * 2, Color.white, 3, .65f);
     }
@@ -169,7 +203,8 @@ public sealed partial class Fernlicht
             ExtraPiece("scrapHeap", floor + HeapAt(i), Quaternion.Euler(0, 71 * i, 0), Vector3.one * HeapScale(i));
         }
         // Der Bagger wühlt im Haufen
-        float dig = clock * cfg.diggerPace,
+        // Stotternder Antrieb: Der Arm bleibt hängen und ruckt weiter
+        float dig = (clock + (InYard ? .35f * cfg.yardRuin * Sin(clock * 3.1f) : 0)) * cfg.diggerPace,
             swing = DiggerTurn + 22 * Sin(dig * .7f);
         Vector3 digger = floor + DiggerAt;
         DrawLiveCar("digBase", digger, swing, .3f, 61, Sin(clock * .4f) > .3f ? podCentre : floor + HeapAt(0) + Vector3.up, 0, 0, 1);
@@ -194,11 +229,10 @@ public sealed partial class Fernlicht
             string model = HoodlessModel(p); // ein Spenderauto ohne Haube zeigt den offenen Motorraum
             if (p.crowd == Crowd.Poor)
             {
-                // Auf dem Schrottplatz sind alle müde, bis der erste Motor läuft: dann hüpfen sie vor Freude
-                if (InYard && BikeCheers)
-                    DrawLiveCar(model, at, p.turn, 1, p.seed, floor + bikeAt + Vector3.up, .22f * Abs(Sin(clock * 6 + p.seed)));
+                if (InYard)
+                    DrawHopefulCar(model, at, p.turn, p.seed, floor + bikeAt + Vector3.up);
                 else
-                    DrawLiveCar(model, at, p.turn, InYard ? -1 : -.8f, p.seed, InYard ? at + Quaternion.Euler(0, p.turn, 0) * new Vector3(0, -1, 4) : me);
+                    DrawLiveCar(model, at, p.turn, -.8f, p.seed, me);
                 continue;
             }
             // Alle schauen abwechselnd zur Zelle und zur Kamera
@@ -214,7 +248,7 @@ public sealed partial class Fernlicht
         // Eine Rostlaube versucht es immer wieder an der Grenze
         float q = Mathf.Repeat(clock / Max(4, cfg.borderTry), 1);
         var (rover, roverTurn) = BorderRover();
-        DrawLiveCar("littleCar", floor + rover, roverTurn, -1, 77, floor + new Vector3(BorderX + 10, 2, GateZ), q > .32f && q < .6f ? .05f * Abs(Sin(clock * 11)) : 0);
+        DrawLiveCar("littleCar", floor + rover, roverTurn, -1, 77, floor + new Vector3(BorderX + 10, 2, GateZ));
     }
 
     /// <summary>Platz und Drehung der Rostlaube, relativ zu CarFloor.</summary>

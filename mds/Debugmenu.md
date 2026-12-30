@@ -2422,7 +2422,6 @@ Freies Spiel auf dem Schrottplatz, Begleiter und Musik.
 |---|---|---|---|
 | Playable after standing up | 0 = Schlussbild mit Kamerafahrt wie früher | aus / an | an |
 | Blend to the game camera | Übergang zur Spielkamera | 0 bis 6 s | 1,8 |
-| Show "To be continued" for | So lange steht „To be continued“ | 0 bis 20 s | 5 |
 | Fog | Stärke des Nebels auf dem Schrottplatz | 0 bis 2 x | 0 |
 | Warm light | Warmes, staubiges Licht | 0 bis 1 | 0,3 |
 | Inuit follows | Der Inuit folgt der Figur | aus / an | an |
@@ -2442,7 +2441,6 @@ Lebendige Schrottautos und bettelnde Fahrzeuge.
 | Eye size | Größe der Augen der Autos | 0,4 bis 2,5 x | 1,15 |
 | Engine trembling | Zittern der laufenden Motoren | 0 bis 3 x | 0,7 |
 | Begging vehicles | Zahl der bettelnden Fahrzeuge | 0 bis 8 | 6 |
-| Pleading hops | Höhe der bittenden Hüpfer | 0 bis 3 x | 1 |
 | Coin cup | Größe des Münzbechers | 0,5 bis 4 x | 1,7 |
 | Horns every | Abstand der Hupsignale | 1 bis 30 s | 6 |
 | Space between vehicles | Mindestabstand zwischen stehenden Fahrzeugen. Zu eng stehende rücken auf den nächsten freien Platz | 0 bis 3 m | 0,4 |
@@ -3039,7 +3037,7 @@ Fahrphysik von Motorrad und Kamera, für Rampe und Highway. Aufbau: `Story/Fernl
 
 ### Highway
 
-Anlauf, Sprung über den Zaun, Highway und Großstadt. Der Sprung folgt nur noch aus Tempo, Kantenwinkel und Schwerkraft. Texte `bike.more` und `bike.back` auf der Seite Texts.
+Freie Fahrt auf dem Platz, Sprung über den Zaun, Highway und befahrbare Stadt. Der Sprung folgt nur noch aus Tempo, Kantenwinkel und Schwerkraft.
 
 | Regler | Bereich | Vorgabe |
 |---|---|---|
@@ -3052,8 +3050,6 @@ Anlauf, Sprung über den Zaun, Highway und Großstadt. Der Sprung folgt nur noch
 | Road drawn ahead | 40 bis 300 m | 140 |
 | City appears within | 40 bis 400 m | 190 |
 | City size | 0,4 bis 2 x | 1 |
-| Stop before the gate | 4 bis 60 m | 16 |
-| Rolls to a stop over | 4 bis 60 m | 40 |
 | Lowest speed on the highway | 0 bis 10 m/s | 3 |
 | Road half width | 2 bis 6 m | 5,2 |
 | Drifts back to the middle | 0 bis 2 x | 0,35 |
@@ -4007,7 +4003,6 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Radio found | Funkgerät gefunden | `story.waitRadio` | Signal sent. A rotor in the distance! |
 | Pickup needs space | Abholung braucht freien Himmel | `story.clearSky` | Find open sky for the pickup. |
 | The audience | Weg zur Königin | `story.queen` | Take the diamond to the queen's throne. |
-| Final title | Schlusstitel | `story.toBeContinued` | To be continued… |
 | The diamond | Diamant erhalten | `feedback.diamond` | The diamond! Now I can free the Inuit. |
 | Gorillas bow at the temple gate | Gorillas verbeugen sich am Tempeltor | `feedback.honour` | They're all bowing... to me! |
 | UFO takes off for home | UFO startet nach Hause | `feedback.toHome` | Take me home, little UFO! |
@@ -4384,3 +4379,90 @@ Seite **Menus**, alle Einträge beginnen mit „Resolution list:“.
 | Resolution list: unfold time | Aufklappen, 0 = sofort | 0 bis 1 s | 0,15 |
 
 Die Auflösung hat keine Zahleneingabe mehr, der Text `number.width` ist entfallen. Neue Spieltexte gibt es nicht.
+
+## Regler · Schrottplatz und Stadt (30.12.2026)
+
+Erdzoom und Sicht auf die Erde stehen bei **Sky**, alles andere auf den vorhandenen Seiten. Reifenqualm, Schieben und Sitzhaltung: `Story/Fernlicht.YardRide.cs` und `Fernlicht.Rider.cs`, Wetter und Pampa: `World/Fernlicht.YardWeather.cs`, Stadt: `Story/Fernlicht.City.cs`. Neue englische Texte gibt es nicht.
+
+### Yard Bike · neu
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Free riding in the whole yard | 0 bis 1 | 1 |
+| Bike width against obstacles | 0,2 bis 0,8 m | 0,42 |
+| Burnout lasts | 0 bis 3 s | 0,9 |
+| Burnout needs throttle | 0,2 bis 1 × | 0,5 |
+| Speed when the tyre grips | 0 bis 10 m/s | 4 |
+| Tail swings out | 0 bis 30 ° | 9 |
+| Burnout smoke | 0 bis 2 × | 0,8 |
+| Burnout squeal volume | 0 bis 2 × | 1 |
+| Spray when wet | 0 bis 3 × | 1 |
+| Tyre marks stay | 1 bis 60 s | 14 |
+| Pushing backwards with the legs | 0,3 bis 3 m/s | 1,3 |
+| One push step takes | 0,4 bis 2 s | 0,95 |
+| Push step volume | 0 bis 1 × | 0,25 |
+| Seated knees bent | 0,4 bis 1,6 × | 1 |
+| Seated lean to the handlebar | 0 bis 2 × | 1 |
+| Riders react to the motion | 0 bis 2 × | 1 |
+| Foot pegs height | 0,1 bis 0,7 m | 0,36 |
+| Foot pegs ahead | -0,3 bis 0,6 m | 0,12 |
+| Handlebar grips height | 0,8 bis 1,5 m | 1,17 |
+| Handlebar grips ahead | 0 bis 0,8 m | 0,4 |
+| Handlebar grips half width | 0,1 bis 0,6 m | 0,34 |
+
+### Living Cars · neu
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Sad cars: nose hangs | 0 bis 10 ° | 4 |
+| Sad cars: sighing | 0 bis 3 × | 1 |
+| Sad cars sigh every | 2 bis 15 s | 5 |
+| Sad cars look at the ground | 0 bis 1 × | 1 |
+| Quiet joy: rocking | 0 bis 4 ° | 1,2 |
+| Quiet joy: blinking | 0 bis 2 × | 1 |
+
+### Yard Play · neu
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Yard rain | 0 bis 2 × | 1 |
+| Yard rain drops | 0 bis 1200 | 1500 |
+| Yard rain drop length | 0,1 bis 2 m | 0,75 |
+| Yard rain falls | 4 bis 30 m/s | 15 |
+| Yard rain patter volume | 0 bis 1,5 × | 0,45 |
+| Grey sky and dull light | 0 bis 1 × | 0,85 |
+| Yard haze | 0 bis 3 × | 1 |
+| Puddles | 0 bis 100 | 40 |
+| Puddle size | 0,2 bis 3 × | 1,3 |
+| Dry tufts around the yard | 0 bis 300 | 130 |
+| Tumbleweeds | 0 bis 20 | 5 |
+| Flicker, stutter, loose parts | 0 bis 2 × | 1 |
+| Squeaking joints volume | 0 bis 1,5 × | 0,35 |
+| Joints squeak every | 0,5 bis 20 s | 3,5 |
+
+### Highway · neu
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| City top speed | 4 bis 30 m/s | 12 |
+| City stations wake within | 5 bis 60 m | 16 |
+| City stations start up in | 0,1 bis 5 s | 1,6 |
+| Parade cars | 0 bis 6 | 6 |
+| Parade speed | 0 bis 10 m/s | 3,5 |
+| Cars greet again after | 1 bis 30 s | 6 |
+| City horn volume | 0 bis 1,5 × | 0,35 |
+| City station sounds | 0 bis 1,5 × | 0,5 |
+| City music volume | 0 bis 2 × | 0,55 |
+| Confetti at the gate | 0 bis 150 | 60 |
+| Wash foam | 0 bis 60 | 24 |
+| Exhaust fireworks size | 0 bis 3 × | 1 |
+| City warm light | 0 bis 1 × | 0,8 |
+
+### Sky · neu
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Look locked during the Earth zoom | 0 bis 1 | 1 |
+| Earth left uncovered at least | 0 bis 1 × | 0,9 |
+| Camera may rise for the Earth | 0 bis 30 m | 12 |
+| Camera may move aside for the Earth | 0 bis 10 m | 4 |

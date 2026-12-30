@@ -275,7 +275,7 @@ public static partial class FernHolo
         Set("moveZ", 0f);
     }
 
-    /// <summary>Motorrad: Teamwork-Start, Drift, Aufsitzen, Rampe, Sprung über den Zaun, Highway, Stadt und zurück.</summary>
+    /// <summary>Motorrad: Teamwork-Start, Drift, Aufsitzen, Rampe, Sprung über den Zaun, Highway und Fahrt in die Stadt.</summary>
     public static void Motorbike() =>
         Play(() =>
         {
@@ -336,6 +336,13 @@ public static partial class FernHolo
             float spent = 0;
             while (stage() != "City" && spent < 60)
             {
+                if (stage() == "Ride" && seen.Add("start"))
+                {
+                    // Seit der freien Fahrt fährt niemand mehr von selbst zum Anlauf: an den Anlauf stellen
+                    Set("bikeAt", new Vector3((float)Of(cfg, "bikeSpotX"), 0, (float)Prop("RampStart") - (float)Of(cfg, "bikeRunUp")));
+                    Set("bikeTurn", 0f);
+                    Set("bikeSpeed", 0f);
+                }
                 Vector3 before = bikeAt();
                 // Die Figur gibt Gas, sobald sie sitzt und fährt; Rampe und Zaun müssen trotzdem genug Tempo haben
                 Set("rudder", 0f);
@@ -361,10 +368,7 @@ public static partial class FernHolo
             Expect(off < .05f, $"Räder auf der Rampe, Abweichung {off * 100:0} cm");
             Sim(3);
             shots.Add(Render());
-            Call("LeaveCity");
-            Sim(1);
-            Expect(stage() == "Done" && (bool)Prop("InYard"), "Zurück auf dem Schrottplatz");
-            shots.Add(Render());
+            Expect(stage() == "City" && (bool)Prop("OnBikeSeat"), "In der Stadt bleibt man auf dem Motorrad");
             while (shots.Count > 16)
                 shots.RemoveAt(shots.Count - 3);
             Sheet("motorrad", shots);

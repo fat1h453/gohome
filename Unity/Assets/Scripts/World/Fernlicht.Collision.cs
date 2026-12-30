@@ -135,6 +135,8 @@ public sealed partial class Fernlicht
     {
         if (id == "spoolA" || id == "spoolB")
             return false;
+        if (id == "yardRamp")
+            return !bikeProbing;
         if (id == "pulse")
             return !coat;
         if (id == "resident")

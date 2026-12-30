@@ -240,6 +240,11 @@ public sealed partial class Fernlicht
             : StoryPlace == PlaceApes ? cfg.apeGold
             : 0;
         wet = StoryPlace == PlaceSea && story != StoryFlight ? 1 : 0;
+        if (InYard)
+        {
+            gold *= 1 - yardSoak;
+            wet = yardSoak * .85f * Sat(cfg.yardRain); // nasser Boden mit Pfützen und Regenringen
+        }
     }
 
     /// <summary>Zeichnet den Ort hinter der Burg und alles, was zur Handlung gehört.</summary>
@@ -274,6 +279,7 @@ public sealed partial class Fernlicht
         PosePole();
         PoseNet();
         PoseUfoSeat();
+        PoseRider();
     }
 
     /// <summary>Kippt oder dreht die ganze Figur, zum Beispiel im Flug oder beim Schwimmen.</summary>
