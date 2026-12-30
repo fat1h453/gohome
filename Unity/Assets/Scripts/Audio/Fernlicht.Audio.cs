@@ -118,6 +118,7 @@ public sealed partial class Fernlicht
         "thunder2",
         "nightfall",
         "daybreak",
+        "roosterCrow",
         // Waffen der Tiere, damit sie zum selben Regler gehören wie ihre Rufe
         "waspRocket",
         "rotorHum",

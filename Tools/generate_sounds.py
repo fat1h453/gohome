@@ -3841,7 +3841,26 @@ def editRazor(r):
     return finish(out, 0.55)
 
 
-EDIT_SOUNDS = [editSpray, editShake, editSnip, editComb, editTrimmer, editRazor]
+def roosterCrow(r):
+    """Hahnenschrei am Morgen: Ki-ke-ri-kiii, aus einiger Entfernung, der letzte Ruf steigt an und kippt ab."""
+    out = [0.0] * int(2.5 * SR)
+    # Beginn, Dauer, Tonhoehe am Anfang, in der Mitte und am Ende, Lautstaerke
+    for at, dur, low, high, last, gain in (
+        (0.02, 0.17, 430, 610, 520, 0.75),
+        (0.24, 0.20, 560, 790, 640, 0.9),
+        (0.50, 0.30, 600, 850, 730, 0.95),
+        (0.84, 1.25, 640, 940, 470, 1.0),
+    ):
+        long = dur > 1
+        pitch = [(0, low), (dur * (0.16 if long else 0.4), high), (dur * (0.6 if long else 0.75), high * 0.95), (dur, last)]
+        env = [(0, 0), (min(0.05, dur * 0.2), 1), (dur * (0.68 if long else 0.7), 0.85), (dur, 0)]
+        # enger Schnabel: schrille Formanten um 1200, 2500 und 3800 Hz, etwas Rauheit in der Kehle
+        crow = voice(dur, pitch, [(1050, 1250, 3.5, 1), (2500, 2300, 5, 0.75), (3900, 3500, 6, 0.3), (low, high * 0.8, 3, 0.35)], env, r, 0.14, 0.34, (23, 0.012), 1.5, 0.016)
+        add(out, crow, gain, at)
+    return finish(reverb(svf(out, 4600, 0.7), 0.32, 0.84, tail=0.8), 0.7)
+
+
+EDIT_SOUNDS = [roosterCrow, editSpray, editShake, editSnip, editComb, editTrimmer, editRazor]
 
 
 def measure(path):

@@ -119,6 +119,7 @@ public sealed partial class Fernlicht
         "Cook Pot",
         "Menu Dial",
         "Sky",
+        "Rooster",
         "Yard Bike",
         "Bike Physics",
         "Highway",
@@ -199,7 +200,7 @@ public sealed partial class Fernlicht
         ),
         (
             "Sound",
-            new[] { PageAudio, "SFX Storm", "SFX Desert", "SFX Court", "Cell Sound" }
+            new[] { PageAudio, "Rooster", "SFX Storm", "SFX Desert", "SFX Court", "Cell Sound" }
         ),
         (
             "Menus",
@@ -427,6 +428,9 @@ public sealed partial class Fernlicht
                     if (GridButton(i, modes[i], dayMode == i))
                         SetDayMode(i);
                 EndGrid(modes.Length);
+                break;
+            case "Rooster":
+                DrawRoosterTools();
                 break;
             case PageGlow:
                 ToolNote(
