@@ -146,3 +146,15 @@ KI-PLAN3.md hat entschieden, dass die Fahrzeuge die Zelle öffnen. Offen bleibt,
 - Nachts landen auch die Papageien (abschaltbar).
 - Rennen, Zielen, Werkzeugwechsel, Gespräch und Treffer zählen als „andere Aktion“, Umsehen mit der Kamera nicht.
 - Die Liste wählt nur aus, Apply übernimmt wie bisher.
+
+## Auslegungen zum Cloud-Auftrag mit 10 Punkten (30.12.2026)
+
+- **Pinguin:** Die Kleidung bleibt samt Stiefelschäften, darunter schauen Schwimmfüße heraus. Die Flossen halten Waffe und Bauch wie bisher die Hände. Die Texte nennen ihn weiter Inuit.
+- **Motorrad:** Es gibt keinen Sturz. Eine unsaubere Landung kostet Tempo und lässt es schlingern, der Straßenrand bremst. Gas liegt auf RT oder W, Bremse auf LT oder S, Hinterradbremse auf A oder Leertaste.
+- **Ritterplanet:** Hügel nur dort, wo keine festen Orte und Wege liegen. Alte Stände setzen Troll und Schild beim Laden auf den neuen Boden.
+- **Figureneditor:** Die Überschriften der Zeilen bleiben über Texts einstellbar, leer verschwinden sie. Die Bedienhinweise unten sind ab Werk aus (`Show control hints`).
+- **Bärte:** Wer ohne Bart eine Bartfarbe wählt, bekommt einen Bart. Barttyp 0 ist der bisherige Vollbart.
+- **Hahn:** Er kräht nur auf dem Heimatplaneten, zweimal, sobald es hell wird. Entscheidend ist die Helligkeit, nicht eine feste Uhrzeit.
+- **Respawnkanister:** Stirbt die Figur in einer anderen Welt, hilft der Kanister an Ort und Stelle, statt sie nach Hause zu holen.
+- **Papageien im Schneeanzug:** Schulterplätze weichen auf die Kapuze aus, wenn sie die Schulter verdeckt.
+- **CSharpier** lief nicht, weil das .NET SDK fehlt und laut Projektregel nichts installiert wird.

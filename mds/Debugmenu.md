@@ -7,7 +7,7 @@ beschreibung: Regler, Schaltflächen, Texte
 
 # Debug-Menü · alle Punkte
 
-**30.12.2026 · 117 Seiten.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**30.12.2026 · 122 Seiten.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -37,14 +37,14 @@ Die Seiten sind nach Spielbereichen gruppiert. Die Pfeile am Fensterrand wechsel
 | Überpunkt | Inhalt |
 |---|---|
 | Figure | Figur, Fähigkeiten, Ausrüstung, Kampf, Schild, Gesten und Haltungen |
-| Animals | Tierarten, Inuit, Känguru, Schnecke, Libelle, Panik |
+| Animals | Tierarten, Inuit, Pinguingang, Känguru, Schnecke, Libelle, Panik |
 | World | Welt, Klima, Wetter, Tag und Nacht, Fernsicht, Himmel, Modelle |
 | Story | Aufgaben, Drache, Ritter, Burg, Elfen, Wasser- und Gorillaplanet |
 | Gadgets | Erfinder, Funk, Zellflug, Wrack, UFO, Werkstatt |
-| Car planet | Autoplanet, Schrottplatz, Kran, Haken |
-| Robot | Roboter im Editor, beim Start und beim Absturz |
+| Car planet | Autoplanet, Schrottplatz, Kran, Haken, Motorrad und Highway |
+| Robot | Roboter im Editor, Starthebel, Symbolmenü, Start und Absturz |
 | Camera | Kamera und Einstellungen der Szenen |
-| Sound | Lautstärken und Geräusche |
+| Sound | Lautstärken, Geräusche, Hahn |
 | Menus | Menüs, Texte, Terminal, Hologramm, Monitore |
 
 Mehr als 18 Seiten eines Überpunkts werden auf nummerierte Gruppen verteilt.
@@ -291,13 +291,33 @@ Verteidigung des Lagers und Schlaf des Inuit.
 | Hand on belly while growling | So lange hält er sich beim Knurren den Bauch | 0,5 bis 10 s | 3,2 |
 | Cramp: extra hunch | Zusätzliches Krümmen dabei | 0 bis 0,5 rad | 0,2 |
 | Rubbing speed | Tempo, mit dem die freie Hand reibt | 0 bis 15 | 6 |
-| Hand on belly: height | Höhe der Hand am Bauch | −0,1 bis 0,35 m | 0,13 |
-| Hand on belly: forward | Abstand der Hand nach vorne | 0,05 bis 0,45 m | 0,24 |
+| Hand on belly: height | Höhe der Hand am Bauch | −0,1 bis 0,35 m | 0,08 |
+| Hand on belly: forward | Abstand der Hand nach vorne | 0,05 bis 0,45 m | 0,35 |
 | Laser pistol volume | Lautstärke seiner Schüsse (Regler „effects“ gilt zusätzlich) | 0 bis 1,5 x | 0,75 |
 | Laser pistol pitch | Tonhöhe des Schusses | 0,5 bis 2 x | 1 |
 | Laser pistol shot length | Dauer des Schusses | 0,08 bis 0,6 s | 0,26 |
 | Laser pistol audible up to | Hörweite | 5 bis 90 m | 45 |
 | Laser pistol on the ice dragon | Stärke beim Ritt auf dem Eisdrachen | 0 bis 1,5 x | 0,5 |
+
+### Penguin
+
+Watschelgang, Flossen und Schnabel des Inuit. Er ist ein Pinguin, Verhalten und Hunger stehen weiter auf **Inuit**.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Waddle: lean over the standing foot | Kippen über das Standbein | 0 bis 0,4 rad | 0,17 |
+| Waddle: body turns | Drehung des Rumpfs | 0 bis 0,5 rad | 0,16 |
+| Waddle: leg swing, walking | Beinausschlag beim Gehen, bestimmt auch die Schrittlänge | 0,1 bis 0,8 rad | 0,34 |
+| Waddle: leg swing, running | Beinausschlag beim Laufen | 0,1 bis 1 rad | 0,62 |
+| Waddle: fastest steps | Höchste Schrittfrequenz, darüber rutschen die Füße | 4 bis 30 rad/s | 17 |
+| Waddle: head stays level | So viel des Kippens gleicht der Kopf aus | 0 bis 1 x | 0,6 |
+| Toes point outward | Füße zeigen nach außen | 0 bis 0,8 rad | 0,28 |
+| Sways while standing | Leichtes Wiegen im Stehen | 0 bis 0,1 rad | 0,022 |
+| Flippers away from the belly | Flossen stehen vom Bauch ab | 0 bis 1 rad | 0,42 |
+| Flippers flap while walking | Flossen wippen beim Gehen | 0 bis 0,6 rad | 0,16 |
+| Beak opens: talking | Schnabel beim Reden, vor Hunger etwas weniger | 0 bis 0,8 rad | 0,34 |
+| Beak opens: screaming | Schnabel beim Schreien | 0 bis 1 rad | 0,62 |
+| Belly squashes when seated | So weit staucht sich der Bauch im Sitzen | 0 bis 0,8 x | 0,62 |
 
 ### Breathing Canisters
 
@@ -379,6 +399,23 @@ Uhrzeit und Tageslänge.
 | Time of day | Aktuelle Tageszeit, angezeigt als Uhrzeit · **laufend** | 0 bis 1 | 0 |
 | Day length | Dauer eines ganzen Tages | 60 bis 1800 s | 1200 |
 | Night brightness | Helligkeit der Nacht | 0,3 bis 2,5 x | 1 |
+
+### Rooster
+
+Der Hahn kräht auf dem Heimatplaneten beim Anbruch des Morgens, in jedem Biom gleich laut.
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Crow now | Spielt den Ruf sofort |
+| Jump to night's end | Springt kurz vor den Morgen |
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Rooster volume | Lautstärke, 0 = kein Hahn | 0 bis 2 x | 0,8 |
+| Crows at this brightness | Kräht, sobald es morgens so hell ist (0 = Nacht, 1 = Tag). Kleiner = früher | 0,02 bis 0,95 | 0,12 |
+| Extra delay | Zusätzliche Wartezeit | 0 bis 60 s | 0 |
+| Crows per morning | Rufe je Morgen | 0 bis 8 | 2 |
+| Pause between crows | Abstand der Rufe | 2,5 bis 30 s | 5 |
 
 ### Camera
 
@@ -1236,6 +1273,8 @@ Menüs, Bildschirm, Hinweis nach dem Intro, Beenden.
 | Simple graphics | Einfache Grafik an oder aus |
 | Limit … | Wählt die nächste Bildgrenze |
 | Vertical sync | Vertikale Synchronisation an oder aus |
+| Measure shadows | Misst, wie viel der Umgebung im Schattenbild verdeckt ist. Nahe 100 % = dunkles Bild |
+| Rebuild shadows | Legt das Schattenbild neu an |
 | Play move, Play confirm, Play back, Play menu opens, Play menu closes | Spielt den jeweiligen Menüton |
 
 | Regler | Beschreibung | Bereich | Vorgabe |
@@ -2466,7 +2505,6 @@ Bühne des Kapselroboters im Figureneditor.
 | Cancel button brightness | Helligkeit der roten Taste | 0,3 bis 1,8 | 1 |
 | Cancel button tilt | Neigung des modellierten Knopfs | 0 bis 35° | 14 |
 | Cancel button travel | Hub beim Drücken (Modellmaß) | 0 bis 0,25 | 0,06 |
-| Cancel button text size | Schrift auf der Taste | 9 bis 22 | 15 |
 | Arms stay out of the body | Arme des Roboters weichen seinem Rumpf aus | aus / an | an |
 | Arm clearance to the body | Zusätzlicher Abstand zur Hülle | 0 bis 0,2 m | 0 |
 | Arms may extend up to | So weit fahren die Armteile dafür aus | 1 bis 2,2 x | 2 |
@@ -2573,6 +2611,32 @@ Bruchlandung des Roboters.
 | Crash: head becomes terminal after | Flugzeit des abgerissenen Kopfs, danach schwebt er als Speicherterminal | 0,4 bis 2,1 s | 1,6 |
 | Crash: head flies up | Höhe seines Bogens | 0 bis 9 m | 4,2 |
 
+### Robot Lever
+
+Gelber Starthebel im Figureneditor. Ein Klick zieht ihn, danach beginnt die Expedition. Modelle `lever*` in `HeroModels.bytes`.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Pull takes | Dauer des Zugs | 0,05 bis 2 s | 0,42 |
+| Launch starts after the pull | So lange nach dem Zug beginnt der Start | 0 bis 2 s | 0,16 |
+| Resting angle | Winkel in Ruhe, nach oben | 0 bis 75° | 52 |
+| Pulled angle | Winkel gezogen, nach unten | 0 bis 75° | 48 |
+| Console tilt | Neigung der Konsole | 0 bis 35° | 14 |
+| Lever brightness | Helligkeit | 0,3 bis 1,6 x | 1 |
+| Lever volume | Lautstärke des Hebels (`leverPull.wav`) | 0 bis 2 x | 0,9 |
+
+### Editor Icons
+
+Symbolmenü links im Figureneditor.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Space between rows | Abstand der Zeilen | 0 bis 20 | 7 |
+| Picture size | Größe der Bilder auf den Kacheln | 0,5 bis 1,4 x | 0,98 |
+| Colour behind the picture | Stärke der gewählten Farbe hinter dem Bild | 0 bis 1 x | 0,45 |
+| Show control hints | Hinweise zur Bedienung unten, ab Werk aus (textfrei) | 0 bis 1 | 0 |
+| Cancel symbol size | Größe des Zeichens auf dem Abbruchknopf | 0,3 bis 1 x | 0,62 |
+
 ### Cell Sound
 
 Musik und Geräusche von der Königsmagie bis zum Krater.
@@ -2664,7 +2728,7 @@ Figur und Inuit fallen aus der Zelle und landen auf dem Kopf.
 
 ### World Models
 
-Aussehen der neu modellierten Karte. Die Regler ändern nur das Bild. Laufhöhe, Hindernisse und Greifpunkte bleiben gleich, deshalb sind die Bereiche für Bäume und Felsen eng.
+Aussehen der neu modellierten Karte. Die Regler ändern nur das Bild, außer den Wiesenhügeln des Ritterplaneten. Laufhöhe, Hindernisse und Greifpunkte bleiben gleich, deshalb sind die Bereiche für Bäume und Felsen eng.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
@@ -2678,6 +2742,7 @@ Aussehen der neu modellierten Karte. Die Regler ändern nur das Bild. Laufhöhe,
 | Rocks and crystals: visual size | Felsen, Eiskristalle, Felsnadeln | 0,9 bis 1,1 x | 1 |
 | Soft decoration: visual size | Leuchtfarn, Schilf, Pilze, Laub- und Asthaufen, Schneewehen | 0,7 bis 1,4 x | 1 |
 | Detailed decoration up to | Ab diesem Abstand zeigt die Dekoration ihr Fernmodell | 4 bis 60 m | 18 |
+| Knight planet: meadow hills | Höhe der Wiesenhügel auf dem Ritterplaneten, 0 = flach. Bild und Laufhöhe ändern sich gemeinsam | 0 bis 4 m | 1,7 |
 
 ### Kangaroo
 
@@ -2769,17 +2834,16 @@ Verrostetes Motorrad auf dem Schrottplatz: Startversuche, Teamwork mit dem Inuit
 | Rolling resistance | 0 bis 2 m/s² | 0,25 |
 | Rolls back at most | 0 bis 6 m/s | 2,5 |
 | Steering lock on the yard | 0 bis 45° | 24 |
-| Handlebar follows the stick | 1 bis 20 1/s | 5 |
+| Handlebar follows the stick | 1 bis 20 1/s | 7 |
 | Throttle response | 1 bis 30 1/s | 6 |
 | Full torque up to | 4 bis 30 m/s | 12 |
 | Air drag | 0 bis 0,02 | 0,003 |
 | Wheelbase | 0,6 bis 3 m | 1,4 |
-| Tyre grip | 0,2 bis 2 g | 0,9 |
-| Straightens on its own | 0 bis 6 x | 1,6 |
+| Tyre grip | 0,2 bis 2 g | 0,95 |
+| Straightens on its own | 0 bis 6 x | 1 |
 | Lines up with the ramp | 0 bis 2 x | 1 |
-| Lean into corners | 0 bis 2,5 x | 1 |
-| Lean at most | 0 bis 55° | 38 |
-| Lean speed | 1 bis 20 1/s | 6 |
+| Lean at most | 0 bis 55° | 42 |
+| Lean speed | 1 bis 20 1/s | 7 |
 | Nose lifts and dives | 0 bis 2 °/(m/s²) | 0,45 |
 | Wheelie at full throttle | 0 bis 30° | 9 |
 | Suspension stiffness | 20 bis 300 | 90 |
@@ -2788,26 +2852,61 @@ Verrostetes Motorrad auf dem Schrottplatz: Startversuche, Teamwork mit dem Inuit
 | Nose follows the arc | 0 bis 200°/s | 55 |
 | Throttle tilts in the air | 0 bis 120°/s | 30 |
 | Support car drives under the ramp | 0,3 bis 4 s | 1,5 |
+| Run-up before the ramp | 3 bis 8 m | 8 |
+| Controls shown for | 0 bis 20 s | 7 |
+
+### Bike Physics
+
+Fahrphysik von Motorrad und Kamera, für Rampe und Highway. Aufbau: `Story/Fernlicht.BikePhysics.cs`.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Gravity | Schwerkraft im Flug | 3 bis 20 m/s² | 9,8 |
+| Centre of mass height | Höhe des Schwerpunkts, bestimmt Gewichtsverlagerung und Wheelie | 0,1 bis 1 m | 0,5 |
+| Steering curve | Kennlinie des Sticks, höher = feiner um die Mitte | 0,5 bis 3 | 1,4 |
+| Turns away from the road at most | Größter Winkel zur Fahrbahn | 10 bis 60° | 35 |
+| Rear brake | Bremswirkung der Hinterradbremse | 0 bis 10 m/s² | 3 |
+| Grip while sliding | Restliche Haftung beim Rutschen | 0,2 bis 1 x | 0,8 |
+| Tail slides out | So weit bricht das Heck aus | 0 bis 60° | 26 |
+| Slide tightens the turn | So viel enger wird die Kurve im Drift | 0,5 bis 3 x | 1,5 |
+| Suspension travel | Federweg | 0,05 bis 0,5 m | 0,22 |
+| Road seams | Stöße durch Fahrbahnfugen | 0 bis 1 x | 0,18 |
+| Lean in the air | Schräglage in der Luft | 0 bis 45° | 18 |
+| Clean landing within | Bis zu diesem Winkel gilt die Landung als sauber | 0 bis 60° | 18 |
+| Landing costs speed | Tempoverlust bei der Landung | 0 bis 0,8 x | 0,1 |
+| Landing bounce | Nachspringen nach der Landung | 0 bis 0,4 x | 0,12 |
+| Wobble lasts | Dauer des Schlingerns nach unsauberer Landung | 0,1 bis 5 s | 1,2 |
+| Engine volume | Lautstärke des Motors | 0 bis 1,5 x | 0,45 |
+| Tyre squeal volume | Lautstärke des Reifenquietschens | 0 bis 1,5 x | 0,5 |
+| Speed per gear | Tempo je Gang, bestimmt die Tonhöhe | 3 bis 15 m/s | 6 |
+| Camera follows the turn | Kamera folgt der Kurve | 0 bis 1 x | 0,55 |
+| Camera leans along | Kamera neigt sich mit | 0 bis 0,6 x | 0,12 |
+| Camera widens with speed | Bildwinkel wächst mit dem Tempo | 0 bis 30° | 12 |
 
 ### Highway
 
-Anlauf, Sprung über den Zaun, Highway und Großstadt. Texte `bike.more` und `bike.back` auf der Seite Texts.
+Anlauf, Sprung über den Zaun, Highway und Großstadt. Der Sprung folgt nur noch aus Tempo, Kantenwinkel und Schwerkraft. Texte `bike.more` und `bike.back` auf der Seite Texts.
 
 | Regler | Bereich | Vorgabe |
 |---|---|---|
-| Run-up speed | 6 bis 25 m/s | 13 |
-| Acceleration | 2 bis 30 m/s² | 8 |
-| Jump arc | 1 bis 6 m | 3,2 |
+| Run-up speed | 6 bis 25 m/s | 16 |
+| Acceleration | 2 bis 30 m/s² | 9 |
 | Lands behind the fence | 6 bis 30 m | 12 |
-| Highway length | 60 bis 600 m | 220 |
-| Highway speed | 8 bis 45 m/s | 22 |
+| Highway length | 60 bis 600 m | 260 |
+| Highway speed | 8 bis 45 m/s | 28 |
 | Lane steering | 0 bis 12 m/s | 5 |
 | Road drawn ahead | 40 bis 300 m | 140 |
 | City appears within | 40 bis 400 m | 190 |
 | City size | 0,4 bis 2 x | 1 |
 | Stop before the gate | 4 bis 60 m | 16 |
-| Rolls to a stop over | 4 bis 60 m | 24 |
+| Rolls to a stop over | 4 bis 60 m | 40 |
 | Lowest speed on the highway | 0 bis 10 m/s | 3 |
+| Road half width | 2 bis 6 m | 5,2 |
+| Drifts back to the middle | 0 bis 2 x | 0,35 |
+| Kickers | 0 bis 6 | 2 |
+| Kicker length | 2 bis 10 m | 5 |
+| Kicker height | 0,2 bis 2,5 m | 0,8 |
+| Kickers off the middle | 0 bis 4 m | 1,6 |
 
 ### Snail Reverse
 
@@ -3820,6 +3919,8 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Clock: always day | Uhr: immer Tag | `time.fixedDay` | DAY |
 | Clock: always night | Uhr: immer Nacht | `time.fixedNight` | NIGHT |
 | Clock: stopped | Uhr: angehalten | `time.fixed` | fixed |
+| Motorbike: controls (controller) | Motorrad: Steuerung am Controller | `bike.helpPad` | RT throttle · LT brake · left stick leans · A rear brake |
+| Motorbike: controls (keyboard) | Motorrad: Steuerung mit der Tastatur | `bike.helpKeys` | W throttle · S brake · A and D lean · Space rear brake |
 
 ### Texts · V-tistics
 
@@ -3963,6 +4064,8 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 
 ### Texts · Character
 
+Die Knöpfe des Figureneditors sind reine Symbole ohne Text. Diese Texte sind nur noch Überschriften der Zeilen; leere Texte lassen die Überschrift weg.
+
 | Name im Menü | Einsatz | Schlüssel | Vorgabe |
 |---|---|---|---|
 | Title | Titel des Figureneditors | `look.title` | EXPLORER |
@@ -3972,14 +4075,8 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Hair color | Haarfarbe | `look.hairColor` | Hair color |
 | Backpack color | Rucksackfarbe | `look.pack` | Backpack color |
 | Shoe color | Schuhfarbe | `look.shoes` | Shoe color |
-| Show portrait | Nahansicht | `look.portrait` | Portrait |
-| Show full body | Ganze Figur | `look.fullBody` | Full body |
-| Winter view | Ansicht im Winteranzug | `look.winter` | Winter view |
-| Random | Würfelt ein neues Aussehen, auch Bart an/aus und Bartfarbe | `look.random` | Random |
-| Beard color | Bartfarben, links der durchgestrichene Kreis für keinen Bart | `look.beardColor` | Beard color |
-| Cancel expedition | Dunkelroter Knopf neben dem Start, beendet das Spiel | `look.cancel` | Cancel expedition |
-| Cancel expedition: ask | Beschriftung nach dem ersten Druck | `look.cancelSure` | Really cancel? |
-| Start button | Startknopf | `look.start` | Start expedition |
+| Beard type | Barttypen, links der durchgestrichene Kreis für keinen Bart | `look.beard` | Beard type |
+| Beard color | Bartfarben | `look.beardColor` | Beard color |
 | Robot screen | Text auf dem Bildschirm des Roboters, Punkte am Ende laufen mit | `look.terminal` | // Initializing Traveler ... |
 | Skip the launch | Hinweis zum Überspringen des Starts | `launch.skip` | Press any button to skip |
 
@@ -4062,7 +4159,7 @@ Seiten **Robot Spray** und **Robot Barber** unter Robot. Debug-Menü P öffnet s
 | Sky · Camera zoom on the Earth | Brennweite beim Blick zur Erde | 20 bis 56° | 42 |
 | Sky · Earth moves sideways for a clear view / Clear corridor width | Die Erde rückt dorthin, wo wenig Bäume stehen | 0 bis 180°; 0 bis 8 m | 90 / 2,5 |
 
-Die Lenkregler `Steering lock on the yard` (Vorgabe 24°) und `on the highway` (16°) sind Winkel in Grad und haben neue Schlüssel (`bikeLock`, `highwayLock`); alte Werte in m/s werden ignoriert.
+Der Lenkregler `Steering lock on the yard` (`bikeLock`, Vorgabe 24°) ist ein Winkel in Grad; alte Werte in m/s werden ignoriert. Auf dem Highway begrenzt jetzt `Turns away from the road at most` (**Bike Physics**) den Lenkwinkel.
 
 ## Regler · Kartenmodelle
 
@@ -4108,9 +4205,10 @@ Seite **Jungle**, alle Einträge beginnen mit „Landing:“.
 | Landing: parrots | Anzahl Papageien | 0 bis 7 | 7 |
 | Landing: parrots also at night | Papageien landen auch nachts | 0 oder 1 | 1 |
 | Landing: parrot size | Größe sitzender Papageien | 0,2 bis 1,5 x | 0,55 |
-| Landing: parrot seat height | Abstand Vogelmitte zum Sitzplatz (bei Größe 1) | 0 bis 0,5 m | 0,2 |
-| Landing: head seat | Höhe des Sitzplatzes auf dem Kopf | 0,7 bis 1,4 m | 0,99 |
-| Landing: shoulder seats outward | Schulterplätze nach außen | -0,1 bis 0,3 m | 0,04 |
+| Landing: parrot seat height | Zusätzlicher Abstand zum berechneten Sitzplatz | -0,1 bis 0,3 m | -0,006 |
+| Landing: seat along the forearm | Platz auf dem Unterarm, 0 = Ellbogen, 1 = Hand | 0 bis 1 | 0,72 |
+| Landing: fireflies off the clothes | Abstand der Glühwürmchen zur Kleidung | 0 bis 0,1 m | 0,012 |
+| Landing: shoulder seats outward | Schulterplätze weiter außen suchen | -0,1 bis 0,3 m | 0 |
 | Landing: parrot volume | Ruf beim Landen und Abheben, mal Dschungellautstärke | 0 bis 2 x | 0,35 |
 | Landing: fireflies at night | Anzahl Glühwürmchen | 0 bis 40 | 16 |
 | Landing: pause between fireflies | Abstand zwischen zwei Glühwürmchen | 0 bis 2 s | 0,15 |

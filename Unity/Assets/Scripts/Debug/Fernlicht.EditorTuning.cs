@@ -25,7 +25,7 @@ public sealed partial class Fernlicht
         const string lever = "Robot Lever",
             icons = "Editor Icons";
         yield return Cfg(lever, nameof(Tuning.leverTime), "Pull takes", "s", .05f, 2);
-        yield return Cfg(lever, nameof(Tuning.leverHold), "Launch starts after the click", "s", 0, 2);
+        yield return Cfg(lever, nameof(Tuning.leverHold), "Launch starts after the pull", "s", 0, 2);
         yield return Cfg(lever, nameof(Tuning.leverUp), "Resting angle", "°", 0, 75);
         yield return Cfg(lever, nameof(Tuning.leverDown), "Pulled angle", "°", 0, 75);
         yield return Cfg(lever, nameof(Tuning.leverTilt), "Console tilt", "°", 0, 35);

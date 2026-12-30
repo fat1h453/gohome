@@ -124,9 +124,9 @@ Zusätzlich die folgenden Werte je betroffenem Objekt oder Effekt einzeln zugän
 
 Wer im Spiel Punkte oder Farben eines Modells liest, muss es in `Repainted` eintragen. Sonst gibt der fertige Build die Daten frei, im Editor fällt das nicht auf.
 
-`Blender/build_heroes.py` erzeugt `HeroModels.bytes` mit 177 Modellen: Spielfigur in beiden Anzügen, neu (`n_`) und zerrissen, fünf Gesichter je Geschlecht, je drei Stufen Narben (`scar`) und Schmutz (`grime`), Frisuren, Rückengerät, Kapselroboter, Speicherarm und Terminal. Die Formen stehen in `hero_forms.py`, `hero_player.py` und `hero_robot.py`. Zur Spraydose und zum Friseur gehören `armGripIndex` (Zeigefinger einzeln), `sprayCanCap`, `sprayCanHead` und die `barber*`-Werkzeuge; Modellnamen haben höchstens 16 Zeichen. `Tools/make_action_music.py` erzeugt `score7.wav` (Actionmusik im Figureneditor). `FernGear.ShowEditorAlone` (`Editor/FernEditorShow.cs`) rendert Sprühen, Friseur, Rasur und Lauf nach `FERN_OUT`. `cancelBase` und `cancelCap` (Abbruchknopf) entstehen ebenfalls in `hero_robot.py`; die Rumpfmaße für das Ausweichen der Arme stehen zusätzlich in `Rendering/Fernlicht.BotReach.cs` und müssen bei Änderungen an `hk`, `GATE` oder `DEEP` mitgehen. `FernGear.CheckFeedbackAlone` (`Editor/FernFeedback.cs`, ohne `-nographics`) prüft Arme, Knopf, Elfenklima, Laser und Hunger. Die Datei steht am Ende der Ladeliste und ersetzt gleichnamige Modelle älterer Dateien. Wer Figur, Roboter oder Terminal ändert, ändert sie dort, nicht in `build_player_gear.py`, `build_saga_models.py`, `build_structures.py` oder `build_voyage.py`. `Q` und `WR` in `hero_forms.py` steuern die Zahl der Dreiecke.
+`Blender/build_heroes.py` erzeugt `HeroModels.bytes` mit 194 Modellen: Spielfigur in beiden Anzügen, neu (`n_`) und zerrissen, fünf Gesichter je Geschlecht, je drei Stufen Narben (`scar`) und Schmutz (`grime`), Frisuren, Rückengerät, Kapselroboter, Speicherarm und Terminal. Die Formen stehen in `hero_forms.py`, `hero_player.py` und `hero_robot.py`. Zur Spraydose und zum Friseur gehören `armGripIndex` (Zeigefinger einzeln), `sprayCanCap`, `sprayCanHead` und die `barber*`-Werkzeuge; Modellnamen haben höchstens 16 Zeichen. `Tools/make_action_music.py` erzeugt `score7.wav` (Actionmusik im Figureneditor). `FernGear.ShowEditorAlone` (`Editor/FernEditorShow.cs`) rendert Sprühen, Friseur, Rasur und Lauf nach `FERN_OUT`. `cancelBase` und `cancelCap` (Abbruchknopf) entstehen ebenfalls in `hero_robot.py`; die Rumpfmaße für das Ausweichen der Arme stehen zusätzlich in `Rendering/Fernlicht.BotReach.cs` und müssen bei Änderungen an `hk`, `GATE` oder `DEEP` mitgehen. `FernGear.CheckFeedbackAlone` (`Editor/FernFeedback.cs`, ohne `-nographics`) prüft Arme, Knopf, Elfenklima, Laser und Hunger. Die Datei steht am Ende der Ladeliste und ersetzt gleichnamige Modelle älterer Dateien. Wer Figur, Roboter oder Terminal ändert, ändert sie dort, nicht in `build_player_gear.py`, `build_saga_models.py`, `build_structures.py` oder `build_voyage.py`. `Q` und `WR` in `hero_forms.py` steuern die Zahl der Dreiecke.
 
-Der Inuit steht in `Blender/inuit_forms.py` (Formenbaukasten aus `hero_forms.py`) und wird von `build_structures.py` nach `StructureModels.bytes` gebaut (Köpfe `head2`, `head2Sad`, `head2Hungry`).
+Der Inuit steht in `Blender/inuit_forms.py` (Formenbaukasten aus `hero_forms.py`) und wird von `build_structures.py` nach `StructureModels.bytes` gebaut (32 Modelle). Er ist ein Pinguin: Köpfe `head2`, `head2Sad`, `head2Hungry`, Unterschnabel `beak2` mit Drehpunkt `JAW` (im Spiel `BeakJoint`), Bauch `belly2` mit Ursprung bei y = −0,16 im Rumpf. Beide Drehpunkte müssen in `inuit_forms.py` und `Rendering/Fernlicht.PenguinWalk.cs` gleich sein.
 
 `Blender/build_sky.py` erzeugt `SkyModels.bytes` (Erde, Wolkenschale, acht Flugobjekte, Schweif). Gezeichnet wird in `Rendering/Fernlicht.Heaven.cs` mit `_Kind 4` aus `Island.shader`: ohne Nebel, Tiefenwerte hinter allem Gelände, Wolken und Schweife über die Vertex-Deckkraft, Alpha 200 leuchtet selbst. Die Himmelskuppel schreibt dafür keine Tiefe. Prüfung: `FernSky.Check`, Bilder nach `FERN_OUT`.
 
@@ -274,3 +274,22 @@ Die Bodenplatten enthalten nur Farbe und Relief über der Geländehöhe. `ShapeL
 - Glühwürmchen nutzen das vorhandene Modell `firefly`, neue Modelle gibt es nicht. Die Verteilung nutzt kein `Rand`.
 - Offene Auflösungsliste: Menükennung 72, `DropNumber` schließt sie mit.
 - Prüfungen in `Editor/FernLand.cs`, ohne `-nographics`: `FernGear.CheckLandAlone` (Landen, Aufscheuchen, Liste) und `FernGear.ShowLandAlone` (Bilder nach `FERN_OUT`).
+
+## Fahrphysik, Pinguin, Starthebel, Bärte, Hahn (30.12.2026)
+
+- **Motorrad:** `Story/Fernlicht.BikePhysics.cs` rechnet Rollen (`BikeRoll`), Flug (`BikeFly`) und Aufsetzen (`BikeTouchDown`), `Motorbike.cs` nur noch den Ablauf. Die Rampe ist gebogen, Höhe und Winkel kommen aus `KickHeight` und `KickSlope`. Prüfung: `FernYard`, `FernHolo.Motorbike`.
+- **Ritterinsel:** `realmLand` ist flach gebaut. `ShapeRealm` hebt beim Laden die Punkte um `RealmRelief` an, dieselbe Formel liefert die Laufhöhe. Neue feste Orte in `RealmFlats` eintragen, sonst liegen sie auf einem Hügel.
+- **Sitzplätze:** `Creatures/Fernlicht.LandSeats.cs` senkt jedes Tier auf die Modellpunkte ab. Modelle, die dafür gelesen werden, stehen in `SeatShape`.
+- **Pinguin:** `PenguinShift` dreht den Körper um den Standfuß. `PenguinPhase` leitet die Schrittphase aus der Schrittlänge ab, nicht aus `GaitRate`.
+- **Starthebel und Symbole:** Modelle in `Blender/hero_robot.py`, gezeichnet in `Rendering/Fernlicht.LeverModel.cs` und `UI/Fernlicht.LookPictures.cs`. Bärte: `beardkind` in `hero_player.py`, Modelle `beardM1` bis `beardM4` und `beardF1` bis `beardF4`, Schlüssel `fernlicht.characterBeardStyle` (0 = Vollbart).
+- **Hahn:** `TickRooster` in `World/Fernlicht.DayNight.cs`, Klang `roosterCrow` aus `Tools/generate_sounds.py`.
+- **Export ohne Blender:** Die Skripte laufen auch mit dem Python-Paket `bpy` 5.3.1, zum Beispiel `python Blender/build_heroes.py`. Unveränderte Quellen ergaben dabei dieselben Dateien wie im Projekt. Die Ausgaben dieses Auftrags sind eingecheckt, ein neuer Export ist nicht nötig. Falls doch, im Projektstamm:
+
+```powershell
+$b = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+foreach ($s in "build_heroes", "build_structures", "build_world") {
+  & $b --background --factory-startup --python-exit-code 3 --python "Blender\$s.py"
+}
+```
+
+- **Empfohlene Prüfungen:** `FernGear.CheckGaitAlone`, `CheckLandAlone`, `CheckLookAlone`, `CheckFeedbackAlone`, `CheckCellAlone`, `CheckRescueAlone`, `CheckRidersAlone`, `FernUi.Character`, `FernHolo.Motorbike`, `FernReload.Run`. Danach Editor-Build, weil sich Ressourcen und Klänge geändert haben.

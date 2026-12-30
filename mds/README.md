@@ -47,6 +47,14 @@ else sends them off. The resolution on the Graphics page is now a drop-down
 list. Both are in Game-Build; the fix for the dark picture after a resolution
 change is untested.
 
+Newest, not yet run in Unity: the Inuit is a penguin in the usual clothes and
+waddles, the beak moves while talking. The motorbike has real weight, grip, suspension and
+ballistic jumps: RT or W throttle, LT or S brake, left stick or A and D lean,
+A or Space rear brake. The knight planet has gentle hills. The character screen
+uses pictures only, offers five beard types and starts the expedition with a
+yellow lever that is pulled when clicked. A rooster crows at dawn in every biome. New
+tuning pages: Bike Physics, Penguin, Rooster, Robot Lever, Editor Icons.
+
 Three new residents live at the castle on the knight planet: a frog bard with
 a lute in the courtyard, a badger blacksmith beside the throne hall and a snail
 that carries a small castle across the meadow. The fishing rod breaks after the
@@ -103,7 +111,7 @@ explosions and burning sounds during the cell flight (page Cell Sound), the
 player sits upside down in the UFO seat (page UFO and Igloo) and lies
 completely inside a closed net (page Net and Cross).
 Characters and animals: the robot hits its button with the palm and its screen
-shows static (page Robot Punch), the character screen has a Random button (X
+shows static (page Robot Punch), the character screen has a dice button for a random look (X
 on a controller, R on a keyboard), all animals have new models, feet no longer
 stick to the ground when walking or crouching and steering keeps the Jump
 Boost spin going (page Footwork).

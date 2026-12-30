@@ -266,3 +266,18 @@ Modelle: `CourtModels.bytes` aus `Blender/build_court_models.py`, `BugModels.byt
 | Landende Tiere | Im freundlichen Dschungel landen nach 6 s Stillstand bis zu 7 Papageien auf Kopf, Schultern, Händen und Rucksack, nachts zusätzlich Glühwürmchen. Gehen und Ducken stören nicht. Springen, Rennen, Angreifen, Interagieren, Zielen, Werkzeugwechsel, Gespräch und Treffer scheuchen sie auf. | `Creatures/Landing`, `Creatures/Birds`, `Debug/LandTuning` |
 | Auflösung | Dropdown statt Pfeilreihe auf der Seite Graphics. A oder Klick wählt, B, Escape oder das Feld schließt. Übernommen wird weiter erst mit Apply. | `UI/ResolutionList`, `UI/ScreenOptions`, `Debug/DropTuning` |
 | Bildgrößenwechsel | Jeder Wechsel (auch Alt+Enter, Monitor) legt das Schattenbild neu an und bindet es neu an die Materialien (`WatchScreen`, `SettleScreen`). Vorsorge gegen das dunkle Bild, Wirkung ungeprüft. | `UI/ScreenOptions` |
+
+## Auftrag vom 30.12.2026 · Fahrphysik, Pinguin, Starthebel, Bärte, Hahn
+
+Nichts davon lief bisher in Unity, siehe [[BUGFIXES]].
+
+| Thema | Stand | Ort |
+|---|---|---|
+| Fehler | Schattenbild nach Auflösungswechsel (wahrscheinliche Ursache behoben), Roboterhand im Kopf, Respawnkanister auf Reisen und nach dem Laden, Gorilla gegen Vogel, Schneeball im Ritteruniversum und weitere | Liste in [[BUGFIXES]] |
+| Motorrad | Gewichtsverlagerung, Haftungsgrenze, Schräglage, Drift mit der Hinterradbremse, Federweg, ballistische Sprünge mit sauberer oder unsauberer Landung, zwei Schanzen auf dem Highway, gebogene Rampe, Motorklang mit Gängen, mitgehende Kamera. Kein Sturz, die Leitplanke bremst nur. | `Story/BikePhysics`, `Story/Motorbike` |
+| Ritterplanet | Feineres Gelände mit Wegen, Ufern, Felsrand und Bewuchs, sanfte Hügel außerhalb der festen Orte | `World/KnightRealm`, `Blender/world_sites.py` |
+| Landende Tiere | Sitzplätze aus den Modellpunkten von Anzug, Frisur, Kapuze und Rückengerät, anliegende Flügel | `Creatures/LandSeats` |
+| Figureneditor | Links nur Symbole und Abbilder. Start ist ein gelber Hebel, der beim Klick sichtbar gezogen wird. | `UI/CharacterEditor`, `UI/LookPictures`, `Rendering/LeverModel` |
+| Bärte | Fünf Barttypen je Körperform, Zeile über der Bartfarbe, ganz links „kein Bart“. Spielstände ohne Angabe behalten den Vollbart. | `Player/Appearance`, `Blender/hero_player.py` |
+| Inuit | Pinguin auf zwei Beinen in der bisherigen Kleidung. Er watschelt über den Standfuß, der Schnabel bewegt sich, der Bauch staucht sich im Sitzen. | `Rendering/PenguinWalk`, `Rendering/PersonRendering`, `Blender/inuit_forms.py` |
+| Hahn | Kräht auf dem Heimatplaneten beim Morgengrauen, in jedem Biom gleich laut | `World/DayNight`, `Debug/RoosterTuning` |
