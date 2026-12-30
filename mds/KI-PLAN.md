@@ -2,43 +2,44 @@
 tags:
   - ki-auftrag
   - go-home
-status: umgesetzt
-stand: 2026-12-30
+status: offen
+stand: 2026-12-31
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
 
 # KI-Plan · Go Home
 
-Stand 30.12.2026. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan ist der aktuelle Auftrag. Je Punkt ein Abschnitt; pro Punkt nur den zugehörigen Abschnitt lesen.
-
-**Premisse:** In diesem Universum gibt es nur Fahrzeuge (Car Planet). Das verdreckte, verrostete Motorrad wird gewaschen, lernt springen und kommt dadurch weiter.
+Stand 31.12.2026. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan ist der aktuelle Auftrag. Je Punkt ein Abschnitt; pro Punkt nur den zugehörigen Abschnitt lesen.
 
 ## Ausführung
 
 - Logik und Abläufe: Sonnet (Sonnet 5.6)
-- Komplexere Konzeptausarbeitungen: an Opus (Opus 5.6) übergeben
+- Komplexe Konzipierungen: an Opus (Opus 5.6) übergeben
 - Modelle und Modellierung: Opus (Opus 5.6), Blender headless über den Blender-MCP
+- Reihenfolge: 04 vor 05 (gleiche Hand), 12 und 18 gemeinsam
 
 ## Aufträge
 
 | Nr. | Abschnitt | Ausführung |
 |---|---|---|
-| 01 | [[#01 · Motorrad neu modellieren]] | Opus, Sonnet |
-| 02 | [[#02 · Durchgehendes Rückwärtsschieben]] | Sonnet, Opus |
-| 03 | [[#03 · Physik und Sitzanimationen]] | Sonnet, Opus |
-| 04 | [[#04 · Fahrzeug-Appartements]] | Opus, Sonnet |
-| 05 | [[#05 · Car Planet erweitern]] | Opus, Sonnet |
-| 06 | [[#06 · Durchgehender Gassound]] | Sonnet |
-| 07 | [[#07 · Waschstraße, Freude und Sprung]] | Sonnet, Opus |
-| 08 | [[#08 · Schranke durchbrechen]] | Sonnet, Opus |
-| 09 | [[#09 · Polizeisperre]] | Opus, Sonnet |
-| 10 | [[#10 · Verbotsschilder]] | Opus, Sonnet |
-| 11 | [[#11 · ESC-Menü in Fahrtrichtung]] | Sonnet |
-| 12 | [[#12 · Aufsprung aufs Motorrad]] | Sonnet, Opus |
-| 13 | [[#13 · Highway-Sicht aus der Stadt]] | Sonnet |
-| 14 | [[#14 · Zu langsam für die Schranke]] | Sonnet |
-| 15 | [[#15 · Kamera auf dem Motorrad]] | Sonnet |
-| 16 | [[#16 · Aufzug und Türsteher]] | Opus, Sonnet |
+| 01 | [[#01 · Kamera erst nach der Animation]] | Sonnet |
+| 02 | [[#02 · Hahnenschrei bei Sonnenaufgang]] | Sonnet |
+| 03 | [[#03 · Sonnenzeiten im Debug-Menü]] | Sonnet |
+| 04 | [[#04 · Saugnapf und Finger im Optionsmenü]] | Opus, Sonnet |
+| 05 | [[#05 · Auflösungswechsel und Butter-Gimmick]] | Sonnet, Opus |
+| 06 | [[#06 · Inuit-Topf und Feuersteine]] | Opus, Sonnet |
+| 07 | [[#07 · Inventar auf dem Car Planet]] | Sonnet |
+| 08 | [[#08 · Wüstenrutsche]] | Sonnet |
+| 09 | [[#09 · Frosch im Schloss-Universum]] | Opus, Sonnet |
+| 10 | [[#10 · Uppercut des Schmieds]] | Opus, Sonnet |
+| 11 | [[#11 · Pinguinstimme des Inuit]] | Sonnet |
+| 12 | [[#12 · Clipping auf dem Motorrad]] | Sonnet, Opus |
+| 13 | [[#13 · Alltagsroutine der Fahrzeuge]] | Opus, Sonnet |
+| 14 | [[#14 · Arrogante Luxusfahrzeuge]] | Opus, Sonnet |
+| 15 | [[#15 · Musik auf dem Car Planet]] | Sonnet |
+| 16 | [[#16 · Schrottplatz-Ambiente ab der Landung]] | Sonnet |
+| 17 | [[#17 · Reifenplanet mit Chromfelgen]] | Opus, Sonnet |
+| 18 | [[#18 · Sitzen, Neigen, Rückwärtsschieben]] | Opus, Sonnet |
 
 ## Rahmen
 
@@ -46,116 +47,129 @@ Stand 30.12.2026. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan is
 - Frühere Funktionen bleiben, soweit dieser Plan sie nicht ändert.
 - Alle neuen Werte, Zeiten, Effekte, Lautstärken und englischen Texte sind im Debug-Menü P einstellbar und in [[Debugmenu]] beschrieben.
 - Bestehende Speicherstände bleiben gültig. Gespeichert wird nur am Speicherterminal.
-- Die Gerätetests der vorherigen Etappe sind noch offen, siehe [[BUGFIXES]].
 
-## 01 · Motorrad neu modellieren
+## 01 · Kamera erst nach der Animation
 
-- **Was:** Das Motorrad ist eine Figur mit einem lila Auge. Ein auffälliger weißer Kratzer zieht sich wie ein Kreis durch das ganze Motorrad. Überall Flecken, Kratzer, Schrammen, Rost und Dreck.
-- **Modelle (Opus):** Motorrad komplett neu; lila Auge; weißer Ringkratzer; Schmutzschicht als eigener, abschaltbarer Teil; drehbare Lenkergruppe und Räder; Sitz-, Griff- und Fußpunkte für beide Passagiere.
-- **Regler (Debug-Menü P):** Augenfarbe, Leuchtstärke, Blinzeln; Stärke von Ringkratzer und Schmutz.
-- **Abnahme:** Auge und Ringkratzer sind bei 1280 × 800 von allen Seiten erkennbar. Das alte Modell erscheint nirgends mehr.
-
-## 02 · Durchgehendes Rückwärtsschieben
-
-- **Was:** Wie bei GTA: Bremse halten bremst, im Stand schiebt die Figur ohne Unterbrechung mit den Beinen zurück, auch bergauf, beim Lenken und nach Kollisionen. Loslassen stoppt, Gas fährt sofort wieder an.
-- **Modelle (Opus):** Schleife der Beine beim Schieben.
-- **Regler (Debug-Menü P):** Höchsttempo, Anschub, Umschaltverzögerung, Lenkwinkel, Schrittlänge, Schrittlautstärke.
-- **Abnahme:** 10 s gehaltener linker Trigger schiebt ohne Aussetzer. Füße gleiten nicht über den Boden.
-
-## 03 · Physik und Sitzanimationen
-
-- **Was:** Fahrphysik und Animationen vervollständigen. Die Sitzanimation spielt derzeit nicht und wird repariert. Lenker, Figur und Inuit folgen der Lenkung. In Kurven neigen sich beide Passagiere mit dem Motorrad. Beschleunigen, Bremsen, Sprung und Landung wirken auf alle.
-- **Modelle (Opus):** Sitz-, Lenk-, Brems- und Landeposen für Figur und Inuit, bei Bedarf Gelenke.
-- **Regler (Debug-Menü P):** Neigewinkel, Lenkereinschlag, Mitlenken der Körper, Nachlauf, Federung, Sitzversatz je Passagier.
-- **Abnahme:** Beide sitzen sichtbar, Hände bleiben an Lenker und Fahrer. Keine Durchdringung in Kurven bei voller Stickauslenkung.
-
-## 04 · Fahrzeug-Appartements
-
-- **Was:** Keine Wohnhäuser. Gewohnt wird in Fahrzeug-Appartements; dazu Villa-Garagen, Flugzeug- und Helikopterlandeplätze. Alle Bewohner sind Fahrzeuge.
-- **Modelle (Opus):** Appartement-Türme mit Stellplätzen, Villa-Garagen, Landebahn mit Flugzeugen, Helipads mit Helikoptern, Fernmodelle.
-- **Regler (Debug-Menü P):** Dichte, Sichtweite, Start- und Landetakt, Fluggeräusche.
-- **Abnahme:** Kein Haus für Menschen mehr. Collider passen. 60 Bilder/s auf dem Steam Deck.
-
-## 05 · Car Planet erweitern
-
-- **Was:** Freie, eigene Ideen machen die Welt lebendiger, z. B. Ladesäulen-Café, Reifen-Friseur, Autokino, Ampel-Orchester, Müllwagen-Butler. Keine echten Marken.
-- **Modelle (Opus):** Mindestens drei neue Orte oder Fahrzeugtypen mit eigener Animation.
-- **Regler (Debug-Menü P):** An/Aus, Tempo und Lautstärke je Attraktion.
-- **Abnahme:** Jeder Ort ist mit dem Motorrad erreichbar, ohne neue Pflichteingabe. 60 Bilder/s.
-
-## 06 · Durchgehender Gassound
-
-- **Was:** Der Motor klingt beim Gasgeben als ein fortlaufender Ton, dessen Höhe und Lautstärke dem Gas folgen. Kein neu gestarteter Kurzclip.
+- **Was:** Bugfix: Die Kamera ist erst steuerbar, wenn die Kameraanimation vollständig beendet ist. Vorher wirken weder rechter Stick noch Maus.
 - **Modelle (Opus):** keine
-- **Regler (Debug-Menü P):** Grundtonhöhe, Tonhöhenspanne, Lautstärke, Ein- und Ausblendzeit.
-- **Abnahme:** 30 s Vollgas ohne hörbare Naht oder Neustart. Stumm in Menü und Pause.
+- **Regler (Debug-Menü P):** Übergangszeit bis zur freien Kamera.
+- **Abnahme:** Dauerhaft ausgelenkter Stick und Mausbewegung ändern während der Animation nichts. Danach kein Sprung im Bild.
 
-## 07 · Waschstraße, Freude und Sprung
+## 02 · Hahnenschrei bei Sonnenaufgang
 
-- **Was:** Die Waschstraße entfernt den Dreck; das Motorrad bleibt halb schrottreif und verrostet. Danach hält ein Kellner-Auto im Smoking einen Spiegel. Das Motorrad sieht, wie sauber es nach so langer Zeit ist, freut sich, hüpft und dankt dem Spieler unendlich. Ab dann kann es springen und erreicht neue Orte auf dem Planeten. Vorschlag: A-Taste.
-- **Modelle (Opus):** Waschstraße, Kellner-Auto mit Smoking und Spiegel, sauberer Rost-Zustand des Motorrads, Freudenhüpfer.
-- **Regler (Debug-Menü P):** Waschdauer, Spiegelszene, Hüpfhöhe und -zahl, Dankestexte, Jubellautstärke, Sprungkraft, Abklingzeit, Flugsteuerung.
-- **Abnahme:** Kein Sprung vor der Wäsche. Danach sind Dreck weg, Rost und Ringkratzer noch da, und mindestens ein neuer Bereich ist nur per Sprung erreichbar. Spiegelszene mit reduzierter Bewegung ruhig.
-
-## 08 · Schranke durchbrechen
-
-- **Was:** Die Schranke am Stadttor ist zu und öffnet nicht mehr selbst. Mit hohem Tempo bricht man durch; sie zerbricht und ein Alarm geht los.
-- **Modelle (Opus):** Geschlossene Schranke, Bruchstücke, Alarmleuchte.
-- **Regler (Debug-Menü P):** Mindesttempo, Trümmerflug, Alarmdauer und -lautstärke.
-- **Abnahme:** Über dem Mindesttempo bricht sie immer. Alarmlicht folgt der Blitzlicht-Option. Ein Sprung umgeht die Schranke nicht.
-
-## 09 · Polizeisperre
-
-- **Was:** Direkt nach dem Alarm riegelt die Polizei die Schranke mit Polizeiautos, Barrikaden und weiteren Einsatzfahrzeugen ab. Der Highway ist danach dauerhaft unerreichbar. Sie kennt den Täter nicht: keine Verfolgung, keine Festnahme.
-- **Modelle (Opus):** Polizeiauto, Einsatzwagen, Barrikaden, Absperrband, suchende Animation.
-- **Regler (Debug-Menü P):** Eintreffzeit, Fahrzeugzahl, Sirene, Blaulicht, Ratlos-Texte.
-- **Abnahme:** Die Sperre ist auch per Sprung dicht, schließt den Spieler nicht ein und bleibt nach dem Laden bestehen. Blaulicht folgt der Blitzlicht-Option.
-
-## 10 · Verbotsschilder
-
-- **Was:** In der Stadt stehen Symbolschilder: „Schrottkisten verboten“, „Schrottplatz verboten“, „Nur saubere Fahrzeuge“, „Nur Luxusfahrzeuge“. Reine Symbole, die Bedeutung ist ohne Text klar.
-- **Modelle (Opus):** Vier Schildtypen mit eigenen Piktogrammen.
-- **Regler (Debug-Menü P):** Anzahl, Größe, Leuchtstärke.
-- **Abnahme:** Alle vier sind vom Motorrad aus bei 1280 × 800 erkennbar.
-
-## 11 · ESC-Menü in Fahrtrichtung
-
-- **Was:** Bugfix: Das ESC-Menü öffnet immer in Fahrtrichtung, unabhängig von der Kameradrehung.
+- **Was:** Bei jedem Sonnenaufgang kräht ein Hahn, hörbar in jedem Biom.
 - **Modelle (Opus):** keine
-- **Regler (Debug-Menü P):** Abstand, Höhe, Einblendzeit.
-- **Abnahme:** Mit Menü-Taste am Controller in vier Richtungen, fahrend und stehend, auch bei verdrehter Kamera korrekt.
+- **Regler (Debug-Menü P):** Lautstärke, Tonhöhe, Versatz zum Sonnenaufgang, Testknopf.
+- **Abnahme:** Genau ein Schrei pro Sonnenaufgang, in allen Biomen geprüft.
 
-## 12 · Aufsprung aufs Motorrad
+## 03 · Sonnenzeiten im Debug-Menü
 
-- **Was:** Bugfix: Die Sprunganimation von Figur und Inuit aufs Motorrad läuft sauber von der Standposition bis in den Sitz.
-- **Modelle (Opus):** Absprung-, Flug- und Landeposen.
-- **Regler (Debug-Menü P):** Sprungdauer, Bogenhöhe, Versatz des Inuit.
-- **Abnahme:** Aufsteigen von beiden Seiten ohne Ruckeln, Teleport oder Durchdringung.
-
-## 13 · Highway-Sicht aus der Stadt
-
-- **Was:** Bugfix: Der Highway sieht beim Blick aus der Stadt zurück gleich aus und clippt nicht.
-- **Modelle (Opus):** keine; bei Bedarf passende Fernmodelle.
-- **Regler (Debug-Menü P):** Sichtweite, Fernmodell-Distanz, Nebelbeginn.
-- **Abnahme:** Kein Aufploppen und kein Formwechsel beim Zurückfahren und Kameraschwenk. 60 Bilder/s.
-
-## 14 · Zu langsam für die Schranke
-
-- **Was:** Unter dem Mindesttempo aus 08 hält die Schranke: Das Motorrad prallt ab, die Schranke wackelt, kein Alarm, neuer Anlauf möglich.
-- **Modelle (Opus):** keine (Schranke aus 08)
-- **Regler (Debug-Menü P):** Rückstoß, Wackeldauer, Aufprallgeräusch.
-- **Abnahme:** Knapp unter dem Wert kein Durchkommen, auch nicht durch Schieben oder mehrfaches Anstoßen.
-
-## 15 · Kamera auf dem Motorrad
-
-- **Was:** Die Kamera lässt sich während der Fahrt mit rechtem Stick und Maus bewegen und kehrt ohne Eingabe weich hinter das Motorrad zurück. Die Sperre beim Erdzoom bleibt.
+- **Was:** Im Bereich Day/Night sind die Uhrzeiten für Sonnenaufgang und Sonnenuntergang einstellbar. Licht, Himmel und Hahn folgen ihnen.
 - **Modelle (Opus):** keine
-- **Regler (Debug-Menü P):** Empfindlichkeit, Winkelgrenzen, Rückstellzeit und -tempo.
-- **Abnahme:** Umsehen beeinflusst die Lenkung nicht. Keine Sicht durch Boden oder Wände.
+- **Regler (Debug-Menü P):** Uhrzeit Sonnenaufgang, Uhrzeit Sonnenuntergang.
+- **Abnahme:** Änderungen wirken sofort und mit Controller bedienbar. Kein Lichtsprung, auch bei extremen Werten.
 
-## 16 · Aufzug und Türsteher
+## 04 · Saugnapf und Finger im Optionsmenü
 
-- **Was:** Am Aufzug hängt „Nur saubere Fahrzeuge“. Ein Türsteher-Fahrzeug weist das dreckige Motorrad ab. Nach der Wäsche mustert es das Motorrad, stutzt am Kratzer, poliert kurz sein Monokel und rollt das rote Seil weg. Der Aufzug führt zu einer Aussichtsebene mit Landeplätzen.
-- **Modelle (Opus):** Aufzug mit Symbolschild, Türsteher-Fahrzeug, rotes Seil, Aussichtsebene.
-- **Regler (Debug-Menü P):** Prüfdauer, Fahrtdauer, Aufzugmusik, Texte des Türstehers.
-- **Abnahme:** Vor der Wäsche kein Zutritt, danach immer. Hin- und Rückfahrt bleibt man auf dem Motorrad, komplett mit Controller.
+- **Was:** Bugfix: Die Gummiseite des Saugnapfs zeigt zum Displayrand und liegt dort plan an. Kein Finger dringt in irgendeiner Phase durchs Display. Die Finger sind sauber in die Hand integriert und bewegen sich mit ihr, mit stimmigen Winkeln. Daumen und Zeigefinger fassen den Mini-Drehregler von gegenüberliegenden Seiten und drehen ihn mit.
+- **Modelle (Opus):** Hand mit Daumenballen und gegliederten Fingern, bei Bedarf neu; Posen für Saugnapf halten, Regler greifen und drehen; Saugnapf neu ausrichten.
+- **Regler (Debug-Menü P):** Saugnapf-Drehung und -Abstand, Beugewinkel je Finger, Daumenstellung, Griffweite, Abstand zum Display.
+- **Abnahme:** Bilder jeder Pose frontal und seitlich bei 1280 × 800: Gummi am Rand, kein Clipping, keine Lücke zwischen Finger und Hand. Beim Drehen per Controller bleiben beide Kuppen am Regler.
+
+## 05 · Auflösungswechsel und Butter-Gimmick
+
+- **Was:** Bugfix: Nach einem Auflösungswechsel bleiben Kontraste, Farben, Lichter und Schatten wie vorher. Ursache beheben, nicht mit Farbwerten überdecken. Gimmick: Bei einem FPS-Limit von 120 oder höher streicht die Figur mit einem Messer über zarte Butter, dazu „Smooth as butter“.
+- **Modelle (Opus):** Butterstück, Messer, Streichanimation mit sauberem Griff (Hand aus 04); die Butter gibt unter der Klinge nach.
+- **Regler (Debug-Menü P):** Dauer und Tempo, Textdauer, Lautstärke, Knopf „Gimmick abspielen“.
+- **Abnahme:** Vergleichsbilder derselben Szene bei Tag und Nacht: vor dem Wechsel, nach mehreren Wechseln, zurück auf 1280 × 800, ohne Unterschied in Licht und Farbe. Gimmick ab 120, nicht darunter.
+
+## 06 · Inuit-Topf und Feuersteine
+
+- **Was:** Bringt man den Fisch zum Topf, öffnet sich eine Luke, der Fisch fliegt hinein und brutzelt sicht- und hörbar. Die Feuersteine klopfen nicht, sondern schnetzen aneinander entlang; der Abrieb erzeugt Funken und daraus das Kochfeuer.
+- **Modelle (Opus):** Topf mit beweglicher Luke, Flug des Fischs, Reibeanimation mit zwei Steinen, Abrieb, Funken, Flamme vom Glimmen bis zum Kochfeuer.
+- **Regler (Debug-Menü P):** Lukentempo, Flugdauer und -höhe, Reibetempo, Striche bis zur Flamme, Funkenmenge, Brutzeldauer, Lautstärken.
+- **Abnahme:** Bildfolge zeigt offene Luke, Fisch im Flug, Brutzeln. Steine bleiben in Kontakt, kein Klopfsound. Feuer erst nach den Funken. Kein Clipping.
+
+## 07 · Inventar auf dem Car Planet
+
+- **Was:** Mit der Landung auf dem Car Planet verliert man alle aufgehobenen Items; nur der Schneeanzug bleibt. So gewollt.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** An/Aus.
+- **Abnahme:** Nach Landung und nach Laden auf dem Car Planet ist nur der Schneeanzug vorhanden. Kein Ablauf dort setzt ein verlorenes Item voraus.
+
+## 08 · Wüstenrutsche
+
+- **Was:** Die Rutsche bekommt alle fehlenden Collider. Ohne Schild erleidet man auf ihr Verbrennungsschaden.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Schaden pro Sekunde, Verzögerung, Brennsound, Warntext.
+- **Abnahme:** Über die ganze Länge kein Durchfallen oder Hängenbleiben. Mit Schild kein Schaden, ohne Schild immer.
+
+## 09 · Frosch im Schloss-Universum
+
+- **Was:** Der Frosch bewegt sich in Froschsprüngen. Er schlägt beidhändig mit der Gitarre auf den Kopf der Figur; beim Treffer klingen Gitarrensaiten.
+- **Modelle (Opus):** Hocke, Sprung, Landung; beidhändiger Gitarrenhieb.
+- **Regler (Debug-Menü P):** Sprungweite, -höhe, -pause, Schlagtempo, Schaden, Lautstärke.
+- **Abnahme:** Kein Gleiten am Boden. Beide Hände an der Gitarre, sie trifft den Kopf; Sound nur beim Treffer.
+
+## 10 · Uppercut des Schmieds
+
+- **Was:** Der Schmied schlägt einen Uppercut mit dem Schmiedehammer. Die Figur fliegt auf der Stelle hoch und fällt zurück, währenddessen ohne Steuerung. Beim Treffer ertönt ein Baseballschlag.
+- **Modelle (Opus):** Uppercut des Schmieds; Flug und Landung der Figur.
+- **Regler (Debug-Menü P):** Flughöhe, Flugdauer, Schaden, Lautstärke.
+- **Abnahme:** Kein seitlicher Versatz. Steuerung erst nach der Landung wieder aktiv, auch unter niedrigen Decken sauber.
+
+## 11 · Pinguinstimme des Inuit
+
+- **Was:** Alle menschlichen Laute des Inuit werden durch inhaltlich passende Pinguinlaute ersetzt. Magenknurren bleibt.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Lautstärke und Tonhöhe je Anlass, Testknöpfe.
+- **Abnahme:** In keiner Situation ist noch ein menschlicher Laut zu hören.
+
+## 12 · Clipping auf dem Motorrad
+
+- **Was:** Bugfix: Figur und Inuit durchdringen sich auf dem Motorrad nicht mehr.
+- **Modelle (Opus):** Sitz- und Haltepose anpassen.
+- **Regler (Debug-Menü P):** Sitzversatz und Armhaltung je Figur.
+- **Abnahme:** Kein Clipping beim Fahren, Bremsen, Springen, Landen und in Kurven.
+
+## 13 · Alltagsroutine der Fahrzeuge
+
+- **Was:** Fahrzeuge wählen zufällig Ziele: Tiefgarage, per Aufzug in Villa oder Appartement, Benzincafé (chillen, Benzin trinken), Boxenstopp (Pflege wie beim Friseur). Unterwegs unterhalten sie sich. Flugmaschinen heben ab, fliegen und landen. Vorhandene Appartements, Landeplätze, Café und Reifen-Friseur ausbauen, nicht doppeln.
+- **Modelle (Opus):** Tiefgarage mit Einfahrt, Fahrzeugaufzug, Villa, Trinkplätze, Pflegegeräte; Animationen für Trinken, Reden, Pflege, Start und Landung.
+- **Regler (Debug-Menü P):** Fahrzeugzahl, Häufigkeit je Ziel, Aufenthaltsdauer, Fahr-, Aufzug- und Flugtempo, Gesprächshäufigkeit, Lautstärken, Knopf „Ziel erzwingen“.
+- **Abnahme:** Jedes Ziel per Knopf auslösbar und im Bild belegt. In 10 Minuten kommt jede Aktivität vor, nichts steckt fest oder fährt durch Wände. 60 Bilder/s bei 1280 × 800.
+
+## 14 · Arrogante Luxusfahrzeuge
+
+- **Was:** Alle Luxusfahrzeuge schauen arrogant und verhalten sich so.
+- **Modelle (Opus):** Halb gesenkte Lider, gehobene Front, abschätziger Blick, Wegdrehen.
+- **Regler (Debug-Menü P):** Lidstellung, Blickabstand, Reaktionshäufigkeit, Sprüche, Lautstärke.
+- **Abnahme:** Jeder Luxusfahrzeugtyp ist bei 1280 × 800 erkennbar arrogant; andere Fahrzeuge nicht.
+
+## 15 · Musik auf dem Car Planet
+
+- **Was:** Auf dem Car Planet spielt keine Biom-Musik. In der Stadt läuft die eigene „Reiche Fahrzeuge Musik“.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Lautstärke, Ein- und Ausblendzeit, Stadtbereich.
+- **Abnahme:** Außerhalb der Stadt keine Biom-Musik, auch nach dem Laden. In der Stadt nur das neue Stück, Übergänge ohne Knacken.
+
+## 16 · Schrottplatz-Ambiente ab der Landung
+
+- **Was:** Bugfix: Das Ambiente beginnt im Moment des Aufsetzens der Zelle auf dem Schrottplatz, nicht erst nach der Landeszene.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Lautstärke, Einblendzeit.
+- **Abnahme:** Schon während der Landeszene hörbar, ohne Neustart an deren Ende.
+
+## 17 · Reifenplanet mit Chromfelgen
+
+- **Was:** Während des Zellenflugs dreht sich der Reifenplanet wie ein Sportwagenreifen; seine polierten Chromfelgen blitzen.
+- **Modelle (Opus):** Reifenplanet mit Profil und Chromfelgen auf beiden Seiten, Glanzlichter.
+- **Regler (Debug-Menü P):** Drehtempo, Glanz, Blitzhäufigkeit.
+- **Abnahme:** Drehung und Felgen sind bei 1280 × 800 klar erkennbar. Blitzen folgt der Blitzlicht-Option.
+
+## 18 · Sitzen, Neigen, Rückwärtsschieben
+
+- **Was:** Nachbesserung: war schon beauftragt, fehlt aber oder ist unvollständig; zuerst die Ursache klären. Figur und Inuit sitzen richtig (Gesäß auf der Bank, Füße auf den Rasten, Hände am Lenker bzw. am Fahrer). In Kurven neigen sich Motorrad und beide Körper nach innen. Beim Rückwärtsschieben schiebt die Figur sichtbar mit den Füßen, der Inuit geht in der Haltung mit.
+- **Modelle (Opus):** Sitzposen, Neigung links und rechts, Schrittzyklus, Übergänge.
+- **Regler (Debug-Menü P):** Sitzposition je Figur, Neigewinkel und -tempo, Schritttempo und -weite, Knopf zum Festhalten jeder Pose.
+- **Abnahme:** Gerenderte Bilder aus dem laufenden Spiel: jede Pose seitlich und von hinten, Schieben als Bildfolge, ohne Clipping. Ohne diese Bilder gilt der Punkt als offen.
