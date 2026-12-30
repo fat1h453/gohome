@@ -14,9 +14,10 @@ public sealed partial class Fernlicht
         public float landParrots = 7;
         public float landNightBirds = 1; // Papageien landen auch nachts
         public float landSize = .55f; // Größe sitzender Papageien
-        public float landLift = .2f; // Abstand Körpermitte des Vogels zum Sitzplatz (bei Größe 1)
-        public float landHead = .99f; // Höhe des Sitzplatzes auf dem Kopf
-        public float landShoulderOut = .04f;
+        public float landLift = -.006f; // zusätzlicher Abstand zum berechneten Sitzplatz (m), die Füße drücken sich etwas ein
+        public float landShoulderOut = 0; // Schulterplätze weiter außen suchen
+        public float landArmPlace = .72f; // Platz auf dem Unterarm, 0 = Ellbogen, 1 = Hand
+        public float landFlyGap = .012f; // Abstand der Glühwürmchen zur Kleidung
         public float landVolume = .35f;
         public float landFlies = 16;
         public float landFlyStagger = .15f;
@@ -38,8 +39,9 @@ public sealed partial class Fernlicht
         yield return Set(nameof(Tuning.landParrots), "parrots", "", 0, 7, true);
         yield return Set(nameof(Tuning.landNightBirds), "parrots also at night", "", 0, 1, true);
         yield return Set(nameof(Tuning.landSize), "parrot size", "x", .2f, 1.5f);
-        yield return Set(nameof(Tuning.landLift), "parrot seat height", "m", 0, .5f);
-        yield return Set(nameof(Tuning.landHead), "head seat", "m", .7f, 1.4f);
+        yield return Set(nameof(Tuning.landLift), "parrot seat height", "m", -.1f, .3f);
+        yield return Set(nameof(Tuning.landArmPlace), "seat along the forearm", "", 0, 1);
+        yield return Set(nameof(Tuning.landFlyGap), "fireflies off the clothes", "m", 0, .1f);
         yield return Set(nameof(Tuning.landShoulderOut), "shoulder seats outward", "m", -.1f, .3f);
         yield return Set(nameof(Tuning.landVolume), "parrot volume", "x", 0, 2);
         yield return Set(nameof(Tuning.landFlies), "fireflies at night", "", 0, LandFlyMax, true);

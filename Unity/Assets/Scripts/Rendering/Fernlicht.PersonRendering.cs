@@ -105,6 +105,8 @@ public sealed partial class Fernlicht
         float lean = headTilt.at + (acting ? MoodTilt(0) : 0);
         void Head(string id) =>
             Put(id, 0, .756f, .041f, headTurn.at, nod, lean, 1, 1, 1, true);
+        if (renderingPlayer && !characterEditorOpen)
+            landHeadMatrix = parent * Matrix4x4.TRS(HeadJoint, Rotation(headTurn.at, nod, lean), Vector3.one);
         if (characterEditorOpen && renderingPlayer)
             editorHead = parent * Matrix4x4.TRS(new Vector3(0, .756f, .041f), Rotation(headTurn.at, nod, headTilt.at), Vector3.one);
         Head(FaceModel());
@@ -164,6 +166,7 @@ public sealed partial class Fernlicht
         if (look % 2 == 1 && side == 1 && faceStage >= FaceWounded)
             Part(SleeveModels[characterGender], ShoulderX * side, shoulder, 0, swing, spread);
         Vector3 joint = new Vector3(ShoulderX * side, shoulder, 0) + Bone(UpperArm, swing, spread);
+        landElbows[(side + 1) / 2] = parent.MultiplyPoint3x4(joint);
         Part(ForeModels[Look(look, side)], joint.x, joint.y, joint.z, swing + bend, spread);
         return joint + Bone(ForeArm, swing + bend, spread);
     }

@@ -457,6 +457,7 @@ public sealed partial class Fernlicht
             PoseAir();
         PoseFishing();
         PoseGesture();
+        PosePerch();
         PoseHook();
         PoseSquash();
         PoseAttack();

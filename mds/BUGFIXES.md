@@ -41,6 +41,10 @@ Neue Fahrphysik in `Story/Fernlicht.BikePhysics.cs`. Mit denselben Formeln auße
 
 `realmLand` neu gebaut (63.478 statt 14.411 Dreiecke), Bilder aus Blender angesehen. Die Hügel hebt das Spiel beim Laden mit derselben Formel an, auf der die Figur läuft (`RealmRelief`, `ShapeRealm`). Burg, Graben, Weg, Landeplatz, Drachen- und Trollplatz bleiben auf Höhe 0. Troll und Schild aus alten Ständen werden auf den neuen Boden gesetzt. **Offen:** Ansicht im Spiel, Verfolgung durch den Troll über die Hügel, Bildrate.
 
+### 4 · Landende Tiere
+
+Sitzplätze kommen aus den Modellpunkten (`Creatures/Fernlicht.LandSeats.cs`): Jeder Papagei wird auf Kopf, Frisur, Kapuze, Schulter oder Rückengerät abgesenkt, bis er aufliegt. Dieselbe Rechnung lief außerhalb von Unity für beide Körperformen, beide Anzüge und mehrere Frisuren, das Ergebnis wurde als Bild angesehen: kein Einsinken. Weitere Ursache behoben: Die Flügel sitzender Papageien hingen 35 cm nach unten durch die Figur, sie liegen jetzt an. **Offen:** Ansicht im Spiel beim Gehen und Ducken, Armhaltung mit Vogel, `FernLand`.
+
 ### 7 · Hahn
 
 `roosterCrow.wav` erzeugt und gemessen (3,3 s, Spitze 0,70, keine Übersteuerung). **Offen:** nach Gehör prüfen, Zeitpunkt im Spiel.

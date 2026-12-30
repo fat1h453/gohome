@@ -83,7 +83,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < landBird.Length; i++)
         {
             Animal bird = birds[i];
-            bool stay = landHeld && i < birdsWanted && bird != null && bird.health > 0;
+            bool stay = landHeld && i < birdsWanted && PerchFree(i) && bird != null && bird.health > 0;
             // Nacheinander: erst wer an der Reihe ist, hebt zur Figur ab
             bool due = landBird[i] > 0 || since >= i * cfg.landStagger;
             float before = landBird[i];
@@ -111,46 +111,16 @@ public sealed partial class Fernlicht
         }
     }
 
-    /// <summary>Sitzplatz eines Papageis am Körper in der Welt.</summary>
-    Vector3 LandSeat(int i, out float heading)
-    {
-        Vector3 front = torsoMatrix.GetColumn(2);
-        heading = Atan2(front.x, front.z) + .5f * Curve(Sat(Sin(clock * .5f + i * 2) * 3));
-        float lift = cfg.landLift * cfg.landSize,
-            out_ = ShoulderX + cfg.landShoulderOut;
-        Vector3 seat;
-        switch (i)
-        {
-            case 0:
-                seat = torsoMatrix.MultiplyPoint3x4(new Vector3(0, cfg.landHead, .02f));
-                break;
-            case 1:
-            case 2:
-                seat = torsoMatrix.MultiplyPoint3x4(
-                    new Vector3(i == 1 ? -out_ : out_, ShoulderY + .05f, 0)
-                );
-                break;
-            case 3:
-                seat = torsoMatrix.MultiplyPoint3x4(new Vector3(.02f, .64f, -.27f));
-                break;
-            case 4:
-            case 5:
-                seat = ropeHands[i - 4] + Vector3.up * .03f; // liegt schon in Weltkoordinaten vor
-                break;
-            default:
-                seat = torsoMatrix.MultiplyPoint3x4(new Vector3(-.14f, .48f, -.22f));
-                break;
-        }
-        return seat + Vector3.up * lift;
-    }
-
     /// <summary>Blendet einen Papagei von seiner Bahn auf den Sitzplatz. Gilt für Simulation und Bild.</summary>
     void LandBlend(int i, Animal bird)
     {
         float part = Curve(landBird[i]);
         if (part <= 0)
             return;
-        Vector3 seat = LandSeat(i, out float heading);
+        Matrix4x4 place = LandSeat(i);
+        Vector3 seat = place.GetColumn(3),
+            front = place.GetColumn(2);
+        float heading = Atan2(front.x, front.z);
         seat.y += cfg.landRise * Sin(part * 3.14159f); // im Bogen an und ab
         BlendBird(bird, seat, heading, part);
     }
@@ -167,37 +137,59 @@ public sealed partial class Fernlicht
             if (landBird[i] < 1 || birds[i] == null)
                 continue;
             Animal bird = birds[i];
-            Vector3 seat = LandSeat(i, out float heading);
+            Matrix4x4 place = LandSeat(i);
+            Vector3 seat = place.GetColumn(3),
+                front = place.GetColumn(2);
             bird.x = seat.x;
             bird.y = seat.y;
             bird.z = seat.z;
-            bird.dir = heading;
+            bird.dir = Atan2(front.x, front.z);
             bird.slope = 0;
-            Root(seat.x, seat.y, seat.z, heading, 0, 0, cfg.landSize);
+            Matrix4x4 pose = place * Matrix4x4.Scale(Vector3.one * cfg.landSize);
+            parent = pose;
             Part("parrot", 0, 0, 0, 0, 0);
-            // Ab und zu schüttelt einer das Gefieder
-            float shake = Sat(Sin(clock * .9f + i * 2.6f) * 8 - 7),
-                flap = Lerp(-1.25f, -.7f + .4f * Sin(clock * 22), shake);
+            // Ab und zu lüftet einer kurz die Flügel, sonst liegen sie am Körper an und hängen nicht in die Kleidung
+            float shake = Sat(Sin(clock * .9f + i * 2.6f) * 8 - 7) * (.5f + .5f * Sin(clock * 22));
             for (int side = -1; side <= 1; side += 2)
-                Put("parrotWing", .083f * side, .027f, 0, 0, 0, side * flap, side, 1, 1, true);
+            {
+                parent = pose * FoldedWing(side, shake);
+                Part("parrotWing", 0, 0, 0, 0, 0);
+            }
         }
         DrawLandedFlies();
     }
 
+    /// <summary>
+    /// Angelegter Flügel: Die Spannweite zeigt nach hinten zum Schwanz, die Fläche liegt an der Flanke. open 0 bis 1 hebt
+    /// ihn leicht nach außen.
+    /// </summary>
+    static Matrix4x4 FoldedWing(int side, float open)
+    {
+        Vector3 along = new Vector3(side * (.02f + .5f * open), .02f + .25f * open, -1).normalized,
+            out_ = new Vector3(side, .38f - .3f * open, 0).normalized;
+        out_ = (out_ - along * Vector3.Dot(out_, along)).normalized;
+        Vector3 lead = Vector3.Cross(along, out_) * side; // Vorderkante nach unten
+        var pose = Matrix4x4.identity;
+        pose.SetColumn(0, along * .72f);
+        pose.SetColumn(1, out_);
+        pose.SetColumn(2, lead * .52f);
+        pose.SetColumn(3, new Vector4(side * .1f, .13f, .1f, 1));
+        return pose;
+    }
+
     void DrawLandedFlies()
     {
+        FitLanding();
         for (int i = 0; i < LandFlyMax; i++)
         {
             float part = Curve(landFly[i]);
             if (part <= 0)
                 continue;
-            // Fest über den Körper verteilt, ohne Zufallszahlen
-            float turn = i * 2.39996f,
-                up = Loop(i * .618034f, 1),
-                wide = .19f + .04f * Sin(i * 5.3f);
-            Vector3 seat = torsoMatrix.MultiplyPoint3x4(
-                new Vector3(wide * Sin(turn), -.12f + up * 1.05f, wide * .85f * Cos(turn))
-            );
+            // Fest über die Hülle verteilt, siehe SpreadFlies. Der Abstand wächst mit der Größe, damit nichts einsinkt
+            LandPlaceAt spot = landSpots[i];
+            float glow = cfg.landFlySize * .05f;
+            Vector3 seat = LandFrame(spot.on)
+                .MultiplyPoint3x4(spot.at + Rotation(spot.turn, 0, 0) * Vector3.forward * (glow + cfg.landFlyGap));
             float away = (1 - part) * cfg.landFlyFrom,
                 swirl = clock * 2.2f + i;
             seat += new Vector3(

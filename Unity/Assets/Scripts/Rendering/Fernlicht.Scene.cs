@@ -352,6 +352,8 @@ public sealed partial class Fernlicht
                     name = id,
                     indexFormat = UnityEngine.Rendering.IndexFormat.UInt32,
                 };
+                if (SeatShape(id))
+                    seatShapes[id] = positions; // siehe Creatures/Fernlicht.LandSeats.cs
                 mesh.vertices = positions;
                 mesh.colors32 = colors;
                 mesh.triangles = triangles;

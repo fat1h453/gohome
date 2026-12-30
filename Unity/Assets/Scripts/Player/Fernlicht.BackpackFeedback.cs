@@ -209,6 +209,8 @@ public sealed partial class Fernlicht
         parent = torso * Matrix4x4.TRS(at + middle - turn * middle, turn, Vector3.one);
         if (characterEditorOpen)
             editorPack = parent;
+        else
+            landPackMatrix = parent;
         Part(HarnessModels[suit], 0, 0, 0, 0, 0);
         DrawGear(suit, swing);
         if (gap > .012f)
