@@ -33,6 +33,9 @@ public sealed partial class Fernlicht
                 : (InRealm ? screenEffects * cfg.realmRim : screenEffects)
                     * (1 - cfg.menuRimOff * menuSeen) // freie Sicht auf das Hologramm
         );
+        // Weiß in den Wolkendecken des Vorspanns
+        lensMaterial.SetFloat("_Veil", launchTime >= 0 && (AtPort || flightLanding) ? CloudVeil(launchTime) * Sat(cfg.introVeil) : 0);
+        lensMaterial.SetFloat("_Lift", PortSun);
         lensMaterial.SetFloat("_Phase", clock);
         lensMaterial.SetFloat("_Aspect", aspect);
         lensMaterial.SetVector("_Biome", new Vector4(leaf, dust, snow, tide));
@@ -100,5 +103,5 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Dämmerung: 1 bei Sonnenauf- und -untergang, 0 am Tag und in der Nacht.</summary>
-    float Dusk() => 4 * daylight * (1 - daylight);
+    float Dusk() => AtPort ? 0 : 4 * daylight * (1 - daylight);
 }

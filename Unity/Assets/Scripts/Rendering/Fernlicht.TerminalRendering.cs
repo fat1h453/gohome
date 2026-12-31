@@ -130,6 +130,8 @@ public sealed partial class Fernlicht
         Discard(holoCone);
         Discard(holoScreen);
         Discard(holoSparks);
+        Discard(vapourCone);
+        Discard(vapourRing);
         if (holoMaterials != null)
             foreach (Material material in holoMaterials)
                 Discard(material);

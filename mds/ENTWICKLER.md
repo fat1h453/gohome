@@ -134,6 +134,8 @@ Der Inuit steht in `Blender/inuit_forms.py` (Formenbaukasten aus `hero_forms.py`
 
 `Blender/build_sky.py` erzeugt `SkyModels.bytes` (Erde, Wolkenschale, acht Flugobjekte, Schweif). Gezeichnet wird in `Rendering/Fernlicht.Heaven.cs` mit `_Kind 4` aus `Island.shader`: ohne Nebel, Tiefenwerte hinter allem Gelände, Wolken und Schweife über die Vertex-Deckkraft, Alpha 200 leuchtet selbst. Die Himmelskuppel schreibt dafür keine Tiefe. Prüfung: `FernSky.Check`, Bilder nach `FERN_OUT`.
 
+`Blender/build_spaceport.py` erzeugt `SpaceportModels.bytes`: Weltraumbahnhof, Jäger, Mutterschiff, Geschosse, Explosionen, Wolkendecke, die Schäden am Flugzeug und das heile Flugzeug `planeWhole`. Es kommt aus `world_sites.plane(whole=True)`, derselben Funktion wie das Wrack `plane`: Änderungen an Ursprung, Umriss oder Triebwerken gelten für beide, danach auch `SpaceportModels.bytes` neu bauen. Ab `PlaneBreaks` (0,14 s nach `FlightDoom`, im Feuerball) wird `plane` gezeichnet. `planeBurn1` passt nur auf dessen geknickten Flügel. Ablauf in `Story/Fernlicht.SpaceFlight.cs` (Marken, Kurs, Kamera, Kampf, Musik), Zeichnen in `Rendering/Fernlicht.SpaceFlight.cs`, Regler in `Debug/Fernlicht.SpaceFlightTuning.cs`. Alles hängt an `launchTime`; `FlightLands` wechselt im Weiß der Wolken vom Bahnhof in die Absturzwelt, `BotGone` übergibt an die Bruchlandung. Den schwarzen Himmel zeichnet `Island.shader` (`_Space`), das Weiß `BiomeLens.shader` (`_Veil`). Im Anflug liegt hinter dem Flugzeug eine Wolkenbank (`CloudBank`, `_CloudBank` und `_CloudNear` in `Island.shader`), die bei `BotGone` ganz weg ist. Musik und Klänge: `INTRO_MUSIC` und `INTRO_SOUNDS` in `Tools/generate_sounds.py`.
+
 `Blender/build_vehicles.py` erzeugt auf dieselbe Weise `VehicleModels.bytes` mit 47 Modellen: die Bewohner des Autoplaneten, Autokran mit Gabel, Abschleppauto mit Winde und Haken, die verbogene Zelle mit loser Tür, das Schrottfeld ohne Kisten in der Gasse der Bergung und 11 Fernmodelle mit angehängtem `~`. Die Datei steht in der Ladeliste hinter `VoyageModels` und ersetzt dessen Fahrzeuge. Wer Voyage-Modelle neu baut, baut danach auch die Fahrzeuge neu, weil das Schrottfeld daraus stammt. Augenplätze stehen in `BodyOf` in `CarPlanet.cs`, Türmaße oben in `CraneRescue.cs`. Beide müssen zum Modell passen.
 
 ```powershell
@@ -160,7 +162,9 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 | `FernEnding.CheckAlone` | Nur der Schluss im Dschungel, rund 45 s |
 | `FernGear.CheckCourtAlone` | Frosch-Barde, Dachs-Schmied, Burgschnecke, Angelbruch samt Speichern, Glühwürmchen am Terminal. Mit `FERN_OUT` zusätzlich Bilder, dann ohne `-nographics` |
 | `FernGear.CheckPlanAlone` | Die 20 Punkte des früheren Plans, soweit sie sich ohne Bild prüfen lassen |
-| `FernGear.CheckCapsuleAlone` | Kapselroboter vom Figureneditor bis zum liegenden Arm und zum schwebenden Terminal, Abstand der Hand zum Zahnrad, Narben und Schmutz |
+| `FernGear.CheckCapsuleAlone` | Kapselroboter vom Figureneditor bis zum liegenden Arm und zum schwebenden Terminal, Abstand der Hand zum Zahnrad, Narben und Schmutz. Dazu der Vorspann (`FernIntroCheck.cs`): Länge, Sprünge von Flugzeug, Roboter und Kamera Bild für Bild, Musik je Abschnitt, Überspringen, Grenzwerte der Regler |
+| `FernGear.ShowIntroAlone` | Bilder des ganzen Vorspanns und des Figureneditors in 1280 × 800, Zielordner in `FERN_OUT`, ohne `-nographics`. `FERN_PART`: Anfang der Bildnamen, `FERN_CALM=1`: reduzierte Bewegung ohne Blitzlicht |
+| `FernGear.PerfIntroAlone` | Zeit je Bild in jedem Abschnitt des Vorspanns, ohne `-nographics` |
 | `FernGear.ShowCapsuleAlone` | Bilder davon in 1280 × 800, Zielordner in `FERN_OUT` |
 | `FernGear.CheckLookAlone` | Blick zur Erde nur nach dem Absturz, Figureneditor ohne Antenne, Schuhfarbe samt Spielstand, Werkzeugklänge, Abbilder der Knöpfe. Bilder in `FERN_OUT`, ohne `-nographics` |
 | `FernUi.Character` | Nur der Figureneditor als Bild, 12 s |

@@ -50,10 +50,13 @@ public sealed partial class Fernlicht
         fov = 56;
         if (state == StateCrash)
         {
+            if (flightLanding)
+            {
+                FlightLandingCamera(); // endet genau in der Ansicht, die hier folgt
+                return;
+            }
             float k = Sat(sceneTime / 3.55f);
-            cx = 12 - 4 * k;
-            cy = 12 - 7 * k;
-            cz = -1 + 2 * k;
+            (cx, cy, cz) = (12 - 4 * k, 12 - 7 * k, -1 + 2 * k); // wie CrashEye
             // Nach dem Aufprall folgt der Blick dem Arm des Kapselroboters, der am Wrack liegen bleibt
             float toArm = .7f * Smooth01(Sat((sceneTime - BotImpact - .15f) / 1.1f));
             Vector3 arm = KeySpot(),

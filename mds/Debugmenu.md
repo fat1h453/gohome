@@ -7,7 +7,7 @@ beschreibung: Regler, Schaltflächen, Texte
 
 # Debug-Menü · alle Punkte
 
-**31.12.2026 · 143 Seiten, 2907 Regler in 16 Überpunkten.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**31.12.2026 · 146 Seiten, 2933 Regler in 16 Überpunkten.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -53,7 +53,7 @@ Die Liste am linken Rand zeigt 16 Überpunkte. Ein Überpunkt klappt mit A oder 
 | Story | Aufgaben, Spielzeit, Sprünge, Hinweise, Elfen, Erfinder, Funk | Quest, Play Time, Story shortcuts, Story hints, FX Story, Elves, Inventor, Workshop Air, Radio Station |
 | Dragon and castle | Antenne, Drache, Sturm, Ritter, Burg, Audienz | Antenna / Dragon, Dragon Duel, Duel Storm, Air details, Knights, Castle Fight, Court XYZ, Royal Audience, Royal Portrait |
 | Water and gorillas | Wasserplanet, Schiff, Gorillaplanet, Diamant, Netz und Kreuz | Water Planet, Pirate Ship, Gorilla Planet, Diamond Quest, Net and Cross |
-| Space flight | Zellflug, Taumeln, Wrack, UFO | Cell Flight, Cell Tumble, Cell Physics, Living Space, Flight details, Wreck and Flight, UFO and Igloo |
+| Space flight | Vorspann, Zellflug, Taumeln, Wrack, UFO | Intro Flight, Intro Battle, Intro Sound, Cell Flight, Cell Tumble, Cell Physics, Living Space, Flight details, Wreck and Flight, UFO and Igloo |
 | Robot and editor | Roboter im Figureneditor, Hebel, Teleskop, Start und Absturz | Robot Stage, Robot Screen, Robot Spray, Robot Barber, Robot Gaze, Robot Text, Robot Dial, Die Punch, Robot Launch, Robot Crash, Robot Lever, Robot Scope, Robot Die, Editor Speed, Color Mix, Editor Icons |
 | Menus and texts | Menüs, Texte, Terminal, Hologramme, Monitore, Butter-Gimmick | Menus, Texts, Terminal, Hologram, Menu Hologram, Menu Touch, Menu Dial, Monitors, Butter |
 
@@ -2956,6 +2956,53 @@ Gefangenschaft im Netz und Drehkreuz vor dem Tempel.
 | King hurries through the gate | Tempo, mit dem der König durch das Tor eilt | 1 bis 4 x | 2,4 |
 
 ## Überpunkt · Space flight
+
+### Intro Flight
+
+Vorspann von der Abfahrt am Weltraumbahnhof bis zur Bruchlandung. Die Seite nennt oben die Gesamtdauer. Knöpfe spielen ihn ab einer Stelle, nur im Figureneditor eines neuen Spiels: Launch, Climb, Sound barrier, Calm flight, Alien attack, Final hit, Re-entry, Crash world. Das Tempo der Abfahrt steht bei **Robot Launch**.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Climb lasts | Vom Aufsetzen auf dem Dach bis ins All. Die Schallmauer bricht kurz vor dem Ende | 4 bis 20 s | 7,6 |
+| Calm flight lasts | Ruhiger Flug mit friedlicher Musik | 3 bis 40 s | 12 |
+| Fall after the final hit lasts | Trudeln vom letzten Treffer bis zum Eintritt in die Atmosphäre | 2,5 bis 15 s | 5 |
+| Re-entry lasts | Eintritt durch die Wolkendecke bis zur Bruchlandung | 4 bis 14 s | 5,5 |
+| Rolls while falling | Ganze Umdrehungen im Fall. Bei reduzierter Bewegung immer 0 | 0 bis 5 | 2 |
+| Camera shake | Wackeln von Kamera und Flugzeug bei Treffern. Bei reduzierter Bewegung aus | 0 bis 3 x | 1 |
+| Clouds while climbing | Menge der Wolken im Steigflug | 0 bis 2 x | 1 |
+| Passing star dust | Vorbeiziehender Sternenstaub | 0 bis 2 x | 1 |
+| Star brightness | Helligkeit der Sterne | 0 bis 2 x | 1 |
+| White inside the clouds | Weiß in den Wolkendecken. Unter 1 sieht man den Wechsel der Orte dahinter | 0 bis 1 x | 1 |
+
+### Intro Battle
+
+Angriff der Außerirdischen und Gegenwehr des Roboters.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Battle lasts | Dauer des Kampfs | 8 bis 60 s | 20 |
+| Alien fighters | Zahl der Jäger | 1 bis 14 | 7 |
+| Fighters shot down | So viele schießt der Roboter ab | 0 bis 13 | 4 |
+| Alien shots per fighter | Schüsse je Jäger und Sekunde | 0,05 bis 3 /s | 0,7 |
+| Robot shots | Schüsse des Roboters je Sekunde | 0,2 bis 8 /s | 2,4 |
+| Mothership size, 0 = none | Größe des Mutterschiffs, 0 = keins | 0 bis 2 x | 1 |
+| Explosion size | Größe der Explosionen | 0 bis 2,5 x | 1 |
+| Fire and smoke on the plane | Feuer und Rauch am Flugzeug | 0 bis 2 x | 1 |
+
+### Intro Sound
+
+Musik und Klänge des Vorspanns.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Music: calm flight | Lautstärke des Stücks im ruhigen Flug | 0 bis 3 x | 1,7 |
+| Music: battle | Lautstärke des Stücks im Kampf | 0 bis 3 x | 1,5 |
+| Music: defeat | Lautstärke des Stücks nach der Niederlage | 0 bis 3 x | 1,8 |
+| Music fades in within | Einblenden der Musik | 0,05 bis 5 s | 0,8 |
+| Music fades out within | Ausblenden der Musik | 0,05 bis 5 s | 1,1 |
+| Sonic boom | Lautstärke des Überschallknalls | 0 bis 2 x | 1 |
+| Shots | Lautstärke der Schüsse beider Seiten | 0 bis 2 x | 0,7 |
+| Engines, hits and explosions | Lautstärke von Triebwerken, Treffern und Explosionen | 0 bis 2 x | 0,8 |
 
 ### Cell Flight
 

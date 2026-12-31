@@ -406,6 +406,17 @@ public sealed partial class Fernlicht
         ("armFore", new Vector3(1.8f, 1.2f, 0), new Vector3(5.2f, 8.2f, -3.6f), new Vector3(120, 420, 80)),
     };
 
+    /// <summary>Er klammert sich ans Dach, die Arme rutschen immer wieder ab. time: Uhr der Absturzsequenz, k: Stärke.</summary>
+    void BotPanics(ref BotPose p, float time, float k)
+    {
+        float flail = time * (mild ? 4 : 9);
+        p.left += k * new Vector3(-.3f * Sat(Sin(flail)), .25f * Sin(flail), -.7f * Sat(Sin(flail)));
+        p.right += k * new Vector3(.3f * Sat(Sin(flail + 2.4f)), .25f * Sin(flail + .8f), -.7f * Sat(Sin(flail + 2.4f)));
+        p.headTurn = Lerp(p.headTurn, .4f * Sin(flail * .6f), k);
+        p.leg = Lerp(p.leg, Sin(flail * .5f), k);
+        p.fear = k > .3f;
+    }
+
     /// <summary>Der Roboter in der Absturzsequenz: erst rudernd auf dem Flugzeug, dann in Stücken. ship: Lage des Flugzeugs.</summary>
     void DrawCrashBot(Matrix4x4 ship)
     {
@@ -415,12 +426,7 @@ public sealed partial class Fernlicht
         {
             BotPose p = BotLying();
             float flail = sceneTime * (mild ? 4 : 9);
-            // Er klammert sich ans Dach, die Arme rutschen immer wieder ab
-            p.left += new Vector3(-.3f * Sat(Sin(flail)), .25f * Sin(flail), -.7f * Sat(Sin(flail)));
-            p.right += new Vector3(.3f * Sat(Sin(flail + 2.4f)), .25f * Sin(flail + .8f), -.7f * Sat(Sin(flail + 2.4f)));
-            p.headTurn = .4f * Sin(flail * .6f);
-            p.leg = Sin(flail * .5f);
-            p.fear = true;
+            BotPanics(ref p, sceneTime, 1);
             DrawCapsuleBot(root, p);
             DrawBotJets(root, .55f + .45f * Sat(Sin(flail * 1.7f)));
             return;

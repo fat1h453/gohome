@@ -218,7 +218,7 @@ public sealed partial class Fernlicht
     /// Licht des Ortes: Unter Wasser ist es dämmrig, im Ritteruniversum immer Tag, egal wie spät es zu Hause ist.
     /// </summary>
     float ShownDaylight =>
-        BeyondCastle || InYard ? (courtScene==SpaceScene?.3f:1) : !InRealm ? daylight
+        AtPort ? 1 : BeyondCastle || InYard ? (courtScene==SpaceScene?.3f:1) : !InRealm ? daylight
         : StoryPlace == PlaceSea ? cfg.seaLight
         : StoryPlace == PlaceShip ? cfg.shipLight
         : StoryPlace == PlaceApes ? cfg.apeLight

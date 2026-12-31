@@ -15,7 +15,7 @@ Shader "Fernlicht/BiomeLens" {
    float4 _Body;    // Hitze, Kälte, Verletzung, Zielen
    float4 _Light;   // Tageslicht, Dämmerung, Blitz, Böe
    float4 _Threat;  // Richtung der Gefahr auf dem Bildschirm (x, y), Stärke
-   float _Strength, _Phase, _Aspect, _NightLight;
+   float _Strength, _Phase, _Aspect, _NightLight, _Veil, _Lift; // Vorspann: Weiss der Wolkendecken, heller Tag am Bahnhof
    float2 hash2(float2 p){p=float2(dot(p,float2(127.1,311.7)),dot(p,float2(269.5,183.3)));return frac(sin(p)*43758.5453);}
    float cells(float2 p){
     float2 g=floor(p),f=frac(p);float a=8.0,b=8.0;
@@ -207,6 +207,8 @@ Shader "Fernlicht/BiomeLens" {
     // Blitz: hellt das ganze Bild kurz auf
     // Blitz: Die Landschaft beleuchtet Island.shader, hier nur noch etwas Streulicht, das nie bis ins Weisse geht
     c+=_Light.z*(float3(.17,.20,.26)*(.35+c)+float3(.05,.06,.09)*i.uv.y)*saturate(1.1-c);
+    c*=lerp(float3(1.0,1.0,1.0),float3(1.30,1.25,1.16),_Lift);
+    c=lerp(c,float3(.90,.94,.98)-.05*(1.0-i.uv.y),_Veil);
     return fixed4(c,1);
    }
    ENDCG

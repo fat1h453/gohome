@@ -56,9 +56,9 @@ public static partial class FernGear
                 Require((bool)Get("characterEditorOpen"), "Der Editor endet vor dem Ablauf");
                 bool drawn = true;
                 float spent = .5f;
-                for (int i = 0; (bool)Get("characterEditorOpen") && i < 300; i++, spent += .1f)
+                for (int i = 0; (bool)Get("characterEditorOpen") && i < 1700; i++, spent += .1f)
                 {
-                    drawn &= Draws();
+                    drawn &= i % 5 != 0 || Draws();
                     Tick(.1f);
                 }
                 Require(drawn, "Ein Bild des Starts bricht ab");
@@ -96,6 +96,7 @@ public static partial class FernGear
             Require(plain.lowest > -.2f, "Ohne Salto überschlägt er sich trotzdem");
             Require(flip.gap < .05f && plain.gap < .05f, $"Die Landung springt um {flip.gap:0.00}");
 
+            CheckIntro(Require);
             CheckService(Require);
             CheckScope(Require);
             CheckGearClear(Require);
@@ -282,12 +283,7 @@ public static partial class FernGear
             Keep("editor_grosses_fenster");
             Set("editorEdge", 0f);
             Set("gazeProbe", null);
-            Call("LaunchCapsule");
-            foreach (float time in new[] { 1, 2.6f, 4.3f, 6.3f, 6.5f, 6.7f, 6.9f, 7.1f, 7.45f, 8, 8.5f })
-            {
-                Tick(time - (float)Get("launchTime"));
-                Keep("start_" + time.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
-            }
+            ShowIntro(Keep);
             Call("BeginFromCharacterEditor");
             foreach (float time in new[] { 2.4f, 3.3f, 3.7f, 4.1f, 4.5f, 4.9f, 5.3f, 5.8f })
             {

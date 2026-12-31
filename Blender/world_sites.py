@@ -333,13 +333,16 @@ def relay_foot():
 
 
 # ---------------------------------------------------------------- Wrack
-def plane():
-    """Rumpf entlang z, Nase vorne. Brandstellen wie WreckFires, Umriss wie BuildHulls."""
-    m = W("plane", 31)
+def plane(whole=False):
+    """Rumpf entlang z, Nase vorne. Brandstellen wie WreckFires, Umriss wie BuildHulls.
+
+    whole: planeWhole fuer den Start im Intro (build_spaceport.py), gleicher Ursprung und Umriss, rechts wie links, ohne Schaeden."""
+    m = W("planeWhole" if whole else "plane", 31)
     burns = [((1.15, .75, -1.0), 1.7), ((5.55, -.1, 0), 1.1), ((3.23, .4, -1.3), 1.0), ((-.35, 1.0, -4.5), 1.1)]
     soot = (34, 30, 32)
 
     def sooty(col, p):
+        if whole: return mix(soot, col, 1 + .10 * noise.noise(V(p) * 2.4))
         clean = min(1, max(.08, min((math.dist(p, a) - r * .4) / r for a, r in burns)))
         return mix(soot, col, min(clean, max(.35, (6.3 - p[2]) / 1.6)) + .10 * noise.noise(V(p) * 2.4))
 
@@ -354,14 +357,14 @@ def plane():
         for i in range(n):
             a = tau * i / n
             p = Vector((rx * cos(a), y + ry * sin(a), z))
-            if leak(p) > 0: p = Vector((0, y, z)) + (p - Vector((0, y, z))) * .80  # eingedrueckte, offene Huelle
+            if not whole and leak(p) > 0: p = Vector((0, y, z)) + (p - Vector((0, y, z))) * .80  # eingedrueckte, offene Huelle
             ring.append(tuple(p))
         rings.append(ring)
 
     def paint(j, i, p):
         a, z = tau * i / n, p[2]
         up = sin(a)
-        if leak((p[0] * 1.2, p[1] * 1.2, z)) > .0: return dim(soot, .7 + .3 * (j % 2))
+        if not whole and leak((p[0] * 1.2, p[1] * 1.2, z)) > .0: return dim(soot, .7 + .3 * (j % 2))
         col = NAVY if up < -.30 else COPPER if up < -.10 else TEAL if up > .94 else RED if 3.4 < z < 4.3 else CREAM
         return sooty(dim(col, .95 if j % 5 == 0 else 1), p)
 
@@ -369,44 +372,45 @@ def plane():
     for z in (-4.3, -2.6, .55, 2.1, 4.7):
         y, rx, ry = hf.cr(keys, z)
         m.tube([(rx * 1.012 * cos(tau * i / 34), y + ry * 1.012 * sin(tau * i / 34), z) for i in range(34)], .036, COPPER, 7, closed=True)
-    for z in (-1.8, -1.35, -.9, -.45): m.tube([(1.20 * cos(a), .06 + 1.28 * sin(a), z) for a in (.05 + .18 * k for k in range(7))], .05, STEEL2, 7)
-    for y, x, col in ((.42, 1.12, (240, 96, 34)), (.74, 1.02, (255, 190, 60)), (1.0, .80, GLOW)): m.tube(smooth([(x - .03, y, -1.9), (x + .10, y + .05, -1.3), (x, y - .06, -.8), (x + .08, y, -.25)], 4), .036, col, 8)
-    for q, r in (((1.42, .1, -1.75), .9), ((1.0, 1.28, -.35), 2.2), ((1.42, .30, -.15), 1.2), ((.55, 1.52, -1.35), 2.8)):  # aufgebogene Bleche
+    for z in () if whole else (-1.8, -1.35, -.9, -.45): m.tube([(1.20 * cos(a), .06 + 1.28 * sin(a), z) for a in (.05 + .18 * k for k in range(7))], .05, STEEL2, 7)
+    for y, x, col in () if whole else ((.42, 1.12, (240, 96, 34)), (.74, 1.02, (255, 190, 60)), (1.0, .80, GLOW)): m.tube(smooth([(x - .03, y, -1.9), (x + .10, y + .05, -1.3), (x, y - .06, -.8), (x + .08, y, -.25)], 4), .036, col, 8)
+    for q, r in () if whole else (((1.42, .1, -1.75), .9), ((1.0, 1.28, -.35), 2.2), ((1.42, .30, -.15), 1.2), ((.55, 1.52, -1.35), 2.8)):  # aufgebogene Bleche
         m.leaf(q, (cos(r) * .8 + .5, .5 + sin(r) * .3, .3), (0, .3, 1), .62, .5, sooty(CREAM, q), BROAD, .3, -.3)
     for s in (-1, 1):
-        for z in (1.35, .15, -1.75, -2.75) if s < 0 else (1.35, -2.9, -3.7):
+        for z in (1.35, .15, -1.75, -2.75) if s < 0 or whole else (1.35, -2.9, -3.7):
             y, rx, ry = hf.cr(keys, z)
             m.port((s * rx * .955, y + ry * .30, z), (s, .3, 0), .19, HOT if z == 1.35 else (76, 146, 166), COPPER)
     # Glaskanzel
     can = [(1.1, .52, .92, .30), (1.5, .74, .86, .72), (2.3, .86, .72, 1.02), (3.1, .80, .56, .98), (3.8, .62, .36, .70), (4.4, .34, .14, .34)]
     rows = [[(w * cos(pi * i / 16) * 1.04, y + h * sin(pi * i / 16) ** .8, z) for i in range(17)] for z, w, y, h in ((z,) + hf.cr(can, z) for z in (1.1 + 3.3 * k / 11 for k in range(12)))]
-    m.loft(rows, lambda j, i, p: (30, 30, 40) if (j in (6, 7) and i in (4, 5, 6)) else mix((26, 60, 88), (92, 158, 180), .5 + .5 * sin(i * .6 + j * .25)), (1, 1), False)
+    m.loft(rows, lambda j, i, p: (30, 30, 40) if (not whole and j in (6, 7) and i in (4, 5, 6)) else mix((26, 60, 88), (92, 158, 180), .5 + .5 * sin(i * .6 + j * .25)), (1, 1), False)
     for k in (0, 4, 8, 11): m.tube(rows[k], .042, COPPER if k in (0, 11) else NAVY, 7)
     for i in (0, 5, 11, 16): m.tube([r[i] for r in rows], .034, COPPER if i in (0, 16) else NAVY, 7)
     m.torus((0, -.30, 5.15), (0, 0, 1), .50, .065, COPPER, 28, 8)
-    m.tube(smooth([(.05, -.42, 5.85), (.12, -.36, 6.15), (.30, -.20, 6.38)], 3), lambda t: .036 - .02 * t, BRASS, 8)
+    m.tube(smooth([(.05, -.42, 5.85), (.05, -.42, 6.15), (.05, -.42, 6.42)] if whole else [(.05, -.42, 5.85), (.12, -.36, 6.15), (.30, -.20, 6.38)], 3), lambda t: .036 - .02 * t, BRASS, 8)
     # Tragflaechen mit runden Kanten, die rechte ist geknickt
     for s in (-1, 1):
-        st = [(1.0, -.36, .1, 1.34, .17), (2.4, -.36, .05, 1.26, .16), (3.9, -.34, -.05, 1.05, .13), (5.2, -.28 if s < 0 else -.16, -.18, .82, .10), (6.3, -.20 if s < 0 else -.42, -.32, .60, .07), (6.95, -.16 if s < 0 else -.62, -.42, .30, .03)]
+        ok = whole or s < 0
+        st = [(1.0, -.36, .1, 1.34, .17), (2.4, -.36, .05, 1.26, .16), (3.9, -.34, -.05, 1.05, .13), (5.2, -.28 if ok else -.16, -.18, .82, .10), (6.3, -.20 if ok else -.42, -.32, .60, .07), (6.95, -.16 if ok else -.62, -.42, .30, .03)]
         rows = []
         for q in range(16):
             x = 1.0 + 5.95 * q / 15
             y, z, c, t = hf.cr([(a, b, c, d, e) for a, b, c, d, e in st], x)
-            if s > 0 and 5.0 < x < 6.1: c *= .72 + .2 * sin(q * 5)
+            if not ok and 5.0 < x < 6.1: c *= .72 + .2 * sin(q * 5)
             rows.append([(s * x, y + t * sin(tau * i / 14), z + c * cos(tau * i / 14)) for i in range(14)])
         m.loft(rows, lambda j, i, p: sooty(RED if 11 <= j <= 12 else BRASS if i in (0, 13, 1) else CREAM if p[1] > -.36 + .02 * j else NAVY, p))
         m.ell(rows[-1][0], (.10, .10, .10), GLOW if s < 0 else RED, 11, 9)
         # Triebwerke als bauchige Faesser
         c = Vector((s * 3.23, -.22, 0))
         m.lathe(c, (0, 0, -1), [(-1.75, .02), (-1.72, .30), (-1.45, .58), (-.9, .76), (0, .80), (.7, .74), (1.15, .60), (1.25, .62), (1.75, .80), (1.85, .80), (1.80, .72), (1.30, .50), (1.05, .02)],
-                lambda j, i, p: sooty(COPPER if j in (1, 2, 8, 9) else TEAL if j in (3,) else CREAM if j < 6 else NAVY2, p) if j < 10 else ((236, 92, 36) if s > 0 and j > 10 else (58, 48, 52)), 30)
+                lambda j, i, p: sooty(COPPER if j in (1, 2, 8, 9) else TEAL if j in (3,) else CREAM if j < 6 else NAVY2, p) if j < 10 else ((236, 92, 36) if not ok and j > 10 else (58, 48, 52)), 30)
         for z in (-.95, .55): m.torus(c - Vector((0, 0, z)), (0, 0, 1), .775, .045, BRASS, 34, 8)
         m.limb([c + Vector((-s * .7, .1, .1)), (s * 1.9, -.2, .1), (s * 1.2, -.2, .1)], .22, .24, NAVY)
         # schraege Leitflossen
         rows = [[(s * (.45 + (1.95 + .1) * t) + .06 * sin(tau * i / 12) * s, .75 + 1.45 * t + .05 * sin(tau * i / 12), -4.75 - .55 * t + (.78 - .36 * t) * cos(tau * i / 12)) for i in range(12)] for t in (0, .35, .7, .93, 1.0)]
         m.loft(rows, lambda j, i, p: sooty(RED if j > 2 else TEAL if i in (0, 1, 11) else CREAM, p))
     m.lathe((0, .42, -5.2), (0, 0, -1), [(0, .62), (.12, .70), (.65, .86), (.95, .90), (1.03, .88), (.98, .80), (.5, .58), (.2, .02)], lambda j, i, p: COPPER if j in (0, 3, 4, 5) else NAVY2 if j < 3 else ((255, 150, 50) if j == 7 else (214, 74, 34)), 32)
-    for i in range(9):  # Truemmer rund um den Rumpf
+    for i in range(0 if whole else 9):  # Truemmer rund um den Rumpf
         w = i * .72 + .2
         m.leaf(polar(w, 2.3 + .35 * (i % 4), -1.45), polar(w * 3, 1, .2), polar(w * 3 + 1.57, 1), .5, .45, sooty((CREAM, NAVY2, COPPER)[i % 3], (9, 9, 0)), BROAD, .3)
     return m

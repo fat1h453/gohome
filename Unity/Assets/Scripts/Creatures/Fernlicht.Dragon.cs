@@ -502,9 +502,10 @@ public sealed partial class Fernlicht
 
     /// <summary>Nebeldichte. Beim Flug lichtet er sich, damit man die Biome unter sich sieht.</summary>
     float ViewFog =>
-        InRealm && StoryPlace != PlaceCastle
+        AtPort ? PortFog
+        : InRealm && StoryPlace != PlaceCastle
             ? StoryFog
-            : cfg.fog * Lerp(1, cfg.dragonFog, Curve(dragonView));
+            : cfg.fog * Lerp(1, cfg.dragonFog, Curve(dragonView)) * ArrivalFog;
 
     float DragonCamera(float length) =>
         Lerp(length, Max(length, cfg.dragonCamera), Curve(dragonView));

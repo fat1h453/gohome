@@ -27,6 +27,7 @@ public sealed partial class Fernlicht : MonoBehaviour
     {
         characterEditorOpen = false;
         launchTime = -1;
+        cameByFlight = false;
         sceneTime = 0;
         state = StateCrash;
         Lock(true);
@@ -510,6 +511,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "StingModels", // Biene ohne Stachel, Greifhaken, Seil am Rückengerät
                 "ErrandModels", // Alltag der Fahrzeuge, Topf und Feuer, Butter, Reifenplanet
                 "CityLifeModels", // Straßenmobiliar, Bremsqualm, Auspuffflamme, Radio und Luftverkehr der Stadt
+                "SpaceportModels", // Weltraumbahnhof, Außerirdische, Geschosse und Schäden des Vorspanns
             }
         )
         {

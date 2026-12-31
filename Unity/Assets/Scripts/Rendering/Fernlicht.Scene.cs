@@ -84,10 +84,14 @@ public sealed partial class Fernlicht
             state = resumeState;
         if (characterEditorOpen)
         {
-            DrawCapsuleEditor(aspect);
+            if (FlightInWorld)
+                DrawFlightLanding(aspect);
+            else
+                DrawCapsuleEditor(aspect);
             state = paused;
             return;
         }
+        LeavePort();
         CameraPose();
         SwayCamera();
         RideCamera(aspect);

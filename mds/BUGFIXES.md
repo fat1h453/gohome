@@ -13,6 +13,29 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: Vorspann vom Weltraumbahnhof bis zur Bruchlandung (31.12.2026)
+
+Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander. Bilder angesehen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernGear.CheckCapsuleAlone` (neu: Vorspann) | 433 Prüfungen erfolgreich, 0 Fehler. 61,1 s vom Hebel bis zum Aufprall; heiles Flugzeug bis zum letzten Treffer, danach das Wrack; 3539 Bilder je Durchlauf (normal und reduzierte Bewegung) ohne Sprung von Flugzeug, Roboter und Kamera über der Grenze |
+| `FernReload.Run` | alles in Ordnung |
+| `FernHolo.DebugGroups` | BESTANDEN, 146 Seiten, 2933 Regler, keiner ohne Seite |
+| `FernBuild.Windows` | Exit 0, „Build Finished, Result: Success“, `Game-Build/` vom 31.12.2026, 04:26 Uhr; das gebaute Spiel wurde nicht gestartet |
+| `FernGear.ShowCapsuleAlone`, `.ShowIntroAlone` | Bilder angesehen: Start, Salto, Überschall, Kampf, Trefferwechsel, Anflug; dazu ein Durchlauf mit reduzierter Bewegung ohne Blitzlicht. Erstes Absturzbild bei gleichen Zeitpunkten wie vorher (5 von rund 114.000 Stichpunkten minimal anders) |
+| `FernGear.PerfIntroAlone`, 1280 × 800, Entwicklungsrechner, vor Wolkenbank und `planeWhole` | Figureneditor 1,7 ms, Flug und Kampf 1,1 bis 1,5 ms, Anflug 5,7 ms, bisherige Bruchlandung 6,7 ms je Bild |
+
+- **Behoben:** Der letzte Treffer schüttelte Flugzeug und Kamera um mehr als 1 m von Bild zu Bild.
+- **Behoben:** Das Flugzeug startete als Wrack. Bis zum letzten Treffer fliegt jetzt `planeWhole`, auch auf der Unterarm-Anzeige. Der Wechsel zu `plane` liegt im Feuerball (`PlaneBreaks`), `planeBurn1` erscheint erst dann.
+- **Behoben:** Wüstenfelsen und gestreifter Boden bei rund 56 s. Eine Wolkenbank hinter dem Flugzeug verdeckt sie, bis die Baumkronen im Bild sind.
+
+**Offen**
+
+- Steht der Regler „Explosion size“ (`introBlast`) auf 0, fehlt der Feuerball und der Wechsel zum Wrack ist zu sehen.
+- Musik und Klänge nur gemessen (kein Übersteuern), nicht angehört.
+- Nicht am Steam Deck und nicht mit echtem Controller getestet.
+
 ## Prüfstand: KI-Plan 25 bis 29, Leben der Stadt (31.12.2026)
 
 Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander, 1280 × 800. Bilder angesehen.

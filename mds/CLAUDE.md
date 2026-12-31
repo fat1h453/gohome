@@ -6,13 +6,12 @@ Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle 
 
 Branch `KD-KI-Entwickler`, committet, nicht gepusht. Der Stand kompiliert.
 
-**Fertig** (Prüfungen laut Agentenberichten bestanden, Einzelheiten in [[BUGFIXES]]): [[KI-PLAN]] 01 bis 04, 06 bis 23, 25 bis 33.
+**Fertig** (Prüfungen laut Agentenberichten bestanden, Einzelheiten in [[BUGFIXES]]): [[KI-PLAN]] 01 bis 04, 06 bis 23, 25 bis 33. Dazu das neue Intro (noch nicht committet): eine Filmsequenz vom Weltraumbahnhof über Start, Schallmauer und Weltraumkampf bis zur Bruchlandung. `Game-Build/` enthält diesen Stand.
 
 **Offen:**
 
 1. **24** Cozy Sequenzen ab Cell Launch: noch nichts begonnen.
 2. **34** Butter-Animation knackiger (Modelle und Code) und **05** Auflösungswechsel: offen.
-3. Am Ende: `Game-Build/` erneuern (noch alter Stand).
 
 **Bekannte Restpunkte:**
 
@@ -28,9 +27,9 @@ Branch `KD-KI-Entwickler`, committet, nicht gepusht. Der Stand kompiliert.
 - Höchstens ein Subagent gleichzeitig. Laut [[KI-PLAN]] gehen offene Aufträge an Opus, Modelle an `blender-opus`.
 - Beim Modellieren Blender **sichtbar** (abweichend von unten), stumm, keine Endlosschleife, Fenster danach schließen. Unity und Tests unsichtbar und stumm.
 
-**Pfade auf dem Rechner vom 31.12.2026** (die unten genannten `E:\`-Pfade gibt es dort nicht):
+**Pfade auf dem Rechner vom 31.12.2026**:
 
-- Unity: `C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Unity.exe`
+- Unity: `E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe`
 - Blender: `C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe` (Blender-MCP war nicht verfügbar, Direktaufruf)
 
 Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.

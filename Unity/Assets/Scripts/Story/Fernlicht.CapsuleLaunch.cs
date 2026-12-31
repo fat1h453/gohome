@@ -1,8 +1,9 @@
 using UnityEngine;
 
 // Start aus dem Figureneditor: Der Kapselroboter schließt seinen Bauch, wählt am Unterarm das Flugzeug, salutiert,
-// springt per Rückwärtssalto bäuchlings auf das Dach und fliegt als zusätzliches Triebwerk mit. Danach beginnt die Absturzsequenz. Jede Taste überspringt den Ablauf. Gezeichnet in
-// Rendering/Fernlicht.CapsuleBot.cs, Regler: Debug-Seite Robot Launch.
+// springt per Rückwärtssalto bäuchlings auf das gestartete Flugzeug und fliegt als zusätzliches Triebwerk mit. Danach geht
+// es ohne Schnitt weiter durch den Weltraum bis in die Absturzsequenz, siehe Story/Fernlicht.SpaceFlight.cs. Jede Taste
+// überspringt den Ablauf. Gezeichnet in Rendering/Fernlicht.CapsuleBot.cs, Regler: Debug-Seite Robot Launch.
 public sealed partial class Fernlicht
 {
     // Zeitmarken in Sekunden bei Tempo 1
@@ -11,17 +12,18 @@ public sealed partial class Fernlicht
         BotCalled = 3, // letzter Druck auf den Knopf
         BotSalutes = 3.55f; // nach dem Ruf hebt er die Hand zum Gruß
     float BotSaluted => BotSalutes + cfg.botSaluteTime; // Hand ist wieder unten
-    float BotShipCome => BotSaluted + .1f; // Flugzeug taucht auf
-    float BotDocked => BotShipCome + 2; // Roboter liegt auf dem Dach
+    float BotDocked => BotSaluted + 2.1f; // Roboter liegt auf dem Dach
     float BotJump => BotDocked - Mathf.Clamp(cfg.botFlipTime, .8f, 2); // Absprung zum Salto
-    float BotLeave => BotDocked + .35f;
-    float BotGone => BotLeave + 1.3f; // Bild ist dunkel, der Absturz beginnt
-    const float BotShipYaw = -.75f; // Flugrichtung
+    float BotLeave => BotDocked + .35f; // seine eigenen Düsen zünden
     static readonly float[] BotTaps = { 2.15f, 2.55f, BotCalled };
 
     float launchTime = -1; // Ablaufzeit des Starts, -1 = der Editor ist zu bedienen
     float botClock; // läuft im Editor und beim Start
-    bool launchVeil; // die Absturzsequenz blendet aus dem Dunkel auf
+    bool launchVeil; // übersprungen: die Absturzsequenz blendet aus dem Dunkel auf
+
+#if UNITY_EDITOR
+    static bool skipProbe; // Tastendruck in Prüfungen, siehe Editor/FernIntroCheck.cs
+#endif
 
     bool Launching => characterEditorOpen && launchTime >= 0;
 
@@ -67,6 +69,8 @@ public sealed partial class Fernlicht
             return;
         float before = launchTime;
         launchTime += Min(dt, .05f) * cfg.botPace;
+        clock += Min(dt, .05f); // Flammen, Rauch und Wasser, die Simulation ruht hier noch
+        FlightSounds(before, launchTime);
         bool Passed(float mark) => before < mark && launchTime >= mark;
         if (Passed(BotSealed))
             Sound("botServo", .8f * cfg.botVolume);
@@ -79,18 +83,21 @@ public sealed partial class Fernlicht
             BotSound("botSalute", cfg.botSaluteGain);
         if (Passed(BotLeave))
             Sound("jet", .5f * cfg.botVolume * Min(1.5f, cfg.botLieThrust)); // seine eigenen Düsen
-        if (Passed(BotShipCome + .3f))
-            Sound("jet", .6f * cfg.botVolume);
         if (Passed(BotJump))
             Sound("botServo", .8f * cfg.botVolume);
         if (Passed(BotDocked))
             Sound("magnetClang", .6f * cfg.botVolume);
         bool pressed =
             Input.anyKeyDown || Down(PadA) || Down(PadB) || Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began;
-        if (launchTime >= BotGone || launchTime > .5f && pressed)
+#if UNITY_EDITOR
+        pressed |= skipProbe;
+#endif
+        bool done = launchTime >= BotGone;
+        if (done || launchTime > .5f && pressed)
         {
-            launchVeil = true;
+            launchVeil = !done;
             BeginFromCharacterEditor();
+            cameByFlight = done; // der letzte Blick des Flugs ist der erste der Bruchlandung
         }
     }
 
@@ -99,10 +106,11 @@ public sealed partial class Fernlicht
 
     float CapsuleFar = 9.2f; // Abstand der Kamera in der Ganzkörper-Einstellung, aus dem letzten Bild
 
-    /// <summary>Bild des Figureneditors: Roboter im All, die Figur steht in seinem Bauch.</summary>
+    /// <summary>Bild des Figureneditors: Der Roboter schwebt über dem Startplatz, die Figur steht in seinem Bauch.</summary>
     void DrawCapsuleEditor(float aspect)
     {
         Illuminate();
+        EnterPort();
         // Auf schmalen Bildschirmen weiter weg, damit neben dem Fenster beide Arme Platz haben
         // Ein großes Fenster schiebt den Roboter nach rechts und macht ihn kleiner, Zahnrad und Knopf bleiben sichtbar
         // Der Roboter bleibt stehen. In der Nahaufnahme steht die Kamera vor der Figur, die Blende verdeckt den Wechsel
@@ -116,22 +124,31 @@ public sealed partial class Fernlicht
             bob = portrait || mild || LeverBusy ? 0 : cfg.botHover * Sin(botClock * .9f);
         CapsuleFar = far;
         var home = new Vector3(side, bob, dashZ);
+        portAt = new Vector3(side, 0, dashZ);
+        PlanFlight();
         Matrix4x4 root = BotJolt(home) * Matrix4x4.TRS(home, Rotation(3.141593f, 0, 0), Vector3.one);
         BotPose pose = BotIdle();
-        Matrix4x4 ship = Matrix4x4.identity;
+        Matrix4x4 ship = Matrix4x4.Translate(portAt) * FlightShip(0);
         if (launchTime >= 0)
             LaunchPose(home, ref root, ref pose, out ship);
-        if (cfg.botLight > 0)
+        float cabin = cfg.botLight * (launchTime < 0 ? 1 : 1 - LaunchPart(BotSealed, BotArmUp));
+        if (cabin > 0)
         {
             // Kabinenlicht, sonst läge die Figur im Schatten des Rumpfs
-            OfferLight(side, 1.9f + BotRise, dashZ - .75f, cfg.botLight, -2); // fährt mit Roboter und Figur mit
+            OfferLight(side, 1.9f + BotRise, dashZ - .75f, cabin, -2); // fährt mit Roboter und Figur mit
+        }
+        if (launchTime > FlightDoom)
+        {
+            Vector3 blaze = ship.MultiplyPoint3x4(new Vector3(1, 2.4f, -1.6f)); // das Feuer beleuchtet Dach und Roboter
+            OfferLight(blaze.x, blaze.y, blaze.z, 2.2f * Sat((launchTime - FlightDoom) * 2) * (1 + .15f * Sin(launchTime * 19)), -1);
         }
 
         LaunchCamera(home, focus, d, ship);
-        View(cx, cy, cz, ang, pan, 0, fov);
+        View(cx, cy, cz, ang, pan, roll, fov);
         Obj("sky", cx, cy, cz, 0, 1);
-        if (!BeyondCastle)
-            DrawHeaven();
+        DrawFlightSky(launchTime);
+        DrawPort();
+        DrawFlight(ship, root);
         UpdateScreenEffects(aspect);
         Vector3 key = DrawCapsuleBot(root, pose);
         if (launchTime < BotSealed)
@@ -146,7 +163,7 @@ public sealed partial class Fernlicht
             dress = null;
         }
         if (launchTime >= 0)
-            DrawLaunchEffects(root, pose, key, ship);
+            DrawLaunchEffects(root, pose, key);
     }
 
     /// <summary>Haltung und Ort von Roboter und Flugzeug zum Zeitpunkt launchTime.</summary>
@@ -203,25 +220,18 @@ public sealed partial class Fernlicht
         p.right = Vector3.Lerp(p.right, new Vector3(.95f, 1.35f + BotRise, 1.25f), tuck);
         p.leg = Lerp(p.leg, -2.4f, tuck);
 
-        Quaternion course = Rotation(BotShipYaw, 0, 0);
-        float come = 1 - Mathf.Pow(1 - Sat((t - BotShipCome) / (BotDocked - BotShipCome)), 2.2f),
-            rest = 1 - come,
-            gone = Max(0, t - BotLeave);
-        Vector3 dock = new Vector3(home.x, -.6f, home.z) - course * BotDock,
-            flown = course * new Vector3(0, 1.6f * gone * gone, 17 * gone * gone);
-        ship = Matrix4x4.TRS(
-            dock + course * new Vector3(6 * rest, -5 * rest, -62 * rest) + flown,
-            course * Rotation(0, -.16f * Sat(gone * 1.5f) - .1f * rest, mild ? 0 : -.5f * rest),
-            Vector3.one
-        );
+        Matrix4x4 port = Matrix4x4.Translate(new Vector3(home.x, 0, home.z));
+        ship = port * FlightShip(t);
         if (t >= BotDocked)
         {
             root = BotOnShip(ship);
+            FlightPose(ref p, root, ship.GetColumn(3), t);
             return;
         }
-        // Er hebt ab, kippt nach vorne und sinkt auf den Platz, an dem das Flugzeug gleich steht
-        Matrix4x4 bed = BotOnShip(Matrix4x4.TRS(dock, course, Vector3.one));
-        Quaternion yaw = Rotation(3.141593f + (BotShipYaw + 3.141593f) * Sat(turn * 1.6f), 0, 0);
+        // Er hebt ab, kippt nach vorne und sinkt auf den Platz, an dem das Flugzeug gleich unter ihm durchfliegt
+        Matrix4x4 dock = port * FlightShip(BotDocked),
+            bed = BotOnShip(dock);
+        Quaternion yaw = Quaternion.Slerp(Rotation(3.141593f, 0, 0), dock.rotation, Sat(turn * 1.6f));
         // Vorneigen in die Liegelage, davon abgezogen die ganzen Umdrehungen nach hinten
         float lean = (90 - cfg.botLieTilt) * Smooth01(Sat((turn - .3f) / .7f));
         Quaternion tilt = yaw * Quaternion.Euler(lean - 360 * flips * flip, 0, 0);
@@ -232,35 +242,41 @@ public sealed partial class Fernlicht
         root = Matrix4x4.TRS(middle, tilt, Vector3.one) * Matrix4x4.Translate(Vector3.down * BotMiddle);
     }
 
-    /// <summary>Kamera des Editors, beim Start schwenkt sie zum Unterarm und schaut dem Flugzeug nach.</summary>
+    /// <summary>Kamera des Editors. Beim Start schwenkt sie zum Unterarm, dann fliegt sie neben dem Flugzeug mit.</summary>
     void LaunchCamera(Vector3 home, float focus, float d, Matrix4x4 ship)
     {
         fov = 38;
         cx = cz = 0;
         cy = focus;
         cz = -d;
-        ang = pan = 0;
+        ang = pan = roll = 0;
         if (launchTime < 0)
             return;
         float move = LaunchPart(.1f, 1.5f),
-            wide = LaunchPart(BotSaluted - .2f, BotDocked - .6f),
-            follow = LaunchPart(BotLeave, BotGone);
-        const float around = -.55f;
+            wide = LaunchPart(BotSaluted - .5f, BotDocked - .9f),
+            chase = LaunchPart(BotDocked - .9f, BotDocked + .6f);
+        // Erst sieht man den Knopf am Unterarm, nach dem Ruf rechts neben ihm die Startbahn
+        float around = Lerp(-.55f, -.1f, LaunchPart(BotCalled - .2f, BotSaluted - .6f)),
+            aside = 2.6f * LaunchPart(BotCalled - .2f, BotSaluted - .6f);
         float reach = Lerp(8.4f, 12.4f, wide);
-        Vector3 middle = home + Vector3.up * Lerp(1.9f + .6f * BotRise, .75f, wide),
-            eye = middle + new Vector3(Sin(around) * reach, Lerp(1.1f, 2.6f, wide), -Cos(around) * reach),
-            look = Vector3.Lerp(middle, ship.GetColumn(3), .75f * follow);
+        Vector3 middle = home + Vector3.up * Lerp(1.9f + .6f * BotRise, 2.2f, wide),
+            eye = middle + new Vector3(Sin(around) * reach, Lerp(1.1f, .6f, wide), -Cos(around) * reach),
+            look = middle + Vector3.right * aside;
         eye = Vector3.Lerp(new Vector3(0, focus, -d), eye, move);
         look = Vector3.Lerp(new Vector3(0, focus, 0), look, move);
-        cx = eye.x;
-        cy = eye.y;
-        cz = eye.z;
-        LookAt(look.x, look.y, look.z);
-        fov = Lerp(38, 44, wide);
+        float zoomed = Lerp(38, 46, wide);
+        if (chase > 0)
+        {
+            var (chaseEye, chaseLook, chaseWide) = FlightView(launchTime, ship.GetColumn(3));
+            eye = Vector3.Lerp(eye, chaseEye, chase);
+            look = Vector3.Lerp(look, chaseLook, chase);
+            zoomed = Lerp(zoomed, chaseWide, chase);
+        }
+        AimFlight(eye, look, zoomed);
     }
 
-    /// <summary>Terminal am Unterarm, Funkwellen und Flugzeug.</summary>
-    void DrawLaunchEffects(Matrix4x4 root, BotPose pose, Vector3 key, Matrix4x4 ship)
+    /// <summary>Terminal am Unterarm, Funkwellen und die Düsen des Roboters.</summary>
+    void DrawLaunchEffects(Matrix4x4 root, BotPose pose, Vector3 key)
     {
         float open = LaunchPart(BotArmUp - .15f, BotArmUp + .15f) * (1 - LaunchPart(BotCalled + .15f, BotCalled + .4f)),
             flash = pose.press * (flashes ? 1 : .35f);
@@ -284,7 +300,7 @@ public sealed partial class Fernlicht
                 Rotation(botClock * 1.6f, .35f, 0),
                 Vector3.one * (.075f * open * cfg.botScreen)
             );
-            BotPiece("plane", model);
+            BotPiece("planeWhole", model);
             EndBright();
         }
         float call = launchTime - BotCalled;
@@ -298,44 +314,31 @@ public sealed partial class Fernlicht
                     DrawGlow(tip, .4f + 3.2f * k, .5f * (1 - k), new Color(.4f, 1, .9f));
             }
         }
-        if (launchTime < BotShipCome)
-            return;
-        BotPiece("plane", ship);
-        float thrust = launchTime < BotLeave ? .5f : 1 + 1.4f * Sat(launchTime - BotLeave);
-        foreach (Vector3 nozzle in botNozzles)
-        {
-            Vector3 at = ship.MultiplyPoint3x4(nozzle);
-            DrawGlow(at, 2.2f * thrust, .8f, new Color(1, .55f, .15f));
-            DrawGlow(at, thrust, .9f, new Color(.7f, .95f, 1));
-        }
         // Beim Abflug zündet der Roboter seine eigenen Düsen
-        DrawBotJets(root, LaunchPart(BotDocked, BotLeave) * (.6f + .9f * Sat(launchTime - BotLeave)));
+        DrawBotJets(root, LaunchPart(BotDocked, BotLeave) * (.6f + .9f * Sat(launchTime - BotLeave)) * (1 - .4f * Sat(launchTime - FlightDoom)));
     }
 
     // Düsen des Flugzeugs: zwei Triebwerke und das Heck
     static readonly Vector3[] botNozzles =
     {
-        new Vector3(-3.25f, .35f, -2.35f),
-        new Vector3(3.25f, .35f, -2.35f),
-        new Vector3(0, .35f, -6),
+        new Vector3(-3.23f, -.22f, -1.85f),
+        new Vector3(3.23f, -.22f, -1.85f),
+        new Vector3(0, .42f, -6.2f),
     };
 
-    /// <summary>Hinweis zum Überspringen und Abblende am Ende des Starts.</summary>
+    /// <summary>Hinweis zum Überspringen, solange der Start am Boden läuft.</summary>
     void DrawLaunchOverlay()
     {
-        float dark = LaunchPart(BotGone - .55f, BotGone - .05f);
         string hint = Txt("launch.skip");
-        if (!Blank(hint) && launchTime > .6f)
+        if (!Blank(hint) && launchTime > .6f && launchTime < BotDocked + 2)
         {
             Color tone = Cream;
-            tone.a = .75f * Sat((launchTime - .6f) * 2) * (1 - dark);
+            tone.a = .75f * Sat((launchTime - .6f) * 2) * (1 - LaunchPart(BotDocked + 1, BotDocked + 2));
             Write(Place(700, 40, 1, new Vector2(.5f, .96f)), hint, 19, tone, TextAnchor.MiddleCenter);
         }
-        if (dark > .004f)
-            Fill(new Rect(0, 0, ScreenW, ScreenH), new Color(0, 0, 0, dark));
     }
 
-    /// <summary>Die Absturzsequenz beginnt nach dem Start im Dunkeln.</summary>
+    /// <summary>Nach dem Überspringen beginnt die Absturzsequenz im Dunkeln, sonst schließt sie nahtlos an.</summary>
     void DrawCrashVeil()
     {
         if (!launchVeil || state != StateCrash)

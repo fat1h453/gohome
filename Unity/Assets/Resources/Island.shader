@@ -33,6 +33,8 @@ Shader "Fernlicht/Atmosphere" {
   _SkyBall ("Celestial: smooth ball",Float) = 0
   _SkyGlow ("Celestial: brightness",Float) = 1
   _SkyDepth ("Celestial: depth scale",Float) = 0.01
+  _SkyAir ("Celestial: own haze, below 0 = from the sky",Float) = -1
+  _SkyTint ("Celestial: tint",Color) = (1,1,1,1)
   [HideInInspector] _ZWrite ("ZWrite",Float) = 1
   [HideInInspector] _Cull ("Cull",Float) = 0
   [HideInInspector] _SrcBlend ("Source blend",Float) = 1
@@ -56,7 +58,13 @@ Shader "Fernlicht/Atmosphere" {
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
    float _NightLight, _Flash, _Downpour, _GlowRange, _CanisterShow, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
-   float _SkyBall, _SkyGlow, _SkyDepth, _SkyStars; float4 _SkySun;
+   float _SkyBall, _SkyGlow, _SkyDepth, _SkyStars, _SkyAir; float4 _SkySun, _SkyTint;
+   float _CloudBank, _CloudNear; // Vorspann: Wolken zwischen Flugzeug und Welt, Abstand des Flugzeugs
+   // Weiss der Wolkenbank. Oben am Himmel reisst sie zuerst auf, unten haelt sie sich am laengsten
+   float cloudBank(float3 dir,float away){return smoothstep(0.0,1.0,_CloudBank*2.0-smoothstep(-.12,.45,dir.y))*smoothstep(_CloudNear+6.0,_CloudNear+34.0,away);}
+   // Mitten in der Bank fast weiss (BiomeLens hellt noch auf), beim Aufreissen im Ton des Dunstes am Horizont
+   float3 cloudTone(float3 mist){return lerp(lerp(mist*float3(.24,.34,.57)*_NightLight,mist,_Daylight),float3(.70,.76,.84),smoothstep(.25,.95,_CloudBank));}
+   float _Space, _SpaceStars; // Vorspann: Anteil Weltraum im Himmel, siehe Rendering/Fernlicht.SpaceFlight.cs
 #ifdef FERN_LITE
  #define RAIN_LAYERS 1
  #define LIGHTS 4
@@ -183,13 +191,16 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   float3 n=_SkyBall>.5?normalize(mul((float3x3)unity_ObjectToWorld,i.lensPos)):normalize(cross(ddx(pos),ddy(pos))+1e-7);
   if(_SkyBall<.5&&dot(n,dir)>0.0)n=-n;
   float lit=saturate(dot(n,_SkySun.xyz));
-  float3 body=i.col*(float3(.14,.18,.30)+lit*float3(1.02,.98,.92))*_SkyGlow;
+  float3 body=i.col*_SkyTint.rgb*(float3(.14,.18,.30)+lit*float3(1.02,.98,.92))*_SkyGlow;
   float glows=step(abs(i.led*255.0-200.0),.6);
-  body=lerp(body,i.col*_SkyGlow,max(max(shine,glows),(1.0-_SkyBall)*.35));
+  body=lerp(body,i.col*_SkyTint.rgb*_SkyGlow,max(max(shine,glows),(1.0-_SkyBall)*.35));
   if(_SkyBall>.5)body=lerp(body,float3(.38,.62,1.0)*(.25+lit),pow(1.0-saturate(-dot(dir,n)),3.0)*.75);
   float3 air=lerp(mist,zenith,smoothstep(-.074,.678,saturate(dir.y)));
   float haze=saturate(.22*_Daylight+.55*(1.0-smoothstep(0.0,.10,dir.y))+.45*max(_Mood.y,_Mood.z));
-  return float4(lerp(body,air,haze),glows>.5?1.0:i.led);
+  if(_SkyAir>=0.0){haze=_SkyAir;air=lerp(mist,float3(.90,.95,1.0),.45);}
+  body=lerp(body,air,haze);
+  if(_CloudBank>.001)body=lerp(body,cloudTone(mist),cloudBank(dir,1e4));
+  return float4(body,glows>.5?1.0:i.led);
  }
  if(_Kind==1){
   float t=clamp(dir.y,0.0,1.0);
@@ -437,7 +448,24 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     c=lerp(c,glass,lens);
  }
 
+ if(_Kind==1&&_Space>.001){
+    // Schwarzer Himmel mit Sternen in jeder Richtung: Gitter auf den sechs Seiten eines Wuerfels
+    float3 w=abs(dir); float2 face; float side;
+    if(w.x>w.y&&w.x>w.z){face=dir.yz/w.x;side=dir.x>0.0?1.0:2.0;}
+    else if(w.y>w.z){face=dir.xz/w.y;side=dir.y>0.0?3.0:4.0;}
+    else{face=dir.xy/w.z;side=dir.z>0.0?5.0:6.0;}
+    float3 night=float3(.006,.009,.022)+float3(.030,.018,.052)*pow(.5+.5*sin(dir.x*3.1+dir.y*2.3+sin(dir.z*2.7+dir.y*4.0)),3.0);
+    for(int layer=0;layer<2;layer++){
+     float2 grid=face*(layer==0?46.0:95.0)+side*17.0,cell=floor(grid);
+     float2 h=frac(sin(float2(dot(cell,float2(127.1,311.7)),dot(cell,float2(269.5,183.3)))+side*3.7)*43758.5);
+     float r=length(frac(grid)-.5-(h-.5)*.6);
+     float bright=step(layer==0?.93:.86,h.x)*(layer==0?1.0:.5);
+     night+=bright*lerp(float3(1.0,.86,.70),float3(.75,.88,1.0),h.y)*(1.0-smoothstep(.02,.03+.10*h.y,r))*_SpaceStars;
+    }
+    c=lerp(c,night,_Space);
+ }
  c=lerp(c,float3(.96,.98,1.0),saturate(_SnowGlove));
+ if(_CloudBank>.001)c=lerp(c,cloudTone(mist),cloudBank(dir,_Kind==1?1e4:length(d)));
  return float4(c,1);
  }
  ENDCG

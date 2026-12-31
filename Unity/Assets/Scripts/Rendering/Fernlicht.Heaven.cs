@@ -220,7 +220,8 @@ public sealed partial class Fernlicht
         return best;
     }
 
-    void DrawHeaven()
+    /// <summary>Legt beim ersten Mal die Materialien des Himmels an und hält die Kuppel hinter allem.</summary>
+    void ReadyHeaven()
     {
         if (!skyEarth)
         {
@@ -231,6 +232,11 @@ public sealed partial class Fernlicht
             skyCraft = SkyMaterial(1003, true, false, false);
             skyStreak = SkyMaterial(1004, false, false, true);
         }
+    }
+
+    void DrawHeaven()
+    {
+        ReadyHeaven();
         Shader.SetGlobalFloat("_SkyStars", cfg.skyStars);
         SkyShade(skyEarth, EarthFar);
         SkyShade(skyVeil, EarthFar);

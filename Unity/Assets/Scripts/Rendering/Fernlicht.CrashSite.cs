@@ -25,7 +25,8 @@ public sealed partial class Fernlicht
     {
         if (D(-7, 9) >= fireViewDistance && state != StateCrash && !Aloft)
             return;
-        float fall = state == StateCrash ? 1 - Sat(sceneTime / 3.55f) : 0;
+        // Im Anflug aus dem Vorspann ist die Uhr negativ und das Flugzeug noch höher
+        float fall = state == StateCrash ? 1 - Min(1, sceneTime / 3.55f) : 0;
         Matrix4x4 ship = WreckPlace(fall);
         Vector3 at = ship.GetColumn(3);
         Put(

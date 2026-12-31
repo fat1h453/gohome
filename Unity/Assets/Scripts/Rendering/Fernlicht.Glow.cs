@@ -39,7 +39,7 @@ public sealed partial class Fernlicht
             Kind(() => cfg.glowIgloo, "igloo", "iglooDoor", "cookPot", "potDisplay", "potFish"),
             Kind(() => cfg.glowMast, "relay"),
             Kind(() => cfg.glowHive, "honeycomb"),
-            Kind(() => cfg.glowWreck, "plane", "kitGlowFire", "shuttle"),
+            Kind(() => cfg.glowWreck, "plane", "planeWhole", "kitGlowFire", "shuttle"),
             Kind(() => cfg.glowDock, "dock", "line"),
             Kind(() => cfg.glowChest, "chest"),
             Kind(() => cfg.glowCrate, "crate"),

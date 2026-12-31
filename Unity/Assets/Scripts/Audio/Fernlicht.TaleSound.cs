@@ -14,8 +14,11 @@ public sealed partial class Fernlicht
         TuneSoar = 6, // ruhiger Teil des Drachenflugs
         TuneRescue = 7, // Kran und Abschleppauto bergen die Zelle
         TuneTrumpets = 4, // die Zelle fliegt durch das Universum
-        TuneRich = 8; // Stadt der reichen Fahrzeuge
-    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate", "musicWar", "musicTrumpets", "musicWestern", "musicSoar", "musicRescue", "musicRich" };
+        TuneRich = 8, // Stadt der reichen Fahrzeuge
+        TunePeace = 9, // Vorspann: ruhiger Flug über der Erde
+        TuneBattle = 10, // Vorspann: Angriff der Außerirdischen
+        TuneTragic = 11; // Vorspann: Niederlage bis zum Aufprall
+    static readonly string[] TuneClips = { "musicRoyal", "musicEpic", "musicPirate", "musicWar", "musicTrumpets", "musicWestern", "musicSoar", "musicRescue", "musicRich", "musicPeace", "musicBattle", "musicTragic" };
 
     readonly AudioSource[] tunes = new AudioSource[TuneClips.Length];
     readonly float[] tuneLevel = new float[TuneClips.Length];
@@ -42,7 +45,8 @@ public sealed partial class Fernlicht
 
     /// <summary>Musik des Ortes: königlich ab der Ankunft, episch im Wurf und Flug, danach die der Piraten.</summary>
     int TuneNow =>
-        !InRealm ? TuneNone
+        IntroTune != TuneNone ? IntroTune
+        : !InRealm ? TuneNone
         : InYard ? (InRichTown ? TuneRich : bike == Bike.City ? TuneNone : TuneWestern)
         : courtScene >= MagicScene ? CellTune
         : story == StoryFlight && DuelPart > .05f && DuelPart < DuelStarts ? TuneSoar
@@ -54,7 +58,7 @@ public sealed partial class Fernlicht
     /// <summary>
     /// Während der Reise schweigt die Musik der Biome, sonst spielte die des Dschungels mit.
     /// </summary>
-    bool TunesRule => InRealm;
+    bool TunesRule => InRealm || IntroRules;
 
     float TuneVolume(int tune) =>
         tune == TuneRoyal ? cfg.royalMusic
@@ -65,6 +69,9 @@ public sealed partial class Fernlicht
         : tune == TuneSoar ? cfg.soarMusic
         : tune == TuneRich ? cfg.cityMusic
         : tune == TuneRescue ? cfg.rescueMusic
+        : tune == TunePeace ? cfg.introPeace
+        : tune == TuneBattle ? cfg.introWar
+        : tune == TuneTragic ? cfg.introTragic
         : cfg.pirateMusic;
 
     /// <summary>Blendet die Musik über und taucht den Klang unter Wasser. Einmal pro Bild, auch in der Pause.</summary>

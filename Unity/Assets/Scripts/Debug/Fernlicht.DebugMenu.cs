@@ -168,6 +168,9 @@ public sealed partial class Fernlicht
             case "Hard Braking":
                 DrawCityHead(page);
                 break;
+            case "Intro Flight":
+                DrawIntroHead();
+                break;
             case "Cook Pot":
                 if (GridButton(0, "Cook the fish now", false))
                     CookFish();

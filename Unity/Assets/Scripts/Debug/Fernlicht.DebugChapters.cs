@@ -175,6 +175,9 @@ public sealed partial class Fernlicht
             "Space flight",
             new[]
             {
+                "Intro Flight",
+                "Intro Battle",
+                "Intro Sound",
                 "Cell Flight",
                 "Cell Tumble",
                 "Cell Physics",
