@@ -16,7 +16,7 @@ public sealed partial class Fernlicht
     static readonly Vector2[] CityStations =
     {
         new Vector2(0, 2),
-        new Vector2(-18, 40),
+        new Vector2(-18, 24), // weit vor der Tiefgarage, damit die Spiegelszene Platz hat
         new Vector2(18, 40),
         new Vector2(-20, 80),
         new Vector2(20, 80),
@@ -34,8 +34,8 @@ public sealed partial class Fernlicht
         new Vector4(-23, 1.7f, 7, .5f),
         new Vector4(30.5f, 1.7f, 1, .5f),
         new Vector4(-30.5f, 1.7f, 1, .5f),
-        new Vector4(-21.6f, 40, .6f, 4), // Pfeiler des Waschpalasts
-        new Vector4(-14.4f, 40, .6f, 4),
+        new Vector4(-21.6f, 24, .6f, 4), // Pfeiler des Waschpalasts
+        new Vector4(-14.4f, 24, .6f, 4),
         new Vector4(18, 40, 5, 5), // Brunnen
         new Vector4(-20, 80, 4.2f, 7), // Boutique
         new Vector4(-12.6f, 80, 1.1f, 3.15f), // Kunde vor der Boutique
@@ -157,7 +157,12 @@ public sealed partial class Fernlicht
             EnterCity();
         Vector3 stood = bikeAt;
         BikeJump();
-        if (liftClock >= 0)
+        if (DroneHolds)
+        {
+            bikeAir = false;
+            bikeSpeed = 0;
+        }
+        else if (liftClock >= 0)
             bikeAir = false;
         else if (bikeAir)
         {
@@ -227,7 +232,14 @@ public sealed partial class Fernlicht
         if (!InView(at.x, at.z, 5) || !meshes.ContainsKey(model))
             return;
         Vector3 bike_ = floor + bikeAt + Vector3.up;
-        Matrix4x4 body = DrawLiveCar(model, at, turn, 1, seed, (bike_ - at).sqrMagnitude < 300 ? bike_ : at + Quaternion.Euler(0, turn, 0) * new Vector3(0, 1, 12));
+        Vector3 look = at + Quaternion.Euler(0, turn, 0) * new Vector3(0, 1, 12);
+        if ((bike_ - at).sqrMagnitude < 300)
+            look = bike_;
+        else
+            for (int i = 0; i < MirrorSpots.Length; i++) // im Vorbeifahren ein Blick in den Spiegel
+                if ((MirrorWorld(i, floor) - at).sqrMagnitude < 200)
+                    look = MirrorWorld(i, floor) + Vector3.up * (1.2f * CityScale);
+        Matrix4x4 body = DrawLiveCar(model, at, turn, 1, seed, look);
         if (car < 0)
             return;
         DrawExhaust(car, body, model);
@@ -298,12 +310,10 @@ public sealed partial class Fernlicht
         CityPiece("washArch", floor, spot.x, spot.y, 0, 0);
         for (int s = -1; s <= 1; s += 2)
             CityPiece("washBrush", floor, spot.x + 2.4f * s, spot.y + 1.5f * s, 0, clock * 380 * s * Sat(k * 2));
-        // Ein Sportwagen rollt immer wieder durch
-        float ride = Mathf.Repeat(clock * .07f, 1);
-        if (!inside)
-            CityCar("sportCar", floor, spot.x, spot.y - 7 + 14 * ride, 0, 0, 201);
-        int foam = Whole(cfg.cityFoam * k);
-        Vector2 target = inside ? me : new Vector2(0, -7 + 14 * ride);
+        // Geschrubbt wird, wer drin steht: das Motorrad oder ein Wagen auf seiner Runde
+        Errand guest = errands.Find(e => e.goal == GoalWash && e.phase == 2);
+        int foam = inside || guest != null ? Whole(cfg.cityFoam * Max(k, guest != null ? 1 : 0)) : 0;
+        Vector2 target = inside ? me : Vector2.zero;
         for (int i = 0; i < foam; i++)
         {
             float t = Mathf.Repeat(clock * .8f + Scatter(i + 3), 1);

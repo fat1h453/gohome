@@ -101,6 +101,8 @@ public sealed partial class Fernlicht
 
         // 16 Aufzug und Türsteher
         public float bouncerTime = 4f;
+        public float bouncerSlide = 1.6f; // s: Räder quer drehen und zur Seite rollen
+        public float bouncerAside = 4.4f; // so weit rollt er (Stadtmaß)
         public float liftTime = 6f;
         public float liftMusic = .35f;
     }
@@ -182,6 +184,8 @@ public sealed partial class Fernlicht
         yield return T(Road, nameof(Tuning.cinemaVolume), "Drive-in cinema volume", "x", 0, 1.5f);
         yield return T(Road, nameof(Tuning.highwayBack), "Highway drawn behind", "m", 20, 500);
         yield return T(Road, nameof(Tuning.bouncerTime), "Bouncer inspects for", "s", 1, 15);
+        yield return T(Road, nameof(Tuning.bouncerSlide), "Bouncer moves aside in", "s", .3f, 6);
+        yield return T(Road, nameof(Tuning.bouncerAside), "Bouncer moves aside by", "m", 3.5f, 6);
         yield return T(Road, nameof(Tuning.liftTime), "Elevator ride takes", "s", 1, 20);
         yield return T(Road, nameof(Tuning.liftMusic), "Elevator music volume", "x", 0, 1.5f);
     }

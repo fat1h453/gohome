@@ -19,12 +19,14 @@ public sealed partial class Fernlicht
         public float radioTurnTime = 1.3f; // s
         public float radioSignalEvery = 9; // s
         public float radioCaption = 14; // Untertitel bis zu dieser Entfernung (m), 0 = aus
+        public float radioDialEvery = 4; // s zwischen zwei Senderwechseln an einem Wagen
+        public float radioDialVolume = .55f;
     }
 
     IEnumerable<Tool> RadioTools()
     {
         const string page = "City Radio";
-        yield return Cfg(page, nameof(Tuning.radioSets), "Cars with a radio", "", 0, 11, whole: true);
+        yield return Cfg(page, nameof(Tuning.radioSets), "Cars with a radio", "", 0, StreetCars, whole: true);
         yield return Cfg(page, nameof(Tuning.radioSize), "Radio size", "x", .5f, 4);
         yield return Cfg(page, nameof(Tuning.radioVolume), "Radio volume", "x", 0, 1.5f);
         yield return Cfg(page, nameof(Tuning.radioStatic), "Static volume", "x", 0, 1);
@@ -33,6 +35,8 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.radioEvery), "Station changes every", "s", 6, 90);
         yield return Cfg(page, nameof(Tuning.radioTurnTime), "Turning the dial takes", "s", .3f, 4);
         yield return Cfg(page, nameof(Tuning.radioSignalEvery), "Radio signals every", "s", 2, 60);
+        yield return Cfg(page, nameof(Tuning.radioDialEvery), "A car flips channels every", "s", 1, 30);
+        yield return Cfg(page, nameof(Tuning.radioDialVolume), "Channel flipping volume", "x", 0, 1.5f);
         yield return Cfg(page, nameof(Tuning.radioCaption), "Subtitles within", "m", 0, 40);
     }
 
@@ -101,8 +105,28 @@ public sealed partial class Fernlicht
         radioClicks.Play();
     }
 
+    float radioDial; // clock des nächsten Senderwechsels an irgendeinem Wagen
+
+    /// <summary>Ein Wagen mit Radio in Hörweite dreht am Sender: Rasten, Pfeifen, manchmal ein Funksignal.</summary>
+    void FlipChannels()
+    {
+        if (clock < radioDial && radioDial - clock < 60)
+            return;
+        radioDial = clock + Max(.5f, cfg.radioDialEvery) * (.6f + .8f * Scatter(++cityDraws * 11));
+        int from = Whole(Scatter(cityDraws * 17) * StreetCars);
+        for (int n = 0; n < StreetCars; n++)
+        {
+            int car = (from + n) % StreetCars;
+            if (!HasRadio(car) || StreetGap(car) > cfg.cityReach)
+                continue;
+            CitySound(Scatter(cityDraws * 19) < .25f ? "tunerBeep" : "tunerTurn", cfg.radioDialVolume, .8f + .5f * Scatter(cityDraws * 23), car);
+            return;
+        }
+    }
+
     void TickRadio()
     {
+        FlipChannels();
         // Nach dem Laden eines Spielstands kann die Uhr zurückspringen
         if (clock >= radioNext || radioNext - clock > 3 * cfg.radioEvery + 20)
         {

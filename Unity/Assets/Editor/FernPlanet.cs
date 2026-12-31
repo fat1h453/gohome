@@ -93,7 +93,7 @@ public static partial class FernHolo
             Set("jump", true);
             Call("Sim", 1f / 90);
             Expect(!(bool)Get("bikeAir"), "07 vor der Wäsche kein Sprung");
-            Place("City", -18, 40, 0, 0);
+            Place("City", -18, 24, 0, 0);
             Ride(0, 0, (float)Of(cfg, "washTime") + .5f);
             Expect((bool)Get("bikeWashed"), "07 die Waschstraße wäscht");
             Ride(0, 0, (float)Of(cfg, "mirrorTime") + (float)Of(cfg, "joyHops") * .55f + 2);
@@ -111,7 +111,7 @@ public static partial class FernHolo
             Set("ropeOpen", 0f);
             Set("bouncerClock", 0f);
             Place("City", 22, 186, 0, 0);
-            Ride(0, 0, (float)Of(cfg, "bouncerTime") + 1.5f);
+            Ride(0, 0, (float)Of(cfg, "bouncerTime") + (float)Of(cfg, "bouncerSlide") + .5f);
             Expect((float)Get("ropeOpen") >= 1, "16 der Türsteher lässt das saubere Motorrad ein");
             Ride(.3f, 0, 4, () =>
             {
@@ -154,7 +154,7 @@ public static partial class FernHolo
             View(8, 205, 0, new Vector3(20, 30, 232), new Vector3(-20, 1, 222));
             View(0, 60, 180, new Vector3(0, 6, 70), new Vector3(0, 1, -80));
             Set("bikeWashed", true);
-            Place("City", -18, 40, 0, 0);
+            Place("City", -18, 24, 0, 0);
             Set("showClock", .01f);
             Ride(0, 0, 1.8f);
             Sim(.3f);

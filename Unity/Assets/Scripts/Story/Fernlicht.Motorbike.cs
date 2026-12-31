@@ -642,7 +642,8 @@ public sealed partial class Fernlicht
         if (showClock >= 0)
         {
             // Spiegelszene: von der Seite, mit reduzierter Bewegung ganz still
-            float orbit = (BikeYaw + 115 + (mild ? 0 : 6 * showClock)) * Mathf.Deg2Rad;
+            // Links, auf der Seite des Spiegels
+            float orbit = (BikeYaw - 115 - (mild ? 0 : 6 * showClock)) * Mathf.Deg2Rad;
             (cx, cy, cz) = (at.x + cfg.mirrorView * Sin(orbit), at.y + 1.9f, at.z + cfg.mirrorView * Cos(orbit));
             Vector3 face = BikePoint(0, 1, .8f);
             LookAt(face.x, face.y, face.z);

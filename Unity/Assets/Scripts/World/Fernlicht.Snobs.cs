@@ -51,8 +51,9 @@ public sealed partial class Fernlicht
             if ((car - me).magnitude * CityScale > cfg.luxNear)
                 continue;
             snobWait = cfg.luxSayEvery;
-            Feedback(Txt("snob." + snobLine++ % 4), 2.6f, true);
-            ErrandSound("carScoff", cfg.luxVolume, new Vector3(car.x, 0, car.y), 1);
+            int line = snobLine++ % 8;
+            Feedback(Txt("snob." + line), 2.6f, true);
+            ErrandSound(line % 2 == 0 ? "carScoff" : "carGiggle", cfg.luxVolume, new Vector3(car.x, 0, car.y), 1);
             return;
         }
     }
@@ -67,5 +68,10 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.luxTurn), "Turns away every", "s", 2, 30);
         yield return Cfg(page, nameof(Tuning.luxSayEvery), "Says something every", "s", 3, 60);
         yield return Cfg(page, nameof(Tuning.luxVolume), "Scoff volume", "x", 0, 2);
+        yield return Cfg(page, nameof(Tuning.stareNear), "Stares at the motorcycle from", "m", 0, 40);
+        yield return Cfg(page, nameof(Tuning.stareBeat), "Mood changes every", "s", 1, 20);
+        yield return Cfg(page, nameof(Tuning.stareChuckle), "Laughing: bounce", "m", 0, .6f);
+        yield return Cfg(page, nameof(Tuning.stareEyes), "Wondering: eye size", "x", 1, 2);
+        yield return Cfg(page, nameof(Tuning.stareMark), "Wondering: question mark", "x", 0, 3);
     }
 }

@@ -8,6 +8,8 @@ Branch `KD-KI-Entwickler`, committet, nicht gepusht. Der Stand kompiliert.
 
 **Fertig** (Prüfungen laut Agentenberichten bestanden, Einzelheiten in [[BUGFIXES]]): [[KI-PLAN]] 01 bis 04, 06 bis 23, 25 bis 33. Dazu das neue Intro (noch nicht committet): eine Filmsequenz vom Weltraumbahnhof über Start, Schallmauer und Weltraumkampf bis zur Bruchlandung. `Game-Build/` enthält diesen Stand.
 
+**Car Planet, Stadtroutine** (Chat, 31.12.2026, nicht committet): Fahrzeugziele ohne Raus-und-rein-Schleife, Spiegel, VIP-Plätze mit Drohne, Blicke, Funkwechsel, Dschungelklang aus, Waschstraße, Aufzug mit Türsteher. Prüfung `FernHolo.Routine`.
+
 **Offen:**
 
 1. **24** Cozy Sequenzen ab Cell Launch: noch nichts begonnen.
@@ -30,7 +32,7 @@ Branch `KD-KI-Entwickler`, committet, nicht gepusht. Der Stand kompiliert.
 **Pfade auf dem Rechner vom 31.12.2026**:
 
 - Unity: `E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe`
-- Blender: `C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe` (Blender-MCP war nicht verfügbar, Direktaufruf)
+- Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (Blender-MCP war nicht verfügbar, Direktaufruf)
 
 Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.
 

@@ -69,6 +69,8 @@ public sealed partial class Fernlicht
     /// <summary>Ort der Reise, an dem die Figur ist. Nur innerhalb von InRealm von Bedeutung.</summary>
     int StoryPlace => PlaceAt(z);
 
+    bool OnMotorPlanet => InRealm && StoryPlace == PlaceMotors;
+
     bool InKnightLand => InRealm && StoryPlace == PlaceCastle;
 
     /// <summary>Die Handlung führt die Figur, sie nimmt keine Eingaben an.</summary>

@@ -229,7 +229,9 @@ public sealed partial class Fernlicht
         for (int i = 0; i < ErrandCount; i++)
             if (errands[i] != me)
                 Look(errands[i].at, 6.5f, 5.2f);
-        for (int i = 0; i < ParadeCount; i++)
+        // In der unteren Kehre läuft die Parade außen herum: Wer dort auf der Spur ist, kann sie nie treffen
+        bool inside = me.phase == 0 && me.at.z < LaneFrom + .5f;
+        for (int i = 0; i < ParadeCount && !inside; i++)
         {
             var (at, _) = Parade(paradeAt[i]);
             Look(new Vector3(at.x, 0, at.y), 5, 4.8f);

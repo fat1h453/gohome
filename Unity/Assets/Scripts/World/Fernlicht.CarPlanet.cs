@@ -69,7 +69,7 @@ public sealed partial class Fernlicht
     /// <summary>
     /// Ein lebendiges Fahrzeug. mood -1 = traurig, 1 = stolz. Die Augen folgen look, blinzeln und bleiben im Scheinwerfer.
     /// </summary>
-    Matrix4x4 DrawLiveCar(string model, Vector3 at, float turn, float mood, int seed, Vector3 look, float hop = 0, float nose = 0, float size = 0, float roll = 0)
+    Matrix4x4 DrawLiveCar(string model, Vector3 at, float turn, float mood, int seed, Vector3 look, float hop = 0, float nose = 0, float size = 0, float roll = 0, float flat = 1)
     {
         if (size <= 0)
             size = cfg.vehicleScale;
@@ -83,11 +83,27 @@ public sealed partial class Fernlicht
         float snub = lux ? Snub(at, seed) : 0;
         if (lux)
             nose += cfg.luxNose + 3 * snub;
+        // Das Motorrad in der Nähe: Die einen wenden sich ab, die anderen lachen oder staunen (World/Fernlicht.CityGlances.cs)
+        int stare = flat < 1 ? -1 : Stare(model, at, seed);
+        if (stare == StareMock || stare == StareWonder)
+        {
+            snub = 0;
+            look = CarFloor + bikeAt + Vector3.up;
+        }
+        if (stare == StareMock)
+        {
+            float laugh = Sat(Sin(clock * 1.9f + seed) * 2);
+            hop += mild ? 0 : cfg.stareChuckle * laugh * Abs(Sin(clock * 13 + seed));
+            roll += 4 * laugh * Sin(clock * 13 + seed);
+            nose += 3;
+        }
+        if (stare == StareWonder)
+            roll += 8;
         look = Vector3.Lerp(look, at + Quaternion.Euler(0, turn, 0) * new Vector3(0, -.6f, 4.5f), sad * cfg.sadGlance);
         Matrix4x4 body = Matrix4x4.TRS(
             at + Vector3.up * hop,
             Quaternion.Euler(-nose, turn, 1.6f * breath * (1 - .6f * sad) + roll),
-            new Vector3(size, size * (1 + .02f * breath - .025f * sigh), size)
+            new Vector3(size, size * (1 + .02f * breath - .025f * sigh), size * flat)
         );
         parent = body;
         string far = model + "~"; // Fernmodell aus Blender/build_vehicles.py
@@ -96,7 +112,7 @@ public sealed partial class Fernlicht
         LiveBody shape = BodyOf(model);
         float beat = Mathf.Repeat(clock * .27f + Scatter(seed), 1),
             blink = Sat(Abs(beat - .5f) * 60),
-            eyes = shape.size * cfg.carEyes;
+            eyes = shape.size * cfg.carEyes * (stare == StareWonder ? cfg.stareEyes : 1);
         for (int s = shape.eye.x == 0 ? 1 : -1; s <= 1; s += 2)
         {
             var place = new Vector3(s * shape.eye.x, shape.eye.y, shape.eye.z + EyeShift(shape));
@@ -113,7 +129,7 @@ public sealed partial class Fernlicht
             // Das Lid ist eine Kugelschale um den Augapfel und dreht sich um dessen Mitte, so stößt es nie an ihn. Traurige
             // Lider hängen außen, stolze sinken lässig. Geschlossen liegt die Kante weit unten.
             float slant = shape.eye.x == 0 ? 0 : s * (lux ? cfg.luxSlant : Min(0, mood) * 20),
-                lid = Lerp(70, lux ? cfg.luxLid + 14 * snub : mood < 0 ? -cfg.lidSad + 16 * sad + 14 * sigh : -cfg.lidProud, blink); // trübe, halb gesenkt
+                lid = Lerp(70, stare == StareWonder ? -cfg.lidProud - 16 : stare == StareMock ? 16 : lux ? cfg.luxLid + 14 * snub : mood < 0 ? -cfg.lidSad + 16 * sad + 14 * sigh : -cfg.lidProud, blink); // trübe, halb gesenkt
             parent = body * Matrix4x4.TRS(place, Quaternion.Euler(0, 0, slant) * Quaternion.Euler(lid, 0, 0), Vector3.one * eyes);
             Put(lux ? "erLuxLid" : "carLid", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
@@ -122,6 +138,8 @@ public sealed partial class Fernlicht
             parent = body * Matrix4x4.TRS(new Vector3(0, shape.eye.y, shape.eye.z + EyeShift(shape) - .14f), Quaternion.Euler(0, 0, 25 * Sin(clock * 3 + seed)), Vector3.one);
             Put("planeProp", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
+        if (stare == StareWonder && cfg.stareMark > 0)
+            ExtraPiece("askMark", body.MultiplyPoint3x4(new Vector3(0, 2.3f + .12f * Sin(clock * 3 + seed), 1)), Quaternion.Euler(0, turn, 12 * Sin(clock * 2 + seed)), Vector3.one * cfg.stareMark);
         return body;
     }
 

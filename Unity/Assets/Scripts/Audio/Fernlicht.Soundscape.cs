@@ -284,11 +284,13 @@ public sealed partial class Fernlicht
         HumStar(dt);
         HumBike(dt); // Story/Fernlicht.BikePhysics.cs
         float night = NightTone();
+        // Auf dem Autoplaneten gilt intern das Dschungelbiom (mildes Klima): Stadt und Schrottplatz bleiben ohne Urwald
+        bool wild = !characterEditorOpen && !OnMotorPlanet;
         for (int i = 0; i < breeze.Length; i++)
         {
             // Im Figureneditor schweigt die Landschaft, sonst klänge dort der Dschungel mit
             float level =
-                k == i && !characterEditorOpen ? nature * BedVolume(i) * (state == StatePaused ? .28f : 1) : 0;
+                k == i && wild ? nature * BedVolume(i) * (state == StatePaused ? .28f : 1) : 0;
             // Gleichbleibende Lautheit während der Überblendung
             float day = level * dayBedGain[i] * Cos(night * 1.5707963f),
                 dark = level * nightBedGain[i] * Sin(night * 1.5707963f);
@@ -313,6 +315,8 @@ public sealed partial class Fernlicht
     /// <summary>Lässt in unregelmäßigen Abständen Tiere rufen und die Umgebung knacken, rieseln oder tropfen.</summary>
     void AmbientCalls(float dt)
     {
+        if (OnMotorPlanet)
+            return;
         bool night = Random.value < NightTone();
         animalCall -= dt;
         if (animalCall <= 0)

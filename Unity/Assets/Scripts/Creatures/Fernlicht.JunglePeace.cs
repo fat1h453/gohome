@@ -202,7 +202,7 @@ public sealed partial class Fernlicht
     void TickJungle(float dt)
     {
         joyPause = Max(0, joyPause - dt);
-        bool here = biome == BiomeJungle;
+        bool here = biome == BiomeJungle && !OnMotorPlanet;
         birdJoy = Mathf.MoveTowards(birdJoy, here && jungleScene != SceneNone ? 1 : 0, dt / 2.2f);
         birdSleep = Mathf.MoveTowards(
             birdSleep,

@@ -229,16 +229,12 @@ public sealed partial class Fernlicht
             }
         }
         CityBox(ref a, ref c, GardenSpot.x, GardenSpot.y, .7f, .7f, round);
-        // Aufzug: Schacht, Seile an den Seiten, Türsteher
+        // Aufzug: Schacht und der Türsteher davor
         for (int s = -1; s <= 1; s += 2)
-        {
             CityBox(ref a, ref c, ShaftSpot.x + 2.45f * s, ShaftSpot.y, .15f, 2.5f, round * .3f);
-            CityBox(ref a, ref c, ShaftSpot.x + 2.1f * s, RopeSpot.y + 2, .15f, 1.1f, round * .3f);
-        }
         CityBox(ref a, ref c, ShaftSpot.x, ShaftSpot.y + 2.5f, 2.5f, .15f, round * .3f);
-        if (ropeOpen < 1)
-            CityBox(ref a, ref c, RopeSpot.x, RopeSpot.y + 1, 2.1f, .15f, round);
-        CityBox(ref a, ref c, RopeSpot.x + 4.2f, RopeSpot.y, 1.3f, 2.2f, round);
+        // Geschlossen sperrt er die ganze Breite, zur Seite gerollt nur noch sich selbst
+        CityBox(ref a, ref c, BouncerSpot.x, BouncerSpot.y, Lerp(2.6f, 1.3f, BouncerSlide), 2.2f, round);
         // Villa-Garagen
         for (int i = 0; i < Villas; i++)
             CityBox(ref a, ref c, VillaSpot(i).x, VillaSpot(i).y, 5, 3.5f, round);
@@ -315,6 +311,8 @@ public sealed partial class Fernlicht
         DrawGlow(floor + CitySpot(GardenSpot.x, GardenSpot.y, 2.8f), 2.5f, .35f + .15f * Sin(clock * 2), new Color(1, .85f, .35f));
 
         DrawLift(floor);
+        DrawMirrors(floor);
+        DrawDrone(floor);
         if (eye > 196 - cfg.airView)
             DrawAirfield(floor);
 
@@ -406,21 +404,29 @@ public sealed partial class Fernlicht
         CityPiece("liftShaft", floor, ShaftSpot.x, ShaftSpot.y, 0, 0);
         CityPiece("liftCabin", floor, ShaftSpot.x, ShaftSpot.y, high + .02f, 0);
         CityPiece("skyDeck", floor, ShaftSpot.x, 206, DeckHigh, 0);
-        CityPiece("signCleanOnly", floor, ShaftSpot.x - 3.4f, RopeSpot.y, 0, 180, 1.2f);
-        // Seil: rollt zur Seite weg
-        for (int s = -1; s <= 1; s += 2)
-        {
-            CityPiece("ropePost", floor, ShaftSpot.x + 2.1f * s, RopeSpot.y + 1, 0, 0);
-            CityPiece("ropePost", floor, ShaftSpot.x + 2.1f * s, RopeSpot.y + 3, 0, 0);
-            ExtraPiece("redRope", floor + CitySpot(ShaftSpot.x + 2.1f * s, RopeSpot.y + 1, 1), Quaternion.Euler(0, -90, 0), new Vector3(2, 1, 1) * CityScale);
-        }
-        if (ropeOpen < 1)
-            ExtraPiece("redRope", floor + CitySpot(ShaftSpot.x - 2.1f, RopeSpot.y + 1, 1), Quaternion.identity, new Vector3(4.2f * (1 - ropeOpen), 1, 1) * CityScale);
-        Vector3 at = floor + CitySpot(RopeSpot.x + 4.2f, RopeSpot.y);
+        CityPiece("signLiftClean", floor, ShaftSpot.x - 4.4f, RopeSpot.y, 0, 180, 1.2f);
+        DrawBouncer(floor);
+    }
+
+    /// <summary>Erst drehen sich alle Räder quer, dann rollt er seitlich aus dem Weg.</summary>
+    float BouncerWheelTurn => 90 * Smooth01(Sat(ropeOpen * 3));
+    float BouncerSlide => Smooth01(Sat((ropeOpen - .34f) / .66f));
+    Vector2 BouncerSpot => new Vector2(ShaftSpot.x + cfg.bouncerAside * BouncerSlide, RopeSpot.y + 1);
+
+    void DrawBouncer(Vector3 floor)
+    {
+        Vector3 at = floor + CitySpot(BouncerSpot.x, BouncerSpot.y);
         // Er mustert das Motorrad, stutzt am Kratzer und poliert sein Monokel
         float k = bouncerClock / Max(1, cfg.bouncerTime);
         Vector3 look = floor + bikeAt + Vector3.up * (k > 0 && k < .55f ? .2f + 1.5f * Sat(k * 2) : .9f);
         Matrix4x4 body = DrawLiveCar("bouncerCar", at, 180, bikeWashed ? .4f : .9f, 350, look, 0, k > .5f && k < .6f ? -4 : 0);
+        float roll = cfg.bouncerAside * BouncerSlide * CityScale / (.44f * cfg.vehicleScale) * Mathf.Rad2Deg;
+        for (int s = -1; s <= 1; s += 2)
+            for (int f = -1; f <= 1; f += 2)
+                Piece("bouncerWheel", body * Matrix4x4.TRS(
+                    new Vector3(1.122f * s, .44f, 1.28f * f),
+                    Quaternion.Euler(0, (s < 0 ? 180 : 0) + BouncerWheelTurn, 0) * Quaternion.Euler(-s * roll, 0, 0),
+                    Vector3.one));
         bool polish = k > .6f && k < 1;
         Vector3 glass = MonocleAt + (polish ? new Vector3(.12f * Sin(clock * 18), .25f + .06f * Cos(clock * 18), .2f) : Vector3.zero);
         Piece("monocle", body * Matrix4x4.TRS(glass, Quaternion.identity, Vector3.one * .8f));

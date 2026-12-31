@@ -61,7 +61,7 @@
                   "repelStrength": 10,
                   "linkStrength": 1,
                   "linkDistance": 250,
-                  "scale": 0.751434232227757,
+                  "scale": 1.4769860980686473,
                   "close": false
                 }
               },
@@ -238,11 +238,13 @@
   },
   "active": "113da9eb02ef8607",
   "lastOpenFiles": [
-    "POTENZIELLE-PROBLEME.md",
+    "sedXBo0LC",
+    "VORSCHLAEGE.md",
+    "UEBERGABE.md",
     "KI-PLAN.md",
+    "POTENZIELLE-PROBLEME.md",
     "KI-PLAN.md.tmp.11516.bfefed34f26d",
     "KI-PLAN.md.tmp.11516.d6e30ec71ee6",
-    "VORSCHLAEGE.md",
     "RUECKFRAGEN.md",
     "KI-PLAN.md.tmp.34680.4e1038052d4e",
     "CLAUDE.md",

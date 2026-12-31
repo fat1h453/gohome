@@ -53,6 +53,7 @@ public sealed partial class Fernlicht
     {
         washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = 0;
         CalmRiders();
+        CalmDrone();
         showClock = liftClock = -1;
         barrierClock = barrierBroken ? 999 : -1; // längst abgesperrt
         onDeck = false;
@@ -64,7 +65,7 @@ public sealed partial class Fernlicht
     bool BikeSlides => bikeWashed ? bikeBrakeAlt : jumpHeld;
 
     /// <summary>Die Figur sitzt gerade fest: Spiegelszene oder Aufzugfahrt.</summary>
-    bool BikeBusy => showClock >= 0 || liftClock >= 0;
+    bool BikeBusy => showClock >= 0 || liftClock >= 0 || DroneHolds;
 
     float MountPart => Smooth01(Sat(mountClock / Max(.1f, cfg.mountTime)));
 
@@ -182,6 +183,7 @@ public sealed partial class Fernlicht
         TickWash(me, dt);
         TickBouncer(me, dt);
         TickLift(me, dt);
+        TickDrone(me, dt);
         if (PoliceThere && planetTalk <= 0 && me.y < BlockLine + 14 && !onDeck && cfg.policeTalk > 0)
         {
             planetTalk = cfg.policeTalk;
@@ -278,7 +280,7 @@ public sealed partial class Fernlicht
             Remark("bouncer.ok", 3);
             BikeSound("botServo", .8f);
         }
-        ropeOpen = Min(1, ropeOpen + dt);
+        ropeOpen = Min(1, ropeOpen + dt / Max(.2f, cfg.bouncerSlide));
     }
 
     void TickLift(Vector2 me, float dt)

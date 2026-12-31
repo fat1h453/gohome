@@ -748,7 +748,6 @@ def bouncer_car():
         s = 1 if x > 0 else -1
         for z in (1.28, -1.28):
             arch(car, x, 0.44, z, 0.52, 0.26, SUIT, SUIT, thick=0.12)
-            disc_wheel(car, x * 1.02, 0.44, z, 0.44, 0.21, STEEL, COAL)
         car.ball((s * 1.02, 1.14, 1.22), (0.30, 0.22, 0.46), SUIT, 14, 9)  # Schultern
         # Verschraenkte Arme als Stossstange
         car.tube([(s * 1.16, 0.80, 1.72), (s * 1.10, 0.62, 2.20), (s * 0.30, 0.60 + s * 0.07, 2.36), (-s * 0.40, 0.64 + s * 0.07, 2.36 + s * 0.05)], [0.115, 0.125, 0.105, 0.085], mix(SUIT, NIGHTBLUE, 0.2), 10)
@@ -1372,6 +1371,182 @@ def joined(name, parts):
     return obj
 
 
+# ---------------------------------------------------------------- Stadtroutine: Schild, Rad, Spiegel, Parkplatz, Drohne
+
+def sign_lift_clean():
+    """Aufzugschild ohne Text: links (fuer den Betrachter, also +x) sauberes Auto mit Haken, rechts Dreckkarre mit X."""
+    m = Plain("signLiftClean", 0.0)
+    for s in SIDES:
+        m.turned((s * 1.05, 0, -0.09), [(0, 0.16, COAL), (0.06, 0.14, COAL), (0.07, 0.05, CHROME), (1.35, 0.05, CHROME), (1.37, 0, CHROME)], 8)
+    m.block((0, 1.90, -0.035), (2.80, 1.40, 0.05), ZINC, floor=True)
+    quad = lambda x0, x1, y0, y1, z, tone: m.face([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], tone)
+    quad(-1.40, 1.40, 1.20, 2.60, -0.006, COAL)
+    quad(-1.35, 1.35, 1.25, 2.55, 0.0, PALE_)
+    quad(-0.02, 0.02, 1.31, 2.49, 0.008, COAL)
+    green, x0, x1 = rgb(36, 168, 72), 0.70, -0.70
+    # Sauber: glaenzender Wagen, Funkeln, Haken (u = nach rechts fuer den Betrachter)
+    icon_car(m, (x0, 1.36), 0.52, 0.024, rgb(48, 156, 236), rgb(196, 238, 255), INK, False, CHROME)
+    for a, b in (((0.09, 1.51), (-0.03, 1.62)), ((-0.04, 1.50), (-0.11, 1.565))):  # Glanzstreifen auf dem Lack
+        beam(m, (x0 + a[0], a[1]), (x0 + b[0], b[1]), 0.022, 0.046, WHITE)
+    for x, y, r in ((0.50, 1.90, 0.11), (-0.50, 1.84, 0.09), (-0.54, 2.34, 0.07), (0.48, 2.40, 0.06)):
+        sparkle(m, x0 + x, y, r, 0.046, HOT)
+    check = [(x0 - u, v) for u, v in ((-0.30, 2.18), (-0.07, 1.98), (0.33, 2.42))]
+    beam(m, check[0], check[1], 0.13, 0.034, green)
+    beam(m, check[1], check[2], 0.13, 0.036, green)
+    for x, y in check:
+        disc(m, (x, y), 0.065, 0.040, green, 12)
+    # Dreckig: matter Wagen voller brauner Kleckse, rotes X
+    icon_car(m, (x1, 1.36), 0.52, 0.024, rgb(150, 156, 160), rgb(176, 170, 150), INK, False, ZINC)
+    rng = random.Random(41)
+    for k, (x, y, r) in enumerate(((-0.38, 1.54, 0.085), (-0.12, 1.50, 0.065), (0.17, 1.57, 0.095), (0.40, 1.52, 0.075), (-0.05, 1.71, 0.070), (0.14, 1.80, 0.055), (-0.22, 1.64, 0.050), (0.30, 1.41, 0.060), (-0.33, 1.40, 0.055))):
+        ring = [(r * rng.uniform(0.6, 1.35) * math.cos(TAU * i / 11), r * rng.uniform(0.6, 1.35) * math.sin(TAU * i / 11)) for i in range(11)]
+        flat(m, ring, 0.046 + 0.001 * k, MUD[k % 5], (x1 + x, y))
+    for x, y, r in ((-0.52, 1.70, 0.030), (0.50, 1.76, 0.024), (0.05, 1.33, 0.028), (-0.45, 1.28, 0.022)):
+        disc(m, (x1 + x, y), r, 0.050, MUD[0], 8)
+    for k, q in enumerate((1, -1)):
+        a, b = (x1 - 0.23, 2.21 - q * 0.23), (x1 + 0.23, 2.21 + q * 0.23)
+        beam(m, a, b, 0.13, 0.034 + 0.002 * k, SIGNRED)
+        for x, y in (a, b):
+            disc(m, (x, y), 0.065, 0.040, SIGNRED, 12)
+
+
+def bouncer_wheel():
+    """Rad des Tuerstehers, Ursprung in der Radmitte, Achse x, Schauseite +x."""
+    car = Car("bouncerWheel")
+    car.grain = 0.11
+    disc_wheel(car, 0, 0, 0, 0.44, 0.21, STEEL, COAL)
+
+
+def city_mirror():
+    """Goldener Standspiegel: Glas 2.8 x (0.3 bis 2.5) in z = 0, Schauseite +z, Fuss bei y = 0."""
+    m = Plain("cityMirror", 0.0)
+    glass, shine = rgb(184, 206, 222), rgb(236, 246, 252)
+    quad = lambda x0, x1, y0, y1, z, tone: m.face([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], tone)
+    quad(-1.40, 1.40, 0.30, 2.50, 0.0, glass)
+    m.block((0, 1.40, -0.045), (3.00, 2.42, 0.05), DEEPGOLD, floor=True)  # Rueckwand
+    for x, w, long_ in ((-1.30, 0.09, 0.70), (-1.13, 0.035, 0.52), (1.02, 0.05, 0.42)):  # Glanz nur am Rand
+        y = 1.62 if x < 0 else 0.45
+        m.face([(x, y, 0.004), (x + w, y, 0.004), (x + w + 0.20, y + long_, 0.004), (x + 0.20, y + long_, 0.004)], shine)
+    for s in SIDES:
+        m.tube([(s * 1.50, 0.19, 0.04), (s * 1.50, 2.61, 0.04)], 0.095, GOLD, 10)
+        m.tube([(s * 1.57, 0.24, 0.07), (s * 1.57, 2.56, 0.07)], 0.028, DEEPGOLD, 6)
+        for y in (0.19, 2.61):
+            m.torus((s * 1.52, y, 0.11), (0, 0, 1), 0.11, 0.032, GOLD, 16, 6)
+            m.ball((s * 1.52, y, 0.11), 0.038, CARPET, 8, 6)
+        for k in range(1, 6):
+            m.ball((s * 1.57, 0.2 + 0.4 * k, 0.09), 0.045, GOLD, 8, 6)
+        # Geschwungene Fuesse
+        m.tube([(s * 1.48, 0.20, 0.0), (s * 1.64, 0.12, 0.02), (s * 1.76, 0.06, 0.06)], [0.085, 0.065, 0.055], DEEPGOLD, 8)
+        m.ball((s * 1.76, 0.065, 0.07), 0.065, GOLD, 10, 7)
+        m.tube([(s * 1.50, 0.18, -0.02), (s * 1.56, 0.08, -0.22), (s * 1.60, 0.05, -0.36)], [0.070, 0.055, 0.045], DEEPGOLD, 8)
+        m.ball((s * 1.60, 0.05, -0.36), 0.050, GOLD, 8, 6)
+        # Ranken oben zum Scheitel
+        m.tube([(s * 1.45, 2.64, 0.05), (s * 1.00, 2.70, 0.06), (s * 0.55, 2.66, 0.06), (s * 0.30, 2.82, 0.06), (s * 0.10, 2.78, 0.06)], [0.050, 0.045, 0.040, 0.045, 0.030], GOLD, 8)
+        m.torus((s * 0.55, 2.77, 0.06), (0, 0, 1), 0.085, 0.024, DEEPGOLD, 14, 5)
+    for y in (0.19, 2.61):
+        m.tube([(-1.50, y, 0.04), (1.50, y, 0.04)], 0.095, GOLD, 10)
+    m.ball((0, 2.78, 0.06), (0.20, 0.17, 0.08), GOLD, 16, 10)
+    m.ball((0, 2.78, 0.125), (0.08, 0.10, 0.025), CARPET, 12, 8)
+    for x, h in ((-0.15, 3.03), (0, 3.12), (0.15, 3.03)):  # Krone
+        m.tube([(x * 0.7, 2.90, 0.06), (x, h, 0.06)], [0.045, 0.012], GOLD, 7)
+        m.ball((x, h, 0.06), 0.032, HOT, 8, 6)
+
+
+def vip_bay():
+    """Exklusiver Parkplatz, flach am Boden (y 0.02 bis 0.04), Pfosten mit Kronenschild daneben."""
+    m = Plain("vipBay", 0.0)
+    violet = rgb(108, 58, 168)
+    lay = lambda points, y, tone: m.face([(x, y, z) for x, z in points], tone)
+    box = lambda x0, x1, z0, z1, y, tone: lay([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], y, tone)
+    box(-1.30, 1.30, -2.10, 2.10, 0.020, violet)
+    for s in SIDES:
+        box(min(s * 1.18, s * 1.30), max(s * 1.18, s * 1.30), -2.10, 2.10, 0.030, GOLD)
+        box(-1.18, 1.18, min(s * 1.98, s * 2.10), max(s * 1.98, s * 2.10), 0.030, GOLD)
+    # Krone in der Mitte, Zacken nach +z
+    box(-0.55, 0.55, -0.42, -0.26, 0.032, DEEPGOLD)
+    box(-0.55, 0.55, -0.20, 0.02, 0.032, GOLD)
+    for a, b, tip in ((-0.55, -0.15, (-0.66, 0.46)), (-0.22, 0.22, (0.0, 0.62)), (0.15, 0.55, (0.66, 0.46))):
+        lay([(a, 0.02), (b, 0.02), tip], 0.034, GOLD)
+        lay([(tip[0] + 0.085 * math.cos(TAU * k / 12), tip[1] + 0.085 * math.sin(TAU * k / 12)) for k in range(12)], 0.040, DEEPGOLD)
+    for x in (-0.30, 0.0, 0.30):
+        lay([(x, -0.15), (x + 0.06, -0.09), (x, -0.03), (x - 0.06, -0.09)], 0.040, CARPET)
+    px, pz = -1.55, -2.0
+    m.turned((px, 0, pz), [(0, 0.11, GOLD), (0.04, 0.10, DEEPGOLD), (0.08, 0.035, GOLD), (1.00, 0.030, GOLD), (1.02, 0.045, DEEPGOLD), (1.05, 0, GOLD)], 10)
+    m.block((px, 1.21, pz), (0.36, 0.34, 0.04), GOLD, floor=True)
+    for d in SIDES:  # beide Seiten, gespiegelt, damit die Flaechen nach aussen zeigen
+        sign_ = lambda points, lift, tone: m.face([(px + d * u, v, pz + d * lift) for u, v in points], tone)
+        sign_([(-0.15, 1.07), (0.15, 1.07), (0.15, 1.35), (-0.15, 1.35)], 0.022, violet)
+        sign_([(-0.10, 1.13), (0.10, 1.13), (0.10, 1.19), (-0.10, 1.19)], 0.027, GOLD)
+        for a, b, tip in ((-0.10, -0.02, (-0.12, 1.28)), (-0.045, 0.045, (0.0, 1.31)), (0.02, 0.10, (0.12, 1.28))):
+            sign_([(a, 1.19), (b, 1.19), tip], 0.028, GOLD)
+    m.ball((px, 1.42, pz), 0.045, HOT, 8, 6)
+
+
+DRONE_HUBS = [(sx * 0.55, 0.18, sz * 0.55) for sz in (1, -1) for sx in (-1, 1)]
+
+
+def gold_drone():
+    """Aufsichtsdrohne: Ursprung Koerpermitte, Blick +z, Magnetunterkante y = -0.9. Rotoren setzt das Spiel an DRONE_HUBS."""
+    car = Car("goldDrone")
+    car.grain = 0.05
+    navy, white_ = rgb(36, 46, 92), rgb(246, 242, 232)
+    car.ball((0, 0, 0), (0.36, 0.26, 0.36), GOLD, 22, 14)
+    car.torus((0, -0.05, 0), (0, 1, 0), 0.355, 0.028, DEEPGOLD, 28, 6)
+    for x, y, z in DRONE_HUBS:
+        car.tube([(x * 0.40, 0.02, z * 0.40), (x, 0.06, z)], [0.055, 0.035], DEEPGOLD, 8)
+        car.lathe((x, 0.0, z), (0, 1, 0), [(0, 0, DEEPGOLD), (0, 0.06, DEEPGOLD), (0.11, 0.055, GOLD), (0.15, 0.028, CHROME), (0.17, 0, CHROME)], 12)
+        car.torus((x, 0.17, z), (0, 1, 0), 0.45, 0.022, GOLD, 32, 6)
+        for k in range(3):  # Speichen unter den Blaettern
+            a = TAU * k / 3 + math.atan2(z, x)
+            car.tube([(x, 0.08, z), (x + 0.45 * math.cos(a), 0.165, z + 0.45 * math.sin(a))], 0.010, DEEPGOLD, 5)
+    # Grosses strenges Auge
+    car.torus((0, 0.0, 0.335), (0, 0, 1), 0.175, 0.035, DEEPGOLD, 26, 7)
+    car.ball((0, 0.0, 0.31), (0.165, 0.165, 0.09), white_, 20, 12)
+    car.ball((0, -0.015, 0.395), (0.075, 0.075, 0.022), rgb(196, 62, 34), 16, 8)
+    car.ball((0, -0.015, 0.415), (0.035, 0.035, 0.012), INK, 12, 8)
+    car.ball((-0.025, 0.012, 0.427), 0.011, WHITE, 6, 4)
+    for s in SIDES:  # Lider als finstere Brauen, zur Mitte tiefer
+        car.tube([(s * 0.21, 0.135, 0.37), (s * 0.10, 0.095, 0.43), (s * 0.005, 0.050, 0.435)], [0.030, 0.038, 0.032], DEEPGOLD, 8)
+    # Dienstmuetze
+    car.lathe((0, 0.20, 0.02), (0, 1, 0), [(0, 0, navy), (0, 0.215, navy), (0.035, 0.22, COAL), (0.09, 0.22, COAL), (0.095, 0.215, navy), (0.16, 0.285, navy), (0.19, 0.27, navy), (0.215, 0.15, navy), (0.22, 0, navy)], 24)
+    car.torus((0, 0.245, 0.02), (0, 1, 0), 0.222, 0.010, GOLD, 26, 5)
+    visor = lambda a, r, y: Vector((r * math.cos(a), y, 0.02 + r * math.sin(a)))
+    for k in range(10):
+        a, b = PI * (0.18 + 0.064 * k), PI * (0.18 + 0.064 * (k + 1))
+        ring = [visor(a, 0.215, 0.24), visor(b, 0.215, 0.24), visor(b, 0.34, 0.205), visor(a, 0.34, 0.205)]
+        car.raw(ring, COAL)
+        car.raw([p - Vector((0, 0.014, 0)) for p in reversed(ring)], INK)
+    star(car, (0, 0.315, 0.285), (0, 0.25, 1), 0.06, HOT)
+    # Stange und Hufeisenmagnet, Unterkante genau y = -0.9
+    car.tube([(0, -0.22, 0), (0, -0.46, 0)], 0.030, CHROME, 8)
+    for y in (-0.31, -0.38):
+        car.torus((0, y, 0), (0, 1, 0), 0.045, 0.012, DEEPGOLD, 12, 5)
+    car.ball((0, -0.45, 0), 0.065, GOLD, 10, 7)
+    car.tube([(0.18 * math.cos(PI * k / 12), -0.66 + 0.18 * math.sin(PI * k / 12), 0) for k in range(13)], 0.075, CARPET, 12)
+    for s in SIDES:
+        car.lathe((s * 0.18, -0.90, 0), (0, 1, 0), [(0, 0, CHROME), (0, 0.075, CHROME), (0.10, 0.075, CHROME), (0.10, 0.076, CARPET), (0.245, 0.076, CARPET)], 12)
+
+
+def drone_rotor():
+    """Ein Blattpaar, Ursprung Nabe, dreht um y, Radius 0.42."""
+    car = Car("droneRotor")
+    car.grain = 0.03
+    for s in SIDES:
+        car.box((s * 0.22, 0, 0), (0.40, 0.008, 0.065), CREAM, (s * 0.20, 0, 0))
+    car.lathe((0, -0.018, 0), (0, 1, 0), [(0, 0, DEEPGOLD), (0, 0.040, DEEPGOLD), (0.028, 0.038, GOLD), (0.048, 0, GOLD)], 12)
+
+
+def ask_mark():
+    """Goldenes Fragezeichen, 0.55 m, Ursprung Mitte, Schauseite +z (fuer den Betrachter liegt rechts bei -x)."""
+    car = Car("askMark")
+    car.grain = 0.04
+    path = [(-0.125, 0.115), (-0.115, 0.185), (-0.065, 0.222), (0, 0.232), (0.070, 0.218), (0.118, 0.175), (0.128, 0.115), (0.100, 0.060), (0.040, 0.015), (0.005, -0.030), (0, -0.095)]
+    car.tube([(-u, v, 0) for u, v in path], 0.043, GOLD, 12)
+    for u, v in (path[0], path[-1]):
+        car.ball((-u, v, 0), 0.043, GOLD, 12, 8)
+    car.ball((0, -0.222, 0), 0.053, GOLD, 14, 10)
+
+
 def thinned(obj, keep):
     """Reduzierte Fassung eines Objekts, Punkte vorher zusammengelegt (simplify aus build_far_models.py)."""
     mesh = obj.data
@@ -1416,7 +1591,7 @@ with open(os.path.join(HOME, "build_far_models.py"), encoding="utf-8") as far:
 finished = motorcycle()
 for make in (rich_towers, runway_strip, airliner, helipad, helicopter, heli_rotor, charge_cafe, cafe_steam, tyre_salon, salon_scissor, drive_in, film_cars,
              waiter_car, waiter_mirror, jump_wall, trophy, barrier_shard, alarm_lamp, police_car, police_van, barricade, police_tape,
-             sign_no_wreck, sign_no_yard, sign_clean_only, sign_luxury_only, bouncer_car, monocle, rope_post, red_rope, lift_shaft, lift_cabin, sky_deck):
+             sign_no_wreck, sign_no_yard, sign_clean_only, sign_luxury_only, bouncer_car, bouncer_wheel, sign_lift_clean, city_mirror, vip_bay, gold_drone, drone_rotor, ask_mark, monocle, rope_post, red_rope, lift_shaft, lift_cabin, sky_deck):
     make()
 villa(Plain("villaGarage", 0.02), ROSE, GLOW, 2)
 FAR = True

@@ -1050,7 +1050,7 @@ Radios auf den Dächern und an der Benzinbar. Texte: Seite Texts, Gruppe Feedbac
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Cars with a radio | Wagen mit Radio auf dem Dach | 0 bis 11 | 5 |
+| Cars with a radio | Wagen mit Radio auf dem Dach | 0 bis 14 | 5 |
 | Radio size | Größe der Radios | 0,5 bis 4 x | 1,7 |
 | Radio volume | Sprecher, Regler und Signale | 0 bis 1,5 x | 0,4 |
 | Static volume | Rauschen | 0 bis 1 x | 0,1 |
@@ -1060,6 +1060,8 @@ Radios auf den Dächern und an der Benzinbar. Texte: Seite Texts, Gruppe Feedbac
 | Turning the dial takes | Dauer des Drehens | 0,3 bis 4 s | 1,3 |
 | Radio signals every | Abstand der Funksignale | 2 bis 60 s | 9 |
 | Subtitles within | Untertitel bis zu dieser Entfernung, 0 = aus | 0 bis 40 m | 14 |
+| A car flips channels every | Senderwechsel an irgendeinem Wagen mit Radio | 1 bis 30 s | 4 |
+| Channel flipping volume | Lautstärke dieses Wechsels | 0 bis 1,5 x | 0,55 |
 
 ### City Air
 
@@ -1109,11 +1111,50 @@ Quietschen, Qualm, Krümel und Spuren, beim Motorrad auf Schrottplatz, Highway u
 
 ### Car Life
 
-Alltag der Stadtfahrzeuge: Ziele, Häufigkeit, Tempo, Force-Knöpfe. Regler: [[#KI-Plan 01 bis 18 (31.12.2026)]].
+Alltag der Stadtfahrzeuge: Ziele, Häufigkeit, Tempo, Force-Knöpfe. Übrige Regler: [[#KI-Plan 01 bis 18 (31.12.2026)]].
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Vehicles running errands | Wagen mit eigenen Zielen | 0 bis 8 | 8 |
+| How often: car wash | Ziel Waschstraße | 0 bis 3 | 1 |
+| How often: each mirror | Ziel je Spiegel (6 Stück) | 0 bis 3 | 0,5 |
+| Cruising between two stops | Fahrstrecke, bevor ein Wagen wieder abbiegt | 0 bis 300 m | 70 |
+| Admiring itself for | Zeit vor dem Spiegel | 1 bis 30 s | 6 |
+| Mirror pose: hop height | Hüpfer vor dem Spiegel | 0 bis 1 m | 0,22 |
 
 ### Snobs
 
-Arrogante Luxusfahrzeuge: Lider, Blick, Sprüche. Regler: [[#KI-Plan 01 bis 18 (31.12.2026)]].
+Arrogante Luxusfahrzeuge: Lider, Blick, Sprüche (Texte `snob.0` bis `snob.7`). Übrige Regler: [[#KI-Plan 01 bis 18 (31.12.2026)]].
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Stares at the motorcycle from | Ab dieser Entfernung Lachen und Staunen | 0 bis 40 m | 14 |
+| Mood changes every | Wechsel zwischen Wegsehen, Lachen, Staunen | 1 bis 20 s | 5 |
+| Laughing: bounce | Wippen beim Lachen | 0 bis 0,6 m | 0,16 |
+| Wondering: eye size | Augen beim Staunen | 1 bis 2 x | 1,3 |
+| Wondering: question mark | Größe des Fragezeichens | 0 bis 3 x | 1,6 |
+
+### Gold Drone
+
+Vier exklusive Parkplätze (VIP): Wer zu lange steht, wird zurück auf die Straße getragen. Texte: `drone.warn`, `drone.done`.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Comes after standing on a VIP bay for | Standzeit bis zum Alarm | 1 bis 60 s | 5 |
+| Flying in and out takes | Anflug und Abflug | 0,3 bis 5 s | 1,6 |
+| Carrying speed | Tempo beim Tragen | 1 bis 20 m/s | 6 |
+| Lifts the bike by | Tragehöhe | 0,5 bis 5 m | 3,2 |
+| Drone size | Größe der Drohne | 0,5 bis 3 x | 1,2 |
+| Rotor speed | Drehtempo der Rotoren | 0 bis 3000 °/s | 1400 |
+| Drone volume | Lautstärke | 0 bis 1,5 x | 0,6 |
+| Magnet beam | Schein des Magneten | 0 bis 1,5 x | 0,7 |
+
+### Türsteher (Seite Highway)
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Bouncer moves aside in | Räder quer drehen und zur Seite rollen | 0,3 bis 6 s | 1,6 |
+| Bouncer moves aside by | Weg zur Seite | 3,5 bis 6 m | 4,4 |
 
 ### Rich and Poor
 

@@ -73,7 +73,7 @@ public sealed partial class Fernlicht
 
     // ---------------------------------------------------------------- Fahrzeuge der Straße
 
-    const int StreetCars = 11; // sechs der Parade, dann fünf mit eigenen Zielen
+    const int StreetCars = 6 + MaxErrands; // sechs der Parade, dann die mit eigenen Zielen
 
     /// <summary>Ein Fahrzeug der Straße: Ort relativ zu CarFloor, Richtung, Tempo und Modell.</summary>
     bool StreetCar(int i, out Vector3 at, out float turn, out float pace, out string model)

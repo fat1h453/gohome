@@ -56,6 +56,7 @@ public sealed partial class Fernlicht
                 "Living Cars",
                 "Car Life",
                 "Snobs",
+                "Gold Drone",
                 "Rich and Poor",
                 "Motor poses",
             }

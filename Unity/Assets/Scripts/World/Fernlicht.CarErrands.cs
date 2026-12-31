@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Alltag der reichen Fahrzeuge: Sie kreisen auf dem Boulevard, biegen zu zufälligen Zielen ab (Tiefgarage, Villa,
-// Appartement, Benzincafé, Boxenstopp), bleiben eine Weile und fahren wieder los. Unterwegs unterhalten sie sich. Ein
+// Appartement, Benzincafé, Boxenstopp, Waschstraße, Spiegel), bleiben eine Weile, fahren eine Strecke weiter und
+// suchen sich dann ein anderes Ziel. Unterwegs unterhalten sie sich. Ein
 // Düsenflugzeug hebt von der Bahn ab, dreht eine Runde und landet. Orte in Stadtmaßen wie in Story/Fernlicht.City.cs,
 // Modelle: Blender/build_errands.py. Reine Kulisse ohne Spielregeln und ohne Rand-Aufrufe.
 // Regler: Debug-Seite "Car Life".
@@ -10,12 +11,16 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
-        public float errandCars = 5;
+        public float errandCars = 8;
         public float errandGarage = 1; // Gewichte der Ziele, 0 = nie
         public float errandVilla = 1;
         public float errandFlat = 1;
         public float errandCafe = 1;
         public float errandCare = 1;
+        public float errandWash = 1;
+        public float errandMirror = .5f; // je Spiegel
+        public float errandCruise = 70; // Fahrstrecke, bevor es wieder irgendwo abbiegt
+        public float errandPose = 6; // s vor dem Spiegel
         public float errandStay = 9; // s am Ziel
         public float errandDrive = 7; // m/s
         public float errandLift = 1.6f;
@@ -25,8 +30,22 @@ public sealed partial class Fernlicht
         public float errandSounds = .5f; // Aufzug, Trinken, Pflege
     }
 
-    const int GoalGarage = 0, GoalVilla = 1, GoalFlat = 2, GoalCafe = 3, GoalCare = 4, GoalCount = 5;
-    static readonly string[] GoalNames = { "Garage", "Villa", "Apartment", "Cafe", "Pit stop" };
+    const int GoalGarage = 0, GoalVilla = 1, GoalFlat = 2, GoalCafe = 3, GoalCare = 4, GoalWash = 5, GoalMirror = 6, GoalCount = 12;
+    const int MaxErrands = 8;
+    static readonly string[] GoalNames = { "Garage", "Villa", "Apartment", "Cafe", "Pit stop", "Car wash", "Mirror 1", "Mirror 2", "Mirror 3", "Mirror 4", "Mirror 5", "Mirror 6" };
+
+    // Die sechs Spiegel: Seite (x) und Höhe entlang der Straße (y). Rechts stehen die ersten drei
+    static readonly Vector2[] MirrorSpots =
+    {
+        new Vector2(1, 54),
+        new Vector2(1, 102),
+        new Vector2(1, 134),
+        new Vector2(-1, 72),
+        new Vector2(-1, 88),
+        new Vector2(-1, 124),
+    };
+
+    const float MirrorSide = 13.8f, MirrorStop = 10; // Spiegel und Halteplatz davor, Abstand zur Straßenmitte
 
     const float LaneSide = 3.5f, LaneFrom = 20, LaneTo = 165;
     static float LaneStraight => LaneTo - LaneFrom;
@@ -49,6 +68,8 @@ public sealed partial class Fernlicht
         new[] { new Leg(28.7f, 124.6f), new Leg(33.2f, 124.6f, .32f), new Leg(33.2f, 124.6f, 3.55f), new Leg(38.5f, 124.6f, 3.55f) },
         new[] { new Leg(-12.67f, 148) },
         new[] { new Leg(-15.5f, 96) },
+        new[] { new Leg(-3.6f, 42), new Leg(-9, 38), new Leg(-16, 34), new Leg(-18, 30), new Leg(-18, 24) },
+        MirrorIn(0), MirrorIn(1), MirrorIn(2), MirrorIn(3), MirrorIn(4), MirrorIn(5),
     };
 
     static readonly Leg[][] GoalOut =
@@ -58,7 +79,24 @@ public sealed partial class Fernlicht
         new[] { new Leg(33.2f, 124.6f, 3.55f, true), new Leg(33.2f, 124.6f, .32f, true), new Leg(28.7f, 124.6f, 0, true), new Leg(LaneSide, 124.6f, 0, true) },
         new[] { new Leg(-LaneSide, 148, 0, true) },
         new[] { new Leg(-LaneSide, 96, 0, true) },
+        new[] { new Leg(-18, 18), new Leg(-13, 19), new Leg(-LaneSide, 22) },
+        MirrorOut(0), MirrorOut(1), MirrorOut(2), MirrorOut(3), MirrorOut(4), MirrorOut(5),
     };
+
+    // Vorwärts in einem Bogen vor den Spiegel und vorwärts wieder weg, in Fahrtrichtung der jeweiligen Spur
+    static Leg[] MirrorIn(int i)
+    {
+        float s = MirrorSpots[i].x, c = MirrorSpots[i].y;
+        return new[] { new Leg(3.6f * s, c - 8 * s), new Leg(6 * s, c - 2 * s), new Leg(8 * s, c), new Leg(MirrorStop * s, c) };
+    }
+
+    static Leg[] MirrorOut(int i)
+    {
+        float s = MirrorSpots[i].x, c = MirrorSpots[i].y;
+        return new[] { new Leg(9 * s, c + 4 * s), new Leg(6 * s, c + 8 * s), new Leg(LaneSide * s, c + 11 * s) };
+    }
+
+    static bool IsMirror(int goal) => goal >= GoalMirror;
 
     class Errand
     {
@@ -69,10 +107,12 @@ public sealed partial class Fernlicht
         public int goal = -1;
         public int phase; // 0 = Spur, 1 = hin, 2 = bleibt, 3 = zurück
         public int leg;
+        public int last = -1; // eben besuchtes Ziel, kommt nicht gleich wieder dran
+        public float cruise; // Strecke, die er noch fährt, bevor er ein Ziel sucht
         public float stay, held, chat, talking;
         public float pace; // Tempo (m/s)
         public float flair; // s, die der Wagen noch sprintet, siehe World/Fernlicht.HardBraking.cs
-        public bool lifting, skids;
+        public bool lifting, skids, merging;
     }
 
     readonly List<Errand> errands = new List<Errand>();
@@ -85,7 +125,9 @@ public sealed partial class Fernlicht
         : goal == GoalVilla ? cfg.errandVilla
         : goal == GoalFlat ? cfg.errandFlat
         : goal == GoalCafe ? cfg.errandCafe
-        : cfg.errandCare;
+        : goal == GoalCare ? cfg.errandCare
+        : goal == GoalWash ? cfg.errandWash
+        : cfg.errandMirror;
 
     static (Vector3 at, float turn) Lane(float round)
     {
@@ -119,9 +161,9 @@ public sealed partial class Fernlicht
     void ResetErrands()
     {
         errands.Clear();
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < MaxErrands; i++)
         {
-            var e = new Errand { model = RichCars[i % 3], round = LaneRound * i / 5, chat = 2 + i, pace = cfg.errandDrive };
+            var e = new Errand { model = RichCars[i % 3], round = LaneRound * i / MaxErrands, chat = 2 + i, pace = cfg.errandDrive, cruise = 6 * i };
             (e.at, e.turn) = Lane(e.round);
             errands.Add(e);
         }
@@ -130,13 +172,15 @@ public sealed partial class Fernlicht
     int ErrandCount => Mathf.Clamp(Whole(cfg.errandCars), 0, errands.Count);
 
     /// <summary>Ein freies Ziel nach den Gewichten. Je Ziel nur ein Wagen.</summary>
-    int PickGoal()
+    int PickGoal(int skip = -1)
     {
+        // Wo gerade das Motorrad gewaschen oder bespiegelt wird, stellt sich niemand dazu
+        bool washBusy = showClock >= 0 || (BikeInCity - CityStations[CityWash]).sqrMagnitude < 90;
         float sum = 0;
         var weight = new float[GoalCount];
         for (int g = 0; g < GoalCount; g++)
         {
-            weight[g] = errands.Exists(e => e.goal == g) ? 0 : Max(0, GoalWeight(g));
+            weight[g] = g == skip || g == GoalWash && washBusy || errands.Exists(e => e.goal == g) ? 0 : Max(0, GoalWeight(g));
             // Was lange nicht besucht wurde, kommt eher dran
             weight[g] /= 1 + errandVisits[g];
             sum += weight[g];
@@ -159,6 +203,7 @@ public sealed partial class Fernlicht
         pick.goal = goal;
         pick.phase = 0;
         pick.leg = 0;
+        pick.merging = false;
         pick.round = GoalTurnOff(goal) - 6;
         (pick.at, pick.turn) = Lane(pick.round);
     }
@@ -228,8 +273,9 @@ public sealed partial class Fernlicht
             var (_, facing) = Lane(e.round);
             Vector3 way = Quaternion.Euler(0, facing, 0) * Vector3.forward;
             float step = DriveErrand(e, index, way, dt);
-            if (e.goal < 0)
-                e.goal = PickGoal();
+            e.cruise -= step;
+            if (e.goal < 0 && e.cruise <= 0)
+                e.goal = PickGoal(e.last);
             if (e.goal >= 0 && Mathf.Repeat(GoalTurnOff(e.goal) - e.round, LaneRound) <= step)
             {
                 e.round = GoalTurnOff(e.goal);
@@ -244,6 +290,16 @@ public sealed partial class Fernlicht
         }
         Leg[] path = e.phase == 1 ? GoalIn[e.goal] : GoalOut[e.goal];
         Leg leg = path[e.leg];
+        // Vor dem Einfädeln wartet er, bis die Spur frei ist, sonst müsste der Verkehr voll in die Bremse
+        if (e.phase == 3 && e.leg == path.Length - 1 && !e.merging)
+        {
+            if (LaneBusy(e, GoalMerge(e.goal)) && (e.held += dt) < 8)
+            {
+                e.pace = 0;
+                return;
+            }
+            (e.merging, e.held) = (true, 0);
+        }
         Vector3 left = leg.to - e.at;
         float flat = Dist(left.x, left.z);
         e.lifting = flat < .05f && Abs(left.y) > .02f;
@@ -269,12 +325,30 @@ public sealed partial class Fernlicht
         if (e.phase == 1)
         {
             e.phase = 2;
-            e.stay = cfg.errandStay;
+            e.stay = IsMirror(e.goal) ? cfg.errandPose : cfg.errandStay;
             errandVisits[e.goal]++;
             return;
         }
+        e.merging = false;
         e.round = GoalMerge(e.goal);
+        e.last = e.goal;
+        e.cruise = cfg.errandCruise * (.7f + .6f * Scatter(index * 17 + errandDraws));
         (e.phase, e.goal, e.leg) = (0, -1, 0);
+    }
+
+    /// <summary>Kommt auf der Spur gerade jemand an die Einfädelstelle?</summary>
+    bool LaneBusy(Errand me, float merge)
+    {
+        for (int i = 0; i < ErrandCount; i++)
+        {
+            Errand other = errands[i];
+            if (other == me || other.phase != 0 && !other.merging)
+                continue;
+            float behind = Mathf.Repeat(merge - other.round, LaneRound);
+            if (other.phase == 0 && (behind < 16 || behind > LaneRound - 7))
+                return true;
+        }
+        return false;
     }
 
     Vector3 ErrandWorld(Vector3 at) => CarFloor + CitySpot(at.x, at.z, at.y);
@@ -290,6 +364,7 @@ public sealed partial class Fernlicht
             clips["carHum"] = MakeClip("carHum", .5f, t => .18f * Mathf.Sin(6.2831853f * 96 * t) * Mathf.Sin(Mathf.PI * t * 2));
             clips["carSip"] = MakeClip("carSip", .5f, t => .2f * (Mathf.Repeat(Mathf.Sin(t * 43758.5f) * 1731.3f, 2) - 1) * Mathf.Sin(Mathf.PI * t * 2) * (.5f + .5f * Mathf.Sin(70 * t)));
             clips["carScoff"] = MakeClip("carScoff", .6f, t => .35f * Mathf.Sin(6.2831853f * (300 * t - 130 * t * t)) * Mathf.Sin(Mathf.PI * t / .6f) * (t > .18f && t < .24f ? 0 : 1));
+            clips["carGiggle"] = MakeClip("carGiggle", .7f, t => .3f * Mathf.Sin(6.2831853f * (520 - 180 * t) * t) * Mathf.Max(0, Mathf.Sin(6.2831853f * 7 * t)) * (1 - t));
         }
         Vector3 spot = ErrandWorld(at + Vector3.up);
         SoundAt(id, volume, spot.x, spot.y, spot.z);
@@ -349,7 +424,10 @@ public sealed partial class Fernlicht
                 if (k != i && far < nearest)
                     (nearest, look) = (far, ErrandWorld(errands[k].at) + Vector3.up);
             }
-            Matrix4x4 body = DrawLiveCar(e.model, at, e.turn, 1, 400 + i, look, .03f * talk, nose + slope);
+            float hop = .03f * talk, roll = 0;
+            if (IsMirror(e.goal) && e.phase == 2)
+                (look, hop, nose, roll) = AdmireSelf(e, floor, at, 400 + i);
+            Matrix4x4 body = DrawLiveCar(e.model, at, e.turn, 1, 400 + i, look, hop, nose + slope, 0, roll);
             DrawExhaust(6 + i, body, e.model);
             DrawRoofRadio(6 + i, body, e.model);
             if (e.talking > 0)
@@ -444,7 +522,12 @@ public sealed partial class Fernlicht
     IEnumerable<Tool> ErrandTools()
     {
         const string page = "Car Life";
-        yield return Cfg(page, nameof(Tuning.errandCars), "Vehicles running errands", "", 0, 5, whole: true);
+        yield return Cfg(page, nameof(Tuning.errandCars), "Vehicles running errands", "", 0, MaxErrands, whole: true);
+        yield return Cfg(page, nameof(Tuning.errandWash), "How often: car wash", "", 0, 3);
+        yield return Cfg(page, nameof(Tuning.errandMirror), "How often: each mirror", "", 0, 3);
+        yield return Cfg(page, nameof(Tuning.errandCruise), "Cruising between two stops", "m", 0, 300);
+        yield return Cfg(page, nameof(Tuning.errandPose), "Admiring itself for", "s", 1, 30);
+        yield return Cfg(page, nameof(Tuning.mirrorHop), "Mirror pose: hop height", "m", 0, 1);
         yield return Cfg(page, nameof(Tuning.errandGarage), "How often: garage", "", 0, 3);
         yield return Cfg(page, nameof(Tuning.errandVilla), "How often: villa", "", 0, 3);
         yield return Cfg(page, nameof(Tuning.errandFlat), "How often: apartment", "", 0, 3);
@@ -461,7 +544,10 @@ public sealed partial class Fernlicht
 
     void DrawErrandTools()
     {
-        ToolNote($"Visits so far: garage {errandVisits[0]}, villa {errandVisits[1]}, apartment {errandVisits[2]}, cafe {errandVisits[3]}, pit stop {errandVisits[4]}.");
+        int mirrors = 0;
+        for (int g = GoalMirror; g < GoalCount; g++)
+            mirrors += errandVisits[g];
+        ToolNote($"Visits so far: garage {errandVisits[0]}, villa {errandVisits[1]}, apartment {errandVisits[2]}, cafe {errandVisits[3]}, pit stop {errandVisits[4]}, wash {errandVisits[5]}, mirrors {mirrors}.");
         for (int g = 0; g < GoalCount; g++)
             if (GridButton(g, "Force " + GoalNames[g], false))
                 ForceGoal(g);

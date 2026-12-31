@@ -13,6 +13,16 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: Car Planet, Stadtroutine (31.12.2026)
+
+`FernHolo.Routine` (neu, `FernRoutine.cs`), `FernHolo.Planet`, `FernHolo.CarLife` und `FernHolo.CityLife` bestanden. Klänge nicht gehört, nicht am Steam Deck geprüft.
+
+- Wagen fahren nach jedem Halt eine Strecke weiter und wählen ein anderes Ziel (15 Minuten: 94 Halte, nie zweimal dasselbe hintereinander). Vor dem Einfädeln warten sie.
+- Sechs Spiegel, vier VIP-Plätze mit goldener Aufsichtsdrohne, Lachen und Staunen über das Motorrad, Senderwechsel an Wagen mit Radio.
+- Kein Dschungel-Zwitschern mehr auf dem Autoplaneten (er lief intern mit dem Dschungelbiom).
+- Waschstraße näher an der Schranke, Spiegelszene von links. Aufzug: neues Schild, kein Seil, der Türsteher rollt seitlich weg.
+- Behoben: Wagen in der unteren Kehre bremsten hart vor Paradewagen auf der Außenbahn.
+
 ## Prüfstand: Vorspann vom Weltraumbahnhof bis zur Bruchlandung (31.12.2026)
 
 Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander. Bilder angesehen.
