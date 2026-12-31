@@ -38,6 +38,9 @@ public sealed partial class Fernlicht
             "airliner" => new LiveBody(.4f, 1.28f, 3.14f, 1.05f),
             "helicopter" => new LiveBody(.42f, 1.06f, 1.62f, .95f),
             "jetPlane" => new LiveBody(0, 1.02f, 2.36f, 1.45f),
+            "policeHeli" => new LiveBody(.42f, 1.06f, 1.62f, .95f),
+            "newsHeli" => new LiveBody(.46f, 1.02f, 1.78f, .95f),
+            "zeppelin" => new LiveBody(1.25f, .35f, 8.05f, 2.6f),
             _ => new LiveBody(.6f, .6f, 2.1f, .86f), // Sportwagen
         };
 

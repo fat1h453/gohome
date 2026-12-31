@@ -573,6 +573,12 @@ public sealed partial class Fernlicht
             "That's all three. Back to the inventor!"
         ),
         ("feedback.brew", TextFeedback, "Inventor mixes", "What is he mixing there?"),
+        ("radio.0", TextFeedback, "City radio", "Gold is up, rust is down. Have a shiny day."),
+        ("radio.1", TextFeedback, "City radio", "Chrome by Auteur. If you have to ask, keep driving."),
+        ("radio.2", TextFeedback, "City radio", "The boulevard is flowing. Nobody here is in a hurry."),
+        ("radio.3", TextFeedback, "City radio", "Breaking news: a parking spot just sold for nine million."),
+        ("radio.4", TextFeedback, "City radio", "Tonight on the sky deck: tyre tasting. Black tie only."),
+        ("radio.5", TextFeedback, "City radio", "Visitors, please admire the towers from the right lane."),
         ("story.lavaBurn", TextFeedback, "Lava burn", "The lava burns! I need the turtle shield."),
         ("butter.smooth", TextFeedback, "120 FPS gimmick", "Smooth as butter"),
         ("snob.0", TextFeedback, "Luxury car", "Is that rust? How vintage."),

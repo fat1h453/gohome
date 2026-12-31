@@ -138,6 +138,7 @@ public sealed partial class Fernlicht
         bikeSpeed = Mathf.Clamp(bikeSpeed, -cfg.bikeReverse, Max(top, before - 4 * dt));
         TickPush(gas, brake, slide, dt);
         speed = Abs(bikeSpeed);
+        BikeBrakeStep(stop, slope, dt);
 
         // Kammscher Kreis: Was Gas und Bremse verbrauchen, fehlt in der Kurve
         float side = Sqrt(Max(.12f * grip * grip, grip * grip - force * force)) * (slide ? cfg.bikeSlideGrip : 1);

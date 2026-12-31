@@ -13,6 +13,26 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: KI-Plan 25 bis 29, Leben der Stadt (31.12.2026)
+
+Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander, 1280 × 800. Bilder angesehen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.CityLife` (neu: 25 bis 29) | BESTANDEN. 31 Modelle, 15 Klänge; Bremseffekte nur beim starken Bremsen, Spur plan und nach 18 s weg; Flamme nur mit Blitzlicht-Option; außerhalb der Stadt still; Lautstärken ohne Sprung; Sprecher leiser als die Stadtmusik; Routen in niedrigster Höhe mindestens 11 m über den Dächern und 13 m vom Düsenflugzeug |
+| `FernHolo.Planet`, `.CarLife`, `.Motorbike`, `.DebugGroups` | BESTANDEN, 2907 Regler, keiner ohne Seite |
+| `FernPerf.Run`, Stadt | 2,00 ms mit den alten Modellen, 1,98 bis 2,03 ms mit den neuen, 1,96 ms nach dem Einbau |
+| Bildzeit auf der Allee (`FernHolo.CityLife`) | 3,4 ms ohne, 3,6 ms mit Mobiliar, Laternen, Luftverkehr, Radio und Qualm |
+
+- **Behoben:** Paradewagen fuhren ineinander, wenn der vordere hielt. Sie halten jetzt Abstand.
+- **Geändert:** Stadtwagen hielten schlagartig an, jetzt bremsen und beschleunigen sie.
+
+**Offen**
+
+- Am Steam Deck und mit echtem Controller nicht geprüft. Die Bildzeiten stammen vom PC.
+- Klänge nur gemessen (Pegel, Übergänge), nicht angehört.
+- `Game-Build` nicht erneuert, CSharpier nicht gelaufen (nicht installiert).
+
 ## Prüfstand: KI-Plan 19 bis 23, Stachel, Greifhaken, Seil, Bläschen, Spielzeit (31.12.2026)
 
 Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander, 1280 × 800. Eingabe über `InputFrame`, 60 Bilder/s mit Zwischenständen. Bilder angesehen.

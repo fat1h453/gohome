@@ -38,6 +38,7 @@ public sealed partial class Fernlicht
         burnDone = bikePushing = false;
         skids.Clear();
         burnPuffs.Clear();
+        CalmBrakes();
     }
 
     /// <summary>Gas im Stand: erst qualmt das Hinterrad, dann greift es. Liefert true, solange noch nichts zieht.</summary>

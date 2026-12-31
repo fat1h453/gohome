@@ -3875,6 +3875,188 @@ def leverPull(r):
 EDIT_SOUNDS = [roosterCrow, leverPull, editSpray, editShake, editSnip, editComb, editTrimmer, editRazor]
 
 
+# ---------------------------------------------------------------- Stadt: Motoren, Bremsen, Autoradio, Luftverkehr
+
+
+def looped(x, seconds, blend=0.25):
+    """Nahtlose Schleife beliebiger Laenge: Das ueberzaehlige Ende geht mit gleicher Leistung in den Anfang ueber."""
+    n, k = int(seconds * SR), int(blend * SR)
+    out = x[:n]
+    for i in range(k):
+        q = i / k * math.pi / 2
+        out[i] = x[i] * math.sin(q) + x[n + i] * math.cos(q)
+    return out
+
+
+def level(x, peak):
+    top = max(abs(v) for v in x) or 1
+    return [v * peak / top for v in x]
+
+
+def sport(r, dur, revs, env):
+    """Achtzylinder: Zuendungen, hohles Auspuffrohr und Ansaugfauchen. revs sind Zuendungen je Sekunde."""
+    n = int(dur * SR)
+    out = engine(r, dur, revs, env)
+    turn = curve(revs, n)
+    add(out, svf(out, [2.05 * t for t in turn], 3.5, "bp"), 0.9)
+    add(out, mul(svf(noise(n, r), [900 + 7 * t for t in turn], 1.2, "bp"), curve(env, n)), 0.22)
+    return [math.tanh(1.7 * v) for v in out]
+
+
+def cityRev(r):  # zweimal Gas im Stand, das zweite Mal bis in den Begrenzer
+    out = sport(r, 2.0, [(0, 60), (0.22, 210), (0.55, 85), (0.72, 90), (1.05, 330), (1.35, 320), (2.0, 70)],
+                [(0, 0), (0.08, 0.7), (0.24, 1), (0.6, 0.45), (0.75, 0.6), (1.05, 1), (1.35, 0.9), (2.0, 0)])
+    for k in range(5):
+        add(out, burst(0.03, r, 1500, 400, 0.9, [(0, 1), (0.03, 0)]), 0.35, 1.1 + 0.055 * k)
+    return finish(reverb(out, 0.14, tail=0.25), 0.72, limit=1.3)
+
+
+def cityPass(r):  # Vorbeifahrt: Der Ton faellt am naechsten Punkt um knapp eine Terz
+    out = sport(r, 2.4, [(0, 205), (0.95, 215), (1.4, 168), (2.4, 150)], [(0, 0), (0.6, 0.35), (1.1, 1), (1.45, 0.75), (2.4, 0)])
+    add(out, burst(2.4, r, 700, 420, 0.7, [(0, 0), (0.7, 0.3), (1.15, 1), (1.6, 0.4), (2.4, 0)]), 0.7)
+    return finish(reverb(out, 0.12, tail=0.2), 0.7, limit=1.2)
+
+
+def cityShift(r):  # zwei Gangwechsel unter Last: Drehzahl steigt, bricht kurz ab und setzt tiefer wieder ein
+    out = sport(r, 2.3, [(0, 110), (0.65, 260), (0.72, 180), (1.35, 285), (1.42, 200), (2.3, 235)],
+                [(0, 0), (0.1, 0.8), (0.64, 1), (0.69, 0.12), (0.76, 1), (1.34, 1), (1.39, 0.12), (1.46, 0.9), (2.3, 0)])
+    for at in (0.67, 1.37):
+        add(out, knock([180, 420, 990], 0.018, r, 0.8), 0.45, at)
+    return finish(reverb(out, 0.12, tail=0.2), 0.7, limit=1.3)
+
+
+def cityBang(r):  # Fehlzuendungen: ein satter Knall, danach zwei bis drei kleinere aus dem Rohr
+    out = [0.0] * int(0.8 * SR)
+    for at, loud in ((0.0, 1), (0.13, 0.55), (0.21, 0.7), (0.36, 0.35)):
+        add(out, burst(0.09, r, 2600, 260, 0.7, [(0, 1), (0.012, 0.7), (0.09, 0)]), 1.1 * loud, at)
+        add(out, knock([74, 131, 236], 0.045, r, 0.6), 0.9 * loud, at)
+        add(out, burst(0.12, r, 520, 330, 6, [(0, 0.8), (0.12, 0)]), 0.6 * loud, at + 0.008)
+    return finish(reverb(out, 0.18, tail=0.25), 0.82, limit=1.6)
+
+
+def cityEngine(r):  # Schleife: gleichmaessig schnurrender Motor
+    return level(looped(svf(sport(r, 2.6, [(0, 92), (2.6, 92)], [(0, 1), (2.6, 1)]), 40, 0.7, "hp"), 2.2), 0.5)
+
+
+def citySqueal(r):  # Vollbremsung: Reifen kreischen auf, werden tiefer und reissen ab
+    out = [0.0] * int(1.05 * SR)
+    add(out, squeal(r, 1.0, [(0, 1420), (0.12, 1560), (0.8, 1180), (1.0, 900)], [(0, 0), (0.03, 1), (0.75, 0.85), (1.0, 0)]), 1)
+    add(out, burst(1.0, r, 760, 420, 1.0, [(0, 0), (0.05, 1), (0.8, 0.7), (1.0, 0)]), 0.4)
+    return finish(reverb(out, 0.12, tail=0.1), 0.72, limit=1.3)
+
+
+def cityRotor(r):  # Schleife: Hubschrauber, 12 Blattschlaege je Sekunde und das Pfeifen der Turbine
+    dur, more = 2.0, 0.25
+    n = int((dur + more) * SR)
+    air, whine = svf(noise(n, r), 380, 0.8, "bp"), svf(noise(n, r), 2900, 9, "bp")
+    out = [0.0] * n
+    for i in range(n):
+        t = i / SR
+        q = (12 * t) % 1
+        blow = math.exp(-q * 7) * min(1, q * 60)
+        out[i] = 1.5 * blow * math.sin(TAU * 58 * q / 12) + (0.25 + 1.4 * blow) * air[i] + 0.16 * whine[i] + 0.05 * math.sin(TAU * 1210 * t)
+    return level(looped(out, dur, more), 0.6)
+
+
+def cityZep(r):  # Schleife: zwei traege Propeller, ganz leicht gegeneinander verstimmt
+    dur, more = 4.0, 0.4
+    n = int((dur + more) * SR)
+    air = svf(noise(n, r), 260, 0.7, "bp")
+    out = [0.0] * n
+    for i in range(n):
+        t = i / SR
+        a, b = math.sin(TAU * 44 * t), math.sin(TAU * 44.5 * t)
+        out[i] = 0.5 * (a + b) + 0.2 * (math.sin(TAU * 88 * t) + math.sin(TAU * 89 * t)) + 0.5 * air[i] * (0.7 + 0.3 * math.sin(TAU * 11 * t))
+    return level(looped(out, dur, more), 0.5)
+
+
+def cityAmbience(r):  # Schleife: Boulevard mit Stimmengewirr, fernem Verkehr, Brunnen, Glaesern und Absaetzen
+    dur, more = 16.0, 2.0
+    n = int((dur + more) * SR)
+    out = [v * 0.5 for v in mul(svf(noise(n, r), 210, 0.7, "lp"), wander(n, r, 1.6, 0.5, 1))]
+    for k in range(10):  # Gespraeche: Silben aus gefiltertem Rauschen und Brummen, unverstaendlich
+        at = r.uniform(0, 1.5)
+        while at < dur + more - 0.5:
+            syllable, low = r.uniform(0.09, 0.2), r.uniform(110, 230)
+            add(out, voice(syllable, [(0, low), (syllable, low * r.uniform(0.85, 1.15))],
+                           [(r.uniform(350, 700), r.uniform(350, 700), 5, 1), (r.uniform(1000, 1900), r.uniform(1000, 1900), 7, 0.5)],
+                           [(0, 0), (0.03, 1), (syllable, 0)], r), r.uniform(0.03, 0.09), at)
+            at += syllable * r.uniform(1.0, 1.7) + (r.uniform(0.6, 2.2) if r.random() < 0.14 else 0)
+    add(out, grains(n, r, 260, 900, 4200, (0.002, 0.006)), 0.05)
+    for _ in range(9):
+        add(out, bell([r.uniform(2300, 3600), r.uniform(4200, 5600)], 0.06, r), r.uniform(0.02, 0.05), r.uniform(0.5, dur))
+    for walk in range(4):  # Absaetze auf Marmor
+        at, pace = r.uniform(0, dur - 3), r.uniform(0.42, 0.56)
+        for k in range(6):
+            add(out, knock([1250, 2300], 0.006, r, 0.8), 0.05, at + k * pace)
+    return level(looped(reverb(out, 0.25, 0.8), dur, more), 0.5)
+
+
+def tunerNoise(r):  # Schleife: Senderrauschen mit wanderndem Pfeifen
+    dur, more = 3.0, 0.3
+    n = int((dur + more) * SR)
+    out = svf(noise(n, r), wander(n, r, 0.35, 1500, 2600), 0.9, "bp")
+    add(out, grains(n, r, 60, 1500, 5000, (0.0006, 0.002)), 0.7)
+    return level(looped(svf(out, 320, 0.7, "hp"), dur, more), 0.5)
+
+
+def tunerTurn(r):  # Drehen am Regler: feine Rasten, Ueberlagerungspfeifen und Fetzen fremder Sender
+    dur = 1.3
+    n = int(dur * SR)
+    out = mul(svf(noise(n, r), curve([(0, 1300), (0.5, 3100), (0.9, 1500), (dur, 2300)], n), 1.4, "bp"), curve([(0, 0), (0.05, 0.8), (1.1, 0.8), (dur, 0)], n))
+    for at, long, a, b in ((0.08, 0.3, 2500, 420), (0.44, 0.28, 380, 2100), (0.86, 0.32, 1900, 260)):
+        add(out, sweep(long, [(0, a), (long, b)], [(0, 0), (0.04, 1), (long, 0)], (1, 0.25)), 0.4, at)
+    for at in (0.3, 0.7):
+        add(out, voice(0.14, [(0, 170), (0.14, 150)], [(600, 480, 5, 1), (1500, 1700, 7, 0.6)], [(0, 0), (0.03, 1), (0.14, 0)], r), 0.5, at)
+    for k in range(13):
+        add(out, knock([2600, 4300], 0.003, r, 0.9), 0.28, 0.04 + 0.09 * k)
+    return finish(out, 0.6, fade=0.02)
+
+
+def tunerBeep(r):  # Funksignal: Morsezeichen, Rauschsperre schliesst hoerbar
+    out = burst(1.25, r, 1900, 1900, 0.8, [(0, 0), (0.02, 0.5), (1.1, 0.5), (1.14, 1), (1.25, 0)])
+    at = 0.08
+    for long in (0.06, 0.18, 0.06, 0.18, 0.18):
+        add(out, sweep(long, [(0, 880), (long, 880)], [(0, 0), (0.006, 1), (long - 0.006, 1), (long, 0)], (1, 0.12)), 0.8, at)
+        at += long + 0.06
+    return finish(out, 0.55, fade=0.015)
+
+
+def announcer(r, low, melody):
+    """Radiosprecher: betonte Silben durch einen kleinen Lautsprecher, bewusst unverstaendlich, den Text zeigt das Spiel."""
+    vowels = ((730, 1090), (270, 2290), (530, 1840), (570, 840), (300, 870), (440, 1020))
+    out, at = [0.0] * int(4.4 * SR), 0.05
+    k = 0
+    while at < 3.9:
+        long = r.uniform(0.1, 0.19) * (1.5 if k % 7 == 6 else 1)
+        a, b = vowels[r.randrange(6)], vowels[r.randrange(6)]
+        hz = low * melody[k % len(melody)]
+        add(out, voice(long, [(0, hz * 1.04), (long, hz * 0.95)], [(a[0], b[0], 6, 1), (a[1], b[1], 9, 0.7), (2700, 2600, 8, 0.3)],
+                       [(0, 0), (0.025, 1), (long * 0.7, 0.8), (long, 0)], r, 0.1, 0.08), 1, at)
+        if r.random() < 0.45:
+            add(out, burst(0.05, r, 4200, 3300, 1.2, [(0, 0), (0.01, 1), (0.05, 0)]), 0.35, at - 0.03)
+        at += long * 0.93 + (0.3 if k % 7 == 6 else 0.015)
+        k += 1
+    out = svf(svf(out, 330, 0.8, "hp"), 3300, 0.8)  # kleiner Lautsprecher
+    return finish([math.tanh(2 * v) for v in out], 0.6, fade=0.02)
+
+
+def tunerVoice0(r):  # Boersenbericht, sachlich und schnell
+    return announcer(r, 118, (1, 1.12, 1.06, 1.2, 1, 0.94, 0.86))
+
+
+def tunerVoice1(r):  # Werbung, hell und ueberschwaenglich
+    return announcer(r, 205, (1, 1.25, 1.1, 1.4, 1.2, 1.05, 1.32))
+
+
+def tunerVoice2(r):  # Verkehrsfunk, tief und entspannt
+    return announcer(r, 96, (1.1, 1, 1.05, 0.95, 1.02, 0.9, 0.82))
+
+
+CITY_SOUNDS = [cityRev, cityPass, cityShift, cityBang, cityEngine, citySqueal, cityRotor, cityZep, cityAmbience,
+               tunerNoise, tunerTurn, tunerBeep, tunerVoice0, tunerVoice1, tunerVoice2]
+
+
 def measure(path):
     """Spitze, Lautheit, Gleichanteil, Sprung am Schleifenpunkt im Verhaeltnis zum ueblichen Schritt, Klangschwerpunkt."""
     with wave.open(path) as w:
@@ -3910,7 +4092,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS + CELL_SOUNDS + RESCUE_SOUNDS + HOLO_SOUNDS + CINE_SOUNDS + EDIT_SOUNDS] + list(LEAF_STEPS)
+        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS + CELL_SOUNDS + RESCUE_SOUNDS + HOLO_SOUNDS + CINE_SOUNDS + EDIT_SOUNDS + CITY_SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

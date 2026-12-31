@@ -7,7 +7,7 @@ beschreibung: Regler, Schaltflächen, Texte
 
 # Debug-Menü · alle Punkte
 
-**31.12.2026 · 133 Seiten, 2775 Regler in 16 Überpunkten.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
+**31.12.2026 · 143 Seiten, 2907 Regler in 16 Überpunkten.** Die Namen im Menü sind englisch, die Beschreibungen hier deutsch. Bereich und Vorgabe stammen aus dem Quellstand.
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
@@ -43,7 +43,7 @@ Die Liste am linken Rand zeigt 16 Überpunkte. Ein Überpunkt klappt mit A oder 
 | Figure | Figur, Fähigkeiten, Kampf, Gang, Gesten und Haltungen | Player, Character, Skills, Combat, Actions, Footwork, Gestures, Tool poses, Ruin poses, Head Landing, Traveler Outfit |
 | Items | Ausrüstung, Respawnkanister, Schilde, Atmungskanister, Kochtopf | Gear, Respawn Item, Troll / Shield, Turtle Shield, Turtle Spray, Jewel on Pack, Rope on Pack, Breathing Canisters, Cook Pot, Tools XYZ |
 | Motorcycle | Motorrad auf Schrottplatz und Highway, Fahrphysik, Sitzhaltung, Sitzhöhe je Zustand, Kamera | Yard Bike, Bike Physics, Rider Pose, Rider Height, Bike Camera |
-| Vehicles and city | Highway und Stadt, lebende Autos, ihr Alltag, Luxusfahrzeuge | Highway, Living Cars, Car Life, Snobs, Rich and Poor, Motor poses |
+| Vehicles and city | Highway und Stadt, Stadtleben mit Klang, Radio, Luftverkehr und Bremsen, lebende Autos, ihr Alltag, Luxusfahrzeuge | Highway, City Look, City Sounds, City Radio, City Air, Hard Braking, Living Cars, Car Life, Snobs, Rich and Poor, Motor poses |
 | Scrapyard | Schrottplatz mit Zaun, Dampf und Regen, Kran, Haken, Reifenplanet | Car Planet, Scrapyard, Yard Fence, Yard Scrap, Yard Steam, Yard Wake, Yard Play, Crane Rescue, Tow Hook, Tyre Planet |
 | Camera | Spielkamera und Einstellungen der Szenen | Camera, Cinema, Cam Strike, Cam Rescue, Cam Slide, Cam Radio, Cam Jewel, Cam Spell, Cam Flight, Cam Planet |
 | Weather and time | Tag und Nacht, Wetter, Klima, Himmel, Wettereffekte | Day / night, Weather, Climate, Sky, FX Weather |
@@ -997,6 +997,115 @@ Lebendige Schrottautos und bettelnde Fahrzeuge.
 | Sad cars look at the ground | 0 bis 1 × | 1 |
 | Quiet joy: rocking | 0 bis 4 ° | 1,2 |
 | Quiet joy: blinking | 0 bis 2 × | 1 |
+
+### City Look
+
+Straßenmobiliar, Laternen und Geräuschkulisse der Stadt.
+
+**Schaltflächen:** Test ambience.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Street detail layers | Lagen Straßenmobiliar aus der Nähe, 0 = keine; im sparsamen Modus höchstens 1 | 0 bis 3 | 3 |
+| Street lamps: brightness | Helligkeit der Laternen | 0 bis 2 x | 0,8 |
+| Street lamps: glow size | Größe des Lichtscheins | 0,2 bis 5 m | 1,5 |
+| Street lamps: red | Farbe: Rot | 0 bis 1 | 1 |
+| Street lamps: green | Farbe: Grün | 0 bis 1 | 0,8 |
+| Street lamps: blue | Farbe: Blau | 0 bis 1 | 0,5 |
+| Street lamps glow up to | So weit leuchten Laternen | 0 bis 200 m | 80 |
+| City ambience volume | Stimmengewirr, Brunnen, ferner Verkehr | 0 bis 1,5 x | 0,35 |
+
+### City Sounds
+
+Motoren, Vorbeifahrt, Gangwechsel und Fehlzündungen, jeweils am Fahrzeug. Nur in der Stadt zu hören. Ohne Blitzlicht-Option knallt es mit Rauch, aber ohne Flamme.
+
+**Schaltflächen:** Test engine, revving, passing by, gear change, backfire (dazu knallt der nächste Wagen).
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Car noises every | Abstand der Fahrzeuggeräusche | 1 bis 40 s | 5 |
+| Heard within | Hörweite | 5 bis 120 m | 40 |
+| Car noises at once | Gleichzeitige Fahrzeuggeräusche | 1 bis 8 | 5 |
+| Engine: volume | Motoren der zwei nächsten Wagen: Lautstärke | 0 bis 1 x | 0,16 |
+| Engine: pitch | Motoren: Tonhöhe | 0,5 bis 2 x | 1 |
+| Revving: volume | Hochdrehen: Lautstärke | 0 bis 1,5 x | 0,5 |
+| Revving: pitch | Hochdrehen: Tonhöhe | 0,5 bis 2 x | 1 |
+| Passing by: volume | Vorbeifahrt: Lautstärke | 0 bis 1,5 x | 0,5 |
+| Passing by: pitch | Vorbeifahrt: Tonhöhe | 0,5 bis 2 x | 1 |
+| Passing by: distance | Vorbeifahrt zählt ab dieser Nähe | 3 bis 25 m | 9 |
+| Gear change: volume | Gangwechsel: Lautstärke | 0 bis 1,5 x | 0,45 |
+| Gear change: pitch | Gangwechsel: Tonhöhe | 0,5 bis 2 x | 1 |
+| Backfire: volume | Fehlzündung: Lautstärke | 0 bis 1,5 x | 0,6 |
+| Backfire: pitch | Fehlzündung: Tonhöhe | 0,5 bis 2 x | 1 |
+| Backfire: share of the noises | Anteil der Fehlzündungen | 0 bis 1 x | 0,3 |
+| Backfire: flame length | Länge der Flamme, 0 = keine | 0 bis 3 m | 1 |
+| Backfire: flame lasts | Dauer der Flamme | 0,05 bis 2 s | 0,45 |
+| Backfire: smoke size | Größe des Rauchstoßes | 0 bis 3 x | 1 |
+
+### City Radio
+
+Radios auf den Dächern und an der Benzinbar. Texte: Seite Texts, Gruppe Feedback, `radio.0` bis `radio.5`.
+
+**Schaltflächen:** Change station, Test tuning, static, signal, news, advert, traffic.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Cars with a radio | Wagen mit Radio auf dem Dach | 0 bis 11 | 5 |
+| Radio size | Größe der Radios | 0,5 bis 4 x | 1,7 |
+| Radio volume | Sprecher, Regler und Signale | 0 bis 1,5 x | 0,4 |
+| Static volume | Rauschen | 0 bis 1 x | 0,1 |
+| Speaker at most, share of the city music | Sprecher höchstens so laut wie dieser Anteil der Stadtmusik | 0,1 bis 2 x | 0,8 |
+| Radio heard within | Hörweite | 5 bis 80 m | 26 |
+| Station changes every | Senderwechsel | 6 bis 90 s | 16 |
+| Turning the dial takes | Dauer des Drehens | 0,3 bis 4 s | 1,3 |
+| Radio signals every | Abstand der Funksignale | 2 bis 60 s | 9 |
+| Subtitles within | Untertitel bis zu dieser Entfernung, 0 = aus | 0 bis 40 m | 14 |
+
+### City Air
+
+Hubschrauber und Zeppelin. Gerufene bleiben 60 s, auch bei Anzahl 0.
+
+**Schaltflächen:** Call police, Call news, Call zeppelin, Test rotor, Test zeppelin.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Police helicopters | Anzahl Polizeihubschrauber | 0 bis 3 | 1 |
+| News helicopters | Anzahl Nachrichtenhubschrauber | 0 bis 3 | 1 |
+| Zeppelin | Zeppelin | 0 bis 1 | 1 |
+| Police: height | Höhe Polizei | 36 bis 110 m | 36 |
+| News: height | Höhe Nachrichten, mindestens 6 m über der Polizei | 36 bis 110 m | 45 |
+| Zeppelin: height | Höhe Zeppelin, mindestens 10 m über den Nachrichten | 42 bis 120 m | 58 |
+| Police: speed | Tempo Polizei | 0 bis 30 m/s | 11 |
+| News: speed | Tempo Nachrichten | 0 bis 30 m/s | 8 |
+| Zeppelin: speed | Tempo Zeppelin | 0 bis 15 m/s | 4 |
+| Wide ring above the towers | 0 = Oval über der Allee, 1 = weiter Ring, dann immer ab 78 m | 0 bis 1 | 0 |
+| Rotor speed | Drehtempo der Rotoren | 0 bis 2500 °/s | 1100 |
+| Searchlight | Suchscheinwerfer | 0 bis 2 x | 1 |
+| Blue and position lights | Blaulicht und Positionslichter, blinken nur mit Blitzlicht-Option | 0 bis 2 x | 1 |
+| Aircraft volume | Lautstärke | 0 bis 1,5 x | 0,5 |
+| Aircraft heard within | Hörweite | 20 bis 200 m | 85 |
+| Zeppelin: advert changes every | Wechsel der Werbung | 1 bis 60 s | 7 |
+
+### Hard Braking
+
+Quietschen, Qualm, Krümel und Spuren, beim Motorrad auf Schrottplatz, Highway und in der Stadt sowie bei den Stadtwagen.
+
+**Schaltflächen:** Test squeal, Car shows off now.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Hard braking from | Ab dieser Verzögerung gilt Bremsen als stark | 1 bis 12 m/s² | 7 |
+| Only faster than | Nur oberhalb dieses Tempos | 1 bis 20 m/s | 4 |
+| City cars brake with up to | Stärkste Bremsung der Stadtwagen | 4 bis 20 m/s² | 11 |
+| A city car shows off every | So oft sprintet ein Wagen und bremst voll | 4 bis 120 s | 16 |
+| Tyre smoke: amount | Qualmmenge | 0 bis 2 x | 1 |
+| Tyre smoke: size | Größe der Wolken | 0,2 bis 3 x | 1 |
+| Tyre smoke: lasts | Dauer der Wolken | 0,3 bis 5 s | 1,6 |
+| Rubber crumbs | Gummikrümel | 0 bis 3 x | 1 |
+| Skid marks: longest | Längste Spur je Bremsung | 0 bis 60 m | 25 |
+| Skid marks: last | Lebenszeit der Spur | 2 bis 90 s | 18 |
+| Squeal: volume | Quietschen: Lautstärke | 0 bis 1,5 x | 0,55 |
+| Squeal: pitch | Quietschen: Tonhöhe | 0,5 bis 2 x | 1 |
 
 ### Car Life
 
@@ -4320,6 +4429,12 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Freezing (voice) | Frieren | `feedback.cold` | I'm freezing! |
 | Too hot (voice) | Überhitzung | `feedback.hot` | It's way too hot here! |
 | Fully healed (voice) | Vollständig geheilt | `feedback.healed` | I'm feeling great again! |
+| City radio | Radiosprecher in der Stadt | `radio.0` | Gold is up, rust is down. Have a shiny day. |
+| City radio | Radiosprecher in der Stadt | `radio.1` | Chrome by Auteur. If you have to ask, keep driving. |
+| City radio | Radiosprecher in der Stadt | `radio.2` | The boulevard is flowing. Nobody here is in a hurry. |
+| City radio | Radiosprecher in der Stadt | `radio.3` | Breaking news: a parking spot just sold for nine million. |
+| City radio | Radiosprecher in der Stadt | `radio.4` | Tonight on the sky deck: tyre tasting. Black tie only. |
+| City radio | Radiosprecher in der Stadt | `radio.5` | Visitors, please admire the towers from the right lane. |
 | Nightfall (voice) | Es wird Nacht | `feedback.dusk` | It's getting dark. The animals are waking up. |
 | Morning (voice) | Es wird Morgen | `feedback.dawn` | The sun is back. That feels better. |
 | Rope found (voice) | Seil gefunden | `feedback.rope` | This will come in handy. |

@@ -64,11 +64,11 @@ public sealed partial class Fernlicht
     Vector2 BikeInCity => new Vector2(bikeAt.x - cfg.bikeSpotX, bikeAt.z - CityZ) / CityScale;
 
     /// <summary>Rundfahrt auf dem Boulevard: rechts hinein, hinten wenden, links zurück.</summary>
-    (Vector2 at, float turn) Parade(float way)
+    static (Vector2 at, float turn) Parade(float way) => Oval(way, 7, 20, 150);
+
+    /// <summary>Oval gegen den Uhrzeigersinn: Halbkreise mit dem Radius Lane um (0, From) und (0, To).</summary>
+    static (Vector2 at, float turn) Oval(float way, float Lane, float From, float To)
     {
-        const float Lane = 7,
-            From = 20,
-            To = 150;
         float straight = To - From,
             bend = Mathf.PI * Lane,
             s = Mathf.Repeat(way, 2 * straight + 2 * bend);
@@ -147,6 +147,7 @@ public sealed partial class Fernlicht
         System.Array.Clear(cityOpen, 0, cityOpen.Length);
         for (int i = 0; i < paradeAt.Length; i++)
             paradeAt[i] = ParadeLength * i / paradeAt.Length;
+        ResetCityLife();
     }
 
     /// <summary>Ein Schritt in der Stadt: freie Fahrt, Stationen und Verkehr.</summary>
@@ -182,6 +183,7 @@ public sealed partial class Fernlicht
         TickPlanet(me, dt);
         TickErrands(dt);
         TickSnobs(dt);
+        TickCityLife(dt);
         for (int i = 0; i < cityOpen.Length; i++)
         {
             bool near = (CityStations[i] - me).sqrMagnitude < cfg.cityOpenAt * cfg.cityOpenAt;
@@ -196,9 +198,8 @@ public sealed partial class Fernlicht
             Vector2 gap = me - at,
                 ahead = new Vector2(Sin(turn * Mathf.Deg2Rad), Cos(turn * Mathf.Deg2Rad));
             float front = Vector2.Dot(gap, ahead);
-            // Höflich: Steht das Motorrad davor, wartet der Wagen
-            if (!(front > 0 && front < 7 && Abs(gap.x * ahead.y - gap.y * ahead.x) < 2.2f))
-                paradeAt[i] += cfg.cityParadePace * dt;
+            // Höflich: Steht das Motorrad davor, bremst der Wagen und wartet
+            DriveParade(i, front, Abs(gap.x * ahead.y - gap.y * ahead.x), dt);
             paradeGreet[i] -= dt;
             if (paradeGreet[i] <= 0 && gap.sqrMagnitude < 90)
             {
@@ -219,13 +220,18 @@ public sealed partial class Fernlicht
     void CityPiece(string id, Vector3 floor, float a, float c, float high, float turn, float scale = 1) =>
         ExtraPiece(id, floor + CitySpot(a, c, high), Quaternion.Euler(0, turn, 0), Vector3.one * (scale * CityScale));
 
-    void CityCar(string model, Vector3 floor, float a, float c, float high, float turn, int seed)
+    /// <summary>Zeichnet ein Fahrzeug der Stadt. car: Nummer in StreetCar, dann mit Auspuff und Radio.</summary>
+    void CityCar(string model, Vector3 floor, float a, float c, float high, float turn, int seed, int car = -1)
     {
         Vector3 at = floor + CitySpot(a, c, high);
         if (!InView(at.x, at.z, 5) || !meshes.ContainsKey(model))
             return;
         Vector3 bike_ = floor + bikeAt + Vector3.up;
-        DrawLiveCar(model, at, turn, 1, seed, (bike_ - at).sqrMagnitude < 300 ? bike_ : at + Quaternion.Euler(0, turn, 0) * new Vector3(0, 1, 12));
+        Matrix4x4 body = DrawLiveCar(model, at, turn, 1, seed, (bike_ - at).sqrMagnitude < 300 ? bike_ : at + Quaternion.Euler(0, turn, 0) * new Vector3(0, 1, 12));
+        if (car < 0)
+            return;
+        DrawExhaust(car, body, model);
+        DrawRoofRadio(car, body, model);
     }
 
     void DrawCity(Vector3 floor, float eye)
@@ -242,8 +248,10 @@ public sealed partial class Fernlicht
         else
             ExtraPiece("erCityLand", gate, Quaternion.identity, Vector3.one * CityScale);
         ExtraPiece(away > cfg.carDetail * 2 ? "cityCore~" : "cityCore", gate, Quaternion.identity, Vector3.one * CityScale);
+        DrawCityAir(floor);
         if (away > cfg.carDetail * 2)
             return;
+        DrawCityLook(floor);
         DrawCityGate(floor);
         DrawCityWash(floor);
         DrawCityFuel(floor);
@@ -388,7 +396,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < ParadeCount; i++)
         {
             var (at, turn) = Parade(paradeAt[i]);
-            CityCar(ParadeCars[i], floor, at.x, at.y, 0, turn, 250 + i);
+            CityCar(ParadeCars[i], floor, at.x, at.y, 0, turn, 250 + i, i);
             Vector3 fwd = Quaternion.Euler(0, turn, 0) * Vector3.forward,
                 mid = floor + CitySpot(at.x, at.y, .8f);
             // Lichthupe zum Gruß

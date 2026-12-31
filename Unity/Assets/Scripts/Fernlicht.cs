@@ -326,6 +326,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
         MixTunes(dt);
         MixYardWeather(dt);
+        MixCityLife(dt); // World/Fernlicht.CityLife.cs
         // Im Figureneditor klingt die Abenteurer-Musik, sonst die Biom-Musik
         bool editing = characterEditorOpen && !TunesRule;
         float level = (state == StatePaused ? .19f : .386f);
@@ -508,6 +509,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "TouchModels", // Zeigehand und Monitor für das Hologramm-Menü, eigene Namen
                 "StingModels", // Biene ohne Stachel, Greifhaken, Seil am Rückengerät
                 "ErrandModels", // Alltag der Fahrzeuge, Topf und Feuer, Butter, Reifenplanet
+                "CityLifeModels", // Straßenmobiliar, Bremsqualm, Auspuffflamme, Radio und Luftverkehr der Stadt
             }
         )
         {

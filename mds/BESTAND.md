@@ -360,6 +360,10 @@ Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Die Stadt ist h
 |---|---|
 | `World/CarErrands` | Alltag der Fahrzeuge: Rundfahrt, fünf Ziele, Flugzeug |
 | `World/Snobs` | arrogante Luxuswagen |
+| `World/CityLife` | Straßenmobiliar, Laternen, Motoren, Fehlzündungen mit Flamme, Tonquellen der Stadt |
+| `World/HardBraking` | Bremsspuren, Qualm, Krümel, Quietschen; Stadtwagen bremsen mit Verzögerung |
+| `World/CityAir` | Hubschrauber und Zeppelin auf zwei Routen |
+| `Audio/CityRadio` | Radios mit Senderwechsel und Untertiteln |
 | `World/IglooPot` | Reiben, Funken, Feuer, Luke, Fisch |
 | `World/LavaCourse` | Boden und Geländer der Lavabahn, Verbrennung |
 | `Story/CourtStrikes` | Froschsprünge, Gitarrenhieb, Uppercut |
@@ -373,6 +377,7 @@ Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Die Stadt ist h
 | `Rendering/NoseBubbles` | CO₂-Bläschen vom Kanister in die Nase |
 | `Debug/PlayTime` | Spielzeit ab dem Aufschlag |
 | `Blender/build_errands.py` | `ErrandModels.bytes` |
+| `Blender/build_city_life.py` | `CityLifeModels.bytes` |
 
 Hinkepose (`LimpLegs`) gilt nicht auf dem Motorradsattel; sie überschrieb dort die Sitzbeine.
 

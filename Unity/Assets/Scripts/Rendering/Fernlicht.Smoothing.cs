@@ -36,7 +36,8 @@ public sealed partial class Fernlicht
             friend, // Inuit auf dem Schrottplatz
             riderA, // Haltung auf dem Motorrad: Schräglage der Körper, Sitzhöhen
             riderB, // Fuß am Boden, Schieben samt Weg
-            riderC; // Aufsprung, Lenker, Gas
+            riderC, // Aufsprung, Lenker, Gas
+            air; // Weg der Luftfahrzeuge über der Stadt
         public float friendDir;
     }
 
@@ -79,6 +80,7 @@ public sealed partial class Fernlicht
             riderA = new Vector3(riderLean, riderHeight, friendHeight),
             riderB = new Vector3(idleNow, pushNow, pushWay),
             riderC = new Vector3(mountClock, bikeSteerNow, bikeGas),
+            air = airWay,
         };
 
     /// <summary>Merkt sich den Stand vor einem Simulationsschritt.</summary>
@@ -216,6 +218,7 @@ public sealed partial class Fernlicht
         (riderLean, riderHeight, friendHeight) = (pose.x, pose.y, pose.z);
         (idleNow, pushNow, pushWay) = (legs.x, legs.y, legs.z);
         (mountClock, bikeSteerNow, bikeGas) = (drive.x, drive.y, drive.z);
+        airWay = Between(a.air, b.air, part);
         stepShown = ReadMoment();
         foreach (Animal e in creatures)
             BlendAnimal(e, part);
@@ -290,6 +293,7 @@ public sealed partial class Fernlicht
         Back(ref mountClock, s.riderC.x, n.riderC.x);
         Back(ref bikeSteerNow, s.riderC.y, n.riderC.y);
         Back(ref bikeGas, s.riderC.z, n.riderC.z);
+        Back(ref airWay, s.air, n.air);
         foreach (Animal e in creatures)
             RestoreAnimal(e);
         foreach (Animal bird in birds)

@@ -160,7 +160,7 @@ public sealed partial class Fernlicht
     /// Spielt einen Klang an einem Ort der Welt. Richtung, Entfernung und Dämpfung ergeben sich von selbst,
     /// volume ist die Lautstärke aus nächster Nähe.
     /// </summary>
-    void SoundAt(string id, float volume, float a, float b, float c)
+    void SoundAt(string id, float volume, float a, float b, float c, float pitch = 1)
     {
         if (!clips.TryGetValue(id, out AudioClip clip))
             return;
@@ -187,7 +187,7 @@ public sealed partial class Fernlicht
         voice.Stop();
         voice.transform.position = place;
         voice.clip = clip;
-        voice.pitch = Random.Range(.93f, 1.07f);
+        voice.pitch = pitch * Random.Range(.93f, 1.07f);
         voiceMuffle[chosen].cutoffFrequency = Mathf.Lerp(
             16000,
             1700,

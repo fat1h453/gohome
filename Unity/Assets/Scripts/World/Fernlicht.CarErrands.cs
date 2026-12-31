@@ -70,7 +70,9 @@ public sealed partial class Fernlicht
         public int phase; // 0 = Spur, 1 = hin, 2 = bleibt, 3 = zurück
         public int leg;
         public float stay, held, chat, talking;
-        public bool lifting;
+        public float pace; // Tempo (m/s)
+        public float flair; // s, die der Wagen noch sprintet, siehe World/Fernlicht.HardBraking.cs
+        public bool lifting, skids;
     }
 
     readonly List<Errand> errands = new List<Errand>();
@@ -119,7 +121,7 @@ public sealed partial class Fernlicht
         errands.Clear();
         for (int i = 0; i < 5; i++)
         {
-            var e = new Errand { model = RichCars[i % 3], round = LaneRound * i / 5, chat = 2 + i };
+            var e = new Errand { model = RichCars[i % 3], round = LaneRound * i / 5, chat = 2 + i, pace = cfg.errandDrive };
             (e.at, e.turn) = Lane(e.round);
             errands.Add(e);
         }
@@ -215,6 +217,7 @@ public sealed partial class Fernlicht
         e.lifting = false;
         if (e.phase == 2)
         {
+            e.pace = 0;
             e.stay -= dt;
             if (e.stay <= 0)
                 (e.phase, e.leg) = (3, 0);
@@ -224,10 +227,7 @@ public sealed partial class Fernlicht
         {
             var (_, facing) = Lane(e.round);
             Vector3 way = Quaternion.Euler(0, facing, 0) * Vector3.forward;
-            if (ErrandBlocked(e, e.at, way) && (e.held += dt) < 6)
-                return;
-            e.held = 0;
-            float step = cfg.errandDrive * dt;
+            float step = DriveErrand(e, index, way, dt);
             if (e.goal < 0)
                 e.goal = PickGoal();
             if (e.goal >= 0 && Mathf.Repeat(GoalTurnOff(e.goal) - e.round, LaneRound) <= step)
@@ -235,6 +235,7 @@ public sealed partial class Fernlicht
                 e.round = GoalTurnOff(e.goal);
                 (e.at, e.turn) = Lane(e.round);
                 (e.phase, e.leg) = (1, 0);
+                (e.flair, e.skids) = (0, false);
                 return;
             }
             e.round = Mathf.Repeat(e.round + step, LaneRound);
@@ -250,12 +251,16 @@ public sealed partial class Fernlicht
         {
             Vector3 way = new Vector3(left.x, 0, left.z) / flat;
             if (ErrandBlocked(e, e.at, way) && (e.held += dt) < 4)
+            {
+                e.pace = 0;
                 return;
+            }
             e.held = 0;
             float face = Atan2(way.x, way.z) * Mathf.Rad2Deg + (leg.back ? 180 : 0);
             e.turn = Mathf.MoveTowardsAngle(e.turn, face, 260 * dt);
         }
         float pace = e.lifting ? cfg.errandLift : cfg.errandDrive * (leg.back || path.Length > 1 ? .6f : .8f);
+        e.pace = e.lifting ? 0 : pace;
         e.at = Vector3.MoveTowards(e.at, leg.to, pace * dt);
         if (e.lifting && Whole(clock * 2) != Whole((clock - dt) * 2))
             ErrandSound("carHum", cfg.errandSounds, e.at, 1);
@@ -300,6 +305,7 @@ public sealed partial class Fernlicht
         CityPiece("erGarage", floor, -10.6f, 59.4f, 0, -90);
         CityPiece("erVilla", floor, 22, 108, 0, -90);
         CityPiece("erFuelBar", floor, -16, 148, 0, 90);
+        DrawRadio(Matrix4x4.TRS(floor + CitySpot(-16.17f, 148, 1.51f), Quaternion.Euler(0, 180, 0), Vector3.one * (cfg.radioSize * CityScale)));
         CityPiece("erLiftFoot", floor, 33.2f, 124.6f, 0, -90);
         CityPiece("erLiftSeg", floor, 33.2f, 124.6f, 0, -90);
         CityPiece("erLiftSeg", floor, 33.2f, 124.6f, 3.3f, -90);
@@ -343,7 +349,9 @@ public sealed partial class Fernlicht
                 if (k != i && far < nearest)
                     (nearest, look) = (far, ErrandWorld(errands[k].at) + Vector3.up);
             }
-            DrawLiveCar(e.model, at, e.turn, 1, 400 + i, look, .03f * talk, nose + slope);
+            Matrix4x4 body = DrawLiveCar(e.model, at, e.turn, 1, 400 + i, look, .03f * talk, nose + slope);
+            DrawExhaust(6 + i, body, e.model);
+            DrawRoofRadio(6 + i, body, e.model);
             if (e.talking > 0)
                 for (int k = 0; k < 3; k++)
                     DrawGlow(at + new Vector3(.35f * (k - 1), 2.2f + .2f * Sin(clock * 6 + k * 2), 0), .22f, .5f * Sat(e.talking * 2), new Color(.7f, .9f, 1));

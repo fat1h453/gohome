@@ -161,6 +161,13 @@ public sealed partial class Fernlicht
             case "Car Life":
                 DrawErrandTools();
                 break;
+            case "City Look":
+            case "City Sounds":
+            case "City Radio":
+            case "City Air":
+            case "Hard Braking":
+                DrawCityHead(page);
+                break;
             case "Cook Pot":
                 if (GridButton(0, "Cook the fish now", false))
                     CookFish();

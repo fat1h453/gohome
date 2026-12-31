@@ -45,7 +45,20 @@ public sealed partial class Fernlicht
         ("Motorcycle", new[] { "Yard Bike", "Bike Physics", "Rider Pose", "Rider Height", "Bike Camera" }),
         (
             "Vehicles and city",
-            new[] { "Highway", "Living Cars", "Car Life", "Snobs", "Rich and Poor", "Motor poses" }
+            new[]
+            {
+                "Highway",
+                "City Look",
+                "City Sounds",
+                "City Radio",
+                "City Air",
+                "Hard Braking",
+                "Living Cars",
+                "Car Life",
+                "Snobs",
+                "Rich and Poor",
+                "Motor poses",
+            }
         ),
         (
             "Scrapyard",

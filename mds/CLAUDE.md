@@ -6,14 +6,13 @@ Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle 
 
 Branch `KD-KI-Entwickler`, committet, nicht gepusht. Der Stand kompiliert.
 
-**Fertig** (Prüfungen laut Agentenberichten bestanden, Einzelheiten in [[BUGFIXES]]): [[KI-PLAN]] 01 bis 04, 06 bis 23, 30 bis 33.
+**Fertig** (Prüfungen laut Agentenberichten bestanden, Einzelheiten in [[BUGFIXES]]): [[KI-PLAN]] 01 bis 04, 06 bis 23, 25 bis 33.
 
 **Offen:**
 
 1. **24** Cozy Sequenzen ab Cell Launch: noch nichts begonnen.
-2. **25 bis 29** Stadt: nur Modelle fertig, kein C#. Einbau: [[UEBERGABE]].
-3. **34** Butter-Animation knackiger (Modelle und Code) und **05** Auflösungswechsel: offen.
-4. Am Ende: `Game-Build/` erneuern (noch alter Stand).
+2. **34** Butter-Animation knackiger (Modelle und Code) und **05** Auflösungswechsel: offen.
+3. Am Ende: `Game-Build/` erneuern (noch alter Stand).
 
 **Bekannte Restpunkte:**
 

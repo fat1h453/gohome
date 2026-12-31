@@ -720,6 +720,7 @@ public sealed partial class Fernlicht
         if (bike >= Bike.Building && bike < Bike.City)
             DrawRamp(floor);
         DrawBurnout(floor);
+        DrawBrakes(floor);
         // Highway und Stadt erscheinen erst hinter dem Zaun, vom Schrottplatz aus ist nichts davon zu sehen
         if (bike >= Bike.Jump && bike <= Bike.City)
             DrawHighway(floor);
@@ -796,6 +797,7 @@ public sealed partial class Fernlicht
     /// <summary>Hinweise zur Steuerung am Anfang der Fahrt.</summary>
     void DrawBikeOverlay()
     {
+        DrawRadioCaption();
         if (!InYard || bike != Bike.Ride || !bikeDriven || bikeClock >= cfg.bikeHintTime + 2)
             return;
         // Zuerst die Erklärung, sie verschwindet mit der Zeit
