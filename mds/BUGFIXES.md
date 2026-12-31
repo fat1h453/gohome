@@ -13,6 +13,79 @@ beschreibung: Prüfungen und offene Fehler
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.
 
+## Prüfstand: KI-Plan 19 bis 23, Stachel, Greifhaken, Seil, Bläschen, Spielzeit (31.12.2026)
+
+Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander, 1280 × 800. Eingabe über `InputFrame`, 60 Bilder/s mit Zwischenständen. Bilder angesehen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.Sting` (neu: 19, 20) | BESTANDEN. E wirkungslos; aufrecht, von vorne und zu weit weg kein Stachel; angeschlichen genau einer, auch nach der Rückkehr der Biene kein zweiter; Speichern, Laden und Stand ohne das neue Feld; Aufheben, beide Reihenfolgen zum Greifhaken, Endphase, Wurf |
+| `FernHolo.PackRope` (neu: 21), Kleidung und Schneeanzug, je acht Bewegungen | BESTANDEN. Rolle und Haken zu Jacke, Armen und Beinen mindestens 6,6 cm (Näherung über Körperscheiben). Gegenprobe mit absichtlich verschobenem Seil schlägt an |
+| `FernHolo.RopeSeats` (neu: 21), Stuhl im Iglu und Motorrad | Nur Bilder, keine Messung |
+| `FernHolo.Nose` (neu: 22), acht Blickrichtungen, im Stand und im Gehen, auch reduzierte Bewegung | BESTANDEN, Ende genau an der Nase, Bläschen an der HP-Kugel unverändert |
+| `FernHolo.PlayTime` (neu: 23) | BESTANDEN. 0 bis zum Aufschlag, Pause zählt nicht, Laden, alter Stand, Knopf |
+| `FernHolo.DebugGroups` | BESTANDEN, 138 Seiten, 2843 Regler, keiner ohne Seite |
+| `FernUi.Tools`, mit `-quit` | BESTANDEN |
+| `FernGear.CheckRopesAlone` (neu), `FernGear.CheckSagaAlone`, `FernBlows.CheckAlone` | Ohne Fehler |
+| `FernTerminal.CheckAlone` | Bricht in `CheckSaving` ab (`savedAt` leer), bekannt aus dem Prüfstand zu 01 bis 18 |
+
+- **Behoben:** Ein Schlag galt der Biene immer als Lärm. Dadurch floh sie schon beim Klick, auch aus der Hocke. Mit bloßen Fäusten aus der Hocke ist er jetzt leise.
+- **Behoben:** Das Ende des Kombinierens zeigte Haken und Seilrolle ineinander. Jetzt zieht sich der Knoten fest, danach steht ein Modell im Bild.
+- **Prüfung angepasst:** `FernQuestCheck` erwartete den Troll nach dem Laden auf Höhe 0. Seit den Hügeln der Ritterinsel steht er absichtlich auf dem Gelände.
+
+**Offen**
+
+- Mit echtem Controller am Steam Deck nicht geprüft, nur die Eingaben dahinter.
+- Auf dem Motorrad mit Inuit steckt der Haken in seinem Mantel. Im normalen Spiel kommt das nicht vor, der Autoplanet nimmt alle Gegenstände weg („Car planet takes all items“).
+- Beim Abnehmen des Rückengeräts im Pausemenü bleibt die Eisbanane am Körper.
+- `Game-Build` nicht erneuert, CSharpier nicht gelaufen (nicht installiert).
+
+## Prüfstand: KI-Plan 30 bis 32, Motorrad (31.12.2026)
+
+Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander, 1280 × 800. Die Folgen laufen wie im Spiel: 60 Bilder/s mit Zwischenständen und Eingabe über `InputFrame`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `FernHolo.Lean` (neu: 32), vor der Änderung bei 40° | 15 FEHLER: Hüfte 61 cm, Inuit 37 cm neben der Bank, Fuß 67 cm neben der Raste, Hand 47 cm neben dem Griff |
+| `FernHolo.Lean`, danach: links, rechts, Wechsel, Bremsen gerade und in der Kurve, Sprung | BESTANDEN, Hüfte, Hände und Füße höchstens 0,2 cm, Flossen am Fahrer höchstens 1,4 cm. Bilder angesehen |
+| `FernHolo.Heights` (neu: 31), alle sieben Haltungen, Halt, Schieben, Anfahren | BESTANDEN, Hüfte höchstens 1,2 cm je Bild, Standfuß höchstens 1,4 cm über dem Boden. Bilder angesehen |
+| `FernHolo.BikeCam` (neu: 30) | BESTANDEN, Bilder vom Aufsteigen angesehen |
+| `FernHolo.DebugGroups` | BESTANDEN, 135 Seiten, 2812 Regler, keiner ohne Seite |
+| `FernHolo.Planet`, `Stage`, `Motorbike` | BESTANDEN |
+
+**Ursache bei 32**
+
+- Motorrad und Figuren hatten verschiedene Drehpunkte: Der Sitzpunkt war schon mit dem Motorrad gekippt, danach drehte sich die Figur noch einmal um einen Punkt 0,9 m (Inuit 0,53 m) unter ihrer Hüfte. Bei 40° wanderte sie dadurch rund 60 cm zur Kurveninnenseite. Die Beine rechneten dagegen mit der Hüfte.
+- Die Arme zielten mit der Lage des Oberkörpers aus dem vorigen Bild. Bei Tempo griffen sie um den Weg eines Bildes daneben, auch geradeaus.
+- `FernHolo.Seats` zu 12 und 18 hatte nur Bilder ohne Messung.
+
+**Behoben:** Eine einzige Matrix (`BikeFrame`) zeichnet das Motorrad und trägt Bank, Rasten und Griffe. Beide Figuren drehen sich um ihre Hüfte. Bei 31 zog der Halt die Hüfte 17 cm und das Schieben 27 cm in die Bank; jetzt kippt das Motorrad zum Standfuß und die Figur steht auf den Zehen.
+
+**Offen**
+
+- Beim Bremsen berührt die Schnabelspitze des Inuit den Rucksack knapp.
+- Beim Schieben sitzt die Hüfte 5 cm tiefer als beim Fahren, die Beine sind kürzer als die Bank hoch.
+- Einen Knopf zum Absteigen gibt es im Spiel nicht. Der Übergang zurück zur freien Kamera ist nur mit dem Zustand `Done` geprüft.
+- `Game-Build` nicht erneuert, Steam Deck mit Controller und CSharpier nicht gelaufen.
+
+## Prüfstand: KI-Plan 33, Debug-Menü (31.12.2026)
+
+Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander, 1280 × 800.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Regler vor und nach dem Umbau verglichen (2775 Regler) | Schlüssel, Preset-Schlüssel, Namen, Bereiche und Vorgaben gleich |
+| Registry von Spiel und Editor vor und nach den Läufen | byteweise gleich |
+| `FernUi.Tools` (neu: Maus, Suche, alle 16 Überpunkte mit Controller-Auswahl) | BESTANDEN, Bilder angesehen |
+| `FernHolo.DebugGroups` (prüft jetzt auch jeden Regler) | BESTANDEN, 133 Seiten, kein Regler ohne Seite |
+| `FernUi.Run`, nur Bild `options_1` (Erreichbarkeit aller Menü- und Debug-Seiten) | ohne Fehler, 131 s |
+| `FernHolo.Menu`, `FernGear.CheckLandAlone` (Optionsmenü, Auflösungsliste) | BESTANDEN |
+
+- **Behoben:** 11 Regler waren im Menü P unsichtbar, weil ihre Seite fehlte: zehn auf „Robot Screen“ und „Delay until camera is free“ (jetzt auf **Camera**).
+- `FernUi` suchte den nicht mehr vorhandenen Text „Start expedition“, jetzt den Schlüssel `butter.smooth`.
+
+**Offen:** Bedienung am Steam Deck mit echtem Controller. `Game-Build` nicht erneuert. CSharpier ist nicht installiert.
+
 ## Prüfstand: KI-Plan 01 bis 18 (31.12.2026)
 
 Unity 6000.3.10f1 unter Windows, stumm im Batchmodus, einzeln nacheinander.

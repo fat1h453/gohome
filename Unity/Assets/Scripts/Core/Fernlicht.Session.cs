@@ -82,6 +82,8 @@ public sealed partial class Fernlicht
         public Vector3 ropeDrop;
         public bool bootsDropped;
         public Vector3 bootsDrop;
+        public bool stingDropped; // Bienenstachel liegt noch da
+        public Vector3 stingDrop;
         public bool starPlaced;
         public Vector3 starAt;
         public float starYaw;
@@ -170,6 +172,8 @@ public sealed partial class Fernlicht
             ropeDrop = ropeDrop,
             bootsDropped = bootsDropped,
             bootsDrop = bootsDrop,
+            stingDropped = stingDropped,
+            stingDrop = stingDrop,
             starPlaced = starPlaced,
             starAt = starAt,
             starYaw = starYaw,
@@ -256,7 +260,9 @@ public sealed partial class Fernlicht
         ropeDrop = ropeFrom = data.ropeDrop;
         bootsDropped = data.bootsDropped && !boots;
         bootsDrop = bootsFrom = data.bootsDrop;
-        ropeDropClock = bootsDropClock = clock - 9;
+        stingDropped = data.stingDropped && !stinger && !HasGrapple;
+        stingDrop = stingFrom = data.stingDrop;
+        ropeDropClock = bootsDropClock = stingDropClock = clock - 9;
         if (data.starPlaced && starOwned)
         {
             starOwned = data.starCarried;

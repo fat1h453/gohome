@@ -26,25 +26,6 @@ public sealed partial class Fernlicht
         }
     }
 
-    /// <summary>Luftblasen an einer Heilstation.</summary>
-    void SpawnAirBubbles(Thing canister)
-    {
-        for (int i = 0; i < 2; i++)
-        {
-            Particle f = motes[slot];
-            slot = (slot + 1) % motes.Count;
-            f.id = "airBubble";
-            f.x = canister.x + Rand(-.28f, .28f);
-            f.y = canister.y + 1.13f + Rand(0, .24f);
-            f.z = canister.z + Rand(-.28f, .28f);
-            f.ttl = Rand(1.05f, 1.62f);
-            f.u = Rand(-.13f, .13f);
-            f.v = Rand(.46f, .77f);
-            f.w = Rand(-.13f, .13f);
-            f.size = Rand(.038f, .072f);
-        }
-    }
-
     /// <summary>Atemwolke vor einem Mund.</summary>
     void SpawnBreath(float a, float b, float c, float heading, float scale)
     {

@@ -199,20 +199,22 @@ public sealed partial class Fernlicht
     /// <summary>Teil von DrawCarried: Die Banane baumelt unten am Rucksack.</summary>
     void DrawBananaOnPack(float swing)
     {
-        if (bananaOwned && !Stowing("banana"))
-            Put(
-                "iceBanana",
-                .02f,
-                .02f,
-                -.37f,
-                .5f,
-                .1f + .12f * swing,
-                .07f * swing,
-                .82f,
-                .82f,
-                .82f,
-                true
-            );
+        if (!bananaOwned || Stowing("banana"))
+            return;
+        Vector3 at = BananaPlace;
+        Put(
+            "iceBanana",
+            at.x,
+            at.y,
+            at.z,
+            .5f,
+            .1f + .12f * swing,
+            .07f * swing,
+            .82f,
+            .82f,
+            .82f,
+            true
+        );
     }
 
     /// <summary>Die beiden zusätzlichen Arme aus Eis sitzen unter den Schultern und schlagen versetzt mit zu.</summary>

@@ -805,13 +805,13 @@ public sealed partial class Fernlicht
 
     /// <summary>
     /// Riesenbiene am Bezugspunkt aus Root. beat ist der Ausschlag der Flügel (Bogenmaß), curl krümmt den Hinterleib
-    /// mit dem Stachel nach vorne.
+    /// mit dem Stachel nach vorne. body tauscht den Körper aus, beeHurt und beeFlee haben gemalte Augen.
     /// </summary>
-    void DrawBee(float beat, float curl, float nightLevel)
+    void DrawBee(float beat, float curl, float nightLevel, string body = "bee")
     {
-        Put("bee", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        Put(body, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         Put(
-            "beeBelly",
+            BeeArmed ? "beeBelly" : "beeBellyBare",
             0,
             .03f,
             -.3f,

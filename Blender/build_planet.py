@@ -1112,6 +1112,15 @@ def tyre_salon():
     salon.block((0, 2.1, -3.8), (10, 3.96, 0.3), wall)
     for s in SIDES:
         salon.block((s * 4.85, 2.1, -1.2), (0.3, 3.96, 5.2), wall)
+        # Aussenwand: Goldpfeiler, Leuchtfelder mit Rad und Krone
+        for z in (-3.7, -1.2, 1.25):
+            salon.block((s * 5.03, 2.1, z), (0.12, 3.9, 0.26), PEARL)
+            salon.block((s * 5.05, 3.86, z), (0.18, 0.20, 0.40), GOLD, floor=True)
+            salon.block((s * 5.05, 0.34, z), (0.18, 0.40, 0.38), GOLD)
+        for z, kind, tone in ((-2.45, 0, GOLD), (0.02, 2, HOT)):
+            for r, e, c in ((0.90, 0.02, GOLD), (0.80, 0.04, SUIT), (0.72, 0.05, mix(PLUM, PINK, 0.25))):
+                salon.face([(s * (5.0 + e), 2.15 + 1.35 * y * r, z + q * r) for q, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], c)
+            city_emblem(salon, (s * 5.07, 2.15, z), (0, 0, 1), (0, 1, 0), 0.50, kind, tone)
         # Friseurstange mit Schraegstreifen
         n = 12
         for j in range(9):
@@ -1122,6 +1131,10 @@ def tyre_salon():
         salon.turned((s * 4.75, 3.65, 2.4), [(0, 0.28, GOLD), (0.10, 0.36, GOLD), (0.45, 0.36, GOLD)], 12)
     salon.block((0, 4.2, -0.5), (10.6, 0.30, 7.2), PINK, PEARL, floor=True)
     salon.block((0, 4.2, 3.12), (10.64, 0.12, 0.06), HOT)
+    for k in range(13):  # Lichterkette unter der Dachkante
+        salon.ball((-5.0 + 10 * k / 12, 4.00, 2.98), 0.09, (HOT, GLOW)[k % 2], 6, 4)
+    for s in SIDES:
+        salon.block((s * 5.34, 4.2, -0.5), (0.06, 0.12, 7.2), HOT)
     for k in range(3):  # Spiegel mit Lampen, davor je ein Reifen auf dem Friseurstuhl
         x = -3.1 + 3.1 * k
         salon.face([(x - 0.95, 1.2, -3.62), (x + 0.95, 1.2, -3.62), (x + 0.95, 3.3, -3.62), (x - 0.95, 3.3, -3.62)], GOLD)

@@ -74,11 +74,10 @@ public sealed partial class Fernlicht
         Piece(id, at);
     }
 
-    void DrawPlanetBike(Vector3 at, float turn, float nose, float roll, Vector3 look)
+    void DrawPlanetBike(Matrix4x4 body, Vector3 look)
     {
-        float size = cfg.vehicleScale,
-            breath = cfg.carBreath * Sin(clock * 2 + 3);
-        Matrix4x4 body = Matrix4x4.TRS(at, Quaternion.Euler(-nose, turn, roll), new Vector3(size, size * (1 + .02f * breath), size));
+        float size = cfg.vehicleScale;
+        Vector4 at = body.GetColumn(3);
         if (Dist(at.x - cx, at.z - cz) > cfg.carDetail && meshes.ContainsKey("bikeBody~"))
         {
             Piece("bikeBody~", body);

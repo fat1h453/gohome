@@ -337,9 +337,9 @@ def spire(city, x, y, z, high, r, tone=GOLD):
         city.turned((x, y + high * 0.35, z), [(-r * 0.7, 0, HOT), (0, r * 1.1, HOT), (r * 0.7, 0, HOT)], 6)
 
 
-def dome(city, x, y, z, r, high, seg=16, tones=(GOLD, DEEPGOLD)):
+def dome(city, x, y, z, r, high, seg=16, tones=(GOLD, DEEPGOLD), rows=7):
     """Goldkuppel mit Rippen."""
-    seg, rows = LOW_POLY(seg, 8), LOW_POLY(5, 3)
+    seg, rows = LOW_POLY(seg, 8), LOW_POLY(rows, 3)
     ribs = lambda k: tones[k % 2]
     city.turned((x, y, z), [(high * math.sin(PI / 2 * j / rows), r * math.cos(PI / 2 * j / rows), ribs) for j in range(rows + 1)], seg)
 
@@ -350,32 +350,75 @@ FLOOR, TALL = 3.3, 4.0
 
 
 def small_car(city, x, y, z, turn, tone, less=0, kind=0):
-    """Geparkter Bewohner, 3.4 lang, Front nach +z (bei turn 0). less: 0 = ganz, 1 = ohne Heck, 2 = nur Gesicht."""
+    """Geparkter Bewohner, 3.4 lang, Front nach +z (bei turn 0). less: 0 = ganz, 1 = ohne Heck, 2 = nur Gesicht.
+
+    Kind 0 = Limousine, 1 = Van, 2 = Sportwagen. Gerundete Flanken, Kabine mit Pfosten, Raeder mit Felgen, runde Lampen."""
     c, s = math.cos(turn), math.sin(turn)
     at = lambda u, h, v: (x + u * c + v * s, y + h, z - u * s + v * c)
-    a, nose, deck, roof = 0.78, (0.72, 0.86, 0.60)[kind], (0.84, 0.95, 0.74)[kind], (1.38, 1.80, 1.12)[kind]
-    dark = mix(tone, INK, 0.35)
-    city.face([at(-a, 0.2, 1.7), at(a, 0.2, 1.7), at(a, nose, 1.7), at(-a, nose, 1.7)], tone)
-    if less == 2:
-        city.face([at(-0.6, 0.45, 1.75), at(0.6, 0.45, 1.75), at(0.6, 0.66, 1.75), at(-0.6, 0.66, 1.75)], HOT)
-        if not FAR:
-            city.face([at(-a * 0.92, deck - 0.2, 1.2), at(a * 0.92, deck - 0.2, 1.2), at(a * 0.7, roof, 0.6), at(-a * 0.7, roof, 0.6)], SHINE_GLASS)
-        return
+    a, nose, deck, roof = 0.80, (0.72, 0.86, 0.60)[kind], (0.84, 0.95, 0.74)[kind], (1.38, 1.80, 1.12)[kind]
+    dark, light = mix(tone, INK, 0.35), mix(tone, WHITE, 0.22)
     front, back = (0.95, 1.35, 0.7)[kind], -1.5 if kind == 1 else -1.0
+    if less == 2:
+        city.face([at(-a * 0.86, 0.2, 1.7), at(a * 0.86, 0.2, 1.7), at(a * 0.80, nose, 1.7), at(-a * 0.80, nose, 1.7)], [dark, dark, tone, tone])
+        if FAR:
+            city.face([at(-0.6, 0.45, 1.75), at(0.6, 0.45, 1.75), at(0.6, 0.66, 1.75), at(-0.6, 0.66, 1.75)], HOT)
+            return
+        for q in SIDES:
+            city.face([at(q * 0.26, 0.42, 1.73), at(q * 0.60, 0.42, 1.73), at(q * 0.60, 0.64, 1.73), at(q * 0.26, 0.64, 1.73)], HOT)
+        city.face([at(-a * 0.80, nose, 1.7), at(a * 0.80, nose, 1.7), at(a * 0.88, deck - 0.05, front), at(-a * 0.88, deck - 0.05, front)], light)
+        city.face([at(-a * 0.88, deck - 0.05, front), at(a * 0.88, deck - 0.05, front), at(a * 0.70, roof, front - 0.55), at(-a * 0.70, roof, front - 0.55)], SHINE_GLASS)
+        return
+    # Rumpf: je Schnitt unten eingezogen, in der Mitte am breitesten, oben mit Fase
+    cuts = [(-1.70, 0.34, deck - 0.06, 0.86), (-1.36, 0.22, deck, 1.0), (1.22, 0.20, nose + 0.06, 1.0), (1.70, 0.30, nose - 0.04, 0.80)][1 if less else 0:]
+    def half(cut, q):
+        v, low, top, k = cut
+        return [at(q * a * k * 0.90, low, v), at(q * a * k, low + 0.42 * (top - low), v), at(q * a * k * 0.96, top - 0.09, v), at(q * a * k * 0.82, top, v)]
+    for p, r in zip(cuts, cuts[1:]):
+        for q in SIDES:
+            f, g = half(p, q), half(r, q)
+            for i, (t0, t1) in enumerate(((dark, tone), (tone, tone), (light, light))):
+                city.face([f[i], g[i], g[i + 1], f[i + 1]], [t0, t0, t1, t1])
+        f, g, h, j = half(p, -1)[3], half(p, 1)[3], half(r, 1)[3], half(r, -1)[3]
+        city.face([f, g, h, j], light)
+    ends = [(cuts[-1], 1)] if less else [(cuts[-1], 1), (cuts[0], -1)]
+    for cut, _ in ends:
+        city.face(half(cut, 1) + half(cut, -1)[::-1], tone)
+    # Kabine: Blech mit Pfosten, Scheiben liegen knapp davor
+    w0, w1, h0, v0, v1, v2, v3 = a * 0.86, a * 0.66, deck - 0.06, back - 0.34, back, front - 0.60, front
     for q in SIDES:
-        city.face([at(q * a, 0.2, -1.7), at(q * a, 0.2, 1.7), at(q * a, nose, 1.7), at(q * a, deck, -1.7)], [dark, dark, tone, tone])
-        city.face([at(q * a * 0.92, deck, back - 0.3), at(q * a * 0.92, deck - 0.05, front), at(q * a * 0.72, roof, front - 0.55), at(q * a * 0.72, roof, back)], GLASS)
+        city.face([at(q * w0, h0, v0), at(q * w0, h0, v3), at(q * w1, roof, v2), at(q * w1, roof, v1)], tone)
+        side = lambda m, t: tuple(p + (n - p) * t for p, n in zip(at(q * (w0 + 0.012), h0, v0 + (v3 - v0) * m), at(q * (w1 + 0.012), roof, v1 + (v2 - v1) * m)))
+        for m0, m1 in ((0.10, 0.90),) if less else ((0.10, 0.47), (0.53, 0.90)):
+            city.face([side(m0, 0.22), side(m1, 0.22), side(m1, 0.86), side(m0, 0.86)], [GLASS, GLASS, SHINE_GLASS, SHINE_GLASS])
+    for u, v, way in ((v3, v2, 1),) if less else ((v3, v2, 1), (v0, v1, -1)):
+        city.face([at(-w0, h0, u), at(w0, h0, u), at(w1, roof, v), at(-w1, roof, v)], tone)
+        pane_ = lambda k, t: at(k * (w0 + (w1 - w0) * t) * 0.88, h0 + (roof - h0) * t + 0.01, u + (v - u) * t + 0.012 * way)
+        city.face([pane_(-1, 0.16), pane_(1, 0.16), pane_(1, 0.90), pane_(-1, 0.90)], [GLASS, GLASS, SHINE_GLASS, SHINE_GLASS])
+    city.face([at(-w1, roof, v2), at(w1, roof, v2), at(w1, roof, v1), at(-w1, roof, v1)], light)
+    # Gesicht: Chromgrill, runde Lampen, Stossstange
+    disc_ = lambda u, h, v, r, n, tone_: city.face([at(u + r * math.cos(TAU * k / n + 0.5), h + r * math.sin(TAU * k / n + 0.5), v) for k in range(n)], tone_)
+    for q in SIDES:
         if not less:
-            city.face([at(q * 0.52 - 0.17, 0.42, 1.74), at(q * 0.52 + 0.17, 0.42, 1.74), at(q * 0.52 + 0.17, 0.66, 1.74), at(q * 0.52 - 0.17, 0.66, 1.74)], HOT)
-            for v in (-1.05, 1.05):
-                city.face([at(q * (a + 0.03), 0, v - 0.34), at(q * (a + 0.03), 0, v + 0.34), at(q * (a + 0.03), 0.46, v + 0.24), at(q * (a + 0.03), 0.46, v - 0.24)], COAL)
+            disc_(q * 0.44, nose - 0.20, 1.712, 0.165, 8, CHROME)
+        disc_(q * 0.44, nose - 0.20, 1.725, 0.125, 4 if less else 8, HOT)
+    city.face([at(-0.22, nose - 0.30, 1.712), at(0.22, nose - 0.30, 1.712), at(0.20, nose - 0.12, 1.712), at(-0.20, nose - 0.12, 1.712)], COAL)
+    city.face([at(-a * 0.78, 0.27, 1.77), at(a * 0.78, 0.27, 1.77), at(a * 0.78, 0.37, 1.77), at(-a * 0.78, 0.37, 1.77)], CHROME)
     if less:
-        city.face([at(-0.6, 0.45, 1.75), at(0.6, 0.45, 1.75), at(0.6, 0.66, 1.75), at(-0.6, 0.66, 1.75)], HOT)
-    city.face([at(-a, nose, 1.7), at(a, nose, 1.7), at(a, deck, -1.7), at(-a, deck, -1.7)], tone)
-    city.face([at(-a * 0.92, deck - 0.05, front), at(a * 0.92, deck - 0.05, front), at(a * 0.72, roof, front - 0.55), at(-a * 0.72, roof, front - 0.55)], SHINE_GLASS)
-    city.face([at(-a * 0.72, roof, front - 0.55), at(a * 0.72, roof, front - 0.55), at(a * 0.72, roof, back), at(-a * 0.72, roof, back)], tone)
-    if not less:
-        city.face([at(-a, 0.2, -1.7), at(a, 0.2, -1.7), at(a, deck, -1.7), at(-a, deck, -1.7)], dark)
+        for q in SIDES:
+            city.face([at(q * a * 0.86, 0, 1.30), at(q * a * 0.60, 0, 1.30), at(q * a * 0.60, 0.34, 1.30), at(q * a * 0.86, 0.34, 1.30)], COAL)
+        return
+    for q in SIDES:
+        city.face([at(q * 0.38, deck - 0.26, -1.712), at(q * 0.62, deck - 0.26, -1.712), at(q * 0.62, deck - 0.14, -1.712), at(q * 0.38, deck - 0.14, -1.712)], EMBER)
+        for v in (-1.02, 1.04):
+            for r, n, off, tone_ in ((0.335, 10, 0.022, COAL), (0.205, 7, 0.032, CHROME)):
+                city.face([at(q * (a + off), 0.335 + r * math.sin(TAU * k / n), v + r * math.cos(TAU * k / n)) for k in range(n)], tone_)
+            u0, u1 = q * (a + 0.022), q * (a - 0.16)
+            for sg in SIDES:  # Lauf, vorne und hinten sichtbar
+                city.face([at(u0, 0.04, v + sg * 0.16), at(u1, 0.04, v + sg * 0.16), at(u1, 0.335, v + sg * 0.335), at(u0, 0.335, v + sg * 0.335)], COAL)
+    if kind == 2:  # Heckfluegel
+        city.face([at(-0.66, deck + 0.20, -1.62), at(0.66, deck + 0.20, -1.62), at(0.66, deck + 0.24, -1.36), at(-0.66, deck + 0.24, -1.36)], light)
+        for q in SIDES:
+            city.face([at(q * 0.5, deck - 0.02, -1.55), at(q * 0.5, deck - 0.02, -1.42), at(q * 0.5, deck + 0.21, -1.42), at(q * 0.5, deck + 0.21, -1.55)], COAL)
 
 
 def resident(city, x, y, z, turn, rng, less):
@@ -398,6 +441,77 @@ def slab(city, ring, y, tone, neon, top=False):
         if y < 9 or top:
             city.face([(x, y, z) for x, z in ring], mix(tone, INK, 0.45))
     city.face([(x, y - 0.35, z) for x, z in ring], mix(AMBER, tone, 0.35))
+
+
+def city_emblem(city, c, u, v, r, kind, tone=GOLD, dark=None):
+    """Bildzeichen in der Ebene aus u und v um c: 0 Rad, 1 Stern, 2 Krone, 3 Tropfen, 4 Blitz, 5 Edelstein. Ganz ohne Schrift."""
+    c, u, v = Vector(c), Vector(u), Vector(v)
+    at = lambda p: c + u * p[0] * r + v * p[1] * r
+    if kind == 0:
+        n = LOW_POLY(12, 7)
+        ring = lambda q, e: (e * math.cos(TAU * q / n), e * math.sin(TAU * q / n))
+        for k in range(n):
+            city.face([at(ring(k, 1)), at(ring(k + 1, 1)), at(ring(k + 1, 0.70)), at(ring(k, 0.70))], tone)
+        for k in range(3):
+            e, w = Vector((math.cos(PI * k / 3 + 0.5), math.sin(PI * k / 3 + 0.5))) * 0.72, Vector((-math.sin(PI * k / 3 + 0.5), math.cos(PI * k / 3 + 0.5))) * 0.09
+            city.face([at(-e - w), at(e - w), at(e + w), at(w - e)], tone)
+    elif kind == 1:
+        tip = lambda k, e: (e * math.sin(PI * k / 5), e * math.cos(PI * k / 5))
+        for k in range(0, 10, 2):
+            city.face([at((0, 0)), at(tip(k - 1, 0.42)), at(tip(k, 1)), at(tip(k + 1, 0.42))], tone)
+    elif kind == 2:
+        for x in (-0.62, 0, 0.62):
+            city.face([at((x - 0.36, -0.30)), at((x + 0.36, -0.30)), at((x * 1.35, 0.72 if x else 0.92))], tone)
+        city.face([at((-0.98, -0.72)), at((0.98, -0.72)), at((0.98, -0.38)), at((-0.98, -0.38))], tone)
+    elif kind == 3:
+        city.face([at((0, 1)), at((0.40, 0.24)), at((0.60, -0.26)), at((0.40, -0.74)), at((0, -0.92)), at((-0.40, -0.74)), at((-0.60, -0.26)), at((-0.40, 0.24))], tone)
+    elif kind == 4:
+        city.face([at((0.28, 1)), at((-0.56, -0.12)), at((0.10, -0.12))], tone)
+        city.face([at((-0.28, -1)), at((0.56, 0.12)), at((-0.10, 0.12))], tone)
+    else:
+        for quad, k in (([(-0.9, 0.25), (-0.5, 0.75), (-0.3, 0.25)], 0.0), ([(-0.3, 0.25), (-0.5, 0.75), (0.5, 0.75), (0.3, 0.25)], 0.35), ([(0.3, 0.25), (0.5, 0.75), (0.9, 0.25)], 0.0),
+                        ([(-0.9, 0.25), (-0.3, 0.25), (0, -0.85)], 0.2), ([(-0.3, 0.25), (0.3, 0.25), (0, -0.85)], 0.0), ([(0.3, 0.25), (0.9, 0.25), (0, -0.85)], 0.35)):
+            city.face([at(p) for p in quad], mix(tone, dark or INK, k) if k else tone)
+
+
+def city_rail(city, a, b, y, step=1.6):
+    """Goldgelaender von a nach b (x, z): Handlauf, Knieholm und Pfosten aus schmalen Flaechen."""
+    long = math.dist(a, b)
+    ux, uz = (b[0] - a[0]) / long, (b[1] - a[1]) / long
+    for h0, h1, tone in ((0.62, 0.72, GOLD), (0.30, 0.35, DEEPGOLD)):
+        city.face([(a[0], y + h0, a[1]), (b[0], y + h0, b[1]), (b[0], y + h1, b[1]), (a[0], y + h1, a[1])], tone)
+    n = max(1, round(long / step))
+    for k in range(n + 1):
+        x, z = a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
+        city.face([(x - ux * 0.035, y, z - uz * 0.035), (x + ux * 0.035, y, z + uz * 0.035), (x + ux * 0.035, y + 0.62, z + uz * 0.035), (x - ux * 0.035, y + 0.62, z - uz * 0.035)], GOLD)
+
+
+def blade_sign(city, x, z, y0, y1, neon, seed):
+    """Leuchtschild quer zur Fassade, liest sich aus der Fahrt: Goldrahmen, Neonkante, Bildzeichen uebereinander."""
+    deep, long = 0.16, 0.95
+    ring = rect(x, z + long / 2, deep / 2, long / 2)
+    city.prism(ring, ring, y0, y1, DEEPGOLD, GOLD, GOLD)
+    city.face([(p, y0, q) for p, q in ring], DEEPGOLD)
+    n = int((y1 - y0 - 0.15) / 0.95)
+    for s in SIDES:
+        f, g = x + s * (deep / 2 + 0.012), x + s * (deep / 2 + 0.024)
+        city.face([(f, y0 + 0.07, z + 0.07), (f, y0 + 0.07, z + long - 0.07), (f, y1 - 0.07, z + long - 0.07), (f, y1 - 0.07, z + 0.07)], neon)
+        city.face([(g, y0 + 0.14, z + 0.14), (g, y0 + 0.14, z + long - 0.14), (g, y1 - 0.14, z + long - 0.14), (g, y1 - 0.14, z + 0.14)], mix(NIGHT, INK, 0.5))
+        for k in range(n):
+            y = y0 + (y1 - y0) * (k + 0.5) / n
+            city_emblem(city, (x + s * (deep / 2 + 0.036), y, z + long / 2), (0, 0, 1), (0, 1, 0), 0.29, (seed + k * 2) % 6, (HOT, PINK, GLOW, AMBER)[(seed + k) % 4])
+
+
+def city_awning(city, w, z, y, tone, long=1.05, fall=0.42):
+    """Gestreifte Markise ueber der Erdgeschossfront, x von -w bis w, mit Volant."""
+    n = max(4, round(2 * w / 0.62))
+    for k in range(n):
+        a, b = -w + 2 * w * k / n, -w + 2 * w * (k + 1) / n
+        c = MARBLE if k % 2 else tone
+        city.face([(a, y, z), (b, y, z), (b, y - fall, z + long), (a, y - fall, z + long)], c)
+        city.face([(a, y - fall, z + long), (b, y - fall, z + long), (b, y - fall - 0.16, z + long), ((a + b) / 2, y - fall - 0.27, z + long), (a, y - fall - 0.16, z + long)], GOLD if k % 2 else c)
+    for x in (-w, w):
+        city.face([(x, y, z), (x, y - fall, z + long), (x, y - fall, z)], tone)
 
 
 def turn_ring(ring, a):
@@ -444,6 +558,17 @@ def rack(city, w, d, high, tone, neon, seed, sight=0.0, sides=(1, 1, 1, 0), twis
             slab(city, turn_ring(rect(0, 0, hw, hd), a), y, tone, neon, i == floors or step and i % step == 0)
             if guest and i == guest:
                 open_curb(city, first, hd, y)
+            if not FAR:
+                spots = max(2, int(2 * hw / 2.6)) if less == 0 and y < 20 else 1
+                for q in range(spots):  # Lichtfelder in der Decke darunter
+                    x, r = -hw + 2 * hw * (q + 0.5) / spots, 0.62 if spots > 1 else hw * 0.72
+                    city.face([(p, y - 0.37, z) for p, z in turn_ring(rect(x, hd - 1.0, r, 0.13 if spots > 1 else 0.17), a)], HOT)
+                if less == 0 and y < 17 and i < floors:
+                    kw, kd = w * size(i) - 0.10, d * size(i) - 0.10
+                    corner = turn_ring([(-kw, -kd), (-kw, kd), (kw, kd), (kw, -kd)], a)
+                    for e, on in enumerate((sides[1] and ramp != -1 or step, sides[0] and not (guest and i == guest), sides[2] and ramp != 1 or step)):
+                        if on:
+                            city_rail(city, corner[e], corner[e + 1], y + 0.18)
         if i == floors:
             break
         k = size(i)
@@ -464,6 +589,17 @@ def rack(city, w, d, high, tone, neon, seed, sight=0.0, sides=(1, 1, 1, 0), twis
             else:
                 resident(city, p[0], y, p[1], turn + a, rng, max(less, 2 if y > 10 else 1 if y > 6 else 0))
         cells = max(2, int(2 * hw / 2.6))
+        if not FAR and less == 0 and y < 17:
+            for q in range(cells):  # leuchtende Wandbilder hinter den Stellplaetzen
+                x, z = -cx + 2 * cx * (q + 0.5) / cells, cz + 0.03
+                for r, h0, h1, e, c in ((0.40, 1.42, 2.62, 0.0, GOLD), (0.33, 1.49, 2.55, 0.02, (OCEAN, WINE, NIGHT)[(q + i + seed) % 3])):
+                    p, m = turn_ring([(x - r, z + e), (x + r, z + e)], a)
+                    city.face([(p[0], y + h0, p[1]), (m[0], y + h0, m[1]), (m[0], y + h1, m[1]), (p[0], y + h1, p[1])], c)
+                u, m = turn_ring([(1, 0), (x, z + 0.04)], a)
+                city_emblem(city, (m[0], y + 2.02, m[1]), (u[0], 0, u[1]), (0, 1, 0), 0.24, (q + i * 2 + seed) % 5 + 1, (HOT, GLOW, AMBER)[(q + i) % 3])
+            for q in range(1, cells if not (guest and i == guest) else 1):  # schlanke Saeulen zwischen den Plaetzen
+                foot = turn_ring(rect(-hw + 2 * hw * q / cells, hd - 0.32, 0.09, 0.09), a)
+                city.prism(foot, foot, y, y + storey_ - 0.35, GOLD, MARBLE)
         for on, z, way in ((sides[0], hd - 1.95, 0.0), (sides[3], 1.95 - hd, PI)):
             for q in range(cells if on else 0):
                 park(-hw + 2 * hw * (q + 0.5) / cells, z, way, bool(guest) and i == guest and way == 0 and q == cells // 2)
@@ -502,6 +638,10 @@ def rack(city, w, d, high, tone, neon, seed, sight=0.0, sides=(1, 1, 1, 0), twis
         city.prism(cab, cab, at - 0.2, at + 0.1, HOT, HOT, WINE)
         city.prism(cab, cab, at + 2.3, at + 2.5, HOT, HOT, GOLD)
         small_car(city, (x0 + x1) / 2, at + 0.1, d - 2.2, 0, COATS[seed % 8], 2 if FAR else 1, 0)
+    if not FAR and less == 0 and not guest and sides[3] == 0:
+        if not twist_:
+            city_awning(city, w - 0.25, d - 0.05, 3.14, (WINE, OCEAN, PLUM, JADE)[seed % 4])
+        blade_sign(city, (ramp or 1) * (w - 0.30), d + (0.12 if not twist_ else 0.55), 4.3, 9.2, neon, seed)
     # Dach
     k, a = size(floors - 1), twist_ * floors
     if roof == "pad":
@@ -532,14 +672,19 @@ def rack(city, w, d, high, tone, neon, seed, sight=0.0, sides=(1, 1, 1, 0), twis
 
 def helix(city, r, high, tone, neon, seed, sight=0.0, all_round=False, less=0, storey_=FLOOR):
     """Runder Turm: Eine Wendelrampe laeuft aussen um die Etagen, die Bewohner stehen im Kreis mit der Front nach aussen."""
-    rng, n = random.Random(seed), LOW_POLY(12, 8)
+    rng, n = random.Random(seed), LOW_POLY(16 if less else 20, 8)
     floors = max(3, int((high - 4.0) / storey_))
-    ring, core = oval(0, 0, r, r, n, PI / n), oval(0, 0, max(0.9, r - 3.85), max(0.9, r - 3.85), LOW_POLY(8, 5))
+    ring, core = oval(0, 0, r, r, n, PI / n), oval(0, 0, max(0.9, r - 3.85), max(0.9, r - 3.85), LOW_POLY(12, 5))
     for i in range(floors + 1):
         y = 0.25 + storey_ * i
         hidden = y + storey_ < sight
         if i and not hidden:
             slab(city, ring, y, tone, neon, i == floors)
+            for q in range(0 if FAR or less and y > 40 else 5 if less else 9):  # Strahler in der Decke
+                a = PI * (q + 0.5) / (5 if less else 9) - PI / 2
+                e, u = Vector((math.sin(a), 0, math.cos(a))), Vector((math.cos(a), 0, -math.sin(a)))
+                m = e * (r - 0.75) + Vector((0, y - 0.37, 0))
+                city.face([m - e * 0.12 - u * 0.36, m - e * 0.12 + u * 0.36, m + e * 0.12 + u * 0.40, m + e * 0.12 - u * 0.40], HOT)
         if i == floors:
             break
         if hidden:
@@ -548,6 +693,12 @@ def helix(city, r, high, tone, neon, seed, sight=0.0, all_round=False, less=0, s
         light = (AMBER, mix(AMBER, GLOW, 0.35), mix(AMBER, ROSE, 0.45))[(i + seed) % 3]
         city.prism(core, core, y, y + storey_ - 0.35, mix(light, tone, 0.55), light)
         cells = int(TAU * r / 3.0)
+        if not FAR and less == 0:  # Saeulenkranz
+            for q in range(cells):
+                a = TAU * (q + 0.5) / cells + 0.25 * i
+                if all_round or math.cos(a) > -0.2:
+                    foot = oval((r - 0.35) * math.sin(a), (r - 0.35) * math.cos(a), 0.10, 0.10, 4, a)
+                    city.prism(foot, foot, y, y + storey_ - 0.35, GOLD, MARBLE)
         for q in range(cells):
             a = TAU * q / cells + 0.25 * i
             if not all_round and math.cos(a) < (0.2 if FAR else -0.1 if less else -0.35):
@@ -570,8 +721,8 @@ def helix(city, r, high, tone, neon, seed, sight=0.0, all_round=False, less=0, s
 
 def tree(city, r, high, seed, all_round=False):
     """Parkbaum: glaeserner Liftstamm, daran offene Teller mit Bewohnern unter freiem Himmel."""
-    rng, n = random.Random(seed), LOW_POLY(14, 8)
-    stem = oval(0, 0, 1.25, 1.25, LOW_POLY(8, 5))
+    rng, n = random.Random(seed), LOW_POLY(22, 8)
+    stem = oval(0, 0, 1.25, 1.25, LOW_POLY(12, 5))
     city.prism(oval(0, 0, 2.4, 2.4, len(stem)), stem, 0.25, 3.0, DEEPGOLD, GOLD)
     city.prism(stem, stem, 3.0, high - 5, OCEAN, SHINE_GLASS)
     levels = 5
@@ -579,6 +730,16 @@ def tree(city, r, high, seed, all_round=False):
         y, e = 6.0 + (high - 13.0) * i / (levels - 1), r * (1.0, 0.86, 1.0, 0.80, 0.66)[i]
         neon = (GLOW, PINK, HOT)[(i + seed) % 3]
         city.turned((0, y, 0), [(-1.6, 1.2, DEEPGOLD), (-0.5, e * 0.9, mix(AMBER, ROSE, 0.3)), (-0.15, e, neon), (0.12, e, GOLD), (0.12, 1.2, mix(PLUM, INK, 0.2))], n)
+        if not FAR:
+            for q in range(n):  # Rippen unter dem Teller, Gelaender obenauf
+                a, b = TAU * q / n, TAU * (q + 1) / n
+                p, u = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a))) * 0.07
+                lo, hi = p * 1.25 + Vector((0, y - 1.66, 0)), p * e * 0.9 + Vector((0, y - 0.56, 0))
+                city.face([lo - u, lo + u, hi + u, hi - u], GOLD)
+                if y < 24:
+                    city.face([((e - 0.1) * math.cos(t), y + 0.12 + h, (e - 0.1) * math.sin(t)) for t, h in ((a, 0.62), (b, 0.62), (b, 0.72), (a, 0.72))], GOLD)
+                    m = p * (e - 0.1) + Vector((0, y + 0.12, 0))
+                    city.face([m - u * 0.5, m + u * 0.5, m + u * 0.5 + Vector((0, 0.62, 0)), m - u * 0.5 + Vector((0, 0.62, 0))], GOLD)
         cells = int(TAU * e / 2.9)
         for q in range(cells):
             a = TAU * q / cells + 0.4 * i
@@ -588,6 +749,91 @@ def tree(city, r, high, seed, all_round=False):
                 resident(city, (e - 1.8) * math.sin(a), y + 0.12, (e - 1.8) * math.cos(a), a, rng, 2 if y > 14 else 1)
     city.turned((0, high - 5, 0), [(0, 1.25, GOLD), (0.6, 2.2, HOT), (1.0, 2.2, GOLD), (1.8, 0.8, GOLD), (2.2, 0, GOLD)], n)
     spire(city, 0, high - 3.2, 0, 3.2, 0.3)
+
+
+def city_bush(city, c, r, seg, rings, seed):
+    """Geschnittene Kugel aus Laub: leicht gebuckelt, jedes Feld in eigenem Gruen, oben von der Sonne aufgehellt."""
+    c = Vector(c)
+    def at(k, j):
+        t, f = PI * j / rings, TAU * (k % seg + 0.5 * (j % 2)) / seg
+        q = r * (0.93 + 0.12 * noise_at(k % seg + 17 * j, seed) if 0 < j < rings else 0.98)
+        return c + Vector((q * math.sin(t) * math.cos(f), -q * math.cos(t), q * math.sin(t) * math.sin(f)))
+    for j in range(rings):
+        for k in range(seg):
+            high = (j + 0.5) / rings
+            tone = mix(rgb(28, 92, 74), rgb(112, 186, 96), min(1, 0.12 + 0.62 * high + 0.26 * noise_at(k + 31 * j, seed + 3)))
+            a, b, d, e = at(k, j), at(k + 1, j), at(k + 1, j + 1), at(k, j + 1)
+            city.face([a, d, e] if j == 0 else [a, b, d] if j == rings - 1 else [a, b, d, e], tone)
+
+
+def city_palm(city, x, y, z, seed):
+    """Palme im Marmorkuebel, 5.6 m hoch, geschwungener Ringstamm mit Goldmanschette und gefaltete Wedel."""
+    city.turned((x, y, z), [(0, 0.50, GOLD), (0.08, 0.50, MARBLE), (0.52, 0.66, MARBLE), (0.56, 0.70, GOLD), (0.64, 0.70, GOLD), (0.58, 0.56, LEATHER), (0.62, 0.0, LEATHER)], 10)
+    lean, way = 0.42, TAU * noise_at(seed, 5)
+    spot = lambda t: Vector((x + lean * t * t * math.cos(way) * 0.5, y + 0.55 + 3.5 * t, z + lean * t * t * math.sin(way)))
+    n = 7
+    for k in range(n):
+        p, q = spot(k / n), spot((k + 1) / n)
+        r0, r1 = 0.125 - 0.045 * k / n, 0.165 - 0.05 * k / n
+        for i in range(6):
+            e = lambda j, r: Vector((r * math.cos(TAU * j / 6), 0, r * math.sin(TAU * j / 6)))
+            city.face([p + e(i, r0), p + e(i + 1, r0), q + e(i + 1, r1), q + e(i, r1)], [rgb(122, 86, 62), rgb(122, 86, 62), rgb(178, 134, 92), rgb(178, 134, 92)])
+    top = spot(1)
+    city.turned(tuple(top - Vector((0, 0.10, 0))), [(-0.10, 0.10, GOLD), (0, 0.19, GOLD), (0.12, 0.15, GOLD), (0.22, 0, GOLD)], 7)
+    count, cuts = 11, 5
+    for k in range(count):
+        a = TAU * k / count + 0.4 * noise_at(k, seed)
+        e, w = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
+        long, rise = 1.75 + 0.35 * noise_at(k, seed + 2), (0.55, 0.95, 0.20)[k % 3]
+        line = [top + e * long * t + Vector((0, rise * math.sin(PI * 0.62 * t) * 1.2 - 1.15 * t ** 2.3, 0)) for t in (i / cuts for i in range(cuts + 1))]
+        wide = (0.05, 0.24, 0.30, 0.25, 0.15, 0.0)
+        for i in range(cuts):
+            p, q = line[i], line[i + 1]
+            c0, c1 = mix(rgb(30, 104, 78), rgb(136, 196, 96), i / cuts), mix(rgb(30, 104, 78), rgb(136, 196, 96), (i + 1) / cuts)
+            for g in SIDES:
+                drop = lambda j: w * g * wide[j] - Vector((0, wide[j] * 0.55, 0))
+                city.face([p, q, q + drop(i + 1), p + drop(i)] if i + 1 < cuts else [p, q, p + drop(i)], [c0, c1, c1, c0] if i + 1 < cuts else [c0, c1, c0])
+    for k in range(4):  # goldene Kokosnuesse
+        a = TAU * k / 4 + 0.3
+        city.ball(tuple(top + Vector((0.17 * math.cos(a), -0.06, 0.17 * math.sin(a)))), 0.095, (GOLD, HOT)[k % 2], 6, 4)
+
+
+def city_topiary(city, x, y, z, seed):
+    """Buchs in drei Kugeln auf goldenem Stab, 3 m hoch."""
+    city.turned((x, y, z), [(0, 0.46, GOLD), (0.08, 0.48, WINE), (0.46, 0.62, WINE), (0.50, 0.66, GOLD), (0.58, 0.66, GOLD), (0.52, 0.52, LEATHER), (0.56, 0, LEATHER)], 10)
+    city.turned((x, y + 0.5, z), [(0, 0.06, GOLD), (2.3, 0.05, GOLD)], 5)
+    for h, r, n, m in ((1.22, 0.72, 11, 7), (2.18, 0.52, 10, 6), (2.88, 0.33, 8, 5)):
+        city_bush(city, (x, y + h, z), r, n, m, seed + int(h * 7))
+    city.turned((x, y + 3.18, z), [(0, 0.05, GOLD), (0.06, 0.10, HOT), (0.14, 0.10, HOT), (0.30, 0, GOLD)], 6)
+
+
+def city_lamp(city, x, y, z, side, flag):
+    """Laterne: gestufter Marmorfuss, Ringe am Mast, zwei geschwungene Arme laengs der Allee, drei gefasste Leuchten."""
+    city.turned((x, y, z), [(0, 0.36, MARBLE), (0.20, 0.34, MARBLE), (0.26, 0.26, GOLD), (0.34, 0.24, GOLD), (0.46, 0.13, DEEPGOLD), (0.92, 0.10, GOLD), (0.96, 0.15, GOLD), (1.04, 0.15, GOLD), (1.08, 0.085, BRASS),
+                          (3.55, 0.060, BRASS), (3.58, 0.12, GOLD), (3.70, 0.12, GOLD), (3.74, 0.06, GOLD), (4.42, 0.05, GOLD)], 8)
+    def lantern(cx, cy, cz, k):
+        city.turned((cx, cy, cz), [(-0.08, 0, GOLD), (0, 0.13 * k, GOLD), (0.05, 0.17 * k, HOT), (0.42 * k + 0.05, 0.25 * k, HOT), (0.44 * k + 0.05, 0.31 * k, GOLD), (0.62 * k + 0.05, 0.12 * k, DEEPGOLD), (0.86 * k + 0.05, 0, GOLD)], 6)
+        for q in range(6):  # Stege vor dem Glas
+            a = TAU * q / 6
+            e, u = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a))) * 0.018
+            p, r = Vector((cx, cy + 0.04, cz)) + e * 0.18 * k, Vector((cx, cy + 0.42 * k + 0.05, cz)) + e * 0.262 * k
+            city.face([p - u, p + u, r + u, r - u], DEEPGOLD)
+    lantern(x, y + 4.42, z, 1.0)
+    for g in SIDES:
+        line = [Vector((x, y + 3.62, z)), Vector((x, y + 3.42, z + g * 0.28)), Vector((x, y + 3.50, z + g * 0.58)), Vector((x, y + 3.78, z + g * 0.74))]
+        city.tube(line, [0.045, 0.040, 0.036, 0.032], GOLD, 5)
+        lantern(x, y + 3.82, z + g * 0.74, 0.80)
+    if flag is None:
+        return
+    # Banner nach aussen, ohne Schrift
+    tone = (WINE, NIGHT, JADE)[flag % 3]
+    x0, x1 = x + side * 0.10, x + side * 0.82
+    city.tube([(x, y + 3.28, z), (x + side * 0.88, y + 3.28, z)], 0.025, GOLD, 4)
+    for g in SIDES:
+        f = z + g * 0.012
+        city.face([(x0, y + 3.25, f), (x1, y + 3.25, f), (x1, y + 1.95, f), ((x0 + x1) / 2, y + 1.66, f), (x0, y + 1.95, f)], tone)
+        city.face([(x0, y + 3.25, f + g * 0.006), (x1, y + 3.25, f + g * 0.006), (x1, y + 3.14, f + g * 0.006), (x0, y + 3.14, f + g * 0.006)], GOLD)
+        city_emblem(city, ((x0 + x1) / 2, y + 2.62, f + g * 0.008), (1, 0, 0), (0, 1, 0), 0.25, flag % 6, GOLD)
 
 
 def villa(city, tone, neon, seed):
@@ -622,6 +868,9 @@ def villa(city, tone, neon, seed):
         city.face([m - u - v, m + u - v, m + u + v, m - u + v], trim)
     for s, x in ((-1, -4.63), (1, 1.33)):  # Seitenfenster
         city.face([(x, 3.8, -2.2), (x, 3.8, 0.8), (x, 4.95, 0.8), (x, 4.95, -2.2)], AMBER)
+        if not FAR:
+            for z0, z1, y0, y1 in ((-2.32, -2.2, 3.68, 5.07), (0.8, 0.92, 3.68, 5.07), (-0.76, -0.64, 3.8, 4.95), (-2.2, 0.8, 3.68, 3.8), (-2.2, 0.8, 4.95, 5.07)):
+                city.face([(x + s * 0.03, y0, z0), (x + s * 0.03, y0, z1), (x + s * 0.03, y1, z1), (x + s * 0.03, y1, z0)], trim)
     # Auspuff als Kamin
     city.turned((-3.4, 5.75, -1.8), [(0, 0.24, CHROME), (0.16, 0.24, CHROME), (0.25, 0.30, COAL), (0.25, 0, COAL)], LOW_POLY(8, 5))
     # Sonnendeck auf der rechten Seite, dahinter die Rampe nach oben
@@ -632,6 +881,23 @@ def villa(city, tone, neon, seed):
     city.face([(4.57, 0.02, 3.3), (4.57, 0.46, 3.3), (4.57, 3.54, -2.9), (4.57, 3.02, -2.9)], neon)
     if FAR:
         return
+    # Schmuck: Wandpfeiler mit Kapitell, Laternen am Tor, Attika mit Kugeln, Buchs in Goldkuebeln
+    for x in (-4.55, -0.95, 2.65):
+        city.block((x, 1.55, 3.16), (0.34, 2.62, 0.14), MARBLE)
+        city.block((x, 2.78, 3.18), (0.48, 0.18, 0.20), trim)
+        city.block((x, 0.36, 3.18), (0.46, 0.24, 0.20), trim)
+        city.turned((x, 1.96, 3.36), [(0, 0.03, trim), (0.05, 0.10, HOT), (0.24, 0.13, HOT), (0.27, 0.16, trim), (0.36, 0, trim)], 7)
+    city_awning(city, 1.55, 2.62, 3.0, mix(tone, INK, 0.15), 0.75, 0.26)
+    for k in range(9):  # Zahnschnitt unter dem Dach
+        city.block((-4.1 + 0.62 * k, 5.38, 3.02 if k > 1 else 2.6), (0.24, 0.14, 0.10), trim, floor=True)
+    for x, z in ((-4.75, -2.9), (1.45, -2.9), (1.45, 2.9)):
+        city.ball((x, 5.98, z), 0.20, trim, 8, 6)
+    for x, z in ((-4.62, 4.25), (0.85, 4.25)):
+        city.turned((x, 0.0, z), [(0, 0.24, trim), (0.10, 0.26, trim), (0.42, 0.34, MARBLE), (0.46, 0.34, trim), (0.44, 0.10, LEATHER)], 9)
+        city_bush(city, (x, 0.86, z), 0.44, 9, 6, seed)
+        city_bush(city, (x, 1.42, z), 0.28, 8, 5, seed + 1)
+    # Dachgarten: Whirlpool aus Glanzlack und Liegedeck
+    city.turned((-1.5, 5.75, -0.6), [(0, 1.15, MARBLE), (0.34, 1.15, trim), (0.38, 1.0, trim), (0.28, 0.96, GLOW), (0.28, 0, (0.56, 0.90, 0.96))], 14)
     small_car(city, 3.2, 3.32, 0.9, 0.5, COATS[(seed + 3) % 8], 1, 2)
     city.turned((4.3, 3.32, -0.6), [(0, 0.04, trim), (2.0, 0.04, trim)], 5)  # Sonnenschirm
     city.turned((4.3, 5.1, -0.6), [(0, 0.95, lambda k: (PINK, MARBLE)[k % 2]), (0.45, 0, lambda k: PINK)], 10)
@@ -689,6 +955,26 @@ def gate(city):
                 e = z - 0.1 if z < 2 else z + 0.1
                 city.face([(s * x0, h0, e), (s * x1, h1, e), (s * x1, h1 + 0.4, e), (s * x0, h0 + 0.4, e)], GOLD)
             city.face([(s * x0, h0 + 0.4, 1.3), (s * x1, h1 + 0.4, 1.3), (s * x1, h1 + 0.4, 2.1), (s * x0, h0 + 0.4, 2.1)], GOLD)
+    # Relief: Baender, Schlussstein mit Krone, Lichtfugen im Bogen, Laternen neben der Durchfahrt
+    for z, g in ((z0, -1), (z1, 1)):
+        for y0, y1, e, tone in ((top - 0.75, top, 0.30, GOLD), (top - 1.05, top - 0.93, 0.14, HOT)):
+            city.block((0, (y0 + y1) / 2, z + g * e / 2), (2 * half - 0.05, y1 - y0, e), tone, floor=True)
+        for x in (-5.4, -3.2, 3.2, 5.4):
+            city_emblem(city, (x, 14.0 if abs(x) < 4 else 13.6, z + g * 0.05), (1, 0, 0), (0, 1, 0), 0.62, 1 if abs(x) < 4 else 5, GOLD)
+        city.lathe((0, 13.75, z), (0, 0, g), [(0, 1.45, GOLD), (0.34, 1.40, GOLD), (0.38, 1.22, WINE), (0.38, 0, WINE)], 24)
+        city_emblem(city, (0, 13.75, z + g * 0.42), (1, 0, 0), (0, 1, 0), 0.86, 2, HOT)
+        for s in SIDES:
+            for x, w in ((10.605, 2.6), (14.6, 1.6)):
+                f = (0.6 if g < 0 else 4.4) if w > 2 else (0.9 if g < 0 else 4.1)
+                city.block((s * x, 0.5, f + g * 0.12), (w * 2 + 0.3, 1.0, 0.24), MARBLE, GOLD)
+                city.block((s * x, 1.2, f + g * 0.07), (w * 2 + 0.16, 0.14, 0.14), GOLD, floor=True)
+            city.tube([(s * 9.35, 5.2, z + g * 0.05), (s * 9.35, 5.0, z + g * 0.62), (s * 9.35, 5.35, z + g * 0.80)], 0.06, GOLD, 6)
+            city.turned((s * 9.35, 5.35, z + g * 0.80), [(0, 0.10, GOLD), (0.06, 0.22, HOT), (0.72, 0.32, HOT), (0.76, 0.40, GOLD), (1.0, 0.16, DEEPGOLD), (1.32, 0, GOLD)], 8)
+    for s in SIDES:
+        for x, w, high in ((10.605, 2.6, 18.0), (14.6, 1.6, 13.0)):  # Eckperlen auf den Gesimsen
+            for q in (-1, 1):
+                for z in (0.6, 4.4):
+                    city.ball((s * x + q * (w + 0.15), high + 0.84, z), 0.26, GOLD, 8, 6)
     # Sonnenfaecher ueber dem Scheitel
     rays = LOW_POLY(13, 7)
     for k in range(rays):
@@ -697,6 +983,9 @@ def gate(city):
         at = lambda ang, q: (q * math.cos(ang), top + 0.02 + q * math.sin(ang), 2.0)
         city.face([at(a, 1.7), at(b, 1.7), at(b, r), at(a, r)], GOLD if k % 2 == 0 else HOT)
     city.turned((0, top, 2.0), [(0, 1.75, DEEPGOLD), (0.5, 1.7, GOLD), (1.2, 1.25, GOLD), (1.75, 0, GOLD)], LOW_POLY(12, 6))
+
+
+CARPET_ = rgb(188, 24, 44)
 
 
 def palace(city):
@@ -709,14 +998,50 @@ def palace(city):
     city.prism(ring, ring, 1.5, 12, mix(MARBLE, PLUM, 0.35), MARBLE, MARBLE)
     windows(city, [(-8.4, 2.4, z - 5.1), (8.4, 2.4, z - 5.1), (8.4, 11, z - 5.1), (-8.4, 11, z - 5.1)], (x, z), 1.9, 2.8, rng, 0.95)
     band(city, ring, 11.6, 0.9, 0.6, GOLD)
-    for k in range(LOW_POLY(8, 4)):
-        px = -8.4 + 16.8 * k / (LOW_POLY(8, 4) - 1)
-        city.turned((px, 1.5, z - 6.0), [(0, 0.42, MARBLE), (10.2, 0.34, MARBLE)], LOW_POLY(6, 4))
+    for k in range(8):  # Saeulen mit Basis und Kapitell, die Mitte bleibt frei fuer das Portal
+        px = -8.4 + 16.8 * k / 7
+        city.turned((px, 1.5, z - 6.0), [(0, 0.62, GOLD), (0.22, 0.60, GOLD), (0.34, 0.44, MARBLE), (9.3, 0.35, MARBLE), (9.36, 0.48, GOLD), (9.55, 0.44, GOLD), (9.95, 0.66, GOLD), (10.15, 0.66, GOLD)], 12)
+    for k in range(6):  # Simse unter den Fensterreihen
+        px = -7.0 + 2.8 * k
+        for y in (4.95, 7.85):
+            city.block((px, y, z - 5.18), (2.1, 0.14, 0.22), GOLD, floor=True)
+    # Portal: Goldtor im Bogen mit Vordach, Giebel mit Rad, Fahnen
+    arch = [(1.15, 1.5)] + [(1.15 * math.cos(PI * k / 10), 4.6 + 1.15 * math.sin(PI * k / 10)) for k in range(11)] + [(-1.15, 1.5)]
+    for grow_, e, tone in ((1.22, 5.20, GOLD), (1.0, 5.24, HOT), (0.86, 5.28, WINE)):
+        city.face([(px * grow_, 1.5 + (y - 1.5) * grow_, z - e) for px, y in arch], tone)
+    city.face([(-0.05, 1.5, z - 5.32), (0.05, 1.5, z - 5.32), (0.05, 5.4, z - 5.32), (-0.05, 5.4, z - 5.32)], GOLD)
+    for s in SIDES:
+        city.block((s * 0.42, 3.1, z - 5.36), (0.10, 1.0, 0.10), HOT)
+        for y in (2.2, 4.2):
+            city.lathe((s * 0.55, y, z - 5.30), (0, 0, -1), [(0, 0.24, GOLD), (0.06, 0.20, GOLD), (0.06, 0, DEEPGOLD)], 8)
+    city.prism(rect(x, z - 5.9, 5.2, 0.9), rect(x, z - 5.9, 5.2, 0.9), 12.5, 12.9, GOLD, GOLD)
+    for zz, tone in ((z - 6.75, MARBLE), (z - 5.05, MARBLE)):
+        city.face([(-5.0, 12.9, zz), (5.0, 12.9, zz), (0, 15.6, zz)], tone)
+    for s in SIDES:
+        city.face([(s * 5.2, 12.85, z - 6.9), (0, 15.85, z - 6.9), (0, 15.85, z - 4.9), (s * 5.2, 12.85, z - 4.9)], GOLD)
+        city.face([(s * 5.2, 12.85, z - 6.9), (0, 15.85, z - 6.9), (0, 15.5, z - 6.9), (s * 4.6, 12.85, z - 6.9)], GOLD)
+    city_emblem(city, (0, 13.95, z - 6.82), (1, 0, 0), (0, 1, 0), 0.82, 0, GOLD)
+    for s in SIDES:  # Balustrade und Fahnen auf den Ecken
+        for k in range(7):
+            city.turned((s * (5.9 + 0.55 * k), 12.45, z - 5.55), [(0, 0.10, MARBLE), (0.25, 0.16, MARBLE), (0.55, 0.08, MARBLE)], 6)
+        city.block((s * 7.5, 13.08, z - 5.55), (3.9, 0.14, 0.34), GOLD, floor=True)
+        city.tube([(s * 9.2, 12.4, z - 5.6), (s * 9.2, 16.2, z - 5.6)], 0.05, GOLD, 5)
+        for q in range(4):
+            f = lambda j: (s * (9.2 + 0.45 * j), 0.13 * math.sin(1.7 * j), z - 5.6 + 0.16 * math.sin(1.5 * j))
+            (xa, ya, za), (xb, yb, zb) = f(q), f(q + 1)
+            city.face([(xa, 14.9 + ya, za), (xb, 14.9 + yb, zb), (xb, 16.1 + yb, zb), (xa, 16.1 + ya, za)], (CARPET_, GOLD, CARPET_, GOLD)[q])
     drum_ = oval(x, z, 6.2, 5.4, LOW_POLY(16, 8))
     storey(city, drum_, drum_, 12.4, 19, WINE, rng, 1.7, 3.0, top=False)
     band(city, drum_, 18.6, 0.8, 0.5, GOLD)
     city.turned((x, 19.4, z), [(0, 5.6, MARBLE), (0.6, 6.1, GLOW), (1.0, 6.1, GOLD)], LOW_POLY(18, 8))
-    dome(city, x, 20.4, z, 5.9, 8.2, 20)
+    for k in range(16):  # Pilaster am Tambour
+        a = TAU * (k + 0.5) / 16
+        city.turned((x + 6.45 * math.cos(a), 12.4, z + 5.65 * math.sin(a)), [(0, 0.34, GOLD), (0.4, 0.30, MARBLE), (5.6, 0.26, MARBLE), (6.0, 0.42, GOLD), (6.2, 0.42, GOLD)], 6)
+    dome(city, x, 20.4, z, 5.9, 8.2, 32, rows=10)
+    for k in range(8):  # Gauben in der Kuppel
+        a = TAU * (k + 0.5) / 8
+        e = Vector((math.cos(a), 0, math.sin(a)))
+        city.lathe(Vector((x, 22.6, z)) + e * 5.1, e + Vector((0, 0.25, 0)), [(0, 0.75, GOLD), (0.75, 0.72, GOLD), (0.80, 0.56, MARBLE), (0.72, 0.50, HOT), (0.72, 0, HOT)], 10)
     city.turned((x, 28.3, z), [(0, 1.3, MARBLE), (0.4, 1.1, AMBER), (2.6, 1.1, GOLD), (2.9, 1.4, GOLD), (4.4, 0.4, GOLD)], LOW_POLY(10, 6))
     spire(city, x, 32.6, z, 7.4, 0.45)
     for s in SIDES:
@@ -787,7 +1112,15 @@ def ground(city):
                 continue
             for j in range(10):
                 z0, z1, z2 = tile * j, tile * (j + 0.5), tile * (j + 1) - gold
-                for k, (c, d) in enumerate(((z0, z2),) if FAR else ((z0, z1), (z1, z2))):
+                if not FAR:  # Schachbrett aus polierten Platten, jede mit eigenem Glanzverlauf
+                    for m in range(4):
+                        for q in range(8):
+                            c, d, e, f = z0 + (z2 - z0) * q / 8, z0 + (z2 - z0) * (q + 1) / 8, a + (b - a) * m / 4, a + (b - a) * (m + 1) / 4
+                            edge_ = m in (0, 3) or q in (0, 7)
+                            tone = mix(PLAZA, (MARBLE, ROSE, HONEY)[(i // 2 + j) % 3], 0.34) if edge_ else mix(PLAZA, MARBLE, 0.54 if (m + q) % 2 else 0.24)
+                            light = mix(tone, WHITE, 0.30)
+                            city.face([(s * e, 0, c), (s * f, 0, c), (s * f, 0, d), (s * e, 0, d)], [light, tone, light, mix(tone, PLUM, 0.12)])
+                for k, (c, d) in enumerate(((z0, z2),) if FAR else ()):
                     tone = mix(PLAZA, (MARBLE, ROSE, HONEY)[(i // 2 + j + k) % 3], 0.40 if (i // 2 + j + k) % 3 == 0 else 0.22)
                     light = mix(tone, MARBLE, 0.55)
                     city.face([(s * a, 0, c), (s * b, 0, c), (s * b, 0, d), (s * a, 0, d)], [light, tone, light, mix(tone, PLUM, 0.10)])
@@ -811,23 +1144,97 @@ def ground(city):
         # Lichtbaender an der Stadtkante und entlang der Allee
         city.face([(s * edge, 0.28, 0.15), (s * outer, 0.28, 0.15), (s * outer, 0.28, 0.6), (s * edge, 0.28, 0.6)], GLOW)
         city.face([(s * (edge + 0.12), 0.28, 6), (s * (edge + 0.34), 0.28, 6), (s * (edge + 0.34), 0.28, LANE_END), (s * (edge + 0.12), 0.28, LANE_END)], HOT)
-        if FAR:
+        if FAR:  # Laternen und Baeume als wenige Flaechen, damit sie beim Naeherkommen nicht aus dem Nichts erscheinen
+            for k in range(16):
+                z, x = 9 + 10 * k, s * 32.9
+                city.turned((x, 0.25, z), [(0, 0.16, BRASS), (4.3, 0.08, BRASS)], 3)
+                city.turned((x, 4.45, z), [(0, 0.12, HOT), (0.45, 0.26, HOT), (0.9, 0, GOLD)], 4)
+                for g in SIDES:
+                    city.turned((x, 3.85, z + g * 0.74), [(0, 0.1, HOT), (0.35, 0.20, HOT), (0.7, 0, GOLD)], 3)
+                z, x = z + 5, s * 33.3
+                if s > 0 and abs(z - 124.6) < 2.6:
+                    continue
+                city.turned((x, 0.25, z), [(0, 0.5, MARBLE), (0.6, 0.66, GOLD)], 4)
+                if k % 2:
+                    city.turned((x, 0.9, z), [(0, 0.4, rgb(40, 118, 88)), (0.7, 0.72, rgb(60, 148, 94)), (1.4, 0.45, rgb(60, 148, 94)), (2.4, 0.2, rgb(84, 172, 104)), (2.7, 0, GOLD)], 5)
+                else:
+                    city.turned((x, 0.8, z), [(0, 0.12, LEATHER), (3.5, 0.10, LEATHER)], 3)
+                    for q in range(5):
+                        a = TAU * q / 5
+                        e, w = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a))) * 0.3
+                        t = Vector((x, 4.3, z))
+                        city.face([t, t + e * 1.0 + w + Vector((0, 0.3, 0)), t + e * 1.9 - Vector((0, 0.5, 0)), t + e * 1.0 - w + Vector((0, 0.3, 0))], rgb(70, 150, 92))
             continue
-        for k in range(16):  # goldene Laternen und Kugelbaeume im Wechsel
+        # Gehweg: zwei Reihen Platten, Bordkante, dahinter eine Gasse zwischen den Hausreihen
+        for k in range(94):
+            z0, z1 = 0.7 + 2.1 * k, 0.7 + 2.1 * (k + 1)
+            for m in range(2):
+                tone = mix(PLAZA, MARBLE if (k + m) % 2 else PLUM, 0.42 if (k + m) % 2 else 0.14)
+                x0, x1 = edge + 0.36 + 1.72 * m, edge + 0.36 + 1.72 * (m + 1)
+                city.face([(s * x0, 0.262, z0), (s * x1, 0.262, z0), (s * x1, 0.262, z1), (s * x0, 0.262, z1)], [mix(tone, WHITE, 0.2), tone, mix(tone, WHITE, 0.2), tone])
+        city.face([(s * 47.2, 0.262, 1), (s * 51.4, 0.262, 1), (s * 51.4, 0.262, CITY_END), (s * 47.2, 0.262, CITY_END)], polish)
+        for k in range(33):
+            city.face([(s * 49.2, 0.270, 3 + 6 * k), (s * 49.4, 0.270, 3 + 6 * k), (s * 49.4, 0.270, 6 + 6 * k), (s * 49.2, 0.270, 6 + 6 * k)], PAINT)
+        for k in range(16):  # Laternen, Palmen und Buchs im Wechsel
             z = 9 + 10 * k
-            city.turned((s * 32.9, 0.25, z), [(0, 0.20, BRASS), (4.2, 0.10, BRASS)], 5)
-            city.turned((s * 32.9, 4.4, z), [(0, 0.1, HOT), (0.40, 0.50, HOT), (0.95, 0, HOT)], 6)
+            city_lamp(city, s * 32.9, 0.25, z, s, k // 2 + (s > 0) * 2 if k % 2 == 0 else None)
             z += 5
             if s > 0 and abs(z - 124.6) < 2.6:  # dort steht der Fahrzeugaufzug vor dem Turm (GUEST)
                 continue
-            city.turned((s * 33.3, 0.25, z), [(0, 0.55, MARBLE), (0.5, 0.65, GOLD), (0.5, 0.17, LEATHER), (2.0, 0.13, LEATHER)], 6)
-            city.turned((s * 33.3, 2.0, z), [(0, 0.2, rgb(40, 118, 88)), (0.6, 1.05, rgb(52, 142, 96)), (1.6, 0.95, rgb(84, 172, 104)), (2.4, 0, rgb(84, 172, 104))], 7)
+            (city_topiary if k % 2 else city_palm)(city, s * 33.3, 0.25, z, k + 40 * (s > 0))
+    if not FAR:
+        street_marks(city)
+
+
+def street_marks(city):
+    """Markierungen und Einlagen knapp ueber dem Belag (6 mm): Zebrastreifen, Haltelinien, Pfeile, Schachtdeckel, Goldrosetten.
+
+    skidMark und brakeMark liegen darueber (12 mm und mehr)."""
+    y = 0.006
+    flat_ = lambda x0, x1, z0, z1, tone: city.face([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], tone)
+    for z in (23.5, 70, 116, 160):
+        for k in range(11):
+            x = -5 + k
+            flat_(x - 0.27, x + 0.27, z - 1.5, z + 1.5, PAINT)
+        for g in SIDES:  # Haltelinie vor dem Streifen, Goldknoepfe an den Raendern
+            flat_(*sorted((g * 0.35, g * 5.5)), z - g * 2.35, z - g * 2.05, PAINT)
+            for k in range(6):
+                flat_(*sorted((g * 5.78, g * 5.94)), z - 1.45 + 0.52 * k, z - 1.25 + 0.52 * k, HOT)
+    for z in (33, 88, 142):  # Pfeile, rechts hinein und links hinaus
+        for x, way in ((1.5, 1), (4.3, 1), (-1.5, -1), (-4.3, -1)):
+            flat_(x - 0.08, x + 0.08, *sorted((z - way * 1.4, z + way * 0.2)), PAINT)
+            city.face([(x - 0.34, y, z + way * 0.2), (x + 0.34, y, z + way * 0.2), (x, y, z + way * 1.3)], PAINT)
+    for x, z in ((2.2, 14), (-3.6, 47), (4.4, 63), (-1.6, 104), (3.4, 129), (-4.2, 153)):  # Schachtdeckel mit Rad
+        n = 14
+        ring = lambda r: [(x + r * math.cos(TAU * k / n), y, z + r * math.sin(TAU * k / n)) for k in range(n)]
+        city.face(ring(0.44), mix(STEEL, COAL, 0.35))
+        y += 0.001
+        for k in range(n):
+            a, b = ring(0.44), ring(0.36)
+            city.face([a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]], BRASS)
+        city_emblem(city, (x, y, z), (1, 0, 0), (0, 0, 1), 0.26, 0, BRASS)
+        y -= 0.001
+    for g in SIDES:
+        for k in range(16):  # Gullys an der Bordkante
+            z = 7 + 10 * k
+            flat_(*sorted((g * 5.76, g * 5.96)), z - 0.35, z + 0.35, COAL)
+        for z in (24.5, 58 if g > 0 else 112, 138 if g > 0 else 93.5):  # Rosetten in der Plaza
+            x, n = g * 10.4, 16
+            for k in range(n):
+                p = lambda j, r: (x + r * math.cos(TAU * j / n), y, z + r * math.sin(TAU * j / n))
+                city.face([p(k, 1.7), p(k + 1, 1.7), p(k + 1, 1.5), p(k, 1.5)], GOLD)
+                city.face([p(k, 1.42), p(k + 1, 1.42), (x, y, z)], WINE if k % 2 else mix(ROSE, PLAZA, 0.35))
+            y += 0.003
+            city.face([(x + 0.62 * math.cos(TAU * k / 14), y, z + 0.62 * math.sin(TAU * k / 14)) for k in range(14)], NIGHT)
+            y += 0.002
+            city_emblem(city, (x, y, z), (g, 0, 0), (0, 0, g), 0.44, 2, GOLD)
+            y -= 0.005
 
 
 def skytrain(city):
     """Glasroehre der Schwebebahn: an beiden Flanken entlang, hinter dem Tor quer ueber die Allee."""
     side, start, stop, low, over = 34.0, 24.0, 168.0, 11.0, 16.5
-    path, turns, runs = [], LOW_POLY(6, 3), LOW_POLY(12, 3)
+    path, turns, runs = [], LOW_POLY(8, 3), LOW_POLY(48, 3)
     for k in range(runs):
         path.append(Vector((-side, low, stop + (start - stop) * k / runs)))
     for k in range(turns):  # Bogen, dabei steigt die Roehre ueber die Durchfahrt
@@ -837,7 +1244,7 @@ def skytrain(city):
         x = -side + 11 + (side - 11) * k / turns
         path.append(Vector((x, low + (over - low) * (0.6 + 0.4 * math.sin(PI / 2 * k / turns)), start - 11)))
     path += [Vector((-p.x, p.y, p.z)) for p in reversed(path[:-1])]
-    sides, rings = LOW_POLY(6, 4), []
+    sides, rings = LOW_POLY(8, 4), []
     for i, p in enumerate(path):
         t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
         u = Vector((0, 1, 0)).cross(t).normalized()
@@ -847,14 +1254,34 @@ def skytrain(city):
         for k in range(sides):
             m = (k + 1) % sides
             high = math.sin(TAU * (k + 1) / sides)
-            city.face([r[k], q[k], q[m], r[m]], GOLD if high < -0.5 else SHINE_GLASS if high > 0.5 else GLOW)
+            if FAR:
+                tone = GOLD if high < -0.5 else SHINE_GLASS if high > 0.5 else GLOW
+            else:  # unten Goldschale, ringsum Glas, darunter ein schmales Lichtband
+                tone = (SHINE_GLASS, mix(SHINE_GLASS, WHITE, 0.35), mix(SHINE_GLASS, WHITE, 0.35), SHINE_GLASS, GLOW, DEEPGOLD, GOLD, DEEPGOLD)[k] if k not in (3, 7) else GLASS
+                tone = GLOW if k in (4, 7) else tone
+            city.face([r[k], q[k], q[m], r[m]], tone)
+    if not FAR:  # Spanten und Laufschiene
+        for i, (p, r) in enumerate(zip(path, rings)):
+            t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized() * 0.09
+            for k in range(sides):
+                m, o = (k + 1) % sides, lambda j: p + (r[j] - p) * 1.07
+                city.face([o(k) - t, o(k) + t, o(m) + t, o(m) - t], GOLD)
     for r in (rings[0], rings[-1]):
         city.face(r, GOLD)
     for s in SIDES:
         for k in range(LOW_POLY(9, 5)):
             z = start + 2 + (stop - start - 4) * k / (LOW_POLY(9, 5) - 1)
-            city.block((s * side, low / 2 - 0.4, z), (0.7, low - 1.0, 0.7), MARBLE)
-            city.block((s * side, low - 1.0, z), (1.5, 0.35, 1.0), GOLD)
+            if FAR:
+                city.block((s * side, low / 2 - 0.4, z), (0.7, low - 1.0, 0.7), MARBLE)
+                city.block((s * side, low - 1.0, z), (1.5, 0.35, 1.0), GOLD)
+                continue
+            # Pfeiler: Sockel, geriefter Schaft, Lichtfugen, Kelch unter der Schale
+            city.turned((s * side, 0.25, z), [(0, 0.56, GOLD), (0.14, 0.56, MARBLE), (0.62, 0.50, MARBLE), (0.68, 0.46, GOLD), (0.84, 0.36, GOLD), (0.9, 0.34, MARBLE), (low - 2.9, 0.26, MARBLE), (low - 2.8, 0.34, GOLD), (low - 2.6, 0.34, GOLD),
+                                                (low - 2.4, 0.26, DEEPGOLD), (low - 1.55, 0.62, GOLD), (low - 1.2, 0.86, GOLD), (low - 1.12, 0.80, GOLD)], 12)
+            for k in range(4):
+                e, u = Vector((math.cos(PI / 2 * k), 0, math.sin(PI / 2 * k))), Vector((-math.sin(PI / 2 * k), 0, math.cos(PI / 2 * k))) * 0.045
+                p, q = Vector((s * side, 1.5, z)) + e * 0.35, Vector((s * side, low - 2.9, z)) + e * 0.29
+                city.face([p - u, p + u, q + u, q - u], HOT)
 
 
 def city_core():

@@ -10,19 +10,6 @@ public sealed partial class Fernlicht
     float ey = 0;
     bool showKey = false; // Tastenhinweis ist sichtbar
 
-    /// <summary>Prüft, ob die Biene gefangen werden kann: geduckt, von hinten und nah genug.</summary>
-    bool CanCatch()
-    {
-        return BeeOut
-            && !stinger
-            && flee <= 0
-            && sneak
-            && grounded
-            && D(beeX, beeZ) < 2.57f
-            && BeeView() < -.41f
-            && Exposed();
-    }
-
     /// <summary>Schlägt eine Aktion vor, wenn sie erreichbar und näher als die bisherige ist.</summary>
     void Offer(int choice, float a, float b, float c)
     {
@@ -70,14 +57,6 @@ public sealed partial class Fernlicht
                 promptY = iglooFloor + .5f;
                 promptZ = IglooZ + .55f;
             }
-            return;
-        }
-        if (CanCatch() && D(beeX, beeZ) < 2.24f)
-        {
-            action = ActionCatchBee;
-            promptX = beeX;
-            promptY = beeY + .82f;
-            promptZ = beeZ;
             return;
         }
         float chestFloor = H(boxX, boxZ);
@@ -171,18 +150,7 @@ public sealed partial class Fernlicht
             if (Feedback(Txt("feedback.air"), 2.2f, true, true))
                 speaker = 0;
         }
-        if (action == ActionCatchBee && CanCatch())
-        {
-            Burst(beeX, beeY, beeZ, "light", 19, .11f);
-            Sound("hit", .65f);
-            DropBee();
-            beePresent = false;
-            beeRespawn = BeeRespawnTime();
-            stinger = true;
-            if (ropes > 0)
-                Assemble();
-        }
-        else if (action == ActionChest)
+        if (action == ActionChest)
         {
             coat = true;
             Feedback(Txt("feedback.suit"), 2.1f, true);

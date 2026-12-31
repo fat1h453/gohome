@@ -221,6 +221,7 @@ public sealed partial class Fernlicht
         Part(HarnessModels[suit], 0, 0, 0, 0, 0);
         orbWorld = parent.MultiplyPoint3x4(new Vector3(0, .432f, -.466f));
         DrawGear(suit, 0);
+        DrawPackRope(suit);
         float open = RidePart(.5f, .8f);
         parent *= Matrix4x4.TRS(
             HingePlace,

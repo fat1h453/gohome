@@ -33,7 +33,10 @@ public sealed partial class Fernlicht
         public Vector3 bike, // Motorrad: Ort
             bikeTilt, // Bug, Nicken, Schräglage
             bikeWay, // Richtung, Heck, Federweg
-            friend; // Inuit auf dem Schrottplatz
+            friend, // Inuit auf dem Schrottplatz
+            riderA, // Haltung auf dem Motorrad: Schräglage der Körper, Sitzhöhen
+            riderB, // Fuß am Boden, Schieben samt Weg
+            riderC; // Aufsprung, Lenker, Gas
         public float friendDir;
     }
 
@@ -73,6 +76,9 @@ public sealed partial class Fernlicht
             bikeWay = new Vector3(bikeTurn, bikeSlip, bikeSag),
             friend = friendAt,
             friendDir = friendDir,
+            riderA = new Vector3(riderLean, riderHeight, friendHeight),
+            riderB = new Vector3(idleNow, pushNow, pushWay),
+            riderC = new Vector3(mountClock, bikeSteerNow, bikeGas),
         };
 
     /// <summary>Merkt sich den Stand vor einem Simulationsschritt.</summary>
@@ -204,6 +210,12 @@ public sealed partial class Fernlicht
         bikeSag = Lerp(a.bikeWay.z, b.bikeWay.z, part);
         friendAt = Between(a.friend, b.friend, part);
         friendDir = a.friendDir + Delta(b.friendDir - a.friendDir) * part;
+        Vector3 pose = Vector3.Lerp(a.riderA, b.riderA, part),
+            legs = Between(a.riderB, b.riderB, part),
+            drive = Between(a.riderC, b.riderC, part);
+        (riderLean, riderHeight, friendHeight) = (pose.x, pose.y, pose.z);
+        (idleNow, pushNow, pushWay) = (legs.x, legs.y, legs.z);
+        (mountClock, bikeSteerNow, bikeGas) = (drive.x, drive.y, drive.z);
         stepShown = ReadMoment();
         foreach (Animal e in creatures)
             BlendAnimal(e, part);
@@ -269,6 +281,15 @@ public sealed partial class Fernlicht
         Back(ref bikeSag, s.bikeWay.z, n.bikeWay.z);
         Back(ref friendAt, s.friend, n.friend);
         Back(ref friendDir, s.friendDir, n.friendDir);
+        Back(ref riderLean, s.riderA.x, n.riderA.x);
+        Back(ref riderHeight, s.riderA.y, n.riderA.y);
+        Back(ref friendHeight, s.riderA.z, n.riderA.z);
+        Back(ref idleNow, s.riderB.x, n.riderB.x);
+        Back(ref pushNow, s.riderB.y, n.riderB.y);
+        Back(ref pushWay, s.riderB.z, n.riderB.z);
+        Back(ref mountClock, s.riderC.x, n.riderC.x);
+        Back(ref bikeSteerNow, s.riderC.y, n.riderC.y);
+        Back(ref bikeGas, s.riderC.z, n.riderC.z);
         foreach (Animal e in creatures)
             RestoreAnimal(e);
         foreach (Animal bird in birds)

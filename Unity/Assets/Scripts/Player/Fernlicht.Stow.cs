@@ -50,6 +50,10 @@ public sealed partial class Fernlicht
             TakeRope();
         if (bootsDropped && Touches(bootsDrop, bootsDropClock))
             TakeBoots();
+        if (stingDropped && (stinger || HasGrapple)) // kam auf anderem Weg dazu, etwa im Debug-Menü
+            stingDropped = false;
+        if (stingDropped && Touches(stingDrop, stingDropClock + StingLies))
+            TakeSting();
         for (int i = stowFlights.Count - 1; i >= 0; i--)
         {
             StowFlight flight = stowFlights[i];
@@ -57,9 +61,9 @@ public sealed partial class Fernlicht
             if (flight.time < 1)
                 continue;
             stowFlights.RemoveAt(i);
-            Sound("take", .35f);
+            Sound("take", .35f * cfg.pickupVolume);
             Vector3 at = StowPoint(flight.item);
-            Burst(at.x, at.y, at.z, "light", 7, .045f);
+            PickupBurst(at, "light", 7, .045f);
         }
     }
 
@@ -68,35 +72,53 @@ public sealed partial class Fernlicht
         StartStow("rope", ropeDrop + Vector3.up * cfg.lootHeight);
         ropes = 1;
         ropeDropped = false;
-        Sound("take", .71f);
+        Sound("take", .71f * cfg.pickupVolume);
         Feedback(Txt("feedback.rope"), 2.1f, true);
-        Burst(ropeDrop.x, ropeDrop.y + .4f, ropeDrop.z, "ember", 12, .096f);
+        PickupBurst(ropeDrop + Vector3.up * .4f, "ember", 12, .096f);
         if (stinger)
             Assemble();
         else
             Advance(Mathf.Max(stage, StageRopes));
     }
 
+    void TakeSting()
+    {
+        StartStow("sting", stingDrop + Vector3.up * (cfg.lootHeight + .15f));
+        stinger = true;
+        stingDropped = false;
+        Sound("take", .71f * cfg.pickupVolume);
+        Feedback(Txt("feedback.sting"), 2.1f, true);
+        PickupBurst(stingDrop + Vector3.up * .4f, "ember", 12, .096f);
+        if (ropes > 0)
+            Assemble();
+        else
+            Advance(stage);
+    }
+
+    /// <summary>Funken beim Aufheben und beim Ankommen am Rückengerät.</summary>
+    void PickupBurst(Vector3 at, string id, int count, float size) =>
+        Burst(at.x, at.y, at.z, id, Mathf.RoundToInt(count * cfg.pickupPower), size * Lerp(.6f, 1, Sat(cfg.pickupPower)));
+
     void TakeBoots()
     {
         StartStow("boots", bootsDrop + Vector3.up * cfg.lootHeight);
         boots = true;
         bootsDropped = false;
-        Sound("take", .7f);
-        Sound("bootSpring", .5f);
+        Sound("take", .7f * cfg.pickupVolume);
+        Sound("bootSpring", .5f * cfg.pickupVolume);
         Feedback(Txt("feedback.boots"), 3, true);
         Advance(stage);
     }
 
     /// <summary>Platz am Körper, relativ zum Oberkörper. Er passt zu DrawCarried.</summary>
-    static Vector3 StowPlace(string item) =>
+    Vector3 StowPlace(string item) =>
         item switch
         {
-            "rope" => new Vector3(-.25f, .08f, -.2f),
-            "grapple" => new Vector3(-.3f, .07f, -.24f),
+            "rope" or "grapple" => new Vector3(0, -.03f, -.365f), // unter dem Rückengerät, siehe Fernlicht.PackRope.cs
+            "sting" => new Vector3(.246f, .027f, -.161f),
             "rod" => new Vector3(.25f, .42f, -.33f),
             "boots" => new Vector3(0, -.72f, 0),
-            "banana" => new Vector3(.02f, -.1f, -.37f),
+            "banana" => BananaPlace,
             "antenna" => new Vector3(.09f, .75f, -.36f),
             "shield" => new Vector3(-.42f, .1f, .1f),
             "diamond" => new Vector3(0, .84f, -.44f), // schwebt über dem Rückengerät
@@ -159,8 +181,10 @@ public sealed partial class Fernlicht
                     Put("rope", at.x, at.y, at.z, turn, 1.2f * t, .2f, .45f, .45f, .45f, false);
                     break;
                 case "grapple":
-                    Put("rope", at.x, at.y, at.z, turn, 1.2f * t, .2f, .3f, .3f, .3f, false);
-                    Put("grapnel", at.x, at.y, at.z, turn, 0, -.37f * t, .96f, .96f, .96f, false);
+                    DrawGrappleDone(Matrix4x4.TRS(at, Rotation(turn, 0, -.37f * t), Vector3.one * Lerp(.9f, .45f, t)));
+                    break;
+                case "sting":
+                    Put("sting", at.x, at.y, at.z, turn, .27f * t, .119f * t, 1, 1, 1, false);
                     break;
                 case "rod":
                     Put("fishingRod", at.x, at.y, at.z, turn, 1 - t, 0, 1, 1, 1, false);
@@ -217,7 +241,7 @@ public sealed partial class Fernlicht
                     Vector3.Lerp(middle, goal, p),
                     p
                 );
-                Obj("light", trail.x, trail.y, trail.z, turn + i, .05f - .008f * i);
+                Obj("light", trail.x, trail.y, trail.z, turn + i, (.05f - .008f * i) * cfg.pickupPower);
             }
         }
     }

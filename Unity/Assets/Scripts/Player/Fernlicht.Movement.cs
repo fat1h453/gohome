@@ -40,7 +40,11 @@ public sealed partial class Fernlicht
         dx *= cfg.sensitivity;
         dy *= cfg.sensitivity;
         if (InYard && OnBikeSeat)
+        {
+            // Die Kamera auf dem Motorrad folgt von selbst, siehe Story/Fernlicht.BikeCamera.cs
             LookFromBike(dx, dy);
+            dx = dy = 0;
+        }
         yaw += dx;
         pitch = Max(-.35f, Min(1.13f, pitch + dy));
         tilt = Max(-.131f, Min(.131f, tilt - dx * .29f));

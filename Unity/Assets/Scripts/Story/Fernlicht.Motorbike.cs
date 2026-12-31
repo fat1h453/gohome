@@ -258,6 +258,7 @@ public sealed partial class Fernlicht
     {
         BikeStage(Bike.Seated);
         mountClock = 0;
+        CalmRiders();
         mountStart = HeroPoint - CarFloor;
         friendFrom = friendAt - CarFloor;
         portrait = false;
@@ -267,8 +268,7 @@ public sealed partial class Fernlicht
         SitOnBike();
     }
 
-    Vector3 SeatSpot(float along, float high) =>
-        CarFloor + bikeAt + Vector3.down * bikeSag + Quaternion.Euler(-bikePitch - bikeDip, BikeYaw, -bikeLean) * new Vector3(0, high, along) * cfg.vehicleScale;
+    Vector3 SeatSpot(float along, float high) => BikePoint(0, high, along);
 
     void SitOnBike()
     {
@@ -283,8 +283,7 @@ public sealed partial class Fernlicht
         ascent = hopping = false;
         if (bike > Bike.Seated)
         {
-            Vector3 back = SeatSpot(cfg.bikeSeatBack, cfg.bikeSeatHigh + cfg.friendSeatUp);
-            friendAt = back - Vector3.up * .53f;
+            friendAt = FriendSeat - Vector3.up * FriendHip;
             friendDir = dir;
             friendSeat = 1;
         }
@@ -295,7 +294,7 @@ public sealed partial class Fernlicht
         float k = Sat((bikeClock - cfg.bikeFriendWait) / Max(.1f, cfg.mountTime));
         if (k <= 0)
             return;
-        Vector3 back = SeatSpot(cfg.bikeSeatBack, cfg.bikeSeatHigh) - Vector3.up * .53f,
+        Vector3 back = FriendSeat - Vector3.up * FriendHip,
             from = CarFloor + friendFrom;
         // Seitlich ausholen, damit er nicht durch Tank und Fahrer springt
         Vector3 aside = Quaternion.Euler(0, BikeYaw, 0) * Vector3.right * cfg.mountFriendSide;
@@ -647,7 +646,6 @@ public sealed partial class Fernlicht
             (cx, cy, cz) = (at.x + cfg.mirrorView * Sin(orbit), at.y + 1.9f, at.z + cfg.mirrorView * Cos(orbit));
             Vector3 face = BikePoint(0, 1, .8f);
             LookAt(face.x, face.y, face.z);
-            yaw = 0;
             return;
         }
         if (bike == Bike.Building)
@@ -662,9 +660,9 @@ public sealed partial class Fernlicht
         }
         float side = behind > 0 ? 0 : .7f,
             pace = behind > 0 ? Sat(bikeSpeed / Max(5, cfg.highwayPace)) : 0;
-        // Verfolger: Er schwenkt der Fahrtrichtung nach, bleibt beim Beschleunigen etwas zurück und sieht mit dem Tempo weiter
-        float follow = Ease(3.5f, Mathf.Clamp(clock - bikeEyeClock, 0, .1f));
-        bikeEyeTurn = behind <= 0 ? 0
+        // Verfolger ohne Eingabe von Stick und Maus: Er schwenkt der Fahrtrichtung nach, bleibt beim Beschleunigen etwas zurück und sieht mit dem Tempo weiter
+        float follow = Ease(cfg.bikeCameraFollow, Mathf.Clamp(clock - bikeEyeClock, 0, .1f));
+        bikeEyeTurn = behind <= 0 ? BikeRoams || cfg.yardFree > 0 ? bikeTurn : 0
             : BikeRoams ? Mathf.LerpAngle(bikeEyeTurn, bikeTurn, follow)
             : Lerp(bikeEyeTurn, bikeTurn * cfg.bikeCameraTurn, follow);
         bikeEyeClock = clock;
@@ -673,6 +671,7 @@ public sealed partial class Fernlicht
         float eyeFloor = onDeck || liftClock >= 0 ? at.y : Max(at.y * .75f + floor.y * .25f, floor.y);
         (cx, cy, cz) = (at.x + cfg.bikeCamera * side - back * Sin(swing), eyeFloor + cfg.bikeCameraHigh, at.z - back * Cos(swing));
         LookAt(at.x + 5 * behind * Sin(swing), at.y + 1.1f, at.z + 5 * behind * Cos(swing));
+        pan += cfg.bikeCameraTilt * Mathf.Deg2Rad;
         if (behind > 0 && (Abs(lookTurn) + Abs(lookLift) > .01f))
         {
             // Umsehen: Kamera um das Motorrad drehen, ohne durch Boden oder Wände zu sehen
@@ -698,7 +697,6 @@ public sealed partial class Fernlicht
             fov += cfg.bikeCameraZoom * pace * pace;
             roll = -bikeLean * Mathf.Deg2Rad * cfg.bikeCameraLean;
         }
-        yaw = 0;
     }
 
     float bikeEyeTurn, // Schwenk der Verfolgerkamera (Grad)
@@ -709,14 +707,8 @@ public sealed partial class Fernlicht
     {
         if (!InYard)
             return;
-        float rattle = bike == Bike.Rusty ? (bikeTry < Max(1.5f, cfg.bikeTry) * .45f ? .35f : 0) + bikeShake : .12f;
-        float jolt = mild ? 0 : rattle * Sin(clock * 47) * 2.5f;
-        float seated = OnBikeSeat ? 0 : Sat(bikeShake) * .08f;
         DrawPlanetBike(
-            floor + bikeAt + Vector3.up * (seated - bikeSag + JoyLift),
-            BikeYaw + jolt,
-            bikePitch + bikeDip + jolt,
-            -bikeLean,
+            BikeFrame,
             OnBikeSeat ? floor + bikeAt + Quaternion.Euler(0, BikeYaw, 0) * new Vector3(0, 1, 9) : HeroPoint + Vector3.up
         );
         if (bike == Bike.Offer)

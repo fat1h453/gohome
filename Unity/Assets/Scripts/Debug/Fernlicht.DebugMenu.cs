@@ -1,277 +1,10 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
-// Debug-Menü. Die Regler stehen in Fernlicht.Tools.cs, die Schaltflächen der Seiten hier.
+// Debug-Menü. Die Regler stehen in Fernlicht.Tools.cs, die Gliederung in Fernlicht.DebugChapters.cs, die Schaltflächen
+// der Seiten hier.
 public sealed partial class Fernlicht
 {
-    static readonly string[] ToolPages =
-    {
-        PageWorld,
-        PagePlayer,
-        PageCharacter,
-        PageCombat,
-        PageWildlife,
-        PageAnimals,
-        PageGuard,
-        PageCanisters,
-        PageClimate,
-        PageWeather,
-        PageDay,
-        PageCamera,
-        PageDistance,
-        PageGlow,
-        PageAudio,
-        PageSkills,
-        PageQuest,
-        PageActions,
-        PageGear,
-        PageJungle,
-        PageAntenna,
-        PageKnights,
-        PageCastle,
-        PageDuel,
-        PageSea,
-        PageShip,
-        PageApes,
-        PagePrison,
-        PageShield,
-        PageElves,
-        PageRespawn,
-        PageTexts,
-        PageTerminal,
-        PageMenus,
-        PageHologram,
-        "Story shortcuts",
-        "Inventor",
-        "Duel Storm",
-        "Turtle Spray",
-        "Lava Slide",
-        "Radio Station",
-        "Dragonfly",
-        "Royal Audience",
-        "Cell Flight",
-        "Panic",
-        "Car Planet",
-        "Tools XYZ",
-        "Court XYZ",
-        "World XYZ",
-        "Cam Strike",
-        "Cam Rescue",
-        "Cam Slide",
-        "Cam Radio",
-        "Cam Jewel",
-        "Cam Spell",
-        "Cam Flight",
-        "Cam Planet",
-        "SFX Storm",
-        "SFX Desert",
-        "SFX Court",
-        "FX Weather",
-        "FX Story",
-        "Story hints",
-        "Air details",
-        "Flight details",
-        "Tool poses",
-        "Ruin poses",
-        "Motor poses",
-        "Gestures",
-        "Wreck and Flight",
-        "Turtle Shield",
-        "Net and Cross",
-        "Royal Portrait",
-        "UFO and Igloo",
-        "Workshop Air",
-        "Jewel on Pack",
-        "Cell Tumble",
-        "Panic Faces",
-        "Scrapyard",
-        "Yard Fence",
-        "Yard Scrap",
-        "Yard Steam",
-        "Yard Wake",
-        "Yard Play",
-        "Living Cars",
-        "Rich and Poor",
-        "Traveler Outfit",
-        "Robot Stage",
-        "Robot Spray",
-        "Robot Barber",
-        "Robot Gaze",
-        "Robot Text",
-        "Robot Dial",
-        "Die Punch",
-        "Robot Launch",
-        "Robot Crash",
-        "Robot Lever",
-        "Robot Scope",
-        "Robot Die",
-        "Editor Speed",
-        "Color Mix",
-        "Editor Icons",
-        "Cell Sound",
-        "Footwork",
-        "Crane Rescue",
-        "Tow Hook",
-        "Head Landing",
-        "World Models",
-        "Kangaroo",
-        "Kangaroo Rope",
-        "Kangaroo Boxing",
-        "Snail Reverse",
-        "Menu Hologram",
-        "Menu Touch",
-        "Monitors",
-        "Cook Pot",
-        "Menu Dial",
-        "Sky",
-        "Rooster",
-        "Penguin Voice",
-        "Penguin",
-        "Yard Bike",
-        "Rider Pose",
-        "Butter",
-        "Car Life",
-        "Snobs",
-        "Tyre Planet",
-        "Bike Physics",
-        "Highway",
-        "Cinema",
-        "Cell Physics",
-        "Living Space",
-    };
-    const int TabsPerGroup = 18;
-
-    // Überpunkte nach Spielbereich. Die Reihenfolge von ToolPages bleibt, hier werden die Seiten nur einsortiert.
-    static readonly (string name, string[] pages)[] ToolCategories =
-    {
-        (
-            "Figure",
-            new[]
-            {
-                PagePlayer, PageCharacter, PageSkills, PageCombat, PageGear, PageActions, PageRespawn, PageShield,
-                "Turtle Shield", "Turtle Spray", "Gestures", "Tool poses", "Ruin poses", "Motor poses", "Footwork",
-                "Traveler Outfit", "Head Landing", "Jewel on Pack",
-            }
-        ),
-        (
-            "Animals",
-            new[]
-            {
-                PageWildlife, PageAnimals, PageGuard, "Penguin", "Kangaroo", "Kangaroo Rope", "Kangaroo Boxing",
-                "Snail Reverse", "Dragonfly", "Panic", "Panic Faces",
-            }
-        ),
-        (
-            "World",
-            new[]
-            {
-                PageWorld, PageClimate, PageWeather, PageDay, PageDistance, PageGlow, PageJungle, PageCanisters,
-                "Sky", "World Models", "World XYZ", "Air details", "FX Weather", "Lava Slide", "Cook Pot",
-            }
-        ),
-        (
-            "Story",
-            new[]
-            {
-                PageQuest, "Story shortcuts", "Story hints", "FX Story", PageAntenna, PageKnights, PageCastle,
-                PageDuel, "Duel Storm", "Court XYZ", "Royal Audience", "Royal Portrait", PageElves, PageSea,
-                PageShip, PageApes, PagePrison, "Net and Cross",
-            }
-        ),
-        (
-            "Gadgets",
-            new[]
-            {
-                "Inventor", "Radio Station", "Cell Flight", "Cell Tumble", "Cell Physics", "Living Space", "Flight details", "Wreck and Flight",
-                "UFO and Igloo", "Workshop Air", "Tools XYZ",
-            }
-        ),
-        (
-            "Car planet",
-            new[]
-            {
-                "Car Planet", "Scrapyard", "Yard Fence", "Yard Scrap", "Yard Steam", "Yard Wake", "Yard Play",
-                "Living Cars", "Rich and Poor", "Crane Rescue", "Tow Hook", "Yard Bike", "Rider Pose", "Butter", "Car Life", "Snobs", "Tyre Planet", "Bike Physics", "Highway",
-            }
-        ),
-        (
-            "Robot",
-            new[]
-            {
-                "Robot Stage", "Robot Spray", "Robot Barber", "Robot Gaze", "Robot Text", "Robot Dial", "Die Punch", "Robot Launch",
-                "Robot Crash", "Robot Lever", "Robot Scope", "Robot Die", "Editor Speed", "Color Mix", "Editor Icons",
-            }
-        ),
-        (
-            "Camera",
-            new[]
-            {
-                PageCamera, "Cam Strike", "Cam Rescue", "Cam Slide", "Cam Radio", "Cam Jewel", "Cam Spell",
-                "Cam Flight", "Cam Planet", "Cinema",
-            }
-        ),
-        (
-            "Sound",
-            new[] { PageAudio, "Rooster", "Penguin Voice", "SFX Storm", "SFX Desert", "SFX Court", "Cell Sound" }
-        ),
-        (
-            "Menus",
-            new[]
-            {
-                PageMenus, PageTexts, PageTerminal, PageHologram, "Menu Hologram", "Menu Touch", "Menu Dial",
-                "Monitors",
-            }
-        ),
-    };
-
-    // Seiten je Registerseite, höchstens TabsPerGroup. Vergessene Seiten landen unter Other.
-    static readonly (string title, int[] pages)[] toolGroups = SplitToolPages();
-    static readonly int[] toolOrder = FlattenToolGroups();
-
-    static (string, int[])[] SplitToolPages()
-    {
-        var left = new List<int>();
-        for (int i = 0; i < ToolPages.Length; i++)
-            left.Add(i);
-        var groups = new List<(string, int[])>();
-        void Add(string name, List<int> pages)
-        {
-            int count = (pages.Count + TabsPerGroup - 1) / TabsPerGroup;
-            for (int i = 0; i < count; i++)
-            {
-                int offset = i * TabsPerGroup;
-                groups.Add(
-                    (
-                        count > 1 ? $"{name} {i + 1}" : name,
-                        pages.GetRange(offset, Math.Min(TabsPerGroup, pages.Count - offset)).ToArray()
-                    )
-                );
-            }
-        }
-        foreach (var (name, pages) in ToolCategories)
-        {
-            var found = new List<int>();
-            foreach (string page in pages)
-            {
-                int index = Array.IndexOf(ToolPages, page);
-                if (index >= 0 && left.Remove(index))
-                    found.Add(index);
-            }
-            Add(name, found);
-        }
-        Add("Other", left);
-        return groups.ToArray();
-    }
-
-    static int[] FlattenToolGroups()
-    {
-        var order = new List<int>();
-        foreach (var (_, pages) in toolGroups)
-            order.AddRange(pages);
-        return order.ToArray();
-    }
-
     static readonly string[] BiomeNames = { "Jungle", "Autumn", "Desert", "Winter", "Water" };
 
     int toolPage; // geöffnete Seite im Debug-Menü
@@ -284,14 +17,16 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet das Debug-Menü mit allen Seiten.</summary>
     void DrawDebugMenu()
     {
-        const float width = 960,
-            height = 720;
-        Rect window = Place(width, height, debugScale, debugPlace);
+        float list = chaptersHidden ? 0 : ChapterWidth;
+        Rect window = Place(960 + list, 720, debugScale, debugPlace);
         DragTools(window);
         DrawWindow(window, "DEBUG", debugAlpha);
         FadePlates(debugAlpha);
-        Write(At(150, 14, 480, 36), ToolStatus(), 18, theme.quiet);
 
+        // Die Seite rechnet weiter mit 960 Einheiten Breite, die Liste steht links davon
+        Vector2 corner = uiAt;
+        uiAt.x += list * uiScale;
+        Write(At(chaptersHidden ? 150 : 24, 14, 640, 36), ToolStatus(), 18, theme.quiet);
         ReleaseField();
         DrawSearchField();
         FindTools();
@@ -301,44 +36,22 @@ public sealed partial class Fernlicht
         else
             animal = DrawToolPage();
         DrawSearchFocus();
+        if (!Searching)
+            DrawPageHead();
         NoteField();
         DrawToolFooter(ToolPages[toolPage], animal);
+        uiAt = corner;
+        if (!chaptersHidden)
+            DrawChapters();
+        JumpToChapters();
     }
 
-    /// <summary>Kartenreiter und Inhalt der geöffneten Seite. Liefert die gewählte Tierart der Seite Animals.</summary>
+    /// <summary>Inhalt der geöffneten Seite. Liefert die gewählte Tierart der Seite Animals.</summary>
     AnimalTuning DrawToolPage()
     {
-        int group = 0;
-        while (group < toolGroups.Length - 1 && Array.IndexOf(toolGroups[group].pages, toolPage) < 0)
-            group++;
-        int[] shown = toolGroups[group].pages;
-        var tabs = new string[shown.Length];
-        for (int i = 0; i < shown.Length; i++)
-            tabs[i] = ToolPages[shown[i]];
-        int shift = menuTab;
-        int selected = shown[MenuTabs(At(74, 100, 812, 111), Math.Max(0, Array.IndexOf(shown, toolPage)), tabs, 6)];
-        // Schultertasten blättern in der Reihenfolge der Überpunkte
-        if (shift != 0 && Event.current.type == EventType.Repaint)
-            selected = toolOrder[(Array.IndexOf(toolOrder, toolPage) + shift + toolOrder.Length) % toolOrder.Length];
-        if (PlateButton(At(24, 100, 44, 111), "<", false, 24))
-            selected = toolGroups[(group + toolGroups.Length - 1) % toolGroups.Length].pages[0];
-        if (PlateButton(At(892, 100, 44, 111), ">", false, 24))
-            selected = toolGroups[(group + 1) % toolGroups.Length].pages[0];
-        Write(
-            At(640, 14, 270, 36),
-            $"{toolGroups[group].title} · {group + 1} / {toolGroups.Length}",
-            17,
-            theme.quiet
-        );
-        if (selected != toolPage)
-        {
-            toolPage = selected;
-            leaveField = true;
-            toolsScroll = Vector2.zero;
-        }
         string page = ToolPages[toolPage];
         toolsScroll = BeginMenuScroll(
-            At(24, 218, 912, page == PageHologram ? 140 : 322),
+            At(24, 144, 912, page == PageHologram ? 214 : 396),
             toolsScroll,
             new Rect(0, 0, 888 * uiScale, toolsHeight * uiScale)
         );
@@ -460,6 +173,7 @@ public sealed partial class Fernlicht
                 EndGrid(1);
                 break;
             case "Rider Pose":
+            case "Rider Height":
                 DrawRiderTools();
                 break;
             case "Penguin Voice":
@@ -486,6 +200,19 @@ public sealed partial class Fernlicht
                 break;
             case PageQuest:
                 DrawQuestTools();
+                break;
+            case "Play Time":
+                DrawPlayTime();
+                break;
+            case "Bee Sting":
+                ToolNote("Sneak up from behind and punch her with bare fists. She flies off and drops the sting.");
+                DrawGrid(
+                    ("Stand behind the bee", false, WarpBehindBee),
+                    ("Drop sting here", stingDropped, DropStingHere)
+                );
+                break;
+            case "Rope on Pack":
+                DrawGrid(("Rope", ropes == 1, () => (ropes, stinger) = (ropes == 1 ? 0 : 1, false)), ("Grapple", HasGrapple, () => GrantGrapple(!HasGrapple)));
                 break;
             case PageGear:
                 DrawGrid(
@@ -670,7 +397,6 @@ public sealed partial class Fernlicht
             ("Ledge 4", false, () => WarpTo(Anchor(4).x, Anchor(4).z, 4)),
             ("Ledge 5", false, () => WarpTo(Anchor(5).x, Anchor(5).z, 5))
         );
-        DrawPlayTime();
     }
 
     /// <summary>Springt durch den Schluss: Einladung, Dialog, Felsen, Dank, Begrüßung und Begleiter.</summary>
@@ -919,7 +645,7 @@ public sealed partial class Fernlicht
             SaveInterface();
         DrawHints(
             At(40, 682, 880, 24),
-            "LB / RB  page      D-pad  select and change      A  confirm      X  reset      B  close",
+            "LB / RB  page      Y  list      D-pad  select and change      A  confirm      X  reset      B  close",
             "Drag the title bar to move the window      P  close"
         );
     }
@@ -934,7 +660,7 @@ public sealed partial class Fernlicht
     void DragTools(Rect window)
     {
         Event e = Event.current;
-        if (e.type == EventType.MouseDown && At(0, 0, 960, 54).Contains(e.mousePosition))
+        if (e.type == EventType.MouseDown && new Rect(window.x, window.y, window.width, 54 * uiScale).Contains(e.mousePosition))
         {
             toolsDragged = true;
             dragGrip = e.mousePosition - window.position;

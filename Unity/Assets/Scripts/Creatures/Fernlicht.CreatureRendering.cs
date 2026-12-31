@@ -23,6 +23,7 @@ public sealed partial class Fernlicht
             );
         }
         DrawFallenBee(nightLevel);
+        DrawStruckBee();
         if (BeeOut && D(hiveX, hiveZ) < cfg.seePeople)
         {
             float tense = beeBody.tense,

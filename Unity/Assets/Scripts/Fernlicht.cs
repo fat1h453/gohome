@@ -117,6 +117,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         catchTime = Max(0, catchTime - dt);
         beeFall = Max(0, beeFall - dt);
         TickBeeBurrow(dt);
+        TickStruckBee(dt);
         DropEmptySpeech();
         if (chatter <= 0 && Max(feedbackTimer, speechTimer) > .74f)
         {
@@ -162,7 +163,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         {
             if (sceneTime >= .46f && sceneTime - dt < .46f)
                 Speak(0);
-            if (sceneTime >= 3.55f && sceneTime - dt < 3.55f)
+            if (sceneTime >= CrashImpact && sceneTime - dt < CrashImpact)
             {
                 Sound("crash", .84f);
                 Burst(-7, 1, 9, "coal", 57, .73f);
@@ -289,6 +290,7 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Bewegt alle Partikel.</summary>
     void TickMotes(float dt)
     {
+        TickNoseBubbles(dt);
         for (int i = 0; i < motes.Count; i++)
         {
             Particle f = motes[i];
@@ -504,6 +506,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "HeroModels", // Spielfigur, Kapselroboter und Terminal, muss zuletzt kommen
                 "ShoeModels", // Schuhe der Spielfigur in weiteren Farben
                 "TouchModels", // Zeigehand und Monitor für das Hologramm-Menü, eigene Namen
+                "StingModels", // Biene ohne Stachel, Greifhaken, Seil am Rückengerät
                 "ErrandModels", // Alltag der Fahrzeuge, Topf und Feuer, Butter, Reifenplanet
             }
         )

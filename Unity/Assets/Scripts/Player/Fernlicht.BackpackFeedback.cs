@@ -162,6 +162,7 @@ public sealed partial class Fernlicht
         liquidTilt = Lerp(liquidTilt, slosh, Sat(dt * 6));
         if (jumped)
             mastSwing = mastSpeed = liquidTilt = 0;
+        SwingPackRope(dt, turn, jumped);
 
         float ratio = FreshLook ? 1 : life / Max(1, maxLife);
         var gauge = new Vector4(
@@ -213,6 +214,7 @@ public sealed partial class Fernlicht
             landPackMatrix = parent;
         Part(HarnessModels[suit], 0, 0, 0, 0, 0);
         DrawGear(suit, swing);
+        DrawPackRope(suit);
         if (gap > .012f)
             for (int i = 0; i < 2; i++)
             {

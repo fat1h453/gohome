@@ -10,7 +10,7 @@ public sealed partial class Fernlicht
 
     IEnumerable<Tool> LookHoldTools()
     {
-        yield return Cfg("Cam", nameof(Tuning.freeCamBlend), "Delay until camera is free", "s", 0, 2);
+        yield return Cfg(PageCamera, nameof(Tuning.freeCamBlend), "Delay until camera is free", "s", 0, 2);
     }
 
     float lookHold; // Restzeit der Sperre
@@ -21,7 +21,7 @@ public sealed partial class Fernlicht
         || courtScene != 0
         || EarthHolds
         || BikeBusy
-        || InYard && OnBikeSeat && mountClock < cfg.mountTime
+        || InYard && OnBikeSeat && (cfg.bikeLookFree < .5f || mountClock < cfg.mountTime)
         || Flinging;
 
     bool LookHeld => lookHold > 0 || CameraScripted;

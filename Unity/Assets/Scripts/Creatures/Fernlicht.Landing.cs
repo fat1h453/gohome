@@ -59,7 +59,6 @@ public sealed partial class Fernlicht
                 or GestureSuit
                 or GestureGlove
                 or GestureUnglove
-                or GestureSnatch
                 or GestureGive;
 
     /// <summary>Läuft je Simulationsschritt, bevor die Einmal-Eingaben zurückgesetzt werden.</summary>

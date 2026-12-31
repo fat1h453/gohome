@@ -724,23 +724,28 @@ public static partial class FernHolo
             NoLook();
         });
 
-    /// <summary>Jede Seite des Debug-Menüs steht in genau einem Überpunkt, keine unter Other.</summary>
+    /// <summary>Jede Seite des Debug-Menüs steht in genau einem Überpunkt und jeder Regler auf einer davon.</summary>
     public static void DebugGroups() =>
         Play(() =>
         {
             var statics = BindingFlags.Static | BindingFlags.NonPublic;
             var pages = (string[])typeof(Fernlicht).GetField("ToolPages", statics).GetValue(null);
-            var order = (int[])typeof(Fernlicht).GetField("toolOrder", statics).GetValue(null);
-            var groups = (Array)typeof(Fernlicht).GetField("toolGroups", statics).GetValue(null);
-            var seen = new HashSet<int>(order);
-            Expect(order.Length == pages.Length && seen.Count == pages.Length, $"{seen.Count} von {pages.Length} Seiten einsortiert");
-            foreach (object group in groups)
+            var seen = new HashSet<string>(pages);
+            Expect(seen.Count == pages.Length, $"{seen.Count} verschiedene von {pages.Length} Seiten einsortiert");
+            foreach (object chapter in (Array)typeof(Fernlicht).GetField("ToolChapters", statics).GetValue(null))
             {
-                var type = group.GetType();
-                var title = (string)type.GetField("Item1").GetValue(group);
-                var inside = (int[])type.GetField("Item2").GetValue(group);
-                Expect(inside.Length <= 18 && !title.StartsWith("Other"), $"{title}: {inside.Length} Seiten");
+                var type = chapter.GetType();
+                var title = (string)type.GetField("Item1").GetValue(chapter);
+                int count = ((string[])type.GetField("Item2").GetValue(chapter)).Length;
+                // Aufgeklappt muss ein Überpunkt samt Zeile in die Liste passen
+                Expect(count > 0 && count <= 17, $"{title}: {count} Seiten");
             }
+            var tools = (Array)Call("Tools");
+            var lost = new List<string>();
+            foreach (object tool in tools)
+                if (Of(tool, "page") is string page && !seen.Contains(page))
+                    lost.Add($"{Of(tool, "key")} ({page})");
+            Expect(lost.Count == 0, $"{tools.Length} Regler, ohne Seite: {lost.Count} {string.Join(", ", lost)}");
         });
 
     static void Look(object e, float turn, float gap)

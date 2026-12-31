@@ -72,6 +72,32 @@ public static partial class FernGear
         Leave();
     }
 
+    /// <summary>Nur Seil, Stachel, Greifhaken und alte Spielstände, ohne den Rest von FernCheck.</summary>
+    public static void CheckRopesAlone()
+    {
+        Action restore = FernCheck.BackupSave();
+        int wrong = 0;
+        expect = (good, message) =>
+        {
+            if (good)
+                return;
+            wrong++;
+            Debug.Log("FernGear: FEHLER " + message);
+        };
+        try
+        {
+            Use(FernCheck.NewWorld(42));
+            CheckRopes();
+            Leave();
+            CheckSaves(FernCheck.NewWorld);
+        }
+        finally
+        {
+            restore();
+        }
+        Debug.Log(wrong == 0 ? "FernGear: BESTANDEN" : $"FernGear: {wrong} FEHLER");
+    }
+
     static void Use(Fernlicht world)
     {
         game = world;
@@ -518,6 +544,7 @@ public static partial class FernGear
             {
                 Set("beePresent", true);
                 Set("flee", 0f);
+                Set("laser", false);
                 Set("sneak", true);
                 Set("grounded", true);
                 float angle = (float)Get("beeAngle"),
@@ -526,8 +553,11 @@ public static partial class FernGear
                 Set("x", a);
                 Set("z", c);
                 Set("y", Call("H", a, c));
-                Set("action", 3);
-                Call("Interact");
+                Expect((bool)Call("BeeUnaware"), "Biene: bemerkt die angeschlichene Figur");
+                Call("PunchBee", 999f);
+                Expect((bool)Get("stingDropped"), "Biene: verliert den Stachel nicht");
+                Expect(!(bool)Property("HasGrapple"), "Stachel: ohne Aufheben schon in der Hand");
+                Call("TakeSting");
                 Expect((bool)Property("HasGrapple"), "Stachel: ein Seil reicht nicht");
                 Set("sneak", false);
             }

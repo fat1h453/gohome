@@ -1456,9 +1456,14 @@ def crab():
 
 
 # ---------------------------------------------------------------- Riesenbiene
-def bee():
-    gold, amber, black, cream = (1.0, 0.74, 0.10), (1.0, 0.50, 0.08), (0.17, 0.13, 0.22), (1.0, 0.92, 0.66)
-    body = Model("bee")  # Kopf, Brust, Beine
+BEE_GOLD, BEE_AMBER, BEE_BLACK, BEE_CREAM = (1.0, 0.74, 0.10), (1.0, 0.50, 0.08), (0.17, 0.13, 0.22), (1.0, 0.92, 0.66)
+
+
+def bee_body(name="bee", pose=None):
+    """Kopf, Brust, Beine. pose: None = Ruhe, "hurt" = getroffen, "flee" = Flucht (beide in build_sting_gear.py)."""
+    gold, amber, black, cream = BEE_GOLD, BEE_AMBER, BEE_BLACK, BEE_CREAM
+    body = Model(name)
+    body.salt, body.rng = sum(map(ord, "bee")) % 97, random.Random("bee")  # gleiches Fell in jeder Haltung
     body.ball((0, 0.05, -0.02), (0.34, 0.335, 0.33), gold, 11, 8)
     ring_of_fur(body, (0, 0.05, 0.18), 0.28, 0.28, 13, 0.13, lambda d: cream if d.y > -0.2 else amber, WHITE, 0.10, -0.10)
     ring_of_fur(body, (0, 0.05, 0.02), 0.34, 0.33, 14, 0.09, amber, gold, 0.11, -0.17)
@@ -1473,6 +1478,9 @@ def bee():
     # Kopf mit grossen Facettenaugen
     body.ball((0, 0.04, 0.40), (0.235, 0.225, 0.20), black, 10, 7)
     body.ball((0, 0.00, 0.50), (0.13, 0.125, 0.12), gold, 8, 6)
+    if pose:
+        bee_panic(body, pose)
+        return
     for s in SIDES:
         body.ball((s * 0.165, 0.085, 0.475), (0.115, 0.145, 0.125), lambda d: (0.10, 0.44, 0.52) if d.y < 0.35 else (0.35, 0.85, 0.88), 9, 7)
         body.torus((s * 0.150, 0.085, 0.462), (s * 0.75, 0.1, 0.65), 0.128, 0.018, BRASS, 12, 4, 1.15)
@@ -1484,8 +1492,53 @@ def bee():
             body.tube([(s * 0.18, -0.18, z), (s * 0.31, -0.24, z + reach * 0.5), (s * 0.27, -0.40, z + reach), (s * 0.24, -0.44, z + reach + 0.06)], [0.030, 0.028, 0.020, 0.012], black, 5)
         body.ball((s * 0.30, -0.27, -0.26), (0.05, 0.075, 0.055), HOT, 7, 5)  # Pollenhoeschen
 
-    # Hinterleib: Drehpunkt an der Taille, im Koerper bei (0, 0.03, -0.30)
-    belly = Model("beeBelly")
+
+def bee_panic(body, pose):
+    """Gesicht, Fuehler und Beine der getroffenen und der fliehenden Biene. Augen und Beine sitzen wie in Ruhe."""
+    gold, amber, black = BEE_GOLD, BEE_AMBER, BEE_BLACK
+    hurt = pose == "hurt"
+    for s in SIDES:
+        eye = Vector((s * 0.165, 0.085, 0.475))
+        body.torus((s * 0.150, 0.085, 0.462), (s * 0.75, 0.1, 0.65), 0.128, 0.018, BRASS, 12, 4, 1.15)
+        look = Vector((s * 0.55, 0.05, 0.83)).normalized()
+        side = Vector((0, 1, 0)).cross(look).normalized() * s  # nach aussen
+        if hurt:  # fest zugekniffen: Lid mit einer Falte, die nach innen spitz zulaeuft
+            body.ball(eye, (0.115, 0.145, 0.125), lambda d: amber if abs(d.y) > 0.55 else gold, 11, 8)
+
+            def lid(a, b):  # Punkt auf dem Augapfel
+                d = look * 0.115 + side * a + Vector((0, b, 0))
+                return eye + d / math.sqrt((d.x / 0.115) ** 2 + (d.y / 0.145) ** 2 + (d.z / 0.125) ** 2) * 0.99
+
+            body.tube([lid(0.050, 0.062), lid(0.012, 0.030), lid(-0.048, 0.0), lid(0.012, -0.030), lid(0.050, -0.062)], [0.010, 0.016, 0.020, 0.016, 0.010], black, 6)
+        else:  # weit aufgerissen, kleine Pupille
+            body.ball(eye, (0.122, 0.158, 0.128), WHITE, 11, 8)
+            body.ball(eye + look * 0.098, (0.052, 0.062, 0.045), (0.10, 0.44, 0.52), 9, 6)
+            body.ball(eye + look * 0.128, (0.026, 0.032, 0.024), black, 7, 5)
+            body.ball(eye + look * 0.140 + Vector((0, 0.030, 0)) + side * 0.016, 0.014, WHITE, 5, 4)
+            body.tube([(s * 0.060, 0.262, 0.545), (s * 0.130, 0.275, 0.560), (s * 0.215, 0.215, 0.520)], [0.012, 0.020, 0.010], black, 5)  # Braue
+        # Fuehler: beim Treffer geknickt, auf der Flucht nach hinten geweht
+        path = ([(0.07, 0.22, 0.49), (0.15, 0.37, 0.52), (0.13, 0.43, 0.40), (0.25, 0.53, 0.33)] if hurt
+                else [(0.07, 0.22, 0.49), (0.11, 0.37, 0.44), (0.17, 0.46, 0.24), (0.24, 0.50, 0.00)])  # fmt: skip
+        body.tube([(s * x, y, z) for x, y, z in path], [0.020, 0.016, 0.014, 0.012], black, 5)
+        body.ball((s * path[-1][0], path[-1][1], path[-1][2]), 0.042, HOT, 7, 5)
+        # Beine: beim Treffer steif abgespreizt, auf der Flucht unter dem Bauch nach hinten gestreckt
+        for z, reach in ((0.14, 0.16), (-0.02, 0.0), (-0.17, -0.16)):
+            leg = ([(0.18, -0.18, z), (0.36, -0.20, z + reach * 0.6), (0.50, -0.29, z + reach * 1.2), (0.56, -0.26, z + reach * 1.4)] if hurt
+                   else [(0.17, -0.19, z), (0.24, -0.33, z - 0.05), (0.20, -0.39, z - 0.21), (0.17, -0.37, z - 0.29)])  # fmt: skip
+            body.tube([(s * x, y, q) for x, y, q in leg], [0.030, 0.028, 0.020, 0.012], black, 5)
+        body.ball((s * 0.30, -0.27, -0.26) if hurt else (s * 0.225, -0.33, -0.27), (0.05, 0.075, 0.055), HOT, 7, 5)  # Pollenhoeschen
+    # Offener Mund: Schrei beim Treffer, kleines o auf der Flucht
+    wide, high = (0.080, 0.062) if hurt else (0.042, 0.050)
+    body.ball((0, -0.062, 0.592), (wide, high, 0.040), (0.38, 0.09, 0.12), 9, 6)
+    if hurt:
+        body.ball((0, -0.092, 0.612), (0.046, 0.024, 0.028), (0.95, 0.42, 0.40), 7, 5)
+
+
+def bee_belly(name="beeBelly", bare=False):
+    """Hinterleib: Drehpunkt an der Taille, im Koerper bei (0, 0.03, -0.30). bare = der Stachel ist weg."""
+    gold, black = BEE_GOLD, BEE_BLACK
+    belly = Model(name)
+    belly.salt = sum(map(ord, "beeBelly")) % 97
     size = (0.10, 0.27, 0.345, 0.36, 0.33, 0.255, 0.15, 0.05)
     rings = []
     for i, r in enumerate(size):
@@ -1498,8 +1551,27 @@ def bee():
         for i in (1, 3, 5):
             (x, y, z), r = rings[i][0], (size[i] + size[i + 1]) / 2
             belly.box((s * r * 0.97, y, z - 0.062), (0.035, 0.12 - 0.012 * i, 0.045), GLOW)
-    belly.spike((0, -0.19, -0.84), (0, -0.235, -1.05), 0.045, STEEL, HOT, 6)
+    if bare:  # leere Fassung mit Pflasterkreuz
+        end, back = Vector((0, -0.188, -0.862)), Vector((0, -0.21, -0.98)).normalized()
+        belly.torus(end, back, 0.046, 0.014, BRASS, 12, 5)
+        up = Vector((1, 0, 0)).cross(back).normalized()
+        for turn in (0.75, -0.75):
+            way = Vector((1, 0, 0)) * math.cos(turn) + up * math.sin(turn)
+            over = way.cross(back).normalized()
+            lift = 0.052 if turn > 0 else 0.042
+            strip = [way * t * 0.105 + back * (lift - 7.5 * (t * 0.105) ** 2) for t in (-1, -0.76, -0.55, -0.3, 0, 0.3, 0.55, 0.76, 1)]
+            for a, b in zip(strip, strip[1:]):
+                tone = (0.96, 0.74, 0.60) if abs((a + b).dot(way)) > 0.085 else (0.99, 0.90, 0.80)
+                q = [end + a - over * 0.027, end + a + over * 0.027, end + b + over * 0.027, end + b - over * 0.027]
+                belly.raw(q, tone)
+                belly.raw([p - back * 0.012 for p in reversed(q)], tone)
+                for i, j in ((0, 3), (1, 2)):
+                    belly.raw([q[i], q[j], q[j] - back * 0.012, q[i] - back * 0.012], tone)
+    else:
+        belly.spike((0, -0.19, -0.84), (0, -0.235, -1.05), 0.045, STEEL, HOT, 6)
 
+
+def bee_wing():
     wing = Model("wing")  # nach rechts, Hinterkante bei -z
     glass, edge = (0.72, 0.93, 1.0), BRASS
     wing.sheet([(0, 0, 0.05), (0.45, 0.03, 0.08), (0.90, 0.05, 0.03), (1.12, 0.05, -0.12), (1.05, 0.05, -0.30), (0.72, 0.03, -0.38), (0.30, 0.01, -0.25), (0, 0, -0.07)], glass, 0.012, 1, mix(glass, WHITE, 0.5))
@@ -1509,6 +1581,12 @@ def bee():
     wing.tube([(0.30, 0.03, -0.05), (0.62, 0.045, -0.30)], [0.012, 0.006], edge, 4)
     wing.tube([(0.03, 0.0, -0.10), (0.30, 0.006, -0.38), (0.42, 0.004, -0.70)], [0.015, 0.010, 0.005], edge, 4)
     wing.ball((1.10, 0.055, -0.14), (0.035, 0.022, 0.045), GLOW, 6, 4)
+
+
+def bee():
+    bee_body()
+    bee_belly()
+    bee_wing()
 
 
 gorilla()

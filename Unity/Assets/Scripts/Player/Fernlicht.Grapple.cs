@@ -165,12 +165,20 @@ public sealed partial class Fernlicht
         Vector3 anchor = HookPlace,
             hook = HookAt(t),
             way = anchor - new Vector3(startX, startY + 1.3f, startZ);
-        // Im Flug zeigt der Haken nach vorne, am Anker hängt er mit kurzem Nachzittern
+        // Am Anker zittert er kurz nach
         float shiver = seated > 0 ? .3f * Mathf.Exp(-9 * seated) * Sin(seated * 60) : 0,
-            tip = t < 1 ? -1.5707963f + Atan2(-way.y, Dist(way.x, way.z)) + 3.1415927f : shiver;
-        Put("grapnel", hook.x, hook.y, hook.z, dir, tip, shiver, 1.2f, 1.2f, 1.2f, false);
+            throwing = 1 - Curve(Sat(t * 4)); // verlässt gerade die Hand
+        const float size = 1.2f;
+        // Der Haken zeigt vom Seil weg, seine Krümmung greift von oben um den Anker
+        Vector3 along = way.normalized,
+            side = Vector3.Cross(Vector3.up, along).normalized;
+        Quaternion turn = Quaternion.AngleAxis(shiver * Mathf.Rad2Deg, side) * Quaternion.LookRotation(side, -along);
+        Vector3 bend = turn * new Vector3(.09f, -.5f, 0) * size, // Innenseite des Bogens ab dem Seilende
+            knot = Vector3.Lerp(hook - bend, ropeHands[1], throwing);
+        parent = Matrix4x4.TRS(knot, turn, Vector3.one * size);
+        DrawHookOnRope();
         DrawMagnet(anchor, t, seated);
-        DrawRope(hook);
+        DrawRope(knot);
     }
 
     /// <summary>Ringe, die sich vor dem Einrasten um den Anker zusammenziehen und danach aufplatzen.</summary>

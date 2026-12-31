@@ -434,10 +434,10 @@ public static partial class FernGear
                 && (int)Get("partsHave") == 13
                 && (int)Get("workshopStage") == 2
                 && (bool)Get("trollFixed")
-                && (Vector3)Get("trollAt") == new Vector3(3972, 0, 40)
+                && (Vector3)Get("trollAt") == new Vector3(3972, (float)Call("H", 3972f, 40f), 40) // steht auf dem Gelände
                 && (float)Get("trollDir") == 1.25f
                 && (bool)Get("ufoInIgloo"),
-            "Schild, Magnet, Teile oder UFO fehlen nach dem Laden"
+            $"Schild, Magnet, Teile oder UFO fehlen nach dem Laden: Schild {Get("shieldOwned")}, Magnet {Get("magnetState")}, Bau {Get("craft")}, Teile {Get("partsHave")}, Werkstatt {Get("workshopStage")}, Troll {Get("trollFixed")} {Get("trollAt")} {Get("trollDir")}, UFO {Get("ufoInIgloo")}, Stand {PlayerPrefs.GetString("fernlicht.session").Length} Zeichen, Welt {Get("worldSeed")}/{Call("SavedSeed")}"
         );
         Set("state", 1);
         LeaveQuest();

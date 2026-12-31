@@ -2,7 +2,7 @@
 tags:
   - ki-auftrag
   - go-home
-status: 19 bis 34 offen, 05 Auflösungswechsel offen
+status: 24 bis 29 und 34 offen, 05 Auflösungswechsel offen
 stand: 2026-12-31
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---

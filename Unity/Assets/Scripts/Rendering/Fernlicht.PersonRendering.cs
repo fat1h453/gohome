@@ -29,14 +29,22 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet die Spielfigur. suit: 0 = normale Kleidung, 1 = Schneeanzug.</summary>
     void DrawExplorer(float a, float h, float c, float face, int suit)
     {
+        float seated = 0; // 1 = sitzt fest auf dem Motorrad
+        if (Mounted)
+        {
+            SeatFigure(ref a, ref h, ref c);
+            face = BikeYaw * Mathf.Deg2Rad;
+            seated = MountPart;
+        }
         UpdateBody(a, h, c, face);
+        if (seated >= 1)
+            bodyFace = face; // kein Nachlauf gegen die Sitzbank
         TurnFigure(a, h, c);
         float hip = h + SolveLegs(h);
         if (Mounted)
         {
-            // Die Figur wird um bikeSitDrop tiefer angesetzt, ihre Hüfte gehört trotzdem auf die Sitzbank
-            hip = h + (cfg.bikeSitDrop + cfg.rideHipUp - riderDrop) * MountPart;
-            RiderLegs(a, hip, c);
+            hip = riderHipAt.y;
+            RiderLegs();
         }
         else if (OnShell)
         {
@@ -83,9 +91,9 @@ public sealed partial class Fernlicht
             LoopPose(36, poseBreath)
             * (.012f + .015f * injury + .016f * poseHeat + .004f * poseCold);
         Root(
-            a + hipSide.at * Cos(bodyFace) + hipFront.at * Sin(bodyFace),
-            hip + breath + tremble,
-            c - hipSide.at * Sin(bodyFace) + hipFront.at * Cos(bodyFace),
+            a + (hipSide.at * Cos(bodyFace) + hipFront.at * Sin(bodyFace)) * (1 - seated),
+            hip + (breath + tremble) * (1 - seated),
+            c + (hipFront.at * Cos(bodyFace) - hipSide.at * Sin(bodyFace)) * (1 - seated),
             bodyFace + torsoTwist.at,
             torsoLean.at + tremble + (characterEditorOpen ? HangLean : 0),
             torsoRoll.at + tremble,
@@ -161,6 +169,8 @@ public sealed partial class Fernlicht
             shoulder = ShoulderY + .03f * Max(SkyCold, Max(poseCold, poseWet)) + .5f * poseHeat * breath;
         float bend = arm.elbow.at;
         if (InCapsule) PanicArm(false,side,ref swing,ref bend,ref spread);
+        if (Mounted && renderingPlayer)
+            GripArm(side, shoulder, ref swing, ref bend, ref spread);
         float hang = characterEditorOpen ? HangPart : 0;
         if (hang > 0)
         {
@@ -209,37 +219,15 @@ public sealed partial class Fernlicht
         return joint + Bone(ForeArm, swing + bend, spread);
     }
 
-    /// <summary>Ausrüstung am Körper: Seile, Greifhaken, Angel, Stachel und Fisch.</summary>
+    /// <summary>Ausrüstung am Körper: Angel, Stachel, Eisbanane, Handschuh und Fisch. Seil und Haken: Player/Fernlicht.PackRope.cs.</summary>
     void DrawCarried()
     {
         float swing = Sin(stepPhase) * striding + 6 * landing.at;
-        // Fliegt noch oder entsteht gerade, siehe Player/Fernlicht.Stow.cs und Fernlicht.Fusion.cs
-        int stored = Stowing("rope") || Fusing("grapple") ? 0 : ropes;
-        if (stored >= 3)
-        {
-            Put("rope", -.271f, .069f, -.187f, 0, 1.47f, .22f, .246f, .246f, .246f, true);
-            if (grapple <= 0)
-                Put(
-                    "grapnel",
-                    -.322f,
-                    .072f,
-                    -.286f,
-                    .122f,
-                    -.1f + .12f * swing,
-                    -.37f + .107f * swing,
-                    .96f,
-                    .96f,
-                    .96f,
-                    true
-                );
-        }
-        else if (stored != 0)
-            Put("rope", -.237f, .091f, -.21f, 0, 1.47f, .22f, .33f, .33f, .33f, true);
         DrawBananaOnPack(swing);
         DrawHangingGlove(swing);
         if (rod && !Stowing("rod"))
             DrawRod();
-        if (!HasGrapple && stinger)
+        if (!HasGrapple && stinger && !Stowing("sting"))
             Part("sting", .246f, .027f, -.161f, .27f, .119f);
         if (stage == StageFish && catchTime <= 0)
             Put("fish", -.27f, .28f, -.343f, .23f, 1.23f, 0, .64f, .64f, .64f, true);
@@ -260,23 +248,28 @@ public sealed partial class Fernlicht
         a += aside * Cos(face);
         c -= aside * Sin(face);
         hip += raise;
-        bool rides = friendFree && Mounted && friendSeat >= 1;
-        friendRides = rides;
+        bool rides = friendFree && Mounted && friendSeat > 0;
+        friendHold = rides ? Smooth01(friendSeat) : 0;
         if (rides)
         {
-            // Er sitzt hinten, federt mit und kippt mit dem Motorrad
-            var seat = new Vector3(a, h, c);
+            // Er sitzt hinten und kippt mit dem Motorrad, Drehpunkt ist seine Hüfte auf der Bank
+            if (friendSeat >= 1)
+            {
+                Vector3 seat = FriendSeat;
+                (a, hip, c) = (seat.x, seat.y, seat.z);
+                face = BikeYaw * Mathf.Deg2Rad;
+            }
+            var pivot = new Vector3(a, hip, c);
             figureMoved = true;
-            figureTurn = Matrix4x4.Translate(seat) * Matrix4x4.Rotate(BikeTilt) * Matrix4x4.Translate(-seat);
-            hip += .5f * bikeSag * cfg.rideSway + (bikeAir ? .05f * cfg.rideSway : 0);
+            figureTurn = Matrix4x4.Translate(pivot) * Matrix4x4.Rotate(Quaternion.Slerp(Quaternion.identity, BikeTilt, friendHold)) * Matrix4x4.Translate(-pivot);
         }
         Root(a, hip, c, face, 0, -lean, 1);
         DrawInuitLegs();
         float ache = BellyAche(),
             hunch = HungryFace ? cfg.hungryHunch + cfg.acheHunch * ache : 0; // krümmt sich vor Hunger
-        if (rides) // er lehnt sich an den Fahrer, beim Gasgeben klammert er, beim Bremsen rutscht er nach vorn
-            hunch += .22f * cfg.rideLean + cfg.rideSway * (.14f * bikeGas * Sat(1 - Abs(bikeSpeed) / 25) + .12f * BikeBrakeInput() + .008f * bikeDip);
-        Root(a, hip + breath, c, face + twist, .3f * Sin(3.1415927f * hostSeat) + hunch, rock - lean - (rides ? cfg.rideSway * bikeLean * .004f : 0), 1);
+        if (rides) // er sitzt mit Abstand zum Rucksack, beim Gasgeben klammert er, beim Bremsen rutscht er nach vorn
+            hunch += friendHold * (cfg.friendHunch * Mathf.Deg2Rad * cfg.rideLean + cfg.rideSway * (.14f * bikeGas * Sat(1 - Abs(bikeSpeed) / 25) + .2f * RideBrake + .012f * bikeDip));
+        Root(a, hip + breath * (1 - friendHold), c, face + twist, .3f * Sin(3.1415927f * hostSeat) + hunch, rock - lean - friendHold * RiderBend, 1);
         Part("body2", 0, 0, 0, 0, 0);
         DrawPenguinBelly(0, inPodNpc ? .5f : sit);
 
@@ -294,7 +287,7 @@ public sealed partial class Fernlicht
             Matrix4x4.TRS(
                 HeadJoint,
                 Rotation(
-                    Sin(clock * 1.3f) * .076f - .8f * twist,
+                    Sin(clock * 1.3f) * .076f - .8f * twist + friendHold * cfg.friendAside * Mathf.Deg2Rad, // am Rucksack vorbei
                     nod + (rubs ? RubNod(1) : 0),
                     -rock * .56f + (rubs ? RubTilt(1) : 0) + daze + cfg.waddleHead * lean
                 ),
@@ -326,9 +319,19 @@ public sealed partial class Fernlicht
             if (rides)
             {
                 // Beide Flossen nach vorn um den Fahrer
-                arm = cfg.friendArm * Mathf.Deg2Rad;
-                elbow = cfg.friendElbow * Mathf.Deg2Rad;
-                side = s * cfg.friendArmWide;
+                arm = Lerp(arm, cfg.friendArm * Mathf.Deg2Rad, friendHold);
+                elbow = Lerp(elbow, cfg.friendElbow * Mathf.Deg2Rad, friendHold);
+                side = Lerp(side, s * cfg.friendArmWide, friendHold);
+                float grips = Sat(cfg.friendGrip) * Sat(friendHold * 3 - 2);
+                if (grips > 0)
+                {
+                    // Die Flossen bleiben am Fahrer, auch wenn sich beide verschieden weit beugen
+                    Vector3 root = new Vector3(.277f * s, .43f, 0),
+                        relaxed = root + Bone(.297f, arm, side) + Bone(.285f, arm + elbow, side);
+                    Reach("upper2", "fore2", root, Vector3.Lerp(relaxed, FriendGrip(s), grips), .297f, .285f,
+                        new Vector3(s, -.8f, -.2f), Vector3.zero, 1, false);
+                    continue;
+                }
             }
             if (friendFree && s == 1)
             {

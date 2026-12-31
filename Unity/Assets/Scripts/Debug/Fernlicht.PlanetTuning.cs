@@ -18,7 +18,7 @@ public sealed partial class Fernlicht
         public float pushPull = 3.5f; // Anschub (m/s²)
         public float pushDelay = .25f; // s
         public float pushLock = 30f; // Grad
-        public float pushStride = .9f; // m
+        public float pushStride = .7f; // m
 
         // 03 Sitzen und Lenken
         public float rideBarAngle = 26f;
@@ -26,7 +26,7 @@ public sealed partial class Fernlicht
         public float rideLag = 9f;
         public float rideSeatUp = 0f;
         public float friendSeatUp = 0f;
-        public float rideHipUp = .08f; // Gesäß über dem Sitzpunkt (m)
+        public float rideHipUp = .1f; // Gesäß über dem Sitzpunkt (m)
 
         // 06 Motorklang
         public float humBase = .75f;
@@ -136,11 +136,11 @@ public sealed partial class Fernlicht
         yield return T(Bikes, nameof(Tuning.mountTime), "Jumping on takes", "s", .2f, 2);
         yield return T(Bikes, nameof(Tuning.mountArc), "Jumping on: arc height", "m", 0, 2);
         yield return T(Bikes, nameof(Tuning.mountFriendSide), "Jumping on: passenger sideways", "m", -1.5f, 1.5f);
-        yield return T(Bikes, nameof(Tuning.bikeLookSpeed), "Look around: speed", "x", 0, 3);
-        yield return T(Bikes, nameof(Tuning.bikeLookYaw), "Look around: sideways limit", "°", 0, 180);
-        yield return T(Bikes, nameof(Tuning.bikeLookUp), "Look around: up and down limit", "°", 0, 60);
-        yield return T(Bikes, nameof(Tuning.bikeLookWait), "Look around: returns after", "s", 0, 6);
-        yield return T(Bikes, nameof(Tuning.bikeLookReturn), "Look around: return speed", "1/s", .5f, 12);
+        yield return T("Bike Camera", nameof(Tuning.bikeLookSpeed), "Look around: speed", "x", 0, 3);
+        yield return T("Bike Camera", nameof(Tuning.bikeLookYaw), "Look around: sideways limit", "°", 0, 180);
+        yield return T("Bike Camera", nameof(Tuning.bikeLookUp), "Look around: up and down limit", "°", 0, 60);
+        yield return T("Bike Camera", nameof(Tuning.bikeLookWait), "Look around: returns after", "s", 0, 6);
+        yield return T("Bike Camera", nameof(Tuning.bikeLookReturn), "Look around: return speed", "1/s", .5f, 12);
 
         yield return T(Road, nameof(Tuning.washTime), "Washing takes", "s", .5f, 12);
         yield return T(Road, nameof(Tuning.mirrorTime), "Mirror scene", "s", 1, 12);

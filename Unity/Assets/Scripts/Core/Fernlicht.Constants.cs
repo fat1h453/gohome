@@ -59,7 +59,6 @@ public sealed partial class Fernlicht
     const int ActionNone = 0;
     const int ActionRopeA = 1; // früher Seil aufheben, geht jetzt von selbst, siehe Player/Fernlicht.Stow.cs
     const int ActionRopeB = 2; // früher das zweite Seil, nicht mehr vergeben
-    const int ActionCatchBee = 3;
     const int ActionTalk = 7;
     const int ActionDeliverFish = 9;
     const int ActionGrapple = 10;

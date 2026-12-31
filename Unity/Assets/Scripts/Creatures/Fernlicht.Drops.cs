@@ -50,7 +50,8 @@ public sealed partial class Fernlicht
     /// <summary>Vergisst liegende Beute, zum Beispiel in einer neuen Welt.</summary>
     void ResetDrops()
     {
-        ropeDropped = bootsDropped = bananaDropped = antennaDropped = false;
+        ropeDropped = bootsDropped = bananaDropped = antennaDropped = stingDropped = false;
+        struckTime = -1;
         EndGift();
         ropeCarrier = inventor = null;
         emptyMonkeys = 0;
@@ -246,6 +247,7 @@ public sealed partial class Fernlicht
             }
             LootGlow(bootsDrop, at + Vector3.up * .25f, "kitGlowSpark");
         }
+        DrawStingDrop();
         DrawBananaInWorld();
         DrawBeaconWaves();
     }

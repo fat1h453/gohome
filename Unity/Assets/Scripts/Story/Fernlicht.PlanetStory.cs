@@ -51,7 +51,8 @@ public sealed partial class Fernlicht
 
     void CalmPlanet()
     {
-        washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = riderLean = 0;
+        washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = 0;
+        CalmRiders();
         showClock = liftClock = -1;
         barrierClock = barrierBroken ? 999 : -1; // längst abgesperrt
         onDeck = false;
@@ -67,9 +68,17 @@ public sealed partial class Fernlicht
 
     float MountPart => Smooth01(Sat(mountClock / Max(.1f, cfg.mountTime)));
 
-    /// <summary>Stick und Maus drehen die Kamera um das Motorrad, die Lenkung bleibt davon unberührt.</summary>
+    /// <summary>
+    /// Umsehen auf dem Motorrad. Von Haus aus aus: Die Kamera folgt allein. Der Regler "Look around with stick and mouse"
+    /// schaltet es zum Ausprobieren ein.
+    /// </summary>
     void LookFromBike(float dx, float dy)
     {
+        if (cfg.bikeLookFree < .5f)
+        {
+            lookTurn = lookLift = 0;
+            return;
+        }
         if (Abs(dx) + Abs(dy) < .0005f)
             return;
         lookIdle = 0;
@@ -89,9 +98,7 @@ public sealed partial class Fernlicht
             lookTurn = Lerp(lookTurn, 0, k);
             lookLift = Lerp(lookLift, 0, k);
         }
-        riderLean = Lerp(riderLean, bikeLean, Ease(cfg.rideLag, dt));
-        float down = bikePushing ? cfg.ridePushDrop : Abs(bikeSpeed) < .4f && !bikeAir && !BikeBurns ? cfg.rideHaltDrop : 0;
-        riderDrop = Lerp(riderDrop, down, Ease(7, dt));
+        TickRiderPose(dt);
         jumpCool -= dt;
         barrierShake = Max(0, barrierShake - dt);
         if (barrierClock >= 0)

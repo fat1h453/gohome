@@ -110,6 +110,17 @@ def wash_arch():
     TILE, WATER = rgb(214, 238, 236), rgb(70, 178, 190)
     inner = [(w, 0), (w, h), (w * 0.80, h + 0.55), (w * 0.42, h + 0.85), (0, h + 0.95)]
     outer = [(4.6, 0), (4.6, 5.0), (3.9, 6.3), (2.0, 7.0), (0, 7.2)]
+    if not FAR:  # runder Bogen: zwischen den Eckpunkten weich nachgeteilt, die lichte Weite bleibt
+        def smooth_(line, first):
+            out = line[:first]
+            for i in range(first, len(line) - 1):
+                p0, p1, p2 = line[max(i - 1, 0)], line[i], line[i + 1]
+                p3 = line[i + 2] if i + 2 < len(line) else (-line[i][0], line[i][1])
+                for q in range(3):
+                    t = q / 3
+                    out.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t ** 3) for a, b, c, e in zip(p0, p1, p2, p3)))
+            return out + [line[-1]]
+        inner, outer = smooth_(inner, 1), smooth_(outer, 1)
     inner += [(-x, y) for x, y in reversed(inner[:-1])]
     outer += [(-x, y) for x, y in reversed(outer[:-1])]
     parts = LOW_POLY(8, 1)
@@ -141,12 +152,26 @@ def wash_arch():
                 hall.block((s * w, y, z), (0.04, 0.16, 0.16), GLOW)
     for z in (0,) if FAR else (-2.7, 0, 2.7):  # Lichtleisten an der Decke
         hall.face([(-1.0, h + 0.80, z - 0.25), (1.0, h + 0.80, z - 0.25), (1.0, h + 0.80, z + 0.25), (-1.0, h + 0.80, z + 0.25)], HOT)
+    if not FAR:  # Eckpfeiler, Gesims, Laternen und Tropfenbilder an den Flanken
+        for s in SIDES:
+            for z in (-1.2, 1.2):
+                hall.block((s * 4.66, 2.6, z), (0.16, 4.7, 0.30), MARBLE)
+                hall.block((s * 4.70, 4.86, z), (0.22, 0.24, 0.46), GOLD, floor=True)
+                hall.block((s * 4.70, 0.58, z), (0.22, 0.36, 0.42), GOLD)
+            hall.block((s * 4.64, 5.06, 0), (0.24, 0.18, 2 * d + 0.12), GOLD, floor=True)
+            hall.block((s * 4.68, 4.90, 0), (0.08, 0.06, 2 * d), GLOW, floor=True)
+            for z in (-2.4, 0, 2.4):
+                city_emblem(hall, (s * 4.77, 2.7, z), (0, 0, 1), (0, 1, 0), 0.40, 3, WHITE)
+            for e in SIDES:
+                x, z = s * 4.05, e * (d + 0.10)
+                hall.tube([(x, 3.55, z), (x, 3.40, z + e * 0.32), (x, 3.62, z + e * 0.44)], 0.04, GOLD, 5)
+                hall.turned((x, 3.62, z + e * 0.44), [(0, 0.07, GOLD), (0.04, 0.15, HOT), (0.42, 0.21, HOT), (0.45, 0.27, GOLD), (0.62, 0.10, DEEPGOLD), (0.80, 0, GOLD)], 7)
     # Schaumkrone auf dem Dach
     rng = random.Random(9)
     for k in range(LOW_POLY(15, 6)):
         a, r = 2.4 * k, 0.45 + 0.55 * rng.random()
         x, z = 3.0 * math.sin(a) * math.sqrt(rng.random()), 3.3 * math.cos(a) * math.sqrt(rng.random())
-        hall.ball((x, 7.05 - 0.05 * x * x + r * 0.35, z), r, (WHITE, rgb(214, 240, 244), BLUSH)[k % 3], LOW_POLY(9, 6), LOW_POLY(6, 4))
+        hall.ball((x, 7.05 - 0.05 * x * x + r * 0.35, z), r, (WHITE, rgb(214, 240, 244), BLUSH)[k % 3], LOW_POLY(13, 6), LOW_POLY(9, 4))
     dome(hall, 0, 7.1, 0, 1.5, 1.7, 14)
     spire(hall, 0, 8.7, 0, 1.6, 0.18)
 
@@ -236,6 +261,15 @@ def low_rim(shop, c, r, tone):
     shop.lathe(c, (1, 0, 0), [(0.08, r * 0.17, GOLD), (0.15, r * 0.14, GOLD), (0.17, 0, GOLD)], 8)
 
 
+def city_awning_side(shop, x, z, s):
+    """Kleines Vordach ueber einem Feld der Seitenwand."""
+    for k in range(5):
+        a, b = x - 1.0 + 0.4 * k, x - 0.6 + 0.4 * k
+        tone = PEARL if k % 2 else WINE
+        shop.face([(a, 4.62, z), (b, 4.62, z), (b, 4.30, z + s * 0.62), (a, 4.30, z + s * 0.62)], tone)
+        shop.face([(a, 4.30, z + s * 0.62), (b, 4.30, z + s * 0.62), ((a + b) / 2, 4.10, z + s * 0.62)], GOLD)
+
+
 def boutique():
     """Schauseite nach +x, Grundflaeche x -4..4, z -7..7."""
     shop = Plain("boutique", 0.02)
@@ -266,6 +300,12 @@ def boutique():
             z = s * 6.96
             shop.face([(x - 0.9, 1.0, z), (x + 0.9, 1.0, z), (x + 0.9, 4.2, z), (x - 0.9, 4.2, z)], GOLD)
             shop.face([(x - 0.75, 1.15, z + s * 0.03), (x + 0.75, 1.15, z + s * 0.03), (x + 0.75, 4.05, z + s * 0.03), (x - 0.75, 4.05, z + s * 0.03)], AMBER)
+            if FAR:
+                continue
+            city_emblem(shop, (x, 2.75, z + s * 0.05), (1, 0, 0), (0, 1, 0), 0.52, 0 if x < 0 else 5, DEEPGOLD)
+            for x0, x1, y0, y1 in ((-0.75, 0.75, 3.55, 3.62), (-0.75, 0.75, 1.80, 1.87), (-0.035, 0.035, 1.15, 1.80), (-0.035, 0.035, 3.62, 4.05)):
+                shop.face([(x + x0, y0, z + s * 0.045), (x + x1, y0, z + s * 0.045), (x + x1, y1, z + s * 0.045), (x + x0, y1, z + s * 0.045)], GOLD)
+            city_awning_side(shop, x, s * 6.98, s)
     # Eingang: Fluegeltuer im Bogen
     n = LOW_POLY(8, 4)
     arch = [(1.25, 0.24)] + [(1.25 * math.cos(PI * k / n), 2.7 + 1.05 * math.sin(PI * k / n)) for k in range(n + 1)] + [(-1.25, 0.24)]

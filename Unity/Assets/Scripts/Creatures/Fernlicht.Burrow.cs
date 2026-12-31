@@ -300,7 +300,7 @@ public sealed partial class Fernlicht
         e.oz = spotZ;
     }
 
-    /// <summary>Die Biene verliert ihren Stachel oder wird getroffen: Sie flieht und gräbt sich ein.</summary>
+    /// <summary>Der Schneeball besiegt die Biene: Sie flieht und gräbt sich ein. Den Stachel behält sie.</summary>
     void DropBee()
     {
         beeFall = BurrowSeconds;

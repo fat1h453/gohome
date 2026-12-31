@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Kombinieren: Werden zwei Gegenstände zu einem neuen, schweben beide groß vor der Kamera. Sie ziehen sich an, vermischen
 // sich und drehen sich immer schneller. Die Fliehkraft macht daraus ein Atom, es wächst, und das Ergebnis springt heraus
-// und fliegt an den Rucksack. Regler: Debug-Seite Gear.
+// zieht sich fertig zusammen (Endphase) und fliegt an den Rucksack. Regler: Debug-Seite Gear.
 //
 // Alles hier ist nur Darstellung: Der neue Gegenstand gehört der Figur schon beim Aufruf von StartFusion. Eine weitere
 // Kombination braucht einen Aufruf mit den beiden Modellen, eine Zeile in DrawFusionResult und, wie jeder Gegenstand, je
@@ -18,6 +18,8 @@ public sealed partial class Fernlicht
         fuseB, // Modelle der beiden Zutaten
         fuseItem; // Ergebnis, Name wie in StowPlace; null = nichts wird kombiniert
     float fuseTime; // Fortschritt von 0 bis 1
+    float fuseEnd; // Endphase von 0 bis 1, beginnt danach
+    int fuseKnot; // schon hörbare Stufe des Knotens
     int fuseTurns; // schon hörbare Umdrehungen
     bool fuseOut; // das Ergebnis ist herausgesprungen
     System.Action fuseDone; // läuft, sobald das Ergebnis zu sehen ist
@@ -39,12 +41,12 @@ public sealed partial class Fernlicht
         fuseA = first;
         fuseB = second;
         fuseItem = item;
-        fuseTime = 0;
-        fuseTurns = 0;
+        fuseTime = fuseEnd = 0;
+        fuseTurns = fuseKnot = 0;
         fuseOut = false;
         fuseDone = done;
         fusePlace = new Vector3(x, y + 1.4f, z);
-        stowFlights.RemoveAll(flight => flight.item == first || flight.item == item);
+        stowFlights.RemoveAll(flight => flight.item == first || flight.item == second || flight.item == item);
     }
 
     void CancelFusion()
@@ -72,12 +74,25 @@ public sealed partial class Fernlicht
         // Wer den neuen Greifhaken sofort benutzt, bricht nur die Vorführung ab
         if (fuseTime < 1 && grapple <= 0)
             return;
+        if (grapple <= 0 && cfg.fuseEndTime > .05f)
+        {
+            fuseEnd += dt / cfg.fuseEndTime;
+            int step = Mathf.Min(3, Whole(KnotTied * 3)); // drei Züge, dann sitzt er
+            if (step > fuseKnot)
+                Sound(step == 3 ? "hookSnap" : "rope", cfg.fuseVolume * (step == 3 ? .6f : .35f));
+            fuseKnot = step;
+            if (fuseEnd < 1)
+                return;
+        }
         string item = fuseItem;
         if (!fuseOut)
             fuseDone?.Invoke();
         CancelFusion();
         StartStow(item, fusePlace);
     }
+
+    /// <summary>Fortschritt des Knotens. Im letzten Teil der Endphase steht der fertige Greifhaken im Bild.</summary>
+    float KnotTied => cfg.fuseEndTime > .05f ? Sat(fuseEnd / .6f) : 1;
 
     /// <summary>Drehwinkel zum Fortschritt t. Das Tempo wächst quadratisch, danach läuft die Drehung aus.</summary>
     float FuseTurn(float t)
@@ -184,8 +199,8 @@ public sealed partial class Fernlicht
             DrawFusionResult(
                 stage,
                 at,
-                Quaternion.Euler(12, (1 - Curve(Sat(k * 1.6f))) * 400 + 24 * Sin(k * 5), 0),
-                1.25f * size * pop
+                Quaternion.Euler(12, (1 - Curve(Sat(k * 1.6f))) * 400 + 24 * Sin(k * 5 + fuseEnd * cfg.fuseEndTime * 1.6f), 0),
+                1.6f * size * pop * (1 + .07f * Sin(Sat((fuseEnd - .6f) * 5) * 3.1415927f)) // kurzer Ruck, wenn er fertig ist
             );
         }
         forcedGlow = null;
@@ -205,19 +220,13 @@ public sealed partial class Fernlicht
         );
     }
 
-    /// <summary>Das fertige Stück. Der Greifhaken besteht aus dem Haken und der Seilrolle dahinter.</summary>
+    /// <summary>Das Ergebnis. Der Greifhaken knotet sich in der Endphase vor den Augen fertig.</summary>
     void DrawFusionResult(Matrix4x4 stage, Vector3 at, Quaternion spin, float size)
     {
         if (fuseItem != "grapple")
             return;
-        FusionPart("grapnel", stage, at, spin, size);
-        FusionPart(
-            "rope",
-            stage,
-            at + spin * new Vector3(.05f, -.24f, .16f) * size,
-            spin * Quaternion.Euler(78, 0, 14),
-            size * .62f
-        );
+        if (size > .0005f)
+            DrawGrappleDone(stage * Matrix4x4.TRS(at, spin, Vector3.one * (size * .5f / GrappleHalf)), KnotTied);
     }
 
     /// <summary>Ein Modell um seine eigene Mitte gedreht, size ist seine längste Seite in Metern.</summary>

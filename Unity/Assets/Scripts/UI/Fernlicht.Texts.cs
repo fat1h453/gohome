@@ -285,6 +285,8 @@ public sealed partial class Fernlicht
         ),
         ("feedback.dawn", TextFeedback, "Morning (voice)", "The sun is back. That feels better."),
         ("feedback.rope", TextFeedback, "Rope found (voice)", "This will come in handy."),
+        ("feedback.bee", TextFeedback, "Bee loses her sting (voice)", "Got you! Fly home, you'll grow a new one."),
+        ("feedback.sting", TextFeedback, "Sting picked up (voice)", "A sting like a hook. Perfect with a rope."),
         (
             "feedback.squid",
             TextFeedback,

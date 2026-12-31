@@ -268,6 +268,8 @@ public sealed partial class Fernlicht
         fxBeam = cx + range * dx;
         fyBeam = cy + range * dy;
         fzBeam = cz + range * dz;
+        if (tier == 0 && PunchBee(best))
+            return;
         if (found < 0)
             return;
         Animal enemy = creatures[found];

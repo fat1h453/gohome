@@ -23,7 +23,7 @@ public sealed partial class Fernlicht
         shieldUp = 0;
         bananaOwned = bananaDropped = false;
         antennaOwned = antennaDropped = false;
-        ropeDropped = bootsDropped = false;
+        ropeDropped = bootsDropped = stingDropped = false;
         starOwned = starDropped = starPlaced = false;
     }
 }

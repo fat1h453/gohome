@@ -134,16 +134,18 @@ public sealed partial class Fernlicht
             buzz = .749f;
         }
         bool sees = BeeView() > cfg.cone && Exposed();
-        bool hears =
-            dis < cfg.hearing * (!sneak ? (fast ? 10 : 6.7f) : .82f)
-            || ((!grounded || (tap || shoot)) && dis < 9);
+        // Ein Faustschlag aus der Hocke ist leise, sonst käme niemand unbemerkt an den Stachel
+        bool loud = (tap || shoot) && (!sneak || GloveWorn || RodWorn),
+            hears =
+            dis < cfg.hearing * (!sneak ? (fast ? 10 : 6.7f) : cfg.beeSneak)
+            || ((!grounded || loud) && dis < 9);
         if (sees || hears)
         {
             flee = cfg.escapeTime;
             SoundAt("fly", .56f, beeX, beeY, beeZ);
         }
         if (
-            !stinger
+            BeeArmed
             && dis < cfg.stingReach
             && Abs(y + 1.1f - beeY) < 1.9f
             && beeAttackCooldown <= 0

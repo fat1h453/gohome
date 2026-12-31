@@ -200,7 +200,7 @@ public sealed partial class Fernlicht
             searchShown = searchFound;
         if (searchOpen < 0)
             return;
-        toolPage = searchOpen;
+        OpenToolPage(searchOpen);
         if (searchAnimal >= 0)
             toolAnimal = searchAnimal;
         searchOpen = -1;

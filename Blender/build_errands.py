@@ -588,6 +588,27 @@ def grand_villa():
         for z in (-4.9, -2.7, -.5, 1.7):
             m.face([(-7.04, y0, z - .85), (-7.04, y0, z + .85), (-7.04, y1, z + .85), (-7.04, y1, z - .85)], [glow, glow, HOT, HOT])
             m.block((-7.08, y0 - .06, z), (.14, .10, 1.86), trim)
+    def grid(x, z, s, wide, y0, y1):
+        """Goldsprossen vor einem Fenster: s = 0 vorne, sonst Seite (-1, 1)."""
+        e = .03
+        for u0, u1, h0, h1 in ((-.035, .035, y0, y1), (-wide, wide, y0 + (y1 - y0) * .68, y0 + (y1 - y0) * .68 + .06), (-wide - .06, -wide, y0, y1 + .06), (wide, wide + .06, y0, y1 + .06), (-wide, wide, y1, y1 + .06)):
+            m.face([(x + s * e, h, z + u) if s else (x + u, h, z + e) for u, h in ((u0, h0), (u1, h0), (u1, h1), (u0, h1))], trim)
+    for y0, y1 in ((.70, 2.80), (4.10, 6.20)):
+        grid(-4.55, 5.24, 0, .60, y0, y1)
+        grid(-3.075, 5.24, 0, .675, y0, y1)
+        for z in (-4.9, -2.7, -.5, 1.7):
+            grid(-7.04, z, -1, .85, y0, y1)
+    grid(3.075, 5.24, 0, .675, .70, 2.80)
+    grid(4.55, 5.24, 0, .60, .70, 2.80)
+    for z in (-4.9, -2.7, -.5, 1.7):
+        grid(7.04, z, 1, .85, .70, 2.80)
+    for z in (-6.0, -3.8, -1.6, .6, 2.8):  # Wandpfeiler links, Zahnschnitt vorne
+        m.block((-7.05, 1.70, z), (.14, 3.0, .22), MARBLE)
+        m.block((-7.05, 5.12, z), (.14, 3.1, .22), MARBLE)
+        m.block((7.05, 1.70, z), (.14, 3.0, .22), MARBLE)
+    for k in range(6):
+        m.block((-5.2 + .58 * k, 6.62, 5.28), (.24, .16, .16), trim, floor=True)
+        m.block((5.2 - .58 * k, 3.12, 5.28), (.24, .16, .16), trim, floor=True)
     # Dachkuppel mit Rad als Wahrzeichen
     dome(m, -4.6, 7.0, -1.2, 1.7, 1.25, 16)
     m.lathe((-4.6, 9.15, -1.45), (0, 0, 1), [(0, 0, trim), (0, .55, COAL), (.06, .95, RUBBER), (.44, .95, RUBBER), (.50, .62, CHROME), (.44, .55, trim), (.50, 0, trim)], 22)
@@ -643,7 +664,9 @@ def grand_villa():
     for s in SIDES:
         m.turned((s * 2.30, .18, 5.75), [(0, .26, trim), (.12, .26, trim), (.16, .17, MARBLE), (2.70, .15, MARBLE), (2.76, .24, trim), (2.92, .24, trim), (2.96, .10, trim), (3.02, .26, HOT), (3.40, .26, HOT), (3.60, 0, HOT)], 12)
         for x in (3.6, 6.2):
-            m.turned((s * x, 0, 6.45), [(0, .26, WINE), (.40, .34, trim), (.40, .08, LEATHER), (.55, .08, LEATHER), (.55, .22, rgb(44, 122, 88)), (.85, .44, rgb(58, 146, 98)), (1.20, .34, rgb(84, 172, 104)), (1.38, 0, rgb(84, 172, 104))], 10)
+            m.turned((s * x, 0, 6.45), [(0, .26, WINE), (.36, .34, WINE), (.40, .37, trim), (.46, .37, trim), (.43, .08, LEATHER), (.60, .08, LEATHER)], 12)
+            city_bush(m, (s * x, .96, 6.45), .46, 12, 8, int(9 * x + s))
+            city_bush(m, (s * x, 1.55, 6.45), .28, 10, 6, int(5 * x + s))
 
 
 # ================================================================ 13 Trinkplatz und Pflege

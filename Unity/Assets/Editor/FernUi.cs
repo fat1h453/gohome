@@ -19,6 +19,7 @@ public static class FernUi
     static Fernlicht game;
     static Vector2Int size;
     static string target;
+    static int faults;
     static object guiState; // Unitys Zustand der Bedienelemente, gilt über alle Ereignisse
 
     public static void Run()
@@ -193,29 +194,7 @@ public static class FernUi
         Expect((float)compass.GetType().GetField("x").GetValue(compass) == 0, "Reset all");
         Expect((bool)Call("CloseSubMenu") && !(bool)Get("hudEditing"), "Zurück aus dem Editor");
 
-        Set("state", 1);
-        Call("OpenTools");
-        Set("toolPage", 1);
-        Drag(400, 72, 480, 92);
-        var place = (Vector2)Get("debugPlace");
-        Expect(place.x > .7f && place.y > .7f, "Debug-Fenster ziehen: " + place);
-        Set("debugPlace", new Vector2(.5f, .5f));
-        Drag(1, 1, 1, 1);
-        Drag(516, 439, 600, 439); // Walk speed
-        float walk = (float)Get("walkSpeed");
-        Expect(walk > 3, "Regler Walk speed: " + walk);
-        Expect((int)Call("ChangedTools") > 0, "temporär geändert");
-        Expect(!PlayerPrefs.HasKey("solstice.walkSpeed"), "nicht ungefragt gespeichert");
-        Drag(1022, 611, 1022, 611);
-        Expect(PlayerPrefs.GetFloat("solstice.walkSpeed") == walk, "Save speichert");
-        Drag(1030, 439, 1030, 439);
-        Expect((float)Get("walkSpeed") == 2, "Reset an der Zeile");
-        Drag(867, 611, 867, 611);
-        Expect((float)Get("walkSpeed") == walk, "Discard stellt her");
-        Drag(1022, 657, 1022, 657);
-        Expect(!(bool)Get("debugOpen") && (int)Get("state") == 1, "Resume schließt das Menü");
-
-        CheckSearch();
+        CheckDebugWindow();
 
         // Controller: Fokus steht auf dem ersten Element der Seite
         Set("usingPad", true);
@@ -239,6 +218,176 @@ public static class FernUi
         UnityEngine.Object.DestroyImmediate(screen);
     }
 
+    static int PageIndex(string name) => Array.IndexOf((string[])Get("ToolPages"), name);
+
+    /// <summary>
+    /// Nur das Debug-Menü bei 1280x800: Maus, Suche, Überpunkte mit dem Controller und Bilder nach FERN_OUT.
+    /// </summary>
+    public static void Tools()
+    {
+        target = Environment.GetEnvironmentVariable("FERN_OUT");
+        Directory.CreateDirectory(target);
+        Action restore = FernCheck.BackupSave();
+        faults = 0;
+        try
+        {
+            foreach (string key in FernCheck.StoredKeys())
+                PlayerPrefs.DeleteKey(key);
+            game = new GameObject("FernUi").AddComponent<Fernlicht>();
+            Call("Awake");
+            size = new Vector2Int(1280, 800);
+            Set("uiTestSize", size);
+            Set("introTime", 99f);
+            Set("characterEditorOpen", false);
+            Call("BuiltInPreset", 1);
+            Call("KeepTools");
+            var screen = new RenderTexture(size.x, size.y, 24);
+            RenderTexture.active = screen;
+            CheckDebugWindow();
+            CheckChapters();
+            RenderTexture.active = null;
+            UnityEngine.Object.DestroyImmediate(screen);
+
+            Play();
+            Set("debugOpen", true);
+            Set("debugPlace", new Vector2(.5f, .5f));
+            Set("usingPad", true);
+            foreach (string page in new[] { "Player", "Yard Bike", "Highway", "Robot Screen", "Animals", "Hologram", "Butter" })
+            {
+                Set("toolPage", PageIndex(page));
+                Shot("debug_" + page);
+            }
+            Set("menuNumber", true);
+            DrawGui();
+            Shot("debug_liste");
+            Set("chapterOpen", -1);
+            Shot("debug_zugeklappt");
+            Set("usingPad", false);
+            Set("toolSearch", "bike speed");
+            Shot("debug_suche");
+            Set("toolSearch", "");
+            Set("chaptersHidden", true);
+            Set("toolPage", PageIndex("Player"));
+            Shot("debug_ohne_liste");
+        }
+        catch (Exception e)
+        {
+            faults++;
+            Debug.LogException(e.InnerException ?? e);
+        }
+        finally
+        {
+            Set("uiTestSize", Vector2Int.zero);
+            restore();
+        }
+        Debug.Log(faults == 0 ? "FernUi.Tools: BESTANDEN" : $"FernUi.Tools: {faults} FEHLER");
+        if (faults > 0 && Application.isBatchMode)
+            EditorApplication.Exit(1);
+    }
+
+    /// <summary>Überpunkte: auf- und zuklappen, Seite öffnen, blättern und hin und her springen, alles ohne Maus.</summary>
+    static void CheckChapters()
+    {
+        Set("state", 1);
+        Call("OpenTools");
+        Set("usingPad", true);
+        Set("toolPage", PageIndex("Player"));
+        DrawGui();
+        DrawGui();
+        Expect((int)Get("menuFocus") == 0 && (int)Get("chapterOpen") == 0, "Überpunkt der Seite ist offen, Auswahl steht auf der Seite");
+        void Press(string button, object value)
+        {
+            Set(button, value);
+            DrawGui();
+            DrawGui();
+        }
+        Call("MoveFocus", Vector2.down);
+        int left = (int)Get("menuFocus");
+        Press("menuNumber", true);
+        Expect((int)Get("menuFocus") == (int)Get("chapterHere"), "Y springt zur geöffneten Seite in der Liste");
+        Press("menuNumber", true);
+        Expect(left > 0 && (int)Get("menuFocus") == left, "Y springt an dieselbe Stelle der Seite zurück");
+
+        // Jeden Überpunkt anwählen, auf- und zuklappen und seine letzte Seite öffnen
+        var chapters = (Array)Get("ToolChapters");
+        int first = 0;
+        for (int i = 0; i < chapters.Length; i++)
+        {
+            object chapter = chapters.GetValue(i);
+            var name = (string)chapter.GetType().GetField("Item1").GetValue(chapter);
+            int count = ((string[])chapter.GetType().GetField("Item2").GetValue(chapter)).Length;
+            Set("menuFocus", (int)Get("chapterFirst") + i);
+            DrawGui();
+            if ((int)Get("chapterOpen") == i)
+                Press("menuSubmit", true);
+            Press("menuSubmit", true);
+            bool open = (int)Get("chapterOpen") == i,
+                stays = (int)Get("menuFocus") == (int)Get("chapterFirst") + i;
+            Press("menuSubmit", true);
+            bool closed = (int)Get("chapterOpen") == -1;
+            Press("menuSubmit", true);
+            Set("menuFocus", (int)Get("chapterFirst") + chapters.Length + count - 1);
+            DrawGui();
+            DrawGui();
+            var focus = ((System.Collections.Generic.List<Rect>)Get("menuItems"))[(int)Get("menuFocus")];
+            object area = ((System.Collections.IList)Get("scrollAreas"))[1];
+            bool visible =
+                focus.yMin >= (float)area.GetType().GetField("top").GetValue(area) - 1
+                && focus.yMax <= (float)area.GetType().GetField("bottom").GetValue(area) + 1;
+            Press("menuSubmit", true);
+            Expect(
+                open && stays && closed && visible && (int)Get("toolPage") == first + count - 1 && (int)Get("menuFocus") == 0,
+                $"{name}: auf {open}, zu {closed}, Auswahl bleibt {stays}, sichtbar {visible}, Seite {Get("toolPage")}"
+            );
+            first += count;
+        }
+        int pages = ((string[])Get("ToolPages")).Length;
+        Press("menuTab", 1);
+        Expect(first == pages && (int)Get("toolPage") == 0 && (int)Get("chapterOpen") == 0, "RB blättert vom Ende zum Anfang");
+        Press("menuTab", -1);
+        Expect((int)Get("toolPage") == pages - 1 && (int)Get("chapterOpen") == chapters.Length - 1, "LB blättert zurück und klappt den Überpunkt auf");
+        Set("chaptersHidden", true);
+        DrawGui();
+        Press("menuNumber", true);
+        Expect(!(bool)Get("chaptersHidden") && (int)Get("menuFocus") == (int)Get("chapterHere"), "Y blendet die Liste ein und springt hinein");
+
+        // Das Steuerkreuz erreicht Liste, Seite und Fußzeile, auch ohne Y
+        foreach (string page in new[] { "Rider Pose", "Actions", "Audio" })
+        {
+            Set("toolPage", PageIndex(page));
+            Reachable("Debug " + page + " mit Liste");
+        }
+        Set("usingPad", false);
+        Call("CloseTools");
+    }
+
+    static void CheckDebugWindow()
+    {
+        Set("state", 1);
+        Call("OpenTools");
+        Set("toolPage", PageIndex("Player"));
+        Drag(400, 72, 480, 92);
+        var place = (Vector2)Get("debugPlace");
+        Expect(place.x > .7f && place.y > .7f, "Debug-Fenster ziehen: " + place);
+        Set("debugPlace", new Vector2(.5f, .5f));
+        Drag(1, 1, 1, 1);
+        Drag(656, 365, 740, 365); // Walk speed
+        float walk = (float)Get("walkSpeed");
+        Expect(walk > 3, "Regler Walk speed: " + walk);
+        Expect((int)Call("ChangedTools") > 0, "temporär geändert");
+        Expect(!PlayerPrefs.HasKey("solstice.walkSpeed"), "nicht ungefragt gespeichert");
+        Drag(1162, 611, 1162, 611);
+        Expect(PlayerPrefs.GetFloat("solstice.walkSpeed") == walk, "Save speichert");
+        Drag(1170, 365, 1170, 365);
+        Expect((float)Get("walkSpeed") == 2, "Reset an der Zeile");
+        Drag(1007, 611, 1007, 611);
+        Expect((float)Get("walkSpeed") == walk, "Discard stellt her");
+        Drag(1162, 657, 1162, 657);
+        Expect(!(bool)Get("debugOpen") && (int)Get("state") == 1, "Resume schließt das Menü");
+
+        CheckSearch();
+    }
+
     static int Found(string words)
     {
         Set("toolSearch", words);
@@ -252,7 +401,7 @@ public static class FernUi
     {
         Set("state", 1);
         Call("OpenTools");
-        Set("toolPage", 1);
+        Set("toolPage", PageIndex("Player"));
         Expect(Found("") == 0 && (string)Get("toolSearch") == "", "Ohne Begriff bleibt die Seite stehen");
         int all = Found("e"),
             walk = Found("walk"),
@@ -260,23 +409,23 @@ public static class FernUi
         Expect(all > walk && walk >= both && both > 0, $"Suche grenzt ein: {all}, {walk}, {both}");
         Expect(Found("qqxyz") == 0, "Unsinn liefert keine Treffer");
         Expect(Found("Autumn: owl") > 0, "Schaltflächen werden gefunden");
-        Expect(Found("Start expedition") == 1, "Texte werden gefunden");
+        Expect(Found("butter.smooth") == 1, "Texte werden gefunden");
         Expect(Found("Apply seed") > 0, "Die Seed-Zeile wird gefunden");
         Expect(Found("Living Cars") >= 8, "Der Name einer Seite zeigt ihre Regler");
 
         // Erste Zeile unter der ersten Überschrift bedienen, dann zur Seite springen
         Expect(Found("solstice.walkSpeed") == 1, "Speichername trifft genau einen Regler");
         float before = (float)Get("walkSpeed");
-        Drag(516, 215, 680, 215);
+        Drag(656, 215, 820, 215);
         Expect((float)Get("walkSpeed") > before, "Regler in der Trefferliste ändert den Wert");
-        Set("toolPage", 5);
-        Drag(1003, 172, 1003, 172);
+        Set("toolPage", PageIndex("Animals"));
+        Drag(1143, 172, 1143, 172);
         Expect(
-            (int)Get("toolPage") == 1 && (string)Get("toolSearch") == "",
+            (int)Get("toolPage") == PageIndex("Player") && (string)Get("toolSearch") == "",
             "Open page öffnet die Seite des Treffers"
         );
         Found("walk");
-        Drag(1030, 115, 1030, 115);
+        Drag(1170, 115, 1170, 115);
         Expect((string)Get("toolSearch") == "", "Clear leert die Suche");
         Call("DiscardTools");
         Expect((float)Get("walkSpeed") == before, "Discard gilt auch für die Trefferliste");
@@ -285,7 +434,8 @@ public static class FernUi
         Set("usingPad", true);
         Found("wolf");
         Expect(Reachable("Suche nach wolf"), "Steuerkreuz erreicht alle Treffer");
-        Set("menuFocus", (int)Get("scrollEnd")); // das Suchfeld meldet sich gleich hinter der Liste an
+        object list = ((System.Collections.IList)Get("scrollAreas"))[0];
+        Set("menuFocus", (int)list.GetType().GetField("end").GetValue(list)); // das Suchfeld meldet sich gleich hinter der Liste an
         DrawGui();
         Set("menuReset", true);
         DrawGui();
@@ -306,8 +456,10 @@ public static class FernUi
             Set("hudEditing", page == -1);
             Set("escapePage", Mathf.Clamp(page + 6, 0, 4));
             Set("toolPage", Mathf.Max(0, page));
+            Set("chaptersHidden", page % 20 != 0); // die Liste ist überall gleich, sie kostet hier nur Zeit
             Reachable(name);
         }
+        Set("chaptersHidden", false);
         Set("debugOpen", false);
         Set("hudEditing", false);
         Set("menuFocus", 0);
@@ -370,7 +522,10 @@ public static class FernUi
         if (ok)
             Debug.Log("FernUi: ok, " + what);
         else
+        {
+            faults++;
             Debug.LogError("FernShot: Bedienung fehlerhaft, " + what);
+        }
     }
 
     static void ShootAll()
@@ -485,7 +640,7 @@ public static class FernUi
             Shot($"debug_{page:00}_{pages[page].Replace(" / ", "_")}");
         }
         Set("usingPad", false);
-        Set("toolPage", 1);
+        Set("toolPage", PageIndex("Player"));
         Set("walkSpeed", 3f);
         Set("debugPlace", new Vector2(1, 0));
         Set("toolSearch", "speed");

@@ -377,23 +377,11 @@ public sealed partial class Fernlicht
             : new Vector3(x + .2f * Sin(dir), y + 1.62f, z + .2f * Cos(dir));
     }
 
-    /// <summary>Eine Luftblase, die vom Mund des Helfers zum Gesicht der Figur zieht.</summary>
+    /// <summary>Eine Luftblase, die vom Mund des Helfers in die Nase der Figur zieht.</summary>
     void SpawnAirStream()
     {
-        Vector3 from = HelperMouth(),
-            way = PlayerMouth() - from;
-        float seconds = Rand(.42f, .62f);
-        Particle f = motes[slot];
-        slot = (slot + 1) % motes.Count;
-        f.id = "airBubble";
-        f.x = from.x + Rand(-.05f, .05f);
-        f.y = from.y + Rand(-.04f, .04f);
-        f.z = from.z + Rand(-.05f, .05f);
-        f.ttl = seconds + Rand(.1f, .45f); // was ankommt, verteilt sich noch um den Kopf
-        f.u = carrySpeed.x + way.x / seconds * .85f + Rand(-.09f, .09f);
-        f.v = carrySpeed.y + way.y / seconds * .85f + Rand(0, .16f);
-        f.w = carrySpeed.z + way.z / seconds * .85f + Rand(-.09f, .09f);
-        f.size = Rand(.03f, .062f);
+        Vector3 from = HelperMouth() + new Vector3(Rand(-.05f, .05f), Rand(-.04f, .04f), Rand(-.05f, .05f));
+        SpawnNoseBubble(from, carrySpeed, cfg.noseSpeed);
     }
 
     /// <summary>Die Kamera schaut von der Seite zu.</summary>

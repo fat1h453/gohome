@@ -68,7 +68,7 @@ Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/R
 
 ## Suche im Debug-Menü
 
-Über den Reitern steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [[Debugmenu|Debugmenu.md]].
+Über der Seite steht ein Suchfeld. Mit Suchbegriff zeigt das Menü nur Treffer aus allen Seiten, ohne Begriff die gewählte Seite. Umsetzung in `Debug/Fernlicht.ToolSearch.cs`, Einbindung in `Debug/Fernlicht.DebugMenu.cs`. Regler, Schlüssel und Vorgaben sind unverändert. Alle Punkte beschreibt [[Debugmenu|Debugmenu.md]].
 
 ## Umsetzung des früheren Plans mit 20 Punkten
 
@@ -199,8 +199,9 @@ Stand 29.12.2026. Die Nummern entsprechen den Abschnitten in [[KI-PLAN|KI-PLAN.m
 |---|---|
 | `Story/CapsuleLaunch` | Rückwärtssalto auf das Flugzeug |
 | `Creatures/Kangaroo` | Pogo-Stick-Füße (`kangFoot`, `kangSpring`, `kangPad`), Boxtraining nach dem Rope Drop |
-| `Debug/DebugMenu` | Seiten nach Überpunkten (`ToolCategories`) |
+| `Debug/DebugMenu`, `Debug/DebugChapters` | Debug-Menü, Liste mit auf- und zuklappbaren Überpunkten (`ToolChapters`) |
 | `Story/Motorbike`, `Debug/BikeTuning` | Motorrad, Rampe, Highway, Stadt |
+| `Story/Rider`, `Story/BikeCamera`, `Debug/RiderTuning` | Sitzen, Neigen und Sitzhöhe je Fahrzustand, feste Kamera auf dem Motorrad |
 | `Blender/build_highway.py` | `bikeRust`, `carHood`, `hwRoad`, `hwLamp`, `cityCore` in `HighwayModels.bytes` |
 
 ## Auftrag vom 30.12.2026 · Arme, Abbruchknopf, Elfen, Laser, Hunger, Flugdetails
@@ -367,6 +368,10 @@ Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Die Stadt ist h
 | `Audio/PenguinVoice`, `Audio/RichMusic` | erzeugte Pinguinrufe und Stadtmusik |
 | `Player/GearLoss` | Gegenstände weg auf dem Autoplaneten |
 | `UI/Butter` | 120-FPS-Gimmick |
+| `Creatures/BeeSting` | Schlag von hinten aus der Hocke, Wegflug der Biene, fallender Stachel |
+| `Player/PackRope` | Seil und Haken unter dem Rückengerät, fertiger Greifhaken |
+| `Rendering/NoseBubbles` | CO₂-Bläschen vom Kanister in die Nase |
+| `Debug/PlayTime` | Spielzeit ab dem Aufschlag |
 | `Blender/build_errands.py` | `ErrandModels.bytes` |
 
 Hinkepose (`LimpLegs`) gilt nicht auf dem Motorradsattel; sie überschrieb dort die Sitzbeine.

@@ -13,13 +13,12 @@ public sealed partial class Fernlicht
     const int GestureUnglove = 8; // Handschuh ausziehen, dieselbe Bewegung rückwärts
     const int GestureBreathe = 4; // Ventil der Heilstation öffnen und durchatmen
     const int GestureGreet = 5; // dem Inuit winken
-    const int GestureSnatch = 6; // Biene mit beiden Händen fangen
     const int GestureGive = 7; // Fisch überreichen
     const int GestureEarth = 9; // nach der Bruchlandung die Hand zur Erde strecken
     float earthWait = -1; // Sekunden bis dahin, negativ = steht nicht an
     bool statsAfterEarth; // V-tistics klappt erst auf, wenn der Blick zur Erde vorbei ist
 
-    // Dauer je Geste in Sekunden
+    // Dauer je Geste in Sekunden, Nummer 6 ist frei
     static readonly float[] gestureSeconds = { 0, 1.15f, 1.9f, 2.2f, 2.8f, 1.3f, .8f, 1.7f, .9f, 3.4f };
 
     int gesture = GestureNone;
@@ -35,7 +34,6 @@ public sealed partial class Fernlicht
     bool bodyCoat = false;
     bool bodyRod = false;
     bool bodyGlove = false;
-    bool bodyStinger = false;
 
     // Angeln
     float rodHold = 0; // 0 = Angel auf dem Rücken, 1 = in den Händen
@@ -61,7 +59,6 @@ public sealed partial class Fernlicht
     static readonly float[] valveTrack = { 0, 0, .12f, 1, .34f, 1, .44f, 0 };
     static readonly float[] inhaleTrack = { .34f, 0, .58f, 1, .68f, 1, .86f, -.35f, 1, 0 };
     static readonly float[] waveTrack = { 0, 0, .2f, 1, .74f, 1, 1, 0 };
-    static readonly float[] snatchTrack = { 0, 0, .22f, 1, .45f, 1, 1, 0 };
     static readonly float[] giveTrack = { 0, 0, .24f, 1, .74f, 1, 1, 0 };
 
     // Angel in Sekunden seit dem Auswerfen: Neigung der Rute, 0 = senkrecht, positiv = nach vorne
@@ -93,7 +90,7 @@ public sealed partial class Fernlicht
                 bodyY,
                 bodyZ + Cos(bodyFace) * .6f
             );
-            // Seil und Stiefel kommen von selbst, siehe Player/Fernlicht.Stow.cs
+            // Seil, Stachel und Stiefel kommen von selbst, siehe Player/Fernlicht.Stow.cs
             if (coat && !bodyCoat)
                 StartGesture(GestureSuit, hands, null);
             else if (rod && !bodyRod)
@@ -105,8 +102,6 @@ public sealed partial class Fernlicht
                 gestureSeconds[GestureUnglove] = cfg.gloveSwapTime;
                 StartGesture(GloveWorn ? GestureGlove : GestureUnglove, hands, null);
             }
-            else if (stinger && !bodyStinger)
-                StartGesture(GestureSnatch, new Vector3(beeX, beeY, beeZ), null);
             else if (ending == EndingInvited && bodyEnding == EndingNone)
                 StartGesture(GestureGive, HostAt() + Vector3.up * 1.1f, null);
             else if (dialog > 0 && bodyDialog == 0)
@@ -130,7 +125,6 @@ public sealed partial class Fernlicht
         bodyCoat = coat;
         bodyRod = rod;
         bodyGlove = GloveWorn;
-        bodyStinger = stinger;
     }
 
     /// <summary>Startet nach dem Aufwachen die Geste zur Erde, sobald der erste Gruß vorbei ist.</summary>
@@ -293,19 +287,6 @@ public sealed partial class Fernlicht
                 right.spread.Aim(.42f + .3f * Sin(gestureClock * 13), wave);
                 torsoRoll.goal += .07f * wave;
                 headTilt.goal -= .1f * wave;
-                break;
-            }
-            case GestureSnatch:
-            {
-                float snatch = Track(snatchTrack, t),
-                    clap = Curve(Sat((t - .12f) * 7));
-                Vector3 local = torsoMatrix.inverse.MultiplyPoint3x4(gestureSpot);
-                float gap = Lerp(.3f, .07f, clap);
-                ReachLocal(1, local + new Vector3(gap, 0, 0), snatch);
-                ReachLocal(-1, local - new Vector3(gap, 0, 0), snatch);
-                torsoLean.goal += .3f * snatch;
-                torsoTwist.goal += turn * snatch;
-                hipFront.goal += .12f * snatch * still;
                 break;
             }
             case GestureEarth:

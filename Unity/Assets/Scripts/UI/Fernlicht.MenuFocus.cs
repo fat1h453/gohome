@@ -16,10 +16,18 @@ public sealed partial class Fernlicht
     int menuTab; // Seite wechseln: -1, 0 oder 1
     bool insideScroll; // gerade wird ein scrollbarer Bereich gezeichnet
     Vector2 scrollOutside; // Ursprung der Fläche außerhalb des scrollbaren Bereichs
-    int scrollStart; // erstes Element des scrollbaren Bereichs
-    int scrollEnd; // erstes Element dahinter
-    Vector2 scrollSpan; // obere und untere Kante des Bereichs in Bildschirmpunkten
-    Rect scrollFocus; // ausgewähltes Element innerhalb des scrollbaren Bereichs
+    readonly List<ScrollArea> scrollAreas = new List<ScrollArea>(); // Bereiche des Bildes in Zeichenreihenfolge
+    int scrollCount; // schon begonnene Bereiche des laufenden Ereignisses
+    Rect scrollFocus; // ausgewähltes Element innerhalb eines scrollbaren Bereichs
+    int scrollFocusArea; // Nummer dieses Bereichs
+
+    class ScrollArea
+    {
+        public int start; // erstes Element des Bereichs
+        public int end; // erstes Element dahinter
+        public float top; // obere und untere Kante in Bildschirmpunkten
+        public float bottom;
+    }
 
     /// <summary>Wertet Richtung und Tasten für Menüs aus, mit Wiederholung bei gehaltener Richtung.</summary>
     void ReadMenuPad(Vector2 direction, float dt)
@@ -63,10 +71,13 @@ public sealed partial class Fernlicht
     Vector2 VisiblePlace(int index)
     {
         Vector2 place = menuItems[index].center;
-        bool inside = index >= scrollStart && index < scrollEnd;
-        bool from = menuFocus >= scrollStart && menuFocus < scrollEnd;
-        if (inside && !from)
-            place.y = Mathf.Clamp(place.y, scrollSpan.x, scrollSpan.y);
+        foreach (ScrollArea area in scrollAreas)
+            if (
+                index >= area.start
+                && index < area.end
+                && (menuFocus < area.start || menuFocus >= area.end)
+            )
+                place.y = Mathf.Clamp(place.y, area.top, area.bottom);
         return place;
     }
 
@@ -107,6 +118,7 @@ public sealed partial class Fernlicht
         {
             menuPage = page;
             menuFocus = 0;
+            scrollFocus = new Rect(); // gehört noch zur vorigen Seite
             if (resolutionOpen) // beginnt auf der gewählten Zeile, 0 ist das Feld darüber
                 menuFocus = screenModes.IndexOf(screenDraft) + 1;
             else if (!numberOpen && numberReturn >= 0)
@@ -116,12 +128,13 @@ public sealed partial class Fernlicht
             }
             menuItems.Clear();
         }
+        scrollCount = 0;
         if (Event.current.type != EventType.Repaint)
             return;
         menuBuild.Clear();
         focusIsSlider = false;
         scrollFocus = new Rect();
-        scrollStart = scrollEnd = 0;
+        scrollAreas.Clear();
     }
 
     /// <summary>Beendet ein Menü und übernimmt seine Elemente für die Auswahl.</summary>
@@ -149,7 +162,10 @@ public sealed partial class Fernlicht
             return false;
         focusIsSlider = slider;
         if (insideScroll)
+        {
             scrollFocus = area;
+            scrollFocusArea = scrollCount;
+        }
         return true;
     }
 
@@ -357,20 +373,22 @@ public sealed partial class Fernlicht
     /// <summary>Scrollbarer Bereich, der dem ausgewählten Element folgt.</summary>
     Vector2 BeginMenuScroll(Rect view, Vector2 scroll, Rect content)
     {
-        if (usingPad && scrollFocus.height > 0)
+        scrollCount++;
+        if (usingPad && scrollFocus.height > 0 && scrollFocusArea == scrollCount)
             scroll.y = Mathf.Clamp(
                 scroll.y,
                 scrollFocus.yMax + 24 - view.height,
                 Mathf.Max(0, scrollFocus.yMin - 24)
             );
         if (Event.current.type == EventType.Repaint)
-        {
-            scrollStart = menuBuild.Count;
-            scrollSpan = new Vector2(
-                GUIUtility.GUIToScreenPoint(view.min).y,
-                GUIUtility.GUIToScreenPoint(view.max).y
+            scrollAreas.Add(
+                new ScrollArea
+                {
+                    start = menuBuild.Count,
+                    top = GUIUtility.GUIToScreenPoint(view.min).y,
+                    bottom = GUIUtility.GUIToScreenPoint(view.max).y,
+                }
             );
-        }
         insideScroll = true;
         scroll = GUI.BeginScrollView(view, scroll, content);
         // Innerhalb des Bereichs beginnen die Koordinaten wieder bei null
@@ -385,6 +403,6 @@ public sealed partial class Fernlicht
         uiAt = scrollOutside;
         insideScroll = false;
         if (Event.current.type == EventType.Repaint)
-            scrollEnd = menuBuild.Count;
+            scrollAreas[scrollAreas.Count - 1].end = menuBuild.Count;
     }
 }

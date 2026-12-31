@@ -88,7 +88,7 @@ Die Phasen vor der Übergabe des Funkgeräts, einzelne Kamerafahrten, Wetterpart
 
 **Suche.** `ToolSearch.cs` ersetzt die Seite durch Treffer, sobald `toolSearch` Text enthält. `FindTools()` baut die Liste nur bei geändertem Begriff neu auf. Regler kommen aus `Tools()`, Texte aus der Textliste. Schaltflächen findet die Suche, indem sie `DrawToolHead` im Filtermodus aufruft. Dort dürfen Schaltflächen deshalb nur über `ToolNote`, `DrawGrid` und `GridButton` entstehen. Zeilen außerhalb des sichtbaren Bereichs werden nicht gezeichnet, bleiben aber für das Steuerkreuz angemeldet.
 
-Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich zu den bisherigen Werkzeugen. Jede Einstellung erhält einen `Cfg`-Eintrag. `Tools()` führt diese mit den bestehenden Seiten zusammen. Die Pfeiltasten am Rand des Fensters blättern in Gruppen zu höchstens 18 Kartenreitern. Die Schultertasten wechseln einzelne Seiten. Die Gruppen enthalten unter anderem folgende Einträge.
+Das Menü enthält 503 Werte zu den vier Kapiteln und 135 zum Plan zusätzlich zu den bisherigen Werkzeugen. Jede Einstellung erhält einen `Cfg`-Eintrag. `Tools()` führt diese mit den bestehenden Seiten zusammen. Die Liste links gliedert die Seiten in auf- und zuklappbare Überpunkte (`ToolChapters` in `Debug/Fernlicht.DebugChapters.cs`). Die Schultertasten wechseln einzelne Seiten, Y springt zwischen Seite und Liste. Die Seiten enthalten unter anderem folgende Einträge.
 
 - **Story shortcuts** bietet 17 Sprünge und zeigt den laufenden Fortschritt. Die Sprünge ersetzen den Testzustand und speichern das Spiel nicht.
 - **Inventor** enthält die Abstände am Wrack und den Trollsturz. **Gestures** regelt die vier Aktionen. **Duel Storm** und **Air details** ergänzen die regulären Flugeinstellungen.
@@ -127,6 +127,8 @@ Wer im Spiel Punkte oder Farben eines Modells liest, muss es in `Repainted` eint
 `Blender/build_heroes.py` erzeugt `HeroModels.bytes` mit 215 Modellen: Spielfigur in beiden Anzügen, neu (`n_`) und zerrissen, fünf Gesichter je Geschlecht, je drei Stufen Narben (`scar`) und Schmutz (`grime`), Frisuren, Rückengerät, Kapselroboter, Speicherarm und Terminal. Die Formen stehen in `hero_forms.py`, `hero_player.py` und `hero_robot.py`. Zur Spraydose und zum Friseur gehören `armGripIndex` (Zeigefinger einzeln), `sprayCanCap`, `sprayCanHead` und die `barber*`-Werkzeuge; Modellnamen haben höchstens 16 Zeichen. `Tools/make_action_music.py` erzeugt `score7.wav` (Actionmusik im Figureneditor). `FernGear.ShowEditorAlone` (`Editor/FernEditorShow.cs`) rendert Sprühen, Friseur, Rasur, Teleskop, Deckel, Schlag und Hebel-Szene nach `FERN_OUT`. `cancelBase` und `cancelCap` (Abbruchknopf) entstehen ebenfalls in `hero_robot.py`; die Rumpfmaße für das Ausweichen der Arme stehen zusätzlich in `Rendering/Fernlicht.BotReach.cs` und müssen bei Änderungen an `hk`, `GATE` oder `DEEP` mitgehen. `FernGear.CheckFeedbackAlone` (`Editor/FernFeedback.cs`, ohne `-nographics`) prüft Arme, Knopf, Elfenklima, Laser und Hunger. Die Datei steht am Ende der Ladeliste und ersetzt gleichnamige Modelle älterer Dateien. Wer Figur, Roboter oder Terminal ändert, ändert sie dort, nicht in `build_player_gear.py`, `build_saga_models.py`, `build_structures.py` oder `build_voyage.py`. `Q` und `WR` in `hero_forms.py` steuern die Zahl der Dreiecke.
 
 Der Inuit steht in `Blender/inuit_forms.py` (Formenbaukasten aus `hero_forms.py`) und wird von `build_structures.py` nach `StructureModels.bytes` gebaut (32 Modelle). Er ist ein Pinguin: Köpfe `head2`, `head2Sad`, `head2Hungry`, Unterschnabel `beak2` mit Drehpunkt `JAW` (im Spiel `BeakJoint`), Bauch `belly2` mit Ursprung bei y = −0,16 im Rumpf. Beide Drehpunkte müssen in `inuit_forms.py` und `Rendering/Fernlicht.PenguinWalk.cs` gleich sein.
+
+`Blender/build_sting_gear.py` erzeugt `StingModels.bytes` (19 Modelle): Biene beim Treffer und auf der Flucht, Hinterleib ohne Stachel, fallender Stachel, `grappleHook` (Ursprung am Seilende), `grappleDone` mit den Teilen `fuseHook`, `fuseCoil`, `fuseKnot0` bis `7` im selben Koordinatensystem und das Seil am Rückengerät (`packSling`, `packRope`, `packHook`). Mitte und Halbachse von `grappleDone` und die Drehachse `SLING` stehen auch in `Player/Fernlicht.PackRope.cs` und müssen übereinstimmen.
 
 `Blender/build_sky.py` erzeugt `SkyModels.bytes` (Erde, Wolkenschale, acht Flugobjekte, Schweif). Gezeichnet wird in `Rendering/Fernlicht.Heaven.cs` mit `_Kind 4` aus `Island.shader`: ohne Nebel, Tiefenwerte hinter allem Gelände, Wolken und Schweife über die Vertex-Deckkraft, Alpha 200 leuchtet selbst. Die Himmelskuppel schreibt dafür keine Tiefe. Prüfung: `FernSky.Check`, Bilder nach `FERN_OUT`.
 
@@ -169,6 +171,8 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 | `FernGear.CheckRescueAlone` | Bergung der Zelle, Kopflandung an den gezeichneten Eckpunkten, alle Regler der drei Seiten an ihren Grenzen, Überschneidung aller Fahrzeuge bei sieben Einstellungen |
 | `FernGear.ShowRescueAlone` | Bilder davon, Zielordner in `FERN_OUT`, Zeitpunkte in Sekunden in `FERN_ONLY` |
 | `FernHolo.Glow`, `.Ape`, `.Shoes`, `.Kangaroo`, `.Snail`, `.Menu` | Je ein Teil des aktuellen Auftrags mit Messung und Bildern in `FERN_OUT`. Ohne `-quit` starten. `FERN_COAT=1` prüft das Menü mit Schneeanzug |
+| `FernHolo.Sting`, `.PackRope`, `.RopeSeats`, `.Nose`, `.PlayTime` | Stachel, Kombinieren und Wurf; Seil unter dem Rucksack mit Abstandsmessung; Sitzen und Motorrad; Bläschen zur Nase; Spielzeit samt Menüseiten. In `Editor/FernSting.cs`, ohne `-quit`, Bilder nach `FERN_OUT` |
+| `FernGear.CheckRopesAlone` | Seil, Stachel, Greifhaken und alte Spielstände aus `FernCheck`, 10 s |
 | `FernGear.CheckQuestAlone` | Trollort, Schild, Terminal und Rezept sowie neue Anschlussfälle |
 | `FernGear.CheckJourneyAlone` und `FernGear.CheckSagaAlone` | Bisherige Reise bis zur Rückkehr nach Hause |
 | `FernReload.Run` | Laden nach Tod, ohne `-quit` starten |
@@ -262,8 +266,9 @@ Die Bodenplatten enthalten nur Farbe und Relief über der Geländehöhe. `ShapeL
 
 ## Aktueller Auftrag · Salto, Pogo-Känguru, Motorrad und Stadt
 
-- Neue Überpunkte im Debug-Menü: eine neue Seite in `ToolPages` auch in `ToolCategories` eintragen, sonst landet sie unter "Other" (`FernHolo.DebugGroups` prüft das).
+- Neue Seite im Debug-Menü: nur in `ToolChapters` (`Debug/Fernlicht.DebugChapters.cs`) beim passenden Überpunkt eintragen, höchstens 17 je Überpunkt. `ToolPages` entsteht daraus. Regler mit unbekanntem Seitennamen sind unsichtbar, `FernHolo.DebugGroups` meldet sie. `FernUi.Tools` prüft Maus, Suche und Controller des Menüs in rund 25 s und legt Bilder in `FERN_OUT` ab.
 - Motorrad: Ablauf und Zustände in `Story/Fernlicht.Motorbike.cs`, Test `FernHolo.Motorbike` (Bilder `_motorrad`, `_stadt`).
+- Sitzen und Neigen: `Story/Fernlicht.Rider.cs`. Alles auf dem Motorrad hängt an `BikeFrame`, Drehpunkt der Figuren ist ihre Hüfte. Tests `FernHolo.Lean` (misst Hüfte, Hände, Füße im System des Motorrads), `Heights`, `BikeCam` in `Editor/FernLean.cs`, je unter 180 s, ohne `-quit`.
 - Känguru: Tests `FernHolo.Kangaroo`, `FernHolo.KangarooBoxing`.
 - `FernCheck.Run` braucht länger als 180 s (hier 350 s).
 

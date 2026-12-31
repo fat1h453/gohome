@@ -120,7 +120,8 @@ public static partial class FernGear
         Call("Assemble");
         expect((bool)Property("HasGrapple"), "der Greifhaken fehlt nach dem Zusammenbau");
         expect((string)Get("fuseItem") == "grapple", "das Kombinieren zeigt nichts");
-        float seconds = (float)Of(cfg, "fuseTime"),
+        float seconds = (float)Of(cfg, "fuseTime") + (float)Of(cfg, "fuseEndTime"),
+            spin = (float)Of(cfg, "fuseTime"),
             last = 0,
             slow = 0,
             quick = 0;
@@ -144,7 +145,7 @@ public static partial class FernGear
         Put(cfg, "fuseTime", 0f);
         Call("Assemble");
         expect(Get("fuseItem") == null, "fuseTime 0 schaltet die Vorführung nicht ab");
-        Put(cfg, "fuseTime", seconds);
+        Put(cfg, "fuseTime", spin);
         Set("ropes", 0);
         Set("stinger", false);
         Set("stage", 0);

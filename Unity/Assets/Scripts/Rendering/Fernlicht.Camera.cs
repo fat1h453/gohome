@@ -74,6 +74,7 @@ public sealed partial class Fernlicht
         if (InYard && OnBikeSeat)
         {
             BikeCamera();
+            BlendBikeCamera();
             ProbeCamera();
             return;
         }
@@ -154,6 +155,7 @@ public sealed partial class Fernlicht
         DazeCamera();
         FlingCamera();
         CrashCamera();
+        BlendBikeCamera();
         ProbeCamera();
     }
 

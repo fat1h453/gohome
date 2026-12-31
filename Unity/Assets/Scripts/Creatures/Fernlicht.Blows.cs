@@ -207,7 +207,7 @@ public sealed partial class Fernlicht
             since = cfg.stingPause - beeAttackCooldown; // Zeit seit dem letzten Stich
         bool stung = beeAttackCooldown > 0 && since < .7f,
             ready =
-                !stinger
+                BeeArmed
                 && flee <= 0
                 && beeAttackCooldown < .35f
                 && state == StatePlaying

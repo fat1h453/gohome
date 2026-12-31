@@ -448,7 +448,7 @@ public sealed partial class Fernlicht
             last = next;
         }
         if (fly >= 1 && back <= 0)
-            Obj("grapnel", end.x, end.y - .1f, end.z, dir, .7f);
+            Obj("grappleHook", end.x, end.y, end.z, dir, .7f);
     }
 
     /// <summary>

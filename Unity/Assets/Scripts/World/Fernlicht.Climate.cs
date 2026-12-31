@@ -124,7 +124,7 @@ public sealed partial class Fernlicht
             healBubbleTimer -= dt;
             if (healBubbleTimer <= 0)
             {
-                SpawnAirBubbles(fires[nearestFire]);
+                PuffCanister(fires[nearestFire]);
                 healBubbleTimer = .28f;
             }
         }

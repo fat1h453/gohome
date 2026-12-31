@@ -131,7 +131,7 @@ public sealed partial class Fernlicht
         )
         {
             if (InCapsule) DrawPodActors();
-            // Auf dem Motorradsitz liegt der Sitzpunkt in Hüfthöhe, die Figur wird deshalb tiefer gezeichnet
+            // Auf dem Motorradsitz liegt der Sitzpunkt in Hüfthöhe, den genauen Platz setzt SeatFigure
             else Person(x, InYard && OnBikeSeat ? y - cfg.bikeSitDrop * MountPart : y, z, dir, coat ? 1 : 0, false);
             DrawLanded();
             DrawCeremony();
@@ -155,6 +155,7 @@ public sealed partial class Fernlicht
                     .027f
                 );
         }
+        DrawNoseBubbles();
         for (int i = 0; i < motes.Count; i++)
         {
             Particle f = motes[i];

@@ -21,7 +21,7 @@ public sealed partial class Fernlicht
         public float bikeSeatHigh = .955f;
         public float bikeSitDrop = .9f; // so tief sitzt die gezeichnete Figur unter dem Sitzpunkt (Hüfte auf dem Sitz, m)
         public float bikeSeatFront = -.14f;
-        public float bikeSeatBack = -.86f;
+        public float bikeSeatBack = -.94f;
         public float bikeFriendWait = .6f; // bis der Inuit nachspringt (s)
         public float bikeCamera = 7; // Abstand (m)
         public float bikeCameraHigh = 3;
@@ -114,8 +114,8 @@ public sealed partial class Fernlicht
         yield return Cfg(Bikes, nameof(Tuning.bikeSeatFront), "Seat: traveler", "m", -1, 1);
         yield return Cfg(Bikes, nameof(Tuning.bikeSeatBack), "Seat: Inuit", "m", -1.2f, .5f);
         yield return Cfg(Bikes, nameof(Tuning.bikeFriendWait), "Inuit jumps on after", "s", 0, 3);
-        yield return Cfg(Bikes, nameof(Tuning.bikeCamera), "Chase camera distance", "m", 3, 15);
-        yield return Cfg(Bikes, nameof(Tuning.bikeCameraHigh), "Chase camera height", "m", 1, 8);
+        yield return Cfg("Bike Camera", nameof(Tuning.bikeCamera), "Chase camera distance", "m", 3, 15);
+        yield return Cfg("Bike Camera", nameof(Tuning.bikeCameraHigh), "Chase camera height", "m", 1, 8);
         yield return Cfg(Bikes, nameof(Tuning.hoodTime), "One hood flies", "s", .2f, 3);
         yield return Cfg(Bikes, nameof(Tuning.supportTime), "Support car drives under the ramp", "s", .3f, 4);
         yield return Cfg(Bikes, nameof(Tuning.rampLong), "Ramp length", "m", 5, 12);
@@ -171,9 +171,9 @@ public sealed partial class Fernlicht
         yield return Cfg(Physics, nameof(Tuning.bikeWobbleTime), "Wobble lasts", "s", .1f, 5);
         yield return Cfg(Physics, nameof(Tuning.bikeHum), "Engine volume", "x", 0, 1.5f);
         yield return Cfg(Physics, nameof(Tuning.bikeSkidVolume), "Tyre squeal volume", "x", 0, 1.5f);
-        yield return Cfg(Physics, nameof(Tuning.bikeCameraTurn), "Camera follows the turn", "x", 0, 1);
-        yield return Cfg(Physics, nameof(Tuning.bikeCameraLean), "Camera leans along", "x", 0, .6f);
-        yield return Cfg(Physics, nameof(Tuning.bikeCameraZoom), "Camera widens with speed", "°", 0, 30);
+        yield return Cfg("Bike Camera", nameof(Tuning.bikeCameraTurn), "Camera follows the turn", "x", 0, 1);
+        yield return Cfg("Bike Camera", nameof(Tuning.bikeCameraLean), "Camera leans along", "x", 0, .6f);
+        yield return Cfg("Bike Camera", nameof(Tuning.bikeCameraZoom), "Camera widens with speed", "°", 0, 30);
         yield return Cfg(Road, nameof(Tuning.highwayWide), "Road half width", "m", 2, 6);
         yield return Cfg(Road, nameof(Tuning.highwayCentre), "Drifts back to the middle", "x", 0, 2);
         yield return Cfg(Road, nameof(Tuning.kickCount), "Kickers", "", 0, 6, whole: true);
