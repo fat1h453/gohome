@@ -2,7 +2,7 @@
 tags:
   - ki-auftrag
   - go-home
-status: umgesetzt, 05 Auflösungswechsel offen
+status: 19 bis 34 offen, 05 Auflösungswechsel offen
 stand: 2026-12-31
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
@@ -16,7 +16,8 @@ Stand 31.12.2026. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan is
 - Logik und Abläufe: Sonnet (Sonnet 5.6)
 - Komplexe Konzipierungen: an Opus (Opus 5.6) übergeben
 - Modelle und Modellierung: Opus (Opus 5.6), Blender headless über den Blender-MCP
-- Reihenfolge: 04 vor 05 (gleiche Hand), 12 und 18 gemeinsam
+- Reihenfolge: 04 vor 05 (gleiche Hand), 12 und 18 gemeinsam, 20 und 21 gemeinsam (Grapple und Rope), 33 zuerst (neue Regler landen gleich richtig), Motorrad 32 vor 31 und 30, 25 bis 27 gemeinsam
+- **Delegation:** Die umsetzende Session (Sonnet, steuert nur) delegiert alle offenen Aufträge (05, 19 bis 34) an Opus-Agenten (`model: opus`); Modelle weiter an `blender-opus`. Das geht den Angaben „Sonnet“ oben und in der Tabelle vor.
 
 ## Aufträge
 
@@ -40,6 +41,22 @@ Stand 31.12.2026. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan is
 | 16 | [[#16 · Schrottplatz-Ambiente ab der Landung]] | Sonnet |
 | 17 | [[#17 · Reifenplanet mit Chromfelgen]] | Opus, Sonnet |
 | 18 | [[#18 · Sitzen, Neigen, Rückwärtsschieben]] | Opus, Sonnet |
+| 19 | [[#19 · Biene: Stachel per angeschlichenem Schlag]] | Opus, Sonnet |
+| 20 | [[#20 · Stachel-Pickup und Grapple aus der Fusion]] | Opus, Sonnet |
+| 21 | [[#21 · Seil unter dem Rucksack]] | Opus, Sonnet |
+| 22 | [[#22 · CO2-Bläschen wandern in die Nase]] | Sonnet, Opus |
+| 23 | [[#23 · Spielzeit ab dem Flugzeugabsturz]] | Sonnet |
+| 24 | [[#24 · Cozy Sequenzen ab dem Cell Launch]] | Sonnet, Opus |
+| 25 | [[#25 · Autosounds in der Stadt]] | Opus |
+| 26 | [[#26 · Autoradio]] | Opus |
+| 27 | [[#27 · Bremsen, Reifenqualm, Gummiabrieb]] | Opus |
+| 28 | [[#28 · Umgebung und Ambiente der Stadt]] | Opus |
+| 29 | [[#29 · Luftverkehr über der Stadt]] | Opus |
+| 30 | [[#30 · Feste Kamera auf dem Motorrad]] | Opus |
+| 31 | [[#31 · Figurenhöhe je Fahrzustand]] | Opus |
+| 32 | [[#32 · Lean auf dem Motorrad (höchste Priorität)]] | Opus |
+| 33 | [[#33 · Debug-Menü neu gliedern]] | Opus |
+| 34 | [[#34 · Butter-Animation knackiger]] | Opus |
 
 ## Rahmen
 
@@ -47,6 +64,14 @@ Stand 31.12.2026. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan is
 - Frühere Funktionen bleiben, soweit dieser Plan sie nicht ändert.
 - Alle neuen Werte, Zeiten, Effekte, Lautstärken und englischen Texte sind im Debug-Menü P einstellbar und in [[Debugmenu]] beschrieben.
 - Bestehende Speicherstände bleiben gültig. Gespeichert wird nur am Speicherterminal.
+
+## Stimmung der Orte (Leitkonzept)
+
+Gilt für jeden Auftrag, der einen dieser Orte berührt: Modelle, Farben, Licht, Wetter, Sound, Musik, Bewegung, Verhalten und Texte. Beide Orte sind klar gegensätzlich.
+
+- **Schrottplatz:** depressiv, verlassen, traurig, trist, verzweifelt. Die Emotion muss ankommen: Man fühlt sich bedrückt.
+- **Stadt:** glamourös, teuer, luxuriös, stolz, prollig, arrogant, ignorant, sorglos, wohlhabend, modern, geregelt, sauber, fortschrittlich, geschäftig (Business), lebhaft, belebt, voller Touristen, geschützt. Das muss in jeder Hinsicht transportiert werden.
+- **Abnahme:** Bilder und Tonaufnahme beider Orte nebeneinander bei 1280 × 800: Die Stimmung ist ohne Erklärung erkennbar.
 
 ## 01 · Kamera erst nach der Animation
 
@@ -173,3 +198,115 @@ Stand 31.12.2026. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan is
 - **Modelle (Opus):** Sitzposen, Neigung links und rechts, Schrittzyklus, Übergänge.
 - **Regler (Debug-Menü P):** Sitzposition je Figur, Neigewinkel und -tempo, Schritttempo und -weite, Knopf zum Festhalten jeder Pose.
 - **Abnahme:** Gerenderte Bilder aus dem laufenden Spiel: jede Pose seitlich und von hinten, Schieben als Bildfolge, ohne Clipping. Ohne diese Bilder gilt der Punkt als offen.
+
+## 19 · Biene: Stachel per angeschlichenem Schlag
+
+- **Was:** Die Biene im Herbstbiom gibt den Stachel nicht mehr per E her, sondern durch einen angeschlichenen Schlag wie beim Känguru. Sie fliegt weg und lässt den Stachel fallen. Übriges Verhalten bleibt gleich.
+- **Modelle (Opus):** Trefferreaktion und Wegflug der Biene, fallender Stachel.
+- **Regler (Debug-Menü P):** Anschleichabstand, Trefferreichweite, Fluchttempo, Wurfweite des Stachels, Lautstärken.
+- **Abnahme:** E entnimmt nichts mehr. Ohne Anschleichen kein Stachel. Treffer: Biene flieht, genau ein Stachel fällt. Bei 1280 × 800 mit Controller geprüft.
+
+## 20 · Stachel-Pickup und Grapple aus der Fusion
+
+- **Was:** Der Stachel bekommt beim Aufheben dieselben Effekte und Animationen wie die übrigen Items. Die Kombinieren-Animation bleibt. Bugfix: Ihr Ende zeigt ein fertiges Grapple statt Seil und Stachel ineinandergeclippt.
+- **Modelle (Opus):** Fertiges Grapple (Stachel als Haken sauber am Seil verknotet), Endphase der Kombinieren-Animation.
+- **Regler (Debug-Menü P):** Pickup-Dauer und Effektstärke, Lautstärke, Dauer der Endphase, Sitz des Hakens am Seil.
+- **Abnahme:** Pickup wirkt wie bei anderen Items. Bilder des Animationsendes und des Grapples in der Hand bei 1280 × 800: kein Clipping.
+
+## 21 · Seil unter dem Rucksack
+
+- **Was:** Das Seil hängt nicht mehr links an der Figur, sondern unter dem Rucksack.
+- **Modelle (Opus):** Zusammengerolltes Seil mit Befestigung unter dem Rucksack.
+- **Regler (Debug-Menü P):** Versatz, Drehung, Größe, Schwingstärke.
+- **Abnahme:** Bilder von hinten und beiden Seiten bei 1280 × 800: links nichts mehr. Kein Clipping beim Laufen, Springen, Ducken und Sitzen.
+
+## 22 · CO2-Bläschen wandern in die Nase
+
+- **Was:** Die CO2-Bläschen aus den Atmungsfächern ziehen in die Nase der Figur. Der Effekt an der HP-Kugel bleibt.
+- **Modelle (Opus):** Bläschen und Zielpunkt an der Nase, falls nicht vorhanden.
+- **Regler (Debug-Menü P):** Menge, Größe, Tempo, Bogenhöhe, Nasenversatz, Lautstärke.
+- **Abnahme:** Bläschen enden in jeder Blickrichtung und auch in Bewegung an der Nase. HP-Effekt unverändert. Reduzierte Bewegung wird beachtet.
+
+## 23 · Spielzeit ab dem Flugzeugabsturz
+
+- **Was:** Das Debug-Menü zeigt die Spielzeit (Playtime), gezählt ab dem Flugzeugabsturz. Pausen zählen nicht; der Wert übersteht Speichern und Laden.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Anzeige Stunden:Minuten:Sekunden, Knopf "Zurücksetzen".
+- **Abnahme:** Vor dem Absturz steht 0. Zählt danach weiter, auch nach dem Laden. Alte Speicherstände bleiben gültig. Mit Controller ablesbar bei 1280 × 800.
+
+## 24 · Cozy Sequenzen ab dem Cell Launch
+
+- **Was:** Ab der Cell-Launch-Sequenz entfallen alle inszenierten Kamerafahrten und Zooms; die Spielkamera bleibt ruhig. Die Schrottplatz-Landung sieht genau wie die spielbare Schrottplatzszene aus (Umgebung, Wetter, Ambiente, Licht, Fahrzeuge) und geht fließend ins Gameplay über.
+- **Modelle (Opus):** Landung und Ausstieg der Zelle in der echten Spielszene, falls anzupassen.
+- **Regler (Debug-Menü P):** Kameraabstand und -höhe während der Sequenzen, Landedauer, Übergangszeit zur Steuerung.
+- **Abnahme:** Keine Fahrt und kein Zoom ab dem Launch. Bildvergleich letztes Sequenzbild und erstes Spielbild bei 1280 × 800: kein Sprung in Kamera, Wetter, Licht oder Fahrzeugen; Ambiente läuft durch. Reifenplanet (17) bleibt im Flug erkennbar. Überspringen mit Controller wie bisher.
+
+## 25 · Autosounds in der Stadt
+
+- **Was:** Die Stadt klingt lebendiger: Motoren, Sportwagen (Hochdrehen, Vorbeifahren, Gangwechsel) und gelegentliches Auspuffknallen, räumlich am jeweiligen Fahrzeug.
+- **Modelle (Opus):** Auspuffflamme und Rauchstoß zum Knallen.
+- **Regler (Debug-Menü P):** Lautstärke und Tonhöhe je Geräusch, Häufigkeit, Hörweite, Stimmenzahl, Testknöpfe.
+- **Abnahme:** Jedes Geräusch per Knopf hörbar, in der Stadt ohne Dauerlärm, außerhalb still. Flamme folgt der Blitzlicht-Option. 60 Bilder/s bei 1280 × 800.
+
+## 26 · Autoradio
+
+- **Was:** Aus der Stadt und ihren Fahrzeugen klingt Radio: Senderrauschen, Funksignale, Radiosprecher und hörbares Drehen am Senderregler beim Wechsel.
+- **Modelle (Opus):** Radio mit drehendem Senderregler und wandernder Frequenznadel.
+- **Regler (Debug-Menü P):** Lautstärke, Senderwechsel-Intervall, Rauschen, Signalhäufigkeit, Sprechertexte (Englisch), Testknöpfe.
+- **Abnahme:** Wechsel klingt nach Regler und Rauschen ohne Knacken. Sprecher verdecken die Stadtmusik (15) nicht.
+
+## 27 · Bremsen, Reifenqualm, Gummiabrieb
+
+- **Was:** Starkes Bremsen quietscht, die Reifen qualmen und hinterlassen Gummispuren, beim Motorrad und bei den Stadtfahrzeugen.
+- **Modelle (Opus):** Qualmwolken, Bremsspur, Gummikrümel.
+- **Regler (Debug-Menü P):** Bremsschwelle, Qualmmenge und -dauer, Spurlänge und -lebenszeit, Lautstärke, Tonhöhe.
+- **Abnahme:** Effekte nur beim starken Bremsen, Spuren liegen plan am Boden und verblassen. Mit Controller bei 1280 × 800 und 60 Bildern/s geprüft.
+
+## 28 · Umgebung und Ambiente der Stadt
+
+- **Was:** Die Umgebungsmodelle und das Ambiente der Stadt erreichen dieselbe Modellqualität wie ihre Fahrzeuge.
+- **Modelle (Opus, Blender-MCP):** Gebäude, Straßen, Laternen, Schilder, Stadtmobiliar und Details überarbeiten.
+- **Regler (Debug-Menü P):** Detaildichte, Lichter (Stärke, Farbe), Ambiente-Lautstärke.
+- **Abnahme:** Vorher-Nachher-Bilder aus dem Spiel bei 1280 × 800; keine schlichten Platzhalter mehr. 60 Bilder/s, Weltdaten und `Rand`-Reihenfolge unverändert.
+
+## 29 · Luftverkehr über der Stadt
+
+- **Was:** Polizeihubschrauber, Nachrichtenhubschrauber und Zeppelin ziehen über die Stadt.
+- **Modelle (Opus, Blender-MCP):** Alle drei mit drehenden Rotoren bzw. Propellern; Suchscheinwerfer (Polizei), Kamera (Nachrichten), Werbefläche (Zeppelin).
+- **Regler (Debug-Menü P):** Anzahl, Höhe, Tempo, Route, Scheinwerfer, Lautstärke, Knopf zum Herbeirufen.
+- **Abnahme:** Jeder Typ klar erkennbar, kein Durchfliegen von Gebäuden, Rotorklang räumlich, Blinklichter folgen der Blitzlicht-Option.
+
+## 30 · Feste Kamera auf dem Motorrad
+
+- **Was:** Auf dem Motorrad ist die Kamera nicht manuell steuerbar; sie folgt automatisch. Nach dem Absteigen ist sie wieder frei.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Abstand, Höhe, Neigung, Folgetempo, Übergangszeit.
+- **Abnahme:** Rechter Stick und Maus wirken beim Fahren nicht. Auf- und Absteigen ohne Bildsprung.
+
+## 31 · Figurenhöhe je Fahrzustand
+
+- **Was:** Bugfix: Im Stand auf dem Motorrad sitzt die Figur zu tief. Jeder Fahrzustand (Free, Sit, Idle und alle weiteren) bekommt eine eigene Höheneinstellung.
+- **Modelle (Opus):** Sitzposen anpassen, falls die Höhe allein nicht reicht.
+- **Regler (Debug-Menü P):** Höhe je Zustand und Figur (Char, Inuit), Knopf zum Festhalten jedes Zustands.
+- **Abnahme:** Seitenbilder jedes Zustands: Gesäß liegt auf der Bank, kein Einsinken, kein Schweben. Übergänge ohne Sprung.
+
+## 32 · Lean auf dem Motorrad (höchste Priorität)
+
+- **Was:** Größter Bug: Beim Neigen verlieren Char und Inuit den Kontakt zum Motorrad und glitchen heraus. Beide neigen sich mit dem Motorrad als eine Einheit um denselben Drehpunkt. War Teil von 18; zuerst die Ursache klären.
+- **Modelle (Opus):** Neigeposen links und rechts, falls nötig.
+- **Regler (Debug-Menü P):** Neigewinkel, Neigetempo, Drehpunkthöhe, Sitzversatz je Figur, Knopf zum Festhalten links und rechts.
+- **Abnahme:** Bildfolgen aus dem laufenden Spiel von hinten und seitlich, volle Neigung beidseitig, schneller Richtungswechsel, Bremsen und Sprung: Gesäß, Füße und Hände bleiben am Platz. Ohne diese Bilder gilt der Punkt als offen.
+
+## 33 · Debug-Menü neu gliedern
+
+- **Was:** Das Debug-Menü erhält logische, praktische Überpunkte (z. B. Figur, Motorrad, Fahrzeuge und Stadt, Sound, Kamera, Wetter und Tageszeit, Items). Alle neuen Werte stehen darin. Die aktuell gespeicherten Werte des Nutzers bleiben erhalten.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Auf- und zuklappbare Überpunkte.
+- **Abnahme:** Vor dem Umbau alle gespeicherten Werte sichern, danach vergleichen: kein Wert verloren oder verändert, Schlüssel unverändert. Vollständig mit Controller bedienbar bei 1280 × 800. [[Debugmenu]] folgt der neuen Gliederung.
+
+## 34 · Butter-Animation knackiger
+
+- **Was:** Nachbesserung zum Gimmick aus 05: Die „Smooth as butter“-Animation ist zu janky. Sie wird kürzer, knackiger und deutlich detaillierter: klares Ansetzen, ein flüssiger Streich, sauberes Ausklingen.
+- **Modelle (Opus, Blender-MCP):** Hand mit sauberem Griff, Messer, Butter mit nachgebender Oberfläche und aufrollender Locke, Glanz auf Klinge und Schnittfläche; Zwischenposen ohne Ruckeln.
+- **Regler (Debug-Menü P):** Gesamtdauer, Tempo je Phase (Ansetzen, Streichen, Ausklingen), Tiefe der Butterverformung, Textdauer, Lautstärke, Knopf „Gimmick abspielen“.
+- **Abnahme:** Spürbar kürzer als bisher. Bildfolge aus dem laufenden Spiel bei 1280 × 800 und 60 Bildern/s: keine Sprünge, kein Clipping, Messer bleibt fest in der Hand. Weiterhin erst ab FPS-Limit 120.
