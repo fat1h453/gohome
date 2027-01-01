@@ -7,28 +7,20 @@ stand: 2027-01-01
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
 
-# KI-Plan 01 · Chareditor und Menüs
+# KI-Plan 01 · Intro: Opfer des Roboters und Biomplanet
 
-Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
+Rahmen und Stimmung: [[KI-PLAN]]. Ausführung: Opus (Inszenierung, Modelle), Sonnet (Ablauf).
 
-## 01 · Zahnrad im Chareditor
+## 01 · Selbstopferung des Roboters (Punkt 1)
 
-- **Was:** Das Zahnrad im Chareditor ist anklickbar und zeigt beim Überfahren einen Hovereffekt wie der Würfel. Es öffnet dasselbe Optionsmenü wie während des Spiels.
-- **Modelle (Opus):** keine
-- **Regler (Debug-Menü P):** Hover-Helligkeit, Hover-Skalierung, Klickton-Lautstärke.
-- **Abnahme:** Per Maus und Controller anwählbar, Hover sichtbar, Menü identisch mit dem Gameplay-Optionsmenü. Bei 1280 × 800 geprüft.
+- **Was:** Nach dem kritischen Treffer salutiert der Roboter dem Char (Torso), überlädt seinen Arm und feuert einen starken Kanonenstrahl, bevor das Riesenraumschiff den zweiten, tödlichen Schuss abgibt. Das Schiff wird abgewehrt, die Überladung zerstört das System des Roboters, er verliert das Bewusstsein. Übergang und Bruchlandung schließen daran an: der bewusstlose Roboter mit verbranntem, qualmendem Arm ist sichtbar, er hilft und reagiert nicht mehr.
+- **Modelle (Opus):** Salut zum Torso, Armüberladung (Glühen, Funken, Risse), Kanonenstrahl, Abwehr am Riesenschiff, Ausfall des Roboters, beschädigter Arm, Bewusstlos-Pose in Flugzeug und Bruchlandung.
+- **Regler (Debug-Menü P):** Dauer Salut, Aufladung, Strahl und Ausfall; Strahlbreite und Leuchten; Blitz; Kamerawackeln; Sounds Überladung, Schuss, Abschaltung.
+- **Abnahme:** Reihenfolge Treffer → Salut → Überladung → Strahl → Abwehr → Ausfall ist ohne Text verständlich. Die Bruchlandung zeigt keinen handelnden Roboter. Optionen Blitzlicht und reduzierte Bewegung wirken. Überspringen mit Controller bleibt.
 
-## 02 · Roboterarme im Zoommodus vor dem Menü
+## 02 · Fester Landeplanet im Intro (Punkt 2)
 
-- **Was:** Bugfix: Im Zoommodus clippen die Roboterarme nicht mehr durch das Menü. Das Menü liegt korrekt vor allem dahinter.
-- **Modelle (Opus):** keine
-- **Regler (Debug-Menü P):** Armabstand zur Kamera im Zoom, Tiefenversatz des Menüs.
-- **Abnahme:** Im Zoom und bei Menübedienung erscheinen keine Arme durch das Menü. Geprüft mit Controller bei 1280 × 800.
-
-## 03 · Saugnapf und Finger im Optionsmenü
-
-- **Was:** Die Saugnapfseite sitzt am Rand des Optionsterminals, der Drehregler rechts. Die Fingeranimationen bleiben realistisch: Daumen und Zeigefinger fassen den Mini-Drehregler von gegenüberliegenden Seiten und drehen ihn mit. Kein Finger dringt in irgendeiner Phase durchs Display. Die Finger sind gegliedert, in die Hand integriert und bewegen sich mit ihr, mit stimmigen Winkeln.
-- **Modelle (Opus):** Hand mit Daumenballen und gegliederten Fingern, bei Bedarf neu; Posen für Saugnapf halten, Regler greifen und drehen; Saugnapf am Rand neu ausrichten.
-- **Regler (Debug-Menü P):** Saugnapf-Position am Rand, Saugnapf-Drehung und -Abstand, Beugewinkel je Finger, Daumenstellung, Griffweite, Abstand zum Display, Drehtempo.
-- **Abnahme:** Bilder jeder Pose frontal und seitlich bei 1280 × 800: Gummi am Rand, plan anliegend, kein Clipping, keine Lücke zwischen Finger und Hand. Beim Drehen per Controller bleiben beide Kuppen am Regler.
-
+- **Was:** Der Landeplanet ist immer der Biomplanet und in der Introsequenz immer sichtbar. Erde und Biomplanet sind im Intro-Weltall vom Zufall ausgenommen (Art, Lage, Größe).
+- **Modelle (Opus):** Biomplanet fürs Weltall, passend zur Landelandschaft; Erde bleibt.
+- **Regler (Debug-Menü P):** Position und Größe beider Planeten je Einstellung, Drehgeschwindigkeit.
+- **Abnahme:** Mehrere Neustarts mit verschiedenen Seeds: Erde und Biomplanet stehen gleich, Landung immer auf dem Biomplaneten. Keine zusätzlichen Rand-Aufrufe zwischen Roll und Layout.

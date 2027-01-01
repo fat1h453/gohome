@@ -10,10 +10,7 @@ Branch `KD-KI-Entwickler`. Spieltitel Where Is Home, überarbeitete Editoranimat
 
 **Car Planet, Stadtroutine** (Chat, 31.12.2026, nicht committet): Fahrzeugziele ohne Raus-und-rein-Schleife, Spiegel, VIP-Plätze mit Drohne, Blicke, Funkwechsel, Dschungelklang aus, Waschstraße, Aufzug mit Türsteher. Prüfung `FernHolo.Routine`.
 
-**Offen:**
-
-1. **24** Cozy Sequenzen ab Cell Launch: noch nichts begonnen.
-2. **34** Butter-Animation knackiger (Modelle und Code) und **05** Auflösungswechsel: offen.
+**Offen:** die neuen Aufträge aus [[KI-PLAN]] ([[KI-PLAN-01]] bis [[KI-PLAN-09]]), noch nichts umgesetzt. Die Nummern unter „Fertig“ meinen frühere Pläne.
 
 **Bekannte Restpunkte:**
 

@@ -1,4 +1,4 @@
----
+﻿---
 tags:
   - ki-auftrag
   - go-home
@@ -7,27 +7,43 @@ stand: 2027-01-01
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
 
-# KI-Plan 09 · Stadt: Party über dem Aufzug
+# KI-Plan 09 · Sieg, Status und Präsidentenhof
 
-Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen. Setzt [[KI-PLAN-07]] 03 voraus. Keine Portraitzooms ([[KI-PLAN-05]] 04).
+Rahmen und Stimmung: [[KI-PLAN]]. Ausführung: Opus (Inszenierung, Modelle), Sonnet (Zustände, Speicherstand).
 
-## 01 · Exklusive Party im Obergeschoss
+Nach [[KI-PLAN-08]] umsetzen. Der neue Status wird im Speicherstand ergänzt; alte Stände laden ohne ihn.
 
-- **Was:** Über dem Aufzug steigt eine Party aufgebrezelter, superreicher Fahrzeuge: Diskomusik, Benzin-Drinks, tanzende weibliche Fahrzeuge, Fahrzeuge in Smokings, Diener-Fahrzeuge, ein DJ-Fahrzeug und ein Swimmingpool für Fahrzeuge.
-- **Modelle (Opus):** Partyraum, Bar, DJ-Fahrzeug mit Pult, Tänzerinnen mit Tanzanimation, Smoking-Fahrzeuge, Diener-Fahrzeuge mit Tablett, Pool mit badenden Fahrzeugen, Benzin-Gläser, Discokugel.
-- **Regler (Debug-Menü P):** Anzahl Gäste je Art, Musiklautstärke, Takt, Lichtfarben und -tempo, Poolwellen.
-- **Abnahme:** Der Aufzug führt hinauf und zurück. Alle genannten Elemente sind da; Lichteffekte beachten Blitzlicht und reduzierte Bewegung. Bei 1280 × 800 mit 60 Bildern/s.
+## 01 · Siegerehrung (Punkt 40)
 
-## 02 · Empfang: belächelt und angeglotzt
+- **Was:** Das Bike wird gekrönt und ausgezeichnet, alle springen auf, weibliche Fahrzeuge verlieben sich.
+- **Modelle (Opus):** Podest, Krone, Pokal, Schleife, Jubelsprünge, Konfetti.
+- **Regler (Debug-Menü P):** Dauer, Kamera, Fanfare, Jubel, Texte.
+- **Abnahme:** Sequenz läuft nach jedem ersten Sieg vollständig, mit Controller überspringbar.
 
-- **Was:** Charakter, Inuit und Bike werden von allen belächelt und schief angeschaut. Eine reiche Teenagerin (pinker Kleinwagen, geschminkt, lange gestylte Haare) findet den dreckigen Look des Bikes interessant, bleibt aber hochnäsig.
-- **Modelle (Opus):** Rich Girl mit Make-up, langen Haaren, Blick- und Nasehoch-Animation; Spott- und Glotzgesten der Gäste.
-- **Regler (Debug-Menü P):** Blickreichweite, Reaktionsverzögerung, Anteil spottender Gäste, Lachlautstärke, englische Kommentare.
-- **Abnahme:** Beim Betreten drehen sich die Gäste sichtbar her, ohne den Weg zu blockieren. Das Rich Girl ist aus der Distanz eindeutig erkennbar.
+## 02 · Spezialwäsche (Punkt 41)
 
-## 03 · Getränkeeimer und Champagner-Sprit
+- **Was:** Danach bekommt das Bike eine Spezialwäsche, glänzt und blinkt und ist viel sauberer als alle anderen: der Arroganteste. Char und Inuit behalten den tristen Look.
+- **Modelle (Opus):** Wäsche-Aufbau, Glanzsterne, arrogantester Blick (Stufe über [[KI-PLAN-03]] 02).
+- **Regler (Debug-Menü P):** Waschdauer, Glanzstärke, Funkeltakt, Sounds.
+- **Abnahme:** Klarer Vorher-Nachher-Gegensatz zu Char, Inuit und anderen Fahrzeugen.
 
-- **Was:** An der Bar nimmt man einen Eimer mit Eiswürfeln und einem großen Benzinkanister in Champagnerform mit Korken. Beim Rich Girl lässt man den Korken knallen, Sprit schäumt heraus. Sie ist begeistert, trinkt elegant und streichelt mit dem Scheibenwischer die Frontverkleidung des Motorrads.
-- **Modelle (Opus):** Eimer, Eiswürfel, Champagner-Kanister, Korken, Schaumstrahl, Trinkglas, Trink- und Scheibenwischer-Animation.
-- **Regler (Debug-Menü P):** Schaummenge und -dauer, Korkenflug, Knall- und Zischlautstärke, Trinkdauer, Streicheldauer, englische Texte.
-- **Abnahme:** Aufnehmen, Überbringen und Knallen gehen mit der vorhandenen Interaktionstaste am Controller. Ablauf nicht blockierbar (Eimer wieder holbar), kein Clipping am Bike.
+## 03 · Bewunderung in der Stadt (Punkt 42)
+
+- **Was:** Ab jetzt begeistert das Bike alle: NPCs starren und bewundern es in der Nähe, weibliche Fahrzeuge spielen verrückt, Herzchen erscheinen.
+- **Modelle (Opus):** Herzchen-Symbole, Bewunder-Posen.
+- **Regler (Debug-Menü P):** Reichweite, Herzchengröße und -rate, Reaktionsdauer, Laute.
+- **Abnahme:** Reaktion beginnt und endet mit der Nähe, Verkehr bleibt nicht stecken, 60 Bilder/s.
+
+## 04 · Präsidentenhof und Wachen (Punkt 43, 44)
+
+- **Was:** Vom Hub geradeaus liegt der Präsidentenhof (an der Stelle des heutigen Gebäudes). Nur mit dem neuen Status darf das Bike hin. Schwer bewaffnete Security-Fahrzeuge bewachen ihn.
+- **Modelle (Opus):** Palast, Tor, Zaun, Springbrunnen, gepanzerte Wachfahrzeuge mit Waffen.
+- **Regler (Debug-Menü P):** Anzahl Wachen, Prüfabstand, Torzeit, Warntexte.
+- **Abnahme:** Ohne Status abgewiesen, mit Status geöffnet; Weg nur durch das Tor.
+
+## 05 · Verrat und Einfahrt (Punkt 45, 46, 47)
+
+- **Was:** Rein darf nur das Bike ohne Char und Inuit, die noch nach Schrottplatz aussehen. Das Bike macht auf der Stelle einen Wheelie, wirft beide ab, verrät sie und fährt allein in den Hof. Char und Inuit sind wieder zu Fuß.
+- **Modelle (Opus):** Wheelie im Stand, Abwurf und Aufprall von Char und Inuit, verletzte Blicke, Abfahrt.
+- **Regler (Debug-Menü P):** Wheelie-Höhe und -Dauer, Abwurfweite, Kamera, Sounds.
+- **Abnahme:** Sequenz ohne Clipping; danach Char zu Fuß voll mit Controller steuerbar, kein Softlock, Laden eines Spielstands stellt einen gültigen Zustand her.

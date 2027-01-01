@@ -7,35 +7,29 @@ stand: 2027-01-01
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
 
-# KI-Plan 02 · Roboterkörper und Werkzeuge
+# KI-Plan 02 · Stadt: Ruckler, Spiegel und Bilder
 
-Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
+Rahmen und Stimmung: [[KI-PLAN]]. Ausführung: Sonnet (Messung, Code), Opus (Bildmotive, falls Modelle nötig).
 
-## 01 · Hände beim Frisieren und Bartschneiden
+Vor den Ausbauplänen 05 und 06 umsetzen, sonst verdeckt der Ausbau die Ursachen.
 
-- **Was:** Beim Frisieren und Bartschneiden arbeiten die Hände seitlicher, sodass alle Arbeitsgeräte erkennbar sind. Kein Clipping durch den Roboterkörper o. Ä.
-- **Modelle (Opus):** Angepasste Handposen bzw. Armhaltung, falls die Winkel allein nicht reichen.
-- **Regler (Debug-Menü P):** Handwinkel je Gerät, Seitenversatz, Armdrehung, Live-Vorschau.
-- **Abnahme:** Jedes Gerät in der Bildfolge frontal und seitlich erkennbar. Kein Clipping an Körper und Kopf. Mit Controller bei 1280 × 800 geprüft.
+## 01 · Ruckler an der Schranke (Punkt 3)
 
-## 02 · Arm beim Schlagen gegen Würfel
-
-- **Was:** Bugfix: Der Charakterarm verdreht sich beim Schlagen gegen den Würfel. Der Arm richtet sich auf den Würfel aus.
+- **Was:** Das Durchfahren der Schranke in Car City ruckelt. Ursache messen (Nachladen, Erzeugen, Sound, Zustandswechsel) und beheben.
 - **Modelle (Opus):** keine
-- **Regler (Debug-Menü P):** Ausrichtungswinkel, Drehkorrektur, Schlagweg.
-- **Abnahme:** Bildfolge des Schlags zeigt die Faust in Trefferrichtung, ohne Verdrehung. Mit Controller bei 1280 × 800 geprüft.
+- **Regler (Debug-Menü P):** keine neuen.
+- **Abnahme:** Mehrfaches Durchfahren, auch das erste: keine Bildzeit über 16,7 ms durch die Schranke, Messwerte vorher und nachher in [[BUGFIXES]].
 
-## 03 · Monitordrehung ohne Halsclipping
+## 02 · Spiegel flüssig (Punkt 4)
 
-- **Was:** Bugfix: Beim Drehen des Monitors clippt der Roboter durch den Hals. Die Lösung funktioniert auch bei geänderten Debug-Werten.
-- **Modelle (Opus):** Nur falls nötig: Halsgeometrie bzw. Monitorachse.
-- **Regler (Debug-Menü P):** Drehwinkel min/max, Drehpunkt, Halsabstand, Drehtempo.
-- **Abnahme:** Monitor dreht voll nach links und rechts ohne Clipping. Extremwerte im Debug-Menü P geprüft. Mit Controller bei 1280 × 800.
+- **Was:** Die Spiegelbilder sind wegen früherer FPS-Einbrüche sparsam gerendert. Spiegelbildrate erhöhen und die Kosten senken (Sichtprüfung, Auflösung, Auswahl der Objekte, nur nahe Spiegel).
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Spiegel-Bildrate, Spiegel-Auflösung, Reichweite, höchstens aktive Spiegel.
+- **Abnahme:** Bewegung im Spiegel wirkt flüssig, 60 Bilder/s in der Stadt bei 1280 × 800, Messung mit FernPerf vorher und nachher.
 
-## 04 · Armdruck auf den Flugzeugbutton ohne Brustclipping
+## 03 · Bilder der Kamera-Bots und Werbebanner (Punkt 5)
 
-- **Was:** Bugfix: Beim Drücken des Flugzeugbuttons clippt der Roboterarm durch die Brust. Die Lösung funktioniert auch bei geänderten Debug-Werten.
-- **Modelle (Opus):** Drückpose mit Abstand zur Brust.
-- **Regler (Debug-Menü P):** Armwinkel der Drückpose, Reichweite, Brustabstand, Drücktiefe.
-- **Abnahme:** Bildfolge des Drückens von vorne und seitlich ohne Clipping. Extremwerte im Debug-Menü P geprüft. Mit Controller bei 1280 × 800.
-
+- **Was:** Die Fotos des Kamera-Bots der Waschstraße und die Werbebanner zeigen nur den Rahmen. Bildinhalt wieder sichtbar machen.
+- **Modelle (Opus):** Nur falls Bildflächen oder Motive fehlen.
+- **Regler (Debug-Menü P):** Anzeigedauer der Fotos, Helligkeit, Wechselzeit der Banner.
+- **Abnahme:** Jedes Foto und jedes Banner zeigt ein Motiv, auch im Windows-Player, nicht nur im Editor.
