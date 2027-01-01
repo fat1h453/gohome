@@ -32,3 +32,10 @@ Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
 - **Regler (Debug-Menü P):** Anzahl je Objekttyp, Zufallssamen, Größe, Sternendichte.
 - **Abnahme:** Alle Objekttypen erkennbar, bei jedem Start sichtbar anders. Bei 1280 × 800 mit 60 Bildern/s geprüft.
 
+## 04 · Ruhige Sequenzen ohne Portraitzooms
+
+- **Was:** Betrifft die Drachenrettung, alle Sequenzen ab dem Cell-Launch und den Cell-Drop auf den Schrottplatz. Keine Zooms auf Spieler oder Inuit und generell keine Portraitzooms mehr. Stattdessen einfach und atmosphärisch (Semi-Cozy): ruhige Kamera mit Abstand, Stimmung über Licht, Wetter und Ton. Handlung und Ablauf bleiben.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Kameraabstand, Kamerahöhe, Nachführtempo, Überblendzeit, Lautstärke der Umgebung je Sequenz.
+- **Abnahme:** Jede genannte Sequenz läuft ohne Nahaufnahme eines Gesichts oder Oberkörpers durch; Bildfolge bei 1280 × 800 geprüft. Abbruch und Fortsetzen mit Controller wie bisher, reduzierte Bewegung wird beachtet.
+

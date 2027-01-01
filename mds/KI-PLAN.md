@@ -2,14 +2,14 @@
 tags:
   - ki-auftrag
   - go-home
-status: 6 Pläne offen
+status: 9 Pläne offen
 stand: 2027-01-01
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
 
 # KI-Plan · Go Home
 
-Stand 01.01.2027. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan ist die Übersicht. Die Aufträge stehen in [[KI-PLAN-01]] bis [[KI-PLAN-06]].
+Stand 01.01.2027. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan ist die Übersicht. Die Aufträge stehen in [[KI-PLAN-01]] bis [[KI-PLAN-09]].
 
 ## Ausführung
 
@@ -29,6 +29,10 @@ Stand 01.01.2027. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan is
 | 04 | [[KI-PLAN-04]] | Bruchlandung und Erde | Opus, Sonnet |
 | 05 | [[KI-PLAN-05]] | Intro, Weltall und Sequenzen | Opus, Sonnet |
 | 06 | [[KI-PLAN-06]] | Sound beim Alienangriff | Sonnet |
+| 07 | [[KI-PLAN-07]] | Schrottplatz: Übergang und Ambiente | Opus, Sonnet |
+| 08 | [[KI-PLAN-08]] | Stadt: Spiegel und Vorher-Nachher | Opus, Sonnet |
+| 09 | [[KI-PLAN-09]] | Stadt: Party über dem Aufzug | Opus, Sonnet |
+
 ## Rahmen
 
 - Keine neuen Pflichteingaben ohne Controller-Belegung. Optionen für Blitzlicht und reduzierte Bewegung gelten weiter.
@@ -42,6 +46,7 @@ Gilt für jeden Auftrag, der einen dieser Orte berührt: Modelle, Farben, Licht,
 
 - **Schrottplatz:** depressiv, verlassen, traurig, trist, verzweifelt. Die Emotion muss ankommen: Man fühlt sich bedrückt.
 - **Stadt:** glamourös, teuer, luxuriös, stolz, prollig, arrogant, ignorant, sorglos, wohlhabend, modern, geregelt, sauber, fortschrittlich, geschäftig (Business), lebhaft, belebt, voller Touristen, geschützt. Das muss in jeder Hinsicht transportiert werden.
+- **Gegensatz:** Zwei-Klassen-Gesellschaft. Wer vom Schrottplatz kommt, wird in der Stadt nicht akzeptiert und vergisst seine Herkunft nicht ([[KI-PLAN-08]] 04).
 - **Abnahme:** Bilder und Tonaufnahme beider Orte nebeneinander bei 1280 × 800: Die Stimmung ist ohne Erklärung erkennbar.
 
 
