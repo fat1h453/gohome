@@ -84,7 +84,7 @@ public sealed partial class Fernlicht
         GUI.DrawTexture(new Rect(px-d/2,py-d/2,d,d),Badge(symbol));
     }
 
-    bool Wordless => !debugOpen && !characterEditorOpen && state!=StatePaused && state!=StateDead && !hudEditing && !quitting;
+    bool Wordless => !IntroRunning && !debugOpen && !characterEditorOpen && state!=StatePaused && state!=StateDead && !hudEditing && !quitting;
     void PlayIcons()
     {
         if(showKey && !leftBehind)IconAt(Emblem.Touch,ex*ScreenW,ey*ScreenH,48);

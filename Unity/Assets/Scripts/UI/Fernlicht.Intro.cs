@@ -67,7 +67,14 @@ public sealed partial class Fernlicht
         var line = new Rect(0, top, ScreenW, 70 * unit);
         title.normal.textColor = new Color(.02f, .06f, .09f, 1);
         GUI.color = new Color(1, 1, 1, text * .8f);
-        IconAt(Emblem.Home,ScreenW*.5f,top+34*unit,64);
+        GUI.Label(
+            new Rect(3 * unit, top + 3 * unit, line.width, line.height),
+            Txt("intro.title"),
+            title
+        );
+        title.normal.textColor = new Color(1f, .91f, .7f, 1);
+        GUI.color = new Color(1, 1, 1, text);
+        GUI.Label(line, Txt("intro.title"), title);
         float width = 430 * unit * Curve(Sat((introTime - .6f) / .8f));
         GUI.color = new Color(.42f, .96f, .83f, text * .9f);
         GUI.DrawTexture(
@@ -86,7 +93,7 @@ public sealed partial class Fernlicht
         Rect area = Place(1100, 320, 1, new Vector2(.5f, .5f));
         Color tone = Cream;
         tone.a = shown;
-        IconAt(Emblem.Save,ScreenW*.5f,ScreenH*.5f,72);
+        Write(area, Txt("intro.notice"), cfg.noticeSize, tone, TextAnchor.MiddleCenter, wrap: true);
     }
 
     /// <summary>Malt eine Abendszene: Himmel, gestreifte Retro-Sonne und Dschungel als Silhouette.</summary>

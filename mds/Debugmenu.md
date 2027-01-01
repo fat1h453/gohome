@@ -5473,3 +5473,4 @@ P → Palace steuert Podestdauer und Kamera, Jubel, Waschzeit, Wasser, Funkeln, 
 Nach der ersten gewonnenen Fahrt folgt die Ehrung. Interaktion überspringt sie ab einer halben Sekunde. Nach der Wäsche führt der Rückweg aus der Arena geradeaus vom Hub zur Krone. Die Wachen lassen nur das Bike in den Hof. Char und Inuit bleiben vor dem Tor. Am kleinen leuchtenden Speicherterminal links vom Tor speichert die Interaktion manuell. Das Herz bestätigt. Der Spielstand setzt beide vor den Hof, das Bike ist beim Präsidenten.
 
 Das reguläre HUD verwendet Bildzeichen. Sonnen zählen die Startsignale, Flaggen und Kronen zeigen die Runden. Spielertexte bleiben intern für ältere Abläufe und den Debug-Editor erhalten. Technische Menüs, Figureneditor und Endbildschirm nutzen weiterhin Schrift.
+Vor dem Figureneditor bleiben Entwickler-Vorspann und Hinweis zum fehlenden Autosave als Text sichtbar. Die Bildzeichen gelten für das anschließende Spiel.
