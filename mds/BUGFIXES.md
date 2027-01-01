@@ -1007,3 +1007,7 @@ Der erreichte Stand steht oben. Noch offen:
 - Stadtmodell neu exportiert. Die vier Häuserzeilen haben eigene Parkpositionen. Die lokale Motorrad- und Turmgeometrie ist mit den KD-Modellen kombiniert. Live-Spiegel haben Vorrang vor den vereinfachten Spiegelbildern.
 - Getrennte Speicherwerte für Foto und Sauberkeit. Dachpartys umschaltbar, siehe [[Debugmenu]]. Freies Umsehen und Blicksteuerung laufen gemeinsam.
 - Spiel und Editor mit Unity-Roslyn kompiliert. Im Spiel noch zu prüfen sind Intro, Tor, Verkehr, Spiegel, beide Dachpartys, Sprung und Speichern/Laden. Windows-Build und Steam-Deck-Abnahme stehen aus.
+
+## Plan 08
+
+FernHolo.ArenaCheck in Unity bestanden. Einlass, Startbox, Frühstart, Signal, Sieg auf simulierter Innenlinie, Verschmutzung, Niederlage und Neustart geprüft. Controller und 60 FPS auf Steam Deck offen.

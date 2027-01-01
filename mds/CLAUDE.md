@@ -4,7 +4,7 @@ Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle 
 
 ## Bearbeitungsstand (01.01.2027)
 
-Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[KI-PLAN]] gilt für die neue Etappe (01 bis 07 umgesetzt, 08 und 09 offen). Alte Pläne unter Lokal-vor-KD, Berichte im Projektstamm. Die bisherigen Abnahmen und Game-Build gelten nur für die jeweiligen Vorstände. Gemeinsame Spielabnahme ausstehend.
+Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[KI-PLAN]] gilt für die neue Etappe (01 bis 08 umgesetzt, 09 offen). Alte Pläne unter Lokal-vor-KD, Berichte im Projektstamm. Die bisherigen Abnahmen und Game-Build gelten nur für die jeweiligen Vorstände. Gemeinsame Spielabnahme ausstehend.
 
 
 

@@ -5461,3 +5461,7 @@ Unter **P → Sky Party** steuert **Disco volume** die Musik und **Tempo (BPM)**
 ## Dachparty nach dem KD-Abgleich
 
 Unter **P → Sky Party → Use large club deck** vor der Aufzugfahrt wählen. 0 aktiviert die kompakte GitHub-Party mit Rich Girl, 1 die große lokale Dachparty mit Pool und Eisübergabe. Beide schalten den Sprung nach dem Champagner frei. Bestehende Spielstände ohne Sprungschlüssel behalten den Sprung nach der Wäsche. **Party speed limit** regelt die Fahrt, **Lights move** das Licht der kompakten Party.
+
+## Arena
+
+Vom Hub nach links, vor der Wache springen und in der mintfarbenen Box halten. Nach dem Signal linksherum fahren. Innen durch den Schlamm ist der Weg kürzer. Nach einer Niederlage drei Sekunden warten und erneut in der Box halten. P → Arena regelt Einlass, Start, Gegner, Schlamm, Licht und Ton. Modelle mit node Tools/build_arena.js erzeugen.

@@ -820,6 +820,7 @@ public sealed partial class Fernlicht
     /// <summary>Hinweise zur Steuerung am Anfang der Fahrt.</summary>
     void DrawBikeOverlay()
     {
+        RaceHud();
         DrawRadioCaption();
         ClubHints();
         if (!LargeClub) DrawGirlOverlay();

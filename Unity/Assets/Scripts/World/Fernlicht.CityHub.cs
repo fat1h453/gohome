@@ -153,6 +153,11 @@ public sealed partial class Fernlicht
     /// <summary>Hält einen Punkt in der Stadt: zwischen den Häusern, auf der Arenastraße und in der Nische gegenüber.</summary>
     void CityBounds(ref float a, ref float c, float round)
     {
+        if (a < BowlX + 48 && (raceGate >= .95f || Abs(c-HubC)<6))
+        {
+            RaceBounds(ref a,ref c,round);
+            return;
+        }
         float s = RowShift,
             edge = CityEdge - round;
         // Lücke in den Häuserzeilen, hinter der Stadt der schmalere Damm
@@ -249,8 +254,7 @@ public sealed partial class Fernlicht
         DrawRoad(floor, -HubHalf, HubC, -90, 55 + s);
         DrawRoad(floor, HubHalf, HubC, 90, 17 + s);
         CityPiece("arenaRoad", floor, -82 - s, HubC, 0, -90);
-        for (int i = -1; i <= 1; i++) // bis die Arena steht, ist hier Schluss
-            CityPiece("barricade", floor, -94 - s, HubC + 3.1f * i, .03f, 90);
+        DrawArena(floor);
 
         var tint = new Color(cfg.lampRed, cfg.lampGreen, cfg.lampBlue);
         foreach (Vector3 lamp in RoadLamps)

@@ -192,6 +192,7 @@ public sealed partial class Fernlicht
         if (bikeClock <= dt * 1.5f)
             EnterCity();
         Vector3 stood = bikeAt;
+        if (Staged) { jump = false; TickRace(dt); return; }
         BikeJump();
         if (showClock>=0 || approachTime>0 && !bikeWashed)
         {
@@ -232,6 +233,7 @@ public sealed partial class Fernlicht
         Vector2 me = BikeInCity;
         TickPlanet(me, dt);
         if (!LargeClub) TickParty(me, dt);
+        TickRace(dt);
         TickHub(me, dt);
         TickErrands(dt);
         TickWell(me, dt);

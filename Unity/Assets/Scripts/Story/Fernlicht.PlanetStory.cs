@@ -78,6 +78,8 @@ public sealed partial class Fernlicht
 
     void CalmPlanet()
     {
+        raceState = Heat.Locked;
+        raceGate = raceWait = mudTimer = crashTimer = 0;
         washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = 0;
         CalmRiders();
         CalmDrone();
