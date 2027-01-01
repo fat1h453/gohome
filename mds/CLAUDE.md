@@ -4,7 +4,7 @@ Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle 
 
 ## Bearbeitungsstand (01.01.2027, hier weitermachen)
 
-Branch `KD-KI-Entwickler`. Neue Pläne [[KI-PLAN-01]] bis [[KI-PLAN-09]]: **01 bis 05 umgesetzt und geprüft, noch nicht committet** (Einzelheiten in [[BUGFIXES]], Lageplan [[STADTPLAN]]). **Offen: 06 bis 09.** `Game-Build/` ist noch nicht erneuert (erst nach der Etappe).
+Branch `KD-KI-Entwickler`. Neue Pläne [[KI-PLAN-01]] bis [[KI-PLAN-09]]: **01 bis 06 umgesetzt, geprüft und gepusht** (Einzelheiten in [[BUGFIXES]], Lageplan [[STADTPLAN]]). **Offen: 07 bis 09.** Nach jedem Plan committen und pushen. `Game-Build/` ist noch nicht erneuert (erst nach der Etappe).
 
 **Wünsche des Nutzers:**
 

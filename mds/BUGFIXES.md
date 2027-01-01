@@ -9,6 +9,25 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## 01.01.2027 · KI-Plan 06 (neu): Stadt – Leben und POIs
+
+- 12 Wagen mit Typ, Tank, Schmutz und 8 neuen Zielen, 2 Shuttle-Limousinen mit Halt am Hub. Kinderfußball neu gebaut (gab es nicht), Damen- und Kinderfahrzeuge, Schrott-Schleuse, Benzinbrunnen, Tankstelle mit Tankwart. Fremde Motorräder gab es in der Stadt keine.
+- Nebenbei behoben: Berührungen der Wagen beim Kreuzen, fehlende berechnete Klänge nach dem Laden.
+- Bestanden laut Agentenbericht: `FernHolo.CityPlaces`, `.Football`, `.CityWatch`, `.Hub`, `.HubTraffic`, `.Routine`, `.CarLife`, `.CityLife`, `.Planet`, `.Stage`, `.GateTime`, `.DebugGroups`, `.Motorbike`, `.Gaze`, `FernReload.Run`, `FernUi.Tools`.
+- Offen: 60 Bilder/s am Steam Deck nicht belegt (740.000 bis 965.000 Dreiecke vor dem Ausblenden), Klänge nicht gehört, Controller ungeprüft. Die Limousinen fahren weiter eine Runde mit zwei Halten. Der Tankwart betankt auch das saubere Motorrad nicht.
+
+## 01.01.2027 · KI-Plan 06 (neu): Stadt, Leben und POIs
+
+- **Verkehr:** 12 Wagen mit eigenen Zielen, dafür nur noch zwei Limousinen als Shuttle mit Halt am Hub. 27 Ziele. Typ, Tank und Schmutz bestimmen das nächste, die letzten drei sind gesperrt. Längste Fahrt auf der Allee ohne Halt in fünf Minuten: 305 m (eine Runde hat 312 m).
+- **Berührungen behoben:** Wer quert, lässt die Längsstraße vor, und Limousinen halten für Querende. In zehn Minuten berührt sich kein Wagen mehr, auch nicht in der Kehre vor dem Hof.
+- **Luxusmotorräder:** gab es in der Stadt nicht, auch nicht im Git-Verlauf. Geprüft an acht Orten: kein fremdes Motorrad gezeichnet.
+- **Kinderfußball:** gab es vorher nicht, neu gebaut. Fünf Minuten: 5 Tore (kleinstes Feld 8), Ball bleibt im Feld, kein Kind steht über 3 s.
+- **Neu:** Espressobar, Hut-Boutique, Fotostand, Aussicht, Karussell, Damen und Kinder, Tankstelle mit Tankwart, Schleuse mit lebenden Wracks (42 Container in fünf Minuten, engster Abstand 2,7 m bei 2,5 m Länge), Benzinbrunnen.
+- **Klänge nach dem Laden:** Sirene, Kamera und andere berechnete Klänge entstanden nur beim Start einer neuen Figur, nach dem Laden eines Spielstands fehlten sie. Jetzt beim Programmstart.
+- **Leistung:** 740 000 bis 965 000 Dreiecke vor dem Ausblenden, in der Größenordnung von vorher. CPU-Zeit im Editor höchstens 2,3 ms Zeichnen, 0,5 ms Simulation. Grafikkarte und Steam Deck nicht gemessen.
+- **Bestanden:** `FernHolo.CityPlaces`, `.Football`, `.CityWatch`, `.Hub`, `.HubTraffic`, `.Routine`, `.CarLife`, `.CityLife`, `.Planet`, `.Stage`, `.GateTime`, `.DebugGroups`, `.Motorbike`, `.Gaze`, `FernReload.Run`, `FernUi.Tools`. Angepasst: Nische Ost endet an der Schleuse, zwei statt sechs Paradewagen, Brunnenmodell, Angeber braucht freie Bahn.
+- **Grenzen:** Klänge nicht gehört, nicht mit Controller oder am Steam Deck geprüft, `Game-Build/` nicht erneuert. Der Tankwart tankt das Motorrad nie, auch sauber nicht. Die Limousinen fahren weiter ihre Runde, nur mit zwei Halten.
+
 ## 01.01.2027 · KI-Plan 05 (neu): Straßennetz, Hub und Flughafen
 
 - **Stadt:** 12 m breiter je Seite, Hub bei c 96 mit Parkbuchten, Schilderbrücke und Wegweisern, Straßen zu Aufzug, Flughafen und Arena. Etliche Orte sind umgezogen, siehe [[STADTPLAN]]. Der Palast steht 45 m weiter hinten, davor ein noch geschlossener Hof (Plan 09). Die Arenastraße endet an einer Absperrung (Plan 08).
