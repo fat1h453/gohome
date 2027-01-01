@@ -99,7 +99,8 @@ public sealed partial class Fernlicht
             c = (spot.z - CityZ) / scale;
         if (onDeck || spot.y > DeckHigh * CityScale * .5f)
         {
-            // Oben hält nur das Geländer, der Korb liegt vorne in der Mitte
+            // Oben halten Geländer und Party, der Korb liegt vorne in der Mitte
+            PartySolids(ref a, ref c, round);
             a = Mathf.Clamp(a, DeckArea.xMin + round, DeckArea.xMax - round);
             c = Mathf.Clamp(c, ShaftSpot.y - 2, DeckArea.yMax - round);
             if (c < DeckArea.yMin + round)
@@ -189,6 +190,7 @@ public sealed partial class Fernlicht
         }
         Vector2 me = BikeInCity;
         TickPlanet(me, dt);
+        TickParty(me, dt);
         TickHub(me, dt);
         TickErrands(dt);
         TickWell(me, dt);

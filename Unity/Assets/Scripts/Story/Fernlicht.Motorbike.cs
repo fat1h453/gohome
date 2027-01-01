@@ -639,6 +639,11 @@ public sealed partial class Fernlicht
         Vector3 floor = CarFloor,
             at = floor + bikeAt;
         float behind = bike >= Bike.Ride ? 1 : 0;
+        if (girlClock >= 0)
+        {
+            GirlCamera();
+            return;
+        }
         if (showClock >= 0)
         {
             // Spiegelszene: von der Seite, mit reduzierter Bewegung ganz still
@@ -800,10 +805,11 @@ public sealed partial class Fernlicht
     void DrawBikeOverlay()
     {
         DrawRadioCaption();
+        DrawGirlOverlay();
         if (!InYard || bike != Bike.Ride || !bikeDriven || bikeClock >= cfg.bikeHintTime + 2)
             return;
         // Zuerst die Erklärung, sie verschwindet mit der Zeit
-        string help = Txt(bikeWashed ? (usingPad ? "bike.washedPad" : "bike.washedKeys") : usingPad ? "bike.helpPad" : "bike.helpKeys");
+        string help = Txt(bikeJumps ? (usingPad ? "bike.washedPad" : "bike.washedKeys") : usingPad ? "bike.helpPad" : "bike.helpKeys");
         Color soft = Cream;
         soft.a = Sat(cfg.bikeHintTime + 2 - bikeClock);
         if (!Blank(help) && cfg.bikeHintTime > 0)

@@ -13,11 +13,16 @@ public sealed partial class Fernlicht
         public float gazeBack = .8f; // s bis zur Rückkehr nach dem letzten Stickausschlag
         public float gazeAsideMost = 3; // s, längste Dauer des Blicks am Rucksack vorbei
         public float prideDirtyLid = -34; // Lidstellung schmutzig (Grad, mehr = weiter zu)
-        public float prideCheerLid = -12; // angefahren, aber ungewaschen
-        public float prideCleanLid = 7; // sauber: halb gesenkt wie die arroganten Wagen
+        public float prideCheerLid = -12; // gewaschen
+        public float prideChampagneLid = -2; // nach dem Champagner
+        public float prideCleanLid = 7; // makellos: halb gesenkt wie die arroganten Wagen
         public float prideDirtyNose = -4; // Kopfhöhe schmutzig in Grad, minus = hängend
         public float prideCleanNose = 7; // sauber: gehobene Schnauze
-        public float prideCheer = .45f; // Stolz nach dem Aufblühen, 0 = schmutzig, 1 = sauber
+        public float prideCheer = .25f; // Stolz nach dem Aufblühen, 0 = schmutzig, 1 = makellos
+        public float washClean = .5f; // Sauberkeit nach der Waschstraße
+        public float champClean = .75f; // nach dem Champagner
+        public float washDirt = .3f; // Restschmutz nach der Waschstraße
+        public float champDirt = .1f;
         public float prideBlend = 2.5f; // s Überblendung
     }
 
@@ -51,6 +56,8 @@ public sealed partial class Fernlicht
         bool stick = rideStickIdle <= cfg.gazeBack;
         float want = stick ? rideStick : 0;
         rideMirror = -1;
+        if (girlClock >= 0) // alle drei sehen zum Rich Girl, nach dem Knall zum Kellner
+            want = girlClock < GirlPop ? Mathf.Min(62, cfg.gazeHead) : -Mathf.Min(40, cfg.gazeHead);
         if (InRichTown && !BikeBusy)
         {
             float best = cfg.gazeMirror;
@@ -68,7 +75,7 @@ public sealed partial class Fernlicht
             }
         }
         rideGaze = Mathf.MoveTowards(rideGaze, want, cfg.gazeSpeed * dt);
-        float clean = bikeWashed ? 1 : BikeCheers ? cfg.prideCheer : 0;
+        float clean = Max(bikeClean, BikeCheers ? cfg.prideCheer : 0);
         bikePride = bikePride < 0 ? clean : Mathf.MoveTowards(bikePride, clean, dt / Max(.05f, cfg.prideBlend));
     }
 
@@ -96,12 +103,18 @@ public sealed partial class Fernlicht
         return floor + bikeAt + Quaternion.Euler(0, BikeYaw + rideGaze, 0) * new Vector3(0, 1, 9);
     }
 
-    float PrideLid()
+    /// <summary>Wert zur Sauberkeit p: schmutzig, gewaschen, nach dem Champagner und makellos, dazwischen fließend.</summary>
+    float CleanScale(float p, float dirty, float washed, float champagne, float spotless)
     {
-        float p = Max(0, bikePride),
-            mid = Max(.01f, Mathf.Min(.99f, cfg.prideCheer));
-        return p < mid ? Lerp(cfg.prideDirtyLid, cfg.prideCheerLid, p / mid) : Lerp(cfg.prideCheerLid, cfg.prideCleanLid, (p - mid) / (1 - mid));
+        float a = Mathf.Clamp(cfg.washClean, .01f, .97f),
+            b = Mathf.Clamp(cfg.champClean, a + .01f, .99f);
+        return p < a ? Lerp(dirty, washed, Max(0, p) / a) : p < b ? Lerp(washed, champagne, (p - a) / (b - a)) : Lerp(champagne, spotless, Sat((p - b) / (1 - b)));
     }
+
+    float PrideLid() => CleanScale(bikePride, cfg.prideDirtyLid, cfg.prideCheerLid, cfg.prideChampagneLid, cfg.prideCleanLid);
+
+    /// <summary>So viel vom Schmutz ist noch da, 1 = alles.</summary>
+    float DirtLeft => CleanScale(dirtClean < 0 ? bikeClean : dirtClean, 1, cfg.washDirt, cfg.champDirt, 0);
 
     float PrideNose => Lerp(cfg.prideDirtyNose, cfg.prideCleanNose, Max(0, bikePride));
 
@@ -114,10 +127,15 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.gazeBack), "Gaze returns after", "s", .1f, 5);
         yield return Cfg(page, nameof(Tuning.gazeAsideMost), "Inuit looks past the pack at most", "s", .5f, 12);
         yield return Cfg(page, nameof(Tuning.prideDirtyLid), "Bike lids when dirty", "°", -40, 40);
-        yield return Cfg(page, nameof(Tuning.prideCheerLid), "Bike lids when cheered up", "°", -40, 40);
-        yield return Cfg(page, nameof(Tuning.prideCleanLid), "Bike lids when clean", "°", -40, 40);
+        yield return Cfg(page, nameof(Tuning.prideCheerLid), "Bike lids when washed", "°", -40, 40);
+        yield return Cfg(page, nameof(Tuning.prideChampagneLid), "Bike lids after the champagne", "°", -40, 40);
+        yield return Cfg(page, nameof(Tuning.prideCleanLid), "Bike lids when spotless", "°", -40, 40);
         yield return Cfg(page, nameof(Tuning.prideDirtyNose), "Bike head when dirty", "°", -12, 12);
-        yield return Cfg(page, nameof(Tuning.prideCleanNose), "Bike head when clean", "°", -12, 20);
+        yield return Cfg(page, nameof(Tuning.prideCleanNose), "Bike head when spotless", "°", -12, 20);
+        yield return Cfg(page, nameof(Tuning.washClean), "Cleanliness after the car wash", "", .05f, .95f);
+        yield return Cfg(page, nameof(Tuning.champClean), "Cleanliness after the champagne", "", .1f, .99f);
+        yield return Cfg(page, nameof(Tuning.washDirt), "Dirt left after the car wash", "x", 0, 1);
+        yield return Cfg(page, nameof(Tuning.champDirt), "Dirt left after the champagne", "x", 0, 1);
         yield return Cfg(page, nameof(Tuning.prideCheer), "Pride when cheered up", "", .05f, .95f);
         yield return Cfg(page, nameof(Tuning.prideBlend), "Pride blends within", "s", .1f, 10);
     }

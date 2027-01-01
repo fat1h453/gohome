@@ -67,7 +67,7 @@ public sealed partial class Fernlicht
         : tune == TuneTrumpets ? cfg.trumpetMusic
         : tune == TuneWestern ? cfg.westernMusic
         : tune == TuneSoar ? cfg.soarMusic
-        : tune == TuneRich ? cfg.cityMusic
+        : tune == TuneRich ? cfg.cityMusic * (1 - .9f * partyHear) // die Party übertönt die Straße
         : tune == TuneRescue ? cfg.rescueMusic
         : tune == TunePeace ? cfg.introPeace
         : tune == TuneBattle ? cfg.introWar

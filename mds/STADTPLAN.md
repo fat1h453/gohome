@@ -1,6 +1,6 @@
 # Stadtplan · Lageplan und Modelle
 
-Stand 01.01.2027, gebaut mit [[KI-PLAN-05]], Abschnitt 6 mit [[KI-PLAN-06]]. Abschnitt 1 beschreibt den Stand davor. Gilt auch für [[KI-PLAN-06]] bis [[KI-PLAN-09]].
+Stand 01.01.2027, gebaut mit [[KI-PLAN-05]], Abschnitt 6 mit [[KI-PLAN-06]]. Party auf dem Aussichtsdeck ([[KI-PLAN-07]]): [[PARTY]]. Abschnitt 1 beschreibt den Stand davor. Gilt auch für [[KI-PLAN-06]] bis [[KI-PLAN-09]].
 
 **Maße:** Stadtmaß (a, c) in Metern wie `CitySpot`: a = rechts, c = in die Stadt, Ursprung Boden mitten im Prachttor. Drehung wie im Spiel: 0 = Blick nach +c, 90 = nach +a, -90 = nach -a, 180 = zum Tor. „alt → neu“ = Umzug.
 

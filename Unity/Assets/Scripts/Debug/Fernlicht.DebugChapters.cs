@@ -54,6 +54,8 @@ public sealed partial class Fernlicht
                 "City Kids",
                 "Kids Football",
                 "Scrap Lock",
+                "Party",
+                "Rich Girl",
                 "City Look",
                 "City Sounds",
                 "City Radio",

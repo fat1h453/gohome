@@ -364,6 +364,7 @@ public sealed partial class Fernlicht
     void HumBike(float dt)
     {
         HumLift();
+        MixParty(dt);
         bool runs = InYard && bike > Bike.Rusty && bike < Bike.Done;
         if (!bikeEngine)
         {

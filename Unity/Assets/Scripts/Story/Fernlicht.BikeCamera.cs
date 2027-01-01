@@ -36,7 +36,7 @@ public sealed partial class Fernlicht
     /// <summary>Die Verfolgerkamera zittert mit dem Tempo und kräftiger, wenn das Motorrad wegen Schäden rüttelt.</summary>
     void BikeCameraShake()
     {
-        if (mild || !OnBikeSeat || showClock >= 0)
+        if (mild || !OnBikeSeat || showClock >= 0 || girlClock >= 0)
             return;
         float pace = bikeAir ? 0 : Sat(Abs(bikeSpeed) / Max(5, cfg.highwayPace)),
             fault = cfg.faultShake * Sat(bikeWobble + bikeShake),
@@ -49,7 +49,8 @@ public sealed partial class Fernlicht
     }
 
     int bikeShot; // Einstellung im letzten Bild: 0 = zu Fuß, sonst auf dem Motorrad
-    float bikeShotClock = -99; // clock beim letzten Wechsel
+    float bikeShotClock = -99, // clock beim letzten Wechsel
+        bikeShotOver; // m, um die der Übergang über die Köpfe steigt
     Vector3 bikeEyeFrom, // Kamera beim Wechsel
         bikeEyeLast, // dasselbe im letzten Bild
         bikeEyeHero; // Ort der Figur im letzten Bild
@@ -60,6 +61,7 @@ public sealed partial class Fernlicht
     void BlendBikeCamera()
     {
         int shot = !(InYard && OnBikeSeat) ? 0
+            : girlClock >= 0 ? girlClock < GirlReach ? 4 : 5
             : showClock >= 0 ? 3
             : bike == Bike.Building ? 2
             : 1;
@@ -71,6 +73,7 @@ public sealed partial class Fernlicht
         else if (shot != bikeShot)
         {
             bikeShotClock = clock;
+            bikeShotOver = shot >= 4 != bikeShot >= 4 ? 1.7f : 0; // vor und hinter dem Motorrad: nicht durch die Fahrer
             (bikeEyeFrom, bikeViewFrom) = (bikeEyeLast, bikeViewLast);
         }
         bikeShot = shot;
@@ -79,7 +82,7 @@ public sealed partial class Fernlicht
         {
             part = Smooth01(part);
             Vector3 eye = Vector3.Lerp(bikeEyeFrom, new Vector3(cx, cy, cz), part);
-            (cx, cy, cz) = (eye.x, eye.y, eye.z);
+            (cx, cy, cz) = (eye.x, eye.y + bikeShotOver * Sin(part * Mathf.PI), eye.z);
             ang = bikeViewFrom.x + Delta(ang - bikeViewFrom.x) * part;
             pan = Lerp(bikeViewFrom.y, pan, part);
             fov = Lerp(bikeViewFrom.z, fov, part);

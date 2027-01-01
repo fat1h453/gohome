@@ -176,6 +176,12 @@ public sealed partial class Fernlicht
             case "Scrap Lock":
                 DrawLockTools();
                 break;
+            case "Party":
+                DrawPartyTools();
+                break;
+            case "Rich Girl":
+                DrawGirlTools();
+                break;
             case "City Look":
             case "City Sounds":
             case "City Radio":

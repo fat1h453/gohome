@@ -1,11 +1,15 @@
 using UnityEngine;
 
-// Car Planet: Aufsteigen, Umsehen, Schranke und Polizei, Waschstraße mit Sprung, Türsteher und Aufzug.
+// Car Planet: Aufsteigen, Umsehen, Schranke und Polizei, Waschstraße, Sprung, Türsteher und Aufzug. Springen kann das
+// Motorrad erst nach dem Champagner auf der Party, siehe Story/Fernlicht.RichGirl.cs.
 // Lage der Stadt wie in Fernlicht.City.cs, Darstellung in World/Fernlicht.Planet.cs, Regler in Debug/Fernlicht.PlanetTuning.cs.
 public sealed partial class Fernlicht
 {
     const string WashedKey = "fernlicht.bikeWashed",
-        BarrierKey = "fernlicht.barrierBroken";
+        BarrierKey = "fernlicht.barrierBroken",
+        JumpsKey = "fernlicht.bikeJumps",
+        CleanKey = "fernlicht.bikeClean",
+        GirlKey = "fernlicht.girlMet";
     const float GateLine = -3, // Schranke, relativ zum Stadttor
         BlockLine = 10, // ab hier hält die Polizeisperre
         DeckHigh = 12.5f; // darüber stieße man an den Kopf des Schachts
@@ -15,11 +19,14 @@ public sealed partial class Fernlicht
 
     bool bikeWashed,
         barrierBroken,
-        bikeBrakeAlt, // Hinterradbremse nach der Wäsche (X oder Shift)
+        bikeJumps, // kann selbst springen, seit dem Champagner
+        bikeBrakeAlt, // Hinterradbremse, sobald A springt (X oder Shift)
         onDeck,
         liftArmed = true;
-    float washClock, // Zeit in der Waschstraße
-        showClock = -1, // Spiegelszene samt Hüpfern, -1 = keine
+    float bikeClean, // 0 = schmutzig, gewaschen und Champagner siehe cfg.washClean und cfg.champClean, 1 = makellos
+        dirtClean = -1, // der gezeichnete Wert folgt weich, -1 = noch nicht gesetzt
+        washClock, // Zeit in der Waschstraße
+        showClock = -1, // Spiegelszene, -1 = keine
         jumpCool,
         barrierClock = -1, // seit dem Bruch
         barrierShake, // Wackeln nach zu langsamem Anprall
@@ -35,17 +42,26 @@ public sealed partial class Fernlicht
     int policeLine;
     Vector3 mountStart;
 
-    /// <summary>Spielstand: Wäsche und Schranke bleiben, geschrieben wird nur am Terminal.</summary>
+    /// <summary>Spielstand: Wäsche, Sauberkeit, Sprung und Schranke bleiben, geschrieben wird nur am Terminal.</summary>
     void SavePlanet()
     {
         PlayerPrefs.SetInt(WashedKey, bikeWashed ? 1 : 0);
         PlayerPrefs.SetInt(BarrierKey, barrierBroken ? 1 : 0);
+        PlayerPrefs.SetInt(JumpsKey, bikeJumps ? 1 : 0);
+        PlayerPrefs.SetInt(GirlKey, girlMet ? 1 : 0);
+        PlayerPrefs.SetFloat(CleanKey, bikeClean);
     }
 
     void LoadPlanet(bool resume)
     {
         bikeWashed = resume && PlayerPrefs.GetInt(WashedKey) == 1;
         barrierBroken = resume && PlayerPrefs.GetInt(BarrierKey) == 1;
+        // Ältere Stände kennen nur die Wäsche, mit ihr kam damals der Sprung: Er bleibt erhalten
+        bikeJumps = resume && (PlayerPrefs.HasKey(JumpsKey) ? PlayerPrefs.GetInt(JumpsKey) == 1 : bikeWashed);
+        girlMet = resume && PlayerPrefs.GetInt(GirlKey) == 1;
+        bikeClean = !resume ? 0 : PlayerPrefs.HasKey(CleanKey) ? Sat(PlayerPrefs.GetFloat(CleanKey)) : bikeWashed ? cfg.champClean : 0;
+        dirtClean = -1;
+        bikePride = -1;
         CalmPlanet();
     }
 
@@ -55,6 +71,7 @@ public sealed partial class Fernlicht
         CalmRiders();
         CalmDrone();
         CalmAirport();
+        CalmParty();
         showClock = liftClock = -1;
         barrierClock = barrierBroken ? 999 : -1; // längst abgesperrt
         onDeck = false;
@@ -62,11 +79,11 @@ public sealed partial class Fernlicht
         mountClock = lookIdle = 99;
     }
 
-    /// <summary>Hinterradbremse: A wie früher, nach der Wäsche springt A und gebremst wird mit X.</summary>
-    bool BikeSlides => bikeWashed ? bikeBrakeAlt : jumpHeld;
+    /// <summary>Hinterradbremse: A wie früher. Sobald das Motorrad springen kann, springt A und gebremst wird mit X.</summary>
+    bool BikeSlides => bikeJumps ? bikeBrakeAlt : jumpHeld;
 
-    /// <summary>Die Figur sitzt gerade fest: Spiegelszene oder Aufzugfahrt.</summary>
-    bool BikeBusy => showClock >= 0 || liftClock >= 0 || DroneHolds;
+    /// <summary>Die Figur sitzt gerade fest: Spiegelszene, Aufzugfahrt, Drohne oder die Szene mit dem Rich Girl.</summary>
+    bool BikeBusy => showClock >= 0 || liftClock >= 0 || girlClock >= 0 || DroneHolds;
 
     float MountPart => Smooth01(Sat(mountClock / Max(.1f, cfg.mountTime)));
 
@@ -101,6 +118,7 @@ public sealed partial class Fernlicht
             lookLift = Lerp(lookLift, 0, k);
         }
         TickRideGaze(dt);
+        dirtClean = dirtClean < 0 ? bikeClean : Mathf.MoveTowards(dirtClean, bikeClean, dt * .35f);
         TickRiderPose(dt);
         jumpCool -= dt;
         barrierShake = Max(0, barrierShake - dt);
@@ -162,13 +180,13 @@ public sealed partial class Fernlicht
     /// <summary>Vor der Schranke rollt das Motorrad nicht von selbst weiter, so kann man neu Anlauf nehmen.</summary>
     bool GateHoldsCreep => !barrierBroken && bikeAt.z > CityZ - 40;
 
-    /// <summary>Nach der Wäsche: A-Taste oder Leertaste springt.</summary>
+    /// <summary>Nach dem Champagner: A-Taste oder Leertaste springt. Die Controllertaste ist ein Regler.</summary>
     void BikeJump()
     {
         if (!jump)
             return;
         jump = false;
-        if (!bikeWashed || bikeAir || jumpCool > 0 || BikeBusy)
+        if (!bikeJumps || bikeAir || jumpCool > 0 || BikeBusy)
             return;
         BikeTakeOff(0);
         bikeRise = cfg.jumpPower;
@@ -204,18 +222,16 @@ public sealed partial class Fernlicht
             Vector3 outside = CitySpot(CityStations[CityWash].x, CityStations[CityWash].y + 9);
             bikeAt = Vector3.MoveTowards(bikeAt, outside, 8 * dt);
             bikeTurn = Mathf.MoveTowardsAngle(bikeTurn, 0, 120 * dt);
-            float joyAt = cfg.mirrorTime,
-                beat = .55f;
-            int hops = Whole(cfg.joyHops);
-            // Er sieht sich, dann hüpft er und dankt
+            float joyAt = cfg.mirrorTime;
+            // Er sieht sich und dankt. Springen lernt er erst auf der Party
             if (before < joyAt * .55f && showClock >= joyAt * .55f)
                 Remark("bike.thanks1", 3);
             if (before < joyAt && showClock >= joyAt)
+            {
                 Remark("bike.thanks2", 3);
-            for (int i = 0; i < hops; i++)
-                if (before < joyAt + i * beat && showClock >= joyAt + i * beat)
-                    BikeSound("cheer", cfg.joyVolume);
-            if (showClock >= joyAt + hops * beat + 1)
+                BikeSound("cheer", cfg.joyVolume);
+            }
+            if (showClock >= joyAt + 2.5f)
             {
                 showClock = -1;
                 Remark("bike.thanks3", 4);
@@ -236,21 +252,10 @@ public sealed partial class Fernlicht
         if (washClock < cfg.washTime)
             return;
         bikeWashed = true;
+        bikeClean = Max(bikeClean, cfg.washClean);
         showClock = 0;
         washClock = 0;
         bikeSpeed = 0;
-    }
-
-    /// <summary>Höhe des Hüpfers in der Freude.</summary>
-    float JoyLift
-    {
-        get
-        {
-            if (showClock < cfg.mirrorTime || showClock >= cfg.mirrorTime + Whole(cfg.joyHops) * .55f)
-                return 0;
-            float t = Mathf.Repeat((showClock - cfg.mirrorTime) / .55f, 1);
-            return cfg.joyHigh * (mild ? .25f : 1) * Sin(t * Mathf.PI);
-        }
     }
 
     void TickBouncer(Vector2 me, float dt)

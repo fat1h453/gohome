@@ -32,7 +32,9 @@ public sealed partial class Fernlicht
     /// <summary>Iris und Ringkratzer bekommen ihre Farbe je Zeichenaufruf.</summary>
     MaterialPropertyBlock PlanetBlock(string id)
     {
-        if (id == "bikeIris")
+        if (id is "partyTilesA" or "partyTilesB")
+            return TileBlock(id == "partyTilesB");
+        if (id is "bikeIris" or "bikeIrisWide")
         {
             irisBlock ??= new MaterialPropertyBlock();
             irisBlock.SetColor("_CharacterTint", new Color(cfg.eyeRed, cfg.eyeGreen, cfg.eyeBlue));
@@ -54,8 +56,8 @@ public sealed partial class Fernlicht
     /// <summary>Schmutz nach Stärke: Die Flecken liegen gemischt im Modell, gezeichnet wird der vordere Anteil.</summary>
     void Dirt(string id, Matrix4x4 at)
     {
-        int part = Mathf.RoundToInt(Sat(cfg.dirtStrength) * 10);
-        if (bikeWashed && showClock < 0 || part <= 0 || !meshes.TryGetValue(id, out Mesh whole))
+        int part = Mathf.RoundToInt(Sat(cfg.dirtStrength) * DirtLeft * 10);
+        if (part <= 0 || !meshes.TryGetValue(id, out Mesh whole))
             return;
         if (part < 10)
         {
@@ -74,6 +76,16 @@ public sealed partial class Fernlicht
         Piece(id, at);
     }
 
+    /// <summary>Lage der Lenkpartie samt gehobener oder hängender Schnauze.</summary>
+    Matrix4x4 BikeSteerFrame => SteerOn(BikeFrame);
+
+    Matrix4x4 SteerOn(Matrix4x4 body)
+    {
+        // Gedreht wird um die Vorderachse, so bleibt das Rad am Boden
+        var axle = new Vector3(0, .345f, .8f);
+        return body * SteerTurn * Matrix4x4.Translate(axle) * Matrix4x4.Rotate(Quaternion.Euler(-PrideNose, 0, 0)) * Matrix4x4.Translate(-axle);
+    }
+
     void DrawPlanetBike(Matrix4x4 body, Vector3 look)
     {
         float size = cfg.vehicleScale;
@@ -83,9 +95,7 @@ public sealed partial class Fernlicht
             Piece("bikeBody~", body);
             return;
         }
-        // Gehobene oder hängende Schnauze: Die Lenkpartie dreht um die Vorderachse, das Rad bleibt am Boden
-        var axle = new Vector3(0, .345f, .8f);
-        Matrix4x4 steer = body * SteerTurn * Matrix4x4.Translate(axle) * Matrix4x4.Rotate(Quaternion.Euler(-PrideNose, 0, 0)) * Matrix4x4.Translate(-axle),
+        Matrix4x4 steer = SteerOn(body),
             spin = Matrix4x4.Rotate(Quaternion.Euler(wheelAngle, 0, 0)),
             front = steer * Matrix4x4.Translate(new Vector3(0, .345f + WheelLift(.8f), .8f)) * spin,
             rear = body * Matrix4x4.Translate(new Vector3(0, .345f + WheelLift(-.8f), -.8f)) * spin;
@@ -106,18 +116,19 @@ public sealed partial class Fernlicht
         Dirt("bikeDirtWheel", rear);
 
         // Ein Auge: folgt dem Blickziel, blinzelt, vor der Wäsche trüb gesenkt
-        float eyes = .95f * cfg.carEyes,
+        float shock = BikeShock; // beim Streicheln reißt es das Auge auf
+        float eyes = .95f * Lerp(cfg.carEyes, cfg.petEyes, shock),
             every = Max(1, cfg.eyeBlink),
             beat = Mathf.Repeat(clock, every),
-            blink = Sat(1 - Abs(beat - .12f) / .12f);
-        Vector3 place = BikeEyeAt + Vector3.forward * (.1f * .95f * (cfg.carEyes - 1)),
+            blink = Sat(1 - Abs(beat - .12f) / .12f) * (1 - shock);
+        Vector3 place = BikeEyeAt + Vector3.forward * (.1f * (eyes - .95f)),
             aim = steer.inverse.MultiplyPoint3x4(look) - place;
         float side = Mathf.Clamp(Mathf.Atan2(aim.x, Max(.1f, aim.z)) * Mathf.Rad2Deg, -34, 34),
             high = Mathf.Clamp(Mathf.Atan2(aim.y, Max(.4f, Dist(aim.x, aim.z))) * Mathf.Rad2Deg, -22, 26);
         Matrix4x4 ball = steer * Matrix4x4.TRS(place, Quaternion.Euler(-high, side, 0), Vector3.one * eyes);
-        Piece("bikeEyeball", ball);
-        Piece("bikeIris", ball);
-        float open = PrideLid();
+        Piece(shock > 0 ? "bikeEyeWide" : "bikeEyeball", ball);
+        Piece(shock > 0 ? "bikeIrisWide" : "bikeIris", ball);
+        float open = Lerp(PrideLid(), -80, shock);
         Piece("bikeLid", steer * Matrix4x4.TRS(place, Quaternion.Euler(Lerp(open, 70, blink), 0, 0), Vector3.one * eyes));
         DrawGlow(
             steer.MultiplyPoint3x4(place + Vector3.forward * (.16f * eyes)),
@@ -411,7 +422,7 @@ public sealed partial class Fernlicht
         float high = CabinHigh;
         CityPiece("liftShaft", floor, ShaftSpot.x, ShaftSpot.y, 0, 0);
         CityPiece("liftCabin", floor, ShaftSpot.x, ShaftSpot.y, high + .02f, 0);
-        CityPiece("skyDeck", floor, ShaftSpot.x, 206, DeckHigh, 0);
+        DrawParty(floor);
         DrawLiftSign(floor);
         DrawBeaten(floor);
         DrawBouncer(floor);

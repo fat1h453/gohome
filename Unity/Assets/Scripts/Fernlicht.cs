@@ -517,6 +517,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "CityLifeModels", // Straßenmobiliar, Bremsqualm, Auspuffflamme, Radio und Luftverkehr der Stadt
                 "HubModels", // Hub, Straßen, Schilder, Zaun und verbeulte Wagen der Stadt
                 "CityFunModels", // Damen, Kinder, Tankwart, Orte, Fußball, Schleuse und Benzinbrunnen der Stadt
+                "PartyModels", // Party auf dem Aussichtsdeck, Rich Girl, Champagner und das aufgerissene Auge
                 "SpaceportModels", // Weltraumbahnhof, Außerirdische, Geschosse und Schäden des Vorspanns
             }
         )
@@ -533,6 +534,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         StationClips();
         PlaceClips();
         MatchClips();
+        PartyClips();
         // Sonst gehen Modelle erst beim ersten Zeichnen an die Grafikkarte und Klänge erst beim ersten Abspielen in den
         // Speicher: ein Ruckler, etwa an der Schranke der Stadt
         foreach (Mesh mesh in meshes.Values)
@@ -830,7 +832,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             ReadWeaponSwitch();
             jumpHeld = Held(KeyCode.Space) + Held(PadA) > 0;
             bikeBrakeAlt = Held(KeyCode.LeftShift) + Held(PadX) > 0;
-            bool leap = Down(KeyCode.Space) || Down(PadA) || mobileJump;
+            bool leap = Down(KeyCode.Space) || Down(InYard && OnBikeSeat && bikeJumps && cfg.bikeJumpPad >= .5f ? PadRightBumper : PadA) || mobileJump;
             StepToggles(
                 Held(KeyCode.LeftShift) + Held(KeyCode.RightShift) + Held(PadLeftBumper) > 0
                     || (sprintToggle ? Held(PadLeftStick) > 0 : padSprint)
