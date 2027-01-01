@@ -89,6 +89,21 @@ def diva():
 
 def rooftop():
     # 48 × 40 m, offene Einfahrt am Schacht, emaillierte Sternkarte als Tanzfläche.
+    # Seitenflügel führen um den zentralen Aufzug herum.
+    m=Plain("galaWing",.015)
+    m.block((0,-.52,0),(20,1,6),sea,navy,True)
+    m.prism(rect(0,0,9,2),rect(0,0,10,3),-1.6,-1.02,navy,brass)
+    for i in range(-5,5):
+        for j in range(-1,2):
+            m.block((2*i+1,-.015,2*j),(1.975,.03,1.975),bronze,[rgb(55,46,74),rgb(60,52,79)][(i+j)%2])
+    for h in (.28,1.08):
+        m.bar((-9.8,h,-2.8),(9.8,h,-2.8),.07,brass)
+        for side in (-1,1):
+            m.bar((side*9.8,h,-2.8),(side*9.8,h,3.2),.07,brass)
+    for j in range(6):
+        x=-9.8+j*3.92
+        m.bar((x,0,-2.8),(x,1.2,-2.8),.075,bronze)
+        m.ball((x,1.25,-2.8),.12,HOT,12,8)
     m=Plain("galaDeck",.015)
     m.block((0,-.52,0),(48,1,40),sea,navy,True)
     m.prism(rect(0,0,22,18),rect(0,0,24,20),-1.6,-1.02,navy,brass)
@@ -107,7 +122,7 @@ def rooftop():
     for s in (-1,1):
         for h in (.28,1.08):
             m.bar((s*23.8,h,-19.8),(s*23.8,h,19.8),.07,brass)
-            m.bar((s*2.6,h,-19.8),(s*23.8,h,-19.8),.07,brass)
+            m.bar((s*2.6,h,-19.8),(s*4.2,h,-19.8),.07,brass)
             m.bar((0,h,19.8),(s*23.8,h,19.8),.07,brass)
         for k in range(11):
             a=s*23.8
@@ -116,7 +131,7 @@ def rooftop():
             m.ball((a,1.25,z),.12,HOT,8,6)
             if k%2==0:
                 x=s*(2.6+2.12*k)
-                for end in (-19.8,19.8):m.bar((x,0,end),(x,1.2,end),.07,bronze)
+                m.bar((x,0,19.8),(x,1.2,19.8),.07,bronze)
     # Hängende Laternen in den fünf Farben der Biome
     for j,z in enumerate((-16,-5,6,17)):
         for s in (-1,1):
@@ -214,6 +229,16 @@ def ornaments():
         m.bar((s*.062,.57,2.24),(s*.302,.631,2.323),.014,brass)
     m.ball((0,.561,2.322),.083,brass,14,9)
     m.turned((0,1.21,-.3),[(0,.46,navy),(.064,.46,navy),(.07,.304,berry),(.17,.304,brass),(.196,.304,navy),(.6,.335,navy),(.61,0,navy)],28)
+    m=Plain("tipCoin")
+    m.turned((0,0,0),[(0,0,champ),(.01,.12,honey),(.034,.12,brass),(.044,.1,champ),(.044,0,brass)],28)
+    m=Plain("champCan")
+    # Gerundeter Benzinkanister mit X-Prägung, Bügel und versiegeltem Hals.
+    for h0,h1,r0,r1,col in [(0,.035,.15,.19,bronze),(.035,.075,.19,.2,brass),(.075,.46,.2,.2,teal),(.46,.51,.2,.17,brass),(.51,.55,.17,.13,sea)]:
+        m.prism(oval(0,0,r0,r0*.71,32),oval(0,0,r1,r1*.71,32),h0,h1,col,col,col)
+    for side in (-1,1):
+        for j in (-1,1):m.bar((-.119,.14,.12*side),(.119,.4,.12*side),.016,champ,10) if j==1 else m.bar((-.119,.4,.12*side),(.119,.14,.12*side),.016,champ,10)
+    m.tube([(-.15,.48,0),(-.15,.64,0),(-.12,.68,0),(-.04,.68,0),(-.02,.52,0)],.027,brass,12)
+    m.turned((.092,.49,0),[(0,.077,sea),(.1,.065,brass),(.16,.047,berry),(.19,.064,brass),(.21,.064,navy),(.21,0,navy)],24)
     m=Plain("galaIce")
     m.turned((0,0,0),[(0,.264,bronze),(.04,.278,teal),(.3,.34,brass),(.34,.35,sea),(.46,.362,brass),(.49,.374,navy),(.489,0,navy)],32)
     for i in range(14):

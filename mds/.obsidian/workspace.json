@@ -14,15 +14,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "KI-PLAN-01.md",
-                "mode": "preview",
+                "file": "KI-PAKETE.md",
+                "mode": "source",
                 "source": false,
                 "backlinks": null,
                 "propertiesDisplay": null,
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "KI-PLAN-01"
+              "title": "KI-PAKETE"
             }
           }
         ]
@@ -38,7 +38,7 @@
             "state": {
               "type": "localgraph",
               "state": {
-                "file": "KI-PLAN-01.md",
+                "file": "KI-PAKETE.md",
                 "options": {
                   "collapse-filter": true,
                   "search": "",
@@ -238,27 +238,43 @@
   },
   "active": "113da9eb02ef8607",
   "lastOpenFiles": [
-    "KI-PLAN.md",
+    "KI-PLAN-09.md",
+    "KI-PAKETE.md",
+    "KI-PLAN-07.md",
+    "KI-PLAN-05.md",
+    "KI-PLAN-04.md",
+    "KI-PLAN-03.md",
+    "KI-PLAN-02.md",
     "KI-PLAN-01.md",
+    "KI-PLAN-08.md",
+    "Lokal-vor-KD/BUGFIXES-lokal.md",
+    "Lokal-vor-KD/Debugmenu-lokal.md",
+    "Lokal-vor-KD/CLAUDE-lokal.md",
+    "Lokal-vor-KD/KI-PLAN.md",
+    "Lokal-vor-KD/KI-PLAN-09.md",
+    "Lokal-vor-KD/KI-PLAN-08.md",
+    "Lokal-vor-KD/KI-PLAN-07.md",
+    "Lokal-vor-KD/KI-PLAN-06.md",
+    "Lokal-vor-KD/KI-PLAN-05.md",
+    "Lokal-vor-KD/KI-PLAN-04.md",
+    "Lokal-vor-KD/KI-PLAN-03.md",
+    "Lokal-vor-KD/KI-PLAN-02.md",
+    "Lokal-vor-KD/KI-PLAN-01.md",
+    "Lokal-vor-KD",
+    "STADTPLAN.md",
+    "PARTY.md",
+    "KI-PLAN-06.md",
+    "CLAUDE.md",
+    "KI-PLAN03/Flugzeug-vorher.png",
+    "KI-PLAN03/Flugzeug-nachher.png",
+    "KI-PLAN03",
+    "KI-PAKETE.md.tmp.6516.b7c575c8f56c",
     "KI-PLAN.md.tmp.22008.1b1df12ba85d",
     "KI-PLAN.md.tmp.22008.c12e2207cb81",
-    "KI-PLAN-09.md",
     "KI-PLAN-09.md.tmp.22008.4346e816e8b8",
-    "KI-PLAN-08.md",
     "KI-PLAN-08.md.tmp.22008.ddb9e2cce05a",
-    "KI-PLAN-07.md",
     "KI-PLAN-07.md.tmp.22008.248be25793ec",
     "KI-PLAN-05.md.tmp.22008.2c1bb3e1b968",
-    "sedXBo0LC",
-    "VORSCHLAEGE.md",
-    "UEBERGABE.md",
-    "POTENZIELLE-PROBLEME.md",
-    "KI-PLAN.md.tmp.11516.bfefed34f26d",
-    "KI-PLAN.md.tmp.11516.d6e30ec71ee6",
-    "RUECKFRAGEN.md",
-    "KI-PLAN.md.tmp.34680.4e1038052d4e",
-    "CLAUDE.md",
-    "BESTAND.md",
-    "README.txt.md"
+    "sedXBo0LC"
   ]
 }
