@@ -1,0 +1,34 @@
+﻿---
+tags:
+  - ki-auftrag
+  - go-home
+status: offen
+stand: 2027-01-01
+ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
+---
+
+# KI-Plan 05 · Intro, Weltall und Sequenzen
+
+Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
+
+## 01 · Planeten im Weltall schärfer
+
+- **Was:** Bugfix: Die Planeten im Weltall sind unscharf, insbesondere die Erde. Sie werden scharf dargestellt.
+- **Modelle (Opus):** Nur falls nötig: Texturen der Erde und Planeten in besserer Auflösung.
+- **Regler (Debug-Menü P):** Texturauflösung, Schärfe, Detailstufe der Erde.
+- **Abnahme:** Erde im Intro bei 1280 × 800 scharf, ohne Artefakte, bei 60 Bildern/s.
+
+## 02 · Videosequenzen im Debug-Menü abspielbar
+
+- **Was:** Bugfix: Jede Videosequenz ist im Debug-Menü jederzeit abspielbar. Das Intro funktioniert bisher nicht.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Je ein Abspielknopf pro Sequenz.
+- **Abnahme:** Jede Sequenz startet per Knopf, auch das Intro. Abbruch mit Controller möglich, bei 1280 × 800 geprüft.
+
+## 03 · Volleres Weltall im Intro
+
+- **Was:** Das Weltall im Intro ist voller: mehr zufällige Planeten, Kometen, Sterne, Weltraummüll, Monde, Saturn, Mars und Venus.
+- **Modelle (Opus):** Saturn, Mars, Venus, Mond, Komet, Weltraummüll-Stücke.
+- **Regler (Debug-Menü P):** Anzahl je Objekttyp, Zufallssamen, Größe, Sternendichte.
+- **Abnahme:** Alle Objekttypen erkennbar, bei jedem Start sichtbar anders. Bei 1280 × 800 mit 60 Bildern/s geprüft.
+
