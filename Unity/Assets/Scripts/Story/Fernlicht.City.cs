@@ -192,6 +192,9 @@ public sealed partial class Fernlicht
         if (bikeClock <= dt * 1.5f)
             EnterCity();
         Vector3 stood = bikeAt;
+        if (raceCeremony>=0) { TickAwards(dt); return; }
+        if (departure>=0) { TickDeparture(dt); return; }
+        if (leftBehind) { TickShoot(dt); TickErrands(dt); TickCityLife(dt); return; }
         if (Staged) { jump = false; TickRace(dt); return; }
         BikeJump();
         if (showClock>=0 || approachTime>0 && !bikeWashed)
@@ -234,6 +237,7 @@ public sealed partial class Fernlicht
         TickPlanet(me, dt);
         if (!LargeClub) TickParty(me, dt);
         TickRace(dt);
+        TickPalaceGate(dt);
         TickHub(me, dt);
         TickErrands(dt);
         TickWell(me, dt);
@@ -362,7 +366,7 @@ public sealed partial class Fernlicht
                 Part("cityVerge", 44 * side, 0, s * side);
         Part("cityPalace", 0, 229, 1);
         if (!far)
-            Part("courtEdge", 0, 206, 1);
+            DrawFame(CarFloor);
     }
 
     static readonly string[] CityRows = { "cityRowLA", "cityRowLB", "cityRowRA", "cityRowRB" },

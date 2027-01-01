@@ -278,6 +278,7 @@ public sealed partial class Fernlicht
         petAt = PetPlace();
         RestoreAnimals(data.animals);
         RestoreContinuation(data);
+        if (data.returnStage == YardFree) ResumeChampion();
         RestoreGift(data.bananaGift);
         Nearby();
     }

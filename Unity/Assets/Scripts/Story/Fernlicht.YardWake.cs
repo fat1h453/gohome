@@ -214,7 +214,7 @@ public sealed partial class Fernlicht
             (o.ca, o.sa) = (Cos(o.a), Sin(o.a));
         }
         TickBike(dt);
-        TickFriend(dt);
+        if (!Tossed) TickFriend(dt);
     }
 
     void TickFriend(float dt)

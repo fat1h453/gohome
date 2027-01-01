@@ -48,6 +48,7 @@ public sealed partial class Fernlicht
     /// <summary>Spielstand: Wäsche, Sauberkeit, Sprung und Schranke bleiben, geschrieben wird nur am Terminal.</summary>
     void SavePlanet()
     {
+        PlayerPrefs.SetInt(FameKey, leftBehind ? 2 : champion ? 1 : 0);
         PlayerPrefs.SetInt(PaintKey,bikeWashed?bikeFinishStage:0);
         StorePrint(DirtyKey, dirtyPrint);
         StorePrint(CleanKey, cleanPrint);
@@ -60,6 +61,9 @@ public sealed partial class Fernlicht
 
     void LoadPlanet(bool resume)
     {
+        int fame = resume ? PlayerPrefs.GetInt(FameKey,0) : 0;
+        leftBehind = fame == 2;
+        champion = fame > 0;
         bikeWashed = resume && PlayerPrefs.GetInt(WashedKey) == 1;
         bikeFinishStage=bikeWashed?Mathf.Clamp(PlayerPrefs.GetInt(PaintKey,0),0,2):0;
         barrierBroken = resume && PlayerPrefs.GetInt(BarrierKey) == 1;
@@ -78,6 +82,7 @@ public sealed partial class Fernlicht
 
     void CalmPlanet()
     {
+        raceCeremony = departure = -1;
         raceState = Heat.Locked;
         raceGate = raceWait = mudTimer = crashTimer = 0;
         washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = 0;

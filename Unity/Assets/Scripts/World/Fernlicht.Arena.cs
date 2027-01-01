@@ -57,11 +57,21 @@ public sealed partial class Fernlicht
 
     void RaceBounds(ref float a, ref float c, float round)
     {
+        VehicleContact(ref a,ref c,bikeAt.y/CityScale,round,new Vector3(BowlX+48,0,HubC+4),90,"policeVan");
+        int cars = raceState == Heat.Racing ? raceCount : Whole(cfg.raceCars);
+        for (int i=0;i<cars;i++)
+        {
+            bool racing = raceState == Heat.Racing;
+            float angle = racing ? rivalAngle[i] : -5;
+            Vector2 car=TrackPoint(angle,racing ? rivalLane[i] : 29+i*3.2f);
+            VehicleContact(ref a,ref c,bikeAt.y/CityScale,round,new Vector3(car.x,0,car.y),-angle+(racing?360*rivalSpin[i]:0),RichCars[i%3]);
+        }
         Vector2 v = new Vector2(a,c) - Bowl;
+        if (raceGate < .95f) { a = Max(a,BowlX+46.5f+round); c=Mathf.Clamp(c,HubC-5+round,HubC+5-round); return; }
         if (v.x > 44 - round && Abs(v.y) < 6)
         {
             c = Mathf.Clamp(c, HubC - 5 + round, HubC + 5 - round);
-            if (raceGate < .95f) a = Max(a, BowlX + 46 + round);
+
             return;
         }
         float length = v.magnitude;
@@ -147,6 +157,7 @@ public sealed partial class Fernlicht
         if (raceDegrees >= 360 * raceLaps)
         {
             raceState = Heat.Won;
+            BeginAwards();
             raceWait = 4;
             Remark("race.win", 4);
             BikeSound("cheer", cfg.raceCrowd);
@@ -164,12 +175,20 @@ public sealed partial class Fernlicht
                 float gap = Mathf.DeltaAngle(rivalAngle[i],rivalAngle[j]);
                 if (gap < 0 || gap > 9 || gap == 0 && i < j) continue;
                 speed *= .35f;
-                if (gap < 6 && crashTimer <= 0 && Scatter(i + 17 * Whole(raceTime)) < cfg.raceCrash)
+                if (gap < 9.5f && crashTimer <= 0 && Scatter(i + 17 * Whole(raceTime)) < cfg.raceCrash)
                 {
                     rivalSpin[i] = 1;
                     crashTimer = 2;
                     BikeSound("carScoff", .6f);
                 }
+            }
+            // Keep a full car length free even while merging back from the mud.
+            for(int j=0;j<raceCount;j++)
+            {
+                if (i==j) continue;
+                float gap=Mathf.DeltaAngle(rivalAngle[i],rivalAngle[j]);
+                if (Abs(gap)<10 && Abs(lane-rivalLane[j])<2.8f && Abs(lane-rivalLane[j])<Abs(rivalLane[i]-rivalLane[j])) lane=rivalLane[i];
+                if (gap>0 && gap<12 && Abs(lane-rivalLane[j])<2.8f) speed=Min(speed,Max(0,gap-9)*.95f*lane*Mathf.Deg2Rad*CityScale/dt);
             }
             rivalSpin[i] = Max(0, rivalSpin[i]-dt);
             rivalLane[i] = lane;
@@ -192,9 +211,32 @@ public sealed partial class Fernlicht
         if (BikeInCity.x > -32) return;
         float x0 = BowlX;
         CityPiece("raceBowl",floor,x0,HubC,0,0);
+        for(int i=0;i<18;i++)
+        {
+            Vector2 point=TrackPoint(10+i*20,21);
+            Vector3 lamp=floor+CitySpot(point.x,point.y,3.35f);
+            RacePart("raceDark",floor,point.x,point.y,1.6f,.17f,3.2f,.17f);
+            ExtraPiece("vipLamp",lamp,Quaternion.identity,Vector3.one*.7f);
+            DrawGlow(lamp,2.4f,.55f,new Color(1,.74f,.38f));
+        }
+        // Two terraced rows face the track. Only nearby spectators need animated eyes.
+        for(int i=0;i<72;i++)
+        {
+            float angle=12+336*(i%36)/35f;
+            bool upper=i>=36;
+            Vector2 seat=TrackPoint(angle,upper?50.8f:47.4f);
+            Vector3 at=floor+CitySpot(seat.x,seat.y,upper?3.6f:2);
+            if(!InView(at.x,at.z,4)) continue;
+            string car=i%5==1?"ladyBelle":RichCars[i%3];
+            float hop=Max(0,Sin(clock*3+i*.72f))*(raceCeremony>=0?.42f:.07f);
+            if((at-viewCamera.transform.position).sqrMagnitude<900)
+                DrawLiveCar(car,at,-90-angle,1,9200+i,floor+bikeAt,hop,0,.54f*CityScale);
+            else CityPiece(car,floor,seat.x,seat.y,(upper?3.6f:2)+hop,-90-angle,.54f);
+        }
         RacePart("raceDark",floor,x0+46,HubC,-.09f,6,.16f,10);
         RacePart("raceGold",floor,x0+46,HubC,1+raceGate*5,1,1.8f,10);
         DrawLiveCar("policeVan",floor+CitySpot(x0+48,HubC+4),90,1,8500,floor+bikeAt);
+        if (raceCeremony>=0) return;
         CityPiece("raceBox",floor,x0+GridLane,HubC-3,0,0);
         bool active = Staged || raceState == Heat.Racing;
         int n = active ? raceCount : Whole(cfg.raceCars);
@@ -230,8 +272,9 @@ public sealed partial class Fernlicht
     void RaceHud()
     {
         if (!InYard || bike != Bike.City || !(Staged || raceState == Heat.Racing)) return;
-        string line = Staged ? startSignal.ToString() : raceTime < .8f ? Txt("race.go") :
-            Txt("race.lap", Mathf.Max(1,1+Mathf.FloorToInt(raceDegrees/360)),raceLaps);
-        Write(Place(650,80,1,new Vector2(.5f,.2f)),line,Staged?54:24,Cream,TextAnchor.MiddleCenter);
+        int count = Staged ? startSignal : raceLaps;
+        for (int i=0;i<count;i++)
+            IconAt(Staged ? Emblem.Sun : raceDegrees>=360*(i+1) ? Emblem.Crown : Emblem.Flag,
+                ScreenW*.5f+(i-(count-1)*.5f)*43*Unit,ScreenH*.13f,36);
     }
 }

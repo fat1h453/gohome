@@ -90,6 +90,69 @@ public sealed partial class Fernlicht
     {
         if (Blank(text) || size <= 0)
             return;
+        if (Wordless)
+        {
+            string key = text.Trim(' ','<','>','^');
+            float scale = high * Mathf.Min(1,size);
+            Matrix4x4 origin = at * Matrix4x4.Scale(new Vector3(scale,scale,scale));
+            void Mark(string id,float a,float b,float w,float h,float roll=0) =>
+                Piece(id,origin * Matrix4x4.TRS(new Vector3(a,b,.055f),Quaternion.Euler(0,0,roll),new Vector3(w,h,.055f)));
+            if (text.Contains("<") || text.Contains(">") || text.Contains("^"))
+            {
+                float turn = text.Contains("<")?90:text.Contains(">")?-90:0;
+                for(int s=-1;s<=1;s+=2)
+                {
+                    float t = turn*Mathf.Deg2Rad;
+                    Mark("raceMint",1+s*.15f*Cos(t),s*.15f*Sin(t),.13f,.54f,turn+s*42);
+                }
+            }
+            if(key==Txt("sign.arena"))
+            {
+                for(int i=0;i<5;i++)for(int j=0;j<3;j++)
+                    Mark((i+j)%2==0?"raceWhite":"raceDark",i*.24f-.48f,j*.24f-.24f,.24f,.24f);
+            }
+            else if(key==Txt("sign.palace"))
+                Piece("vipCrown",origin*Matrix4x4.Translate(new Vector3(0,-.3f,.14f)));
+            else if(key==Txt("sign.airport"))
+            {
+                Mark("raceWhite",0,0,.14f,.94f);
+                Mark("raceWhite",0,.1f,1.15f,.14f);
+                Mark("raceWhite",0,-.34f,.48f,.12f);
+            }
+            else if(key==Txt("sign.lift") || key==Txt("sign.clean"))
+                Piece("vipHeart",origin*Matrix4x4.Translate(new Vector3(0,0,.06f))*Matrix4x4.Scale(Vector3.one*.76f));
+            else if(key==Txt("sign.photo"))
+            {
+                Mark("raceGold",0,0,1.2f,.7f);
+                Mark("raceGold",.25f,.37f,.33f,.2f);
+                Piece("vipLamp",origin*Matrix4x4.Translate(new Vector3(0,0,.13f))*Matrix4x4.Scale(Vector3.one*.53f));
+            }
+            else if(key==Txt("sign.coffee"))
+            {
+                Mark("raceWhite",0,-.1f,.68f,.55f);Mark("raceGold",-.4f,0,.23f,.23f);
+                Mark("raceWhite",0,-.39f,1,.08f);
+                for(int i=-1;i<=1;i++)Mark("raceGold",i*.19f,.32f,.06f,.23f,-14);
+            }
+            else if(key==Txt("sign.hats"))
+            {
+                Mark("raceGold",0,.08f,.65f,.58f);Mark("raceGold",0,-.24f,1.4f,.12f);
+            }
+            else if(key==Txt("sign.fuel"))
+            {
+                Mark("raceRed",0,-.06f,.84f,.72f);Mark("raceWhite",.22f,.33f,.25f,.2f);
+                Mark("raceGold",0,0,.14f,.55f,30);
+            }
+            else if(key==Txt("sign.lock"))
+            {
+                Mark("raceGold",0,-.13f,.8f,.55f);
+                Mark("raceWhite",0,.25f,.48f,.33f);
+            }
+            else
+            {
+                Mark("raceWhite",0,0,1.05f,.24f); Mark("raceWhite",0,0,.24f,.9f);
+            }
+            return;
+        }
         string[] lines = SignSplit(text, wide < 4 * high && text.IndexOfAny(SignArrows) < 0);
         float row = high / lines.Length,
             tall = .82f * row;

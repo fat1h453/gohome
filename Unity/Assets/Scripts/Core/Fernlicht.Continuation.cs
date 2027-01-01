@@ -94,7 +94,7 @@ public sealed partial class Fernlicht
         if (AfterCrash && cfg.yardStrip > .5f) LoseGear();
         if (InYard) TickYard(dt);
         if (InYard && OnBikeSeat) HoldRidePose(dt);
-        if (InYard && OnBikeSeat)
+        if (InYard && (OnBikeSeat || Tossed))
         {
             jump=use=tap=shoot=false;
             nearestFire=-1;

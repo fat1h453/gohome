@@ -111,7 +111,7 @@ public sealed partial class Fernlicht
         return p < a ? Lerp(dirty, washed, Max(0, p) / a) : p < b ? Lerp(washed, champagne, (p - a) / (b - a)) : Lerp(champagne, spotless, Sat((p - b) / (1 - b)));
     }
 
-    float PrideLid() => CleanScale(bikePride, cfg.prideDirtyLid, cfg.prideCheerLid, cfg.prideChampagneLid, cfg.prideCleanLid);
+    float PrideLid() => champion ? cfg.prideCleanLid+8 : CleanScale(bikePride, cfg.prideDirtyLid, cfg.prideCheerLid, cfg.prideChampagneLid, cfg.prideCleanLid);
 
     /// <summary>So viel vom Schmutz ist noch da, 1 = alles.</summary>
     float DirtLeft => CleanScale(dirtClean < 0 ? bikeClean : dirtClean, 1, cfg.washDirt, cfg.champDirt, 0);

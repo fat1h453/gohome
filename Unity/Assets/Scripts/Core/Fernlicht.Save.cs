@@ -57,7 +57,7 @@ public sealed partial class Fernlicht
         BarrierKey,
         JumpsKey,
         BikeCleanKey,
-        GirlKey,
+        GirlKey, FameKey,
         "fernlicht.nacht",
         "fernlicht.wild",
         "fernlicht.hpSkillLevel",

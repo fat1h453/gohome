@@ -153,7 +153,7 @@ public sealed partial class Fernlicht
     /// <summary>Hält einen Punkt in der Stadt: zwischen den Häusern, auf der Arenastraße und in der Nische gegenüber.</summary>
     void CityBounds(ref float a, ref float c, float round)
     {
-        if (a < BowlX + 48 && (raceGate >= .95f || Abs(c-HubC)<6))
+        if (a < BowlX + 49 && (raceGate >= .95f || Abs(c-HubC)<6))
         {
             RaceBounds(ref a,ref c,round);
             return;

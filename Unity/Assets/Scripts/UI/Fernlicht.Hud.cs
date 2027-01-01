@@ -233,7 +233,7 @@ public sealed partial class Fernlicht
         {
             if (projector > 0 && HudShown(hudStats))
                 DrawSkillStats();
-            if (HudShown(hudCompass))
+            if (HudShown(hudCompass) && !(Wordless && InYard))
                 DrawCompass(HudRect(hudCompass, hudCompass.standard()));
             if (HudShown(hudDaytime))
                 DrawDaytime(HudRect(hudDaytime, hudDaytime.standard()));
@@ -243,7 +243,8 @@ public sealed partial class Fernlicht
                     Sat(skillLevelUpToast * 3) * Sat((cfg.notice - skillLevelUpToast) * 5)
                 );
         }
-        DrawBalloon();
+        if (Wordless) PlayIcons();
+        else DrawBalloon();
         uiAlpha = 1;
         DrawSnore();
     }
@@ -321,7 +322,7 @@ public sealed partial class Fernlicht
         }
         Fill(At(208.6f, 32, 2.8f, 20), Mint);
         Fill(At(204, 50, 12, 3), Mint);
-        DrawPlate(At(177, 54, 66, 25), plateWell, .8f);
+        if (!Wordless) DrawPlate(At(177, 54, 66, 25), plateWell, .8f);
         Write(
             At(181, 54, 58, 25),
             degrees.ToString("000", CultureInfo.InvariantCulture) + "°",

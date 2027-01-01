@@ -79,7 +79,7 @@ public sealed partial class Fernlicht
         {
             DrawHud();
             DrawCrashVeil();
-        DrawBikeOverlay();
+            DrawBikeOverlay();
         }
         else if (hudEditing)
         {

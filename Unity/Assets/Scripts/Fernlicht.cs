@@ -209,6 +209,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             TickVisit(dt);
         else
             Travel(dt);
+        if(InYard && leftBehind) PalaceFootBounds();
         TickLava(dt);
         if (!InRealm && !Carried && !Visiting) TryBoard();
         if (OnShell || ejecting)
@@ -581,6 +582,8 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Gibt selbst erzeugte Grafikdaten frei.</summary>
     void OnDestroy()
     {
+        foreach (var badge in emblems.Values) Destroy(badge);
+        emblems.Clear();
         ReleaseClub();
         if (landingAtlas) Destroy(landingAtlas);
         if (portLanding) Destroy(portLanding);

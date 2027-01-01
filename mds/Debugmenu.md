@@ -5465,3 +5465,11 @@ Unter **P → Sky Party → Use large club deck** vor der Aufzugfahrt wählen. 0
 ## Arena
 
 Vom Hub nach links, vor der Wache springen und in der mintfarbenen Box halten. Nach dem Signal linksherum fahren. Innen durch den Schlamm ist der Weg kürzer. Nach einer Niederlage drei Sekunden warten und erneut in der Box halten. P → Arena regelt Einlass, Start, Gegner, Schlamm, Licht und Ton. Modelle mit node Tools/build_arena.js erzeugen.
+
+## Präsidentenhof und Spiel ohne Schrift
+
+P → Palace steuert Podestdauer und Kamera, Jubel, Waschzeit, Wasser, Funkeln, Blickweite, Herzgröße, Herztempo, Reaktionszeit, Wachen, Tor, Wheelie, Abwurf, Landung, Posen, Blitz und Fotografen. Der globale Blitzschalter bleibt wirksam.
+
+Nach der ersten gewonnenen Fahrt folgt die Ehrung. Interaktion überspringt sie ab einer halben Sekunde. Nach der Wäsche führt der Rückweg aus der Arena geradeaus vom Hub zur Krone. Die Wachen lassen nur das Bike in den Hof. Char und Inuit bleiben vor dem Tor. Am kleinen leuchtenden Speicherterminal links vom Tor speichert die Interaktion manuell. Das Herz bestätigt. Der Spielstand setzt beide vor den Hof, das Bike ist beim Präsidenten.
+
+Das reguläre HUD verwendet Bildzeichen. Sonnen zählen die Startsignale, Flaggen und Kronen zeigen die Runden. Spielertexte bleiben intern für ältere Abläufe und den Debug-Editor erhalten. Technische Menüs, Figureneditor und Endbildschirm nutzen weiterhin Schrift.

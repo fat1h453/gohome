@@ -252,7 +252,7 @@ public sealed partial class Fernlicht
         );
         EndBright();
         if (characterEditorOpen && headOut <= 0 && launchTime < BotSealed)
-            DrawBotText(head);
+            if (!Wordless) DrawBotText(head);
         if (cfg.botGlow > .01f && p.blink < .5f && !p.out_)
             for (int s = -1; s <= 1; s += 2)
                 DrawGlow(

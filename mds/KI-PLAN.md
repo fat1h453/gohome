@@ -2,7 +2,7 @@
 tags:
   - ki-auftrag
   - go-home
-status: 01 bis 08 umgesetzt, 09 offen
+status: 01 bis 09 spielbar, Abnahme siehe BUGFIXES
 stand: 2027-01-01
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
@@ -37,7 +37,7 @@ Stand 01.01.2027. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan is
 
 - Keine neuen Pflichteingaben ohne Controller-Belegung. Optionen für Blitzlicht und reduzierte Bewegung gelten weiter.
 - Frühere Funktionen bleiben, soweit dieser Plan sie nicht ändert.
-- Alle neuen Werte, Zeiten, Effekte, Lautstärken und englischen Texte sind im Debug-Menü P einstellbar und in [[Debugmenu]] beschrieben.
+- Spielwelt ohne erklärende Schrift. Wegweiser, Blicke, Bewegung, Licht und Bildzeichen vermitteln die Handlung. Formen weich und detailreich, Stimmung lebhaft und gemütlich. Kollisionen samt Kamera prüfen. Technische Einstellungen in [[Debugmenu]].
 - Bestehende Speicherstände bleiben gültig. Gespeichert wird nur am Speicherterminal.
 
 ## Stimmung der Orte (Leitkonzept)

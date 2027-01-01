@@ -60,7 +60,7 @@ public sealed partial class Fernlicht
     readonly Vector3[] hoodFrom = new Vector3[Hoods];
 
     /// <summary>Die Figur sitzt auf dem Motorrad und steuert nicht selbst.</summary>
-    bool OnBikeSeat => bike >= Bike.Seated && bike <= Bike.City;
+    bool OnBikeSeat => !Watching && bike >= Bike.Seated && bike <= Bike.City;
     bool BikeCheers => bike > Bike.Rusty;
     bool RampBuilt => bike >= Bike.Ride;
 
@@ -640,6 +640,7 @@ public sealed partial class Fernlicht
     /// <summary>Verfolgerkamera: hinter dem Motorrad, am Ende vor dem Tor der Stadt.</summary>
     void BikeCamera()
     {
+        if (PalaceScene) { VipCamera(); return; }
         Vector3 floor = CarFloor,
             at = floor + bikeAt;
         float behind = bike >= Bike.Ride ? 1 : 0;
@@ -693,6 +694,12 @@ public sealed partial class Fernlicht
             for (int j=1;j<=24;j++)
             {
                 Vector3 test=(pivot+arm*(j/24f)-floor-CitySpot(0,0))/CityScale;
+                if (test.x < BowlX+49 && raceGate>.95f)
+                {
+                    Vector2 radial=new Vector2(test.x-BowlX,test.z-HubC);
+                    if (radial.magnitude<23.2f || radial.magnitude>43.8f && (radial.x<40 || Abs(radial.y)>5))
+                    { room=Max(.16f,(j-1)/24f); break; }
+                }
                 foreach (Vector4 box in CitySolids)
                     if (Abs(test.x-box.x)<box.z+.18f && Abs(test.z-box.y)<box.w+.18f)
                     { room=Max(.16f,(j-1)/24f); break; }
@@ -821,6 +828,7 @@ public sealed partial class Fernlicht
     void DrawBikeOverlay()
     {
         RaceHud();
+        if (Wordless) return;
         DrawRadioCaption();
         ClubHints();
         if (!LargeClub) DrawGirlOverlay();

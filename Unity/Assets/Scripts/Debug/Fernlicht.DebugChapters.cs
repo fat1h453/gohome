@@ -58,6 +58,7 @@ public sealed partial class Fernlicht
                 "Scrap Lock",
                 "Party",
                 "Rich Girl",
+                "Palace",
                 "Arena",
                 "City Look",
                 "City Sounds",

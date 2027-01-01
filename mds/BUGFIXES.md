@@ -1011,3 +1011,11 @@ Der erreichte Stand steht oben. Noch offen:
 ## Plan 08
 
 FernHolo.ArenaCheck in Unity bestanden. Einlass, Startbox, Frühstart, Signal, Sieg auf simulierter Innenlinie, Verschmutzung, Niederlage und Neustart geprüft. Controller und 60 FPS auf Steam Deck offen.
+
+## Plan 09 und Bildzeichen · 01.01.2027
+
+- Status in fernlicht.raceStatus. Fehlender Wert bedeutet kein Sieg. Beim Laden wird der gespeicherte Abschnitt vor der Rückkehr zur Bergung ausgewertet. Das Speicherterminal auf dem Vorplatz ist nach dem Abwurf zugänglich.
+- Unity 6000.3.10f1, separate Testkopie. FernHolo.ArenaCheck 18 Prüfungen bestanden, darunter Torkollision, Vorstart, simulierte Innenlinie, Neustart, Torberechtigung, Abwurf, Gehen, Speichern und Wiederherstellen. FernHolo.Party 92 Prüfungen bestanden, inklusive Kontakt am Wischer und Wegprüfung auf dem Deck.
+- Sichtkontrolle bei 1280 × 800 an Start, Podest und Hof. Podest zur Bahnmitte versetzt, Krone nach vorn, Gäste weiter auseinander. Rennbegrenzung und Fahrzeugkontakt nutzen die spielinterne Kollision. Vorplatz mit begrenzter Gehfläche und Kollision für Speicherterminal und Alltagsverkehr.
+- Offen bleiben durchgehende Controllerfahrt, Steam Deck mit 60 FPS, Tonabnahme, vollständige Prüfung aller Kamera- und Kollisionslagen sowie der älteren Kapitel auf eingebettete Schrift und kantige Modelle. Das Skript Tools/build_arena.js erzeugt die neuen Zusatzmodelle.
+Win64 unter Game-Build aktualisiert. 141 Dateien per SHA-256 mit dem Build verglichen. Kurzer stummer Start im Batchmodus ohne protokollierte Ausnahme.

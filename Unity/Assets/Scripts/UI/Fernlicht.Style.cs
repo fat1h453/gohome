@@ -296,6 +296,7 @@ public sealed partial class Fernlicht
     {
         if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text))
             return;
+        if (Wordless) return;
         writer.alignment = align;
         writer.fontStyle =
             italic ? FontStyle.Italic

@@ -38,6 +38,7 @@ public sealed partial class Fernlicht
     /// <summary>Ab und zu fällt ein Spruch, solange ein Luxuswagen in der Nähe ist.</summary>
     void TickSnobs(float dt)
     {
+        if (champion) return;
         snobWait -= dt;
         if (onDeck || showClock>=0 || snobWait > 0 || !InYard || bike != Bike.City || feedbackTimer > 0)
             return;

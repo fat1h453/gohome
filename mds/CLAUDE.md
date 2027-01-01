@@ -4,7 +4,7 @@ Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle 
 
 ## Bearbeitungsstand (01.01.2027)
 
-Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[KI-PLAN]] gilt für die neue Etappe (01 bis 08 umgesetzt, 09 offen). Alte Pläne unter Lokal-vor-KD, Berichte im Projektstamm. Die bisherigen Abnahmen und Game-Build gelten nur für die jeweiligen Vorstände. Gemeinsame Spielabnahme ausstehend.
+Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[KI-PLAN]] gilt für die neue Etappe (01 bis 09 spielbar, siehe [[BUGFIXES]]). Alte Pläne unter Lokal-vor-KD, Berichte im Projektstamm. FernHolo.Party und FernHolo.ArenaCheck sind im gemeinsamen Stand bestanden. Aktuelle Vorgabe für die Spielwelt sind Bilder und Umgebung statt Text. Keine kantigen Ersatzmodelle. Sichtprüfung und Steam-Deck-Abnahme bleiben offen.
 
 
 

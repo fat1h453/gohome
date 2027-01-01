@@ -84,6 +84,7 @@ public sealed partial class Fernlicht
     {
         if (size <= 0)
             size = cfg.vehicleScale;
+        AdmireBike(model,at,ref look,ref hop,seed);
         RoadMotion motion=CarMotion(model,seed,at,turn,size,flat);
         roll+=motion.bank;
         // Bedrückte Wagen atmen schwer und langsam, ab und zu sinken sie mit einem Seufzer ein
@@ -175,7 +176,7 @@ public sealed partial class Fernlicht
             parent = body * Matrix4x4.TRS(new Vector3(0, shape.eye.y, shape.eye.z + EyeShift(shape) - .14f), Quaternion.Euler(0, 0, 25 * Sin(clock * 3 + seed)), Vector3.one);
             Put("planeProp", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
-        if (stare == StareWonder && cfg.stareMark > 0)
+        if (!champion && stare == StareWonder && cfg.stareMark > 0)
             ExtraPiece("askMark", body.MultiplyPoint3x4(new Vector3(0, 2.3f + .12f * Sin(clock * 3 + seed), 1)), Quaternion.Euler(0, turn, 12 * Sin(clock * 2 + seed)), Vector3.one * cfg.stareMark);
         return body;
     }
