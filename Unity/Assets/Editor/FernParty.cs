@@ -183,15 +183,18 @@ public static partial class FernHolo
             var keys = (string[])typeof(Fernlicht).GetField("SessionKeys", Any).GetValue(null);
             Expect(Array.IndexOf(keys, "fernlicht.bikeJumps") >= 0 && Array.IndexOf(keys, "fernlicht.bikeClean") >= 0, "04 ein neues Spiel löscht beides");
             Load(false, 0, 0);
+            Set("barrierBroken", true); // LoadPlanet restores the gate, too.
 
             // Kein Sprung vor und nach der Wäsche
             Place("City", 0, 30, 0, 0);
             Expect(!Jumps(), "04 schmutzig kein Sprung");
             Place("City", -18, 24, 0, 0);
-            Ride(0, 0, (float)Of(cfg, "washTime") + .4f);
+            Ride(0, 0, (float)Of(cfg, "washTime") + (float)Of(cfg, "botApproach") + 5.4f);
             Expect((bool)Get("bikeWashed") && !(bool)Get("bikeJumps") && (float)Get("bikeClean") == .5f, "04 die Waschstraße gibt keinen Sprung mehr");
             float lift = 0;
             Ride(0, 0, (float)Of(cfg, "mirrorTime") + 3, () => lift = Mathf.Max(lift, (float)Prop("JoyLift")));
+            Ride(1, 0, .15f);
+            Ride(0, 0, 1);
             Expect((float)Get("showClock") < 0 && lift == 0, "04 die Spiegelszene endet ohne Hüpfer");
             Place("City", 0, 30, 0, 0);
             Expect(!Jumps(), "04 gewaschen noch kein Sprung");

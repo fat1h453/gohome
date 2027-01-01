@@ -160,7 +160,7 @@ public sealed partial class Fernlicht
                 stab = (Mathf.Sin(Turn * hz * 8 * t) + Mathf.Sin(Turn * hz * 9.514f * t) + Mathf.Sin(Turn * hz * 12 * t)) * Mathf.Exp(-9 * Mathf.Repeat(part + .25f, 1));
             return .42f * kick + .2f * pluck + .07f * hat + .09f * clap + .045f * stab;
         });
-        clips["champPop"] = MakeClip("champPop", .5f, t => .8f * Mathf.Exp(-26 * t) * (Noise(t) * .6f + Mathf.Sin(Turn * (190 * t - 130 * t * t))) + .1f * Noise(t) * Mathf.Exp(-7 * t));
+        clips["champPop"] = MakeClip("champPop", .5f, t => .54f * Mathf.Exp(-26 * t) * (Noise(t) * .6f + Mathf.Sin(Turn * (190 * t - 130 * t * t))) + .1f * Noise(t) * Mathf.Exp(-7 * t));
         clips["champFizz"] = MakeClip("champFizz", 1.9f, t => .2f * Noise(t) * Mathf.Clamp01(t * 20) * Mathf.Exp(-1.9f * t) * (.75f + .25f * Mathf.Sin(Turn * 23 * t)));
         clips["wiperRub"] = MakeClip("wiperRub", .55f, t => .16f * Mathf.Sin(Mathf.PI * t / .55f) * (Mathf.Sin(Turn * (620 * t + 210 * t * t) + 2 * Mathf.Sin(Turn * 31 * t)) + .25f * Noise(t)));
     }

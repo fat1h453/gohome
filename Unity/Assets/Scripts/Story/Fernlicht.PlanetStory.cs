@@ -240,7 +240,12 @@ public sealed partial class Fernlicht
         if (Album && showClock<0) printAge += dt;
         if (showClock >= 0)
         {
-            if (dirtyPrint && !cleanPrint && !photoFailed) return;
+            if (dirtyPrint && !cleanPrint && !photoFailed)
+            {
+                approachTime += dt;
+                if (approachTime < cfg.botApproach + cfg.washTime + 10) return;
+                photoFailed = true;
+            }
             float before = showClock;
             showClock += dt;
             bikeSpeed = 0;
@@ -287,7 +292,11 @@ public sealed partial class Fernlicht
         bikeSpeed = bikeSlip = 0;
         bikeTurn = Mathf.MoveTowardsAngle(bikeTurn,0,240*dt);
         bikeAt = Vector3.MoveTowards(bikeAt,CitySpot(-18,24),10*dt);
-        if (!dirtyPrint && !photoFailed) return;
+        if (!dirtyPrint && !photoFailed)
+        {
+            if (approachTime < cfg.botApproach + 5) return;
+            photoFailed = true;
+        }
         float was = washClock;
         washClock += dt;
         bikeSpeed = Mathf.Clamp(bikeSpeed, -1.3f, 1.5f); // die Bürsten halten ihn

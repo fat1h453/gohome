@@ -177,3 +177,7 @@ Das Lid dreht das Spiel dabei auf -80°, es verschwindet im Helm. Die Augengrö�
 Anpassen: `Planet` (Prüfung 07: Sprung), `Gaze` (Stufen), `Stage`, `Routine`, `CityPlaces`, `Hub`, `CityLife` (setzen `bikeWashed`, Flugrouten gegen den Bogen, 4.5 m über dem Deck). Dazu `DebugGroups`, `FernReload.Run`.
 
 **Schnittstelle für 08 und 09:** `bikeJumps` (Einlass der Arena prüft einen echten Sprung), `bikeClean` (sinkt je Pfütze, 1 nach der Spezialwäsche).
+
+## KD-Abgleich
+
+FernHolo.Party in Unity 6000.3.10f1 mit 92 erfolgreichen Prüfungen. Knallpegel reduziert. Bei ausbleibendem Fotobild läuft die Wäsche nach einer Wartefrist weiter. Im Spiegel zum Weiterfahren Gas lösen und erneut drücken. Wischerabstand im Test höchstens 0,2 cm. Hardware-Abnahme am Steam Deck offen.
