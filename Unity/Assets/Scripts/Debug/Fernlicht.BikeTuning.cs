@@ -11,7 +11,7 @@ public sealed partial class Fernlicht
         public float bikeTry = 3; // Abstand der Startversuche (s)
         public float bikeHits = 6; // so viele Schläge braucht der Motor
         public float bikeFriendAt = 3; // ab diesem Schlag hilft der Inuit
-        public float slapTime=.52f, slapArc=.42f, slapVolume=.7f;
+        public float bikeSlapTime=.52f, slapArc=.42f, slapVolume=.7f;
         public float bikeFriendBeat = 1.1f; // Takt seiner Schläge (s)
         public float bikeTeamWindow = 1; // so kurz nach ihm zählt der Schlag der Figur (s)
         public float bikeReach = 2.3f; // Schlagweite (m)
@@ -104,7 +104,7 @@ public sealed partial class Fernlicht
         yield return Cfg(Bikes, nameof(Tuning.bikeTry), "Tries to start every", "s", 1.5f, 10);
         yield return Cfg(Bikes, nameof(Tuning.bikeHits), "Punches needed", "", 1, 20, whole: true);
         yield return Cfg(Bikes, nameof(Tuning.bikeFriendAt), "Inuit helps from punch", "", 0, 10, whole: true);
-        yield return Cfg(Bikes, nameof(Tuning.slapTime), "Flipper slap duration", "s", .28f, .8f);
+        yield return Cfg(Bikes, nameof(Tuning.bikeSlapTime), "Flipper slap duration", "s", .28f, .8f);
         yield return Cfg(Bikes, nameof(Tuning.slapArc), "Flipper backswing", "m", .2f, .52f);
         yield return Cfg(Bikes, nameof(Tuning.slapVolume), "Flipper slap volume", "x", 0, 1);
         yield return Cfg(Bikes, nameof(Tuning.bikeFriendBeat), "Inuit punches every", "s", .4f, 3);

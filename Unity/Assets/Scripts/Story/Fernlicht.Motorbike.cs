@@ -148,7 +148,7 @@ public sealed partial class Fernlicht
         friendHitAge += dt;
         bikeShake = Max(0, bikeShake - dt * 3);
         float beforeSlap=friendStrike;
-        friendStrike=Max(0,friendStrike-dt/Max(.1f,Min(cfg.slapTime,cfg.bikeFriendBeat)));
+        friendStrike=Max(0,friendStrike-dt/Max(.1f,Min(cfg.bikeSlapTime,cfg.bikeFriendBeat)));
         if (bike==Bike.Rusty && beforeSlap>.48f && friendStrike<=.48f)
         {
             friendHitAge=0;
@@ -227,7 +227,7 @@ public sealed partial class Fernlicht
         // Nach ein paar Schlägen kommt der Inuit dazu und haut im Takt mit
         if (bikeHits >= Whole(cfg.bikeFriendAt) && Dist(friendAt.x - CarFloor.x - bikeAt.x, friendAt.z - CarFloor.z - bikeAt.z) < 1.7f)
         {
-            if (friendStrike<=0 && !friendWalks && friendHitAge >= cfg.bikeFriendBeat-.52f*Min(cfg.slapTime,cfg.bikeFriendBeat))
+            if (friendStrike<=0 && !friendWalks && friendHitAge >= cfg.bikeFriendBeat-.52f*Min(cfg.bikeSlapTime,cfg.bikeFriendBeat))
                 friendStrike=1;
         }
     }
