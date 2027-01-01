@@ -3,6 +3,13 @@ public static partial class FernHolo
 {
     public static void ArenaCheck() => Play(() =>
     {
+        Call("ChapterJump",23);
+        Sim(.3f);
+        Expect((bool)Prop("OnBikeSeat") && (bool)Get("barrierBroken") && (bool)Prop("InYard") &&
+            Mathf.Abs(((Vector2)Prop("BikeInCity")).y-14)<.5f, "Car City shortcut beyond gate");
+        float entryZ = Bike3.z;
+        Ride(1,0,1);
+        Expect(Bike3.z > entryZ+.2f, "Can drive after city shortcut");
         HubStart();
         float center = (float)Prop("BowlX");
         void Step(float dt) => Call("TickRace",dt);
@@ -76,8 +83,9 @@ public static partial class FernHolo
         Sim(.65f);
         Expect(Vector3.Distance(hero,(Vector3)Prop("HeroPoint"))>.15f,"Walk after reload");
         Set("moveX",0f);
-        Set("leftBehind",false);
-        Set("champion",false);
+        Call("ChapterJump",23);
+        Sim(.3f);
+        Expect((bool)Prop("OnBikeSeat") && !(bool)Get("champion") && !(bool)Get("bikeWashed") && !(bool)Get("bikeJumps"),"Car City shortcut resets later progress");
         Call("CalmPlanet");
         Set("bikeJumps",true);
         At(50,0);

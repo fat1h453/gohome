@@ -2603,7 +2603,7 @@ Spielzeit ab dem Aufschlag des Flugzeugs als Stunden:Minuten:Sekunden, groß die
 
 ### Story shortcuts
 
-18 Sprünge in die Geschichte. Sie ersetzen den Testzustand und speichern nichts.
+24 Sprünge in die Geschichte. Sie ersetzen den Testzustand und speichern nichts.
 
 Über den Schaltflächen steht der Fortschritt von Werkstatt, Troll, Antenne, Funkgerät und Eiszelle. Änderungen an der Rutsche gelten nach dem Absteigen, Änderungen an den Sitzplätzen beim nächsten Abschuss.
 
@@ -2627,6 +2627,7 @@ Spielzeit ab dem Aufschlag des Flugzeugs als Stunden:Minuten:Sekunden, groß die
 | Car planet | Autoplanet nach der Bergung: Figur und Inuit liegen am Boden und stehen gleich auf |
 | Crane rescue | Bruchlandung und danach die Bergung durch den Autokran |
 | Scrapyard walk | Frei auf dem Schrottplatz, das Aufstehen ist schon vorbei |
+| Car City after gate | Direkt auf dem Motorrad mit Inuit hinter der durchbrochenen Schranke und der Polizeisperre. Vor der ersten Wäsche, ohne Sprung und Rennsieg. |
 
 ### Story hints
 

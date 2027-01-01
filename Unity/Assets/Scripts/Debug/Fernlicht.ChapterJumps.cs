@@ -32,7 +32,8 @@ public sealed partial class Fernlicht
             ("Magic",false,()=>ChapterJump(20)),
             ("Cell closure",false,()=>ChapterJump(21)),
             ("Crown offering",false,()=>ChapterJump(22)),
-            ("Scrapyard walk",InYard,()=>ChapterJump(17)));
+            ("Scrapyard walk",InYard && bike!=Bike.City,()=>ChapterJump(17)),
+            ("Car City after gate",InYard && bike==Bike.City && barrierBroken && OnBikeSeat,()=>ChapterJump(23)));
     }
 
     void ChapterJump(int id)
@@ -148,6 +149,23 @@ public sealed partial class Fernlicht
             18 => DescentScene, 19 => RescueScene, 21 => SealScene, _ => FinalScene
         });
         TickCourt(0);
-        if (id==17) OpenYard();
+        if (id==17 || id==23) OpenYard();
+        if (id==23)
+        {
+            // Start beyond the police line, as on a normal return to the city.
+            champion = leftBehind = girlMet = bikeWashed = bikeJumps = false;
+            bikeFinishStage = 0;
+            bikeClean = dirtClean = bikePride = 0;
+            barrierBroken = true;
+            ResetBike();
+            bikeAt = CitySpot(0, BlockLine + 4);
+            bikeTurn = bikeEyeTurn = 0;
+            bikeDriven = true;
+            BikeStage(Bike.City);
+            EnterCity();
+            ResetErrands();
+            SitOnBike();
+            BikeCamera();
+        }
     }
 }
