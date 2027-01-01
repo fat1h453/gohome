@@ -34,7 +34,7 @@ Jede Zeile zeigt Name, Regler, Wert, Bereich, Vorgabe in Klammern und Reset. Ein
 
 ## Überpunkte
 
-Die Liste am linken Rand zeigt 16 Überpunkte. Ein Überpunkt klappt mit A oder Klick auf und zu, höchstens einer ist offen. Darunter stehen seine Seiten; A oder Klick öffnet eine Seite, die Auswahl springt dann auf ihren ersten Regler. LB / RB blättern Seite für Seite in derselben Reihenfolge und klappen den passenden Überpunkt auf. Die Kopfzeile nennt Überpunkt und Seite.
+Die Liste am linken Rand zeigt 17 Überpunkte. Ein Überpunkt klappt mit A oder Klick auf und zu, höchstens einer ist offen. Darunter stehen seine Seiten; A oder Klick öffnet eine Seite, die Auswahl springt dann auf ihren ersten Regler. LB / RB blättern Seite für Seite in derselben Reihenfolge und klappen den passenden Überpunkt auf. Die Kopfzeile nennt Überpunkt und Seite.
 
 **Hide list** blendet die Liste aus, das Fenster wird schmaler und gibt mehr vom Spiel frei. **Show list** oder Y holt sie zurück.
 
@@ -43,7 +43,8 @@ Die Liste am linken Rand zeigt 16 Überpunkte. Ein Überpunkt klappt mit A oder 
 | Figure | Figur, Fähigkeiten, Kampf, Gang, Gesten und Haltungen | Player, Character, Skills, Combat, Actions, Footwork, Gestures, Tool poses, Ruin poses, Head Landing, Traveler Outfit |
 | Items | Ausrüstung, Respawnkanister, Schilde, Atmungskanister, Kochtopf | Gear, Respawn Item, Troll / Shield, Turtle Shield, Turtle Spray, Jewel on Pack, Rope on Pack, Breathing Canisters, Cook Pot, Tools XYZ |
 | Motorcycle | Motorrad auf Schrottplatz und Highway, Fahrphysik, Sitzhaltung, Sitzhöhe je Zustand, Kamera | Yard Bike, Bike Physics, Rider Pose, Rider Height, Bike Camera |
-| Vehicles and city | Highway und Stadt, Stadtleben mit Klang, Radio, Luftverkehr und Bremsen, lebende Autos, ihr Alltag, Luxusfahrzeuge | Highway, City Look, City Sounds, City Radio, City Air, Hard Braking, Living Cars, Car Life, Snobs, Rich and Poor, Motor poses |
+| City life | Hub, Flughafen, Orte, Tankstelle, Kinder, Fußball, Schleuse, Stadtbild, Klang, Radio, Luftverkehr | City Hub, City Airport, City Places, Fuel Station, City Kids, Kids Football, Scrap Lock, City Look, City Sounds, City Radio, City Air |
+| Vehicles and city | Highway und Stadt, Bremsen, lebende Autos, ihr Alltag, Luxusfahrzeuge | Highway, Hard Braking, Living Cars, Car Life, Snobs, Rich and Poor, Motor poses |
 | Scrapyard | Schrottplatz mit Zaun, Dampf und Regen, Kran, Haken, Reifenplanet | Car Planet, Scrapyard, Yard Fence, Yard Scrap, Yard Steam, Yard Wake, Yard Play, Crane Rescue, Tow Hook, Tyre Planet |
 | Camera | Spielkamera und Einstellungen der Szenen | Camera, Cinema, Cam Strike, Cam Rescue, Cam Slide, Cam Radio, Cam Jewel, Cam Spell, Cam Flight, Cam Planet |
 | Weather and time | Tag und Nacht, Wetter, Klima, Himmel, Wettereffekte | Day / night, Weather, Climate, Sky, FX Weather |
@@ -814,6 +815,7 @@ Fahrphysik von Motorrad und Kamera, für Rampe und Highway. Aufbau: `Story/Fernl
 | Wobble lasts | Dauer des Schlingerns nach unsauberer Landung | 0,1 bis 5 s | 1,2 |
 | Engine volume | Lautstärke des Motors | 0 bis 1,5 x | 0,45 |
 | Tyre squeal volume | Lautstärke des Reifenquietschens | 0 bis 1,5 x | 0,5 |
+| Landing settles within | So lange dämpft die Federung nach dem Aufsetzen stärker | 0 bis 2 s | 0,6 |
 
 ### Rider Pose
 
@@ -837,6 +839,9 @@ Haltung und Neigen von Figur und Inuit auf dem Motorrad. Knöpfe zum Festhalten:
 | Push: bike rocks to the foot | Wiegen beim Schieben, bei reduzierter Bewegung halb | 0 bis 20° | 7,5 |
 | Push: hip slides to the foot | Hüfte rutscht zum Standfuß | 0 bis 0,2 m | 0,06 |
 | Push: toes at the ends of a step | Zehenstand beim Aufsetzen und Abstoßen | 0 bis 80° | 55 |
+| Reverse: seat height | Beim Rückwärtsschieben sitzt er höher | -0,1 bis 0,2 m | 0,04 |
+| Reverse: legs apart | Füße weiter neben dem Motorrad | 0 bis 0,3 m | 0,09 |
+| Reverse: look over the shoulder | Blick nach hinten, minus = linke Schulter | -130 bis 130° | 105 |
 
 ### Rider Height
 
@@ -878,10 +883,16 @@ Die Kamera folgt dem Motorrad. Rechter Stick und Maus drehen die Kamera. Sie ric
 | Look around: speed | gilt nur mit eingeschaltetem Umsehen | 0 bis 3 x | 1 |
 | Look around: sideways limit, up and down limit | Grenzen | 0 bis 180° / 0 bis 60° | 150 / 35 |
 | Look around: returns after, return speed | Rückkehr | 0 bis 6 s / 0,5 bis 12 1/s | 1,2 / 3 |
+| Invert Drive Camera (Knopf) | Dreht beide Achsen der Fahrkamera um, auch im Optionsmenü, bleibt gespeichert | aus/an | aus |
+| Camera shake while driving | Wackeln beim Fahren, im Stand ruhig | 0 bis 4 x | 1 |
+| Driving shake frequency | Frequenz des Fahrtwackelns | 5 bis 80 rad/s | 23 |
+| Driving shake grows with speed | So stark hängt es am Tempo | 0,2 bis 4 | 1,5 |
+| Camera shake of a rattling bike | Wackeln bei Schäden (Stottern, schräge Landung) | 0 bis 6 x | 2,2 |
+| Rattle shake frequency | Frequenz bei Schäden | 5 bis 90 rad/s | 41 |
 
-## Überpunkt · Vehicles and city
+## Überpunkt · City life
 
-### Highway
+### City Hub
 
 Freie Fahrt auf dem Platz, Sprung über den Zaun, Highway und befahrbare Stadt. Der Sprung folgt nur noch aus Tempo, Kantenwinkel und Schwerkraft.
 
@@ -972,31 +983,127 @@ Freie Fahrt auf dem Platz, Sprung über den Zaun, Highway und befahrbare Stadt. 
 ### Living Cars
 
 Lebendige Schrottautos und bettelnde Fahrzeuge.
+Straßennetz, Hub, Wegweiser, Aufzugschild und verbeulte Wagen ([[KI-PLAN-05]], Lage in [[STADTPLAN]]). Texte: `sign.arena`, `sign.airport`, `sign.palace`, `sign.lift`, `sign.hub`, `sign.clean` (Großbuchstaben, Ziffern, Punkt, Strich, Ausrufezeichen; leer = ohne Schrift).
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Horn sound | Lautstärke der Hupen | 0 bis 2 x | 0,4 |
-| Pause between horns | Mindestpause zwischen zwei Hupsignalen | 0,5 bis 30 s | 5 |
-| Eye size | Größe der Augen der Autos | 0,4 bis 2,5 x | 1,15 |
-| Engine trembling | Zittern der laufenden Motoren | 0 bis 3 x | 0,7 |
-| Begging vehicles | Zahl der bettelnden Fahrzeuge | 0 bis 8 | 6 |
-| Coin cup | Größe des Münzbechers | 0,5 bis 4 x | 1,7 |
-| Horns every | Abstand der Hupsignale | 1 bis 30 s | 6 |
-| Space between vehicles | Mindestabstand zwischen stehenden Fahrzeugen. Zu eng stehende rücken auf den nächsten freien Platz | 0 bis 3 m | 0,4 |
-| Detailed cars up to | Weiter entfernte Fahrzeuge zeichnet das Spiel mit einem Sechstel der Dreiecke | 5 bis 80 m | 20 |
-| Eyelid opening, sad | Lidkante über der Augenmitte | −20 bis 70 ° | 26 |
-| Eyelid opening, proud | Dasselbe bei stolzen Fahrzeugen | −20 bis 70 ° | 14 |
+| City: half width | Halbe Stadtbreite, die Häuserzeilen rücken mit | 44 bis 56 m | 44 |
+| Hub: size along the avenue | Länge des Hubs entlang der Allee. Die Breite bleibt, damit die Straßen anschließen | 38 bis 46 m | 44 |
+| Hub: parked cars | Geparkte Wagen, vier Buchten bleiben frei | 0 bis 16 | 8 |
+| Road lamps: brightness | Laternen der neuen Straßen, Farbe wie Street lamps | 0 bis 2 x | 0,9 |
+| Road lamps: glow size | Größe des Scheins | 0,2 bis 5 m | 2 |
+| Signposts: text brightness | Helligkeit der Schrift, auch am Aufzugschild | 0 bis 1 | 0,75 |
+| Signposts: text size | Schriftgröße, auch am Aufzugschild | 0,4 bis 1,2 x | 1 |
+| Signposts: glow | Lichtschein um die Tafeln | 0 bis 1 x | 0,25 |
+| Elevator sign: distance | Abstand des Masts zum Türsteher | 4,4 bis 5,1 m | 4,9 |
+| Elevator sign: height | Streckung in der Höhe | 0,85 bis 1,4 x | 1 |
+| Elevator sign: brightness | Lichtschein der Tafel | 0 bis 1,5 x | 0,5 |
+| Beaten cars | Anzahl der verprügelten Wagen | 0 bis 4 | 4 |
+| Beaten cars: trembling | Zitterstärke, bei reduzierter Bewegung ein Fünftel | 0 bis 3 x | 1 |
+| Beaten cars: whimper every | Abstand der Jammerlaute | 1 bis 30 s | 5 |
+| Beaten cars: volume | Lautstärke | 0 bis 1,5 x | 0,5 |
+| Beaten cars: heard within | Hörweite | 5 bis 80 m | 30 |
+| Car trips: parking at the hub | Ziel je freie Bucht | 0 bis 3 | 0,6 |
+| Car trips: villa garage | Ziel hinter dem Aufzug | 0 bis 3 | 1 |
+| Car trips: airport | Ziel Flughafen | 0 bis 3 | 1 |
+| Car trips: arena road | Ziel Arenastraße | 0 bis 3 | 1 |
+| Cars wait at the avenue up to | So lange lässt Querverkehr der Parade den Vortritt | 1 bis 15 s | 6 |
 
-### Living Cars · neu
+### City Airport
 
-| Regler | Bereich | Vorgabe |
-|---|---|---|
-| Sad cars: nose hangs | 0 bis 10 ° | 4 |
-| Sad cars: sighing | 0 bis 3 × | 1 |
-| Sad cars sigh every | 2 bis 15 s | 5 |
-| Sad cars look at the ground | 0 bis 1 × | 1 |
-| Quiet joy: rocking | 0 bis 4 ° | 1,2 |
-| Quiet joy: blinking | 0 bis 2 × | 1 |
+Schranke am umzäunten Flughafen. Sie öffnet für Motorrad und Stadtwagen.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Barrier: opens within | Abstand, ab dem sie öffnet | 4 bis 25 m | 14 |
+| Barrier: stays open | Offenzeit, nachdem niemand mehr davor steht | 0,5 bis 15 s | 2,5 |
+| Barrier: moving takes | Dauer einer Bewegung | 0,2 bis 5 s | 0,9 |
+| Barrier: volume | Motor und Anschlag | 0 bis 1,5 x | 0,7 |
+| Barrier: signal lamps | Ampelkugeln, rot oder grün | 0 bis 2 x | 0,8 |
+
+### City Places
+
+Espressobar, Hut-Boutique, Fotostand, Aussicht und Benzinbrunnen ([[KI-PLAN-06]], Lage in [[STADTPLAN]]). Knöpfe schicken einen Wagen hin. Schilder: `sign.coffee`, `sign.hats`, `sign.photo`.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| How often: espresso bar / hat boutique / photo stand / viewpoint | Häufigkeit des Ziels, 0 = nie | 0 bis 3 | 1 |
+| … time spent there | Aufenthalt je Ort | 3 bis 60 s | 9 / 10 / 7 / 12 |
+| Hats: size | Größe der Hüte aus der Boutique | 0,4 bis 2 x | 1 |
+| Photo stand: flash | Blitz. Ohne Blitzlichter nur ein sanftes Aufhellen | 0 bis 2 x | 1 |
+| Coffee, camera and shop: volume | Dampf, Auslöser, Glocke | 0 bis 1,5 x | 0,45 |
+| Full models up to | Dahinter das Fernmodell aller neuen Bauten | 15 bis 120 m | 45 |
+| Petrol fountain: jet height | Höhe der beiden Strahlen aus den Zapfpistolen | 1 bis 2,6 x | 1,5 |
+| Petrol fountain: amount | Dicke der Strahlen und Zahl der Tropfen | 0,2 bis 2 x | 1 |
+| Petrol fountain: viscosity | Zähigkeit: langsamer, dicker, tieferes Gluckern | 0,3 bis 3 x | 1 |
+| Petrol: red / green / blue | Färbung des Benzins, 1 = Bernstein | 0 bis 1,3 x | 1 |
+| Petrol: shine | Lichtschein über dem Becken | 0 bis 2 x | 0,5 |
+| Petrol fountain: gurgling | Plätschern | 0 bis 1,5 x | 0,4 |
+| Petrol fountain: heard within | Hörweite | 5 bis 80 m | 24 |
+
+### Fuel Station
+
+Luxus-Tankstelle mit Tankwart. Er grüßt, tankt, poliert und verabschiedet sich, danach fährt der Wagen weiter. Texte: `host.dirty0` bis `2`, `host.clean0` bis `2`, Schild `sign.fuel`.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| How often: each pump | Ziel je Säule, mit leerem Tank fünfmal so oft | 0 bis 3 | 1,2 |
+| Fuelling takes | Tankdauer | 1 bis 20 s | 6 |
+| Polishing takes | Polieren | 0 bis 12 s | 3 |
+| Attendant: speed | Tempo des Tankwarts | 0,5 bis 5 m/s | 1,7 |
+| Attendant comments on you every | Sprüche über das Motorrad | 3 bis 60 s | 8 |
+| Canopy lights | Licht unter dem Dach | 0 bis 2 x | 0,7 |
+| Fuelling and polishing: volume | Gluckern, Reiben, Glocke | 0 bis 1,5 x | 0,5 |
+
+### City Kids
+
+Damen und Kinder. Texte: `kid.0` bis `kid.3` (Motorrad schmutzig), mit `c` am Ende sauber.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Ladies among the cars | Anteil der Damen bei Besorgern, Parkern und Badegästen | 0 bis 1 x | 0,42 |
+| Mothers with a child | Mütter mit Kind | 0 bis 3 | 2 |
+| Child follows at | Abstand des Kindes | 3,6 bis 5,5 m | 3,8 |
+| Eyelashes: size | Wimpern | 0 bis 2 x | 1 |
+| Children: eyes wide open | So weit sind die Lider gehoben | 0 bis 50° | 34 |
+| Ladies: voice pitch / Children: voice pitch | Stimmhöhe | 0,6 bis 3 x | 1,35 / 1,8 |
+| Children: voice volume | Lautstärke | 0 bis 1,5 x | 0,45 |
+| Families comment on you every | Sprüche der Familien | 3 bis 60 s | 11 |
+| How often: carousel | Ziel Karussell | 0 bis 3 | 1 |
+| Carousel: time spent there | Aufenthalt | 4 bis 60 s | 15 |
+| Carousel: speed | Drehung | 0 bis 90 °/s | 16 |
+
+### Kids Football
+
+Drei gegen drei am Autokino. Knöpfe: Tor für Rot oder Blau, Anstoß, neues Spiel.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Kick strength | Schussstärke | 3 bis 14 m/s | 7,5 |
+| Ball speed | Balltempo | 0,4 bis 2 x | 1 |
+| Players: speed | Tempo der Feldspieler | 1 bis 7 m/s | 3,4 |
+| Goalkeepers: speed | Tempo der Torwarte, schneller = weniger Tore | 0,2 bis 5 m/s | 0,9 |
+| Pitch size | Feldgröße | 0,7 bis 1 x | 1 |
+| Goal celebration | Jubeldauer | 1 bis 12 s | 4 |
+| Goals until a new match | Tore bis zum neuen Spiel | 1 bis 9 | 5 |
+| Kicks, whistle and cheers: volume | Lautstärke | 0 bis 1,5 x | 0,6 |
+| How often: cars watch the match | Ziel Zuschauer | 0 bis 3 | 1 |
+| Watching for | Aufenthalt | 4 bis 60 s | 18 |
+
+### Scrap Lock
+
+Schleuse mit Fließband gegenüber der Arenastraße. Texte: `lock.0` bis `lock.4`, Schild `sign.lock`.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Pumps up a container every | Pumptakt. Nie kürzer, als das Band zum Freiräumen braucht | 3,5 bis 25 s | 7 |
+| Conveyor speed | Bandtempo | 0,1 bis 1,5 m/s | 0,45 |
+| Wrecks: twitching | Zuckstärke, bei reduzierter Bewegung ein Viertel | 0 bis 3 x | 1 |
+| Wrecks: call every | Abstand der Rufe | 2 bis 60 s | 7 |
+| Wrecks: heard within | Hörweite | 5 bis 80 m | 26 |
+| Wrecks: volume | Lautstärke der Rufe | 0 bis 1,5 x | 0,5 |
+| Wrecks: show what they say | Rufe auch als Text, bis 16 m | 0 bis 1 | 1 |
+| Pump and doors: volume | Kolben, Türen, Anschlag | 0 bis 1,5 x | 0,5 |
 
 ### City Look
 
@@ -1087,6 +1194,129 @@ Hubschrauber und Zeppelin. Gerufene bleiben 60 s, auch bei Anzahl 0.
 | Aircraft volume | Lautstärke | 0 bis 1,5 x | 0,5 |
 | Aircraft heard within | Hörweite | 20 bis 200 m | 85 |
 | Zeppelin: advert changes every | Wechsel der Werbung | 1 bis 60 s | 7 |
+| Photo stays | So lange hängt ein Foto im Rahmen eines Fotostands, dann wechselt es | 1 bis 30 s | 6 |
+| Photo and banner brightness | Helligkeit der Fotos und der Zeppelin-Werbung | 0 bis 1 | 0,45 |
+
+## Überpunkt · Vehicles and city
+
+### Highway
+
+Freie Fahrt auf dem Platz, Sprung über den Zaun, Highway und befahrbare Stadt. Der Sprung folgt nur noch aus Tempo, Kantenwinkel und Schwerkraft.
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Run-up speed | 6 bis 25 m/s | 16 |
+| Acceleration | 2 bis 30 m/s² | 9 |
+| Lands behind the fence | 6 bis 30 m | 12 |
+| Highway length | 60 bis 600 m | 260 |
+| Highway speed | 8 bis 45 m/s | 28 |
+| Lane steering | 0 bis 12 m/s | 5 |
+| Road drawn ahead | 40 bis 300 m | 140 |
+| City appears within | 40 bis 400 m | 190 |
+| City size | 0,4 bis 2 x | 1 |
+| Lowest speed on the highway | 0 bis 10 m/s | 3 |
+| Road half width | 2 bis 6 m | 5,2 |
+| Drifts back to the middle | 0 bis 2 x | 0,35 |
+| Kickers | 0 bis 6 | 2 |
+| Kicker length | 2 bis 10 m | 5 |
+| Kicker height | 0,2 bis 2,5 m | 0,8 |
+| Kickers off the middle | 0 bis 4 m | 1,6 |
+
+### Highway · neu
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| City top speed | 4 bis 30 m/s | 12 |
+| City stations wake within | 5 bis 60 m | 16 |
+| City stations start up in | 0,1 bis 5 s | 1,6 |
+| Parade cars | 0 bis 6 | 2 (Limousinen als Shuttle) |
+| Parade cars wait at the hub | 0 bis 40 s | 12 |
+| Parade speed | 0 bis 10 m/s | 3,5 |
+| Cars greet again after | 1 bis 30 s | 6 |
+| City horn volume | 0 bis 1,5 × | 0,35 |
+| City station sounds | 0 bis 1,5 × | 0,5 |
+| City music volume | 0 bis 2 × | 0,55 |
+| Confetti at the gate | 0 bis 150 | 60 |
+| Wash foam | 0 bis 60 | 24 |
+| Exhaust fireworks size | 0 bis 3 × | 1 |
+| City warm light | 0 bis 1 × | 0,8 |
+
+### Highway · Car Planet
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Washing takes | 0,5 bis 12 s | 3,5 |
+| Mirror scene | 1 bis 12 s | 4 |
+| Mirror scene camera distance | 2 bis 10 m | 4,5 |
+| Joy hop height | 0 bis 1,5 m | 0,5 |
+| Joy hops | 0 bis 10 | 4 |
+| Cheer volume | 0 bis 1,5 × | 0,7 |
+| Bike jump power | 2 bis 12 m/s | 6 |
+| Jump cooldown | 0 bis 3 s | 0,5 |
+| Steering in the air | 0 bis 180 °/s | 70 |
+| Barrier breaks from | 3 bis 25 m/s | 14 |
+| Barrier debris flies | 0 bis 3 × | 1 |
+| Alarm lasts | 0 bis 30 s | 8 |
+| Alarm volume | 0 bis 1,5 × | 0,6 |
+| Too slow: bounce back | 0 bis 10 m/s | 4 |
+| Too slow: barrier wobbles | 0 bis 3 s | 0,9 |
+| Too slow: thud volume | 0 bis 1,5 × | 0,8 |
+| Police arrive after | 0 bis 15 s | 2,5 |
+| Police vehicles | 2 bis 6 | 6 |
+| Siren volume | 0 bis 1,5 × | 0,4 |
+| Siren lasts | 0 bis 60 s | 12 |
+| Police blue light | 0 bis 1,5 × | 0,8 |
+| Police puzzle out loud every | 2 bis 30 s | 7 |
+| Prohibition signs | 0 bis 8 | 8 |
+| Sign size | 0,5 bis 2 × | 1 |
+| Sign glow | 0 bis 1,5 × | 0,25 |
+| Aircraft and garages | 0 bis 1 × | 1 |
+| Airfield view distance | 60 bis 400 m | 220 |
+| Take off and landing every | 8 bis 90 s | 24 |
+| Flight noise volume | 0 bis 1,5 × | 0,35 |
+| Charging café | 0 bis 1 | 1 |
+| Charging café speed | 0 bis 3 × | 1 |
+| Charging café volume | 0 bis 1,5 × | 0,25 |
+| Tyre hairdresser | 0 bis 1 | 1 |
+| Tyre hairdresser speed | 0 bis 3 × | 1 |
+| Tyre hairdresser volume | 0 bis 1,5 × | 0,25 |
+| Drive-in cinema | 0 bis 1 | 1 |
+| Drive-in cinema speed | 0 bis 3 × | 1 |
+| Drive-in cinema volume | 0 bis 1,5 × | 0,25 |
+| Highway drawn behind | 20 bis 500 m | 220 |
+| Bouncer inspects for | 1 bis 15 s | 4 |
+| Elevator ride takes | 1 bis 20 s | 6 |
+| Elevator music volume | 0 bis 1,5 × | 0,35 |
+
+### Living Cars
+
+Lebendige Schrottautos und bettelnde Fahrzeuge.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Horn sound | Lautstärke der Hupen | 0 bis 2 x | 0,4 |
+| Pause between horns | Mindestpause zwischen zwei Hupsignalen | 0,5 bis 30 s | 5 |
+| Eye size | Größe der Augen der Autos | 0,4 bis 2,5 x | 1,15 |
+| Engine trembling | Zittern der laufenden Motoren | 0 bis 3 x | 0,7 |
+| Begging vehicles | Zahl der bettelnden Fahrzeuge | 0 bis 8 | 6 |
+| Coin cup | Größe des Münzbechers | 0,5 bis 4 x | 1,7 |
+| Horns every | Abstand der Hupsignale | 1 bis 30 s | 6 |
+| Space between vehicles | Mindestabstand zwischen stehenden Fahrzeugen. Zu eng stehende rücken auf den nächsten freien Platz | 0 bis 3 m | 0,4 |
+| Detailed cars up to | Weiter entfernte Fahrzeuge zeichnet das Spiel mit einem Sechstel der Dreiecke | 5 bis 80 m | 20 |
+| Eyes and lids drawn up to | Augen und Lider der Fahrzeuge, weiter weg spart das Spiel sie ein | 30 bis 250 m | 90 |
+| Eyelid opening, sad | Lidkante über der Augenmitte | −20 bis 70 ° | 26 |
+| Eyelid opening, proud | Dasselbe bei stolzen Fahrzeugen | −20 bis 70 ° | 14 |
+
+### Living Cars · neu
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Sad cars: nose hangs | 0 bis 10 ° | 4 |
+| Sad cars: sighing | 0 bis 3 × | 1 |
+| Sad cars sigh every | 2 bis 15 s | 5 |
+| Sad cars look at the ground | 0 bis 1 × | 1 |
+| Quiet joy: rocking | 0 bis 4 ° | 1,2 |
+| Quiet joy: blinking | 0 bis 2 × | 1 |
 
 ### Hard Braking
 
@@ -1115,12 +1345,39 @@ Alltag der Stadtfahrzeuge: Ziele, Häufigkeit, Tempo, Force-Knöpfe. Übrige Reg
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Vehicles running errands | Wagen mit eigenen Zielen | 0 bis 8 | 8 |
+| Vehicles running errands | Wagen mit eigenen Zielen. Typ, Tank und Schmutz bestimmen das nächste, die letzten drei sind gesperrt | 0 bis 12 | 12 |
+| Time spent at the other places | Aufenthalt an Orten ohne eigenen Regler (früher Time spent there) | 2 bis 60 s | 9 |
 | How often: car wash | Ziel Waschstraße | 0 bis 3 | 1 |
 | How often: each mirror | Ziel je Spiegel (6 Stück) | 0 bis 3 | 0,5 |
 | Cruising between two stops | Fahrstrecke, bevor ein Wagen wieder abbiegt | 0 bis 300 m | 70 |
 | Admiring itself for | Zeit vor dem Spiegel | 1 bis 30 s | 6 |
+| Mirror image rate | So oft je Sekunde sucht der Spiegel sein Bild neu | 5 bis 60 /s | 60 |
+| Mirror uses the full model up to | Auflösung: weiter entfernt zeigt der Spiegel das einfache Modell | 0 bis 80 m | 30 |
+| Mirror reaches | So weit vor dem Spiegel werden Wagen gezeigt | 2 bis 30 m | 12 |
+| Mirrors with a picture at once | Höchstens so viele Spiegel zeigen ein Bild, die nächsten zuerst | 0 bis 6 | 3 |
 | Mirror pose: hop height | Hüpfer vor dem Spiegel | 0 bis 1 m | 0,22 |
+| Cars: body tilt by mood | So weit neigen Stolz und Trauer den Rumpf, 0 = alle Räder am Boden | 0 bis 8° | 0 |
+| Cars: largest slope | Größte Neigung auf der Rampe | 0 bis 25° | 16 |
+| Cars: slope adjusts | Anpasstempo der Neigung | 5 bis 180 °/s | 40 |
+
+### Ride Gaze
+
+Blicke beim Fahren: Rechter Stick oder Maus lenken die Köpfe von Char und Inuit und das Auge des Motorrads, im Vorbeifahren schauen alle in die Spiegel. Je sauberer das Motorrad, desto arroganter der Blick.
+
+| Regler | Beschreibung | Bereich | Vorgabe |
+|---|---|---|---|
+| Gaze turns | Drehgeschwindigkeit der Blicke | 30 bis 720 °/s | 220 |
+| Largest head angle | Größter Kopfwinkel von Char und Inuit | 0 bis 110° | 70 |
+| Looks into mirrors within | So nah wird ein Spiegel angesehen | 0 bis 40 m | 16 |
+| Gaze returns after | Rückkehr nach dem letzten Stickausschlag | 0,1 bis 5 s | 0,8 |
+| Inuit looks past the pack at most | Längste Blickdauer zur Seite, danach schaut er ebenso lange nach vorne | 0,5 bis 12 s | 3 |
+| Bike lids when dirty | Lidstellung schmutzig, mehr = weiter zu | -40 bis 40° | -34 |
+| Bike lids when cheered up | Lidstellung angefahren, ungewaschen | -40 bis 40° | -12 |
+| Bike lids when clean | Lidstellung sauber, halb gesenkt | -40 bis 40° | 7 |
+| Bike head when dirty | Kopfhöhe (Lenkpartie) schmutzig | -12 bis 12° | -4 |
+| Bike head when clean | Gehobene Schnauze sauber | -12 bis 20° | 7 |
+| Pride when cheered up | Stolz der mittleren Stufe, 0 = schmutzig, 1 = sauber | 0,05 bis 0,95 | 0,45 |
+| Pride blends within | Dauer der Überblendung | 0,1 bis 10 s | 2,5 |
 
 ### Snobs
 
@@ -2997,13 +3254,13 @@ Gefangenschaft im Netz und Drehkreuz vor dem Tempel.
 
 ### Intro Flight
 
-Vorspann von der Abfahrt am Weltraumbahnhof bis zur Bruchlandung. Die Seite nennt oben die Gesamtdauer. Die Sprungknöpfe ersetzen den ungespeicherten Teststand. Verfügbare Einstiege sind Launch, Climb, Sound barrier, Calm flight, Alien attack, Final hit, Re-entry, Crash world. Das Tempo der Abfahrt steht bei **Robot Launch**.
+Vorspann von der Abfahrt am Weltraumbahnhof bis zur Bruchlandung. Die Seite nennt oben die Gesamtdauer. Knöpfe spielen ihn ab einer Stelle, nur im Figureneditor eines neuen Spiels: Launch, Climb, Sound barrier, Calm flight, Alien attack, Final hit, Salute, Cannon beam, Re-entry, Crash world. Das Tempo der Abfahrt steht bei **Robot Launch**.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
 | Climb lasts | Vom Aufsetzen auf dem Dach bis ins All. Die Schallmauer bricht kurz vor dem Ende | 4 bis 20 s | 7,6 |
 | Calm flight lasts | Ruhiger Flug mit friedlicher Musik | 3 bis 40 s | 12 |
-| Fall after the final hit lasts | Trudeln vom letzten Treffer bis zum Eintritt in die Atmosphäre | 2,5 bis 15 s | 5 |
+| Fall after the robot fails lasts | Trudeln nach dem Ausfall des Roboters bis zum Eintritt in die Atmosphäre | 2 bis 15 s | 3,5 |
 | Re-entry lasts | Eintritt durch die Wolkendecke bis zur Bruchlandung | 4 bis 14 s | 5,5 |
 | Rolls while falling | Ganze Umdrehungen im Fall. Bei reduzierter Bewegung immer 0 | 0 bis 5 | 2 |
 | Camera shake | Wackeln von Kamera und Flugzeug bei Treffern. Bei reduzierter Bewegung aus | 0 bis 3 x | 1 |
@@ -3011,6 +3268,13 @@ Vorspann von der Abfahrt am Weltraumbahnhof bis zur Bruchlandung. Die Seite nenn
 | Passing star dust | Vorbeiziehender Sternenstaub | 0 bis 2 x | 1 |
 | Star brightness | Helligkeit der Sterne | 0 bis 2 x | 1 |
 | White inside the clouds | Weiß in den Wolkendecken. Unter 1 sieht man den Wechsel der Orte dahinter | 0 bis 1 x | 1 |
+| Earth size | Größe der Erde im Weltraum | 0,2 bis 2 x | 1 |
+| Earth shift sideways | Erde seitlich verschieben | -90 bis 90 deg | 0 |
+| Earth shift up and down | Erde hoch und runter verschieben | -90 bis 90 deg | 0 |
+| Biome planet size | Größe des Biomplaneten, Ziel der Bruchlandung | 0,2 bis 3 x | 1 |
+| Biome planet shift sideways | Biomplanet seitlich verschieben | -90 bis 90 deg | 0 |
+| Biome planet shift up and down | Biomplanet hoch und runter verschieben | -90 bis 90 deg | 0 |
+| Planets turn | Drehgeschwindigkeit beider Planeten | 0 bis 5 x | 1 |
 
 ### Intro Battle
 
@@ -3026,6 +3290,17 @@ Angriff der Außerirdischen und Gegenwehr des Roboters.
 | Mothership size, 0 = none | Größe des Mutterschiffs, 0 = keins | 0 bis 2 x | 1 |
 | Explosion size | Größe der Explosionen | 0 bis 2,5 x | 1 |
 | Fire and smoke on the plane | Feuer und Rauch am Flugzeug | 0 bis 2 x | 1 |
+| Robot reels after the final hit | Zeit zwischen Treffer und Gruß | 0,2 bis 4 s | 1,1 |
+| Robot salutes | Dauer des Grußes an die Figur in seinem Bauch | 0,8 bis 5 s | 1,8 |
+| Arm overloads | Dauer der Überladung: Glühen, Risse, Funken, Mündung | 0,8 bis 6 s | 2 |
+| Cannon beam fires | Dauer des Kanonenstrahls | 0,8 bis 5 s | 1,6 |
+| Robot fails | Zusammensacken nach der Überladung | 0,5 bis 5 s | 1,8 |
+| Robot rears up | So weit richtet er sich auf dem Dach auf | 0 bis 85 deg | 72 |
+| Sparks, glow and smoke of the arm | Stärke von Funken und Qualm | 0 bis 2 x | 1 |
+| Beam width | Breite des Strahls | 0,1 bis 2 | 0,55 |
+| Beam glow | Leuchten des Strahls | 0 bis 2 x | 1 |
+| Beam flash | Weißer Blitz bei Abschuss und Einschlag. Ohne Blitzlicht stark gedämpft | 0 bis 1,5 x | 1 |
+| Camera shake of the beam | Wackeln während des Strahls. Bei reduzierter Bewegung aus | 0 bis 3 x | 1 |
 
 ### Intro Sound
 
@@ -3041,6 +3316,9 @@ Musik und Klänge des Vorspanns.
 | Sonic boom | Lautstärke des Überschallknalls | 0 bis 2 x | 1 |
 | Shots | Lautstärke der Schüsse beider Seiten | 0 bis 2 x | 0,7 |
 | Engines, hits and explosions | Lautstärke von Triebwerken, Treffern und Explosionen | 0 bis 2 x | 0,8 |
+| Arm overload | Lautstärke der Überladung | 0 bis 2 x | 1 |
+| Cannon shot | Lautstärke des Kanonenstrahls | 0 bis 2 x | 1 |
+| Robot shutdown | Lautstärke der Abschaltung | 0 bis 2 x | 1 |
 
 ### Cell Flight
 
@@ -4978,7 +5256,7 @@ Erdzoom und Sicht auf die Erde stehen bei **Sky**, alles andere auf den vorhande
 | Penguin Voice | Lautstärke und Tonhöhe je Anlass (Talk, Agony, Awe, Gasp, Groan, Sigh, Strain, Snore), je ein Testknopf | 11 |
 | Yard Bike / Bikes | Rider hip above the seat | 12, 18 |
 | Rider Pose | siehe [[#Rider Pose]] | 12, 18, 32 |
-| Car Life | Vehicles, Häufigkeit je Ziel, Aufenthalt, Fahr-, Aufzug-, Flugtempo, Gesprächstakt, Lautstärken; Force je Ziel, Force take-off | 13 |
+| Car Life | Vehicles, Häufigkeit je Ziel, Aufenthalt, Fahr-, Aufzug-, Flugtempo, Gesprächstakt, Lautstärken; Force je Ziel (seit KI-Plan 05 auch Villa garage, Airport, Arena road, Hub bay 1 bis 4), Force take-off | 13 |
 | Snobs | Eyelids, slant, raised front, Blickabstand, Wegdrehen, Spruchtakt, Lautstärke | 14 |
 | Highway | Rich city music: fade in, fade out; Rich city area begins (Lautstärke: City music volume) | 15 |
 | Yard Play | Yard ambience fade in from touchdown | 16 |
@@ -5179,3 +5457,7 @@ Beim Blick in einen Spiegel ermittelt der mittlere Kamerastrahl die Blickstelle 
 Unter **P → Sky Party** steuert **Disco volume** die Musik und **Tempo (BPM)** den Takt. Unten beginnt die Musik innerhalb von 65 Stadt-Einheiten um den Schacht hörbar zu werden. Direkt am Schacht beträgt der Mischanteil 24 %, oben 100 %. Beim Abfahren sinkt er wieder. Die Pausentaste hält den Loop an.
 
 **Reaction delay (s)** zählt ab Ankunft auf dem Deck, standardmäßig 0,55 s. **Clown act interval** steuert den fortlaufenden Auftritt, standardmäßig 19 s. Der Clown spricht Bike frühestens fünf Sekunden nach der Ankunft innerhalb von zwölf Stadt-Einheiten an. An der Bar, beim pinken Coupé und während der Übergabe haben die dortigen Interaktionen Vorrang.
+
+## Dachparty nach dem KD-Abgleich
+
+Unter **P → Sky Party → Use large club deck** vor der Aufzugfahrt wählen. 0 aktiviert die kompakte GitHub-Party mit Rich Girl, 1 die große lokale Dachparty mit Pool und Eisübergabe. Beide schalten den Sprung nach dem Champagner frei. Bestehende Spielstände ohne Sprungschlüssel behalten den Sprung nach der Wäsche. **Party speed limit** regelt die Fahrt, **Lights move** das Licht der kompakten Party.

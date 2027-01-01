@@ -1,46 +1,49 @@
----
+﻿---
 tags:
   - ki-auftrag
   - go-home
-status: offen
+status: umgesetzt
 stand: 2027-01-01
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
 
-# KI-Plan 05 · Intro, Weltall und Sequenzen
+# KI-Plan 05 · Stadt: Straßennetz, Hub und Flughafen
 
-Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
+Rahmen und Stimmung: [[KI-PLAN]]. Ausführung: Opus (Lageplan, Modelle), Sonnet (Wege, Kollision).
 
-## 01 · Planeten im Weltall schärfer
+Zuerst ein Lageplan: Hub in der Mitte, links Rennarena ([[KI-PLAN-08]]), geradeaus Präsidentenhof ([[KI-PLAN-09]]), dazu Aufzug und Flughafen. Das Gebäude, das heute geradeaus steht, macht dem Hof Platz. Weltdaten-Reihenfolge und Rand-Regel beachten.
 
-- **Was:** Bugfix: Die Planeten im Weltall sind unscharf, insbesondere die Erde. Sie werden scharf dargestellt.
-- **Modelle (Opus):** Nur falls nötig: Texturen der Erde und Planeten in besserer Auflösung.
-- **Regler (Debug-Menü P):** Texturauflösung, Schärfe, Detailstufe der Erde.
-- **Abnahme:** Erde im Intro bei 1280 × 800 scharf, ohne Artefakte, bei 60 Bildern/s.
+## 01 · Breitere Stadt und Hub-Kreuzung (Punkt 9, 14, 27)
 
-## 02 · Videosequenzen im Debug-Menü abspielbar
+- **Was:** Die Stadt wird breiter. In der Mitte liegt ein offener Parkplatz, der zugleich Kreuzung und Hub ist; von dort fährt man die Quests an.
+- **Modelle (Opus):** Breitere Straßen, Kreuzung mit Parkbuchten, Markierungen, Wegweiser.
+- **Regler (Debug-Menü P):** Stadtbreite, Hubgröße, Anzahl parkender Fahrzeuge.
+- **Abnahme:** Jedes Questziel ist vom Hub aus erreichbar und ausgeschildert, Verkehr quert ohne Stau.
 
-- **Was:** Bugfix: Jede Videosequenz ist im Debug-Menü jederzeit abspielbar. Das Intro funktioniert bisher nicht.
-- **Modelle (Opus):** keine
-- **Regler (Debug-Menü P):** Je ein Abspielknopf pro Sequenz.
-- **Abnahme:** Jede Sequenz startet per Knopf, auch das Intro. Abbruch mit Controller möglich, bei 1280 × 800 geprüft.
+## 02 · Straße zum Aufzug (Punkt 28)
 
-## 03 · Volleres Weltall im Intro
+- **Was:** Eine klare Straße führt vom Hub zum Aufzug.
+- **Modelle (Opus):** Straße, Bordsteine, Laternen, Wegweiser.
+- **Regler (Debug-Menü P):** Laternenhelligkeit, Wegweisertext.
+- **Abnahme:** Durchgehend befahrbar, keine Hindernisse, Verkehr nutzt sie logisch.
 
-- **Was:** Das Weltall im Intro ist voller: mehr zufällige Planeten, Kometen, Sterne, Weltraummüll, Monde, Saturn, Mars und Venus.
-- **Modelle (Opus):** Saturn, Mars, Venus, Mond, Komet, Weltraummüll-Stücke.
-- **Regler (Debug-Menü P):** Anzahl je Objekttyp, Zufallssamen, Größe, Sternendichte.
-- **Abnahme:** Alle Objekttypen erkennbar, bei jedem Start sichtbar anders. Bei 1280 × 800 mit 60 Bildern/s geprüft.
+## 03 · Modernes Schild am Fahrzeug (Punkt 29)
 
-## 04 · Ruhige Sequenzen ohne Portraitzooms
+- **Was:** Das Schild neben dem Fahrzeug wirkt moderner und steckt nicht im Gebäude.
+- **Modelle (Opus):** Neues Leuchtschild.
+- **Regler (Debug-Menü P):** Abstand, Höhe, Helligkeit, Text.
+- **Abnahme:** Von allen Seiten kein Clipping, Text bei 1280 × 800 lesbar.
 
-- **Was:** Betrifft die Drachenrettung, alle Sequenzen ab dem Cell-Launch und den Cell-Drop auf den Schrottplatz. Keine Zooms auf Spieler oder Inuit und generell keine Portraitzooms mehr. Stattdessen einfach und atmosphärisch (Semi-Cozy): ruhige Kamera mit Abstand, Stimmung über Licht, Wetter und Ton. Handlung und Ablauf bleiben.
-- **Modelle (Opus):** keine
-- **Regler (Debug-Menü P):** Kameraabstand, Kamerahöhe, Nachführtempo, Überblendzeit, Lautstärke der Umgebung je Sequenz.
-- **Abnahme:** Jede genannte Sequenz läuft ohne Nahaufnahme eines Gesichts oder Oberkörpers durch; Bildfolge bei 1280 × 800 geprüft. Abbruch und Fortsetzen mit Controller wie bisher, reduzierte Bewegung wird beachtet.
+## 04 · Umzäunter Flughafen (Punkt 15)
 
-## Nachtrag · Vorbeifliegende Trümmer
+- **Was:** Der gesamte Flughafen ist umzäunt und hat eine Schranke, nicht nur der eine Landeplatz.
+- **Modelle (Opus):** Zaunteile, Pfosten, Schranke, Wachhäuschen.
+- **Regler (Debug-Menü P):** Öffnungszeit und Tempo der Schranke, Sound.
+- **Abnahme:** Kein Durchkommen außer an der Schranke, kein Ruckler beim Passieren (siehe [[KI-PLAN-02]] 01).
 
-Die beiden hellen Objekte im Orbit wurden neu modelliert. Beim Triebwerk `skyTurbine` sind Einlauflippe, Innenkanal und Schaufelrad getrennt erkennbar. Das gewölbte Rumpfteil `skyFragment` trägt ein eingefasstes Bullauge, Nieten und Rippen. Die Außenkontur ist feiner abgestuft, die Flächen behalten die für das Spiel typischen Facetten.
+## 05 · Verprügelte Schrottfahrzeuge am Aufzug (Punkt 30)
 
-**Abnahme.** Unter **P → Intro Flight → Calm flight** den Vorbeiflug ansehen. **Space debris** zum Gegencheck auf 0 stellen und anschließend den Standardwert 12 wiederherstellen. Kometen und Hauptflugzeug separat beurteilen. **Final hit** zeigt den Übergang zur Schutzpose aus [[KI-PLAN-04]].
+- **Was:** Rechts vom Aufzug stehen in der Ecke vom Türsteher verprügelte Schrottfahrzeuge: verbeult, jammernd, eingeschüchtert.
+- **Modelle (Opus):** Verbeulte Varianten mit Pflastern, blauen Augen, hängenden Teilen.
+- **Regler (Debug-Menü P):** Anzahl, Zitterstärke, Jammerlaute und Abstand.
+- **Abnahme:** Die Ursache ist ohne Text erkennbar (Blick zum Türsteher), nichts blockiert den Weg.

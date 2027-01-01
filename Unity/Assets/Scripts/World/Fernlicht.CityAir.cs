@@ -27,6 +27,8 @@ public sealed partial class Fernlicht
         public float airNoise = .5f;
         public float airHear = 85; // m
         public float airAdTime = 7; // s je Werbung
+        public float photoTime = 6; // s je Foto an den Fotoständen
+        public float cityPictureLight = .45f; // Helligkeit von Fotos und Werbung
     }
 
     IEnumerable<Tool> AirTools()
@@ -47,6 +49,8 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.airZepHigh), "Zeppelin: height", "m", 42, 120);
         yield return Cfg(page, nameof(Tuning.airPolicePace), "Police: speed", "m/s", 0, 30);
         yield return Cfg(page, nameof(Tuning.airNewsPace), "News: speed", "m/s", 0, 30);
+        yield return Cfg(page, nameof(Tuning.photoTime), "Photo stays", "s", 1, 30);
+        yield return Cfg(page, nameof(Tuning.cityPictureLight), "Photo and banner brightness", "", 0, 1);
         yield return Cfg(page, nameof(Tuning.airZepPace), "Zeppelin: speed", "m/s", 0, 15);
         yield return Cfg(page, nameof(Tuning.airRoute), "Wide ring above the towers", "", 0, 1, whole: true);
         yield return Cfg(page, nameof(Tuning.airRotor), "Rotor speed", "°/s", 0, 2500);
@@ -272,7 +276,7 @@ public sealed partial class Fernlicht
     void DrawZeppelin(Vector3 at, float turn, float roll, Vector3 me,int number)
     {
         Matrix4x4 body = DrawLiveCar("zeppelin", at, turn, .4f, 495+number, me, 0, 1.5f * Sin(clock * .3f), 0, roll);
-        Piece(ZepAds[(number+Whole(clock / Max(.5f, cfg.airAdTime))) % 3], body);
+        PicturePiece(ZepAds[(number+Whole(clock / Max(.5f, cfg.airAdTime))) % 3], body);
         float spin = Mathf.Repeat(clock * cfg.airRotor * .45f, 360);
         for (int s = -1; s <= 1; s += 2)
         {

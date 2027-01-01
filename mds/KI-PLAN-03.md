@@ -1,46 +1,33 @@
----
+﻿---
 tags:
   - ki-auftrag
   - go-home
-status: offen
+status: umgesetzt
 stand: 2027-01-01
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
 
-# KI-Plan 03 · Flugzeug und Roboter im Flug
+# KI-Plan 03 · Blicke und Mimik beim Fahren
 
-Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
+Rahmen und Stimmung: [[KI-PLAN]]. Ausführung: Sonnet (Logik), Opus (Augen und Lider).
 
-## 01 · Superman-Pose auf dem Flugzeug
+## 01 · Blick in den Spiegel (Punkt 6)
 
-- **Was:** Der Roboter hält das Flugzeug nicht fest, sondern streckt beide Arme nach vorne, Fäuste geballt, in Superman-Pose. Kurz vor dem entscheidenden Treffer wechselt er in die Schutzpose aus [[KI-PLAN-04]].
-- **Modelle (Opus):** Superman-Pose mit gestreckten Armen und geballten Fäusten.
-- **Regler (Debug-Menü P):** Armwinkel, Handhaltung, Übergangszeit zur Pose.
-- **Abnahme:** Bildfolge im Flug: beide Arme vorne, Fäuste geschlossen. Den Wechsel von der Flugpose zur Abwehr und zum Schutz der Kabine prüfen. Kein Clipping bei 1280 × 800.
+- **Was:** Schaut man auf einen Spiegel, sehen Char, Inuit und Bike oft nicht in die Blickrichtung. Alle drei folgen zuverlässig.
+- **Modelle (Opus):** keine, außer Augen oder Hals reichen im Bereich nicht.
+- **Regler (Debug-Menü P):** Blickgeschwindigkeit, größter Kopfwinkel, Reichweite zum Spiegel.
+- **Abnahme:** An jedem Spiegel, aus beiden Richtungen, stehend und fahrend: alle drei schauen richtig. Rechter Stick steuert den Blick.
 
-## 02 · Antriebsdüsen an den Füßen
+## 02 · Sauberkeit macht arrogant (Punkt 7)
 
-- **Was:** Sobald der Roboter auf dem Flugzeug ist, formen sich seine Füße zu zwei Antriebsdüsen. Beim Verlassen kehren sie zurück.
-- **Modelle (Opus):** Fußform als zwei Düsen, Übergangsanimation.
-- **Regler (Debug-Menü P):** Übergangsdauer, Düsenabstand, Düsenlänge, Glühstärke.
-- **Abnahme:** Füße zeigen auf dem Flugzeug als Düsen, bei Verlassen zurück. Kein Clipping am Bein. Bei 1280 × 800 geprüft.
+- **Was:** Je sauberer das Bike, desto arroganter sein Blick, wie bei den arroganten Autos (halb gesenkte Lider, gehobene Schnauze). Stufenlos.
+- **Modelle (Opus):** Lid- und Blickstellungen des Bikes in Stufen oder als Überblendung.
+- **Regler (Debug-Menü P):** Lidstellung und Kopfhöhe bei schmutzig und sauber, Schwellen, Überblendzeit.
+- **Abnahme:** Drei Sauberkeitsstufen sind im Bild klar unterscheidbar.
 
-## 03 · Flugzeug schärfer modelliert
+## 03 · Blick des Inuit friert ein (Punkt 23)
 
-- **Was:** Das Flugzeug ist zu unscharf modelliert. Es wird mit mehr Details neu modelliert.
-- **Modelle (Opus):** Flugzeug mit feineren Details (Rumpf, Flügel, Fenster, Leitwerk).
-- **Regler (Debug-Menü P):** Detailstufe, Texturschärfe.
-- **Abnahme:** Vorher-Nachher-Bilder bei 1280 × 800: Details klar erkennbar.
-
-## 04 · Aussparung im Flugzeugdach für den Bauch
-
-- **Was:** Das Flugzeugdach hat eine Aussparung in halber Höhe. Die Bauchkapsel des Roboters sitzt darin. Der Roboter sieht den Kurs und kann kämpfen.
-- **Modelle (Opus):** Aussparung im Dach, Kapselform passend dazu.
-- **Regler (Debug-Menü P):** Größe der Aussparung, Einbautiefe, Kapselhöhe, Sichtwinkel des Roboters.
-- **Abnahme:** Kapsel sitzt ohne Clipping, Sicht nach vorne frei, Kampf möglich. Veränderte Werte im Debug-Menü P übernommen. Mit Controller bei 1280 × 800 geprüft.
-
-## Nachtrag · Antriebe und Formensprache
-
-Flugzeug, Rücken und Fußdüsen teilen sich den gerippten Düsenrand und einen gebündelten Schubstrahl mit getrennten Ringen. Die großen Formen sollen auch bei 1280 × 800 klar erkennbar sein. Bei reduzierter Bewegung ruhen Drehung und Pulsieren der Ringe.
-
-**Abnahme.** Beim Start die drei Flugzeugdüsen vergleichen. Nach dem Aufsetzen des Roboters den Übergang von Schuhen zu Düsen prüfen. Beim Treffer soll der Flugzeugschub nachlassen. Schadensfeuer und Wiedereintritt bleiben als Flammen lesbar. Modellquellen stehen in [[ENTWICKLER]].
+- **Was:** Der Blick des Inuit bleibt beim Fahren manchmal nach rechts stehen. Ursache beheben, Blick kehrt immer zurück.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Rückkehrzeit, längste Blickdauer zur Seite.
+- **Abnahme:** 10 Minuten Fahren mit Kurven, Spiegeln und Pausen: kein Einfrieren. Prüfung im Code für die Ursache.

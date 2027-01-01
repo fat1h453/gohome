@@ -193,6 +193,7 @@ public sealed partial class Fernlicht
     bool oldSave = false; // Spielstand stammt aus einer früheren Version
     bool stinger = false; // Bienenstachel gefunden
     bool mild = false; // reduzierte Kamerabewegung
+    bool invertDrive; // Option "Invert Drive Camera"
     bool grounded = true; // Figur steht auf dem Boden
     bool fast = false; // Eingabe: sprinten
     bool sneak = false; // Eingabe: schleichen

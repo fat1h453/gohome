@@ -795,6 +795,76 @@ def red_rope():
         rope.lathe((x, 0, 0), (w, -0.45, 0), [(0, 0.02, GOLD), (0.005, 0.045, GOLD), (0.055, 0.045, GOLD), (0.06, 0.034, GOLD)], 8)
 
 
+# ---------------------------------------------------------------- Flache Bilder ohne uebereinanderliegende Flaechen
+
+def half(points, a, b, side):
+    """Schneidet ein konvexes Vieleck an der Geraden a-b ab und behaelt die linke (1) oder rechte (-1) Seite."""
+    away = lambda p: side * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]))
+    out = []
+    for k, p in enumerate(points):
+        q = points[(k + 1) % len(points)]
+        d, e = away(p), away(q)
+        if d >= 0:
+            out.append(p)
+        if d * e < 0:
+            t = d / (d - e)
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+
+def area(points):
+    return sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(points, points[1:] + points[:1])) / 2
+
+
+def paint(shapes, box, rim=None):
+    """Malt konvexe Vielecke (Punkte, Farbe oder Farbe(u, v)) der Reihe nach in box = (u0, v0, u1, v1) und gibt Teile zurueck,
+    die sich nirgends ueberdecken. So kann ein Bild auch auf grosse Entfernung nicht flimmern. rim = (Breite, Farbe) ist ein Passepartout."""
+    plate = lambda u0, v0, u1, v1: [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    parts, window = [], plate(*box)
+    if rim:
+        parts, window = [(window, rim[1])], plate(box[0] + rim[0], box[1] + rim[0], box[2] - rim[0], box[3] - rim[0])
+    for points, tone in shapes:
+        new = list(points) if area(points) > 0 else list(reversed(points))
+        for k in range(4):
+            new = half(new, window[k], window[(k + 1) % 4], 1)
+        if len(new) < 3 or area(new) < 1e-6:
+            continue
+        kept = []
+        for old, c in parts:
+            rest, cut = old, []
+            for k in range(len(new)):
+                a, b = new[k], new[(k + 1) % len(new)]
+                if math.dist(a, b) < 1e-7:
+                    continue
+                outside, rest = half(rest, a, b, -1), half(rest, a, b, 1)
+                if len(outside) > 2 and area(outside) > 1e-7:
+                    cut.append((outside, c))
+                if len(rest) < 3 or area(rest) < 1e-7:
+                    rest = []
+                    break
+            kept += cut if rest else [(old, c)]
+        parts = kept + [(new, tone)]
+    return parts
+
+
+def hang(m, parts, at):
+    """Setzt ein Bild aus paint in das Modell, at(u, v) gibt den Punkt. Ohne Farbrauschen, sonst saehe man die Schnitte."""
+    for points, tone in parts:
+        m.faces.append(([Vector(at(u, v)) for u, v in points], [tuple(tone(u, v)) for u, v in points] if callable(tone) else tuple(tone)))
+
+
+def dot(u, v, r, tone, n=16, high=1.0):
+    return [(u + r * math.cos(TAU * (k + 0.5) / n), v + r * high * math.sin(TAU * (k + 0.5) / n)) for k in range(n)], tone
+
+
+def box2(u0, v0, u1, v1, tone):
+    return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], tone
+
+
+def fade(low, high, v0, v1):
+    return lambda u, v: mix(low, high, min(1, max(0, (v - v0) / (v1 - v0))))
+
+
 # ---------------------------------------------------------------- 10 Verbotsschilder
 
 def disc(m, c, r, z, tone, n=24, inner=0.0):
@@ -1192,10 +1262,35 @@ def salon_scissor():
     half.lathe((0, -0.03, 0), (0, 1, 0), [(0, 0, GOLD), (0, 0.055, GOLD), (0.06, 0.055, GOLD), (0.07, 0, GOLD)], 12)
 
 
+def film_scene():
+    """Filmkulisse: Abendhimmel mit Sonne, Stadt, Viadukt fuer den hinteren Wagen (Raeder y 5.4), Strasse fuer den vorderen (y 3.4)."""
+    sky = lambda u, v: mix(rgb(255, 196, 120), mix(rgb(226, 110, 140), rgb(84, 70, 150), min(1, max(0, (v - 6.9) / 1.4))), min(1, max(0, (v - 5.3) / 1.6)))
+    shapes = [box2(-7, 2, 7, 5.3, sky), box2(-7, 5.3, 7, 6.1, sky), box2(-7, 6.1, 7, 6.9, sky), box2(-7, 6.9, 7, 8.4, sky)]
+    for r, tone in ((1.55, rgb(255, 206, 128)), (1.15, rgb(255, 232, 168))):
+        shapes.append(dot(1.7, 6.5, r, tone, 24))
+    for u, v in ((-5.4, 7.7), (-4.2, 8.0), (-2.9, 7.5), (-0.9, 7.95), (4.3, 7.9), (5.6, 7.5)):  # Sterne
+        shapes.append(([(u, v - 0.13), (u + 0.05, v), (u, v + 0.13), (u - 0.05, v)], rgb(255, 244, 206)))
+    for k, (u, w, top) in enumerate(((-5.9, 0.9, 6.9), (-4.9, 0.7, 7.3), (-4.1, 0.8, 6.5), (-3.2, 0.6, 7.0), (-2.5, 0.7, 6.2), (3.6, 0.7, 6.4), (4.4, 0.6, 7.1), (5.1, 0.8, 6.6), (5.9, 0.7, 7.2))):
+        shapes.append(box2(u - w / 2, 4, u + w / 2, top, rgb(104, 62, 118)))
+        shapes.append(([(u - w / 4, top), (u + w / 4, top), (u, top + 0.45)], rgb(104, 62, 118)))
+        for q in range(2):
+            shapes.append(box2(u - 0.20 + 0.25 * (q + k) % 0.3, 5.75 + 0.42 * q, u + 0.02 + 0.25 * (q + k) % 0.3, 5.95 + 0.42 * q, rgb(255, 214, 120)))
+    shapes.append(box2(-7, 2, 7, 4.7, fade(rgb(120, 76, 130), rgb(200, 110, 140), 3.6, 4.7)))  # Dunst im Tal
+    for u, r in ((-5.2, 2.3), (0.2, 2.9), (5.0, 2.2)):  # Huegel
+        shapes.append(dot(u, 3.2, r, rgb(78, 84, 120), 24, 0.52))
+    for k in range(8):  # Pfeiler
+        u = -6.0 + 1.72 * k
+        shapes.append(([(u - 0.20, 3.4), (u + 0.20, 3.4), (u + 0.15, 5.1), (u - 0.15, 5.1)], rgb(232, 196, 160)))
+    shapes += [box2(-7, 4.95, 7, 5.42, rgb(92, 82, 104)), box2(-7, 4.83, 7, 4.97, rgb(240, 172, 58)), box2(-7, 2, 7, 3.75, rgb(66, 112, 96)), box2(-7, 2.75, 7, 3.55, rgb(70, 66, 86)), box2(-7, 3.52, 7, 3.60, rgb(240, 172, 58))]
+    for k in range(8):
+        shapes.append(box2(-6.2 + 1.7 * k, 3.08, -5.4 + 1.7 * k, 3.18, rgb(244, 232, 200)))
+    return paint(shapes, (-6.32, 2.08, 6.32, 8.32))
+
+
 def drive_in():
-    """Autokino: Leinwandflaeche x -6.3 bis 6.3, y 2.1 bis 8.3, vorne bei z = 0.20. Ohne Filmbild."""
+    """Autokino: Leinwandflaeche x -6.3 bis 6.3, y 2.1 bis 8.3, vorne bei z = 0.20, mit Filmkulisse. Die Filmwagen zeichnet das Spiel davor."""
     screen = Plain("driveIn", 0.02)
-    screen.face([(-6.3, 2.1, 0.20), (6.3, 2.1, 0.20), (6.3, 8.3, 0.20), (-6.3, 8.3, 0.20)], rgb(236, 234, 226))
+    hang(screen, film_scene(), lambda u, v: (-u, v, 0.20))
     screen.block((0, 5.2, -0.05), (13.0, 6.8, 0.44), WINE, WINE, floor=True)
     for y in (1.85, 8.55):
         screen.block((0, y, 0.10), (14.0, 0.5, 0.62), GOLD, floor=True)

@@ -643,6 +643,11 @@ public sealed partial class Fernlicht
         Vector3 floor = CarFloor,
             at = floor + bikeAt;
         float behind = bike >= Bike.Ride ? 1 : 0;
+        if (girlClock >= 0)
+        {
+            GirlCamera();
+            return;
+        }
         if (showClock >= 0)
         {
             Vector3 face = Vector3.Lerp(WashGlass,HeldPicture,.46f) + Vector3.up*.22f;
@@ -708,6 +713,7 @@ public sealed partial class Fernlicht
             fov += cfg.bikeCameraZoom * pace * pace;
             roll = -bikeLean * Mathf.Deg2Rad * cfg.bikeCameraLean;
         }
+        BikeCameraShake();
     }
 
     float bikeEyeTurn, // Schwenk der Verfolgerkamera (Grad)
@@ -722,7 +728,7 @@ public sealed partial class Fernlicht
         drawingOwnBike=photoPending;
         DrawPlanetBike(
             BikeFrame,
-            OnBikeSeat ? floor + bikeAt + Quaternion.Euler(0, BikeYaw, 0) * new Vector3(0, 1, 9) : HeroPoint + Vector3.up
+            OnBikeSeat ? BikeLookPoint(floor) : HeroPoint + Vector3.up
         );
         drawingOwnBike=false;
         wetActor = false;
@@ -816,10 +822,11 @@ public sealed partial class Fernlicht
     {
         DrawRadioCaption();
         ClubHints();
+        if (!LargeClub) DrawGirlOverlay();
         if (!InYard || bike != Bike.Ride || !bikeDriven || bikeClock >= cfg.bikeHintTime + 2)
             return;
         // Zuerst die Erklärung, sie verschwindet mit der Zeit
-        string help = Txt(bikeWashed ? (usingPad ? "bike.washedPad" : "bike.washedKeys") : usingPad ? "bike.helpPad" : "bike.helpKeys");
+        string help = Txt(bikeJumps ? (usingPad ? "bike.washedPad" : "bike.washedKeys") : usingPad ? "bike.helpPad" : "bike.helpKeys");
         Color soft = Cream;
         soft.a = Sat(cfg.bikeHintTime + 2 - bikeClock);
         if (!Blank(help) && cfg.bikeHintTime > 0)

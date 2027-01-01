@@ -123,7 +123,7 @@ public sealed partial class Fernlicht
             RideState.Idle => (cfg.highIdle - cfg.rideHaltDrop, cfg.mateIdle),
             RideState.Left => (cfg.highLeft, cfg.mateLeft),
             RideState.Right => (cfg.highRight, cfg.mateRight),
-            RideState.Push => (cfg.highPush - cfg.ridePushDrop, cfg.matePush),
+            RideState.Push => (cfg.highPush - cfg.ridePushDrop + cfg.reverseSeat, cfg.matePush),
             RideState.Brake => (cfg.highBrake, cfg.mateBrake),
             RideState.Air => (cfg.highAir, cfg.mateAir),
             _ => (cfg.highRide, cfg.mateRide),
@@ -176,7 +176,7 @@ public sealed partial class Fernlicht
         torsoTwist.Aim(sway * steer * .14f, 1);
         torsoRoll.Aim(-bend, 1);
         headNod.Aim(RideAir ? -.18f * sway : -.05f, 1);
-        headTurn.Aim(sway * steer * .3f, 1);
+        headTurn.Aim(sway * steer * .3f + Mathf.Lerp(rideGaze, cfg.reverseLook, Smooth01(pushNow)) * Mathf.Deg2Rad, 1);
         headTilt.Aim(bend, 1);
         // Im System des Motorrads gerechnet, sonst griffe die Hand bei Tempo um den Weg eines Bildes daneben. Die genaue
         // Lage am Griff setzt GripArm beim Zeichnen.
@@ -244,7 +244,7 @@ public sealed partial class Fernlicht
                 // Am Anfang und Ende des Schritts steht der Fuß steiler auf den Zehen, das überbrückt die Beinlänge
                 float tip = Lerp(cfg.idleToes, cfg.pushToes, Sq(front / (.25f * stride))) * Mathf.Deg2Rad;
                 Quaternion way = Quaternion.Euler(0, BikeYaw, 0);
-                Vector3 step = CarFloor + bikeAt + way * new Vector3(cfg.idleFootWide * leg.side, 0, front + cfg.idleFootFront);
+                Vector3 step = CarFloor + bikeAt + way * new Vector3((cfg.idleFootWide + cfg.reverseLegs) * leg.side, 0, front + cfg.idleFootFront);
                 step.y = floor + AnkleHeight + ToeLift * Sin(tip) + .1f * Sin(swing * Mathf.PI);
                 target = Vector3.Lerp(target, step, push);
                 toes = Lerp(toes, tip, push);

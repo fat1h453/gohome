@@ -161,6 +161,27 @@ public sealed partial class Fernlicht
             case "Car Life":
                 DrawErrandTools();
                 break;
+            case "City Places":
+                DrawPlaceTools();
+                break;
+            case "Fuel Station":
+                DrawFuelTools();
+                break;
+            case "City Kids":
+                DrawGrid(("Send a family to the carousel", false, () => ForceGoal(GoalRide)), ("Test child voice", false, () => TestCitySound("carChat", cfg.kidVolume, cfg.kidPitch)), ("Test lady voice", false, () => TestCitySound("carChat", cfg.errandChatVolume, cfg.ladyPitch)));
+                break;
+            case "Kids Football":
+                DrawFootballTools();
+                break;
+            case "Scrap Lock":
+                DrawLockTools();
+                break;
+            case "Party":
+                DrawPartyTools();
+                break;
+            case "Rich Girl":
+                DrawGirlTools();
+                break;
             case "City Look":
             case "City Sounds":
             case "City Radio":
@@ -183,6 +204,14 @@ public sealed partial class Fernlicht
                 ToolNote("Plays in front of the options menu. It starts by itself at an FPS limit of 120 or higher.");
                 if (GridButton(0, "Play gimmick", false))
                     PlayButter();
+                EndGrid(1);
+                break;
+            case "Bike Camera":
+                if (GridButton(0, "Invert Drive Camera", invertDrive))
+                {
+                    invertDrive = !invertDrive;
+                    SaveInterface();
+                }
                 EndGrid(1);
                 break;
             case "Rider Pose":

@@ -4,7 +4,8 @@ using UnityEngine;
 public sealed partial class Fernlicht
 {
     static readonly Vector2 ClubBar = new Vector2(-18,-5), ClubStar = new Vector2(11,-6);
-    bool OnParty => InYard && bike==Bike.City && onDeck && liftClock<0;
+    bool LargeClub => cfg.skyClub >= .5f && girlClock < 0 || toastTime >= 0;
+    bool OnParty => LargeClub && InYard && bike==Bike.City && onDeck && liftClock<0;
     Vector2 ClubPosition => BikeInCity-new Vector2(22,216);
     Vector3 DeckPoint(Vector2 pos,float h=0) => CarFloor+CitySpot(22+pos.x,216+pos.y,DeckHigh+h);
     bool hasIce, offered, welcomed, girlTalk;
@@ -55,6 +56,7 @@ public sealed partial class Fernlicht
             {
                 toastTime=-1;
                 bikeFinishStage=2;
+                FreeJump();
                 Remark("club.end",3);
             }
             return;

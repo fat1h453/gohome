@@ -4457,8 +4457,41 @@ def reentryRoar(r):
     return finish(out, .8, .2, 1.5)
 
 
+def botOverload(r):  # der Arm des Roboters laedt sich ueber sein Limit: anschwellendes Heulen, Knistern, Risse
+    n = int(2.0 * SR)
+    out, phase = [0.0] * n, 0.0
+    swell = curve([(0, 0), (.2, .25), (1.6, 1), (1.95, .9), (2.0, 0)], n)
+    for i in range(n):
+        t = i / SR
+        f = 90 + 900 * (t / 2) ** 2.4
+        phase += TAU * f / SR
+        out[i] = math.tanh(1.8 * math.sin(phase + 1.5 * math.sin(phase * .497))) * (.7 + .3 * math.sin(TAU * (6 + 14 * t) * t)) * swell[i] * .7
+    for _ in range(40):
+        at = 1.9 * r.random() ** .45
+        add(out, burst(.025, r, 5200, 2400, 1, [(0, 1), (.025, 0)]), .2 + .6 * at / 2, at)
+    return finish(reverb(out, .18, tail=.2), .82, .02, 1.7)
+
+
+def botBeam(r):  # der Kanonenstrahl: Schlag, dann breites Droehnen
+    out = [0.0] * int(2.1 * SR)
+    add(out, drum(42, 1.2, r, 2.4, .5), 1.8)
+    add(out, burst(.1, r, 6500, 900, .5, [(0, 0), (.001, 1), (.1, 0)]), 1.8)
+    add(out, burst(1.8, r, 2400, 500, .7, [(0, 0), (.03, 1), (1.3, .8), (1.8, 0)]), 1.5)
+    add(out, zap(r, 420, 110, 1.6, 2.4), .8)
+    return finish(reverb(out, .3, .86, tail=.35), .93, .04, 2.0)
+
+
+def botShutdown(r):  # sein System bricht zusammen: Knall, sinkende Toene, letzte Funken
+    out = [0.0] * int(2.6 * SR)
+    add(out, space_blast(r, 70, .9), .6)
+    add(out, zap(r, 640, 38, 2.2, .8), .8, .15)
+    for at in (.6, .95, 1.5, 2.15):
+        add(out, burst(.05, r, 4200, 1600, 1, [(0, 1), (.05, 0)]), .6 * (1 - at / 2.8), at)
+    return finish(reverb(out, .22, tail=.25), .85, .05, 1.6)
+
+
 INTRO_MUSIC = [musicPeace, musicBattle, musicTragic]
-INTRO_SOUNDS = [sonicBoom, spaceBotShot, spaceRocket, alienShot, hullHit, spaceBlast0, spaceBlast1, spaceDoom, alienHorn, reentryRoar]
+INTRO_SOUNDS = [sonicBoom, spaceBotShot, spaceRocket, alienShot, hullHit, spaceBlast0, spaceBlast1, spaceDoom, alienHorn, reentryRoar, botOverload, botBeam, botShutdown]
 
 
 def measure(path):

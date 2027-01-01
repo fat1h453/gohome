@@ -55,6 +55,10 @@ public sealed partial class Fernlicht
         public Vector2 eyes; // die Augen wandern auf dem Bildschirm mit dem Blick
         public float elbowLeft, // 1 = Ellbogen vor dem Körper, der Arm greift vorne um die Hülle herum
             elbowRight;
+        public bool cannon, // Kanonenmündung anstelle der rechten Hand
+            burnt, // rechter Arm verbrannt
+            out_; // bewusstlos, Augen durchgestrichen
+        public float cracks; // glühende Risse im rechten Arm, 0 bis 1
         public string toolLeft, // Werkzeug anstelle der Hand (Friseur), null = Hand
             toolRight;
     }
@@ -231,7 +235,7 @@ public sealed partial class Fernlicht
         BeginBright();
         for (int s = -1; s <= 1; s += 2)
             BotPiece(
-                "botEye",
+                p.out_ ? "botEyeOff" : "botEye",
                 head
                     * Matrix4x4.TRS(
                         Vector3.Scale(BotEyeSpot, new Vector3(s, 1, 1)) + look,
@@ -239,6 +243,7 @@ public sealed partial class Fernlicht
                         new Vector3(1, Max(.08f, 1 - p.blink), 1)
                     )
             );
+        if (!p.out_)
         BotPiece(
             "botSmile",
             p.fear
@@ -248,7 +253,7 @@ public sealed partial class Fernlicht
         EndBright();
         if (characterEditorOpen && headOut <= 0 && launchTime < BotSealed)
             DrawBotText(head);
-        if (cfg.botGlow > .01f && p.blink < .5f)
+        if (cfg.botGlow > .01f && p.blink < .5f && !p.out_)
             for (int s = -1; s <= 1; s += 2)
                 DrawGlow(
                     head.MultiplyPoint3x4(Vector3.Scale(BotEyeSpot, new Vector3(s, 1, 1)) + look + Vector3.forward * .12f),
@@ -317,8 +322,20 @@ public sealed partial class Fernlicht
             forward = (wrist - elbow).normalized,
             top = Vector3.Slerp(new Vector3(side, .25f, .2f), new Vector3(-.25f * side, 1, .1f), up);
         Matrix4x4 lower = root * Matrix4x4.TRS(elbow, AlongX(forward, top), size);
-        BotPiece("botUpper", root * Matrix4x4.TRS(elbow, AlongX((elbow - shoulder).normalized, Vector3.up), upperSize));
-        BotPiece("armFore", root * Matrix4x4.TRS(elbow, AlongX(forward, top), foreSize));
+        bool burnt = side > 0 && p.burnt;
+        Matrix4x4 above = root * Matrix4x4.TRS(elbow, AlongX((elbow - shoulder).normalized, Vector3.up), upperSize),
+            below = root * Matrix4x4.TRS(elbow, AlongX(forward, top), foreSize);
+        BotPiece(burnt ? "botUpperBurnt" : "botUpper", above);
+        BotPiece(burnt ? "armForeBurnt" : "armFore", below);
+        if (burnt)
+            DrawArmEmbers(above, below);
+        if (side > 0 && !burnt && p.cracks > (mild || !flashes ? .05f : .5f + .45f * Sin(botClock * 31))) // die Risse flackern auf
+        {
+            BeginShine();
+            BotPiece("armCracksFore", below);
+            BotPiece("armCracksUpper", above);
+            EndBright();
+        }
 
         // Die Handmodelle zeigen eine linke Hand, rechts werden sie gespiegelt
         var mirror = new Vector3(1, 1, -side) * BotArm;
@@ -347,6 +364,11 @@ public sealed partial class Fernlicht
                     root * Matrix4x4.TRS(end, aimed * Quaternion.Euler(0, 0, -90), new Vector3(BotArm, rod, BotArm))
                 );
             hand = root * Matrix4x4.TRS(end, aimed, mirror);
+        }
+        if (burnt || side > 0 && p.cannon)
+        {
+            BotPiece(burnt ? "armHandBurnt" : "botCannon", hand);
+            return lower;
         }
         string held = side < 0 ? p.toolLeft : p.toolRight;
         if (side < 0 && tap == null)
@@ -493,9 +515,9 @@ public sealed partial class Fernlicht
         ("botPelvis", new Vector3(0, -.3f, 0), new Vector3(-3, 3.6f, 3), new Vector3(90, 200, 30)),
         ("botLeg", new Vector3(.5f, -.4f, 0), new Vector3(4.4f, 5, 2.4f), new Vector3(420, 0, 160)),
         ("botLeg", new Vector3(-.5f, -.4f, 0), new Vector3(-6, 5.6f, .8f), new Vector3(-360, 60, 210)),
-        ("botUpper", new Vector3(1.4f, 1.84f, 0), new Vector3(7, 7.2f, 1), new Vector3(0, 340, 300)),
+        ("botUpperBurnt", new Vector3(1.4f, 1.84f, 0), new Vector3(7, 7.2f, 1), new Vector3(0, 340, 300)),
         ("botDial", new Vector3(1.6f, .42f, 1), new Vector3(3.4f, 9.2f, 2.2f), new Vector3(260, 90, 480)),
-        ("armFore", new Vector3(1.8f, 1.2f, 0), new Vector3(5.2f, 8.2f, -3.6f), new Vector3(120, 420, 80)),
+        ("armForeBurnt", new Vector3(1.8f, 1.2f, 0), new Vector3(5.2f, 8.2f, -3.6f), new Vector3(120, 420, 80)),
     };
 
     // Die Arme umfassen die Seiten der Kapsel. Die Bauchklappe liegt am Deck.
@@ -530,8 +552,16 @@ public sealed partial class Fernlicht
         float q = sceneTime - BotImpact;
         if (q < 0)
         {
-            DrawCapsuleBot(root, LandingGuard(sceneTime));
-            DrawBotJets(root,.9f+.5f*Smooth01(Sat(sceneTime/BotImpact)));
+            BotPose p = BotLying();
+            BotFallsLimp(ref p, 1);
+            // Der Fahrtwind rüttelt nur an den schlaffen Gliedern
+            if (!mild)
+            {
+                p.left.y += .07f * Sin(sceneTime * 11);
+                p.right.y += .07f * Sin(sceneTime * 13 + 1);
+            }
+            DrawCapsuleBot(root, p);
+            DrawArmSmoke(root, p, sceneTime + 10, 1);
             return;
         }
         // Die beiden bleibenden Teile sind unabhängig von der Dauer der Trümmer sichtbar.

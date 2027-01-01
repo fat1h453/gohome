@@ -4,15 +4,9 @@ Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle 
 
 ## Bearbeitungsstand (01.01.2027)
 
-Branch `KD-KI-Entwickler`, Spieltitel Where Is Home. Die offenen Implementierungen der früheren Auftragsliste aus `a985865` sind erledigt. **24** hält die Kamera ab dem Zellstart ruhig, **34** ersetzt das Butter-Gimmick durch einen einzelnen Streich, **05** erneuert die Schatten nach einem Moduswechsel. Greifhaken, Bremsposition und Eisbanane wurden korrigiert. `FernTerminal.CheckAlone` läuft durch.
+Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[KI-PLAN]] gilt für die neue Etappe (01 bis 06 umgesetzt, 07 bis 09 offen). Alte Pläne unter Lokal-vor-KD, Berichte im Projektstamm. Die bisherigen Abnahmen und Game-Build gelten nur für die jeweiligen Vorstände. Gemeinsame Spielabnahme ausstehend.
 
-Die Unity-Prüfungen für den erweiterten Stadtstand 08–09 und für die Änderungen sind bestanden. Der aktuelle Windows-Build liegt unter `Game-Build/Fernlicht.exe`. Die Berichte im Projektstamm beschreiben Waschstraße, Spiegel, Dachparty, Aufzug und Fahrzeuge. Intro, Stadtroutine und lokale Änderungen sind nicht committet. Details und Bildvergleiche in [[BUGFIXES]], Bedienung in [[Debugmenu]], Aufbau in [[BESTAND]] und [[ENTWICKLER]].
 
-Die Windows-Abnahme für 05 ist bestanden. Fenster und rahmenloses Vollbild bei Tag und Nacht sowie zwei Neustarts mit 1280 × 800 wurden im separaten Windows-Testplayer geprüft. Grenzen und Vorversuche siehe [[BUGFIXES]].
-
-**Offene Abnahme**
-
-- Steam Deck mit echtem Controller, Bildrate und hörbaren Ton prüfen. CSharpier und .NET SDK fehlen.
 
 **Wünsche des Nutzers:**
 

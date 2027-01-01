@@ -292,7 +292,7 @@ public sealed partial class Fernlicht
             nod += .053f * Sin(clock * 14);
         bool rubs = inPodNpc && RubPart(1) > 0;
         float daze = inPodNpc && !Waking ? MoodTilt(1) : 0;
-        float passengerTurn=Sin(clock*1.3f)*.076f-.8f*twist+friendHold*cfg.friendAside*Mathf.Deg2Rad;
+        float passengerTurn=Sin(clock*1.3f)*.076f-.8f*twist+friendHold*FriendGaze();
         if(rides) MirrorHead(ref passengerTurn,ref nod);
         DrawPenguinHead(
             HungryFace ? "head2Hungry" : "head2",

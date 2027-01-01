@@ -812,7 +812,8 @@ public sealed partial class Fernlicht
         // Der Oberkörper dreht ein Stück mit
         float body = gazeWeight * (1 - .6f * runness) * (punchClock < .5f ? 0 : 1);
         torsoTwist.goal += .22f * gazeTurn * body;
-        headTurn.Aim(gazeTurn - torsoTwist.goal, gazeWeight * .92f);
+        // Beim Fahren hat der Blick von Stick und Spiegel Vorrang
+        headTurn.Aim(gazeTurn - torsoTwist.goal, gazeWeight * .92f * (1 - RideGazeHold));
         headNod.Aim(gazeNod, gazeWeight * .8f);
 
         // Sprechen und Zuhören

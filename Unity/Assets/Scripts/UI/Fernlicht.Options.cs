@@ -176,6 +176,7 @@ public sealed partial class Fernlicht
         sprintToggle = OptionToggle(Txt("options.sprintToggle"), sprintToggle);
         Write(At(520, row, 190, 42), Txt("options.crouchToggle"), 20, Cream);
         crouchToggle = MenuToggle(At(720, row + 5, 152, 32), crouchToggle);
+        invertDrive = OptionToggle(Txt("options.invertDrive"), invertDrive);
         if (before != ControlSum())
             SaveInterface();
         Write(At(28, optionTop, 300, 42), Txt("options.statsKey"), 20, Cream);
@@ -234,7 +235,8 @@ public sealed partial class Fernlicht
         + padSensitivity * 11
         + (invertY ? 101 : 0)
         + (sprintToggle ? 211 : 0)
-        + (crouchToggle ? 431 : 0);
+        + (crouchToggle ? 431 : 0)
+        + (invertDrive ? 877 : 0);
 
     string StatsKeyLabel() => waitingForStatsKey ? Txt("menu.pressKey") : statsKey.ToString();
 

@@ -71,8 +71,8 @@ public sealed partial class Fernlicht
     float BikeGround(float a, float c, out float slope, out float bow)
     {
         slope = bow = 0;
-        if (bike == Bike.City && onDeck)
-            return DeckHigh * CityScale;
+        if (bike == Bike.City)
+            return onDeck ? DeckHigh * CityScale : CityRise((a - cfg.bikeSpotX) / CityScale, (c - CityZ) / CityScale) * CityScale;
         if (RampBuilt && c >= RampStart && c <= RampLip && Abs(a - cfg.bikeSpotX) < 1.1f)
         {
             float bend = RampBend;
@@ -202,12 +202,23 @@ public sealed partial class Fernlicht
         bikeWobble = Max(0, bikeWobble - dt / Max(.1f, cfg.bikeWobbleTime));
     }
 
+    float bikeLandedUntil; // clock, bis dahin wirkt die Landung nach
+
+    /// <summary>Hebt ein Rad gegenüber dem Rahmen an, damit Einfedern und Nicken es nicht unter den Boden ziehen. z: Lage der Achse im Modell.</summary>
+    float WheelLift(float z)
+    {
+        float size = Max(.1f, cfg.vehicleScale);
+        return bikeAir ? 0 : Max(0, bikeSag - z * size * Sin(bikeDip * Mathf.Deg2Rad)) / size;
+    }
+
     /// <summary>Zwei gedämpfte Federn: nicken (Grad, Bug hoch) und einfedern (m, nach unten positiv).</summary>
     void BikeSprings(float nose, float press, float dt)
     {
-        bikeDipSpeed += ((nose - bikeDip) * cfg.bikeSpring - bikeDipSpeed * cfg.bikeDamping) * dt;
+        // Kurz nach der Landung dämpft die Federung stärker, sie beruhigt sich in der eingestellten Dauer
+        float damping = cfg.bikeDamping * (clock < bikeLandedUntil ? 1.6f : 1);
+        bikeDipSpeed += ((nose - bikeDip) * cfg.bikeSpring - bikeDipSpeed * damping) * dt;
         bikeDip = Mathf.Clamp(bikeDip + bikeDipSpeed * dt, -28, 28);
-        bikeSagSpeed += (press - bikeSag * cfg.bikeSpring - bikeSagSpeed * cfg.bikeDamping) * dt;
+        bikeSagSpeed += (press - bikeSag * cfg.bikeSpring - bikeSagSpeed * damping) * dt;
         bikeSag += bikeSagSpeed * dt;
         // Anschlag der Gabel
         if (bikeSag > cfg.bikeTravel || bikeSag < -.6f * cfg.bikeTravel)
@@ -325,6 +336,7 @@ public sealed partial class Fernlicht
             crooked = Abs(bikePitch - tilt - 4) + .5f * Abs(bikeLean),
             rough = Sat((crooked - cfg.bikeLandClean) / 35);
         bikeAir = false;
+        bikeLandedUntil = clock + cfg.bikeLandTime;
         bikeSpeed *= 1 - cfg.bikeLandLoss * Sat(hit / 9) - .3f * rough;
         bikeSagSpeed += hit * cfg.bikeLandSag;
         // Erst schlägt das tiefere Rad auf, dann klappt das andere nach
@@ -361,6 +373,7 @@ public sealed partial class Fernlicht
     void HumBike(float dt)
     {
         HumLift();
+        MixParty(dt);
         bool runs = InYard && bike > Bike.Rusty && bike < Bike.Done;
         if (!bikeEngine)
         {

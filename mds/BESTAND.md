@@ -361,7 +361,7 @@ Highway und Stadt werden erst ab dem Sprung gezeichnet, auf dem Platz fehlt die 
 | `Blender/build_planet.py` | `PlanetModels.bytes` |
 | `Editor/FernPlanet.cs` | Prüfung `FernHolo.Planet` |
 
-Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Die Stadt ist hinter dem Palast bis z = 300 befahrbar.
+Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Hinter dem Palast liegt seit KI-Plan 05 der umzäunte Flughafen (z 244 bis 348).
 
 ## Auftrag vom 31.12.2026 · KI-Plan 01 bis 18
 
@@ -369,6 +369,8 @@ Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Die Stadt ist h
 |---|---|
 | `World/CarErrands` | Alltag der Fahrzeuge: Rundfahrt, fünf Ziele, Flugzeug |
 | `World/Snobs` | arrogante Luxuswagen |
+| `World/CityPlaces`, `World/FuelStation`, `World/CityKids`, `World/KidsFootball`, `World/ScrapLock` | Espressobar, Hüte, Foto, Aussicht, Benzinbrunnen; Tankwart; Damen, Kinder, Karussell; Kinderfußball; Schleuse mit Fließband. Lage: [[STADTPLAN]] |
+| `World/CityHub`, `World/CityAirport`, `World/CityText` | Hub, Straßen, Wegweiser, Aufzugschild, verbeulte Wagen; Zaun und Schranke; Schrift in der Welt. Lage: [[STADTPLAN]] |
 | `World/CityLife` | Straßenmobiliar, Laternen, Motoren, Fehlzündungen mit Flamme, Tonquellen der Stadt |
 | `World/HardBraking` | Bremsspuren, Qualm, Krümel, Quietschen; Stadtwagen bremsen mit Verzögerung |
 | `World/CityAir` | Hubschrauber und Zeppelin auf zwei Routen |

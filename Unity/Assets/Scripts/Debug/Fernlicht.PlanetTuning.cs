@@ -40,9 +40,10 @@ public sealed partial class Fernlicht
         public float washTime = 3.5f;
         public float mirrorTime = 4f;
         public float mirrorView = 4.5f; // Abstand der Kamera
-        public float joyHigh = .5f;
-        public float joyHops = 4;
+        public float joyHigh = .45f; // Aufsprung beim Streicheln, Regler auf der Seite "Rich Girl"
+        public float joyHops = 2;
         public float joyVolume = .7f;
+        public float bikeJumpPad = 0; // Controllertaste: 0 = A, 1 = RB
         public float jumpPower = 6f; // m/s
         public float jumpWait = .5f;
         public float jumpSteer = 70f; // Grad/s
@@ -156,6 +157,7 @@ public sealed partial class Fernlicht
         yield return T(Road, nameof(Tuning.joyVolume), "Cheer volume", "x", 0, 1.5f);
         yield return T(Road, nameof(Tuning.jumpPower), "Bike jump power", "m/s", 2, 12);
         yield return T(Road, nameof(Tuning.jumpWait), "Jump cooldown", "s", 0, 3);
+        yield return T(Road, nameof(Tuning.bikeJumpPad), "Jump button: 0 = A, 1 = RB", "", 0, 1, true);
         yield return T(Road, nameof(Tuning.jumpSteer), "Steering in the air", "°/s", 0, 180);
         yield return T(Road, nameof(Tuning.gateSpeed), "Barrier breaks from", "m/s", 3, 25);
         yield return T(Road, nameof(Tuning.shardFly), "Barrier debris flies", "x", 0, 3);

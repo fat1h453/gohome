@@ -314,7 +314,7 @@ public static partial class FernHolo
             var city = new List<Color32[]>();
             var models = new HashSet<string>();
             Vector3 origin = floor + new Vector3((float)Of(cfg, "bikeSpotX"), 0, (float)Prop("CityZ"));
-            foreach (var spot in new[] { new Vector2(0, 14), new Vector2(-10, 40), new Vector2(10, 40), new Vector2(-9, 80), new Vector2(11, 80), new Vector2(-12, 122), new Vector2(0, 60) })
+            foreach (var spot in new[] { new Vector2(0, 14), new Vector2(-10, 40), new Vector2(10, 40), new Vector2(-9, 80), new Vector2(11, 80), new Vector2(-24, 122), new Vector2(0, 60) })
             {
                 Set("bikeAt", new Vector3((float)Of(cfg, "bikeSpotX") + spot.x, 0, (float)Prop("CityZ") + spot.y));
                 Set("bikeSpeed", 0f);
@@ -323,7 +323,7 @@ public static partial class FernHolo
                     models.Add(d.id);
                 city.Add(Render());
             }
-            foreach (string id in new[] { "cityBarrier", "washArch", "fuelFountain", "boutique", "spaLift", "parkTower", "luxLimo", "parkPlate", "gripArm", "drone" })
+            foreach (string id in new[] { "cityBarrier", "washArch", "fuelWell", "boutique", "spaLift", "parkTower", "luxLimo", "parkPlate", "gripArm", "drone" })
                 Expect(models.Contains(id), "10 gezeichnet: " + id);
             LookFrom(origin + new Vector3(30, 40, -25), origin + new Vector3(0, 0, 70));
             city.Add(Render());

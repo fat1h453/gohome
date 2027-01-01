@@ -52,6 +52,7 @@ public sealed partial class Fernlicht
         public float bikeSpring = 90; // Federhärte
         public float bikeDamping = 9;
         public float bikeLandSag = .25f; // Einfedern bei der Landung
+        public float bikeLandTime = .6f; // s, so lange beruhigt sich die Federung nach dem Aufsetzen
         public float bikeAirRate = 55; // so schnell folgt der Bug der Flugbahn (Grad/s)
         public float bikeAirControl = 30; // Gas und Bremse in der Luft (Grad/s)
         public float highwayCreep = 3; // Mindesttempo auf dem Highway, damit man die Stadt erreicht (m/s)
@@ -143,6 +144,7 @@ public sealed partial class Fernlicht
         yield return Cfg(Bikes, nameof(Tuning.bikeSpring), "Suspension stiffness", "", 20, 300);
         yield return Cfg(Bikes, nameof(Tuning.bikeDamping), "Suspension damping", "", 1, 30);
         yield return Cfg(Bikes, nameof(Tuning.bikeLandSag), "Compression on landing", "x", 0, 1);
+        yield return Cfg(Bikes, nameof(Tuning.bikeLandTime), "Landing settles within", "s", 0, 2);
         yield return Cfg(Bikes, nameof(Tuning.bikeAirRate), "Nose follows the arc", "°/s", 0, 200);
         yield return Cfg(Bikes, nameof(Tuning.bikeAirControl), "Throttle tilts in the air", "°/s", 0, 120);
         yield return Cfg(Road, nameof(Tuning.highwayCreep), "Lowest speed on the highway", "m/s", 0, 10);

@@ -4,6 +4,7 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
+        public float skyClub;
         public float glassOn = 1f;
         public float glassPixels = 384f;
         public float glassRate = 60f;
@@ -64,6 +65,7 @@ public sealed partial class Fernlicht
         yield return Cfg("City Photos", nameof(Tuning.placeTime), "Delivery time (s)", "", .5f, 9f);
         yield return Cfg("City Photos", nameof(Tuning.adCount), "Roadside ads", "", 0f, 6f, whole: true);
         yield return Cfg("City Photos", nameof(Tuning.photoReaction), "Time between remarks (s)", "", 2f, 30f);
+        yield return Cfg("Sky Party", nameof(Tuning.skyClub), "Use large club deck", "", 0, 1, whole: true);
         yield return Cfg("Sky Party", nameof(Tuning.dancers), "Dancers", "", 0f, 4f, whole: true);
         yield return Cfg("Sky Party", nameof(Tuning.tuxes), "Tuxedos", "", 0f, 4f, whole: true);
         yield return Cfg("Sky Party", nameof(Tuning.servers), "Waiters", "", 0f, 3f, whole: true);

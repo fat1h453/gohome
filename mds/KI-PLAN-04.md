@@ -1,33 +1,47 @@
----
+﻿---
 tags:
   - ki-auftrag
   - go-home
-status: offen
+status: umgesetzt
 stand: 2027-01-01
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
 
-# KI-Plan 04 · Bruchlandung und Erde
+# KI-Plan 04 · Fahren: Kamera, Boden und Körper
 
-Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
+Rahmen und Stimmung: [[KI-PLAN]]. Ausführung: Sonnet (Code), Opus (Posen und Räder).
 
-## 01 · Erde nach der Bruchlandung sichtbar
+## 01 · Kamera invertieren beim Fahren (Punkt 20)
 
-- **Was:** Bugfix: Nach der Flugzeugbruchlandung dürfen Baumkronen die Erde nicht komplett verdecken, sodass die Kameraanimation sie sieht. Die Biome sind zufallsgeneriert, die Lösung gilt daher für alle.
+- **Was:** Die Kamera ist beim Fahren invertiert und verwirrt. Standard: wie zu Fuß. Optionsschalter „Invert Drive Camera“ für die Fahrkamera.
 - **Modelle (Opus):** keine
-- **Regler (Debug-Menü P):** Mindestabstand der Baumkronen zur Sichtlinie, Kameraanfangshöhe.
-- **Abnahme:** Für mehrere zufällige Seeds und Biome ist die Erde in der Kameraanimation sichtbar. Bei 1280 × 800 geprüft.
+- **Regler (Debug-Menü P):** Schalter auch im Debug-Menü, Empfindlichkeit beim Fahren.
+- **Abnahme:** Schalter mit Controller bedienbar, wirkt sofort, bleibt nach Neustart (neuer Optionsschlüssel, vorhandene unverändert).
 
-## 02 · Roboter explodiert bei der Bruchlandung
+## 02 · Kamerawackeln (Punkt 21)
 
-- **Was:** Bei der Bruchlandung explodiert der Roboter. Speicherarm und Terminal bleiben erhalten. Die übrigen Teile fliegen fort und verglühen.
-- **Modelle (Opus):** Roboterteile als getrennte Objekte (Kopf, Arme, Beine, Rumpf), Explosionseffekt.
-- **Regler (Debug-Menü P):** Explosionsstärke, Flugweite, Rotation, Dauer, Lautstärke, Teilanzahl.
-- **Abnahme:** Explosion und beide Landungen bleiben im Bild. Am Speicherplatz stimmen Lage und Ausrichtung mit dem anschließenden Spiel überein. Ziel sind 60 Bilder/s bei 1280 × 800. Die Messung steht aus.
+- **Was:** Die Kamera wackelt leicht beim Fahren und stärker, wenn das Bike wegen Defekten vibriert.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Stärke und Frequenz Fahrt und Defekt, Abhängigkeit vom Tempo.
+- **Abnahme:** Wackeln folgt Tempo und Defekt, im Stand ohne Defekt ruhig. Reduzierte Bewegung schaltet es ab.
 
-## Nachtrag · Selbstopfer und Übergabe
+## 03 · Rückwärtsgang ohne Clipping (Punkt 22)
 
-1. **Vor dem Treffer** stellt der Roboter 1,45 s vor dem Einschlag das Feuer ein. Er hebt sich aus der Mulde, umfasst die geschlossene Kabine und fängt den Schuss mit seinem Rücken ab.
-2. **Beim Absturz** zieht er die Arme enger um die Spielfigur und schließt kurz vor dem Aufprall die Augen. Die Haltung soll seine Entscheidung auch ohne Dialog vermitteln.
-3. **Nach der Explosion** folgt die Kamera der Mitte zwischen dem linken Unterarm und dem Kopf. Der Arm erreicht nach 1,25 s den Platz am Speicherknopf und federt nach. Nach 1,6 s schwebt der Kopf als Terminal an seinem tatsächlichen Standort. Das sind die Standardzeiten.
-4. **Beim Aufwachen** müssen Knopf, Arm und Terminal ohne sichtbaren Sprung nutzbar sein. Mit kurzen und langen Flugzeiten, reduzierter Bewegung und mehreren Welten prüfen. Siehe [[BUGFIXES]].
+- **Was:** Beim Rückwärtsfahren steckt der Char im Bike. Pose korrigieren.
+- **Modelle (Opus):** Rückwärts-Pose des Chars (Blick über die Schulter, Beine neben dem Bike).
+- **Regler (Debug-Menü P):** Sitzhöhe und Beinabstand rückwärts.
+- **Abnahme:** Rückwärts geradeaus und in Kurven, von allen Seiten: keine Durchdringung, mit und ohne Gepäck.
+
+## 04 · Reifen nach dem Sprung (Punkt 19)
+
+- **Was:** Nach Sprung und Landung dürfen die Reifen beim Weiterfahren nicht in den Boden sinken.
+- **Modelle (Opus):** keine, außer Federung braucht eigene Teile.
+- **Regler (Debug-Menü P):** Federweg, Landedauer.
+- **Abnahme:** Sprünge auf eben, Rampe, Bordstein: Reifen stehen danach bündig auf dem Boden.
+
+## 05 · Fahrzeuge bündig am Boden (Punkt 24)
+
+- **Was:** Fahrzeuge fahren gekippt und liegen nicht bündig auf. Alle Fahrzeuge folgen mit allen Rädern der Bodenneigung.
+- **Modelle (Opus):** Nur falls Ursprung oder Radhöhen in den Modellen falsch sind.
+- **Regler (Debug-Menü P):** Anpasstempo der Neigung, größte Neigung.
+- **Abnahme:** Alle Fahrzeugtypen auf eben, an Kanten und Steigungen: kein Rad schwebt oder versinkt.

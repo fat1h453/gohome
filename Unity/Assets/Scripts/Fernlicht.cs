@@ -33,7 +33,6 @@ public sealed partial class Fernlicht : MonoBehaviour
         state = StateCrash;
         Lock(true);
         Sound("jet", .79f);
-        PlanetSounds();
     }
 
     /// <summary>Beendet die Absturzsequenz und übergibt die Steuerung.</summary>
@@ -517,6 +516,9 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "CityLifeModels", // Straßenmobiliar, Bremsqualm, Auspuffflamme, Radio und Luftverkehr der Stadt
                 "FlightFit",
                 "FluxDrive",
+                "HubModels", // Hub, Straßen, Schilder, Zaun und verbeulte Wagen der Stadt
+                "CityFunModels", // Damen, Kinder, Tankwart, Orte, Fußball, Schleuse und Benzinbrunnen der Stadt
+                "PartyModels", // Party auf dem Aussichtsdeck, Rich Girl, Champagner und das aufgerissene Auge
                 "SpaceportModels", // Weltraumbahnhof, Außerirdische, Geschosse und Schäden des Vorspanns
             }
         )
@@ -525,6 +527,22 @@ public sealed partial class Fernlicht : MonoBehaviour
             if (models != null)
                 LoadMeshes(models.bytes);
         }
+        PaintCityCars();
+        // Berechnete Klänge des Autoplaneten, auch nach dem Laden eines Spielstands vorhanden
+        PlanetSounds();
+        CarClips();
+        HubClips();
+        StationClips();
+        PlaceClips();
+        MatchClips();
+        PartyClips();
+        // Sonst gehen Modelle erst beim ersten Zeichnen an die Grafikkarte und Klänge erst beim ersten Abspielen in den
+        // Speicher: ein Ruckler, etwa an der Schranke der Stadt
+        foreach (Mesh mesh in meshes.Values)
+            mesh.UploadMeshData(false);
+        foreach (AudioClip clip in clips.Values)
+            if (clip.loadState == AudioDataLoadState.Unloaded)
+                clip.LoadAudioData();
         Application.targetFrameRate = 144;
         Physics.simulationMode = SimulationMode.Script; // Kollision rechnet World/Fernlicht.Collision.cs selbst
         useGUILayout = false; // die Menüs setzen alles selbst, so entfällt ein Durchgang je Bild
@@ -845,7 +863,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             ReadWeaponSwitch();
             jumpHeld = Held(KeyCode.Space) + Held(PadA) > 0;
             bikeBrakeAlt = Held(KeyCode.LeftShift) + Held(PadX) > 0;
-            bool leap = Down(KeyCode.Space) || Down(PadA) || mobileJump;
+            bool leap = Down(KeyCode.Space) || Down(InYard && OnBikeSeat && bikeJumps && cfg.bikeJumpPad >= .5f ? PadRightBumper : PadA) || mobileJump;
             StepToggles(
                 Held(KeyCode.LeftShift) + Held(KeyCode.RightShift) + Held(PadLeftBumper) > 0
                     || (sprintToggle ? Held(PadLeftStick) > 0 : padSprint)

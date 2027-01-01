@@ -268,6 +268,7 @@ public sealed partial class Fernlicht
         public float boostSpinSteady = 1f;
         public float parkGap = .4f;
         public float carDetail = 20f;
+        public float carFace = 90f;
         public float rescueWait = 1.4f;
         public float craneReach = 2.8f;
         public float craneLift = 1.9f;
@@ -626,6 +627,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Footwork", nameof(Tuning.boostSpinSteady), "Jump Boost: spin ignores steering", "on", 0f, 1f);
         yield return Cfg("Living Cars", nameof(Tuning.parkGap), "Space between vehicles", "m", 0f, 3f);
         yield return Cfg("Living Cars", nameof(Tuning.carDetail), "Detailed cars up to", "m", 5f, 80f);
+        yield return Cfg("Living Cars", nameof(Tuning.carFace), "Eyes and lids drawn up to", "m", 30f, 250f);
         yield return Cfg("Crane Rescue", nameof(Tuning.rescueWait), "Crane starts after the crash landing", "s", .2f, 10f);
         yield return Cfg("Crane Rescue", nameof(Tuning.craneReach), "Boom swings over the crater for", "s", .5f, 10f);
         yield return Cfg("Crane Rescue", nameof(Tuning.craneLift), "Lifts the cell out within", "s", .4f, 10f);

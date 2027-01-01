@@ -32,6 +32,7 @@ public sealed partial class Fernlicht
         lookSensitivity = Stored("lookSensitivity", 1, .2f, 3);
         padSensitivity = Stored("padSensitivity", 1, .2f, 3);
         invertY = Stored("invertY", 0, 0, 1) > .5f;
+        invertDrive = Stored("invertDrive", 0, 0, 1) > .5f;
         sprintToggle = Stored("sprintToggle", Application.isMobilePlatform ? 1 : 0, 0, 1) > .5f;
         crouchToggle = Stored("crouchToggle", Application.isMobilePlatform ? 1 : 0, 0, 1) > .5f;
         debugPlace.x = Stored("debug.x", .5f, 0, 1);
@@ -68,6 +69,7 @@ public sealed partial class Fernlicht
         Store("lookSensitivity", lookSensitivity);
         Store("padSensitivity", padSensitivity);
         Store("invertY", invertY ? 1 : 0);
+        Store("invertDrive", invertDrive ? 1 : 0);
         Store("sprintToggle", sprintToggle ? 1 : 0);
         Store("crouchToggle", crouchToggle ? 1 : 0);
         Store("debug.x", debugPlace.x);

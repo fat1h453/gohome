@@ -10,6 +10,7 @@ Der Roboter schwebt im Figureneditor um den Weltursprung. portPad liegt unter ih
 PLACES nennt den empfohlenen Platz jedes Teils, portField (Bahn, Rollwege, Vorfelder) ist auf diese Plaetze gemalt.
 Der Shader kennt keine Deckkraft. Es leuchten nur GLOW (tuerkis), HOT (gelb) und ACID (gelbgruen, Ausserirdische).
 plane, earth, earthClouds, skyStar, skyRock und skyMeteor gibt es schon, planeBurn0 und 1 liegen auf plane aus WorldModels.bytes.
+Arm des Roboters beim Opfer, Brandloch des Mutterschiffs und Biomplanet kommen aus intro_forms.py.
 planeWhole ist plane ohne Schaeden, aus demselben Code (plane in world_sites.py), gleicher Ursprung.
 """
 import os
@@ -773,9 +774,16 @@ def whole_plane():
     models.append(world_sites.plane(True))
 
 
+def sacrifice():
+    """Opfer des Roboters (verbrannter Arm, Risse, Kanone, Strahl, Brandloch im Mutterschiff) und Biomplanet, siehe intro_forms.py."""
+    import intro_forms
+
+    models.extend(intro_forms.build(next(m.faces for m in models if m.name == "alienMother")))
+
+
 # ================================================================ Bau und Export
 
-for make in (pad, land, field, lamps, tower, hangar, gantry, rocket, dish, tanks, alien_fighter, alien_mother, shots, blast, shock, clouds, shards, burning, burns, whole_plane):
+for make in (pad, land, field, lamps, tower, hangar, gantry, rocket, dish, tanks, alien_fighter, alien_mother, shots, blast, shock, clouds, shards, burning, burns, whole_plane, sacrifice):
     make()
 
 if __name__ == "__main__":
