@@ -47,3 +47,10 @@ Nach [[KI-PLAN-08]] umsetzen. Der neue Status wird im Speicherstand ergänzt; al
 - **Modelle (Opus):** Wheelie im Stand, Abwurf und Aufprall von Char und Inuit, verletzte Blicke, Abfahrt.
 - **Regler (Debug-Menü P):** Wheelie-Höhe und -Dauer, Abwurfweite, Kamera, Sounds.
 - **Abnahme:** Sequenz ohne Clipping; danach Char zu Fuß voll mit Controller steuerbar, kein Softlock, Laden eines Spielstands stellt einen gültigen Zustand her.
+
+## 06 · Fotoshooting mit dem Präsidenten (Nachtrag zu Punkt 47)
+
+- **Was:** Das Bike bleibt vorerst im Präsidentenhof und macht Star-Fotoshootings mit dem Präsidenten. Es kehrt in dieser Etappe nicht zu Char und Inuit zurück; die weitere Logik folgt später.
+- **Modelle (Opus):** Präsidentenfahrzeug, Fotografen-Bots mit Blitz, roter Teppich, Posen von Bike und Präsident.
+- **Regler (Debug-Menü P):** Posendauer, Blitztakt und -helligkeit, Anzahl Fotografen, Auslöser- und Jubelsounds, Texte.
+- **Abnahme:** Durch das Tor oder den Zaun ist das Shooting zu sehen, es wirkt nicht wie eine sinnlose Schleife (wechselnde Posen und Pausen). Blitzoption wirkt. Char bleibt zu Fuß voll spielbar, auch nach dem Laden eines Spielstands.
