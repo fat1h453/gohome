@@ -1026,3 +1026,7 @@ Win64 unter Game-Build aktualisiert. 141 Dateien per SHA-256 mit dem Build vergl
 - Die Presse ersetzt Car Renewal in der Ostnische. FernHolo.PressCheck prüft Kollision und Zufahrt und zeichnet vier Phasen.
 - Das Nachher-Foto übernimmt sofort den neuen Schmutzstand. Die Iris gewinnt erst mit der Sauberkeit Farbe. Die Werbetürme zeigen auf jeder Seite links vorher und rechts nachher. FernHolo.MirrorCheck prüft Blick, Staunen, Bewegung und Farbrückkehr.
 - FernHolo.Heights hat nach Anpassung der Sitzbank beide Bodenkontakte und die Übergänge bestanden. FernGear.CheckCapsuleAlone meldete 457 erfolgreiche Prüfungen. FernTerminal.CheckAlone bestand auch die Platzierungsprüfung über 24 Welten.
+
+### Sprung an der Arena
+
+BikeFly verwendete im Stadtflug die alte Begrenzung auf 32 m neben der Hauptallee. Jetzt hält CityFree das Bike beim Sprung innerhalb derselben Straßen- und Torgrenzen wie bei der Fahrt. FernHolo.ArenaCheck prüft die Position nach dem Absprung.

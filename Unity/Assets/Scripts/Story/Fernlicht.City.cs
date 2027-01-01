@@ -220,7 +220,7 @@ public sealed partial class Fernlicht
         else if (bikeAir)
         {
             bikeTurn = Mathf.DeltaAngle(0, bikeTurn + rudder * cfg.jumpSteer * dt);
-            if (BikeFly(showClock >= 0 ? 0 : BikeGasInput(), BikeBrakeInput(), rudder, 32 * CityScale, dt))
+            if (BikeFly(showClock >= 0 ? 0 : BikeGasInput(), BikeBrakeInput(), rudder, float.PositiveInfinity, dt))
                 BikeTouchDown();
             bikeAt = CityFree(bikeAt);
             GateCheck(stood);

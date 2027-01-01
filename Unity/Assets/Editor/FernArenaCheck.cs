@@ -1,6 +1,24 @@
 using UnityEngine;
 public static partial class FernHolo
 {
+    public static void ArenaApproach() => Play(() =>
+    {
+        HubStart();
+        float shift=(float)Prop("RowShift");
+        Place("City",-58-shift,96,-90,0);
+        void View(int index,float x,float y,float z,float tx,float ty,float tz)
+        {
+            LookFrom(CityAt(x-shift,z,y),CityAt(tx-shift,tz,ty));
+            Render("avenue_"+index);
+        }
+        View(0,-35,3,96,-68,4,96);
+        View(1,-60,3,96,-80,6,96);
+        View(2,-64,23,96,-64,0,96.5f);
+        View(3,-77,4,96,-107,6,96);
+        Place("City",-110-shift,96,-90,0);
+        View(4,-112,4,96,-127,10,60);
+    });
+
     public static void ArenaCheck() => Play(() =>
     {
         Call("ChapterJump",23);
@@ -27,6 +45,9 @@ public static partial class FernHolo
         Set("bikeJumps",true);
         Set("bikeAir",true);
         Set("bikeAt",Bike3+Vector3.up);
+        Vector3 launch=Bike3;
+        Ride(0,0,.05f);
+        Expect(Mathf.Abs(Bike3.x-launch.x)<1,"Airborne bike stays at the arena gate");
         Step(.1f);
         Set("bikeAir",false);
         Step(1);
