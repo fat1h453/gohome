@@ -110,6 +110,20 @@ public sealed partial class Fernlicht
         ScopeButton();
         QuitButton();
         DieButton();
+        if (gearArea.width <= 0 || LeverBusy || launchTime >= 0)
+            return;
+        bool focused = Focused(gearArea);
+        bool clicked = GUI.Button(gearArea, GUIContent.none, GUIStyle.none);
+        if (Event.current.type == EventType.Repaint)
+            gearHot = focused || Hovered(gearArea);
+        if (focused)
+            DrawFocus(gearArea);
+        if (clicked || focused && menuSubmit)
+        {
+            menuSubmit = turning = gearHot = false;
+            Sound("uiBack", cfg.gearClick);
+            Toggle();
+        }
     }
 
     const int PackRow = 4;

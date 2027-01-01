@@ -207,6 +207,8 @@ public sealed partial class Fernlicht
             menuScreens.Clear();
             menuCapture = true;
             DrawOptions();
+            // Der Schriftzug gehört zur projizierten Tafel und bleibt über dem Teller lesbar.
+            DrawButterText();
             menuCapture = false;
             GUI.matrix = scaled;
             RenderTexture.active = before;
@@ -218,7 +220,6 @@ public sealed partial class Fernlicht
             DrawOptions();
         }
         menuTouching = false;
-        DrawButterText();
         if (e.type != EventType.Used)
             e.mousePosition = mouse;
     }
@@ -482,6 +483,15 @@ public sealed partial class Fernlicht
                 plate
             );
             MenuWalls(back, -thick, 0, shown, With(edge, .25f), With(edge, .85f));
+        }
+        // Eine kurze Seitenwange gibt dem Gummiring eine plane Auflage am Terminal.
+        if (shown >= .97f && dialStick > 0 && cfg.dialShow >= .5f && !quitAsk && !numberOpen)
+        {
+            Vector2 seat = KnobPlace();
+            float radius = .5f * dialPixel * (1 + Max(0, DialSquish) * .6f);
+            float width = Max(6 * Unit, seat.x - menuWindow.xMax + 6 * Unit);
+            Rect flange = new Rect(seat.x - width, seat.y - radius, width, radius * 2);
+            MenuWalls(flange, -thick, DialLift + radius * menuTall / ScreenH, 1, dark, bright);
         }
         MenuSlice(new Rect(0, 0, ScreenW, ScreenH), 0, shown, fade, 1);
         foreach (MenuBlock block in menuBlocks)

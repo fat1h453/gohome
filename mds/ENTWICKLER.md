@@ -9,6 +9,27 @@ beschreibung: Integration, Modellpipeline, Builds
 
 [[CLAUDE|Kontext]] · [[BESTAND|Quellstand]] · [[BUGFIXES|Prüfkatalog]]
 
+## Integration des Nachtrags 08–09
+
+Das Paket ergänzt den Stand mit 01–03 und 04–07. Die folgenden Pfade beginnen unter `Unity/Assets`. Die beiden Dateien namens `Fernlicht.SpaceFlight.cs` gehören in unterschiedliche Ordner.
+
+| Bereich | Einstieg und Aufgabe |
+|---|---|
+| Grafikmenü | `Scripts/UI/Fernlicht.ScreenOptions.cs` zeichnet die Unterseite. `Fernlicht.Overlay.cs` unterscheidet den Menüfokus. `Fernlicht.Texts.cs` enthält Namen und Hinweise. |
+| Einstellungen | `Scripts/Rendering/Fernlicht.Quality.cs` lädt die Schalter über `LoadQuality`. `SaveEffects` speichert alle Werte und ruft `ApplyEffects` auf. Die Reihenfolge von `effectNames` und den Indexkonstanten muss übereinstimmen. |
+| Oberflächen | `Resources/Island.shader` verwendet die Sonnenhöhenkarte für Schatten, lokale Abschattung und Nebellicht. `_FernSurface` enthält in der Reihenfolge x, y, z, w die Schalter für Struktur, AO, Schattenfilter und Durchlicht. Haut verwendet die Farbkennung 41, Pflanzen die Materialart 3. |
+| Kamera | `Rendering/Fernlicht.Scene.cs` aktualisiert die Drehbewegung nach dem Zeichnen der Welt. `Resources/BiomeLens.shader` verarbeitet `_FernTurn` und `_FernGrade`. Der Kameraeffekt arbeitet ohne Bewegungsvektoren einzelner Objekte. |
+| Spiegel | `Rendering/Fernlicht.CityPhotos.cs` berechnet die Stadtspiegel mit den Werten aus City Photos. Die Fotoaufnahme bleibt separat. |
+| Party | `Story/Fernlicht.Club.cs` trennt die Spielzeit von `visitAge`. `Audio/Fernlicht.ClubMusic.cs` berechnet `ClubMix`. `Audio/Fernlicht.TaleSound.cs` blendet die Stadtmusik mit dem Gegenwert aus. |
+| Selbstopfer | `Story/Fernlicht.SpaceFlight.cs` steuert Feuerpause, Haltung und Bildausschnitt. `Rendering/Fernlicht.SpaceFlight.cs` richtet Geschoss und Einschlag auf `ShieldPoint`. Ohne Mutterschiff feuert der letzte Jäger. |
+| Landung | `Rendering/Fernlicht.CapsuleBot.cs` zeichnet Arm und Kopf unabhängig von der Trümmerdauer. `Rendering/Fernlicht.Camera.cs` folgt ihrer Mitte. `Scripts/Fernlicht.cs` wartet mit der Steuerungsübergabe bis nach beiden Landungen. |
+
+### Modelle und Formensprache
+
+Die Generatoren liegen unter `Blender/` im Projektstamm. `build_thrust.py` erzeugt `FluxDrive.bytes` mit `fluxCollar` und `fluxStream`. `build_sky.py` erzeugt `SkyModels.bytes` mit `skyTurbine` und `skyFragment`. Beide Ressourcen sind im Paket enthalten. Bei Änderungen die vorhandenen Unity-Metadateien beibehalten.
+
+Die Silhouette bleibt aus der Spielkamera lesbar. Ein gerollter Düsenrand, kräftige Rippen und getrennte Schubringe kennzeichnen den Antrieb. Triebwerk und Rumpfstück behalten sichtbare Facetten. Für Schadensfeuer und Wiedereintritt bleibt die eigene Flammendarstellung bestehen. Nach einem Neuaufbau die Übergänge aus [[BUGFIXES]] kontrollieren.
+
 ## Bisheriger Quellstand
 
 | Aufgabe | Neue Datei unter `Unity/Assets/Scripts` |
@@ -178,6 +199,10 @@ Prüfungen einzeln und stumm ausführen. In `Unity/Assets/Editor/FernQuestCheck.
 | `FernGear.ShowRescueAlone` | Bilder davon, Zielordner in `FERN_OUT`, Zeitpunkte in Sekunden in `FERN_ONLY` |
 | `FernHolo.Glow`, `.Ape`, `.Shoes`, `.Kangaroo`, `.Snail`, `.Menu` | Je ein Teil des aktuellen Auftrags mit Messung und Bildern in `FERN_OUT`. Ohne `-quit` starten. `FERN_COAT=1` prüft das Menü mit Schneeanzug |
 | `FernHolo.CityLife` | Leben der Stadt: Modelle und Klänge, Bremsen, Spuren, Flamme und Blitzlicht-Option, Radio, Flugrouten gegen die Dächer, Bildzeit, Bilder. Ohne `-quit` |
+| `FernHolo.Resolution` | Tag und Nacht, beide Grafikstufen, wechselnde Renderziele und Verlust der Schattenkarte. Der Test nutzt den echten Schattenpass. Den Windows-Moduswechsel separat prüfen. |
+| `FernHolo.Butter` | FPS-Schwelle und 93 Bilder im 1/60-s-Takt. Modelle aus `Blender/build_errands.py`, Griff und Verformung in `UI/Fernlicht.Butter.cs`. |
+| `FernHolo.PackBanana` | Prüft die Position der Banane relativ zum Rucksack in vier Phasen des Abnehmens. |
+| `FernHolo.Plan47` | Flug, Sichtfeld, Standort ab dem Aufprall, Bildvergleich vor und nach der Freigabe und ruhige Kamera ohne Eingabe. Kamera in `Rendering/Fernlicht.Voyage.cs`, Freigabe in `Story/Fernlicht.YardWake.cs`. |
 | `FernHolo.Sting`, `.PackRope`, `.RopeSeats`, `.Nose`, `.PlayTime` | Stachel, Kombinieren und Wurf; Seil unter dem Rucksack mit Abstandsmessung; Sitzen und Motorrad; Bläschen zur Nase; Spielzeit samt Menüseiten. In `Editor/FernSting.cs`, ohne `-quit`, Bilder nach `FERN_OUT` |
 | `FernGear.CheckRopesAlone` | Seil, Stachel, Greifhaken und alte Spielstände aus `FernCheck`, 10 s |
 | `FernGear.CheckQuestAlone` | Trollort, Schild, Terminal und Rezept sowie neue Anschlussfälle |

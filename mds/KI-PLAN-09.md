@@ -31,3 +31,15 @@ Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen. Setz
 - **Modelle (Opus):** Eimer, Eiswürfel, Champagner-Kanister, Korken, Schaumstrahl, Trinkglas, Trink- und Scheibenwischer-Animation.
 - **Regler (Debug-Menü P):** Schaummenge und -dauer, Korkenflug, Knall- und Zischlautstärke, Trinkdauer, Streicheldauer, englische Texte.
 - **Abnahme:** Aufnehmen, Überbringen und Knallen gehen mit der vorhandenen Interaktionstaste am Controller. Ablauf nicht blockierbar (Eimer wieder holbar), kein Clipping am Bike.
+
+## Nachtrag · Die Party läuft bereits bei der Einfahrt
+
+| Ort oder Phase | Erwartetes Verhalten |
+|---|---|
+| Stadt | Musikloop, Tänzer, DJ, Pool, Beleuchtung und Clown laufen unabhängig von Bikes Besuch. In der Ferne bleibt die Musik unhörbar. |
+| Unten am Schacht | Die Musik ist gedämpft. Warten löst weder Empfang noch Interaktion aus. |
+| Auffahrt | Die Disco wird lauter und die Stadtmusik leiser. Das laufende Lied behält seine Position. |
+| Deck | Die Begrüßungsverzögerung beginnt. An der Bar mit E oder X den Eimer holen, beim Coupé übergeben und erneut drücken, um den Korken zu lösen. |
+| Abfahrt und Rückkehr | Der Besuch endet. Eimer und laufende Übergabe werden zurückgesetzt. Party und Lackfortschritt bleiben erhalten. |
+
+**Abnahme.** Vor dem ersten Aufstieg warten und auf den Takt achten. Auf halber Fahrt pausieren, fortsetzen und nach der Rückfahrt erneut hochfahren. Der Aufzug darf weder Musik noch Clownauftritt neu starten. Die Lackanteile betragen standardmäßig 30 % nach der Wäsche, 50 % nach der ersten Auffahrt und 70 % nach Abschluss der Übergabe. Wiederholungen erhöhen sie nicht. Regler stehen in [[Debugmenu#Party vor und nach der Aufzugfahrt]].

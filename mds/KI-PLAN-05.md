@@ -1,4 +1,4 @@
-﻿---
+---
 tags:
   - ki-auftrag
   - go-home
@@ -39,3 +39,8 @@ Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
 - **Regler (Debug-Menü P):** Kameraabstand, Kamerahöhe, Nachführtempo, Überblendzeit, Lautstärke der Umgebung je Sequenz.
 - **Abnahme:** Jede genannte Sequenz läuft ohne Nahaufnahme eines Gesichts oder Oberkörpers durch; Bildfolge bei 1280 × 800 geprüft. Abbruch und Fortsetzen mit Controller wie bisher, reduzierte Bewegung wird beachtet.
 
+## Nachtrag · Vorbeifliegende Trümmer
+
+Die beiden hellen Objekte im Orbit wurden neu modelliert. Beim Triebwerk `skyTurbine` sind Einlauflippe, Innenkanal und Schaufelrad getrennt erkennbar. Das gewölbte Rumpfteil `skyFragment` trägt ein eingefasstes Bullauge, Nieten und Rippen. Die Außenkontur ist feiner abgestuft, die Flächen behalten die für das Spiel typischen Facetten.
+
+**Abnahme.** Unter **P → Intro Flight → Calm flight** den Vorbeiflug ansehen. **Space debris** zum Gegencheck auf 0 stellen und anschließend den Standardwert 12 wiederherstellen. Kometen und Hauptflugzeug separat beurteilen. **Final hit** zeigt den Übergang zur Schutzpose aus [[KI-PLAN-04]].

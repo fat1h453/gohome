@@ -11,6 +11,8 @@ Shader "Fernlicht/BiomeLens" {
    #pragma multi_compile __ FERN_LITE // einfache Grafik für Tablets, siehe Fernlicht.Quality.cs
    #include "UnityCG.cginc"
    sampler2D _MainTex; float4 _MainTex_TexelSize;
+   float2 _FernTurn;
+   float _FernGrade, _FernVolume;
    float4 _Biome;   // Anteile von Herbst, Wüste, Schnee, Wasser
    float4 _Body;    // Hitze, Kälte, Verletzung, Zielen
    float4 _Light;   // Tageslicht, Dämmerung, Blitz, Böe
@@ -149,10 +151,26 @@ Shader "Fernlicht/BiomeLens" {
 #endif
     if(_Biome.w*s>.01){wet=(drops(i.uv,9.0,.10)+SECOND_DROPS)*_Biome.w*s*(.25+.75*edge);uv+=wet.xy;}
     float3 c=tex2D(_MainTex,uv).rgb;
+    if(dot(_FernTurn,_FernTurn)>1e-8){
+     float2 shift=_FernTurn;
+     #if UNITY_UV_STARTS_AT_TOP
+      if(_MainTex_TexelSize.y<0)shift.y=-shift.y;
+     #endif
+     float2 pad=abs(_MainTex_TexelSize.xy)*.5;
+     float3 nearPair=tex2Dlod(_MainTex,float4(clamp(uv+.5*shift,pad,1-pad),0,0)).rgb
+                    +tex2Dlod(_MainTex,float4(clamp(uv-.5*shift,pad,1-pad),0,0)).rgb;
+     float3 farPair=tex2Dlod(_MainTex,float4(clamp(uv+shift,pad,1-pad),0,0)).rgb
+                   +tex2Dlod(_MainTex,float4(clamp(uv-shift,pad,1-pad),0,0)).rgb;
+     c=(3*c+2*nearPair+farPair)/9.0;
+    }
     // Weicher Schein heller Flächen
 #ifndef FERN_LITE
     float3 glow=0;
-    for(int k=0;k<6;k++){float a=k*1.0472+.4;glow+=max(0,tex2D(_MainTex,uv+float2(cos(a)/_Aspect,sin(a))*(.006+.006*(k%2))).rgb-.62);}
+    [unroll] for(int k=0;k<6;k++){
+     float a=k*1.0472+.4;
+     float radius=.006+.012*frac(.5*k);
+     glow+=max(0,tex2D(_MainTex,uv+float2(cos(a)/_Aspect,sin(a))*radius).rgb-.62);
+    }
     c+=glow*(.10-.06*_Biome.y)*s;
 #endif
     // Farbstimmung je Biom
@@ -163,11 +181,11 @@ Shader "Fernlicht/BiomeLens" {
     tone=lerp(tone,lerp(tone,grey.xxx,.10)*float3(.96,1.0,1.06),_Biome.z);
     tone=lerp(tone,lerp(tone,grey.xxx,.12)*float3(.93,1.0,1.04),_Biome.w);
     tone=lerp(tone,tone*float3(.98,1.03,.98),jungle);
-    c=lerp(c,tone,s);
+    c=lerp(c,tone,s*_FernGrade);
     // Lichtbahnen von oben im Dschungel, warmer Schein im Herbst
     float slant=i.uv.x*_Aspect+i.uv.y*.55;
     float shafts=pow(saturate(.5+.5*sin(slant*7.0+sin(slant*3.1+_Phase*.05)*1.7)),5.0)*smoothstep(.25,1.05,i.uv.y);
-    c+=s*_Light.x*shafts*(jungle*float3(.055,.075,.035)+_Biome.x*float3(.095,.055,.015));
+    c+=_FernVolume*s*_Light.x*shafts*(jungle*float3(.055,.075,.035)+_Biome.x*float3(.095,.055,.015));
     // Schneeschleier und Frost am Rand
     float veil=sin(i.uv.y*13.0+i.uv.x*4.0-_Phase*3.4+sin(i.uv.x*6.0+_Phase))*.5+.5;
     c+=s*_Biome.z*veil*(.02+.05*_Light.w)*float3(.8,.92,1.0)*(.3+.7*edge);

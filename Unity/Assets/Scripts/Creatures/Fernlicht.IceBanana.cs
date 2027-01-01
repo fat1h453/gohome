@@ -196,7 +196,7 @@ public sealed partial class Fernlicht
         );
     }
 
-    /// <summary>Teil von DrawCarried: Die Banane baumelt unten am Rucksack.</summary>
+    /// <summary>Die Banane folgt dem Rucksack auch beim Abnehmen.</summary>
     void DrawBananaOnPack(float swing)
     {
         if (!bananaOwned || Stowing("banana"))

@@ -44,7 +44,7 @@ Shader "Fernlicht/Painting" {
     float4 best=0;
     float least=1e9;
     for(int q=0;q<4;q++){
-     float2 way=float2(q%2==0?-1:1,q<2?-1:1);
+     float2 way=float2((q==0 || q==2)?-1:1,q<2?-1:1);
      float4 sum=0;
      float3 sq=0;
      float n=0;

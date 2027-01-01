@@ -80,9 +80,16 @@ public sealed partial class Fernlicht
     /// <summary>Prüft, ob ein Punkt samt Spielraum seitlich im Bild liegt.</summary>
     bool InView(float a, float c, float margin)
     {
+
         float ahead = Ahead(a, c),
             side = (a - cx) * Cos(ang) - (c - cz) * Sin(ang);
-        return Abs(side) < Max(0, ahead) * viewWidth + margin;
+        if (Abs(side) < Max(0, ahead) * viewWidth + margin) return true;
+        if (exposureCount==0) return false;
+        float radius=Max(1,margin);
+        Bounds column=new Bounds(new Vector3(a,cy,c),new Vector3(2*radius,50+2*radius,2*radius));
+        for(int i=0;i<exposureCount;i++)
+            if (GeometryUtility.TestPlanesAABB(exposures[i].planes,column)) return true;
+        return false;
     }
 
     /// <summary>Zeichnet alle vorgemerkten Objekte.</summary>
@@ -112,6 +119,9 @@ public sealed partial class Fernlicht
             viewCamera,
             UnityEngine.Rendering.LightProbeUsage.Off
         );
+        for (int i=0;i<exposureCount;i++)
+            Graphics.DrawMeshInstanced(batch.mesh,0,batch.material,batch.visibleAt,batch.visible,GlowBlock(batch.id),
+                UnityEngine.Rendering.ShadowCastingMode.Off,false,0,exposures[i].eye,UnityEngine.Rendering.LightProbeUsage.Off);
         batch.visible = 0;
     }
 

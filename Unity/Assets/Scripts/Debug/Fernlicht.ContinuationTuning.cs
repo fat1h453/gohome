@@ -286,7 +286,6 @@ public sealed partial class Fernlicht
         public float toyCount = 2f;
         public float vehicleGap = 4f;
         public float skidLength = 6f;
-        public float finalDistance = 12f;
         public float finalDelay = 2f;
         public float vehicleScale = 1f;
         public float benchStandX = 0f;
@@ -794,7 +793,6 @@ public sealed partial class Fernlicht
         yield return Cfg("Car Planet", nameof(Tuning.toyCount), "Toy count", "", 1f, 40f, whole: true);
         yield return Cfg("Car Planet", nameof(Tuning.vehicleGap), "Vehicle gap", "m", 1f, 15f);
         yield return Cfg("Car Planet", nameof(Tuning.skidLength), "Skid length", "m", 0f, 30f);
-        yield return Cfg("Car Planet", nameof(Tuning.finalDistance), "Final distance", "m", 4f, 40f);
         yield return Cfg("Car Planet", nameof(Tuning.finalDelay), "Final delay", "s", 0f, 10f);
         yield return Cfg("Car Planet", nameof(Tuning.vehicleScale), "Vehicle scale", "x", .5f, 2f);
         yield return Cfg("Tools XYZ", nameof(Tuning.benchStandX), "Bench stand x", "m", -5f, 5f);

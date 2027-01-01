@@ -22,7 +22,7 @@ from math import asin, atan2, cos, degrees, exp, hypot, pi, radians, sin, sqrt, 
 from pathlib import Path
 
 SKY = Path(HERE).parent / "Unity" / "Assets" / "Resources" / "SkyModels.bytes"
-EARTH_ONLY = "--earth-only" in sys.argv
+EARTH_ONLY = "--earth-only" in sys.argv or "--orbit" in sys.argv
 if not EARTH_ONLY:
     import bmesh
     import hero_forms
@@ -453,17 +453,36 @@ def capsule():
 def turbine():
     """Abgerissenes Triebwerk: offene Gondel mit Schaufelrad, Heckkonus und geknicktem Halter"""
     m = Mo("skyTurbine")
-    shell = [(-0.34, 0.200), (-0.10, 0.285), (0.20, 0.300), (0.36, 0.290), (0.40, 0.265), (0.36, 0.240), (0.20, 0.235)]
-    m.loft([[(r * cos(tau * i / 18), r * sin(tau * i / 18), z) for i in range(18)] for z, r in shell], by_ring([SOOT, CREAM, CREAM, RUST, STEEL, STEEL, DARK]), (0, 0))
-    m.lathe((0, 0, 0), (0, 0, 1), [(-0.30, 0.198), (-0.28, 0.215), (0.16, 0.232), (0.17, 0.001)], SOOT, 18)
-    m.lathe((0, 0, 0), (0, 0, 1), [(-0.50, 0.006), (-0.42, 0.055), (-0.28, 0.110), (-0.27, 0.110)], GREY, 12)
-    m.lathe((0, 0, 0), (0, 0, 1), [(-0.315, 0.180), (-0.300, 0.190)], FIRE, 14)
-    m.lathe((0, 0, 0), (0, 0, 1), [(0.18, 0.075), (0.27, 0.060), (0.34, 0.004)], by_ring([TEAL, BRASS, CREAM]), 10)
-    for i in range(12):
-        a = RZ(tau * i / 12)
-        old, m.m = m.m, a
-        m.loft([[(-0.022, 0.06, 0.20), (0.022, 0.06, 0.235), (0.018, 0.06, 0.225)], [(-0.045, 0.232, 0.195), (0.040, 0.232, 0.250), (0.034, 0.232, 0.238)]], STEEL)
-        m.m = old
+    # Gerollte Einlauflippe, Mantel, Innenkanal und versetzte Fanschaufeln.
+    axis = (0,0,1)
+    def spin(profile, colours, segments=48):
+        m.lathe((0,0,0),axis,profile,by_ring(colours),segments)
+    porcelain = (242,245,249)
+    spin([(-.35,.192),(-.32,.21),(-.29,.223),(-.26,.235),(-.22,.25),
+          (-.13,.278),(-.02,.296),(.1,.304),(.21,.306),(.23,.306),
+          (.32,.301),(.36,.295),(.381,.286),(.39,.267),(.385,.253),
+          (.365,.242),(.31,.237),(.18,.234),(.15,.228),(.14,.004)],
+         [DARK,STEEL,DARK,TEAL,TEAL,porcelain,porcelain,porcelain,porcelain,
+          RUST,RUST,STEEL,porcelain,STEEL,GREY,DARK,GREY,DARK,SOOT,SOOT])
+    spin([(-.49,.008),(-.45,.055),(-.39,.097),(-.35,.121),(-.348,.18),
+          (-.37,.19),(-.34,.197)], [STEEL,GREY,DARK,SOOT,FIRE,BRASS,STEEL])
+    spin([(.155,.077),(.214,.073),(.26,.061),(.302,.034),(.312,.009)],
+         [DARK,TEAL,BRASS,STEEL,CREAM],32)
+    for z,r in [(-.185,.264),(.09,.305)]:
+        m.torus((0,0,z),axis,r,.0065,STEEL,48,6)
+    for i in range(18):
+        rings=[]
+        for j in range(6):
+            u=j/5
+            a=tau*i/18+.38*u*u
+            r=.055+.179*u
+            w=.012+.025*u
+            rings.append([((r+y)*cos(a)-x*sin(a),(r+y)*sin(a)+x*cos(a),.215+x*(1.1-.55*u))
+                          for x,y in [(-w,0),(0,.007),(w,0),(0,-.004)]])
+        m.loft(rings,lambda j,k,p: [STEEL,GREY,DARK,SOOT][k])
+    for i in range(10):
+        a=tau*i/10
+        m.tube([(r*cos(a),r*sin(a),z) for z,r in [(-.18,.265),(-.12,.283),(-.02,.297),(.09,.305)]],.003,DARK,5)
     plate(m, [(0.27, 0.16), (0.42, 0.06), (0.40, 0.00), (0.47, -0.05), (0.41, -0.10), (0.43, -0.17), (0.25, -0.16)], 0.045, TEAL)
     m.tube([(0.01, 0.40, -0.02), (0.03, 0.47, -0.04), (0.10, 0.50, -0.09)], 0.010, BRASS, 5)
     m.tube([(-0.01, 0.40, -0.12), (-0.05, 0.46, -0.16), (-0.05, 0.52, -0.23)], 0.008, RUST, 5)
@@ -474,8 +493,8 @@ def fragment():
     """Gewoelbtes Stueck Bordwand mit gezacktem Rand, Spanten und abgerissenem Rohr"""
     m = Mo("skyFragment")
     rnd = random.Random(5)
-    n = 22
-    edge = [(0.80 + 0.20 * (i % 2) - 0.26 * rnd.random()) for i in range(n)]
+    n = 48
+    edge = [(0.95 - .16*rnd.random() - (.12 if i%7==0 else 0)) for i in range(n)]
 
     def at(x, z, lift):
         bend = 1.9 * x
@@ -484,9 +503,9 @@ def fragment():
 
     for lift, outer in ((0.012, 1), (-0.012, 0)):
         rings = []
-        for q in (1, 0.72, 0.38, 0.02):
+        for q in (1,.95,.90,.82,.74,.66,.58,.50,.42,.34,.26,.18,.10,.03):
             rings.append([at(0.36 * q * e * sin(tau * i / n), 0.52 * q * e * cos(tau * i / n), lift) for i, e in enumerate(edge)])
-        paint = (lambda ring, i, p: SOOT if ring == 0 else RUST if -0.10 < p[2] < 0.06 else CREAM) if outer else GREY
+        paint = (lambda ring, i, p: SOOT if ring == 0 else RUST if -0.10 < p[2] < 0.06 else (237,241,247)) if outer else GREY
         m.loft(rings, paint, (0, 1))
     rim = [[at(0.36 * e * sin(tau * i / n), 0.52 * e * cos(tau * i / n), lift) for i, e in enumerate(edge)] for lift in (0.012, -0.012)]
     m.loft(rim, STEEL, (0, 0))
@@ -495,8 +514,19 @@ def fragment():
     m.tube([at(-0.10, -0.30, -0.05), at(-0.10, 0.10, -0.05), at(-0.12, 0.34, -0.09), at(-0.20, 0.50, -0.16)], 0.018, TEAL, 6)
     m.tube([at(0.12, -0.36, -0.05), at(0.12, 0.16, -0.05), at(0.10, 0.28, -0.12)], 0.012, RUST, 5)
     ball(m, at(0.10, 0.28, -0.12), 0.028, FIRE)
-    window = [[at(0.13 + q * 0.055 * sin(tau * i / 8), 0.20 + q * 0.055 * cos(tau * i / 8), h) for i in range(8)] for q, h in ((1.35, 0.010), (1.25, 0.022), (0.85, 0.022), (0.80, 0.016))]
-    m.loft(window, by_ring([BRASS, BRASS, SOOT, SOOT]))
+    # Bullauge mit gewölbter Scheibe, Dichtung und versenkten Fassungen.
+    window = [[at(.095+q*sin(tau*i/32),.157+q*cos(tau*i/32),h)
+               for i in range(32)] for q,h in ((.108,.008),(.102,.025),(.094,.034),
+               (.081,.034),(.076,.024),(.071,.027),(.046,.039),(.01,.044))]
+    m.loft(window,by_ring([DARK,STEEL,BRASS,BRASS,SOOT,TEAL,(60,149,183),(160,224,239)]))
+    for k in range(10):
+        a=tau*k/10
+        m.ell(at(.095+.089*sin(a),.157+.089*cos(a),.035),(.006,)*3,STEEL,8,5)
+    for z in (-.194,-.155):
+        m.tube([at(-.24+.02*i,z,.014) for i in range(25)],.005,STEEL,6)
+    for i in range(7):
+        x=-.203+i*.031
+        m.tube([at(x,z,.015) for z in (.078,.12,.17,.21)],.009,DARK,6)
     return m
 
 
@@ -611,6 +641,56 @@ def replace_shells(shells):
         raise ValueError("Unvollstaendige SkyModels.bytes")
     SKY.write_bytes(out)
 
+
+def orbit():
+    """Zusatzmodelle und RGB-Karte ohne Blender mit python Blender/build_sky.py --orbit."""
+    import struct
+    pack = struct.pack
+    models = {}
+    for kind in ("mars", "venus", "moon", "saturn", "comet"):
+        points, faces = icosphere(7 if kind == "comet" else 14, True)
+        vertices = []
+        for p in points:
+            x, y, z = p
+            n = ripple(p, 5) + .32 * ripple(p, 19)
+            u = max(0, min(1, .52 + n))
+            if kind == "mars":
+                c = mx((99, 34, 20), (244, 125, 62), u) if abs(y)<.94 else (245,223,191)
+            elif kind == "venus":
+                c = mx((185,107,39), (255,246,191), .5+.5*sin(25*y+4*n))
+            elif kind == "saturn":
+                c = mx((172,114,70), (255,237,182), .55+.3*sin(38*y+n)+.14*sin(82*y))
+            else:
+                c = mx((58,64,78), (223,230,232), u)
+                if kind == "comet":
+                    p = (x*(1+.18*n), y*.78, z*1.35)
+            vertices.append((p,c))
+        models[kind] = vertices, faces
+    vertices, faces = [], []
+    for r,w,c in [(1.26,.17,(180,147,98)),(1.44,.32,(244,212,159)),(1.84,.12,(209,191,164)),(2,.035,(230,212,183))]:
+        for j in range(97):
+            a = tau*j/96
+            i = len(vertices)
+            vertices.extend([((cos(a)*d,0,sin(a)*d),c) for d in (r,r+w)])
+            if j:
+                faces.extend([(i-2,i-1,i),(i,i-1,i+1),(i,i-1,i-2),(i+1,i-1,i)])
+    models["saturnRings"] = vertices,faces
+    with SKY.with_name("Orbit.bytes").open("wb") as out:
+        out.write(pack("<i",len(models)))
+        for key,(verts,faces) in models.items():
+            out.write(pack("<16sii",key.encode(),len(verts),len(faces)*3))
+            for p,c in verts:
+                out.write(pack("<3f4B",*p,*map(round,c),255))
+            for f in faces:
+                out.write(pack("<3i",*f))
+    from build_planet_atlases import paint
+    paint(True)
+    paint(False)
+
+
+if "--orbit" in sys.argv:
+    orbit()
+    sys.exit(0)
 
 shells = {"earth": earth(), "earthClouds": clouds()}
 if EARTH_ONLY:

@@ -20,7 +20,7 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.richFrom), "Rich city area begins", "m", -100, 200);
     }
 
-    bool InRichTown => InYard && bike == Bike.City && HeroPoint.z - CarFloor.z - CityZ >= cfg.richFrom;
+    bool InRichTown => InYard && barrierBroken && bike == Bike.City && HeroPoint.z - CarFloor.z - CityZ >= cfg.richFrom;
 
     /// <summary>
     /// Acht Takte mit 104 Schlägen je Minute: wandernder Bass, weiche Septakkorde, gezupfte Melodie und Besen. Alle Töne

@@ -6,7 +6,7 @@ using UnityEngine;
 // Regler: Debug-Seiten "Yard Wake" und "Yard Play".
 public sealed partial class Fernlicht
 {
-    /// <summary>Das Schlussbild ist die Aufstehszene, sonst die frühere Kamerafahrt.</summary>
+    /// <summary>Das Schlussbild ist die Aufstehszene, sonst bleibt die Bergung im Schlussbild stehen.</summary>
     bool WakeScene => courtScene == FinalScene && cfg.yardOpen > .5f;
 
     /// <summary>Der Schreck ist vorbei: keine aufgerissenen Augen mehr.</summary>
@@ -155,20 +155,6 @@ public sealed partial class Fernlicht
             OpenYard();
     }
 
-    /// <summary>Kamera der Aufstehszene: Sie wandert um beide herum, bis sie ihnen ins Gesicht sieht.</summary>
-    (Vector3 focus, Vector3 offset) WakeShot()
-    {
-        var last = RescueShot(BeatEnd);
-        float q = Smooth01(Between(courtClock, .3f * cfg.wakeRest, cfg.wakeRest + cfg.wakeRise));
-        Vector3 middle = .5f * (WakePose(0).at + WakePose(1).at);
-        middle.y = CarFloor.y + 1.3f;
-        float far = 5.4f * cfg.wakeView,
-            // von schräg hinten über die freie Seite nach vorn, als Bogen statt quer durch die Figuren
-            angle = Lerp(135, 180 + 26, q) * Mathf.Deg2Rad;
-        Vector3 orbit = new Vector3(Sin(angle) * far, Lerp(1, .55f, q), Cos(angle) * far);
-        return (Vector3.Lerp(last.focus, middle, q), Vector3.Lerp(last.offset, orbit, Sat(q * 3)));
-    }
-
     // ---------------------------------------------------------------- Freigabe
 
     Vector3 friendAt;
@@ -182,7 +168,7 @@ public sealed partial class Fernlicht
     void OpenYard()
     {
         PoseRescue();
-        var shot = WakeShot();
+        Vector3 startOffset = CellOffset;
         Vector3 me = WakePose(0).at,
             friend = WakePose(1).at;
         courtScene = 0;
@@ -190,10 +176,10 @@ public sealed partial class Fernlicht
         (x, y, z) = (me.x, CarFloor.y, me.z);
         (friendAt, friendDir, friendPace, friendWalks) = (new Vector3(friend.x, CarFloor.y, friend.z), WakeFace(1) * Mathf.Deg2Rad, 0, false);
         friendTrail.Clear();
-        ResetBike();
+        if (bike != Bike.Rusty || bikeAt != BikeHome) ResetBike();
         dir = WakeFace(0) * Mathf.Deg2Rad;
         // Die Spielkamera beginnt auf der Seite, von der die Aufstehszene zuletzt schaute
-        yaw = Atan2(-shot.offset.x, -shot.offset.z);
+        yaw = Atan2(-startOffset.x, -startOffset.z);
         pitch = .12f;
         u = v = w = walkRate = 0;
         grounded = true;
@@ -209,7 +195,7 @@ public sealed partial class Fernlicht
         bodyX = -99999; // Haltung neu aufsetzen, statt sie aus der Zelle herüberzuziehen
         invul = Max(invul, 1);
         yardClock = 0;
-        parkedFor = 0;
+        yardInputAt = -1;
         ParkVehicles();
     }
 
@@ -271,8 +257,10 @@ public sealed partial class Fernlicht
     {
         (float seat, float pace, float stride, float gun) = (hostSeat, hostPace, hostStride, guardBlend);
         (hostSeat, hostPace, hostStride, guardBlend) = (friendSeat, friendPace, friendStride, 0);
+        wetActor = LocalShower;
         friendFree = true;
         DrawInuit(friendAt.x, friendAt.y, friendAt.z, friendDir);
+        wetActor = false;
         friendFree = false;
         (hostSeat, hostPace, hostStride, guardBlend) = (seat, pace, stride, gun);
     }

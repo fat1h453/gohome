@@ -11,7 +11,7 @@ public sealed partial class Fernlicht
         HeliHub = new Vector3(0, 2.72f, -.1f);
 
     float wheelAngle;
-    MaterialPropertyBlock irisBlock,
+    MaterialPropertyBlock lacquerBlock, irisBlock,
         ringBlock;
 
     // ---------------------------------------------------------------- Motorrad
@@ -32,6 +32,12 @@ public sealed partial class Fernlicht
     /// <summary>Iris und Ringkratzer bekommen ihre Farbe je Zeichenaufruf.</summary>
     MaterialPropertyBlock PlanetBlock(string id)
     {
+        if (id is "bikeBody" or "bikeBody~" or "bikeSteer")
+        {
+            lacquerBlock ??= new MaterialPropertyBlock();
+            lacquerBlock.SetFloat("_BikeFinish",BikeColour);
+            return lacquerBlock;
+        }
         if (id == "bikeIris")
         {
             irisBlock ??= new MaterialPropertyBlock();
@@ -55,7 +61,7 @@ public sealed partial class Fernlicht
     void Dirt(string id, Matrix4x4 at)
     {
         int part = Mathf.RoundToInt(Sat(cfg.dirtStrength) * 10);
-        if (bikeWashed && showClock < 0 || part <= 0 || !meshes.TryGetValue(id, out Mesh whole))
+        if (bikeWashed || part <= 0 || !meshes.TryGetValue(id, out Mesh whole))
             return;
         if (part < 10)
         {
@@ -78,7 +84,8 @@ public sealed partial class Fernlicht
     {
         float size = cfg.vehicleScale;
         Vector4 at = body.GetColumn(3);
-        if (Dist(at.x - cx, at.z - cz) > cfg.carDetail && meshes.ContainsKey("bikeBody~"))
+        VehicleBox("bikeBody",898,(Vector3)at,body.rotation,size);
+        if (!photoPending && Dist(at.x - cx, at.z - cz) > cfg.carDetail && meshes.ContainsKey("bikeBody~"))
         {
             Piece("bikeBody~", body);
             return;
@@ -112,6 +119,12 @@ public sealed partial class Fernlicht
             aim = steer.inverse.MultiplyPoint3x4(look) - place;
         float side = Mathf.Clamp(Mathf.Atan2(aim.x, Max(.1f, aim.z)) * Mathf.Rad2Deg, -34, 34),
             high = Mathf.Clamp(Mathf.Atan2(aim.y, Max(.4f, Dist(aim.x, aim.z))) * Mathf.Rad2Deg, -22, 26);
+        if(Mounted && bike==Bike.City && mirrorWeight>0)
+        {
+            Vector3 local=steer.inverse.MultiplyPoint3x4(mirrorFixation)-place;
+            side=Lerp(side,Mathf.Clamp(Atan2(local.x,local.z)*Mathf.Rad2Deg,-82,82),mirrorWeight);
+            high=Lerp(high,Mathf.Clamp(Atan2(local.y,Dist(local.x,local.z))*Mathf.Rad2Deg,-48,48),mirrorWeight);
+        }
         Matrix4x4 ball = steer * Matrix4x4.TRS(place, Quaternion.Euler(-high, side, 0), Vector3.one * eyes);
         Piece("bikeEyeball", ball);
         Piece("bikeIris", ball);
@@ -170,21 +183,21 @@ public sealed partial class Fernlicht
         {
             int side = i % 2 == 0 ? -1 : 1;
             float slot = side * (1.6f + 2.9f * (i / 2)),
-                a = slot + side * 26 * (1 - come),
+                a = slot + side * (26 * (1 - come)+2.5f*Passage),
                 row = i / 2 == 1 ? 5.6f : 6.8f;
             Vector3 at = floor + CitySpot(a, row);
-            // Suchend: Der Blick schwenkt hin und her
-            Vector3 look = at + new Vector3(8 * Sin(clock * 1.3f + i * 2), .5f + Sin(clock * .9f + i), side * 6);
+            Vector3 look=Vector3.Lerp(floor+bikeAt+Vector3.up,at+new Vector3(side*7,4,6),
+                Smooth01(Sat((Mathf.Repeat(clock+i,6)-1)*2)));
             DrawLiveCar(i % 3 == 2 ? "policeVan" : "policeCar", at, come < 1 ? -90 * side : side * (35 + 8 * Sin(clock * .5f + i)), .1f, 300 + i, look);
             float beat = flashes ? Sat(Sin(clock * 11 + i * 3.14159f)) : .5f;
             DrawGlow(at + Vector3.up * ((i % 3 == 2 ? 2.55f : 1.72f) * cfg.vehicleScale), 2.2f, cfg.blueLight * (.2f + .8f * beat), new Color(.2f, .4f, 1));
         }
         for (int i = -2; i <= 2; i++)
         {
-            CityPiece("barricade", floor, 3.2f * i, 8.6f, 0, 0, come);
-            CityPiece("barricade", floor, 3.2f * i, -7.5f, 0, 0, come);
+            CityPiece("barricade", floor, 3.2f * i, 8.6f, -2*Passage, 0, come);
+            CityPiece("barricade", floor, 3.2f * i, -7.5f, -2*Passage, 0, come);
         }
-        ExtraPiece("policeTape", floor + CitySpot(-8, 8.9f, 1), Quaternion.identity, new Vector3(16 * come, 1, 1) * CityScale);
+        ExtraPiece("policeTape", floor + CitySpot(-8, 8.9f, 1-2*Passage), Quaternion.identity, new Vector3(16 * come, 1, 1) * CityScale);
         for (int s = -1; s <= 1; s += 2)
             DrawLiveCar("policeVan", floor + CitySpot(3.4f * s, -10.5f), 90 * s, .1f, 320 + s, floor + CitySpot(12 * Sin(clock), -20, 1));
     }
@@ -254,7 +267,7 @@ public sealed partial class Fernlicht
 
     static Vector2 VillaSpot(int i) => i == 0 ? new Vector2(-10, 216) : i == 1 ? new Vector2(-10, 236) : new Vector2(6, 232);
 
-    static Vector2 HeliSpot(int i) => new Vector2(23, 242 + 22 * i);
+    static Vector2 HeliSpot(int i) => new Vector2(23, 248 + 22 * i);
 
     float HeliHigh(int i)
     {
@@ -337,28 +350,30 @@ public sealed partial class Fernlicht
         }
     }
 
-    void DrawWaiter(Vector3 floor)
+    void WaiterPose(Vector3 floor,out Vector3 at,out float turn)
     {
-        Vector3 at;
-        float turn;
-        Vector3 bikeWorld = floor + bikeAt + Vector3.up;
         if (showClock >= 0)
         {
-            // Er rollt vor das Motorrad und hält den Spiegel
-            Quaternion way = Quaternion.Euler(0, BikeYaw, 0);
-            float come = Smooth01(Sat(showClock / 1.2f));
-            at = floor + bikeAt + way * new Vector3((1 - come) * 6, 0, 3.8f * CityScale);
-            turn = BikeYaw + 180;
+            // Der Griff liegt im weißen Handschuh. Der Wagen bleibt rechts neben dem Spiegel sichtbar.
+            turn = 142;
+            Vector3 anchor=WashGlass-Quaternion.Euler(0,turn,0)*MirrorAt*cfg.vehicleScale;
+            anchor.y=floor.y;
+            at=anchor-Quaternion.Euler(0,turn,0)*Vector3.forward*(3*(1-Smooth01(Sat(showClock/1.1f))));
         }
         else
         {
             at = floor + CitySpot(WaiterSpot.x, WaiterSpot.y);
             turn = 180;
         }
+    }
+
+    void DrawWaiter(Vector3 floor)
+    {
+        WaiterPose(floor,out Vector3 at,out float turn);
+        Vector3 bikeWorld = floor + bikeAt + Vector3.up;
         Matrix4x4 body = DrawLiveCar("waiterCar", at, turn, .8f, 330, bikeWorld);
-        Piece("waiterMirror", body * Matrix4x4.Translate(MirrorAt));
-        if (showClock >= 0)
-            DrawGlow(body.MultiplyPoint3x4(MirrorAt + Vector3.forward * .2f), 1.2f, .25f + (mild ? 0 : .2f * Sin(clock * 4)), new Color(.85f, .93f, 1));
+        WaiterGlass(body, out Vector3 centre, out Quaternion orientation, out Vector3 scale);
+        ExtraPiece("waiterMirror",centre,orientation,scale);
     }
 
     void DrawAttractions(Vector3 floor)
@@ -403,8 +418,9 @@ public sealed partial class Fernlicht
         float high = CabinHigh;
         CityPiece("liftShaft", floor, ShaftSpot.x, ShaftSpot.y, 0, 0);
         CityPiece("liftCabin", floor, ShaftSpot.x, ShaftSpot.y, high + .02f, 0);
-        CityPiece("skyDeck", floor, ShaftSpot.x, 206, DeckHigh, 0);
+        CityPiece("galaDeck", floor, ShaftSpot.x, 216, DeckHigh, 0);
         CityPiece("signLiftClean", floor, ShaftSpot.x - 4.4f, RopeSpot.y, 0, 180, 1.2f);
+        DrawClub(floor);
         DrawBouncer(floor);
     }
 
@@ -434,6 +450,8 @@ public sealed partial class Fernlicht
 
     void DrawAirfield(Vector3 floor)
     {
+        CityPiece("airportFence",floor,-24,194,0,0);
+        CityPiece("padFence",floor,23,241,0,0);
         // Boden hinter der Stadt, bündig mit der Straße (sie endet bei z = 200)
         if (meshes.TryGetValue("motorLand", out Mesh land))
             for (int i = 0; i < 2; i++)
@@ -441,7 +459,10 @@ public sealed partial class Fernlicht
         for (int i = 0; i < 9; i++)
             CityPiece("runwayStrip", floor, -24, 196 + 12 * i, .02f, 0);
         for (int i = 0; i < Villas; i++)
+        {
             CityPiece("villaGarage", floor, VillaSpot(i).x, VillaSpot(i).y, 0, 180);
+            Residents("villaGarage",100+i,floor+CitySpot(VillaSpot(i).x,VillaSpot(i).y),180,CityScale,CityScale);
+        }
         if (cfg.airDensity > 0)
         {
             var (plane, height, turn) = Airliner();

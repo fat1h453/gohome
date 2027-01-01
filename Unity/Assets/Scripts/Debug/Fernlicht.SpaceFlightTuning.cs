@@ -5,6 +5,48 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
+        public float earthStartLift = 1.5f;
+        public float crownMargin = 1.3f;
+        public float burstPower = 2f;
+        public float burstGain = 0.9f;
+        public float burstSpin = 1f;
+        public float burstParts = 11f;
+        public float atlasLevel = 2f;
+        public float orbitSharp = 0.65f;
+        public float earthDetail = 1f;
+        public float orbitSeed = 0f;
+        public float orbitSize = 1f;
+        public float starDensity = 1.55f;
+        public float saturnCount = 1f;
+        public float marsCount = 1f;
+        public float venusCount = 1f;
+        public float moonCount = 4f;
+        public float orbitPlanetCount = 6f;
+        public float cometCount = 5f;
+        public float junkCount = 12f;
+        public float alarmGain = 0.58f;
+        public float sosGain = 0.6f;
+        public float signalGap = 3.3f;
+        public float gateFade = 2.5f;
+        public float bikeRain = 1f;
+        public float localRain = 1f;
+        public float localGrey = 0.88f;
+        public float localRadius = 0.78f;
+        public float localDrops = 65f;
+        public float localVolume = 0.23f;
+        public float quietDrakeDistance = 16f;
+        public float quietDrakeHeight = 5f;
+        public float quietDrakeFollow = 4f;
+        public float quietDrakeBlend = 1.3f;
+        public float quietDrakeAmbience = 0.8f;
+        public float quietBoostDistance = 13f;
+        public float quietBoostHeight = 4f;
+        public float quietBoostAmbience = 0.8f;
+        public float quietStarsAmbience = 0.8f;
+        public float quietDropAmbience = 0.8f;
+        public float quietSkidAmbience = 0.8f;
+        public float quietCraneAmbience = 0.8f;
+        public float quietWakeAmbience = 0.8f;
         public float introClimb = 7.6f;
         public float introCalm = 12;
         public float introBattle = 20;
@@ -37,6 +79,48 @@ public sealed partial class Fernlicht
 
     IEnumerable<Tool> SpaceFlightTools()
     {
+        yield return Cfg("Robot Crash", nameof(Tuning.earthStartLift), "Earth camera starting lift", "m", 0f, 12f);
+        yield return Cfg("Robot Crash", nameof(Tuning.crownMargin), "Canopy clearance", "m", 0f, 8f);
+        yield return Cfg("Robot Crash", nameof(Tuning.burstPower), "Explosion size", "x", 0f, 5f);
+        yield return Cfg("Robot Crash", nameof(Tuning.burstGain), "Explosion volume", "x", 0f, 2f);
+        yield return Cfg("Robot Crash", nameof(Tuning.burstSpin), "Debris rotation", "x", 0f, 4f);
+        yield return Cfg("Robot Crash", nameof(Tuning.burstParts), "Flying parts", "", 6f, 33f, whole: true);
+        yield return Cfg("Intro Flight", nameof(Tuning.atlasLevel), "Atlas width: 0=1024, 1=2048, 2=4096", "", 0f, 2f, whole: true);
+        yield return Cfg("Intro Flight", nameof(Tuning.orbitSharp), "Planet sharpness", "x", 0f, 2f);
+        yield return Cfg("Intro Flight", nameof(Tuning.earthDetail), "Earth surface detail", "x", 0f, 1f);
+        yield return Cfg("Intro Flight", nameof(Tuning.orbitSeed), "Space seed (0 = random)", "", 0f, 65535f, whole: true);
+        yield return Cfg("Intro Flight", nameof(Tuning.orbitSize), "Object size", "x", 0f, 2f);
+        yield return Cfg("Intro Flight", nameof(Tuning.starDensity), "Star density", "x", 0f, 4f);
+        yield return Cfg("Intro Flight", nameof(Tuning.saturnCount), "Saturn", "", 0f, 4f, whole: true);
+        yield return Cfg("Intro Flight", nameof(Tuning.marsCount), "Mars", "", 0f, 4f, whole: true);
+        yield return Cfg("Intro Flight", nameof(Tuning.venusCount), "Venus", "", 0f, 4f, whole: true);
+        yield return Cfg("Intro Flight", nameof(Tuning.moonCount), "Moons", "", 0f, 25f, whole: true);
+        yield return Cfg("Intro Flight", nameof(Tuning.orbitPlanetCount), "Other planets", "", 0f, 25f, whole: true);
+        yield return Cfg("Intro Flight", nameof(Tuning.cometCount), "Comets", "", 0f, 25f, whole: true);
+        yield return Cfg("Intro Flight", nameof(Tuning.junkCount), "Space debris", "", 0f, 25f, whole: true);
+        yield return Cfg("Intro Sound", nameof(Tuning.alarmGain), "Robot alarm", "x", 0f, 1f);
+        yield return Cfg("Intro Sound", nameof(Tuning.sosGain), "Robot SOS", "x", 0f, 1f);
+        yield return Cfg("Intro Sound", nameof(Tuning.signalGap), "Time between signals", "s", 2.2f, 12f);
+        yield return Cfg("Yard Play", nameof(Tuning.gateFade), "Gate: weather, colour and music blend", "s", 0.1f, 10f);
+        yield return Cfg("Yard Play", nameof(Tuning.bikeRain), "City rain on motorcycle", "", 0f, 1f, whole: true);
+        yield return Cfg("Yard Play", nameof(Tuning.localRain), "Rain follows the three travellers", "", 0f, 1f, whole: true);
+        yield return Cfg("Yard Play", nameof(Tuning.localGrey), "Traveller grading", "x", 0f, 1f);
+        yield return Cfg("Yard Play", nameof(Tuning.localRadius), "Rain radius", "m", 0.3f, 1.8f);
+        yield return Cfg("Yard Play", nameof(Tuning.localDrops), "Drops per traveller", "", 0f, 220f, whole: true);
+        yield return Cfg("Yard Play", nameof(Tuning.localVolume), "Local rain volume", "x", 0f, 1f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietDrakeDistance), "Dragon rescue distance", "m", 7f, 34f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietDrakeHeight), "Dragon rescue height", "m", 1f, 14f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietDrakeFollow), "Dragon rescue follow", "/s", 1f, 12f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietDrakeBlend), "Dragon rescue blend", "s", 0.05f, 5f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietDrakeAmbience), "Dragon rescue ambience", "x", 0f, 2f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietBoostDistance), "Cell to yard distance", "m", 7f, 34f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietBoostHeight), "Cell to yard height", "m", 1f, 14f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietBoostAmbience), "Cell launch ambience", "x", 0f, 2f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietStarsAmbience), "Journey ambience", "x", 0f, 2f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietDropAmbience), "Descent ambience", "x", 0f, 2f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietSkidAmbience), "Impact ambience", "x", 0f, 2f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietCraneAmbience), "Crane rescue ambience", "x", 0f, 2f);
+        yield return Cfg("Quiet shots", nameof(Tuning.quietWakeAmbience), "Wake ambience", "x", 0f, 2f);
         const string flight = "Intro Flight",
             battle = "Intro Battle",
             sound = "Intro Sound";

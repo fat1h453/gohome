@@ -48,6 +48,8 @@ public sealed partial class Fernlicht
             new[]
             {
                 "Highway",
+                "City Photos",
+                "Sky Party",
                 "City Look",
                 "City Sounds",
                 "City Radio",
@@ -179,6 +181,7 @@ public sealed partial class Fernlicht
                 "Intro Flight",
                 "Intro Battle",
                 "Intro Sound",
+                "Quiet shots",
                 "Cell Flight",
                 "Cell Tumble",
                 "Cell Physics",

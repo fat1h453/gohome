@@ -11,6 +11,19 @@ ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 
 Stand 01.01.2027. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan ist die Übersicht. Die Aufträge stehen in [[KI-PLAN-01]] bis [[KI-PLAN-09]].
 
+## Ergänzungen zum Stand vom 01.01.2027
+
+| Thema | Zuständiger Plan | Prüfschritt |
+|---|---|---|
+| Erweiterte Grafik | [[KI-PLAN-01]] | Sieben Schalter einzeln testen und nach Neustart kontrollieren |
+| Flugzeug, Rücken- und Fußdüsen | [[KI-PLAN-03]] | Übergang von Start über Reiseflug bis zum Ausfall ansehen |
+| Selbstopfer und Bruchlandung | [[KI-PLAN-04]] und [[KI-PLAN-06]] | Abwehr, Einschlag, Landung und Ton zusammen prüfen |
+| Helle Trümmer im All | [[KI-PLAN-05]] | Triebwerk und Rumpfstück beim Vorbeiflug vergleichen |
+| Stadtspiegel und Waschstraße | [[KI-PLAN-08]] | Vergleichsbild auch bei ausgeschalteten Spiegelungen prüfen |
+| Laufende Dachparty | [[KI-PLAN-09]] | Unter dem Deck warten, auf- und abfahren, erneut einsteigen |
+
+Die Nachträge präzisieren die ursprünglichen Aufträge. Die Abnahme in Unity bleibt offen. Einstellungen stehen in [[Debugmenu]], Prüfgrenzen in [[BUGFIXES]].
+
 ## Ausführung
 
 - Logik und Abläufe: Sonnet (Sonnet 5.6)

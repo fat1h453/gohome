@@ -154,3 +154,7 @@ Run FernGear.CheckPlanAlone, FernGear.CheckCapsuleAlone,
 FernGear.CheckCellAlone, FernGear.CheckGaitAlone,
 FernGear.CheckRescueAlone and FernGear.CheckVoyageAlone in separate
 batchmode editor sessions. See [[ENTWICKLER]] for the other checks.
+
+## Update 08–09 · 1 January 2027
+
+Open **Pause → Graphics → Advanced graphics** for eight settings saved on this device. See [[Debugmenu]] for defaults and [[BUGFIXES]] for checks still pending. [[BESTAND]] covers the rooftop party, the robot shielding the passenger and the landing of the save arm and terminal. [[ENTWICKLER]] maps the changes to the shaders, Blender generators and Unity scripts.

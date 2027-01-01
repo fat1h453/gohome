@@ -2,23 +2,96 @@ using UnityEngine;
 
 public sealed partial class Fernlicht
 {
+    int QuietScene => story == StoryFlight || story == StoryToss ? 0
+        : courtScene >= LaunchScene ? courtScene - LaunchScene + 1 : -1;
+
+    float QuietGain => QuietScene switch
+    {
+        0 => cfg.quietDrakeAmbience,
+        1 => cfg.quietBoostAmbience,
+        2 => cfg.quietStarsAmbience,
+        3 => cfg.quietDropAmbience,
+        4 => cfg.quietSkidAmbience,
+        5 => cfg.quietCraneAmbience,
+        6 => cfg.quietWakeAmbience,
+        _ => InYard && previousQuiet == 6 ? Lerp(cfg.quietWakeAmbience, 1, YardControl) : 1
+    };
+
+    int previousQuiet = -1;
+    float quietClock, quietAge, yardInputAt;
+    Vector3 quietOffset, quietFocus;
+    float YardControl => yardInputAt < 0 ? 0 : cfg.yardBlend <= 0 ? 1 :
+        Smooth01(Sat((yardClock - yardInputAt) / cfg.yardBlend));
+
+    Vector3 CellOffset => new Vector3(-.44f, 0, -.9f).normalized * Max(cfg.quietBoostDistance, PodScale * 3)
+        + Vector3.up * cfg.quietBoostHeight;
+
+    void QuietCamera(int index)
+    {
+        if (index == 0)
+        {
+            float dt = Mathf.Clamp(clock - quietClock, 0, .1f);
+            quietClock = clock;
+            Vector3 focus = HeroPoint + Vector3.up;
+            float distance = Max(cfg.quietDrakeDistance, 8);
+            Vector3 goal = Rotation(dragonDir, 0, 0) * new Vector3(.65f, 0, -.76f).normalized * distance
+                + Vector3.up * cfg.quietDrakeHeight;
+            if (previousQuiet != 0)
+                (quietAge, quietFocus, quietOffset) = (0, focus, goal);
+            quietAge += dt;
+            float rate = 1 - Mathf.Exp(-dt * cfg.quietDrakeFollow * (mild ? .65f : 1));
+            quietFocus = focus + Vector3.ClampMagnitude(Vector3.Lerp(quietFocus, focus, rate) - focus, distance * .12f);
+            quietOffset = Vector3.Lerp(quietOffset, goal, rate * Smooth01(Sat(quietAge / cfg.quietDrakeBlend)));
+            quietOffset = quietOffset.normalized * Max(quietOffset.magnitude, distance * .8f);
+        }
+        else
+        {
+            // Ein gemeinsamer Blickwinkel ohne Nachlauf, auch beim Wechsel der Weltkoordinaten.
+            quietOffset = CellOffset;
+            quietFocus = podCentre;
+            if (courtScene >= DescentScene)
+            {
+                // Krater und Ausstieg gemeinsam im Bild halten. Beim Aufprall steht die
+                // Kamera bereits still und folgt weder dem Hüpfen noch dem Kran.
+                quietFocus = Vector3.Lerp(LandingSpot, HangSpot, .55f);
+                if (courtScene == DescentScene)
+                    quietFocus += podCentre - DescentPoint(1);
+            }
+        }
+        previousQuiet = index;
+        Vector3 eye = quietFocus + quietOffset;
+        (cx, cy, cz) = (eye.x, eye.y, eye.z);
+        LookAt(quietFocus.x, quietFocus.y, quietFocus.z);
+        roll = 0;
+        fov = index == 0 ? 56 : cfg.baseFov;
+    }
+
     void VoyageCamera()
     {
         if (characterEditorOpen) return;
-        if (story==StoryFlight)
+        if (QuietScene >= 0)
         {
-            Quaternion turn=Rotation(dragonDir,0,0);
-            float seconds = PathLength/Max(1,dragonPace);
-            float toStrike = (DuelPart-StrikePart)*seconds;
-            if (toStrike>-.85f && toStrike<1 && DuelPart<ReachPart)
-                ChapterView(ExtraView.ImpactView,HeroPoint+Vector3.up*1.65f,
-                    turn*new Vector3(-2,.55f,-3.3f),EaseView(ExtraView.ImpactView,Min(toStrike+.85f,1-toStrike)),.03f);
-            if (DuelPart>ReachPart-.025f && DuelPart<DuelFalls)
-                ChapterView(ExtraView.RescueView,HeroPoint+turn*new Vector3(.65f,1.58f,0),
-                    turn*new Vector3(.7f,-.5f,4.35f),EaseView(ExtraView.RescueView,
-                    seconds*Min(DuelPart-ReachPart+.025f,DuelFalls-DuelPart)),.04f);
-            FlightCamera();
+            QuietCamera(QuietScene);
+            return;
         }
+        if (InYard && previousQuiet == 6 && YardControl < 1)
+        {
+            // Exakt das letzte Kamerabild übernehmen, auch wenn sich die Figur sofort bewegt.
+            if (yardInputAt < 0 && (Dist(u, w) > .01f || !grounded || aim || OnBikeSeat ||
+                Abs(Delta(yaw - safeYaw)) > .001f || Abs(pitch - .12f) > .001f))
+                yardInputAt = yardClock;
+            float k = YardControl;
+            Vector3 eye = Vector3.Lerp(quietFocus + quietOffset, new Vector3(cx, cy, cz), k);
+            float heading = ang, tilt = pan;
+            (cx, cy, cz) = (eye.x, eye.y, eye.z);
+            LookAt(quietFocus.x, quietFocus.y, quietFocus.z);
+            ang += Delta(heading - ang) * k;
+            pan = Lerp(pan, tilt, k);
+            roll *= k;
+            fov = Lerp(cfg.baseFov, fov, k);
+            return;
+        }
+        previousQuiet = -1;
         if (OnShell)
             ChapterView(ExtraView.RideView,HeroPoint+Vector3.up*.6f,-course.forward*5+Vector3.up*3+course.side*1.8f,
                 sliding==1 ? EaseView(ExtraView.RideView,slideTime) : 1,.017f);
@@ -31,65 +104,6 @@ public sealed partial class Fernlicht
         if (courtScene==MagicScene || courtScene==SealScene)
             ChapterView(ExtraView.MagicView,Vector3.Lerp(QueenStand+Vector3.up, podCentre,.68f),
                 new Vector3(3.9f,2,6.1f),courtScene==MagicScene?EaseView(ExtraView.MagicView,courtClock):1);
-        if (courtScene==LaunchScene)
-            ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(new Vector3(5,3,10),new Vector3(1.2f,-.4f,3.4f*PodScale),Smooth01(courtClock*1.3f)),
-                EaseView(ExtraView.SpaceView,courtClock*2),.04f+.13f*impactStrength,.1f*Sin(courtClock*4));
-        if (courtScene==LaunchScene && CineCuts && courtClock<.45f*cfg.podBoost)
-        {
-            // Froschperspektive vom Thronsaal aus, die Zelle schießt über das Bild hinaus
-            Vector3 low=podOrigin+new Vector3(3.6f,-.8f,6.5f);
-            CineView(podCentre,low-podCentre,60,1,.06f,.12f);
-        }
-        if (courtScene==SpaceScene && CineCuts) SpaceCamera();
-        else if (courtScene==SpaceScene)
-        {
-            // Schnell heran an die Gesichter und wieder weit hinaus, die Hindernisse kommen von hinten ins Bild
-            float beat = courtClock*cfg.zoomRate,
-                close = mild ? .35f : Smooth01(Sat(.5f+1.35f*Sin(beat*6.283f-1.2f))),
-                hyper = Hyper;
-            Vector3 far = new Vector3(4.5f*Sin(courtClock*.7f),2.6f+1.6f*Cos(courtClock*.9f),-cfg.zoomFar-5*hyper),
-                near = new Vector3(.5f*Sin(courtClock*1.9f),.15f,-Max(PodScale+1.15f,cfg.zoomNear*PodScale));
-            ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(far,near,close),1,
-                .04f+.2f*impactStrength+.07f*hyper,cfg.zoomBank*Mathf.Deg2Rad*Sin(courtClock*2.1f)*(1-.6f*close));
-            if (!mild) fov += .3f*hyper*(1-close);
-        }
-        if (courtScene==DescentScene)
-            ChapterView(ExtraView.SpaceView,Vector3.Lerp(podCentre,LandingSpot+Vector3.up*3,.25f),
-                LandingSpot+new Vector3(4.5f,.6f,-15)-Vector3.Lerp(podCentre,LandingSpot+Vector3.up*3,.25f),1,.16f*Sq(courtClock/cfg.podDescent));
-        if (courtScene==DescentScene && CineCuts && courtClock<.42f*cfg.podDescent)
-        {
-            // Erst mit der Zelle in die Tiefe, dann Schnitt auf den wartenden Schrottplatz
-            Vector3 back=(DescentPoint(0)-DescentPoint(1)).normalized;
-            CineView(podCentre-back*9,back*18+new Vector3(9,6,0),64,1,.1f,.2f);
-        }
-        if (courtScene==SkidScene)
-            ChapterView(ExtraView.SpaceView,podCentre,Vector3.Lerp(new Vector3(4.5f,2,-15),new Vector3(-.8f,3.8f,-cfg.finalDistance),
-                Smooth01(courtClock/Max(.01f,cfg.podSkid))),1,.5f*impactStrength);
-        if (courtScene==RescueScene)
-        {
-            var shot=RescueShotAt(courtClock);
-            // Der erste Blick kommt weich aus der Einstellung der Bruchlandung
-            float arrive=Smooth01(courtClock/1.4f);
-            ChapterView(ExtraView.GroundView,Vector3.Lerp(podCentre,shot.focus,arrive),
-                Vector3.Lerp(new Vector3(-.8f,3.8f,-cfg.finalDistance),shot.offset,arrive),1,.3f*impactStrength);
-            if (CineCuts) RescueCuts(courtClock);
-        }
-        if (courtScene==FinalScene)
-        {
-            if (WakeScene)
-            {
-                var wake=WakeShot();
-                ChapterView(ExtraView.GroundView,wake.focus,wake.offset);
-            }
-            else
-                TourCarPlanet();
-        }
-        if (InYard && yardClock<cfg.yardBlend)
-        {
-            // Von der Aufstehszene weich in die Spielkamera
-            var wake=WakeShot();
-            ChapterView(ExtraView.GroundView,wake.focus,wake.offset,1-yardClock/Max(.01f,cfg.yardBlend));
-        }
     }
 
     void DrawCeremony()

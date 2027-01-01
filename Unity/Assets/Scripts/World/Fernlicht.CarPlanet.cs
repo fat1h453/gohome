@@ -62,7 +62,7 @@ public sealed partial class Fernlicht
             return;
         hornWait = Max(1, cfg.hornEvery) * BetweenTimes(.7f, 1.3f);
         // Arme Autos hupen müde, drüben heult ein Sportwagen auf
-        bool rich = !InYard && Whole(clock) % 2 == 0;
+        bool rich = InRichTown && Whole(clock) % 2 == 0;
         Cue(ExtraSound.CarHorn, rich ? "sportMotor" : "carHorn", CarFloor + new Vector3(rich ? BorderX + 6 : -4, 1, 4));
     }
 
@@ -73,15 +73,27 @@ public sealed partial class Fernlicht
     {
         if (size <= 0)
             size = cfg.vehicleScale;
+        RoadMotion motion=CarMotion(model,seed,at,turn,size,flat);
+        roll+=motion.bank;
         // Bedrückte Wagen atmen schwer und langsam, ab und zu sinken sie mit einem Seufzer ein
         float sad = Sat(-mood),
             breath = cfg.carBreath * Sin(clock * Lerp(2.4f, 1.1f, sad) + seed * 1.7f),
             sigh = sad * cfg.sadSigh * Sq(Max(0, Sin((clock / Max(1, cfg.sadSighEvery) + Scatter(seed + 9)) * Mathf.PI * 2)));
         sigh *= sigh;
         nose -= cfg.sadNose * sad + 2 * sigh; // hängende Front
-        bool lux = mood > 0 && Luxury(model);
+        bool authority=(model is "policeCar" or "policeVan" or "policeHeli") && seed!=764 && seed!=765;
+        bool lux = authority || mood>0 && Luxury(model);
         float snub = lux ? Snub(at, seed) : 0;
-        if (lux)
+        if (authority)
+        {
+            // Kurz mustern, dann sichtbar nach oben und zur Seite blicken.
+            float glance=Mathf.Repeat(clock*.18f+Scatter(seed+13),1);
+            snub=Smooth01(Sat((glance-.15f)*7))*Smooth01(Sat((1-glance)*8));
+            if(seed==711 || seed==713) snub=Max(snub,.76f);
+            nose+=1.4f+1.6f*snub;
+            if(!mild) roll+=.95f*Sin(clock*1.6f+seed);
+        }
+        else if (lux)
             nose += cfg.luxNose + 3 * snub;
         // Das Motorrad in der Nähe: Die einen wenden sich ab, die anderen lachen oder staunen (World/Fernlicht.CityGlances.cs)
         int stare = flat < 1 ? -1 : Stare(model, at, seed);
@@ -106,9 +118,8 @@ public sealed partial class Fernlicht
             new Vector3(size, size * (1 + .02f * breath - .025f * sigh), size * flat)
         );
         parent = body;
-        string far = model + "~"; // Fernmodell aus Blender/build_vehicles.py
-        bool distant = Dist(at.x - cx, at.z - cz) > cfg.carDetail && meshes.ContainsKey(far);
-        Put(distant ? far : model, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        bool distant=(at-viewCamera.transform.position).sqrMagnitude>Sq(cfg.carDetail);
+        RenderChassis(model,motion,body,size,distant);
         LiveBody shape = BodyOf(model);
         float beat = Mathf.Repeat(clock * .27f + Scatter(seed), 1),
             blink = Sat(Abs(beat - .5f) * 60),
@@ -128,8 +139,8 @@ public sealed partial class Fernlicht
             Put("carEye", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             // Das Lid ist eine Kugelschale um den Augapfel und dreht sich um dessen Mitte, so stößt es nie an ihn. Traurige
             // Lider hängen außen, stolze sinken lässig. Geschlossen liegt die Kante weit unten.
-            float slant = shape.eye.x == 0 ? 0 : s * (lux ? cfg.luxSlant : Min(0, mood) * 20),
-                lid = Lerp(70, stare == StareWonder ? -cfg.lidProud - 16 : stare == StareMock ? 16 : lux ? cfg.luxLid + 14 * snub : mood < 0 ? -cfg.lidSad + 16 * sad + 14 * sigh : -cfg.lidProud, blink); // trübe, halb gesenkt
+            float slant = shape.eye.x == 0 ? 0 : s * (authority ? cfg.luxSlant+9 : lux ? cfg.luxSlant : Min(0, mood) * 20),
+                lid = Lerp(70, stare == StareWonder ? -cfg.lidProud - 16 : stare == StareMock ? 16 : authority ? cfg.luxLid+10+15*snub : lux ? cfg.luxLid + 14 * snub : mood < 0 ? -cfg.lidSad + 16 * sad + 14 * sigh : -cfg.lidProud, blink); // trübe, halb gesenkt
             parent = body * Matrix4x4.TRS(place, Quaternion.Euler(0, 0, slant) * Quaternion.Euler(lid, 0, 0), Vector3.one * eyes);
             Put(lux ? "erLuxLid" : "carLid", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         }
@@ -162,7 +173,7 @@ public sealed partial class Fernlicht
     /// <summary>Bettelndes Auto am Straßenrand: Auf der Motorhaube steht der Becher mit Münzen.</summary>
     void DrawBeggar(string model, Vector3 at, float turn, int seed, Vector3 look)
     {
-        if (InYard)
+        if (YardWorld)
             DrawHopefulCar(model, at, turn, seed, look);
         else
             DrawLiveCar(model, at, turn, -1, seed, look);
@@ -182,14 +193,18 @@ public sealed partial class Fernlicht
 
     void DrawCarPlanet()
     {
+        collectingProps=true;
+        try { DrawMotorWorld(); }
+        finally { collectingProps=false; }
+    }
+
+    void DrawMotorWorld()
+    {
         Vector3 floor = CarFloor,
-            me = InYard ? HeroPoint + Vector3.up * 1.5f : podCentre;
+            me = InYard || WakeScene ? HeroPoint + Vector3.up * 1.5f : podCentre;
         bool hit = courtScene > DescentScene || InYard;
         ExtraPiece("motorLand", floor + Vector3.down * .16f, Quaternion.identity, Vector3.one);
         ExtraPiece("scrapField", floor + new Vector3(BorderX - 31, .02f, 20), Quaternion.identity, Vector3.one);
-        // Auf dem Schrottplatz ist von der reichen Seite nichts zu sehen
-        if (!InYard)
-            ExtraPiece("richField", floor + new Vector3(BorderX + 15.8f, .02f, 20), Quaternion.identity, new Vector3(.5f, 1, 1));
         if (hit)
         {
             float grown = courtScene == SkidScene ? Smooth01(courtClock * 5) : 1;
@@ -212,6 +227,7 @@ public sealed partial class Fernlicht
             }
         }
         ParkVehicles();
+        if (YardWorld) DrawMill(floor);
         if (InYard && bike == Bike.City)
         {
             DrawBike(floor); // der Platz liegt weit hinter der Stadt
@@ -221,13 +237,7 @@ public sealed partial class Fernlicht
         DrawScrapyard(floor);
         DrawPoorFolk(floor, me);
         DrawBike(floor);
-        if (InYard)
-            DrawPampa(floor);
-        else
-        {
-            DrawBorder(floor);
-            DrawRichFolk(floor);
-        }
+        DrawPampa(floor);
         if (courtScene == SkidScene)
             TrailFX(ExtraFX.DustFx, podCentre - Vector3.up * PodScale, Vector3.up * 2, Color.white, 3, .65f);
     }
@@ -240,7 +250,7 @@ public sealed partial class Fernlicht
         }
         // Der Bagger wühlt im Haufen
         // Stotternder Antrieb: Der Arm bleibt hängen und ruckt weiter
-        float dig = (clock + (InYard ? .35f * cfg.yardRuin * Sin(clock * 3.1f) : 0)) * cfg.diggerPace,
+        float dig = (clock + (YardWorld ? .35f * cfg.yardRuin * Sin(clock * 3.1f) : 0)) * cfg.diggerPace,
             swing = DiggerTurn + 22 * Sin(dig * .7f);
         Vector3 digger = floor + DiggerAt;
         DrawLiveCar("digBase", digger, swing, .3f, 61, Sin(clock * .4f) > .3f ? podCentre : floor + HeapAt(0) + Vector3.up, 0, 0, 1);
@@ -265,7 +275,7 @@ public sealed partial class Fernlicht
             string model = HoodlessModel(p); // ein Spenderauto ohne Haube zeigt den offenen Motorraum
             if (p.crowd == Crowd.Poor)
             {
-                if (InYard)
+                if (YardWorld)
                     DrawHopefulCar(model, at, p.turn, p.seed, floor + bikeAt + Vector3.up);
                 else
                     DrawLiveCar(model, at, p.turn, -.8f, p.seed, me);
@@ -290,7 +300,7 @@ public sealed partial class Fernlicht
     /// <summary>Platz und Drehung der Rostlaube, relativ zu CarFloor.</summary>
     (Vector3 at, float turn) BorderRover()
     {
-        float q = InYard ? 0 : Mathf.Repeat(clock / Max(4, cfg.borderTry), 1);
+        float q = YardWorld ? 0 : Mathf.Repeat(clock / Max(4, cfg.borderTry), 1);
         float drive = q < .3f ? Smooth01(q / .3f) : q < .62f ? 1 : 1 - Smooth01((q - .62f) / .3f),
             turnBack = q < .62f ? 0 : 180 * Smooth01((q - .62f) / .1f) - 180 * Smooth01((q - .94f) / .06f);
         return (new Vector3(Lerp(BorderX - 13, BorderX - 4.4f, drive), 0, GateZ), 90 + turnBack);
@@ -321,6 +331,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < towers; i++)
         {
             float size = .9f + .55f * Scatter(i + 60);
+            Residents(i%3==0?"richTowerA":i%3==1?"richTowerB":"richTowerC",i+1,floor+TowerAt(i),20*i,1,size);
             ExtraPiece(i % 3 == 0 ? "richTowerA" : i % 3 == 1 ? "richTowerB" : "richTowerC", floor + TowerAt(i), Quaternion.Euler(0, 20 * i, 0), new Vector3(1, size, 1));
         }
         ExtraPiece("fuelPalace", floor + PalaceAt, Quaternion.Euler(0, 200, 0), Vector3.one);
@@ -341,47 +352,5 @@ public sealed partial class Fernlicht
             float glint = p.model == "jetPlane" ? 0 : Sat(Sin(clock * 1.7f + p.seed * 2) * 4 - 3);
             DrawGlow(at + new Vector3(-.5f, 1.2f, -.6f), 1.6f * glint, 1.1f * glint, Color.white);
         }
-    }
-
-    /// <summary>Platz des ersten Bettlers für die Kamerafahrt.</summary>
-    Vector3 BeggarAt
-    {
-        get
-        {
-            foreach (Parked p in parked)
-                if (p.crowd == Crowd.Beggar)
-                    return p.at;
-            return new Vector3(7.4f, 0, -2.6f);
-        }
-    }
-
-    /// <summary>Schlussbild: Zelle mit den Gestrandeten, Bettler, Grenze mit beiden Welten, reiche Seite. Danach geht es zurück zur Zelle.</summary>
-    void TourCarPlanet()
-    {
-        Vector3 floor = CarFloor;
-        float whole = cfg.finalTour,
-            q = whole <= 0 ? 0 : Mathf.Repeat(courtClock / whole, 1) * 4;
-        int from = Whole(q) % 4;
-        float slide = Smooth01(Sat((q - Whole(q) - .55f) / .45f));
-        (Vector3 focus, Vector3 offset) Shot(int i) =>
-            i switch
-            {
-                1 => (floor + BeggarAt + Vector3.up * 1.1f, new Vector3(2.4f, 1.6f, -7.2f)),
-                2 => (floor + new Vector3(BorderX, 2.6f, GateZ + 3), new Vector3(-3.5f, 7.5f, -19)),
-                3 => (floor + new Vector3(BorderX + 9, 2, 9), new Vector3(-1.5f, 3.6f, -13)),
-                _ => (Vector3.Lerp(podCentre, RiderGround(0), .55f), new Vector3(.5f * cfg.finalDistance, 2.2f, -.8f * cfg.finalDistance)),
-            };
-        var a = Shot(from);
-        var b = Shot((from + 1) % 4);
-        // Weicher Übergang von der letzten Einstellung der Bergung
-        var last = RescueShot(BeatEnd);
-        float settle = Smooth01(courtClock / 1.6f);
-        ChapterView(
-            ExtraView.GroundView,
-            Vector3.Lerp(last.focus, Vector3.Lerp(a.focus, b.focus, slide), settle),
-            Vector3.Lerp(last.offset, Vector3.Lerp(a.offset, b.offset, slide), settle),
-            1,
-            .2f * impactStrength
-        );
     }
 }

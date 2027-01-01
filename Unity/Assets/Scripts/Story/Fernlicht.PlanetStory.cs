@@ -4,6 +4,9 @@ using UnityEngine;
 // Lage der Stadt wie in Fernlicht.City.cs, Darstellung in World/Fernlicht.Planet.cs, Regler in Debug/Fernlicht.PlanetTuning.cs.
 public sealed partial class Fernlicht
 {
+    const string PaintKey="fernlicht.bikeFinishStage";
+    int bikeFinishStage;
+    float BikeColour=>bikeWashed?Sat(cfg.washColour+cfg.prestigeStep*bikeFinishStage):0;
     const string WashedKey = "fernlicht.bikeWashed",
         BarrierKey = "fernlicht.barrierBroken";
     const float GateLine = -3, // Schranke, relativ zum Stadttor
@@ -11,7 +14,7 @@ public sealed partial class Fernlicht
         DeckHigh = 12.5f; // darüber stieße man an den Kopf des Schachts
     static readonly Vector2 RopeSpot = new Vector2(22, 188),
         ShaftSpot = new Vector2(22, 193.5f);
-    static readonly Rect DeckArea = new Rect(12, 196, 20, 20);
+    static readonly Rect DeckArea = new Rect(-2, 196, 48, 40);
 
     bool bikeWashed,
         barrierBroken,
@@ -38,6 +41,9 @@ public sealed partial class Fernlicht
     /// <summary>Spielstand: Wäsche und Schranke bleiben, geschrieben wird nur am Terminal.</summary>
     void SavePlanet()
     {
+        PlayerPrefs.SetInt(PaintKey,bikeWashed?bikeFinishStage:0);
+        StorePrint(DirtyKey, dirtyPrint);
+        StorePrint(CleanKey, cleanPrint);
         PlayerPrefs.SetInt(WashedKey, bikeWashed ? 1 : 0);
         PlayerPrefs.SetInt(BarrierKey, barrierBroken ? 1 : 0);
     }
@@ -45,7 +51,12 @@ public sealed partial class Fernlicht
     void LoadPlanet(bool resume)
     {
         bikeWashed = resume && PlayerPrefs.GetInt(WashedKey) == 1;
+        bikeFinishStage=bikeWashed?Mathf.Clamp(PlayerPrefs.GetInt(PaintKey,0),0,2):0;
         barrierBroken = resume && PlayerPrefs.GetInt(BarrierKey) == 1;
+        ClearPrints();
+        dirtyPrint = ReadPrint(DirtyKey);
+        cleanPrint = ReadPrint(CleanKey);
+        printAge = 99;
         CalmPlanet();
     }
 
@@ -57,34 +68,40 @@ public sealed partial class Fernlicht
         showClock = liftClock = -1;
         barrierClock = barrierBroken ? 999 : -1; // längst abgesperrt
         onDeck = false;
+        ResetClub();
+        if (!bikeWashed) ClearPrints();
         liftArmed = true;
         mountClock = lookIdle = 99;
+        appealIndex=-1;
+        appealTime=-4;
+        depotSeconds=0;
+        millClock=0;
+        deliveredBales=0;
+        matchBall=matchVelocity=Vector2.zero;
+        goalPause=playAge=kickCooldown=0;
+        pursuitStarted=-1;
+        gateBraking=false;
+        orbitYaw=orbitPitch=brakeHold=0;
+        chaseReach=1;
     }
 
     /// <summary>Hinterradbremse: A wie früher, nach der Wäsche springt A und gebremst wird mit X.</summary>
     bool BikeSlides => bikeWashed ? bikeBrakeAlt : jumpHeld;
 
     /// <summary>Die Figur sitzt gerade fest: Spiegelszene oder Aufzugfahrt.</summary>
-    bool BikeBusy => showClock >= 0 || liftClock >= 0 || DroneHolds;
+    bool BikeBusy => toastTime >= 0 || approachTime > 0 && !bikeWashed || showClock >= 0 || liftClock >= 0 || DroneHolds;
 
     float MountPart => Smooth01(Sat(mountClock / Max(.1f, cfg.mountTime)));
 
-    /// <summary>
-    /// Umsehen auf dem Motorrad. Von Haus aus aus: Die Kamera folgt allein. Der Regler "Look around with stick and mouse"
-    /// schaltet es zum Ausprobieren ein.
-    /// </summary>
-    void LookFromBike(float dx, float dy)
+    float orbitYaw, orbitPitch, chaseReach=1, brakeHold;
+    bool gateBraking;
+    void LookFromBike(float dx,float dy)
     {
-        if (cfg.bikeLookFree < .5f)
-        {
-            lookTurn = lookLift = 0;
-            return;
-        }
-        if (Abs(dx) + Abs(dy) < .0005f)
-            return;
-        lookIdle = 0;
-        lookTurn = Mathf.Clamp(lookTurn + dx * Mathf.Rad2Deg * cfg.bikeLookSpeed, -cfg.bikeLookYaw, cfg.bikeLookYaw);
-        lookLift = Mathf.Clamp(lookLift + dy * Mathf.Rad2Deg * cfg.bikeLookSpeed, -cfg.bikeLookUp, cfg.bikeLookUp);
+        if (cfg.bikeLookFree<.5f || BikeBusy || Abs(dx)+Abs(dy)<.0005f) return;
+        float limit=Min(165,cfg.bikeLookYaw);
+        lookIdle=0;
+        orbitYaw=Mathf.Clamp(orbitYaw+Mathf.Clamp(dx*Mathf.Rad2Deg*cfg.bikeLookSpeed,-24,24),-limit,limit);
+        orbitPitch=Mathf.Clamp(orbitPitch+Mathf.Clamp(dy*Mathf.Rad2Deg*cfg.bikeLookSpeed,-15,15),-cfg.bikeLookUp,cfg.bikeLookUp);
     }
 
     /// <summary>Läuft auf dem Motorrad in jedem Schritt.</summary>
@@ -93,12 +110,15 @@ public sealed partial class Fernlicht
         mountClock += dt;
         lookIdle += dt;
         wheelAngle = Mathf.Repeat(wheelAngle + bikeSpeed * dt / (.345f * cfg.vehicleScale) * Mathf.Rad2Deg, 360);
-        if (lookIdle > cfg.bikeLookWait)
+        if (BikeBusy || cfg.bikeLookFree<.5f) orbitYaw=orbitPitch=0;
+        if (lookIdle > cfg.bikeLookWait && Abs(bikeSpeed)>.45f)
         {
             float k = Ease(cfg.bikeLookReturn, dt);
-            lookTurn = Lerp(lookTurn, 0, k);
-            lookLift = Lerp(lookLift, 0, k);
+            orbitYaw *= 1-k;
+            orbitPitch *= 1-k;
         }
+        lookTurn=Lerp(lookTurn,orbitYaw,Ease(16,dt));
+        lookLift=Lerp(lookLift,orbitPitch,Ease(16,dt));
         TickRiderPose(dt);
         jumpCool -= dt;
         barrierShake = Max(0, barrierShake - dt);
@@ -135,6 +155,9 @@ public sealed partial class Fernlicht
         if (bikeSpeed >= cfg.gateSpeed)
         {
             barrierBroken = true;
+            gateBraking=true;
+            bikePushing=false;
+            brakeHold=bikeGas=0;
             barrierClock = 0;
             Vector3 at = CarFloor + CitySpot(0, GateLine, 1);
             SoundAt("doorRip", 1, at.x, at.y, at.z);
@@ -166,7 +189,7 @@ public sealed partial class Fernlicht
         if (!jump)
             return;
         jump = false;
-        if (!bikeWashed || bikeAir || jumpCool > 0 || BikeBusy)
+        if (gateBraking || !bikeWashed || bikeAir || jumpCool > 0 || BikeBusy)
             return;
         BikeTakeOff(0);
         bikeRise = cfg.jumpPower;
@@ -184,6 +207,7 @@ public sealed partial class Fernlicht
         TickBouncer(me, dt);
         TickLift(me, dt);
         TickDrone(me, dt);
+        TickClub(dt);
         if (PoliceThere && planetTalk <= 0 && me.y < BlockLine + 14 && !onDeck && cfg.policeTalk > 0)
         {
             planetTalk = cfg.policeTalk;
@@ -193,13 +217,15 @@ public sealed partial class Fernlicht
 
     void TickWash(Vector2 me, float dt)
     {
+        if (Album && showClock<0) printAge += dt;
         if (showClock >= 0)
         {
+            if (dirtyPrint && !cleanPrint && !photoFailed) return;
             float before = showClock;
             showClock += dt;
             bikeSpeed = 0;
             // Erst rollt es aus der Halle, sonst stünde die Kamera in der Wand
-            Vector3 outside = CitySpot(CityStations[CityWash].x, CityStations[CityWash].y + 9);
+            Vector3 outside = WashOutside;
             bikeAt = Vector3.MoveTowards(bikeAt, outside, 8 * dt);
             bikeTurn = Mathf.MoveTowardsAngle(bikeTurn, 0, 120 * dt);
             float joyAt = cfg.mirrorTime,
@@ -213,19 +239,33 @@ public sealed partial class Fernlicht
             for (int i = 0; i < hops; i++)
                 if (before < joyAt + i * beat && showClock >= joyAt + i * beat)
                     BikeSound("cheer", cfg.joyVolume);
-            if (showClock >= joyAt + hops * beat + 1)
+            if (showClock>=1.4f && (outside-bikeAt).sqrMagnitude<.01f && BikeGasInput() < .08f) gasReady = true;
+            if (gasReady && BikeGasInput() > .2f && showClock>=1.4f && (outside-bikeAt).sqrMagnitude < .01f)
             {
+                printAge = 0;
                 showClock = -1;
                 Remark("bike.thanks3", 4);
             }
             return;
         }
         Vector2 gap = me - CityStations[CityWash];
-        if (bikeWashed || bikeAir || Abs(gap.x) > 3 || Abs(gap.y) > 4.5f)
+        if (!barrierBroken || bikeWashed || onDeck || DroneHolds || (approachTime<=0 && (bikeAir || Abs(gap.x)>2.95f || Abs(gap.y)>5.1f)))
         {
             washClock = 0;
+            if (!bikeWashed && approachTime>0) ClearPrints();
             return;
         }
+        if (approachTime<=0)
+        {
+            ClearPrints();
+            bikePushing=gateBraking=false;
+            bikeGas=bikeSteerNow=bikeLean=0;
+        }
+        approachTime += dt;
+        bikeSpeed = bikeSlip = 0;
+        bikeTurn = Mathf.MoveTowardsAngle(bikeTurn,0,240*dt);
+        bikeAt = Vector3.MoveTowards(bikeAt,CitySpot(-18,24),10*dt);
+        if (!dirtyPrint && !photoFailed) return;
         float was = washClock;
         washClock += dt;
         bikeSpeed = Mathf.Clamp(bikeSpeed, -1.3f, 1.5f); // die Bürsten halten ihn
@@ -233,6 +273,7 @@ public sealed partial class Fernlicht
             BikeSound("botServo", .5f);
         if (washClock < cfg.washTime)
             return;
+        bikeFinishStage=0;
         bikeWashed = true;
         showClock = 0;
         washClock = 0;
@@ -306,6 +347,7 @@ public sealed partial class Fernlicht
         if (liftClock < cfg.liftTime)
             return;
         onDeck = !onDeck;
+        if(onDeck) bikeFinishStage=Mathf.Max(bikeFinishStage,1);
         liftClock = -1;
         // Oben geht es nach vorne aufs Deck, unten zurück zum Seil
         bikeTurn = onDeck ? 0 : 180;

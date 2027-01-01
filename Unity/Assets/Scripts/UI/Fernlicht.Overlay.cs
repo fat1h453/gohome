@@ -19,6 +19,7 @@ public sealed partial class Fernlicht
     /// <summary>Von Unity aufgerufen: zeichnet alle Menüs und Anzeigen.</summary>
     void OnGUI()
     {
+        if (state!=StatePaused || escapePage!=OptionPages.Length-1) advancedOpen=false;
         ApplyStyle();
         if (IntroRunning)
         {
@@ -38,11 +39,12 @@ public sealed partial class Fernlicht
     /// <summary>Kennung des offenen Menüs samt Seite, siehe BeginMenu.</summary>
     int MenuKind() =>
         debugOpen ? (Searching ? 99 : 100 + toolPage)
-        : characterEditorOpen ? (launchTime < 0 ? 50 : 51)
+        : characterEditorOpen && state != StatePaused ? (launchTime < 0 ? 50 : 51)
         : numberOpen ? 71
         : resolutionOpen ? 72
         : hudEditing ? 60
         : quitAsk ? 70
+        : state==StatePaused && advancedOpen && escapePage==OptionPages.Length-1 ? 73
         : state * 10 + (state == StatePaused ? escapePage : 0);
 
     /// <summary>Zeichnet je nach Spielzustand Debug-Menü, Figureneditor, Endbildschirme, Optionen oder Anzeigen.</summary>
@@ -64,7 +66,7 @@ public sealed partial class Fernlicht
         }
         else if (Launching)
             DrawLaunchOverlay();
-        else if (characterEditorOpen)
+        else if (characterEditorOpen && state != StatePaused)
             DrawCharacterEditor();
         else if (state == StateDead && loadingSave)
             DrawLoading();

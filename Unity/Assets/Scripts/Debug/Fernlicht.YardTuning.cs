@@ -76,7 +76,6 @@ public sealed partial class Fernlicht
         public float wakeRise = 2.6f;
         public float wakeRub = 4.6f;
         public float wakeTurn = 40; // Drehung zur Kamera (Grad)
-        public float wakeView = 1; // Abstand der Kamera
         public float rubPace = 1.15f; // Kreise je Sekunde
         public float rubCircle = .06f; // Radius (m)
         public float rubX = 0;
@@ -158,7 +157,6 @@ public sealed partial class Fernlicht
         yield return Cfg("Yard Wake", nameof(Tuning.wakeRise), "Standing up", "s", .8f, 8);
         yield return Cfg("Yard Wake", nameof(Tuning.wakeRub), "Rubbing the head", "s", 1, 15);
         yield return Cfg("Yard Wake", nameof(Tuning.wakeTurn), "Turn toward the camera", "°", -90, 120);
-        yield return Cfg("Yard Wake", nameof(Tuning.wakeView), "Camera distance", "x", .5f, 2);
         yield return Cfg("Yard Wake", nameof(Tuning.rubPace), "Hand circles per second", "", .2f, 4);
         yield return Cfg("Yard Wake", nameof(Tuning.rubCircle), "Hand circle size", "m", 0, .15f);
         yield return Cfg("Yard Wake", nameof(Tuning.rubX), "Hand on head: side", "m", -.2f, .2f);

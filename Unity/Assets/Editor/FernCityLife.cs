@@ -256,6 +256,8 @@ public static partial class FernHolo
             {
                 if (i % 2 == 0)
                     Sim(.03f);
+                // Wie im Spiel den Wetterübergang und damit die Stadtmusik aktualisieren.
+                Call("MixYardWeather", 1f / 60);
                 Call("MixTunes", 1f / 60);
                 Call("MixCityLife", 1f / 60);
                 float now = (float)Prop("RadioNeedle");

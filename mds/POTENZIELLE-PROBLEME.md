@@ -31,11 +31,19 @@ Die folgenden Punkte ergeben sich aus dem Zusammenspiel der vorhandenen Systeme.
 | Mittel | Ein Schild mit 100 % Abwehr macht einzelne Tierarten harmlos. | Anteile je Art unter **Turtle Shield** abstimmen. Schutz gilt nur in Blickrichtung. |
 | Niedrig | Blitzender Diamant, Überschallflug und Einschlag können empfindliche Spieler stören. | Optionen für Blitzlicht und reduzierte Bewegung dämpfen die Effekte. Beide Einstellungen im Flug prüfen. |
 
+## Nachtrag 08–09 · Offene Sichtprüfungen
+
+- **Stadtspiegel.** Bei mehreren sichtbaren Spiegeln die Bildzeiten messen. Breite und Aktualisierungsrate unter City Photos prüfen.
+- **Kamerabot.** Bei schwarzen Bildern die Konsole auf Kamerabot-Warnungen prüfen. Alte Spielstände können unbrauchbare Aufnahmen enthalten. Mit schmutzigem Bike vor der Wäsche testen. Nach drei Fehlversuchen bleibt der eigene Podestplatz frei.
+- **Licht.** Die Sonnenhöhenkarte bildet verdeckte Flächen eingeschränkt ab. Unter Vordächern, auf steilen Hängen und am Kartenrand auf dunkle Streifen achten. Bei Pflanzen im Gegenlicht die Lesbarkeit der Facetten prüfen.
+- **Kamera.** Nach Teleport, Pause und schnellem Schwenk auf Nachziehen achten. Die Schutzpose, den Einschlag und die zwei Flugbahnen auch mit reduzierter Bewegung prüfen.
+- **Party.** Bei der Rückfahrt dürfen Besuchsdialoge enden. Tanz und Musik sollen weiterlaufen. Außerhalb der Hörweite ist Stille beabsichtigt.
+
 ## Kapselroboter
 
 - Auf sehr schmalen Bildschirmen rückt die Kamera weiter weg. Bei 16:10 passen Fenster und beide Arme nebeneinander, andere Formate sind nicht angesehen. Wird das Fenster in den Optionen vergrößert, rückt der Roboter nach rechts und wird kleiner.
-- Größe und Lage des Speicherarms sind einstellbar, der Arm am Roboter behält seine Größe. Weicht `armSize` stark ab, wechselt der Arm beim Aufprall sichtbar die Größe.
-- Landezeit von Arm und Kopf und Aufwachen (5,87 s) hängen zusammen. Beide Regler enden deshalb bei 2,1 s nach dem Aufprall.
+- Der fliegende Arm gleicht seine Größe an `armSize` an. Bei extremen Werten den Sitz des Knopfs und den Übergang in die Ruhelage prüfen.
+- Das Aufwachen erfolgt frühestens nach 5,87 s ab Szenenbeginn. Bei langen Flugzeiten wartet es bis 0,62 s nach dem späteren Ende von Kopfbewegung und Armbewegung einschließlich 0,32 s Nachfedern.
 - Die neuen Modelle haben mehr Dreiecke: Figur rund 85.000 statt 51.000, im Winteranzug 102.000 statt 59.000 (davon rund 8.000 für Narben und Schmutz), Roboter rund 100.000 statt 36.000, Terminal 13.000 statt 2.000. Die Bildrate auf dem Steam Deck ist damit nicht gemessen. Reicht sie nicht, `Q` und `WR` in `Blender/hero_forms.py` senken und neu bauen.
 - Kratzer, Flicken und Risse sind Geometrie der getragenen Modelle. Wer sie ändert, baut mit `Blender/build_heroes.py` neue und getragene Fassung gemeinsam.
 - **Belly height** streckt das fertige Modell in der Höhe. An den Enden des Bereichs werden runde Teile wie Schulterringe und Bullauge leicht oval. Für eine dauerhafte Änderung `BELLY` in `Blender/hero_robot.py` und `BotCabin` gemeinsam anpassen.

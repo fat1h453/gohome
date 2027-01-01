@@ -96,6 +96,16 @@ public static partial class FernGear
             Require(plain.lowest > -.2f, "Ohne Salto überschlägt er sich trotzdem");
             Require(flip.gap < .05f && plain.gap < .05f, $"Die Landung springt um {flip.gap:0.00}");
 
+            OpenEditor();
+            Set("headOut", 1f);
+            Require(Draws() && ((Rect)Get("gearArea")).width > 0, "Das Zahnrad hat keine Schaltfläche");
+            float angleBeforeOptions = (float)Get("turnAngle");
+            Call("Toggle");
+            Require((int)Get("state") == 2 && (bool)Get("characterEditorOpen"), "Editoroptionen öffnen nicht");
+            Tick(.1f);
+            Require((float)Get("turnAngle") == angleBeforeOptions, "Die Figur dreht sich in den Optionen");
+            Call("Toggle");
+            Require((int)Get("state") == 0 && (bool)Get("characterEditorOpen"), "Rückweg zum Editor fehlt");
             CheckIntro(Require);
             CheckService(Require);
             CheckScope(Require);

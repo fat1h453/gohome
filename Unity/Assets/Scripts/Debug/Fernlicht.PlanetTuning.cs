@@ -11,6 +11,8 @@ public sealed partial class Fernlicht
         public float eyeBlue = .95f;
         public float eyeGlow = .45f;
         public float eyeBlink = 4f; // s
+        public float washColour=.30f;
+        public float prestigeStep=.20f;
         public float ringStrength = 1f;
         public float dirtStrength = 1f;
 
@@ -119,6 +121,8 @@ public sealed partial class Fernlicht
         yield return T(Bikes, nameof(Tuning.eyeBlue), "Bike eye: blue", "", 0, 1);
         yield return T(Bikes, nameof(Tuning.eyeGlow), "Bike eye: glow", "x", 0, 1.5f);
         yield return T(Bikes, nameof(Tuning.eyeBlink), "Bike eye blinks every", "s", 1, 15);
+        yield return T(Bikes, nameof(Tuning.washColour), "Bike colour after wash", "", 0, 1);
+        yield return T(Bikes, nameof(Tuning.prestigeStep), "Extra colour per story milestone", "", 0, .5f);
         yield return T(Bikes, nameof(Tuning.ringStrength), "White ring scratch", "x", 0, 1);
         yield return T(Bikes, nameof(Tuning.dirtStrength), "Dirt on the bike", "x", 0, 1);
         yield return T(Bikes, nameof(Tuning.pushPull), "Push: getting going", "m/s²", .5f, 12);
@@ -145,8 +149,8 @@ public sealed partial class Fernlicht
         yield return T("Bike Camera", nameof(Tuning.bikeLookReturn), "Look around: return speed", "1/s", .5f, 12);
 
         yield return T(Road, nameof(Tuning.washTime), "Washing takes", "s", .5f, 12);
-        yield return T(Road, nameof(Tuning.mirrorTime), "Mirror scene", "s", 1, 12);
-        yield return T(Road, nameof(Tuning.mirrorView), "Mirror scene camera distance", "m", 2, 10);
+        yield return T(Road, nameof(Tuning.mirrorTime), "Delay before cheering", "s", 1, 12);
+        yield return T(Road, nameof(Tuning.mirrorView), "Comparison camera distance from bike", "m", 2, 10);
         yield return T(Road, nameof(Tuning.joyHigh), "Joy hop height", "m", 0, 1.5f);
         yield return T(Road, nameof(Tuning.joyHops), "Joy hops", "", 0, 10, true);
         yield return T(Road, nameof(Tuning.joyVolume), "Cheer volume", "x", 0, 1.5f);
@@ -165,7 +169,7 @@ public sealed partial class Fernlicht
         yield return T(Road, nameof(Tuning.sirenVolume), "Siren volume", "x", 0, 1.5f);
         yield return T(Road, nameof(Tuning.sirenTime), "Siren lasts", "s", 0, 60);
         yield return T(Road, nameof(Tuning.blueLight), "Police blue light", "x", 0, 1.5f);
-        yield return T(Road, nameof(Tuning.policeTalk), "Police puzzle out loud every", "s", 2, 30);
+        yield return T(Road, nameof(Tuning.policeTalk), "Police give orders every", "s", 2, 30);
         yield return T(Road, nameof(Tuning.signCount), "Prohibition signs", "", 0, 8, true);
         yield return T(Road, nameof(Tuning.signSize), "Sign size", "x", .5f, 2);
         yield return T(Road, nameof(Tuning.signGlow), "Sign glow", "x", 0, 1.5f);

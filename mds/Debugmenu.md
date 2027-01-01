@@ -862,7 +862,7 @@ Bereich jeweils -0,3 bis 0,3 m.
 
 ### Bike Camera
 
-Feste Kamera auf dem Motorrad: Sie folgt von selbst, rechter Stick und Maus wirken nicht. Beim Auf- und Absteigen gleitet sie hinüber und ist zu Fuß wieder frei. Umsetzung: `Story/Fernlicht.BikeCamera.cs`.
+Die Kamera folgt dem Motorrad. Rechter Stick und Maus drehen die Kamera. Sie richtet sich während der Fahrt wieder aus. Beim Auf- und Absteigen gleitet sie hinüber und ist zu Fuß wieder frei. Umsetzung: `Story/Fernlicht.BikeCamera.cs`.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
@@ -874,7 +874,7 @@ Feste Kamera auf dem Motorrad: Sie folgt von selbst, rechter Stick und Maus wirk
 | Camera follows the turn | Schwenk auf dem Highway | 0 bis 1 x | 0,55 |
 | Camera leans along | Kamera neigt sich mit | 0 bis 0,6 x | 0,12 |
 | Camera widens with speed | Bildwinkel wächst mit dem Tempo | 0 bis 30° | 12 |
-| Look around with stick and mouse | 1 = Umsehen wie früher, nur zum Ausprobieren | 0 bis 1 | 0 |
+| Look around with stick and mouse | 1 = Umsehen mit Stick und Maus | 0 bis 1 | 1 |
 | Look around: speed | gilt nur mit eingeschaltetem Umsehen | 0 bis 3 x | 1 |
 | Look around: sideways limit, up and down limit | Grenzen | 0 bis 180° / 0 bis 60° | 150 / 35 |
 | Look around: returns after, return speed | Rückkehr | 0 bis 6 s / 0,5 bis 12 1/s | 1,2 / 3 |
@@ -947,7 +947,7 @@ Freie Fahrt auf dem Platz, Sprung über den Zaun, Highway und befahrbare Stadt. 
 | Siren volume | 0 bis 1,5 × | 0,4 |
 | Siren lasts | 0 bis 60 s | 12 |
 | Police blue light | 0 bis 1,5 × | 0,8 |
-| Police puzzle out loud every | 2 bis 30 s | 7 |
+| Police give orders every | 2 bis 30 s | 7 |
 | Prohibition signs | 0 bis 8 | 8 |
 | Sign size | 0,5 bis 2 × | 1 |
 | Sign glow | 0 bis 1,5 × | 0,25 |
@@ -1071,12 +1071,12 @@ Hubschrauber und Zeppelin. Gerufene bleiben 60 s, auch bei Anzahl 0.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Police helicopters | Anzahl Polizeihubschrauber | 0 bis 3 | 1 |
-| News helicopters | Anzahl Nachrichtenhubschrauber | 0 bis 3 | 1 |
-| Zeppelin | Zeppelin | 0 bis 1 | 1 |
+| Police helicopters | Anzahl Polizeihubschrauber | 0 bis 6 | 3 |
+| News helicopters | Anzahl Nachrichtenhubschrauber | 0 bis 6 | 3 |
+| Zeppelins | Luftschiffe | 0 bis 3 | 2 |
 | Police: height | Höhe Polizei | 36 bis 110 m | 36 |
-| News: height | Höhe Nachrichten, mindestens 6 m über der Polizei | 36 bis 110 m | 45 |
-| Zeppelin: height | Höhe Zeppelin, mindestens 10 m über den Nachrichten | 42 bis 120 m | 58 |
+| News: height | Höhe Nachrichten, mindestens 9 m über der Polizei | 36 bis 110 m | 45 |
+| Zeppelin: height | Höhe Zeppelin, mindestens 13 m über den Nachrichten | 42 bis 120 m | 58 |
 | Police: speed | Tempo Polizei | 0 bis 30 m/s | 11 |
 | News: speed | Tempo Nachrichten | 0 bis 30 m/s | 8 |
 | Zeppelin: speed | Tempo Zeppelin | 0 bis 15 m/s | 4 |
@@ -1136,7 +1136,7 @@ Arrogante Luxusfahrzeuge: Lider, Blick, Sprüche (Texte `snob.0` bis `snob.7`). 
 
 ### Gold Drone
 
-Vier exklusive Parkplätze (VIP): Wer zu lange steht, wird zurück auf die Straße getragen. Texte: `drone.warn`, `drone.done`.
+Die Drohne trägt das Bike von den vier VIP-Plätzen und vom Rand des Boulevards zurück auf die Straße. Texte: `drone.warn`, `drone.done`.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
@@ -1167,7 +1167,6 @@ Grenze und reiche Hälfte des Autoplaneten.
 | Rich towers | Zahl der Glastürme in der reichen Hälfte | 0 bis 16 | 8 |
 | Sports cars on the road | Zahl der Sportwagen auf der Straße | 0 bis 14 | 7 |
 | Sports car pace | Tempo der Sportwagen | 0 bis 40 m/s | 13 |
-| Camera tour | Dauer der Kamerafahrt über den Planeten, 0 = keine | 0 bis 90 s | 32 |
 
 ### Motor poses
 
@@ -1206,7 +1205,6 @@ Fahrzeuge und Schlussbild.
 | Toy count | Zahl der Bobbycars | 1 bis 40 | 2 |
 | Vehicle gap | Mindestabstand zwischen den Fahrzeugen | 1 bis 15 m | 4 |
 | Skid length | Länge der Rutschspur nach der Landung | 0 bis 30 m | 6 |
-| Final distance | Abstand der Kamera im Schlussbild | 4 bis 40 m | 12 |
 | Final delay | Zeit, bis der Schlusstext erscheint | 0 bis 10 s | 2 |
 | Vehicle scale | Größe aller Fahrzeuge | 0,5 bis 2 x | 1 |
 
@@ -1276,7 +1274,6 @@ Aufstehen und Kopfreiben nach der Kopflandung.
 | Standing up | Dauer des Aufstehens | 0,8 bis 8 s | 2,6 |
 | Rubbing the head | So lange reiben sich beide den Kopf | 1 bis 15 s | 4,6 |
 | Turn toward the camera | Drehung zur Kamera | −90 bis 120 ° | 40 |
-| Camera distance | Abstand der Kamera beim Aufstehen | 0,5 bis 2 x | 1 |
 | Hand circles per second | Kreise je Sekunde | 0,2 bis 4 | 1,15 |
 | Hand circle size | Radius der kreisenden Hand | 0 bis 0,15 m | 0,06 |
 | Hand on head: side | Lage der Hand auf dem Kopf: seitlich | −0,2 bis 0,2 m | 0 |
@@ -1290,8 +1287,8 @@ Freies Spiel auf dem Schrottplatz, Begleiter und Musik.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
-| Playable after standing up | 0 = Schlussbild mit Kamerafahrt wie früher | aus / an | an |
-| Blend to the game camera | Übergang zur Spielkamera | 0 bis 6 s | 1,8 |
+| Playable after standing up | 0 = ruhiges Schlussbild ohne Freigabe | aus / an | an |
+| Blend to the game camera | Übergang zur Spielkamera ab der ersten Bewegung oder Blickänderung | 0 bis 6 s | 1,8 |
 | Fog | Stärke des Nebels auf dem Schrottplatz | 0 bis 2 x | 0 |
 | Warm light | Warmes, staubiges Licht | 0 bis 1 | 0,3 |
 | Inuit follows | Der Inuit folgt der Figur | aus / an | an |
@@ -3000,7 +2997,7 @@ Gefangenschaft im Netz und Drehkreuz vor dem Tempel.
 
 ### Intro Flight
 
-Vorspann von der Abfahrt am Weltraumbahnhof bis zur Bruchlandung. Die Seite nennt oben die Gesamtdauer. Knöpfe spielen ihn ab einer Stelle, nur im Figureneditor eines neuen Spiels: Launch, Climb, Sound barrier, Calm flight, Alien attack, Final hit, Re-entry, Crash world. Das Tempo der Abfahrt steht bei **Robot Launch**.
+Vorspann von der Abfahrt am Weltraumbahnhof bis zur Bruchlandung. Die Seite nennt oben die Gesamtdauer. Die Sprungknöpfe ersetzen den ungespeicherten Teststand. Verfügbare Einstiege sind Launch, Climb, Sound barrier, Calm flight, Alien attack, Final hit, Re-entry, Crash world. Das Tempo der Abfahrt steht bei **Robot Launch**.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
@@ -3337,7 +3334,7 @@ Ruf, Salut und Lage auf dem Dach des Flugzeugs.
 
 ### Robot Crash
 
-Bruchlandung des Roboters.
+Bruchlandung des Roboters. **Intro Flight → Final hit** setzt 2,4 Sekunden vor dem Treffer ein. Für die Landung allein **Crash world** wählen. Die Trümmerdauer betrifft die wegfliegenden Teile. Speicherarm und Terminal bleiben nach dem Einschlag sichtbar. Der Arm federt nach seiner Flugzeit noch 0,32 Sekunden nach.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
@@ -3765,7 +3762,23 @@ Monitorauswahl auf der Seite Graphics im Pausemenü.
 
 ### Butter
 
-Gimmick „Smooth as butter“ vor dem Optionsmenü, mit Play gimmick. Regler: [[#KI-Plan 01 bis 18 (31.12.2026)]].
+Beim Wechsel von einem niedrigeren Limit auf mindestens 120 FPS läuft ein Streich. **Play gimmick** startet die Vorschau. Die drei Geschwindigkeiten teilen die Gesamtdauer untereinander auf. Der Ton beginnt beim Aufsetzen der Klinge.
+
+| Regler | Vorgabe | Bereich |
+|---|---|---|
+| Spreading time | 1,55 s | 1–8 s |
+| Approach speed, Stroke speed, Release speed | je 1 | 0,25–3 × |
+| Cut depth | 0,75 | 0–1 |
+| Blade glint | 1 | 0–2 ×, entfällt bei abgeschaltetem Blitzlicht |
+| Text shown for | 1,9 s | 1–10 s |
+| Volume | 0,7 | 0–2 × |
+| Plate size | 0,42 | 0,2–0,7 der Tafelhöhe |
+
+### Zellflug und Landung
+
+Unter **Quiet shots** gelten **Cell to yard distance** und **Cell to yard height** vom Abschuss bis zum Aufstehen. Die Lautstärken bleiben pro Abschnitt getrennt. Unter **Cell Flight** regeln **Pod descent** und **Pod skid** Anflug und Rutschen. **Yard Play → Blend to the game camera** beginnt erst bei einer Eingabe. Ohne Eingabe bleibt das letzte Bild stehen.
+
+Unter **Gear** bestimmt **Grapple: knot clearance** den Abstand zwischen Hand und Seilknoten beim Abwurf (0,05–0,18 m, Vorgabe 0,105 m).
 
 ## Tierarten
 
@@ -4957,7 +4970,7 @@ Erdzoom und Sicht auf die Erde stehen bei **Sky**, alles andere auf den vorhande
 | Rooster | Volume, Pitch, Offset to sunrise (Spielminuten); Crow now, Jump to just before sunrise. Die früheren Regler Helligkeit, Anzahl und Pause entfallen | 02 |
 | Day | Sunrise at (1 bis 11 Uhr), Sunset at (13 bis 23 Uhr) | 03 |
 | Menu Dial | Middle/Ring/Little finger bend, Thumb position, Finger distance to screen, Suction cup turn | 04 |
-| Butter | Spreading time, Strokes, Text shown for, Volume, Plate size; Play gimmick | 05 |
+| Butter | Spreading time, Approach speed, Stroke speed, Release speed, Cut depth, Blade glint, Text shown for, Volume, Plate size; Play gimmick | 05 |
 | Cook Pot | Rubbing: Takt, Strichlänge, Funken, Lautstärke, Hörweite; Strokes until the flame, Glimmen bis Kochfeuer, Fire size, Hatch time, Fish flight time/height, Sizzling time/volume; Cook the fish now. Flint swing, Abstand beim Schlag und Abklingen entfallen | 06 |
 | Yard Play | Car planet takes all items (suit stays) | 07 |
 | Lava Slide | Burn damage per second, Delay before burning, Burn sound volume | 08 |
@@ -4972,3 +4985,197 @@ Erdzoom und Sicht auf die Erde stehen bei **Sky**, alles andere auf den vorhande
 | Tyre Planet | Spin speed, Glint size, Glints per second, Turned towards you | 17 |
 
 Neue Texte unter Texts: `story.lavaBurn`, `snob.0` bis `snob.3`, `butter.smooth`.
+
+## KI-Pläne 01 bis 03 · Editor und Flug
+
+
+### Editor Icons
+
+| Regler | Vorgabe | Bereich | Einheit |
+|---|---:|---:|---|
+| Gear hover brightness | .75 | 0 bis 2 | x |
+| Gear hover size | 1.12 | 1 bis 1.3 | x |
+| Gear click volume | .55 | 0 bis 2 | x |
+
+### Robot Screen
+
+| Regler | Vorgabe | Bereich | Einheit |
+|---|---:|---:|---|
+| Zoom arm clearance | .14 | .09 bis .6 | m |
+| Zoom panel offset | -.08 | -.2 bis .05 | m |
+| Left turn limit | -55 | -85 bis -5 | ° |
+| Right turn limit | 55 | 5 bis 85 | ° |
+| Head pivot depth | .04 | -.12 bis .12 | m |
+| Neck clearance | .08 | .04 bis .22 | m |
+| Screen travel speed | 1 | .3 bis 2.5 | x |
+
+### Menu Dial
+
+| Regler | Vorgabe | Bereich | Einheit |
+|---|---:|---:|---|
+| Cup vertical offset | 0 | -90 bis 90 | px |
+| Thumb joint bend | 44 | 12 bis 75 | ° |
+| Index joint bend | 36 | 12 bis 75 | ° |
+| Wheel speed | 450 | 90 bis 1080 | °/s |
+
+### Robot Barber
+
+| Regler | Vorgabe | Bereich | Einheit |
+|---|---:|---:|---|
+| Comb angle | 28 | 0 bis 42 | ° |
+| Scissors angle | 22 | 0 bis 38 | ° |
+| Foam angle | 24 | 0 bis 42 | ° |
+| Trimmer angle | 19 | 0 bis 40 | ° |
+| Razor angle | 26 | 0 bis 40 | ° |
+| Tool lateral offset | .025 | 0 bis .11 | m |
+| Tool arm roll | 8 | -35 bis 35 | ° |
+| Preview 0 off 1 hair 2 clip 3 shave | 0 | 0 bis 3 |  |
+
+### Robot Die
+
+| Regler | Vorgabe | Bereich | Einheit |
+|---|---:|---:|---|
+| Punch alignment | 12 | -50 bis 50 | ° |
+| Fist rotation | 0 | -45 bis 45 | ° |
+| Punch arc | .075 | 0 bis .18 | m |
+
+### Robot Launch
+
+**Robot thrusters** regelt den Rückenschub. **Nozzle spacing**, **Nozzle length** und **Nozzle glow** betreffen die Fußdüsen. **Nozzle glow** steuert den Lichtschein um die Düse. Die Geometrie bleibt bei 0 sichtbar. Die Flugzeugdüsen folgen der Flugphase. Unter **Intro Flight → Calm flight** lassen sich die Antriebe und die beiden hellen Trümmermodelle ansehen.
+
+| Regler | Vorgabe | Bereich | Einheit |
+|---|---:|---:|---|
+| Button arm angle | 4 | -12 bis 12 | ° |
+| Button arm reach | 1.05 | .82 bis 1.24 | m |
+| Chest clearance | .22 | .1 bis .45 | m |
+| Button travel | 1 | .3 bis 1 | x |
+| Flight arm angle | 7 | 3 bis 19 | ° |
+| Flight fist curl | 1 | .85 bis 1 | x |
+| Arm extension time | .42 | .1 bis 1.3 | s |
+| Boot conversion time | .36 | .1 bis 1 | s |
+| Nozzle spacing | .96 | .8 bis 1.1 | m |
+| Nozzle length | 1.18 | .75 bis 1.75 | x |
+| Nozzle glow | .88 | 0 bis 2 | x |
+| Fine airframe | 1 | 0 bis 1 |  |
+| Surface sharpness | 1.15 | .6 bis 1.45 | x |
+| Roof opening width | 1.05 | 1 bis 1.24 | x |
+| Recess depth | .68 | .45 bis .76 | m |
+| Capsule height | .04 | -.06 bis .16 | m |
+| Pilot sight angle | 68 | 45 bis 80 | ° |
+
+Die Werkzeugvorschau läuft nur bei geöffnetem P-Menü im Figureneditor. Die Wahl der Figur bleibt erhalten.
+Unter Menu Dial wirken zusätzlich die bisherigen Einstellungen für die drei übrigen Finger, Daumenstellung, Griffweite, Randabstand, Drehung und Displayabstand.
+Die Achse des Saugnapfs zeigt vom Terminal nach rechts. Die Drehung erfolgt um diese Achse.
+Die Dachmulde berücksichtigt auch die bisherige Liegehöhe. Während des Fluges werden kombinierte Tiefe, Längsversatz und Neigung auf 0,25–0,82 m, ±0,24 m und −3 bis 5 Grad begrenzt. Die Bruchlandung nutzt die alten Werte.
+Das Flugzeug hat Vertexfarben. Surface sharpness steuert den lokalen Kontrast der Oberflächendetails, Fine airframe schaltet die feinere Geometrie ein.
+
+
+## KI-PLAN 04–07 · Bild und Ton
+
+Intro Flight startet den Vorspann auch aus dem laufenden Spiel. Story shortcuts enthält die Kapitel. Debug-Sprünge ersetzen den laufenden Zustand, ohne am Terminal zu speichern. B beendet die Vorschau durch Laden des letzten Spielstands. Ohne Spielstand öffnet sich der Editor. Ungespeicherter Fortschritt geht beim Kapitelsprung verloren. Intro Sound enthält beide Testknöpfe. Yard Play nutzt yardBlend, yardRain, yardGrey und yardHaze gemeinsam. Robot Crash nutzt botScrapThrow und botScrapTime.
+
+| Seite | Regler | Feld | Standard | Bereich |
+|---|---|---|---:|---|
+| Robot Crash | Earth camera starting lift | `earthStartLift` | 1.5 | 0–12 m |
+| Robot Crash | Canopy clearance | `crownMargin` | 1.3 | 0–8 m |
+| Robot Crash | Explosion size | `burstPower` | 2 | 0–5 x |
+| Robot Crash | Explosion volume | `burstGain` | 0.9 | 0–2 x |
+| Robot Crash | Debris rotation | `burstSpin` | 1 | 0–4 x |
+| Robot Crash | Flying parts | `burstParts` | 11 | 6–33  |
+| Intro Flight | Atlas width: 0=1024, 1=2048, 2=4096 | `atlasLevel` | 2 | 0–2  |
+| Intro Flight | Planet sharpness | `orbitSharp` | 0.65 | 0–2 x |
+| Intro Flight | Earth surface detail | `earthDetail` | 1 | 0–1 x |
+| Intro Flight | Space seed (0 = random) | `orbitSeed` | 0 | 0–65535  |
+| Intro Flight | Object size | `orbitSize` | 1 | 0–2 x |
+| Intro Flight | Star density | `starDensity` | 1.55 | 0–4 x |
+| Intro Flight | Saturn | `saturnCount` | 1 | 0–4  |
+| Intro Flight | Mars | `marsCount` | 1 | 0–4  |
+| Intro Flight | Venus | `venusCount` | 1 | 0–4  |
+| Intro Flight | Moons | `moonCount` | 4 | 0–25  |
+| Intro Flight | Other planets | `orbitPlanetCount` | 6 | 0–25  |
+| Intro Flight | Comets | `cometCount` | 5 | 0–25  |
+| Intro Flight | Space debris | `junkCount` | 12 | 0–25  |
+| Intro Sound | Robot alarm | `alarmGain` | 0.58 | 0–1 x |
+| Intro Sound | Robot SOS | `sosGain` | 0.6 | 0–1 x |
+| Intro Sound | Time between signals | `signalGap` | 3.3 | 2.2–12 s |
+| Yard Play | Gate: weather, colour and music blend | `gateFade` | 2.5 | 0.1–10 s |
+| Yard Play | Rain follows the three travellers | `localRain` | 1 | 0–1  |
+| Yard Play | Traveller grading | `localGrey` | 0.88 | 0–1 x |
+| Yard Play | Rain radius | `localRadius` | 0.78 | 0.3–1.8 m |
+| Yard Play | Drops per traveller | `localDrops` | 65 | 0–220  |
+| Yard Play | Local rain volume | `localVolume` | 0.23 | 0–1 x |
+| Quiet shots | Dragon rescue distance | `quietDrakeDistance` | 16 | 7–34 m |
+| Quiet shots | Dragon rescue height | `quietDrakeHeight` | 5 | 1–14 m |
+| Quiet shots | Dragon rescue follow | `quietDrakeFollow` | 4 | 1–12 /s |
+| Quiet shots | Dragon rescue blend | `quietDrakeBlend` | 1.3 | 0.05–5 s |
+| Quiet shots | Dragon rescue ambience | `quietDrakeAmbience` | 0.8 | 0–2 x |
+| Quiet shots | Cell to yard distance | `quietBoostDistance` | 13 | 7–34 m |
+| Quiet shots | Cell to yard height | `quietBoostHeight` | 4 | 1–14 m |
+| Quiet shots | Cell launch ambience | `quietBoostAmbience` | 0.8 | 0–2 x |
+| Quiet shots | Journey ambience | `quietStarsAmbience` | 0.8 | 0–2 x |
+| Quiet shots | Descent ambience | `quietDropAmbience` | 0.8 | 0–2 x |
+| Quiet shots | Impact ambience | `quietSkidAmbience` | 0.8 | 0–2 x |
+| Quiet shots | Crane rescue ambience | `quietCraneAmbience` | 0.8 | 0–2 x |
+| Quiet shots | Wake ambience | `quietWakeAmbience` | 0.8 | 0–2 x |
+
+## KI-PLAN 08 und 09 · Vehicles and city
+
+- **City Photos** steuert die sechs Standspiegel und den ovalen Handspiegel. Breite in Pixeln, Bildrate (60 aktualisiert mit jedem Bild), Reichweite, Helligkeit und Schalter. Der Foto-Bot hat eigene Regler für Anflug, Blitz und Auslöseton. Auf derselben Seite stehen Vergleichswinkel, Bildgröße, Podestlage, Anzahl der Bildpaare inklusive eigenem Bild, Lieferzeit, Reklame und Reaktionsabstand.
+- **Highway** enthält weiterhin den Kameraabstand und die Zeit bis zum Jubel. Der Vergleich bleibt bis zum erneuten Gasgeben aktiv.
+- **Sky Party** enthält die Anzahl der vier Gästegruppen, Musiklautstärke, BPM, Lichttempo und zwei Farbtöne (0 bis 1), Wellen, Blickdistanz, Verzögerung, Spottanteil und Lachen. Schaumanzahl, Sprühzeit, Korkenhöhe, Knall, Zischen, Schluck, Trink- und Wischerzeit steuern die Übergabe.
+- **Texts** führt die englischen Hinweise, Bildtitel und Kommentare unter „Skyline“. Leere Einträge verändern die Steuerung nicht.
+
+## Erweiterungen ab dem Schrottplatz
+
+Mit P das Debugmenü öffnen. Die Bezeichnungen entsprechen den englischen Reglern im Spiel.
+
+| Seite | Einstellung | Vorgabe und Wirkung |
+|---|---|---|
+| Yard Bike | Bike colour after wash | 0,30 für die türkisfarbene Verkleidung |
+| Yard Bike | Extra colour per story milestone | Je 0,20 zusätzlich beim ersten Aufstieg und nach der Übergabe mit anschließender Feier. Beide Stufen sind einmalig. |
+| Yard Play | City rain on motorcycle | An. Bei ausgeschaltetem Hauptregen bleibt der lokale Regen aus. |
+| Bike Camera | Look around with stick and mouse | An. Bei alten Einstellungen gegebenenfalls einschalten. |
+| Bike Physics | Bremswirkung des Bikes | Gilt auch direkt nach dem Durchbruch. |
+| City Look | Roadside appeals and recovery | An. Pause nach Anlieferung 16 s, Wartezeit bis zur Aufsicht 12 bis 28 s. |
+| City Look | Scrap press cycle | 16 s pro Behälter. Zwei Pressen und zwei abwechselnde Flugkuriere. |
+| City Look | K9 patrol vehicles | Zwei Streifenwagen, Alarm im Umkreis von 9 m, Lautstärke 0,6. |
+| Gold Drone | Enforce roadside parking | An. 8 s am normalen Straßenrand, 5 s auf VIP-Plätzen. |
+| City Air | Route variation | 0 für die Grundbahn, 1 für Mischrouten, 2 für stärkere Abweichungen. |
+| City Air | Giant eye balloon | An. Korb auf 24 m, 3,5 m/s, sechs Autos, sechs Sekunden je Foto und Passagier. Die Drohnenbeleuchtung und Fotos berücksichtigen die Blitzeinstellung. |
+
+Beim Blick in einen Spiegel ermittelt der mittlere Kamerastrahl die Blickstelle für Fahrer, Inuit und Bike. Werden die anatomischen Drehgrenzen überschritten, bleibt die Bewegung begrenzt. Die Waschstraße übernimmt bei einem schmutzigen Motorrad vollständig. Erst am fertigen Bild das Gas loslassen und neu drücken.
+
+### Nachträge zu 08 und 09
+
+- Sky Party → Party speed limit begrenzt beide Fahrtrichtungen auf dem Deck. Standard 4 m/s, einstellbar 1–15 m/s, höchstens das Stadtlimit. Scrapyard clown und Clown act interval regeln den Auftritt. Mocking guests und Laughter volume steuern die Reaktionen.
+- City Look → Stunt bikes incl. loop schaltet die Show in Stufen von 0 bis 3. Zuerst fährt ein Motorrad im Looping, dann kommen bis zu zwei Wheelie-Fahrer dazu. Wheelie straight, Loop lap und Burnout smoke regeln Geschwindigkeit, Umlaufzeit und Rauch.
+- Die Zufahrten zu Landebahn und Helipads bleiben gesperrt. Die Schranken gehören nicht zur durchfahrbaren Stadtsperre.
+- City Look → Stunt jump height regelt die Sprunghöhe (0 deaktiviert die Sprünge). Air spin chance steuert die Wahrscheinlichkeit für eine 360°-Drehung pro Sprung. Standard 2,1 m und 45 %. Unter 0,5 m bleiben die Bikes gerade.
+
+## Erweiterte Grafik im Pausenmenü
+
+**ESC → Graphics → Advanced graphics** öffnet die sieben Schalter. Änderungen wirken sofort und werden auf dem Gerät gespeichert. **Back to graphics** führt zurück. **Reset graphics** auf der Unterseite stellt die acht Vorgaben wieder her. Auf der Hauptseite setzt die Schaltfläche zusätzlich die Bildschirmeinstellungen zurück.
+
+| Schalter | PC | Mobil | Am besten sichtbar | Schlüssel im Texteditor |
+|---|---|---|---|---|
+| Procedural noise | An | Aus | Feine Struktur auf nahen Flächen, ab 12 m abnehmend | `fx.Noise` |
+| Ambient occlusion | Aus | Aus | Abschattung in Ecken und an Kontaktflächen bis 30 m | `fx.AO` |
+| Soft shadows | An | An | Weiche oder harte Schattenkanten unter Bäumen | `fx.Soft` |
+| Subsurface scattering | Aus | Aus | Angedeutetes Durchlicht bei Haut und Pflanzen im Gegenlicht | `fx.Scatter` |
+| Volumetric light | Aus | Aus | Lichtstrahlen im Dunst, besonders zwischen Bäumen | `fx.Volume` |
+| Motion blur | Aus | Aus | Kurze Unschärfe beim Schwenken der Spielkamera | `fx.Blur` |
+| Color grading | An | An | Farbstimmung beim Wechsel zwischen Biomen | `fx.Grade` |
+
+**Zusammenspiel mit anderen Einstellungen**
+
+- **Display → Screen effects** bestimmt die Stärke der Farbkorrektur. Bei 0 bleibt der Schalter gespeichert, die Wirkung entfällt. Verletzungs- und Gefahrenhinweise bleiben eigenständig.
+- Reduzierte Bewegung unterdrückt Motion blur. Im Pausenmenü und bei Kameraschnitten wird die vorherige Blickrichtung verworfen.
+- **Simple graphics** reduziert die Lichtproben pro Strahl von sechs auf drei.
+- **P → City Photos → Live mirrors** steuert die Stadtspiegel im freien Spiel. Die Waschstraße behält ihre Fotos und den Vergleichsspiegel auch bei deaktivierten Spiegelungen.
+- Die englischen Beschriftungen stehen unter **Texts**. Die Erklärungen verwenden den jeweiligen Schlüssel mit der Endung `Hint`. Die Schalter selbst liegen im Pausenmenü.
+
+## Party vor und nach der Aufzugfahrt
+
+Unter **P → Sky Party** steuert **Disco volume** die Musik und **Tempo (BPM)** den Takt. Unten beginnt die Musik innerhalb von 65 Stadt-Einheiten um den Schacht hörbar zu werden. Direkt am Schacht beträgt der Mischanteil 24 %, oben 100 %. Beim Abfahren sinkt er wieder. Die Pausentaste hält den Loop an.
+
+**Reaction delay (s)** zählt ab Ankunft auf dem Deck, standardmäßig 0,55 s. **Clown act interval** steuert den fortlaufenden Auftritt, standardmäßig 19 s. Der Clown spricht Bike frühestens fünf Sekunden nach der Ankunft innerhalb von zwölf Stadt-Einheiten an. An der Bar, beim pinken Coupé und während der Übergabe haben die dortigen Interaktionen Vorrang.

@@ -29,6 +29,15 @@ public sealed partial class Fernlicht
 
     static readonly int[] PhoneHeights = { 540, 640, 720, 800, 900, 1080, 1200, 1440 };
 
+    const string ReflectionModeKey="fernlicht.screen.reflectionMode";
+    bool planarMode;
+
+    void ToggleReflectionMode()
+    {
+        planarMode=!planarMode;
+        SaveEffects();
+    }
+
     bool liteGraphics; // einfache Grafik
     bool screenAuto = true; // Mobilgerät: Auflösung selbst verringern, bis der Spieler eine wählt
     bool shadowTurn = true; // in diesem Bild wird das Schattenbild neu gezeichnet
@@ -44,8 +53,73 @@ public sealed partial class Fernlicht
     {
         liteGraphics =
             PlayerPrefs.GetInt("fernlicht.screen.lite", Application.isMobilePlatform ? 1 : 0) == 1;
+        planarMode=PlayerPrefs.GetInt(ReflectionModeKey,0)==1;
         screenAuto = PlayerPrefs.GetInt("fernlicht.screen.auto", 1) == 1;
+        for(int i=0;i<activeFx.Length;i++)
+            activeFx[i]=PlayerPrefs.GetInt("fernlicht.screen."+effectNames[i],DefaultEffect(i)?1:0)==1;
         ApplyQuality();
+    }
+
+
+    const int NoiseFx=0, AoFx=1, SoftFx=2, ScatterFx=3, VolumeFx=4, BlurFx=5, GradeFx=6;
+    static readonly string[] effectNames={"fx.Noise","fx.AO","fx.Soft","fx.Scatter","fx.Volume","fx.Blur","fx.Grade"};
+    readonly bool[] activeFx=new bool[effectNames.Length];
+
+    bool DefaultEffect(int i) => i==SoftFx || i==GradeFx ||
+        (!Application.isMobilePlatform && i==NoiseFx);
+
+    void ResetEffects()
+    {
+        planarMode=false;
+        for(int i=0;i<activeFx.Length;i++) activeFx[i]=DefaultEffect(i);
+        SaveEffects();
+    }
+
+    void SaveEffects()
+    {
+        PlayerPrefs.SetInt(ReflectionModeKey,planarMode?1:0);
+        for(int i=0;i<activeFx.Length;i++)
+            PlayerPrefs.SetInt("fernlicht.screen."+effectNames[i],activeFx[i]?1:0);
+        PlayerPrefs.Save();
+        ApplyEffects();
+    }
+
+    void ApplyEffects()
+    {
+        if (!planarMode && (seaLens!=null || System.Array.Exists(glass,lens=>lens!=null))) ReleaseReflections();
+        Shader.SetGlobalVector("_FernSurface",new Vector4(activeFx[NoiseFx]?1:0,
+            activeFx[AoFx]?1:0,activeFx[SoftFx]?1:0,activeFx[ScatterFx]?1:0));
+        Shader.SetGlobalFloat("_FernVolume",activeFx[VolumeFx]?1:0);
+        if (lensMaterial) lensMaterial.SetFloat("_FernGrade",activeFx[GradeFx]?1:0);
+    }
+
+    Quaternion lastFxRotation;
+    Vector3 lastFxPosition;
+    bool turnReady;
+    int turnFrame;
+
+    // Auf die Kamera begrenzt. Nach Pausen, Schnitten und Teleports keine alte Richtung übernehmen.
+    void UpdateTurnBlur(bool allowed)
+    {
+        if (!lensMaterial) return;
+        Transform eye=viewCamera.transform;
+        bool enabledNow=allowed && activeFx[BlurFx] && menuSeen<=0;
+        Vector2 drift=Vector2.zero;
+        if (enabledNow && turnReady && Time.frameCount==turnFrame+1 &&
+            Time.unscaledDeltaTime<.1f && (eye.position-lastFxPosition).sqrMagnitude<16 &&
+            Quaternion.Angle(eye.rotation,lastFxRotation)<28)
+        {
+            Vector3 old=Quaternion.Inverse(eye.rotation)*(lastFxRotation*Vector3.forward);
+            float scale=.5f/Mathf.Tan(viewCamera.fieldOfView*Mathf.Deg2Rad*.5f);
+            float shutter=Mathf.Min(.55f,.006f/Mathf.Max(.001f,Time.unscaledDeltaTime));
+            drift=Vector2.ClampMagnitude(new Vector2(old.x,old.y)*scale*shutter,.018f);
+            drift.x/=Max(.1f,viewCamera.aspect);
+        }
+        lensMaterial.SetVector("_FernTurn",new Vector4(drift.x,drift.y,0,0));
+        lastFxRotation=eye.rotation;
+        lastFxPosition=eye.position;
+        turnFrame=Time.frameCount;
+        turnReady=enabledNow;
     }
 
     void KeepQuality()
@@ -65,6 +139,7 @@ public sealed partial class Fernlicht
     /// <summary>Stellt Shader und Schattenbild um.</summary>
     void ApplyQuality()
     {
+        ApplyEffects();
         if (liteGraphics)
             Shader.EnableKeyword("FERN_LITE");
         else
@@ -84,6 +159,13 @@ public sealed partial class Fernlicht
     /// </summary>
     void BeginShadows(Vector4 centre)
     {
+        // Ein Moduswechsel kann den GPU-Inhalt vor Ablauf der Wartezeit verwerfen.
+        // Auch im Sparmodus muss genau dieses Bild bereits neue Schatten bekommen.
+        if (!shadowMap.IsCreated())
+        {
+            shadowMap.Create();
+            shadowTurn = false;
+        }
         // Nach einem Sprung an einen anderen Ort passt das alte Schattenbild nicht mehr
         bool moved = Max(Abs(centre.x - shadowCentre.x), Abs(centre.y - shadowCentre.y)) > 2;
         shadowTurn = !liteGraphics || !shadowTurn || moved;
@@ -106,10 +188,17 @@ public sealed partial class Fernlicht
     void PaintShadows()
     {
         RenderTexture before = RenderTexture.active;
-        Graphics.ExecuteCommandBuffer(depthPass);
-        // Den Umweg über null braucht es, weil Unity den Wechsel des Befehlspuffers selbst nicht bemerkt
-        Graphics.SetRenderTarget(null);
-        RenderTexture.active = before;
+        try
+        {
+            Graphics.ExecuteCommandBuffer(depthPass);
+        }
+        finally
+        {
+            // Auch den nativen Zielwechsel erzwingen, falls Unity noch das alte Ziel meldet.
+            Graphics.SetRenderTarget(null);
+            if (before && before != shadowMap && before.IsCreated())
+                Graphics.SetRenderTarget(before);
+        }
         if (shadowProbe)
         {
             shadowProbe = false;

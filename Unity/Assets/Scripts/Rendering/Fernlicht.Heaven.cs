@@ -170,10 +170,10 @@ public sealed partial class Fernlicht
         foreach (Thing t in rocks)
         {
             float along = (t.x - eye.x) * fx + (t.z - eye.z) * fz;
-            if (along < 0 || along > reach || Abs((t.x - eye.x) * fz - (t.z - eye.z) * fx) > t.r + cfg.earthClearWide * .4f)
+            if (along < 0 || along > reach || Abs((t.x - eye.x) * fz - (t.z - eye.z) * fx) > t.r + cfg.crownMargin + 1.6f * t.s)
                 continue;
             float height = eye.y + along * rise;
-            if (height > t.y + .3f && height < t.y + 4 * t.s)
+            if (height > t.y + .3f && height < t.y + 5 * t.s + cfg.crownMargin)
                 return true;
         }
         // Die Figur selbst
@@ -216,6 +216,16 @@ public sealed partial class Fernlicht
                 : seen > bestSeen + .001f || seen >= cfg.earthSeen;
             if (better)
                 (best, bestSeen, bestCost) = (spot, seen, cost);
+        }
+        // Auch dichte Biome ohne seitliche Lücke: über die höchste Krone steigen.
+        if (bestSeen < cfg.earthSeen)
+        {
+            float top = best.y;
+            foreach (Thing tree in rocks)
+                top = Max(top, tree.y + tree.s * 5 + cfg.crownMargin + .5f);
+            float slope = Sin((cfg.earthHeight - cfg.earthRadius) * Mathf.Deg2Rad);
+            Vector3 clear = new Vector3(best.x, top + 70 * Max(0, -slope), best.z);
+            if (EarthVisible(clear) > bestSeen) return clear;
         }
         return best;
     }

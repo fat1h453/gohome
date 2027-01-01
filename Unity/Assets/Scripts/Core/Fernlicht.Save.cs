@@ -52,6 +52,7 @@ public sealed partial class Fernlicht
         SessionKey,
         SavedAtKey,
         LookKey,
+        PaintKey, DirtyKey, CleanKey,
         WashedKey,
         BarrierKey,
         "fernlicht.nacht",

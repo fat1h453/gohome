@@ -158,7 +158,6 @@ public sealed partial class Fernlicht
         public float glassTowers = 8f;
         public float richCount = 7f;
         public float richPace = 13f;
-        public float finalTour = 32f;
         public float botView = 9.2f;
         public float botFocus = 1.66f;
         public float craneMood = -1f; // Stimmung des Kranautos: -1 müde und traurig, 1 stolz
@@ -518,7 +517,6 @@ public sealed partial class Fernlicht
         yield return Cfg("Rich and Poor", nameof(Tuning.glassTowers), "Rich towers", "", 0f, 16f, whole: true);
         yield return Cfg("Rich and Poor", nameof(Tuning.richCount), "Sports cars on the road", "", 0f, 14f, whole: true);
         yield return Cfg("Rich and Poor", nameof(Tuning.richPace), "Sports car pace", "m/s", 0f, 40f);
-        yield return Cfg("Rich and Poor", nameof(Tuning.finalTour), "Camera tour", "s", 0f, 90f);
         yield return Cfg("Traveler Outfit", nameof(Tuning.freshOutfit), "Brand-new outfit on the character screen", "", 0f, 1f, whole: true);
         yield return Cfg("Traveler Outfit", nameof(Tuning.packHigh), "Backpack height", "m", -.2f, .2f);
         yield return Cfg("Traveler Outfit", nameof(Tuning.packHighSnow), "Backpack height in the snow suit", "m", -.2f, .2f);
@@ -678,8 +676,8 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Launch", nameof(Tuning.botFlipTime), "Backflip lasts", "s", .8f, 2f);
         yield return Cfg("Robot Launch", nameof(Tuning.botFlipHigh), "Backflip height", "m", 0f, 4f);
         yield return Cfg("Robot Launch", nameof(Tuning.botFlipTuck), "Backflip tuck", "x", 0f, 1f);
-        yield return Cfg("Robot Crash", nameof(Tuning.botScrapThrow), "Crash: parts fly", "x", 0f, 2.5f);
-        yield return Cfg("Robot Crash", nameof(Tuning.botScrapTime), "Crash: parts burn up after", "s", .3f, 2.3f);
+        yield return Cfg("Robot Crash", nameof(Tuning.botScrapThrow), "Crash: flight distance", "x", 0f, 2.5f);
+        yield return Cfg("Robot Crash", nameof(Tuning.botScrapTime), "Crash: flight duration", "s", .3f, 2.3f);
         yield return Cfg("Robot Crash", nameof(Tuning.botArmTime), "Crash: arm lands after", "s", .4f, 2.1f);
         yield return Cfg("Robot Crash", nameof(Tuning.botArmHigh), "Crash: arm flies up", "m", 0f, 9f);
         yield return Cfg("Robot Crash", nameof(Tuning.botHeadTime), "Crash: head becomes terminal after", "s", .4f, 2.1f);

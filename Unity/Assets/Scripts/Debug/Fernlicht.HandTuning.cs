@@ -10,7 +10,7 @@ public sealed partial class Fernlicht
         public float curlLittle = 46;
         public float thumbPose = 0; // Grad, dreht die Greifachse von Daumen und Zeigefinger
         public float handGap = .012f; // kleinster Abstand zum Display, Anteil der Tafelhöhe
-        public float dialTwist = 0; // Grad, Saugnapf um die Hochachse
+        public float dialTwist = 0; // Grad, Saugnapf um die Schaftachse
     }
 
     IEnumerable<Tool> HandTools()

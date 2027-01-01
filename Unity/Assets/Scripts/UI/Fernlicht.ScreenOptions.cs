@@ -128,38 +128,33 @@ public sealed partial class Fernlicht
         screenSettle = Max(.1f, cfg.dialSettle);
     }
 
+    FullScreenMode screenSeenMode;
     Vector2Int screenSeen; // Bildgröße des letzten Bildes
 
     /// <summary>
     /// Auch Alt+Enter, ein Monitorwechsel oder ein spät greifender Moduswechsel ändern die Bildgröße. Danach wird das
-    /// Schattenbild genauso neu angelegt wie nach "Apply".
+    /// Schattenbild genauso neu gezeichnet wie nach "Apply".
     /// </summary>
     void WatchScreen()
     {
         var now = new Vector2Int(Screen.width, Screen.height);
-        if (now == screenSeen)
+        if (now == screenSeen && screenSeenMode == Screen.fullScreenMode)
             return;
         if (screenSeen.x > 0)
             screenSettle = Max(.1f, cfg.dialSettle);
+        screenSeenMode = Screen.fullScreenMode;
         screenSeen = now;
+        shadowTurn = false;
     }
 
     /// <summary>
-    /// Nach dem Moduswechsel baut Unity den Bildspeicher neu auf. Schattenbild und Menübild werden danach frisch
+    /// Nach dem Moduswechsel baut Unity den Bildspeicher neu auf. Das Menübild wird danach frisch
     /// angelegt. Die wahrscheinliche Ursache des dunklen Bilds behebt PaintShadows in Rendering/Fernlicht.Quality.cs.
     /// </summary>
     void SettleScreen()
     {
-        if (shadowMap)
-        {
-            if (shadowMap.IsCreated())
-                shadowMap.Release();
-            shadowMap.Create();
-            // Die Materialien halten sonst womöglich noch das verworfene Schattenbild
-            foreach (Material material in materials)
-                if (material && material.HasProperty("_Sun"))
-                    material.SetTexture("_Sun", shadowMap);
-        }
+        // Die Schattenkarte hat eine feste Größe. Eine gültige Karte behalten,
+        // sonst überschreiben wir auch absichtlich abweichende Materialbindungen.
         if (menuPicture)
         {
             menuPicture.Release();
@@ -198,6 +193,7 @@ public sealed partial class Fernlicht
         screenFull = screenSync = screenAuto = true;
         frameLimit = deck || phone ? 60 : 0;
         liteGraphics = phone;
+        ResetEffects();
         KeepQuality();
         KeepScreen(true);
     }
@@ -250,6 +246,11 @@ public sealed partial class Fernlicht
     /// <summary>Seite Graphics im Pausemenü.</summary>
     void DrawGraphicsOptions()
     {
+        if (advancedOpen)
+        {
+            DrawAdvancedGraphics();
+            return;
+        }
         // Alt+Enter schaltet am Menü vorbei um
         bool phone = Application.isMobilePlatform;
         if (!ScreenFixed && !phone)
@@ -264,8 +265,13 @@ public sealed partial class Fernlicht
             TakeResolution();
             StartSlap();
         }
+        if (MenuButton(At(602,optionTop+2,270,38),Txt("fx.advanced")))
+            advancedOpen=true;
         if (OptionToggle(Txt("options.lite"), liteGraphics) != liteGraphics)
             SwitchQuality();
+        // Rechts unter Advanced graphics. Mobil entfällt die Vollbildzeile.
+        ReflectionButton(optionTop);
+        if (phone) optionTop+=48;
         if (!phone && OptionToggle(Txt("options.fullscreen"), screenFull) != screenFull)
         {
             SwitchFullscreen();
@@ -304,6 +310,35 @@ public sealed partial class Fernlicht
         );
         if (MenuButton(At(602, 534, 270, 42), Txt("options.resetGraphics")))
             ResetScreen();
+    }
+
+    void ReflectionButton(float top)
+    {
+        if (MenuButton(At(602,top+2,270,38),Txt(planarMode?"fx.reflectPlanar":"fx.reflectNormal"),planarMode,17))
+            ToggleReflectionMode();
+    }
+
+    bool advancedOpen;
+    void DrawAdvancedGraphics()
+    {
+        for(int i=0;i<effectNames.Length;i++)
+        {
+            string key=effectNames[i];
+            string help=i==BlurFx && mild ? "fx.blurMild"
+                : i==GradeFx && screenEffects<=0 ? "fx.gradeOff" : key+"Hint";
+            Write(At(540,optionTop,332,42),Txt(help),17,theme.quiet);
+            bool before=activeFx[i];
+            bool after=OptionToggle(Txt(key),before);
+            if (after!=before)
+            {
+                activeFx[i]=after;
+                SaveEffects();
+            }
+        }
+        ReflectionButton(optionTop);
+        Write(At(28,optionTop,550,42),Txt(planarMode?"fx.reflectPlanarHint":"fx.reflectNormalHint"),19,theme.quiet);
+        if (MenuButton(At(28,534,270,42),Txt("fx.graphicsBack"))) advancedOpen=false;
+        if (MenuButton(At(602,534,270,42),Txt("options.resetGraphics"))) ResetEffects();
     }
 
     /// <summary>Nächstliegendes wählbares Limit, 0 = ohne.</summary>

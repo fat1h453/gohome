@@ -164,7 +164,7 @@ public sealed partial class Fernlicht
             Vector3 head = viewCamera.WorldToViewportPoint(botHeadAt);
             float side = Mathf.Atan((point.x - head.x) * viewCamera.aspect * 1.9f * cfg.botGazeGain),
                 down = Mathf.Atan((head.y - point.y) * 1.5f * cfg.botGazeGain),
-                pull = 1 - Mathf.Exp(-cfg.botGazeSpeed * dt);
+                pull = 1 - Mathf.Exp(-cfg.botGazeSpeed * cfg.monitorSpeed * dt);
             float most = cfg.botGazeSide * Mathf.Deg2Rad,
                 high = cfg.botGazeUp * Mathf.Deg2Rad;
             // Er steht der Kamera gegenüber: Rechts im Bild ist seine linke Seite

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Schrottplatz: dauerhaft grau, dunstig und verregnet, ringsum nur leere Pampa. Alles Mechanische ist fast kaputt.
-// Hinter dem Zaun wird es schlagartig klar, die Stadt leuchtet warm. Reine Darstellung, ohne Rand-Aufrufe.
+// Nach dem Durchbruch der Schranke klart es auf, die Stadt leuchtet warm. Reine Darstellung, ohne Rand-Aufrufe.
 // Modelle: Blender/build_city.py. Regler: Debug-Seiten "Yard Play" und "Highway".
 public sealed partial class Fernlicht
 {
@@ -12,16 +12,27 @@ public sealed partial class Fernlicht
     Material yardRainMaterial;
     AudioSource yardRainSound;
 
-    // Das Ambiente beginnt mit dem ersten Aufsetzen der Zelle, nicht erst nach der Landeszene
-    bool YardGloom =>
-        InYard && bike < Bike.Jump || courtScene == SkidScene || courtScene == RescueScene || courtScene == FinalScene;
+    bool YardWorld => InYard || courtScene >= DescentScene;
+    bool YardGloom => YardWorld && (!InYard || !barrierBroken);
+    bool LocalShower => InYard && barrierBroken && cfg.localRain > .5f && (!OnBikeSeat || cfg.bikeRain>.5f);
+    bool wetActor;
+    MaterialPropertyBlock wetBlock, showerBlock;
 
-    /// <summary>Einmal je Bild: Wetterübergang, Shaderwerte und Prasseln.</summary>
     void MixYardWeather(float dt)
     {
-        // Beim Sprung über den Zaun reißt es in weniger als einer Sekunde auf
-        yardSoak = Mathf.MoveTowards(yardSoak, YardGloom ? 1 : 0, dt * (YardGloom ? 1 / Max(.1f, cfg.yardFadeIn) : 1.4f));
-        cityGlow = Mathf.MoveTowards(cityGlow, InYard && bike == Bike.City ? 1 : 0, dt * .5f);
+        float step = dt / Max(.05f, cfg.gateFade);
+        // Nach dem Laden ist der Durchbruch bereits abgeschlossen.
+        if (InYard && barrierBroken && (barrierClock > 900 || barrierClock < 0))
+            (yardSoak, cityGlow) = (0, 1);
+        else
+        {
+            if (YardGloom && InYard && yardClock > cfg.yardFadeIn) yardSoak = 1;
+            if (InYard && barrierBroken && barrierClock >= 0)
+                yardSoak = 1 - Sat(barrierClock / Max(.05f, cfg.gateFade));
+            else
+                yardSoak = Mathf.MoveTowards(yardSoak, YardGloom ? 1 : 0, YardGloom ? dt / Max(.1f, cfg.yardFadeIn) : step);
+            cityGlow = InYard && barrierBroken ? 1 - yardSoak : 0;
+        }
         Shader.SetGlobalFloat("_Gloom", yardSoak * cfg.yardGrey);
         Shader.SetGlobalFloat("_Haze", yardSoak * cfg.yardHaze);
         Shader.SetGlobalFloat("_Warm", cityGlow * cfg.cityWarm);
@@ -31,7 +42,7 @@ public sealed partial class Fernlicht
         carJoy = Mathf.MoveTowards(carJoy, hope ? 1 : 0, dt * (hope ? .8f : .35f));
 
         TickYardCreak();
-        float goal = state == StatePlaying ? yardSoak * cfg.yardRain * cfg.yardRainVolume * effects : 0;
+        float goal = state == StatePlaying ? (yardSoak * cfg.yardRain * cfg.yardRainVolume * QuietGain + (LocalShower && cfg.localDrops > 0 ? cityGlow * cfg.localVolume : 0)) * effects : 0;
         if (!yardRainSound)
         {
             if (goal <= 0 || !clips.TryGetValue("ambience_rainwater", out AudioClip clip))
@@ -70,7 +81,7 @@ public sealed partial class Fernlicht
     void DrawYardRain()
     {
         float count = cfg.yardRainDrops * cfg.yardRain * yardSoak * (liteGraphics ? .6f : 1);
-        var shader = count < 1 || yardRainMaterial ? null : Resources.Load<Shader>("Weather");
+        var shader = count < 1 && !LocalShower || yardRainMaterial ? null : Resources.Load<Shader>("Weather");
         if (shader)
         {
             yardRainMaterial = new Material(shader);
@@ -79,7 +90,7 @@ public sealed partial class Fernlicht
             yardRainMaterial.SetColor("_ColorB", new Color(.85f, .88f, .94f, .8f));
             yardRainMaterial.SetVector("_Box", new Vector3(26, 14, 26));
         }
-        if (count < 1 || !yardRainMaterial || !weatherMesh)
+        if (!yardRainMaterial || !weatherMesh)
             return;
         Material m = yardRainMaterial;
         m.SetVector("_Origin", new Vector3(cx, cy + 1, cz));
@@ -94,7 +105,27 @@ public sealed partial class Fernlicht
         m.SetFloat("_Phase", clock);
         m.SetFloat("_Daylight", 1);
         // Die Matrix verschiebt nur die Hüllbox mit: Der Platz liegt weit vom Ursprung, sonst blendete Unity alles aus
-        Graphics.DrawMesh(weatherMesh, Matrix4x4.Translate(new Vector3(cx, cy, cz)), m, 0, viewCamera);
+        if (count >= 1)
+            Graphics.DrawMesh(weatherMesh, Matrix4x4.Translate(new Vector3(cx, cy, cz)), m, 0, viewCamera);
+        if (!LocalShower || cfg.localDrops < 1 || cityGlow <= 0) return;
+        showerBlock ??= new MaterialPropertyBlock();
+        showerBlock.SetFloat("_LocalShower", 1);
+        showerBlock.SetFloat("_Count", cfg.localDrops * (liteGraphics ? .6f : 1));
+        showerBlock.SetFloat("_Opacity", cityGlow);
+        showerBlock.SetVector("_Box", new Vector3(2 * cfg.localRadius, 3.8f, 2 * cfg.localRadius));
+        Shower(HeroPoint, 0);
+        Shower(friendAt, 1);
+        if (cfg.bikeRain>.5f) Shower(BikeFrame.GetColumn(3), 2);
+
+        void Shower(Vector3 point, int lane)
+        {
+            Vector3 centre = point + Vector3.up * 1.8f;
+            if ((centre - viewCamera.transform.position).sqrMagnitude > 80 * 80) return;
+            showerBlock.SetVector("_Origin", centre);
+            showerBlock.SetVector("_Drift", new Vector3(lane * 3.7f, -yardRainDrift, lane * .83f));
+            EchoMesh(weatherMesh,Matrix4x4.Translate(centre),m,showerBlock);
+            Graphics.DrawMesh(weatherMesh, Matrix4x4.Translate(centre), m, 0, viewCamera, 0, showerBlock, false, false);
+        }
     }
 
     /// <summary>Pfützen auf dem Platz und die Pampa ringsum: Büschel, Steppenläufer, sonst nichts.</summary>

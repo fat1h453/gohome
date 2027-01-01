@@ -63,7 +63,7 @@ public sealed partial class Fernlicht
     /// <summary>Sichtweiten der Kamera und Lichter für den Bahnhof und den Flug, nach Illuminate aufzurufen.</summary>
     void EnterPort()
     {
-        viewCamera.nearClipPlane = portraitDash > .01f ? .06f : .2f;
+        viewCamera.nearClipPlane = portraitDash > .01f || editorOptionsBackdrop ? .06f : .2f;
         viewCamera.farClipPlane = 3400;
         // Lampen, Funkmast und Iglu der Absturzwelt stehen zufällig am selben Ort
         foreach (Thing lamp in localLights)
@@ -74,6 +74,8 @@ public sealed partial class Fernlicht
         Shader.SetGlobalFloat("_CloudBank", 0);
         Shader.SetGlobalFloat("_Space", SpacePart(launchTime));
         Shader.SetGlobalFloat("_SpaceStars", cfg.introStars);
+        Shader.SetGlobalFloat("_StarDensity", cfg.starDensity);
+        Shader.SetGlobalFloat("_OrbitSeed", OrbitSeed % 4096);
     }
 
     /// <summary>Nimmt zurück, was EnterPort für alle Shader gesetzt hat. Vor jedem Bild der Spielwelt.</summary>
@@ -158,6 +160,9 @@ public sealed partial class Fernlicht
             return;
         const float far = 60;
         ballBlock ??= new MaterialPropertyBlock();
+        bool globe = id == "earth" && (material == portLanding ? landingAtlas : orbitAtlas);
+        ballBlock.SetVector("_AtlasControl", new Vector4(globe ? (material == portLanding ? 1 : cfg.earthDetail) : 0,
+            2 - cfg.atlasLevel, cfg.orbitSharp, id == "saturnRings" ? 1 : material == landingClouds ? -1 : 0));
         ballBlock.SetFloat("_SkyAir", Sat(haze));
         ballBlock.SetVector("_SkySun", new Vector4(-.42f, .76f, .48f, 0));
         ballBlock.SetFloat("_SkyGlow", 1.05f);
@@ -176,6 +181,85 @@ public sealed partial class Fernlicht
         );
     }
 
+    int orbitSeed;
+    int OrbitSeed => cfg.orbitSeed > 0 ? Whole(cfg.orbitSeed) : orbitSeed;
+    Texture2D orbitAtlas, landingAtlas;
+    Material portLanding, landingClouds;
+    Material orbitBall, orbitRock, orbitTrail;
+
+    void PrepareOrbit()
+    {
+        if (orbitBall) return;
+        orbitBall = SkyMaterial(1003, false, true, false);
+        orbitRock = SkyMaterial(1004, false, false, false);
+        orbitTrail = SkyMaterial(1004, false, false, true);
+        portLanding = SkyMaterial(1007, false, true, false);
+        landingClouds = SkyMaterial(1008, false, true, true);
+        orbitAtlas = LoadGlobe("EarthAtlas",portEarth);
+        landingAtlas = LoadGlobe("LandingAtlas",portLanding);
+    }
+
+    static Texture2D LoadGlobe(string id,Material mat)
+    {
+        var data=Resources.Load<TextAsset>(id);
+        if (!data) { Debug.LogError(id+" fehlt"); return null; }
+        var texture=new Texture2D(4096,2048,TextureFormat.RGB24,true,true) {
+            wrapModeU=TextureWrapMode.Repeat, wrapModeV=TextureWrapMode.Clamp,
+            filterMode=FilterMode.Trilinear, anisoLevel=4
+        };
+        // Der Atlas enthält nur die Basisstufe. Apply erzeugt die übrigen Mipmaps.
+        texture.SetPixelData(data.GetData<byte>(), 0);
+        texture.Apply(true,true);
+        Resources.UnloadAsset(data);
+        mat.SetTexture("_OrbitAtlas",texture);
+        return texture;
+    }
+
+    // Feste Richtungen pro Start, unabhängig vom Weltgenerator und der Kameradrehung.
+    void DrawOrbit(float t)
+    {
+        PrepareOrbit();
+        float size = cfg.orbitSize * SpacePart(t);
+        if (size < .01f) return;
+        float age = (t - FlightSpace) * (mild ? .24f : 1);
+        for (int group = 0; group < 7; group++)
+        {
+            int amount = Whole(group switch {
+                0 => cfg.saturnCount, 1 => cfg.marsCount, 2 => cfg.venusCount,
+                3 => cfg.moonCount, 4 => cfg.orbitPlanetCount, 5 => cfg.cometCount, _ => cfg.junkCount
+            });
+            for (int j = 0; j < amount; j++)
+            {
+                int seed = OrbitSeed + group * 853 + j * 31;
+                float bearing = group switch { 0 => 114, 1 => 70, 2 => 17, 3 => 203, _ => 146 + j * 57 };
+                bearing += j * 137.5f + Jitter(seed) * 9;
+                float height = -6 + 8 * Jitter(seed + 1);
+                string id = group switch { 0 => "saturn", 1 => "mars", 2 => "venus", 3 => "moon", _ => "venus" };
+                float radius = size * (group == 0 ? 4.3f : group < 3 ? 3.2f : 1.6f) * (1 + .26f * Jitter(seed + 2));
+                Quaternion spin = Quaternion.Euler(22, 8 * age, -17);
+                if (group < 5)
+                {
+                    Vector3 way = SkyWay(bearing, height);
+                    Color tint = group == 4 ? Color.HSVToRGB(Scatter(seed + 4), .65f, 1) : Color.white;
+                    SkyBall(id, way, radius, 0, spin, orbitBall, tint);
+                    if (group == 0) SkyBall("saturnRings", way, radius, 0, spin, orbitRock);
+                    continue;
+                }
+                bool comet = group == 5;
+                bearing = 118 + j * 61 + Jitter(seed) * 14 - age * (comet ? 7 : 2);
+                height = -10 + 16 * Jitter(seed + 5);
+                Vector3 ray = SkyWay(bearing, height);
+                Vector3 course = (SkyWay(bearing - 1, height) - ray).normalized;
+                Quaternion face = Quaternion.LookRotation(course);
+                float r = radius * (comet ? .43f : .76f);
+                if (comet)
+                    SkyBall("skyTrail", ray - course * (.012f * r), r * 7, 0, face, orbitTrail);
+                SkyBall(comet ? "comet" : j % 2 == 0 ? "skyFragment" : "skyTurbine",
+                    ray, r, 0, comet ? face : Quaternion.Euler(35 * age, j * 47, age * 28), orbitRock);
+            }
+        }
+    }
+
     void DrawFlightSky(float t)
     {
         ReadyHeaven();
@@ -186,11 +270,15 @@ public sealed partial class Fernlicht
             portClouds = SkyMaterial(1006, false, true, true);
         }
         if (t < FlightClouds)
+        {
+            if (t >= 0) PrepareOrbit();
             return;
+        }
+        DrawOrbit(t);
         Vector3 way = earthTrack.Point(t, 0);
         float half = earthTrack.At(t, 3),
             haze = earthTrack.At(t, 4);
-        Quaternion spin = Quaternion.Euler(64, 0, 14) * Quaternion.Euler(0, 40 + .9f * t, 0);
+        Quaternion spin = Quaternion.LookRotation(way.normalized) * Quaternion.Euler(-16,14+(t-FlightSpace)*.7f,8);
         if (t < FlightDive)
         {
             SkyBall("earth", way, half, haze, spin, portEarth);
@@ -201,11 +289,10 @@ public sealed partial class Fernlicht
         way = worldTrack.Point(t, 0);
         half = worldTrack.At(t, 3);
         haze = worldTrack.At(t, 4);
-        spin = Quaternion.Euler(30, 0, -20) * Quaternion.Euler(0, 1.5f * t, 0);
-        // Die Welt der Bruchlandung: derselbe Globus, von Dschungel überwachsen und mit türkisem Meer
-        var jungle = new Color(.95f, 1.12f, .52f);
-        SkyBall("earth", way, half, haze, spin, portEarth, jungle);
-        SkyBall("earthClouds", way, half, haze, spin * Quaternion.Euler(0, 90 + t, 0), portClouds, new Color(1, .97f, .86f));
+        spin = Quaternion.LookRotation(way.normalized)*Quaternion.Euler(0,0,-8);
+        if (!landingAtlas) return;
+        SkyBall("earth", way, half, haze, spin, portLanding);
+        SkyBall("earthClouds", way, half, haze, spin*Quaternion.Euler(0,90+t,0),landingClouds);
     }
 
     // ---------------------------------------------------------------- Flug
@@ -221,15 +308,84 @@ public sealed partial class Fernlicht
         DrawStarDust(at, t);
         if (t >= FlightFight)
         {
-            DrawBattle(at, t);
+            DrawBattle(at, t, ShieldPoint(root));
             DrawBurning(ship, t);
         }
         DrawReentry(ship, t);
     }
 
+    // Unverformte Punkte behalten. Änderungen an P sind reversibel und verursachen
+    // im normalen Flug keine Mesh-Uploads. Das Wrack benutzt weiterhin "plane".
+    sealed class DeckSource
+    {
+        public Vector3[] points;
+        public Color32[] pigment;
+        public Color[] localMean;
+        public Vector4 last;
+        public float stretch;
+    }
+
+    readonly DeckSource[] decks = { new DeckSource(), new DeckSource() };
+
+    string FitFlightDeck()
+    {
+        int level = cfg.deckDetail >= .5f ? 1 : 0;
+        string id = level == 1 ? "flightHull" : "flightSimple";
+        if (!meshes.TryGetValue(id, out Mesh mesh))
+            return "planeWhole";
+        DeckSource source = decks[level];
+        Vector4 key = new Vector4(DeckDepth, DeckFront, cfg.deckSize, cfg.deckSharp);
+        if (source.points != null && source.last == key && source.stretch == BotStretch)
+            return id;
+        source.points ??= mesh.vertices;
+        source.pigment ??= mesh.colors32;
+        if (source.localMean == null)
+        {
+            // Nachbarschaft einmal pro Modell aufbauen. Detailkontrast über die
+            // Differenz zum Mittel der angrenzenden Dreiecke steuern.
+            int[] indices = mesh.triangles;
+            var count = new int[source.points.Length];
+            source.localMean = new Color[count.Length];
+            for (int j = 0; j < indices.Length; j += 3)
+                for (int corner = 0; corner < 3; corner++)
+                {
+                    int v = indices[j + corner];
+                    source.localMean[v] += (Color)source.pigment[indices[j + (corner + 1) % 3]];
+                    source.localMean[v] += (Color)source.pigment[indices[j + (corner + 2) % 3]];
+                    count[v] += 2;
+                }
+            for (int j = 0; j < count.Length; j++)
+                source.localMean[j] = count[j] == 0 ? (Color)source.pigment[j] : source.localMean[j] / count[j];
+        }
+        source.last = key;
+        source.stretch = BotStretch;
+        var points = (Vector3[])source.points.Clone();
+        var colors = (Color32[])source.pigment.Clone();
+        for (int i = 0; i < points.Length; i++)
+        {
+            Vector3 v = points[i];
+            float x = v.x / cfg.deckSize;
+            float z = (v.z - BotDock.z - DeckFront + BotMiddle) / BotStretch - BotMiddle;
+            // Die Mulde folgt dem runden Querschnitt der geschlossenen Kapsel.
+            float r = Sqrt(x * x + z * z * .68f);
+            if (v.y > 0 && r < 1.65f)
+            {
+                float floor = BotDock.y - DeckDepth - .18f + .24f * r * r;
+                float rim = Smooth01(Sat((r - 1.32f) / .33f));
+                points[i].y = Lerp(Min(v.y, floor), v.y, rim);
+            }
+            // Farbdetails sind im Projekt Vertexfarben, keine Textur mit Mipmaps.
+            colors[i] = Color.LerpUnclamped(source.localMean[i], source.pigment[i], cfg.deckSharp);
+        }
+        mesh.vertices = points;
+        mesh.colors32 = colors;
+        mesh.RecalculateBounds();
+        return id;
+    }
+
     void DrawPlaneFlight(Matrix4x4 ship, float t)
     {
-        FlightPiece(t < PlaneBreaks ? "planeWhole" : "plane", ship);
+        FlightPiece(t < PlaneBreaks ? FitFlightDeck() : "plane", ship);
         float power = t < 0 ? .25f : Lerp(.25f, 1, Smooth01(Sat((t - FlightRolls + .3f) / .8f))) * (1 + .9f * LaunchPart(BotDocked, BotDocked + 1.4f) * (1 - LaunchPart(FlightSpace - 1, FlightSpace + 1))),
             broken = Smooth01(Sat((t - FlightDoom) / .7f));
         // Nach dem entscheidenden Treffer setzen die Triebwerke aus
@@ -240,10 +396,8 @@ public sealed partial class Fernlicht
         foreach (Vector3 nozzle in botNozzles)
         {
             Vector3 at = ship.MultiplyPoint3x4(nozzle);
-            float flicker = 1 + (flashes ? .1f : .03f) * Sin(botClock * 41 + nozzle.x * 5);
-            DrawGlow(at, 2.4f * power, .8f, new Color(1, .55f, .15f));
-            DrawGlow(at, 1.1f * power, .9f, new Color(.7f, .95f, 1));
-            FlightPiece("burnFlame", Matrix4x4.TRS(at, turn, new Vector3(.75f, .75f, .9f * power * flicker) * Min(1, power)));
+            float radius=Abs(nozzle.x)<1 ? .43f : .71f;
+            DrawDrive(at,turn*Vector3.back,radius,3.8f*power*radius,Sat(power));
         }
     }
 
@@ -375,9 +529,9 @@ public sealed partial class Fernlicht
     // ---------------------------------------------------------------- Kampf
 
     /// <summary>Feuerball: platzt schnell auf und fällt zusammen, danach Glut, Trümmer und Rauch.</summary>
-    void DrawBlast(Vector3 at, float since, float size, int seed)
+    void DrawBlast(Vector3 at, float since, float size, int seed, bool crash = false)
     {
-        size *= cfg.introBlast;
+        if (!crash) size *= cfg.introBlast;
         if (since < 0 || since > 2.6f || size <= 0)
             return;
         float ball = Sat(since / .1f) * (1 - Smooth01(Sat((since - .16f) / .6f)));
@@ -406,7 +560,10 @@ public sealed partial class Fernlicht
         }
     }
 
-    void DrawBattle(Vector3 ship, float t)
+    Vector3 ShieldPoint(Matrix4x4 root) =>
+        root.MultiplyPoint3x4(new Vector3(0, BotMiddle, -1.32f));
+
+    void DrawBattle(Vector3 ship, float t, Vector3 shield)
     {
         float b = t - FlightFight,
             length = FightLength;
@@ -426,7 +583,7 @@ public sealed partial class Fernlicht
             else
                 DrawBlast(ship + FoeAt(i, falls) + new Vector3(0, -1.5f, 5) * (b - falls), b - falls, 2.6f, i + 3);
         }
-        DrawMother(b, ship);
+        DrawMother(b, ship, shield);
         DrawBotShots(t, b, ship);
         // Treffer am Flugzeug: das letzte Geschoss davor und der Einschlag
         for (int i = 0; i < HullHits.Length; i++)
@@ -442,8 +599,8 @@ public sealed partial class Fernlicht
             if (since >= 0)
                 DrawBlast(HullSpot(i, t) + portAt, since, .75f, 40 + i);
         }
-        DrawBlast(portAt + FlightShip(t).MultiplyPoint3x4(new Vector3(1, .6f, -1)), t - FlightDoom, 3.6f, 60);
-        DrawBlast(portAt + FlightShip(t).MultiplyPoint3x4(new Vector3(-2.6f, .3f, -3)), t - FlightDoom - .35f, 2.2f, 61);
+        DrawBlast(shield, t - FlightDoom, 1.65f, 60);
+        DrawBlast(portAt + FlightShip(t).MultiplyPoint3x4(new Vector3(-2.6f, .3f, -3)), t - FlightDoom - .55f, 2.2f, 61);
         // Abgerissene Teile bleiben zurück
         float lost = t - FlightDoom;
         if (lost > 0 && lost < 5)
@@ -500,11 +657,18 @@ public sealed partial class Fernlicht
         }
     }
 
-    void DrawMother(float b, Vector3 ship)
+    void DrawMother(float b, Vector3 ship, Vector3 shield)
     {
         float size = cfg.introMother;
-        if (size <= .01f || b < .4f * FightLength || b > FightLength + 6)
+        if (size <= .01f)
+        {
+            // Bei deaktiviertem Mutterschiff feuert der letzte überlebende Jäger.
+            float progress=1+(b-FightLength)/.7f;
+            if (progress>0 && progress<1)
+                DrawBolt(ship+FoeAt(Foes-1,FightLength-.7f),shield,progress,2.3f);
             return;
+        }
+        if (b < .4f * FightLength || b > FightLength + 6) return;
         Vector3 at = ship + MotherAt(b);
         Quaternion turn = Quaternion.LookRotation(ship - at) * Quaternion.Euler(0, 0, 5 * Sin(b * .4f));
         FlightPiece("alienMother", at, turn, size);
@@ -516,9 +680,9 @@ public sealed partial class Fernlicht
         float k = 1 + (b - FightLength) / .7f;
         if (k > 0 && k < 1)
         {
-            DrawBolt(mouth, ship, k, 5);
+            DrawBolt(mouth, shield, k, 2.3f);
             for (int i = 1; i < 5; i++)
-                DrawGlow(Vector3.Lerp(mouth, ship, k - .05f * i), 8 - i, .5f, new Color(.7f, 1, .2f));
+                DrawGlow(Vector3.Lerp(mouth, shield, k - .05f * i), 4 - .55f*i, .5f, new Color(.7f, 1, .2f));
         }
     }
 
@@ -540,7 +704,7 @@ public sealed partial class Fernlicht
             float fired = BotShotFirst + n * gap,
                 since = b - fired,
                 k = since / PulseFlight;
-            if (since < 0 || fired > FightLength - .4f)
+            if (since < 0 || fired >= FightLength - GuardLead)
                 continue;
             int side = n % 2 == 0 ? 1 : -1;
             if (since < .12f)

@@ -187,6 +187,8 @@ public sealed partial class Fernlicht
         YardBox(middle, YardNorth + .2f, 0, wide, High, .7f);
         YardBox(YardWest - .2f, deep, 0, .7f, High, length);
         YardBox(BorderX, deep, 0, 1.1f, High, length);
+        for(int i=0;i<Mathf.Min(deliveredBales,3);i++)
+            YardBox(YardWest+3.5f+(3.2f+i*2.7f)*CityScale,YardNorth-4,0,2.4f*CityScale,CityScale,2.9f*CityScale);
         float crater = cfg.craterSize * PodScale;
         YardRound(0, 0, 1.25f * crater, .3f * crater);
         for (int i = 0; i < Whole(cfg.heapCount); i++)

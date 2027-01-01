@@ -44,6 +44,7 @@ public sealed partial class Fernlicht
         new Vector4(20, 94, 1.6f, 3.15f),
         new Vector4(-20, 125, 5, 5), // Parkturm
         new Vector4(0, 183.3f, 16.5f, 11.4f), // Palast
+        new Vector4(-25.45f,175,5.25f,13.8f), // Presswerk
         new Vector4(-20.6f, 58.9f, 10, 9.1f), // Tiefgarage
         new Vector4(22, 108, 6.9f, 7.4f), // Villa
         new Vector4(34.4f, 124.6f, 5.6f, 1.8f), // Aufzug am Appartement
@@ -102,29 +103,61 @@ public sealed partial class Fernlicht
         if (onDeck || spot.y > DeckHigh * CityScale * .5f)
         {
             // Oben hält nur das Geländer, der Korb liegt vorne in der Mitte
+            ClubSolids(ref a,ref c,round);
             a = Mathf.Clamp(a, DeckArea.xMin + round, DeckArea.xMax - round);
             c = Mathf.Clamp(c, ShaftSpot.y - 2, DeckArea.yMax - round);
             if (c < DeckArea.yMin + round)
-                a = Mathf.Clamp(a, ShaftSpot.x - 2 + round, ShaftSpot.x + 2 - round);
+            {
+                if (Abs(a-ShaftSpot.x)>2) c=DeckArea.yMin+round;
+                else a=Mathf.Clamp(a,ShaftSpot.x-2+round,ShaftSpot.x+2-round);
+            }
             return new Vector3(cfg.bikeSpotX + a * scale, spot.y, CityZ + c * scale);
         }
+        PushOut(ref a,ref c,cfg.adStandX,cfg.adStandZ,.55f+round,3.85f+round);
         foreach (Vector4 box in CitySolids)
             PushOut(ref a, ref c, box.x, box.y, box.z + round, box.w + round);
         PlanetSolids(ref a, ref c, spot.y / scale, round);
         for (int i = 0; i < ParadeCount; i++)
         {
             var (at, turn) = Parade(paradeAt[i]);
-            float long_ = ParadeCars[i] == "luxLimo" ? 4 : 2.3f,
-                ca = Abs(Cos(turn * Mathf.Deg2Rad)),
-                sa = Abs(Sin(turn * Mathf.Deg2Rad));
-            PushOut(ref a, ref c, at.x, at.y, ca * 1.1f + sa * long_ + round, sa * 1.1f + ca * long_ + round);
+            VehicleContact(ref a,ref c,spot.y/scale,round,new Vector3(at.x,0,at.y),turn,ParadeCars[i]);
         }
+        for(int i=0;i<ErrandCount;i++)
+        {
+            Errand e=errands[i];
+            VehicleContact(ref a,ref c,spot.y/scale,round,e.at,e.turn,e.model);
+        }
+        if(PoliceThere)
+            for(int j=0;j<DogCount;j++) VehicleContact(ref a,ref c,spot.y/scale,round,dogs[j].at,dogs[j].turn,"policeCar",.86f*Min(cfg.vehicleScale,CityScale));
+        if(StuntCount>0)
+        {
+            PushOut(ref a,ref c,23,130,1.85f+round,5.45f+round);
+            for(int j=0;j<StuntCount-1;j++)
+                VehicleContact(ref a,ref c,spot.y/scale,round,starsOnWheels[j].at,starsOnWheels[j].yaw,"bikeBody",StuntSize);
+        }
+        FeastContacts(ref a,ref c,spot.y/scale,round);
+        JuniorContacts(ref a,ref c,spot.y/scale,round);
+        RecoveryContact(ref a,ref c,spot.y/scale,round);
+        for(int i=0;i<MirrorSpots.Length;i++)
+            PushOut(ref a,ref c,MirrorSide*MirrorSpots[i].x,MirrorSpots[i].y,.19f+round,1.56f+round);
+        StreetContacts(ref a,ref c,spot.y/scale,round);
         // Ränder: beim Tor nur die Durchfahrt, dahinter der ganze Boulevard
         float wide = c < 6 ? 7.6f : 31.4f;
         a = Mathf.Clamp(a, -wide + round, wide - round);
         // Die Sperre schiebt nie nach vorn, sie lässt nur nicht mehr zurück
         float back = PoliceThere ? Mathf.Clamp(BikeInCity.y - .02f, -14, BlockLine) : -14;
         c = Mathf.Clamp(c, back, 300);
+        // Keep both flight areas closed even during jumps and at the city boundary.
+        if(c>194-round-.32f && a<-17+round+.32f)
+        {
+            if(c-194 < -17-a) c=194-round-.32f;
+            else a=-17+round+.32f;
+        }
+        if(c>241-round-.32f && c<277+round+.32f && a>16-round-.32f)
+        {
+            if(Min(c-241,277-c)>a-16) a=16-round-.32f;
+            else c=c<259?241-round-.32f:277+round+.32f;
+        }
         return new Vector3(cfg.bikeSpotX + a * scale, spot.y, CityZ + c * scale);
     }
 
@@ -157,7 +190,13 @@ public sealed partial class Fernlicht
             EnterCity();
         Vector3 stood = bikeAt;
         BikeJump();
-        if (DroneHolds)
+        if (showClock>=0 || approachTime>0 && !bikeWashed)
+        {
+            // Der Förderer übernimmt die Bewegung vollständig, auch bei Dauergas.
+            bikeAir=false;
+            bikeGas=bikeSpeed=bikeSlip=0;
+        }
+        else if (DroneHolds)
         {
             bikeAir = false;
             bikeSpeed = 0;
@@ -175,7 +214,10 @@ public sealed partial class Fernlicht
         else
         {
             bool held = BikeBusy;
-            BikeRoll(held ? 0 : BikeGasInput(), held ? 1 : BikeBrakeInput(), held ? 0 : rudder, !held && BikeSlides, cfg.cityPace, 99, bikeTurn, 0, dt);
+            float limit=onDeck?Min(cfg.cityPace,Max(1,cfg.partyPace)):cfg.cityPace;
+            if(onDeck) bikeSpeed=Mathf.Clamp(bikeSpeed,-limit,limit);
+            BikeRoll(held ? 0 : BikeGasInput(), held ? 0 : BikeBrakeInput(), held ? 0 : rudder, !held && BikeSlides, limit, 99, bikeTurn, 0, dt);
+            if(onDeck) bikeSpeed=Mathf.Clamp(bikeSpeed,-limit,limit);
             if (held)
                 bikeSpeed = 0;
             BikeBump(CityFree, dt);
@@ -229,7 +271,7 @@ public sealed partial class Fernlicht
     void CityCar(string model, Vector3 floor, float a, float c, float high, float turn, int seed, int car = -1)
     {
         Vector3 at = floor + CitySpot(a, c, high);
-        if (!InView(at.x, at.z, 5) || !meshes.ContainsKey(model))
+        if (!meshes.ContainsKey(model))
             return;
         Vector3 bike_ = floor + bikeAt + Vector3.up;
         Vector3 look = at + Quaternion.Euler(0, turn, 0) * new Vector3(0, 1, 12);
@@ -259,7 +301,13 @@ public sealed partial class Fernlicht
                 ExtraPiece("motorLand", gate + new Vector3(0, -.7f, (25 + 75 * i) * CityScale), Quaternion.identity, Vector3.one);
         else
             ExtraPiece("erCityLand", gate, Quaternion.identity, Vector3.one * CityScale);
+        if (!barrierBroken)
+        {
+            DrawBarrier(floor);
+            return;
+        }
         ExtraPiece(away > cfg.carDetail * 2 ? "cityCore~" : "cityCore", gate, Quaternion.identity, Vector3.one * CityScale);
+        Residents("cityCore",0,gate,0,CityScale,CityScale);
         DrawCityAir(floor);
         if (away > cfg.carDetail * 2)
             return;
@@ -267,10 +315,15 @@ public sealed partial class Fernlicht
         DrawCityGate(floor);
         DrawCityWash(floor);
         DrawCityFuel(floor);
+        DrawFeast(floor);
+        DrawDogs(floor);
+        DrawStunts(floor);
         DrawCityShop(floor);
         DrawCitySpa(floor);
         DrawCityPark(floor);
         DrawCityParade(floor);
+        DrawRecovery(floor);
+        DrawJuniors(floor);
         DrawPlanet(floor);
         DrawErrands(floor);
     }
@@ -306,8 +359,10 @@ public sealed partial class Fernlicht
         Vector2 spot = CityStations[CityWash],
             me = BikeInCity - spot;
         bool inside = Abs(me.x) < 3 && Abs(me.y) < 4.5f;
-        float k = cityOpen[CityWash];
+        DrawPhotoShow(floor);
+        float k = inside && !dirtyPrint ? 0 : cityOpen[CityWash];
         CityPiece("washArch", floor, spot.x, spot.y, 0, 0);
+        if (inside && (Approaching || showClock>=0)) return;
         for (int s = -1; s <= 1; s += 2)
             CityPiece("washBrush", floor, spot.x + 2.4f * s, spot.y + 1.5f * s, 0, clock * 380 * s * Sat(k * 2));
         // Geschrubbt wird, wer drin steht: das Motorrad oder ein Wagen auf seiner Runde

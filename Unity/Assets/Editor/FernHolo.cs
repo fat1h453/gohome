@@ -74,6 +74,73 @@ public static partial class FernHolo
             EditorApplication.Exit(faults == 0 ? 0 : 1);
     }
 
+    public static void PackBanana() =>
+        Play(() =>
+        {
+            Stand(6, -14, .6f);
+            Set("bananaOwned", true);
+            Set("rideActive", true);
+            var probe = typeof(Fernlicht).GetField("drawProbe", Any);
+            try
+            {
+                foreach (float t in new[] { 0f, .35f, .6f, 1f })
+                {
+                    Matrix4x4 pack = Matrix4x4.identity;
+                    Vector3 banana = Vector3.zero;
+                    int count = 0;
+                    probe.SetValue(null, (Action<string, Matrix4x4>)((id, matrix) =>
+                    {
+                        if (id == "harness0" || id == "harness1") pack = matrix;
+                        if (id != "iceBanana") return;
+                        banana = matrix.GetColumn(3);
+                        count++;
+                    }));
+                    Set("menuRide", t);
+                    Flush();
+                    Vector3 local = pack.inverse.MultiplyPoint3x4(banana);
+                    Expect(count == 1 && Vector3.Distance(local, (Vector3)Prop("BananaPlace")) < .001f,
+                        $"Eisbanane am Gerät bei {t}, Anzahl {count}, Ort {local}");
+                }
+            }
+            finally { probe.SetValue(null, null); }
+        });
+
+    public static void Resolution() =>
+        Play(() =>
+        {
+            Stand(6, -14, .6f);
+            Vector2Int original = size;
+            foreach (bool lite in new[] { false, true })
+            foreach (int day in new[] { 1, 0 })
+            {
+                Set("liteGraphics", lite);
+                Call("ApplyQuality");
+                Set("daylight", (float)day);
+                string name = $"screen-{lite}-{day}";
+                Render();
+                Color32[] before = Render(name + "-before");
+                foreach (int width in new[] { 960, 1600, 1024, 1280 })
+                {
+                    size = new Vector2Int(width, width * 5 / 8);
+                    var map = (RenderTexture)Get("shadowMap");
+                    if (width == 960 || width == 1280)
+                    {
+                        Set("shadowTurn", true);
+                        map.Release();
+                    }
+                    else
+                        Call("SettleScreen");
+                    Color32[] after = Render(name + "-" + width);
+                    Expect(map.IsCreated() && (bool)Get("shadowTurn"), name + " Schatten bei " + width);
+                    if (size == original)
+                    {
+                        int diff = Different(before, after);
+                        Expect(diff < before.Length / 1000, name + " abweichende Pixel " + diff);
+                    }
+                }
+            }
+        });
+
     static void Sim(float seconds)
     {
         for (int i = 0; i < seconds * 90; i++)
@@ -100,7 +167,7 @@ public static partial class FernHolo
         camera.targetTexture = screen;
         camera.aspect = size.x / (float)size.y;
         Call("DrawScene", camera.aspect);
-        Graphics.ExecuteCommandBuffer((UnityEngine.Rendering.CommandBuffer)Get("depthPass"));
+        Call("PaintShadows");
         camera.Render();
         RenderTexture.active = screen;
         if (gui)

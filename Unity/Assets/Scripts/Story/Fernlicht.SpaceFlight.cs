@@ -228,9 +228,9 @@ public sealed partial class Fernlicht
         worldTrack.Clear();
         worldTrack.Add(FlightFight, new Vector3(.62f, -.1f, -.8f), new Vector3(1, 0, 0));
         worldTrack.Add(Fight(.6f), new Vector3(.5f, -.2f, -.84f), new Vector3(6, 0, 0));
-        worldTrack.Add(FlightDoom, new Vector3(.3f, -.32f, -.9f), new Vector3(13, 0, 0));
-        worldTrack.Add(FlightDive, new Vector3(0, -.62f, -.78f), new Vector3(38, .05f, 0));
-        worldTrack.Add(Lerp(FlightDive, FlightLands, .6f), new Vector3(0, -.92f, -.4f), new Vector3(66, .4f, 0));
+        worldTrack.Add(FlightDoom, new Vector3(-.07f, -.32f, -.95f), new Vector3(16, 0, 0));
+        worldTrack.Add(FlightDive, new Vector3(-.4f, -.54f, -.74f), new Vector3(38, .05f, 0));
+        worldTrack.Add(Lerp(FlightDive, FlightLands, .6f), new Vector3(-.68f, -.72f, .1f), new Vector3(66, .4f, 0));
         worldTrack.Add(FlightLands, new Vector3(0, -1, -.1f), new Vector3(78, .95f, 0));
     }
 
@@ -276,6 +276,16 @@ public sealed partial class Fernlicht
         Vector3 eye = ship + eyeTrack.Point(t, 0),
             look = ship + eyeTrack.Point(t, 3);
         float wide = eyeTrack.At(t, 6);
+        float close=Smooth01(Sat((t-FlightDoom+2.35f)/1.55f))*
+            (1-Smooth01(Sat((t-FlightDoom-.22f)/1.6f)));
+        if (close>0)
+        {
+            Matrix4x4 craft=FlightShip(t);
+            Vector3 back=ShieldPoint(BotOnShip(craft))-(Vector3)craft.GetColumn(3);
+            look=Vector3.Lerp(look,ship+back*.76f,close);
+            eye=Vector3.Lerp(eye,ship+back+new Vector3(8,4,5),close*(mild ? .45f:1f));
+            wide=Lerp(wide,46,close);
+        }
         if (t > FlightLands)
         {
             // Die Kamera fällt voraus an ihren Platz der Bruchlandung und trifft dort mit deren Tempo ein
@@ -392,6 +402,7 @@ public sealed partial class Fernlicht
         return last < 0 ? now : Vector3.Lerp(FoeAt(last, FoeFalls(last)), now, Smooth01(Sat((b - since) / .6f)));
     }
 
+    const float GuardLead=1.45f;
     float BotShotGap => 1 / Max(.2f, cfg.introBotRate);
     float FoeShotGap => 1 / Max(.05f, cfg.introFoeRate);
     const float BotShotFirst = 2.2f, // erster Schuss nach Kampfbeginn
@@ -419,11 +430,15 @@ public sealed partial class Fernlicht
             Vector3 wrist = BotShootWrist(aim, s) - way * (.3f * Mathf.Exp(-9 * since) * Sat(since * 40));
             if (s < 0)
             {
+                p.leftTurn = Quaternion.Slerp(p.leftTurn, AlongX(way, Vector3.forward), armed);
                 p.left = Vector3.Lerp(p.left, wrist, armed);
                 p.leftUp = Lerp(p.leftUp, 0, armed);
             }
             else
+            {
+                p.rightTurn = Quaternion.Slerp(p.rightTurn, AlongX(way, Vector3.forward), armed);
                 p.right = Vector3.Lerp(p.right, wrist, armed);
+            }
         }
         p.rightCurl = Lerp(p.rightCurl, 1, armed);
         // Oben am Kopf ist für den liegenden Roboter vorne. Er dreht ihn höchstens 60 Grad
@@ -451,11 +466,39 @@ public sealed partial class Fernlicht
     /// <summary>Haltung des Roboters auf dem Flugzeug, vom Aufsetzen bis in die Bruchlandung.</summary>
     void FlightPose(ref BotPose p, Matrix4x4 root, Vector3 ship, float t)
     {
+        float reach = LaunchPart(BotDocked, BotDocked + cfg.skyBlend) * FlightFitAmount;
+        p.jet = LaunchPart(BotDocked, BotDocked + cfg.jetBlend)
+            * (1 - LaunchPart(FlightDoom - cfg.jetBlend, FlightDoom));
+        p.flying = reach;
+        p.rightCurl = Lerp(p.rightCurl, cfg.skyFist, reach);
+        p.headTilt = Lerp(p.headTilt, -cfg.deckSight * Mathf.Deg2Rad, reach);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Vector3 axis = Quaternion.AngleAxis(-side * cfg.skyAngle, Vector3.forward) * Vector3.up;
+            Vector3 target = new Vector3(side * BotShoulder.x, BotShoulder.y * BotStretch, 0)
+                + axis * (2.3f * BotArm);
+            Quaternion fist = AlongX(axis, Vector3.forward);
+            if (side < 0)
+            {
+                p.left = Vector3.Lerp(p.left, target, reach);
+                p.leftAim = reach;
+                p.leftTurn = fist;
+            }
+            else
+            {
+                p.right = Vector3.Lerp(p.right, target, reach);
+                p.rightAim = reach;
+                p.rightTurn = fist;
+            }
+        }
         if (t > FlightFight && t < FlightDoom + 1)
             BotFires(ref p, root.inverse.MultiplyPoint3x4(ship + BotAims(Min(t, FlightDoom) - FlightFight)), t);
-        float panic = Smooth01(Sat((t - FlightDoom) / 1.6f));
-        if (panic > 0)
-            BotPanics(ref p, CrashClock(t), panic);
+        float guard=Smooth01(Sat((t-FlightDoom+GuardLead)/.9f));
+        if (guard>0)
+        {
+            float recoil=Sat(1-Abs(t-FlightDoom-.12f)/.19f);
+            ProtectCabin(ref p,guard,CrashClock(t),recoil);
+        }
     }
 
     // ---------------------------------------------------------------- Uhr und Klang
@@ -478,10 +521,61 @@ public sealed partial class Fernlicht
     bool IntroRules => IntroTune != TuneNone || Launching && launchTime >= FlightBoom;
 
     /// <summary>Geräusche zwischen zwei Zeitpunkten der Uhr.</summary>
+    AudioClip alarmTone, sosTone;
+    AudioSource signalOut;
+
+    // Morsefolge mit einer Einheit Pause im Buchstaben, drei zwischen den Buchstaben.
+    static AudioClip RobotTone(bool sos)
+    {
+        const int rate = 24000, unit = 1800;
+        string pattern = sos ? "... --- ..." : "----";
+        float[] samples = new float[unit * (sos ? 27 : 15)];
+        int start = 0;
+        foreach (char mark in pattern)
+        {
+            if (mark == ' ') { start += unit * 2; continue; }
+            int length = unit * (mark == '.' ? 1 : 3);
+            float hz = sos ? 885 : start % (8 * unit) == 0 ? 645 : 990;
+            for (int i = 0; i < length; i++)
+            {
+                float edge = Mathf.Clamp01(Mathf.Min(i, length - 1 - i) / 160f);
+                samples[start + i] = .55f * edge * Mathf.Sin(2 * Mathf.PI * hz * i / rate);
+            }
+            start += length + unit;
+        }
+        var clip = AudioClip.Create(sos ? "Robot SOS" : "Robot alarm", samples.Length, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    void SignalRobot(bool sos)
+    {
+        if (!signalOut)
+        {
+            signalOut = gameObject.AddComponent<AudioSource>();
+            signalOut.playOnAwake = false;
+            signalOut.loop = false;
+        }
+        if (sos && !sosTone) sosTone = RobotTone(true);
+        if (!sos && !alarmTone) alarmTone = RobotTone(false);
+        signalOut.Stop();
+        signalOut.clip = sos ? sosTone : alarmTone;
+        signalOut.volume = Sat(effects * (sos ? cfg.sosGain : cfg.alarmGain));
+        signalOut.Play();
+    }
+
     void FlightSounds(float before, float now)
     {
         bool Passed(float mark) => before < mark && now >= mark;
         float loud = cfg.introEffects;
+        float gap = Max(2.2f, cfg.signalGap);
+        if (now >= FlightFight && now < FlightDoom)
+        {
+            int index = Whole((now - FlightFight) / gap);
+            if (before < FlightFight + index * gap)
+                SignalRobot((index & 1) != 0);
+        }
+        if (Passed(FlightDoom) && signalOut) signalOut.Stop();
         if (Passed(FlightRolls))
             Sound("jet", .8f * loud);
         if (Passed(BotDocked + .6f))
@@ -509,7 +603,7 @@ public sealed partial class Fernlicht
         if (to < 0 || from > FightLength)
             return;
         int shot = Whole((to - BotShotFirst) / BotShotGap);
-        if (shot >= 0 && to < FightLength - .4f && shot > Whole((from - BotShotFirst) / BotShotGap))
+        if (shot >= 0 && to < FightLength - GuardLead && shot > Whole((from - BotShotFirst) / BotShotGap))
             Sound("spaceBotShot", .75f * cfg.introShots);
         for (int i = 0; i < Foes; i++)
         {
@@ -520,30 +614,62 @@ public sealed partial class Fernlicht
         }
     }
 
-    /// <summary>Spielt den Vorspann ab einem Abschnitt, nur aus dem Figureneditor (Debug-Seite Intro Flight).</summary>
+    bool debugMovie;
+    float movieStarted;
+
+    void BeginMovie(bool intro)
+    {
+        if (debugOpen) CloseTools();
+        if (signalOut) signalOut.Stop();
+        launchTime = -1;
+        previousQuiet = -1;
+        debugMovie = true;
+        movieStarted = Time.unscaledTime;
+        quitAsk = skillStatsOpen = false;
+        if (intro)
+        {
+            if (!characterEditorOpen)
+            {
+                if (InRealm) LeaveRealm();
+                ResetStory();
+                StartGame(false);
+            }
+            state = StateEditor;
+            return;
+        }
+        characterEditorOpen = false;
+        state = StatePlaying;
+        EndVisit();
+        flingClock = castRun = -1;
+        if (InRealm) LeaveRealm();
+        ResetDragon();
+        ResetTale();
+        ResetStory();
+        earthWait = -1;
+        earthCam = 0;
+        life = maxLife;
+        Lock(true);
+    }
+
     void PlayIntroFrom(float mark)
     {
-        if (!characterEditorOpen || launchTime >= 0)
-            return;
-        CloseTools();
+        BeginMovie(true);
         LaunchCapsule();
         launchTime = Max(0, mark);
+        if (launchTime == FlightFight) launchTime -= .001f;
     }
 
     void DrawIntroHead()
     {
-        ToolNote(
-            characterEditorOpen
-                ? $"The intro lasts {BotGone / Max(.1f, cfg.botPace) + BotImpact:0.0} s from the lever to the impact. Play from:"
-                : "Play from a section: only in the character editor of a new game."
-        );
+        ToolNote("Debug jumps replace unsaved progress. B reloads the last save.");
         DrawGrid(
+            ("Opening titles", false, () => { CloseTools(); introTime = 0; }),
             ("Launch", false, () => PlayIntroFrom(0)),
             ("Climb", false, () => PlayIntroFrom(BotDocked)),
             ("Sound barrier", false, () => PlayIntroFrom(FlightBoom - 1)),
             ("Calm flight", false, () => PlayIntroFrom(FlightSpace)),
             ("Alien attack", false, () => PlayIntroFrom(FlightFight)),
-            ("Final hit", false, () => PlayIntroFrom(FlightDoom - 1)),
+            ("Final hit", false, () => PlayIntroFrom(FlightDoom - 2.4f)),
             ("Re-entry", false, () => PlayIntroFrom(FlightDive)),
             ("Crash world", false, () => PlayIntroFrom(FlightLands - .5f))
         );

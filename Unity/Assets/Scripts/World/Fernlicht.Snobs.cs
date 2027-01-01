@@ -22,11 +22,12 @@ public sealed partial class Fernlicht
     /// <summary>0 bis 1: der Wagen wendet gerade demonstrativ den Blick ab.</summary>
     float Snub(Vector3 at, int seed)
     {
-        if (!InYard || cfg.luxNear <= 0)
+        if (onDeck || !InYard || cfg.luxNear <= 0)
             return 0;
         float near = Dist(at.x - x, at.z - z);
         if (near > cfg.luxNear)
             return 0;
+        if (Album && !onDeck) return PhotoSnub(seed);
         float beat = Mathf.Repeat(clock / Max(1, cfg.luxTurn) + Scatter(seed + 5), 1);
         return Sat(Sin(Sat(beat / .6f) * 3.1415927f) * 2.5f) * Sat((cfg.luxNear - near) * .5f);
     }
@@ -38,7 +39,7 @@ public sealed partial class Fernlicht
     void TickSnobs(float dt)
     {
         snobWait -= dt;
-        if (snobWait > 0 || !InYard || bike != Bike.City || feedbackTimer > 0)
+        if (onDeck || showClock>=0 || snobWait > 0 || !InYard || bike != Bike.City || feedbackTimer > 0)
             return;
         Vector2 me = BikeInCity;
         for (int i = 0; i < ErrandCount + ParadeCount; i++)
@@ -50,9 +51,9 @@ public sealed partial class Fernlicht
                 car = Parade(paradeAt[i - ErrandCount]).at;
             if ((car - me).magnitude * CityScale > cfg.luxNear)
                 continue;
-            snobWait = cfg.luxSayEvery;
+            snobWait = Album ? cfg.photoReaction : cfg.luxSayEvery;
             int line = snobLine++ % 8;
-            Feedback(Txt("snob." + line), 2.6f, true);
+            Feedback(Txt(Album ? "club.snob"+(line%2) : "snob." + line), 2.6f, true);
             ErrandSound(line % 2 == 0 ? "carScoff" : "carGiggle", cfg.luxVolume, new Vector3(car.x, 0, car.y), 1);
             return;
         }

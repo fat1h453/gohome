@@ -199,7 +199,7 @@ public sealed partial class Fernlicht
                 room = Min(room, Max(0, ahead - Halt));
             touching |= ahead < Halt - .3f;
         }
-        paradePace[i] = CarPace(paradePace[i], cfg.cityParadePace, room, 2.5f, dt, out float force);
+        paradePace[i] = CarPace(paradePace[i], CornerLimit(cfg.cityParadePace,paradeAt[i],true), room, 2.5f, dt, out float force);
         if (touching)
             paradePace[i] = 0; // letzte Sicherung, sonst stünde er im Vordermann oder das Motorrad im Kühler
         CarBrakeStep(i, force, dt);
@@ -299,7 +299,7 @@ public sealed partial class Fernlicht
         else
         {
             e.skids = false;
-            e.pace = CarPace(e.pace, cfg.errandDrive * (e.flair > 0 ? 1.7f : 1), room, e.flair > 0 ? 8 : 4, dt, out force);
+            e.pace = CarPace(e.pace, CornerLimit(cfg.errandDrive * (e.flair > 0 ? 1.7f : 1),e.round,false), room, e.flair > 0 ? 8 : 4, dt, out force);
         }
         if (touching)
             e.pace = 0;

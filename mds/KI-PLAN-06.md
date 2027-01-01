@@ -1,4 +1,4 @@
-﻿---
+---
 tags:
   - ki-auftrag
   - go-home
@@ -18,3 +18,8 @@ Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
 - **Regler (Debug-Menü P):** Lautstärke Alarm, Lautstärke SOS, Abspielintervall, Testknöpfe.
 - **Abnahme:** Beim Angriff hörbar, ohne Dauerschleife. Testknöpfe im Debug-Menü P spielen beide Töne ab.
 
+## Nachtrag · Ton beim Selbstopfer
+
+**Alien attack** zum Prüfen der gesamten Tonfolge wählen. Beim Wechsel in die Schutzpose endet das eigene Feuer des Roboters. Das SOS-Signal stoppt beim entscheidenden Treffer. Der Treffer im All und die Explosion beim Aufprall sind zwei getrennte Klangereignisse.
+
+**Abnahme.** Beim Einstieg über **Final hit** Bild und Ton des Einschlags vergleichen. Bei der Bruchlandung auf doppelte Explosionsgeräusche und nach dem Aufwachen auf weiterlaufende Warnsignale achten. Die Hörprüfung ist offen.

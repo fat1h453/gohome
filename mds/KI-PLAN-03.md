@@ -1,4 +1,4 @@
-﻿---
+---
 tags:
   - ki-auftrag
   - go-home
@@ -13,10 +13,10 @@ Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
 
 ## 01 · Superman-Pose auf dem Flugzeug
 
-- **Was:** Der Roboter hält das Flugzeug nicht fest, sondern streckt beide Arme nach vorne, Fäuste geballt, in Superman-Pose. Ausnahme: Bruchlandung bleibt unverändert.
+- **Was:** Der Roboter hält das Flugzeug nicht fest, sondern streckt beide Arme nach vorne, Fäuste geballt, in Superman-Pose. Kurz vor dem entscheidenden Treffer wechselt er in die Schutzpose aus [[KI-PLAN-04]].
 - **Modelle (Opus):** Superman-Pose mit gestreckten Armen und geballten Fäusten.
 - **Regler (Debug-Menü P):** Armwinkel, Handhaltung, Übergangszeit zur Pose.
-- **Abnahme:** Bildfolge im Flug: beide Arme vorne, Fäuste geschlossen. Bruchlandung unverändert. Kein Clipping bei 1280 × 800.
+- **Abnahme:** Bildfolge im Flug: beide Arme vorne, Fäuste geschlossen. Den Wechsel von der Flugpose zur Abwehr und zum Schutz der Kabine prüfen. Kein Clipping bei 1280 × 800.
 
 ## 02 · Antriebsdüsen an den Füßen
 
@@ -39,3 +39,8 @@ Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
 - **Regler (Debug-Menü P):** Größe der Aussparung, Einbautiefe, Kapselhöhe, Sichtwinkel des Roboters.
 - **Abnahme:** Kapsel sitzt ohne Clipping, Sicht nach vorne frei, Kampf möglich. Veränderte Werte im Debug-Menü P übernommen. Mit Controller bei 1280 × 800 geprüft.
 
+## Nachtrag · Antriebe und Formensprache
+
+Flugzeug, Rücken und Fußdüsen teilen sich den gerippten Düsenrand und einen gebündelten Schubstrahl mit getrennten Ringen. Die großen Formen sollen auch bei 1280 × 800 klar erkennbar sein. Bei reduzierter Bewegung ruhen Drehung und Pulsieren der Ringe.
+
+**Abnahme.** Beim Start die drei Flugzeugdüsen vergleichen. Nach dem Aufsetzen des Roboters den Übergang von Schuhen zu Düsen prüfen. Beim Treffer soll der Flugzeugschub nachlassen. Schadensfeuer und Wiedereintritt bleiben als Flammen lesbar. Modellquellen stehen in [[ENTWICKLER]].

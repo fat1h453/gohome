@@ -204,7 +204,7 @@ public sealed partial class Fernlicht
             cueLife[i] -= dt;
             float loudness = i==14 || i==15 ? bodySounds : effects;
             float vol = cueLife[i] <= 0 || state != StatePlaying ? 0 :
-                loudness*mix.gain*Sat(1-Vector3.Distance(cueAt[i],HeroPoint)/mix.range);
+                QuietGain*loudness*mix.gain*Sat(1-Vector3.Distance(cueAt[i],HeroPoint)/mix.range);
             s.volume = Mathf.MoveTowards(s.volume,vol,dt/Max(.01f,Min(mix.fade,s.clip.length*.35f)));
             if (s.loop && vol <= 0 && s.volume <= 0) s.Stop();
         }

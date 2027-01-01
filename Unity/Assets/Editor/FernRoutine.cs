@@ -13,6 +13,7 @@ public static partial class FernHolo
             Set("daylight", 1f);
             Call("ChapterJump", 17);
             Sim(3);
+            Set("barrierBroken",true);
 
             for (int i = 0; i < 200; i++)
                 Call("MixSoundscape", (int)Get("biome"), .05f);
@@ -125,6 +126,12 @@ public static partial class FernHolo
             Expect((float)Get("droneClock") < 0 && Mathf.Abs(left) < 5, $"abgesetzt auf der Straße ({left:0.0} m neben der Mitte)");
             Shot(City(9, 10, 5), City(13, 18, 0));
 
+            Call("CalmDrone");
+            Place("City", 9.5f, 35, 0, 0);
+            Sim((float)Of(cfg,"curbWait")+2.3f);
+            Expect((bool)Prop("DroneHolds") && ((Vector3)Get("bikeAt")).y>.5f, "Magnetdrohne auch am normalen Straßenrand");
+            Sim(10);
+
             // Türsteher: erst quer im Weg, dann zur Seite
             Set("ropeOpen", 0f);
             Set("bouncerClock", 0f);
@@ -143,7 +150,7 @@ public static partial class FernHolo
             // Waschstraße und Spiegelszene mit der Kamera der Szene
             Set("bikeWashed", false);
             Place("City", -18, 24, 0, 0);
-            Sim(.3f);
+            Sim((float)Of(cfg,"botApproach")+.8f);
             NoLook();
             Call("BikeCamera");
             shots.Add(Render());

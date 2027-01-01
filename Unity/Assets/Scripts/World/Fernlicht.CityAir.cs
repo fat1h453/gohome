@@ -9,9 +9,11 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
-        public float airPolice = 1;
-        public float airNews = 1;
-        public float airZep = 1;
+        public float airPolice = 3;
+        public float balloonTours=1, balloonHeight=24, balloonSpeed=3.5f, balloonGuests=6;
+        public float tourInterval=6, tourFlash=1, airWaves=1;
+        public float airNews = 3;
+        public float airZep = 2;
         public float airPoliceHigh = 36; // m
         public float airNewsHigh = 45;
         public float airZepHigh = 58;
@@ -30,9 +32,16 @@ public sealed partial class Fernlicht
     IEnumerable<Tool> AirTools()
     {
         const string page = "City Air";
-        yield return Cfg(page, nameof(Tuning.airPolice), "Police helicopters", "", 0, 3, whole: true);
-        yield return Cfg(page, nameof(Tuning.airNews), "News helicopters", "", 0, 3, whole: true);
-        yield return Cfg(page, nameof(Tuning.airZep), "Zeppelin", "", 0, 1, whole: true);
+        yield return Cfg(page,nameof(Tuning.airWaves),"Route variation","",0,2,whole:true);
+        yield return Cfg(page,nameof(Tuning.balloonTours),"Giant eye balloon","",0,1,whole:true);
+        yield return Cfg(page,nameof(Tuning.balloonHeight),"Basket altitude","m",22,45);
+        yield return Cfg(page,nameof(Tuning.balloonSpeed),"Balloon drift","m/s",0,10);
+        yield return Cfg(page,nameof(Tuning.balloonGuests),"Passenger cars","",0,6,whole:true);
+        yield return Cfg(page,nameof(Tuning.tourInterval),"Camera interval per tourist","s",4,24);
+        yield return Cfg(page,nameof(Tuning.tourFlash),"Tourist flash intensity","",0,2);
+        yield return Cfg(page, nameof(Tuning.airPolice), "Police helicopters", "", 0, 6, whole: true);
+        yield return Cfg(page, nameof(Tuning.airNews), "News helicopters", "", 0, 6, whole: true);
+        yield return Cfg(page, nameof(Tuning.airZep), "Zeppelins", "", 0, 3, whole: true);
         yield return Cfg(page, nameof(Tuning.airPoliceHigh), "Police: height", "m", 36, 110);
         yield return Cfg(page, nameof(Tuning.airNewsHigh), "News: height", "m", 36, 110);
         yield return Cfg(page, nameof(Tuning.airZepHigh), "Zeppelin: height", "m", 42, 120);
@@ -60,7 +69,7 @@ public sealed partial class Fernlicht
 
     int AirCount(int kind)
     {
-        int count = Mathf.Clamp(Whole(kind == AirPolice ? cfg.airPolice : kind == AirNews ? cfg.airNews : cfg.airZep), 0, kind == AirZep ? 1 : 3);
+        int count = Mathf.Clamp(Whole(kind == AirPolice ? cfg.airPolice : kind == AirNews ? cfg.airNews : cfg.airZep), 0, kind == AirZep ? 3 : 6);
         return clock < airCalled[kind] && airCalled[kind] - clock < 90 ? Mathf.Max(1, count) : count;
     }
 
@@ -99,11 +108,13 @@ public sealed partial class Fernlicht
         float high = kind == AirPolice ? cfg.airPoliceHigh : kind == AirNews ? cfg.airNewsHigh : cfg.airZepHigh;
         if (cfg.airRoute >= .5f)
             high = Max(high, 78);
-        return kind == AirPolice ? high : Max(high, AirHigh(kind - 1) + (kind == AirNews ? 6 : 10));
+        if (cfg.balloonTours>.5f) high=Max(high,cfg.balloonHeight+35);
+        return kind == AirPolice ? high : Max(high, AirHigh(kind - 1) + (kind == AirNews ? 9 : 13));
     }
 
     void TickCityAir(float dt)
     {
+        tourPhase=Mathf.Repeat(tourPhase+cfg.balloonSpeed*dt/48,2*Mathf.PI);
         airWay.x = Mathf.Repeat(airWay.x + cfg.airPolicePace * dt, AirLength(AirPolice));
         airWay.y = Mathf.Repeat(airWay.y + cfg.airNewsPace * dt, AirLength(AirNews));
         airWay.z = Mathf.Repeat(airWay.z + cfg.airZepPace * dt, AirLength(AirZep));
@@ -139,7 +150,7 @@ public sealed partial class Fernlicht
             float near = float.MaxValue;
             for (int i = 0; i < AirCount(kind); i++)
             {
-                Vector3 at = AirSpot(kind, AirWayOf(kind, i)).at;
+                Vector3 at = CityFlight(kind,i).at;
                 Vector3 world = CarFloor + CitySpot(at.x, at.z, at.y);
                 float gap = (world - viewCamera.transform.position).sqrMagnitude;
                 if (gap < near)
@@ -150,16 +161,67 @@ public sealed partial class Fernlicht
         }
     }
 
+    (Vector3 at,float turn,float roll) CityFlight(int kind,int index)
+    {
+        float way=AirWayOf(kind,index);
+        var pose=AirSpot(kind,way);
+        if(cfg.airWaves<.5f || index==0) return pose;
+        float rate=2*Mathf.PI*(2+index%3)/AirLength(kind);
+        float a=rate*way+kind;
+        float amp=kind==AirZep?1.2f:cfg.airWaves>1.5f?4:2;
+        pose.at.x+=amp*Sin(a);
+        pose.at.y+=(mild?.25f:1)*1.3f*Cos(a*2);
+        float yaw=pose.turn*Mathf.Deg2Rad;
+        pose.turn=Atan2(Sin(yaw)+rate*amp*Cos(a),Cos(yaw))*Mathf.Rad2Deg;
+        pose.roll+=mild?0:amp*Sin(a)*1.6f;
+        return pose;
+    }
+
+    float tourPhase=2.65f;
+    void DrawTour(Vector3 floor)
+    {
+        float a=tourPhase, s=CityScale;
+        var basket=floor+CitySpot(11*Sin(a),85+48*Cos(a),cfg.balloonHeight+(mild?0:.65f*Sin(3*a)));
+        var turn=Quaternion.Euler(0,180+22*Sin(2*a),0);
+        Vector3 globe=basket+Vector3.up*(18.15f*s);
+        ExtraPiece("eyeEnvelope",globe,turn*Quaternion.Euler(13,0,0),Vector3.one*s);
+        ExtraPiece("eyeGondola",basket,turn,Vector3.one*s);
+        VehicleBox("eyeGondola",9000,basket,turn,s);
+        VehicleBox("eyeEnvelope",9001,globe,turn,s);
+        int count=Mathf.Clamp(Whole(cfg.balloonGuests),0,6);
+        for(int i=0;i<count;i++)
+        {
+            float heading=turn.eulerAngles.y+360f*i/count;
+            Quaternion outwards=Quaternion.Euler(0,heading,0);
+            Vector3 at=basket+outwards*Vector3.forward*(3.25f*s);
+            float cycle=Mathf.Repeat(clock/Max(4,cfg.tourInterval)+i/(float)count,1);
+            Vector3 landmark=basket+outwards*new Vector3(12*Sin(2*Mathf.PI*cycle+i),-cfg.balloonHeight,31)*s;
+            float size=Min(s,cfg.vehicleScale);
+            Matrix4x4 car=DrawLiveCar(RichCars[i%3],at,heading,.8f,9010+i,landmark,0,0,size);
+            Vector3 cameraAt=car.MultiplyPoint3x4(new Vector3(0,1.52f,0));
+            Quaternion aim=Quaternion.LookRotation(landmark-cameraAt);
+            ExtraPiece("tourCamera",cameraAt,aim,Vector3.one*size);
+            if(flashes && !mild && cfg.tourFlash>0 && cycle*cfg.tourInterval<.16f)
+            {
+                float power=cfg.tourFlash*Sq(1-cycle*cfg.tourInterval/.16f);
+                Vector3 bulb=cameraAt+aim*new Vector3(-.29f,.54f,.17f)*size;
+                DrawGlow(bulb,5*s,power*2,new Color(.83f,.93f,1));
+                DrawGlow(bulb,1.4f*s,power*4,Color.white);
+            }
+        }
+    }
+
     void DrawCityAir(Vector3 floor)
     {
+        if(cfg.balloonTours>.5f) DrawTour(floor);
         Vector3 me = floor + bikeAt + Vector3.up;
         for (int kind = 0; kind < 3; kind++)
             for (int i = 0; i < AirCount(kind); i++)
             {
-                var (spot, turn, roll) = AirSpot(kind, AirWayOf(kind, i));
+                var (spot, turn, roll) = CityFlight(kind,i);
                 Vector3 at = floor + CitySpot(spot.x, spot.z, spot.y);
                 if (kind == AirZep)
-                    DrawZeppelin(at, turn, roll, me);
+                    DrawZeppelin(at, turn, roll, me,i);
                 else
                     DrawCityHeli(kind, i, at, turn, roll, me);
             }
@@ -169,7 +231,7 @@ public sealed partial class Fernlicht
     {
         bool police = kind == AirPolice;
         float pace = police ? cfg.airPolicePace : cfg.airNewsPace;
-        Matrix4x4 body = DrawLiveCar(police ? "policeHeli" : "newsHeli", at, turn, .1f, 480 + 4 * kind + number, me, 0, -Min(9, .6f * pace), 0, roll);
+        Matrix4x4 body = DrawLiveCar(police ? "policeHeli" : "newsHeli", at, turn, .1f, 480 + 6 * kind + number, me, 0, -Min(9, .6f * pace), 0, roll);
         float spin = Mathf.Repeat(clock * cfg.airRotor, 360);
         Piece("heliRotor", body * Matrix4x4.TRS(HeliHubAt, Quaternion.Euler(0, spin, 0), Vector3.one));
         Piece("heliTail", body * Matrix4x4.TRS(HeliTailAt, Quaternion.Euler(Mathf.Repeat(clock * cfg.airRotor * 1.7f, 360), 0, 0), Vector3.one));
@@ -207,10 +269,10 @@ public sealed partial class Fernlicht
         DrawFloorGlow(aim + Vector3.up * .05f, 9, .45f * cfg.airLight, white);
     }
 
-    void DrawZeppelin(Vector3 at, float turn, float roll, Vector3 me)
+    void DrawZeppelin(Vector3 at, float turn, float roll, Vector3 me,int number)
     {
-        Matrix4x4 body = DrawLiveCar("zeppelin", at, turn, .4f, 495, me, 0, 1.5f * Sin(clock * .3f), 0, roll);
-        Piece(ZepAds[Whole(clock / Max(.5f, cfg.airAdTime)) % 3], body);
+        Matrix4x4 body = DrawLiveCar("zeppelin", at, turn, .4f, 495+number, me, 0, 1.5f * Sin(clock * .3f), 0, roll);
+        Piece(ZepAds[(number+Whole(clock / Max(.5f, cfg.airAdTime))) % 3], body);
         float spin = Mathf.Repeat(clock * cfg.airRotor * .45f, 360);
         for (int s = -1; s <= 1; s += 2)
         {

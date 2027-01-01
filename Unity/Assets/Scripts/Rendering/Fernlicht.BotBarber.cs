@@ -83,13 +83,16 @@ public sealed partial class Fernlicht
 
     float BarberAmount()
     {
+        if (BarberPreview)
+            return 1;
         if (!Barbering)
             return 0;
         return Smooth01(Sat(barberTime / .16f)) * (1 - Smooth01(Sat((barberTime - (BarberLength - .18f)) / .18f)));
     }
 
     // Werkzeug für die erste und zweite Hälfte der Rasur
-    bool BarberSecondHalf => barberTime > BarberLength * cfg.barberSwap;
+    bool BarberPreview => debugOpen && characterEditorOpen && launchTime < 0 && cfg.groomPreview >= .5f;
+    bool BarberSecondHalf => BarberPreview ? cfg.groomPreview > 2.5f : barberTime > BarberLength * cfg.barberSwap;
 
     /// <summary>Führt beide Hände an den Kopf. Die Wirkspitze jedes Werkzeugs landet genau am Ziel.</summary>
     void BarberPose(Matrix4x4 root, ref BotPose p)
@@ -97,9 +100,9 @@ public sealed partial class Fernlicht
         float amount = BarberAmount();
         if (amount <= 0)
             return;
-        float t = barberTime;
-        Vector3 front = root.MultiplyVector(Vector3.forward).normalized,
-            right = root.MultiplyVector(Vector3.right).normalized;
+        float t = BarberPreview ? botClock : barberTime;
+        bool hair = BarberPreview ? cfg.groomPreview < 1.5f : barberKind == BarberHair;
+        Vector3 front = root.MultiplyVector(Vector3.forward).normalized;
         Vector3 Local(Vector3 world) => root.inverse.MultiplyPoint3x4(world);
         Vector3 top = Local(SurfacePoint(editorHead, FaceModel(), front, cfg.barberTopLift)),
             chin = Local(SurfacePoint(editorHead, BeardModel(0), front, -.35f)) + Vector3.down * cfg.barberChinDrop;
@@ -110,7 +113,7 @@ public sealed partial class Fernlicht
             rightDir,
             leftTip,
             rightTip;
-        if (barberKind == BarberHair)
+        if (hair)
         {
             float comb = Sin(t * 13) * cfg.barberStroke;
             p.toolLeft = "barberComb";
@@ -137,11 +140,11 @@ public sealed partial class Fernlicht
         // Die y-Achse legt fest, wie das Werkzeug gerollt ist: Kamm und Messer zeigen dem Betrachter ihre flache Seite,
         // Zinken und Schneide nach unten
         Vector3 toCamera = Vector3.forward;
-        Aim(-1, leftDir.normalized, barberKind == BarberHair ? -toCamera : Vector3.up, leftSpot, leftTip, ref p.left, ref p.leftTurn);
+        Aim(-1, leftDir.normalized, hair ? -toCamera : Vector3.up, leftSpot, leftTip, ref p.left, ref p.leftTurn);
         Aim(
             1,
             rightDir.normalized,
-            barberKind == BarberBeard && BarberSecondHalf ? -toCamera : Vector3.up,
+            !hair && BarberSecondHalf ? -toCamera : Vector3.up,
             rightSpot,
             rightTip,
             ref p.right,
@@ -153,7 +156,12 @@ public sealed partial class Fernlicht
 
         void Aim(int side, Vector3 dir, Vector3 roll, Vector3 spot, Vector3 tip, ref Vector3 wrist, ref Quaternion turn)
         {
-            turn = AlongX(dir, roll);
+            float angle = side < 0 ? (hair ? cfg.combYaw : cfg.foamYaw)
+                : hair ? cfg.shearYaw : BarberSecondHalf ? cfg.razorYaw : cfg.trimmerYaw;
+            dir = Quaternion.AngleAxis(side * angle, Vector3.up) * dir;
+            turn = AlongX(dir, roll) * Quaternion.AngleAxis(side * cfg.groomRoll, Vector3.right);
+            spot.x += side * cfg.groomSide;
+            spot.z += .035f;
             Vector3 goal = spot - turn * (Vector3.Scale(tip, new Vector3(1, 1, -side)) * BotArm);
             wrist = ToolPath(side, wrist, goal, amount);
         }
@@ -181,8 +189,8 @@ public sealed partial class Fernlicht
             grow = Smooth01(Sat((barberTime - .12f) / Max(.05f, half - .12f))),
             wipe = Smooth01(Sat((barberTime - half) / Max(.05f, BarberLength - half - .18f)));
         string beard = BeardModel(0); // der Schaum bedeckt immer das ganze Kinn, auch vor einem Schnauzer
-        Vector3 front = root.MultiplyVector(Vector3.forward).normalized,
-            right = root.MultiplyVector(Vector3.right).normalized;
+        Vector3 front = root.MultiplyVector(Vector3.forward).normalized;
+        Vector3 right = root.MultiplyVector(Vector3.right).normalized;
         int count = Whole(cfg.barberFoamCount);
         for (int i = 0; i < count; i++)
         {

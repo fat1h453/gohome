@@ -333,7 +333,17 @@ def relay_foot():
 
 
 # ---------------------------------------------------------------- Wrack
-def plane(whole=False):
+def wing_profile(x):
+    st = [(1.0, -.36, .1, 1.34, .17), (2.4, -.36, .05, 1.26, .16), (3.9, -.34, -.05, 1.05, .13), (5.2, -.28, -.18, .82, .10), (6.3, -.20, -.32, .60, .07), (6.95, -.16, -.42, .30, .03)]
+    return hf.cr(st, x)
+
+
+def hull_profile(z):
+    keys = [(-5.35, .42, .60, .62), (-4.9, .40, .82, .84), (-3.6, .25, 1.10, 1.13), (-2, .10, 1.27, 1.33), (0, .05, 1.33, 1.42), (1.5, .05, 1.31, 1.40), (2.9, -.04, 1.18, 1.22), (4.2, -.18, .86, .87), (5.0, -.28, .56, .56), (5.55, -.35, .33, .31), (5.95, -.42, .10, .09)]
+    return hf.cr(keys, z)
+
+
+def plane(whole=False, fine=False):
     """Rumpf entlang z, Nase vorne. Brandstellen wie WreckFires, Umriss wie BuildHulls.
 
     whole: planeWhole fuer den Start im Intro (build_spaceport.py), gleicher Ursprung und Umriss, rechts wie links, ohne Schaeden."""
@@ -346,13 +356,13 @@ def plane(whole=False):
         clean = min(1, max(.08, min((math.dist(p, a) - r * .4) / r for a, r in burns)))
         return mix(soot, col, min(clean, max(.35, (6.3 - p[2]) / 1.6)) + .10 * noise.noise(V(p) * 2.4))
 
-    keys = [(-5.35, .42, .60, .62), (-4.9, .40, .82, .84), (-3.6, .25, 1.10, 1.13), (-2, .10, 1.27, 1.33), (0, .05, 1.33, 1.42), (1.5, .05, 1.31, 1.40), (2.9, -.04, 1.18, 1.22), (4.2, -.18, .86, .87), (5.0, -.28, .56, .56), (5.55, -.35, .33, .31), (5.95, -.42, .10, .09)]
-    zs = [-5.35 + 11.3 * i / 40 for i in range(41)]
-    n = 30
+    steps = 96 if fine else 40
+    zs = [-5.35 + 11.3 * i / steps for i in range(steps + 1)]
+    n = 64 if fine else 30
     leak = lambda p: max(1 - math.dist(p, (1.22, .62, -1.0)) / (.82 + .16 * sin(p[2] * 9 + p[1] * 7)), 1 - math.dist(p, (-.35, 1.08, -4.5)) / (.42 + .10 * sin(p[2] * 13)))
     rings = []
     for z in zs:
-        y, rx, ry = hf.cr(keys, z)
+        y, rx, ry = hull_profile(z)
         ring = []
         for i in range(n):
             a = tau * i / n
@@ -370,7 +380,7 @@ def plane(whole=False):
 
     m.loft(rings, paint)
     for z in (-4.3, -2.6, .55, 2.1, 4.7):
-        y, rx, ry = hf.cr(keys, z)
+        y, rx, ry = hull_profile(z)
         m.tube([(rx * 1.012 * cos(tau * i / 34), y + ry * 1.012 * sin(tau * i / 34), z) for i in range(34)], .036, COPPER, 7, closed=True)
     for z in () if whole else (-1.8, -1.35, -.9, -.45): m.tube([(1.20 * cos(a), .06 + 1.28 * sin(a), z) for a in (.05 + .18 * k for k in range(7))], .05, STEEL2, 7)
     for y, x, col in () if whole else ((.42, 1.12, (240, 96, 34)), (.74, 1.02, (255, 190, 60)), (1.0, .80, GLOW)): m.tube(smooth([(x - .03, y, -1.9), (x + .10, y + .05, -1.3), (x, y - .06, -.8), (x + .08, y, -.25)], 4), .036, col, 8)
@@ -378,7 +388,7 @@ def plane(whole=False):
         m.leaf(q, (cos(r) * .8 + .5, .5 + sin(r) * .3, .3), (0, .3, 1), .62, .5, sooty(CREAM, q), BROAD, .3, -.3)
     for s in (-1, 1):
         for z in (1.35, .15, -1.75, -2.75) if s < 0 or whole else (1.35, -2.9, -3.7):
-            y, rx, ry = hf.cr(keys, z)
+            y, rx, ry = hull_profile(z)
             m.port((s * rx * .955, y + ry * .30, z), (s, .3, 0), .19, HOT if z == 1.35 else (76, 146, 166), COPPER)
     # Glaskanzel
     can = [(1.1, .52, .92, .30), (1.5, .74, .86, .72), (2.3, .86, .72, 1.02), (3.1, .80, .56, .98), (3.8, .62, .36, .70), (4.4, .34, .14, .34)]
@@ -393,12 +403,13 @@ def plane(whole=False):
         ok = whole or s < 0
         st = [(1.0, -.36, .1, 1.34, .17), (2.4, -.36, .05, 1.26, .16), (3.9, -.34, -.05, 1.05, .13), (5.2, -.28 if ok else -.16, -.18, .82, .10), (6.3, -.20 if ok else -.42, -.32, .60, .07), (6.95, -.16 if ok else -.62, -.42, .30, .03)]
         rows = []
-        for q in range(16):
-            x = 1.0 + 5.95 * q / 15
+        slices = 30 if fine else 15
+        for q in range(slices + 1):
+            x = 1.0 + 5.95 * q / slices
             y, z, c, t = hf.cr([(a, b, c, d, e) for a, b, c, d, e in st], x)
             if not ok and 5.0 < x < 6.1: c *= .72 + .2 * sin(q * 5)
             rows.append([(s * x, y + t * sin(tau * i / 14), z + c * cos(tau * i / 14)) for i in range(14)])
-        m.loft(rows, lambda j, i, p: sooty(RED if 11 <= j <= 12 else BRASS if i in (0, 13, 1) else CREAM if p[1] > -.36 + .02 * j else NAVY, p))
+        m.loft(rows, lambda j, i, p: sooty(RED if 11 <= j * 15 / slices < 13 else BRASS if i in (0, 13, 1) else CREAM if p[1] > -.36 + .02 * j * 15 / slices else NAVY, p))
         m.ell(rows[-1][0], (.10, .10, .10), GLOW if s < 0 else RED, 11, 9)
         # Triebwerke als bauchige Faesser
         c = Vector((s * 3.23, -.22, 0))

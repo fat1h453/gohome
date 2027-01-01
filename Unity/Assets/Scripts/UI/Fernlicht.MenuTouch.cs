@@ -191,7 +191,7 @@ public sealed partial class Fernlicht
         touchNow = TouchSpot(touchLast, touchKind == TouchTap ? skin * .3f : skin);
         if (pinching)
             touchPinch = Lerp(open, 1 - open, Curve(done));
-        if (done >= 1)
+        if (done >= 1 && touchKind != TouchDrag)
             touchKind = TouchNone;
     }
 
@@ -348,16 +348,19 @@ public sealed partial class Fernlicht
         if (turningDial)
         {
             // Von rechts unten an das Rädchen: Der Arm verdeckt das Menü nicht, der Napf bleibt darüber frei
-            fingers = (right * .62f + up * .7f - toViewer * .35f).normalized;
+            fingers = (-right * .62f + up * .7f - toViewer * .35f).normalized;
             back = Vector3.ProjectOnPlane(toViewer, fingers).normalized;
             turn = Quaternion.LookRotation(Vector3.Cross(back, -fingers), -fingers);
         }
         // Am Drehregler sitzen die Knöchel tiefer, damit die Hand unter dem Napf bleibt
         Vector3 joints = middle
-                + (right * ((turningDial ? -2.3f : 1) * cfg.pinchBack)
-                    - up * ((turningDial ? 2.2f : 2.1f) * cfg.pinchBack)
+                + (right * ((turningDial ? 1.35f : 1) * cfg.pinchBack)
+                    - up * ((turningDial ? 1.35f : 2.1f) * cfg.pinchBack)
                     + toViewer * (.7f * cfg.pinchBack)) * size,
             elbow = joints - turn * ((index + thumb) * (.5f * scale));
+        // Die gesamte Hand versetzen, nicht nur einzelne Grundgelenke.
+        Vector3 nearest = joints - toViewer * (.055f * size);
+        elbow += InFront(nearest) - nearest;
         parent = Matrix4x4.TRS(elbow, turn, Vector3.one * scale);
         Matrix4x4 hand = parent;
         Part(UpperModels[look], 0, UpperArm, 0, 0, 0);
@@ -366,7 +369,7 @@ public sealed partial class Fernlicht
         PinchFinger(look, hand.MultiplyPoint3x4(index), pinchIndexAt, .046f * size, .040f * size,
             turningDial ? up - right * .5f + toViewer * .4f : toViewer + (right + up) * .2f, back, size);
         PinchFinger(look, hand.MultiplyPoint3x4(thumb), pinchThumbAt, .042f * size, .036f * size,
-            turningDial ? right - up * .4f + toViewer * .4f : toViewer * .6f - right, back, size * 1.12f);
+            turningDial ? right - up * .4f + toViewer * .4f : toViewer * .6f - right, back, size * 1.12f, true);
     }
 
     static readonly string[] GripPalm = { "grippalm00", "grippalm01", "grippalm10", "grippalm11" };
@@ -385,7 +388,7 @@ public sealed partial class Fernlicht
         Vector3 toViewer = -menuPlane.MultiplyVector(Vector3.forward).normalized,
             on = menuPlane.MultiplyPoint3x4(Vector3.zero);
         float gap = Vector3.Dot(spot - on, toViewer),
-            least = cfg.handGap * menuTall;
+            least = MenuLift + Max(.012f, cfg.handGap) * menuTall;
         return gap < least ? spot + toViewer * (least - gap) : spot;
     }
 
@@ -419,9 +422,19 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Zwei Glieder vom Grundgelenk zur Kuppe. bend: dorthin knickt das Mittelgelenk, nail: Seite des Nagels.</summary>
-    void PinchFinger(int look, Vector3 from, Vector3 to, float first, float second, Vector3 bend, Vector3 nail, float thick)
+    void PinchFinger(int look, Vector3 from, Vector3 to, float first, float second, Vector3 bend, Vector3 nail, float thick, bool isThumb = false)
     {
         to = InFront(to);
+        float flex = isThumb ? cfg.dialThumbBend : cfg.dialIndexBend;
+        if (touchKind == TouchDrag)
+        {
+            if (isThumb)
+                bend = Quaternion.AngleAxis(cfg.thumbPose, (to - from).normalized) * bend;
+            float chord = Sqrt(first * first + second * second + 2 * first * second * Cos(flex * Mathf.Deg2Rad));
+            float fit = Max(.001f, Vector3.Distance(from, to)) / Max(.0001f, chord);
+            first *= fit;
+            second *= fit;
+        }
         Vector3 way = to - from;
         float far = Max(.0001f, way.magnitude),
             stretch = Max(1, far / ((first + second) * .98f)); // reicht es nicht, streckt sich der Finger
@@ -446,6 +459,6 @@ public sealed partial class Fernlicht
         }
         Segment(PinchSegment[look], from, knee);
         // Die Kuppe endet genau am Berührpunkt
-        Segment(PinchTip[look], knee, knee + (to - knee).normalized * second);
+        Segment(PinchTip[look], knee, to);
     }
 }

@@ -176,7 +176,7 @@ public sealed partial class Fernlicht
 
     Vector3 DescentPoint(float k)
     {
-        // Schräg aus dem Himmel über den Schrottplatz, die Kamera wartet unten
+        // Schräg aus dem Himmel über den Schrottplatz, ab dem Aufprall bleibt die Kamera stehen
         Vector3 from = new Vector3(-.42f * cfg.podApproach, cfg.podApproach, 1.05f * cfg.podApproach);
         return LandingSpot + new Vector3(0, 0, .35f * cfg.skidLength) + from * (1 - Mathf.Pow(k, 1.25f));
     }

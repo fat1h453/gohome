@@ -13,3 +13,6 @@
 
 # Lokale Obsidian-Einstellungen
 /.obsidian/
+
+# Pakete für externe Agenten (Tools/pack_ki_plan.py)
+KI-PLAN*.rar

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Feste Kamera auf dem Motorrad: Sie folgt von selbst, rechter Stick und Maus wirken nicht. Beim Auf- und Absteigen und
+// Folgekamera mit freiem Blick per Stick und Maus. Beim Auf- und Absteigen und
 // zwischen den Einstellungen (Verfolger, Rampenbau, Spiegelszene) gleitet sie vom letzten Bild aus hinüber, danach ist sie
 // zu Fuß wieder frei. Die Einstellungen selbst stehen in BikeCamera in Fernlicht.Motorbike.cs. Regler: Seite "Bike Camera".
 public sealed partial class Fernlicht
@@ -11,7 +11,7 @@ public sealed partial class Fernlicht
         public float bikeCameraTilt = 0; // zusätzliche Neigung nach unten (Grad)
         public float bikeCameraFollow = 3.5f; // so schnell schwenkt sie der Fahrtrichtung nach (1/s)
         public float bikeCameraBlend = .9f; // Übergang beim Auf- und Absteigen (s)
-        public float bikeLookFree = 0; // 1 = Umsehen mit Stick und Maus wie früher
+        public float bikeLookFree = 1; // 1 = Umsehen mit Stick und Maus wie früher
     }
 
     IEnumerable<Tool> BikeCameraTools()
@@ -35,6 +35,7 @@ public sealed partial class Fernlicht
     void BlendBikeCamera()
     {
         int shot = !(InYard && OnBikeSeat) ? 0
+            : Approaching ? 4
             : showClock >= 0 ? 3
             : bike == Bike.Building ? 2
             : 1;

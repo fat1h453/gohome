@@ -174,7 +174,7 @@ public sealed partial class Fernlicht
             side = Vector3.Cross(Vector3.up, along).normalized;
         Quaternion turn = Quaternion.AngleAxis(shiver * Mathf.Rad2Deg, side) * Quaternion.LookRotation(side, -along);
         Vector3 bend = turn * new Vector3(.09f, -.5f, 0) * size, // Innenseite des Bogens ab dem Seilende
-            knot = Vector3.Lerp(hook - bend, ropeHands[1], throwing);
+            knot = Vector3.Lerp(hook - bend, ropeHands[1] + along * cfg.hookGripGap, throwing);
         parent = Matrix4x4.TRS(knot, turn, Vector3.one * size);
         DrawHookOnRope();
         DrawMagnet(anchor, t, seated);
@@ -217,6 +217,8 @@ public sealed partial class Fernlicht
             turns = 6.2831853f / Max(.5f, cfg.ropeWaveLength),
             phase = clock * cfg.ropeWaveSpeed * 6.2831853f;
         const int tail = 6; // Ringe hinter der vorderen Hand
+        // Kurze Stücke am Knoten nicht auf die volle Länge verdrillen.
+        float twist = .5f * Sat(length / (RopeRings * .042f));
         Vector3 last = Vector3.zero,
             heading = along;
         for (int i = 0; i < RopeRings; i++)
@@ -253,11 +255,13 @@ public sealed partial class Fernlicht
             Vector3 left = Vector3.Cross(Vector3.up, heading);
             left = left.sqrMagnitude < .01f ? side : left.normalized;
             Vector3 top = Vector3.Cross(heading, left);
+            float radius = Lerp(.017f, .042f, Smooth01(Sat((at - front).magnitude / .26f)));
+            float angle = Min(i, tail) * .5f + Max(0, i - tail) * twist;
             for (int j = 0; j < RopeSides; j++)
             {
-                float turn = 6.2831853f * j / RopeSides + i * .5f;
+                float turn = 6.2831853f * j / RopeSides + angle;
                 ropePoints[i * RopeSides + j] =
-                    at + (left * Cos(turn) + top * Sin(turn)) * .042f;
+                    at + (left * Cos(turn) + top * Sin(turn)) * radius;
             }
             last = at;
         }

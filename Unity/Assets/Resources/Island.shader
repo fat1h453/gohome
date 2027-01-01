@@ -1,5 +1,9 @@
 Shader "Fernlicht/Atmosphere" {
  Properties {
+  _OrbitAtlas ("Earth", 2D) = "white" {}
+  _AtlasControl ("Detail", Vector) = (0,0,0,0)
+  _BikeFinish ("Bike paint",Float) = -1
+  _TravellerWet ("Local rain", Float) = 0
   _Sun ("Shadow", 2D) = "black" {}
   _Kind ("Surface",Float) = 0
   _Daylight ("Daylight",Range(0,1)) = 1
@@ -56,6 +60,11 @@ Shader "Fernlicht/Atmosphere" {
    #include "UnityCG.cginc"
    float _Kind, _Phase, _Dusk, _Daylight, _HealthIndicator, _Health, _HealthYellow, _HealthRed, _Beacon, _NightCreature, _NightLevel, _AnimalEye, _Canister, _SnowGlove, _Chrome, _Metal, _MetalShine, _Fill, _FogScale, _EyeRange; float _Leds[8]; float4 _LevelPulse; float4 _Mood, _CharacterTint, _SkinTint, _HairTint, _PackTint, _GaugeYellow, _DrillCut, _MetalTint; float4 station; float _Gloom, _Haze, _Warm;
    // Von aussen fuer alle Materialien gesetzt: Blitz und Regen aus Fernlicht.Storm.cs, Leuchtabstaende aus Fernlicht.Glow.cs
+   float _ArmDepth;
+   float4 _FernSurface; // Pigment, Umgebungsverdeckung, Schattenfilter, Lichtdurchlass
+   float _FernVolume, _FernSeaOn;
+   float4x4 _FernSeaVP;
+   sampler2D _FernSea;
    float _NightLight, _Flash, _Downpour, _GlowRange, _CanisterShow, _IglooGlow, _MastGlow, _Indoors; float4 _Room; float3 _FlashDir, _GlowFrom;
    sampler2D _Sun; float4 _Centre; float4 gleams[8]; float4 _Contact;
    float _SkyBall, _SkyGlow, _SkyDepth, _SkyStars, _SkyAir; float4 _SkySun, _SkyTint;
@@ -64,18 +73,62 @@ Shader "Fernlicht/Atmosphere" {
    float cloudBank(float3 dir,float away){return smoothstep(0.0,1.0,_CloudBank*2.0-smoothstep(-.12,.45,dir.y))*smoothstep(_CloudNear+6.0,_CloudNear+34.0,away);}
    // Mitten in der Bank fast weiss (BiomeLens hellt noch auf), beim Aufreissen im Ton des Dunstes am Horizont
    float3 cloudTone(float3 mist){return lerp(lerp(mist*float3(.24,.34,.57)*_NightLight,mist,_Daylight),float3(.70,.76,.84),smoothstep(.25,.95,_CloudBank));}
+   sampler2D _OrbitAtlas;
+   float4 _AtlasControl;
+   float _StarDensity, _OrbitSeed, _TravellerWet, _BikeFinish;
    float _Space, _SpaceStars; // Vorspann: Anteil Weltraum im Himmel, siehe Rendering/Fernlicht.SpaceFlight.cs
 #ifdef FERN_LITE
- #define RAIN_LAYERS 1
  #define LIGHTS 4
 #else
- #define RAIN_LAYERS 3
  #define LIGHTS 8
 #endif
+// Hoehe des naechsten Hindernisses entlang des Sonnenstrahls.
+float fernHeight(float2 uv){
+ return dot(tex2Dlod(_Sun,float4(uv,0,0)).rg,float2(80.0,.31372549))-16.0;
+}
+float2 fernProject(float3 p){
+ return (p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
+}
+// Lokale Horizontabschaetzung aus der vorhandenen Hoehenkarte.
+// Hoehenversatz aus der schraegen Projektion in Weltkoordinaten zurueckrechnen.
+float fernHorizon(float3 p,float3 n,float2 uv,float2 offset){
+ float h=fernHeight(uv+offset/84.0)-p.y;
+ float2 dx=offset-float2(.55,-.62)*h;
+ float3 v=float3(dx.x,h,dx.y);
+ float d2=dot(v,v);
+ return saturate((dot(n,v)-.045)*rsqrt(d2+.001))*saturate(1.0-d2*.55);
+}
+float fernAO(float3 p,float3 n){
+ float2 uv=fernProject(p);
+ float edge=max(abs(uv.x-.5),abs(uv.y-.5));
+ if(edge>.49)return 0;
+ float2 a=float2(.34,.11), b=float2(-.11,.34);
+ float total=fernHorizon(p,n,uv,a)+fernHorizon(p,n,uv,-a)
+            +fernHorizon(p,n,uv,b)+fernHorizon(p,n,uv,-b);
+ return total*.145*(1-smoothstep(.43,.49,edge));
+}
+// Lichtanteil der Luft zwischen Kamera und Oberflaeche.
+float fernAir(float3 dir,float depth){
+ #ifdef FERN_LITE
+  #define FERN_STEPS 3
+ #else
+  #define FERN_STEPS 6
+ #endif
+ float span=min(32.0,depth), sum=0;
+ [unroll] for(int j=0;j<FERN_STEPS;j++){
+  float3 at=_WorldSpaceCameraPos+dir*(span*((j+.5)/FERN_STEPS));
+  float2 uv=fernProject(at);
+  float mask=1-smoothstep(.42,.49,max(abs(uv.x-.5),abs(uv.y-.5)));
+  sum+=mask*smoothstep(-.16,.06,at.y-fernHeight(uv))*exp(-.10*max(0.0,at.y));
+ }
+ return sum*(span/(32.0*FERN_STEPS));
+}
 float occlusion(float3 p){
  float2 uv=(p.xz+float2(.55,-.62)*p.y-_Centre.xy)/84.0+.5;
  float edge=max(abs(uv.x-.5),abs(uv.y-.5));
  if(edge>.498)return 0.0;
+ if(_FernSurface.z<.5)
+  return step(.15,fernHeight(uv)-p.y)*(1.0-smoothstep(.395,.49,edge));
  float v=0.0;
 #ifdef FERN_LITE
  // Vier Nachbarn, nach der Lage dazwischen gemischt: weicher Rand trotz halb so feinem Schattenbild
@@ -89,9 +142,9 @@ float occlusion(float3 p){
  v=lerp(lerp(dark.x,dark.y,part.x),lerp(dark.z,dark.w,part.x),part.y);
  return v*(1.0-smoothstep(.395,.49,edge));
 #else
- for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
-  float2 texel=tex2D(_Sun,uv+float2((float)i,(float)j)*.00056).rg;
-  float diff=dot(texel,float2(80.0,.31372549))-16.0-p.y;
+ [unroll] for(int i=-1;i<=1;i++)
+ [unroll] for(int j=-1;j<=1;j++){
+  float diff=fernHeight(uv+float2((float)i,(float)j)*.00056)-p.y;
   v+=smoothstep(.078,.223,diff);
  }
  return v*.111111*(1.0-smoothstep(.395,.49,edge));
@@ -101,16 +154,21 @@ float field(float2 p){
  return frac(52.982*frac(dot(p,float2(.694212,.17133))));
 }
 // Ringe von Regentropfen: kleine Kreise, die in jeder Zelle nacheinander aufgehen
-float rainRings(float2 p){
- float v=0.0;
- for(int k=0;k<RAIN_LAYERS;k++){
+float fernRainLayer(float2 p,float k){
   float2 q=p*(1.7+k*.9)+k*13.7, cell=floor(q);
   float2 h=frac(sin(float2(dot(cell,float2(127.1,311.7)),dot(cell,float2(269.5,183.3))))*43758.5);
   float t=frac(_Phase*(1.0+.6*h.x)+h.y);
   float d=length(frac(q)-.5-(h-.5)*.4);
-  v+=(1.0-t)*smoothstep(.045,.0,abs(d-t*.34));
+  float v=(1.0-t)*smoothstep(.045,.0,abs(d-t*.34));
   v+=1.7*smoothstep(.15,.0,t)*smoothstep(.075,.0,d); // Aufschlag des Tropfens
- }
+  return v;
+}
+float rainRings(float2 p){
+ float v=fernRainLayer(p,0.0);
+#ifndef FERN_LITE
+ v+=fernRainLayer(p,1.0);
+ v+=fernRainLayer(p,2.0);
+#endif
  return v*min(.45+.75*_Downpour,2.4);
 }
 float segmentDistance(float2 p,float2 a,float2 b){float2 pa=p-a,ba=b-a;float h=saturate(dot(pa,ba)/max(dot(ba,ba),1e-5));return length(pa-ba*h);}
@@ -129,7 +187,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  return c*(.86+.14*sun)+.22*edge*edge*edge;
 }
    struct InputVertex { float4 vertex : POSITION; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-   struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; float led : TEXCOORD3; };
+   struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; float led : TEXCOORD3; float skinMask : TEXCOORD4; };
    ToPixel vert(InputVertex v){
     ToPixel o;
     UNITY_SETUP_INSTANCE_ID(v);
@@ -145,6 +203,11 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     if(_DrillCut.y>.5)o.world.y=max(o.world.y,_DrillCut.x);
 #endif
     o.vertex=mul(UNITY_MATRIX_VP,float4(o.world,1));
+    // Nur im Portraet: die Projektion der Arme bleibt erhalten, die Tiefe liegt hinter dem Terminal.
+    if(_ArmDepth>0 && o.vertex.w>0){
+     float d=max(o.vertex.w,_ArmDepth+o.vertex.w*.01);
+     o.vertex.z=(UNITY_MATRIX_P._m23-UNITY_MATRIX_P._m22*d)*o.vertex.w/d;
+    }
     // Himmelskoerper liegen hinter allem anderen, siehe Rendering/Fernlicht.Heaven.cs
     if(_Kind==4){
 #if defined(UNITY_REVERSED_Z)
@@ -153,6 +216,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
      o.vertex.z=lerp(o.vertex.w,o.vertex.z,_SkyDepth);
 #endif
     }
+    o.skinMask=abs(v.color.a*255-41)<.4 ? 1.0 : 0.0;
     o.col=v.color.rgb; if(abs(v.color.a*255-41)<.4)o.col*=_SkinTint.rgb; if(abs(v.color.a*255-82)<.4)o.col*=_HairTint.rgb; if(abs(v.color.a*255-120)<.4)o.col*=_PackTint.rgb;o.lensPos=v.vertex.xyz;
     // LEDs am Guertel: Alpha 100 bis 107 ist ihre Nummer, _Leds die Helligkeit. Dunkle Leuchten wirken wie totes Glas
     float led=round(v.color.a*255)-100; o.led=-1; if(led>=0&&led<8){o.led=_Leds[(int)led]; o.col*=.42;}
@@ -191,6 +255,19 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   float3 n=_SkyBall>.5?normalize(mul((float3x3)unity_ObjectToWorld,i.lensPos)):normalize(cross(ddx(pos),ddy(pos))+1e-7);
   if(_SkyBall<.5&&dot(n,dir)>0.0)n=-n;
   float lit=saturate(dot(n,_SkySun.xyz));
+  if(_AtlasControl.w>.5){
+   float3 localRay=normalize(mul((float3x3)unity_WorldToObject,dir));
+   float along=dot(i.lensPos,localRay);
+   if(along>0.0 && dot(i.lensPos,i.lensPos)-along*along<1.0)discard;
+  }
+  if(_AtlasControl.x>0.0){
+   float3 p=normalize(i.lensPos);
+   float2 uv=float2(atan2(p.x,-p.z)*.15915494+.5,asin(clamp(p.y,-1.0,1.0))*.31830989+.5);
+   float mip=max(_AtlasControl.y,log2(max(1.0,max(length(ddx(p)),length(ddy(p)))*651.8986))-.5*_AtlasControl.z);
+   float3 texel=tex2Dlod(_OrbitAtlas,float4(uv,0,mip)).rgb;
+   float3 soft=tex2Dlod(_OrbitAtlas,float4(uv,0,mip+1.0)).rgb;
+   i.col=lerp(i.col,saturate(texel+(texel-soft)*_AtlasControl.z),_AtlasControl.x);
+  }
   float3 body=i.col*_SkyTint.rgb*(float3(.14,.18,.30)+lit*float3(1.02,.98,.92))*_SkyGlow;
   float glows=step(abs(i.led*255.0-200.0),.6);
   body=lerp(body,i.col*_SkyTint.rgb*_SkyGlow,max(max(shine,glows),(1.0-_SkyBall)*.35));
@@ -200,7 +277,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   if(_SkyAir>=0.0){haze=_SkyAir;air=lerp(mist,float3(.90,.95,1.0),.45);}
   body=lerp(body,air,haze);
   if(_CloudBank>.001)body=lerp(body,cloudTone(mist),cloudBank(dir,1e4));
-  return float4(body,glows>.5?1.0:i.led);
+  return float4(body,(glows>.5?1.0:i.led)*(_AtlasControl.w<-.5?.45:1.0));
  }
  if(_Kind==1){
   float t=clamp(dir.y,0.0,1.0);
@@ -232,10 +309,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   float room=_Indoors*(1.0-smoothstep(4.0,5.4,distance(pos.xz,_Room.xz)));
   shade=max(shade,.9*room);
   float ht=clamp(pos.y*.091,0.0,1.0);
-#ifndef FERN_LITE
-  float speck=field(floor((pos.xz+pos.y*.42)*31.0))-.5;
-  float pigment=sin(pos.x*3.49+sin(pos.z*.731)*5.0)*sin(pos.z*4.01+pos.x*.27);
-#endif
+
   float sun=1.0-shade;
   float sheen=pow(max(0.0,dot(reflect(dir,norm),lightDir)),19.0);
   if(_Kind==2){
@@ -244,15 +318,35 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
    c+=float3(.39,.39,.27)*glint;
    c=lerp(c,mist,.43*pow(1.0-abs(dir.y),2.0));
    c*=1.0-shade*.26;
+   if(_FernSeaOn>.5){
+    float4 projected=mul(_FernSeaVP,float4(pos.x,-1.0,pos.z,1.0));
+    float2 surfaceUV=.5+.5*projected.xy/max(.001,projected.w);
+    surfaceUV+=float2(.0025*ripple,.004*sin(pos.z*2+_Phase));
+    float2 borders=min(surfaceUV,1-surfaceUV);
+    float valid=smoothstep(.0,.034,min(borders.x,borders.y))*step(.01,projected.w);
+    float fresnel=.14+.36*pow(1-saturate(abs(dir.y)),3);
+    float3 reflected=tex2Dlod(_FernSea,float4(saturate(surfaceUV),0,0)).rgb;
+    c=lerp(c,reflected,valid*fresnel);
+   }
    if(_Mood.w>.02&&dep<26.0)c+=_Mood.w*rainRings(pos.xz)*(1.0-dep/26.0)*float3(.22,.30,.33);
   }else{
    float3 tintShade=float3(.546,.675,.76)+float3(.071,.061,.142)*ht;
    float3 tintSun=float3(1.04,1.0,.907)+float3(.171,.134,.084)*facing;
    c*=lerp(tintSun,tintShade,shade);
    c+=float3(.036,.054,.083)*shade;
-#ifndef FERN_LITE
-   c+=.026*pigment*c+.013*speck;
-#endif
+   if(_FernSurface.x>.5){
+    float speck=field(floor((pos.xz+pos.y*.42)*31.0))-.5;
+    float pigment=sin(pos.x*3.49+sin(pos.z*.731)*5.0)*sin(pos.z*4.01+pos.x*.27);
+    c+=(.026*pigment*c+.013*speck)*(1-smoothstep(12.0,36.0,dep));
+   }
+   if(_FernSurface.y>.5 && dep<30)
+    c*=1.0-fernAO(pos,norm)*(1-smoothstep(20.0,30.0,dep));
+   if(_FernSurface.w>.5 && (_Kind==3 || i.skinMask>.01)){
+    float through=saturate(-dot(norm,lightDir)*.78+.22);
+    float wrap=saturate(.58-dot(norm,lightDir))*(1-saturate(-dot(norm,dir)));
+    float3 transmit=_Kind==3 ? col*float3(.39,.55,.18) : i.skinMask*float3(.27,.078,.043);
+    c+=transmit*(through*.75+wrap*.25)*_Daylight*(1-room)*(1-.68*shade);
+   }
    float rim=pow(1.0-clamp(-dot(dir,norm),0.0,1.0),3.0);
    c+=sun*float3(1.0,.843,.531)*(.085*rim+sheen*.073);
    if(_Kind==3)c+=float3(.079,.071,.016)*sun*max(0.0,daylight)*(.3+.7*rim);
@@ -273,6 +367,16 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   c+=float3(.085,.084,.144)*edgeLight*(.38+.62*sun);
   float unlit=clamp(1.0-dep/10.0,0.0,1.0);
   c+=col*.196*unlit;
+  if(_BikeFinish>=0.0){
+   // Türkis lackierte Verkleidung. Leder, Reifen und verchromte Teile behalten ihre Materialfarbe.
+   float paintMask=smoothstep(.055,.185,min(col.g,col.b)-col.r);
+   float lum=dot(c,float3(.2126,.7152,.0722));
+   float3 oldPaint=lerp(lum*float3(.88,.96,1.0),c,.18);
+   float3 enamel=c*float3(.56,1.48,1.67)+float3(.07,.34,.41)*edgeLight;
+   float gloss=pow(saturate(dot(reflect(dir,norm),lightDir)),26.0);
+   enamel+=float3(.94,.88,.69)*(.75*gloss+.07*edgeLight);
+   c=lerp(c,lerp(oldPaint,enamel,_BikeFinish),paintMask);
+  }
   if(_Chrome>.001){
    // Nur neutrales Hellgrau spiegelt, bunte und dunkle Teile desselben Modells behalten ihre Farbe
    float low=min(col.r,min(col.g,col.b)),high=max(col.r,max(col.g,col.b));
@@ -329,6 +433,10 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   c+=_Mood.y*float3(.143,.086,.027)*smoothstep(.06,.68,col.r-col.b)*(.86+.31*dune);
   float3 vapor=mist+lowMist*float3(.038,.054,.072);
   c=lerp(c,vapor,clamp(fog,0.0,.997));
+  if(_FernVolume>.5 && _Daylight>.02 && dep>1 && _FogScale>.001){
+   float scatterAir=fernAir(dir,dep)*(.18+.82*pow(saturate(daylight),4.0));
+   c+=float3(1,.88,.62)*scatterAir*.34*_Daylight*(1-room)*saturate(_FogScale);
+  }
   // Blitz auf der Landschaft: hartes, kaltes Licht vom Einschlag her, im Dunst dahinter leuchtet die Luft
   if(_Flash>.001){
    float struck=.30+1.0*max(0.0,dot(norm,_FlashDir));
@@ -352,6 +460,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  c=lerp(c,c*float3(1.13,.95,.86),_Dusk*.55);
  // Schrottplatz: entsaettigt und gedaempft, Himmel bleigrau. Stadt: warmes Licht
  if(_Kind==1)c=lerp(c,float3(.30,.32,.35)+.04*sin(dir.x*5.0+dir.z*3.0+2.0*sin(dir.y*9.0+_Phase*.03)),_Gloom);
+ c=lerp(c,dot(c,float3(.2126,.7152,.0722))*float3(.56,.66,.79),saturate(_TravellerWet)*(1.0-saturate(_BikeFinish)));
  c=lerp(c,dot(c,float3(.2126,.7152,.0722))*float3(.82,.86,.93),_Gloom*.72);
  c*=lerp(float3(1.0,1.0,1.0),float3(1.14,1.02,.84),_Warm);
  float nightBlend=1.0-_Daylight;
@@ -456,10 +565,10 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     else{face=dir.xy/w.z;side=dir.z>0.0?5.0:6.0;}
     float3 night=float3(.006,.009,.022)+float3(.030,.018,.052)*pow(.5+.5*sin(dir.x*3.1+dir.y*2.3+sin(dir.z*2.7+dir.y*4.0)),3.0);
     for(int layer=0;layer<2;layer++){
-     float2 grid=face*(layer==0?46.0:95.0)+side*17.0,cell=floor(grid);
+     float2 grid=face*(layer==0?46.0:95.0)+side*17.0+_OrbitSeed,cell=floor(grid);
      float2 h=frac(sin(float2(dot(cell,float2(127.1,311.7)),dot(cell,float2(269.5,183.3)))+side*3.7)*43758.5);
      float r=length(frac(grid)-.5-(h-.5)*.6);
-     float bright=step(layer==0?.93:.86,h.x)*(layer==0?1.0:.5);
+     float bright=step(1.0-(layer==0?.07:.14)*_StarDensity,h.x)*(layer==0?1.0:.5);
      night+=bright*lerp(float3(1.0,.86,.70),float3(.75,.88,1.0),h.y)*(1.0-smoothstep(.02,.03+.10*h.y,r))*_SpaceStars;
     }
     c=lerp(c,night,_Space);

@@ -72,14 +72,26 @@ public sealed partial class Fernlicht
     /// <summary>Zeichnet das komplette Bild. Alle Modelle werden je Bild direkt gezeichnet, es gibt keine GameObjects dafür.</summary>
     void DrawScene(float aspect)
     {
+        Shader.SetGlobalFloat("_FernSeaOn",0);
+        if (seaLens!=null) Shader.SetGlobalTexture("_FernSea",Texture2D.blackTexture);
+        bool blurAllowed=state==StatePlaying && !characterEditorOpen && !mild && !debugOpen && !rideActive;
         menuSeen = MenuShown; // solange die Welt gezeichnet wird, gilt der Zustand vor der Pause
+        vehicleFrame++;
+        BeginProps();
         DrawWorldScene(aspect);
+        UpdateTurnBlur(blurAllowed);
+        RetireVehicles();
+        EndProps();
+        ExposeCity();
         DrawMenuProjection(); // Optionen als Hologramm, siehe UI/Fernlicht.MenuHologram.cs
     }
+
+    bool editorOptionsBackdrop;
 
     void DrawWorldScene(float aspect)
     {
         int paused = state;
+        editorOptionsBackdrop = characterEditorOpen && state == StatePaused && !debugOpen;
         if (state == StatePaused)
             state = resumeState;
         if (characterEditorOpen)
@@ -101,13 +113,19 @@ public sealed partial class Fernlicht
         UpdateScreenEffects(aspect);
         Illuminate();
         View(cx, cy, cz, ang, pan, roll, fov);
+        PrepareGlass();
         Obj("sky", cx, cy, cz, 0, 1);
-        if (!BeyondCastle)
+        if (!BeyondCastle || YardWorld)
             DrawHeaven();
         if (BeyondCastle)
         {
             DrawDeepSpace();
             DrawPodActors();
+            if (YardWorld)
+            {
+                DrawYardRain();
+                DrawSceneParticles();
+            }
             state = paused;
             return;
         }
@@ -136,7 +154,12 @@ public sealed partial class Fernlicht
         {
             if (InCapsule) DrawPodActors();
             // Auf dem Motorradsitz liegt der Sitzpunkt in Hüfthöhe, den genauen Platz setzt SeatFigure
-            else Person(x, InYard && OnBikeSeat ? y - cfg.bikeSitDrop * MountPart : y, z, dir, coat ? 1 : 0, false);
+            else
+            {
+                wetActor = LocalShower;
+                Person(x, InYard && OnBikeSeat ? y - cfg.bikeSitDrop * MountPart : y, z, dir, coat ? 1 : 0, false);
+                wetActor = false;
+            }
             DrawLanded();
             DrawCeremony();
             // Beide Hände sind jetzt für dieses Bild bekannt.
@@ -160,6 +183,16 @@ public sealed partial class Fernlicht
                 );
         }
         DrawNoseBubbles();
+        DrawSceneParticles();
+        DrawFusion(aspect);
+        DrawDiamondShow(aspect);
+        BubblePose(aspect);
+        ProjectKey(aspect);
+        state = paused;
+    }
+
+    void DrawSceneParticles()
+    {
         for (int i = 0; i < motes.Count; i++)
         {
             Particle f = motes[i];
@@ -179,16 +212,12 @@ public sealed partial class Fernlicht
                     Obj(f.id, f.x, f.y, f.z, clock, f.size * Sat(f.ttl * 3));
             }
         }
-        DrawFusion(aspect);
-        DrawDiamondShow(aspect);
-        BubblePose(aspect);
-        ProjectKey(aspect);
-        state = paused;
     }
 
     /// <summary>Alles aus der eigentlichen Welt: Gelände, Pflanzen, Bauten und Tiere.</summary>
     void DrawHomeland()
     {
+        PrepareSeaReflection();
         Obj("sea", 0, -1, 0, 0, 1);
         UpdateLand();
         bool aloft = Aloft;
@@ -365,7 +394,7 @@ public sealed partial class Fernlicht
                 mesh.RecalculateBounds();
 
                 SplitHarness(id, positions, colors, triangles);
-                mesh.UploadMeshData(!id.StartsWith("land") && !Repainted(id)); // wird umgefärbt
+                mesh.UploadMeshData(!SolidSurface(id) && id != "flightHull" && id != "flightSimple" && !id.StartsWith("land") && !Repainted(id)); // wird umgefärbt
                 meshes[id] = mesh;
             }
         }
@@ -489,6 +518,7 @@ public sealed partial class Fernlicht
         );
         if (child)
             matrix = parent * matrix;
+        if (collectingProps) TrackProp(id,model,matrix);
 #if UNITY_EDITOR
         drawProbe?.Invoke(id, matrix);
 #endif
@@ -511,22 +541,28 @@ public sealed partial class Fernlicht
         {
             depthPass.DrawMesh(model, matrix, caster, 0, 0);
         }
-        Graphics.DrawMesh(
-            model,
-            matrix,
-            mat,
-            0,
-            viewCamera,
-            0,
-            tinted ? ShoeBlock()
+        MaterialPropertyBlock block = zoomArmPass ? ZoomArmBlock()
+                : tinted ? ShoeBlock()
                 : id is "sprayCanBody" or "paintOver" or "paintTuft" ? PaintBlock()
                 : id.StartsWith("beard", System.StringComparison.Ordinal) ? BeardBlock()
-                : PlanetBlock(id) ?? GlowBlock(id),
+                : PlanetBlock(id) ?? GlowBlock(id);
+        if (wetActor)
+        {
+            wetBlock ??= new MaterialPropertyBlock();
+            block ??= wetBlock;
+            block.SetFloat("_TravellerWet", cfg.localGrey * (1 - yardSoak));
+        }
+        Graphics.DrawMesh(
+            model, matrix, mat, 0, viewCamera, 0, block,
             UnityEngine.Rendering.ShadowCastingMode.Off,
             false,
             null,
             UnityEngine.Rendering.LightProbeUsage.Off,
             null
         );
+        if (photoPending) RecordPortrait(id,model,matrix,mat,block);
+        if (id != "clubCam" && id != "sea" && id != "seaGlobe") EchoMesh(model,matrix,mat,block);
+        // DrawMesh kopiert den Block. Ein anderer Wagen darf ihn danach wiederverwenden.
+        if (wetActor) block.SetFloat("_TravellerWet", 0);
     }
 }

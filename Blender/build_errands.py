@@ -55,7 +55,7 @@ def butter(name, soft_):
     Das Spiel blendet Punkt fuer Punkt ueber und laesst die Butter genau unter der Klinge nachgeben."""
     m = wood(W(name, 2))
     fresh, light, deep = (250, 220, 120), (255, 238, 168), (232, 190, 84)
-    n, half, side = 30, BUTTER_LONG / 2, 9
+    n, half, side = 64, BUTTER_LONG / 2, 18
     rings = []
     for k in range(n + 1):
         u = -1 + 2 * k / n
@@ -87,7 +87,7 @@ def butter(name, soft_):
     def tone(j, i, p):
         top = 6 <= i <= 6 + 2 * side
         if soft_ and top:
-            return light if i % 2 else hf.mx(light, fresh, 0.55)
+            return (255, 250, 208) if i % 7 == 2 else light if i % 2 else hf.mx(light, fresh, 0.55)
         return hf.mx(fresh, light, 0.35) if top else hf.mx(deep, fresh, min(1, p[1] / BUTTER_HIGH * 1.3))
 
     m.loft(rings, tone)
@@ -96,13 +96,13 @@ def butter(name, soft_):
 def butter_curl():
     """Buttersroellchen auf der Klinge, Ursprung an der Schneide unten, Achse z, waechst mit der Skalierung."""
     m = wood(W("erButterCurl", 3))
-    n, rows = 26, []
-    for z in (-0.021, -0.019, 0.019, 0.021):
+    n, rows = 64, []
+    for z in (-0.021, -0.019, -0.010, 0, 0.010, 0.019, 0.021):
         thin = 0.6 if abs(z) > 0.02 else 1
         ring_out, ring_in = [], []
         for k in range(n + 1):
             a, r = 4.2 * math.pi * k / n, 0.0025 + 0.0088 * k / n
-            c = (0.0113 * 0 + r * S3(a), 0.0113 + r * C3(a) * -1)
+            c = (r * S3(a), 0.0113 - r * C3(a) + 0.0007 * S3(z * 320 + a))
             t = 0.0013 * thin
             ring_out.append((c[0] + t * S3(a), c[1] - t * C3(a), z))
             ring_in.append((c[0] - t * S3(a), c[1] + t * C3(a), z))
@@ -132,7 +132,17 @@ def butter_knife():
         for q, w in ((0, 0.55), (0.15, 1), (0.55, 0.95), (0.85, 0.50), (1, 0.12)):
             ring.append((t * w, top + (low - top) * q, z))
         rows.append(ring + [(-x, y, zz) for x, y, zz in reversed(ring)])
-    m.loft(rows, lambda j, i, p: dark if j == 0 else shine if i in (3, 4, 5, 6) else steel)
+    # Polierter Ruecken, Schliff und schmaler Lichtreflex quer ueber die Klinge
+    def polish(j, i, p):
+        if j == 0:
+            return dark
+        if i in (3, 4, 5, 6):
+            return (255, 255, 247)
+        if i in (0, 9) or j == 5:
+            return shine
+        return hf.mx(steel, dark, 0.32 if i in (1, 8) else 0.06)
+
+    m.loft(rows, polish)
 
 
 # ================================================================ 06 Kochtopf, Feuersteine, Feuer
@@ -392,11 +402,13 @@ def garage():
     # Halle
     tiled(m, x0, x1, low, RAMP_LONG, end, mix(ASPHALT, WINE, 0.15), mix(ASPHALT, PLUM, 0.35))
     tiled(m, x0, RAMP_X0, low, 4.4, RAMP_LONG, mix(CONCRETE, PLUM, 0.35), mix(CONCRETE, PLUM, 0.45))
-    for s, (p, q) in enumerate((((x0, 4.4), (RAMP_X0, 4.4)), ((x0, end), (x1, end)), ((x0, 4.4), (x0, end)), ((x1, RAMP_LONG), (x1, end)), ((RAMP_X0, 4.4), (RAMP_X0, RAMP_LONG)))):
+    for s, (p, q) in enumerate((((x0, 4.4), (RAMP_X0, 4.4)), ((x0, end), (x1, end)), ((x0, 4.4), (x0, end)), ((x1, RAMP_LONG), (x1, end)), ((RAMP_X0 - .18, 4.4), (RAMP_X0 - .18, RAMP_LONG)))):
         wall(m, p, q, low, low + 0.5, belt, belt)
         wall(m, p, q, low + 0.5, low + 0.62, GOLD, GOLD)
         wall(m, p, q, low + 0.62, 0, warm, mix(warm, MARBLE, 0.4))
     m.face([(RAMP_X1, low, RAMP_LONG), (x1, low, RAMP_LONG), (x1, 0, RAMP_LONG), (RAMP_X1, 0, RAMP_LONG)], cool)
+    # Getrennte Wandinnenseiten mit geschlossenem Kopf an der Fahrgasse.
+    wall(m,(RAMP_X0-.18,RAMP_LONG),(RAMP_X0,RAMP_LONG),low,0,cool,cool)
     # Drei Plaetze mit leuchtender Markierung, Raedersymbol an der Rueckwand
     for k, x in enumerate((-6.8, -3.5, -0.2)):
         for s in SIDES:

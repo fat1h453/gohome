@@ -30,7 +30,7 @@ public static partial class FernGear
 
     static void CheckIntro(Action<bool, string> require)
     {
-        foreach (string id in new[] { "portPad", "portLand", "portField", "alienFighter", "alienMother", "alienRing", "botPulse", "botRocket", "alienBolt", "spaceBoom", "shockCone", "shockRing", "cloudDeck", "planeWhole", "planeBurn0", "planeBurn1", "burnFlame", "earth", "earthClouds", "seaGlobe", "seaIsles" })
+        foreach (string id in new[] { "portPad", "portLand", "portField", "alienFighter", "alienMother", "alienRing", "botPulse", "botRocket", "alienBolt", "spaceBoom", "shockCone", "shockRing", "cloudDeck", "planeWhole", "flightHull", "flightSimple", "bootJet", "flightBoot", "flightShin", "planeBurn0", "planeBurn1", "burnFlame", "earth", "earthClouds", "seaGlobe", "seaIsles" })
             require(((IDictionary)Get("meshes")).Contains(id), "Modell fehlt: " + id);
         foreach (string id in new[] { "musicPeace", "musicBattle", "musicTragic", "sonicBoom", "spaceBotShot", "spaceRocket", "alienShot", "hullHit", "spaceBlast0", "spaceBlast1", "spaceDoom", "alienHorn", "reentryRoar", "cloudRush" })
             require(((IDictionary)Get("clips")).Contains(id), "Klang fehlt: " + id);
@@ -40,6 +40,25 @@ public static partial class FernGear
             impact = gone + 3.55f;
         require(impact > 57 && impact < 65, $"Der Vorspann dauert {impact:0.0} s");
         Debug.Log($"FernIntro: {impact:0.0} s vom Hebel bis zum Aufprall");
+
+        OpenEditor();
+        float docked = (float)Property("BotDocked");
+        object PoseAt(float at)
+        {
+            Set("launchTime", at);
+            object[] args = { Vector3.zero, Matrix4x4.identity, Call("BotIdle"), null };
+            Call("LaunchPose", args);
+            return args[2];
+        }
+        object flight = PoseAt(docked + 1.5f);
+        require((float)Of(flight, "jet") > .99f && (float)Of(flight, "flying") > .99f,
+            "Düsen oder Flugpose fehlen nach dem Aufsetzen");
+        require(((Vector3)Of(flight, "left")).y > 2.8f && ((Vector3)Of(flight, "right")).y > 2.8f,
+            "Die Arme zeigen im Steigflug nicht nach vorne");
+        object falling = PoseAt((float)Property("FlightDoom") + 1);
+        require((float)Of(falling, "jet") == 0 && (float)Of(falling, "flying") == 0,
+            "Flugpose oder Düsen bleiben in der Bruchlandung aktiv");
+        Set("launchTime", -1f);
 
         foreach (bool calm in new[] { false, true })
             CheckIntroFlow(require, calm, gone, lands);
@@ -114,7 +133,7 @@ public static partial class FernGear
         bool burnt = false;
         Action<string, Matrix4x4> probe = (id, at) =>
         {
-            if ((id == "plane" || id == "planeWhole") && ((Vector3)at.GetColumn(0)).magnitude > .9f)
+            if ((id == "plane" || id == "flightHull" || id == "flightSimple" || id == "planeWhole") && ((Vector3)at.GetColumn(0)).magnitude > .9f)
                 (plane, seen, shown) = (at, seen + 1, id);
             if (id == "planeBurn1")
                 burnt = true;
@@ -161,7 +180,8 @@ public static partial class FernGear
                 missing += seen == 1 ? 0 : 1;
                 // Bis zum entscheidenden Treffer das heile Flugzeug, danach das Wrack mit seinen Brandstellen
                 bool wreck = t >= (float)Property("PlaneBreaks");
-                if (shown != (wreck ? "plane" : "planeWhole") || burnt && !wreck)
+                string intact = (float)Of(cfg, "deckDetail") >= .5f ? "flightHull" : "flightSimple";
+                if (shown != (wreck ? "plane" : intact) || burnt && !wreck)
                     wrong++;
                 Vector3 home = t >= lands ? shift : -(Vector3)Get("portAt"),
                     at = plane.GetColumn(3);

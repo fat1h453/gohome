@@ -102,6 +102,7 @@ public sealed partial class Fernlicht
     /// </summary>
     void BikeRoll(float gas, float brake, float steer, bool slide, float top, float width, float home, float assist, float dt)
     {
+        if (gateBraking) { gas=bikeGas=0; brake=1; slide=false; }
         BikeGround(bikeAt.x, bikeAt.z, out float slope, out float bow);
         float tilt = Mathf.Atan(slope * Cos(bikeTurn * Mathf.Deg2Rad)),
             speed = Abs(bikeSpeed),
@@ -136,7 +137,14 @@ public sealed partial class Fernlicht
         if (before > 0 && bikeSpeed < 0 && brake > gas)
             bikeSpeed = 0; // erst anhalten, dann zurückschieben
         bikeSpeed = Mathf.Clamp(bikeSpeed, -cfg.bikeReverse, Max(top, before - 4 * dt));
-        TickPush(gas, brake, slide, dt);
+        if (!gateBraking) TickPush(gas, brake, slide, dt);
+        else if (bikeSpeed<=.05f)
+        {
+            bikeSpeed=0;
+            brakeHold+=dt;
+            if (brakeHold>=.35f) gateBraking=false;
+        }
+        if(OnParty) bikeSpeed=Mathf.Clamp(bikeSpeed,-top,top);
         speed = Abs(bikeSpeed);
         BikeBrakeStep(stop, slope, dt);
 
@@ -277,6 +285,7 @@ public sealed partial class Fernlicht
     /// <summary>Freier Fall. Liefert true, sobald die Räder aufsetzen.</summary>
     bool BikeFly(float gas, float brake, float steer, float width, float dt)
     {
+        if (gateBraking) gas=brake=0;
         float g = BikeGravity,
             a = bikeTurn * Mathf.Deg2Rad;
         bikeAt.x = Mathf.Clamp(bikeAt.x + Sin(a) * bikeSpeed * dt, cfg.bikeSpotX - width, cfg.bikeSpotX + width);

@@ -158,7 +158,12 @@ class Plain(Car):
     def build(self):
         """Gleiche Punkte gleicher Farbe werden zusammengelegt."""
         shared, verts, colors, faces = {}, [], [], []
+        bays=[]
         for points, color in self.faces:
+            if color is None:
+                p,f=points
+                bays.append("%.4f %.4f %.4f %.4f" % (p.x,p.y,p.z,math.degrees(math.atan2(f.x-p.x,f.z-p.z))))
+                continue
             row = []
             for k, p in enumerate(points):
                 c = color[k] if isinstance(color[0], tuple) else color
@@ -171,6 +176,9 @@ class Plain(Car):
                     row.append(shared[key])
             if len(row) > 2:
                 faces.append(row)
+        if bays:
+            with open(os.path.join(HOME,"..","Unity","Assets","Resources","Bays_"+self.name+".txt"),"w") as file:
+                file.write("\n".join(bays))
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(verts, [], faces)
         layer = mesh.color_attributes.new("Pigment", "FLOAT_COLOR", "POINT")
@@ -350,6 +358,14 @@ FLOOR, TALL = 3.3, 4.0
 
 
 def small_car(city, x, y, z, turn, tone, less=0, kind=0):
+    if city.name.rstrip("~") not in ("cityCore","richTowerA","richTowerB","richTowerC","villaGarage"):
+        return souvenir(city,x,y,z,turn,tone,less,kind)
+    # Die zwei Punkte werden mit der Etage gedreht. Keine eingebrannten Autos.
+    if not city.name.endswith("~"):
+        city.faces.append(([Vector((x,y,z)), Vector((x+math.sin(turn),y,z+math.cos(turn)))],None))
+
+
+def souvenir(city, x, y, z, turn, tone, less=0, kind=0):
     """Geparkter Bewohner, 3.4 lang, Front nach +z (bei turn 0). less: 0 = ganz, 1 = ohne Heck, 2 = nur Gesicht.
 
     Kind 0 = Limousine, 1 = Van, 2 = Sportwagen. Gerundete Flanken, Kabine mit Pfosten, Raeder mit Felgen, runde Lampen."""

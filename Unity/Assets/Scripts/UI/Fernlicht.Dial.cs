@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Drehregler statt Touch-Schieber: Ändert sich ein Schieberegler der Optionen, ploppt ein Saugnapf seitlich an den
-// rechten Bildschirmrand, Saugfläche zum Rand. Daumen- und Zeigefingerkuppe drehen das Rädchen an seinem Ende wie ein
+// rechten Terminalrand, Saugfläche zum Rand. Daumen- und Zeigefingerkuppe drehen das Rädchen an seinem Ende wie ein
 // Mini-Drehteil, rechtsherum für größere Werte. Jeder Schritt knarrt. Modelle: Blender/build_menu_touch.py, fehlende
 // zeichnet Put nicht. Regler: Debug-Seite Menu Dial.
 public sealed partial class Fernlicht
@@ -17,7 +17,6 @@ public sealed partial class Fernlicht
         DialWheel = .0115f; // Radius des Rädchens
 
     float dialLanded = 9; // Sekunden seit dem Plopp
-    int dialWay = 1; // Richtung des letzten Schritts
     float dialHold; // so lange bleibt der Regler noch haften (s)
     float dialStick; // 0 = weg, 1 = angesaugt
     float dialRow; // Höhe der Zeile in Bildpunkten der Optionen
@@ -27,7 +26,6 @@ public sealed partial class Fernlicht
     float dialClickWait; // Zeit bis zum nächsten Schritt (s)
     float dialAngle, // Ziel in Grad, + = rechtsherum
         dialSeen; // gezeichnete Drehung
-    float dialKick; // Ruck der Hand nach einem Schritt, 1 bis 0
     int dialClicks; // Schritte seit dem Start, für Prüfungen
 
     /// <summary>Ein Regler hat sich um change (Anteil seines Bereichs) geändert.</summary>
@@ -51,47 +49,33 @@ public sealed partial class Fernlicht
             ShowTouch(TouchDrag, KnobGrip(), KnobGrip());
     }
 
-    /// <summary>Platz neben dem Fenster auf der Höhe der Zeile, in Bildpunkten der Optionen.</summary>
-    Vector2 KnobPlace() =>
-        new Vector2(menuWindow.xMax + dialPixel, Mathf.Clamp(dialRow, dialPixel, Max(dialPixel, ScreenH - dialPixel)));
+    // Die Gummifläche liegt links am Schaft, die Achse zeigt nach rechts.
+    Vector2 KnobPlace() => new Vector2(menuWindow.xMax + cfg.dialOut * ScreenW,
+        Mathf.Clamp(dialRow + cfg.dialEdgeY * Unit, menuWindow.yMin + dialPixel * .5f,
+            menuWindow.yMax - dialPixel * .5f));
 
-    /// <summary>Mitte des Rädchens, dort fassen Daumen und Zeigefinger an.</summary>
-    Vector2 KnobGrip() => KnobPlace() - new Vector2(DialReach / DialKnobWidth * dialPixel, 0);
-
-    /// <summary>Vergrößerung der Modelle gegenüber ihren Maßen.</summary>
-    // +x der Modelle zeigt vom rechten Bildrand weg, die Gummiseite liegt damit plan am Rand
-    Quaternion DialFace => viewCamera.transform.rotation * Quaternion.Euler(0, 180 + cfg.dialTwist, 0);
-
+    Vector2 KnobGrip() => KnobPlace() + Vector2.right * (DialReach / DialKnobWidth * dialPixel);
+    Quaternion DialFace => menuPlane.rotation * Quaternion.Euler(cfg.dialTwist, 0, 0);
     float DialSize => dialPixel * menuTall / ScreenH / DialKnobWidth;
+    float DialSquish => mild ? 0 : cfg.dialSquash * Mathf.Exp(-dialLanded * 14) * Cos(dialLanded * 42);
+    float DialLift => MenuLift + (.5f * dialPixel / ScreenH + cfg.handGap) * menuTall;
+    Vector3 DialAnchor => MenuWorld(KnobPlace(), DialLift)
+        + DialFace * Vector3.right * (mild ? 0 : (1 - Curve(dialStick)) * .12f);
 
-    /// <summary>
-    /// Mitte des Saugrands in der Welt: auf der Höhe der Zeile, am rechten Rand des Bildes. Die Tafel reicht nicht bis
-    /// dorthin, deshalb trifft ein Sichtstrahl ihre verlängerte Ebene. Die Achse steht um den Napfradius davor.
-    /// </summary>
-    Vector3 DialAnchor
-    {
-        get
-        {
-            Vector3 beside = MenuWorld(KnobPlace(), -DialKnobWidth * .5f * DialSize);
-            float high = viewCamera.WorldToViewportPoint(beside).y;
-            Ray ray = viewCamera.ViewportPointToRay(new Vector3(1 - cfg.dialOut, high, 0));
-            var plane = new Plane(menuPlane.MultiplyVector(Vector3.forward).normalized, beside);
-            return plane.Raycast(ray, out float far) ? ray.GetPoint(far) : beside;
-        }
-    }
-
-    /// <summary>Mitte zwischen den Kuppen und ihr halber Abstand. Beim Schritt rollen die Kuppen gegeneinander.</summary>
     void DialFingers(out Vector3 index, out Vector3 thumb)
     {
-        float size = DialSize,
-            apart = (DialWheel + cfg.dialGrip * DialKnobWidth * .5f) * size,
-            roll = mild ? 0 : Sin(dialKick * 3.1415927f) * DialWheel * size * cfg.dialRoll * dialWay;
-        Vector3 middle = DialAnchor + DialFace * new Vector3(DialReach * size, 0, 0),
-            up = menuPlane.MultiplyVector(Vector3.up).normalized,
-            toViewer = -menuPlane.MultiplyVector(Vector3.forward).normalized;
-        index = middle + up * apart + toViewer * roll;
-        thumb = middle - up * apart - toViewer * roll;
+        float squash = DialSquish;
+        Vector3 middle = DialAnchor + DialFace * Vector3.right * (DialReach * DialSize * (1 - squash));
+        // Pro Rastung umgreifen, ohne dass Zeigefinger und Daumen die Seiten wechseln.
+        float angle = Mathf.DeltaAngle(dialStartAngle, dialSeen);
+        float arc = mild ? 0 : Mathf.Clamp(angle * cfg.dialRoll, -52, 52);
+        Vector3 radius = DialFace * Quaternion.Euler(arc, 0, 0) * Vector3.up
+            * ((DialWheel * (1 + squash * .6f) + cfg.dialGrip * DialKnobWidth * .5f) * DialSize);
+        index = middle + radius;
+        thumb = middle - radius;
     }
+
+    float dialStartAngle;
 
     /// <summary>Ansaugen, Schritte und Knarren in echter Zeit, einmal je Bild aus TickTouch.</summary>
     void TickDial(float dt)
@@ -106,7 +90,8 @@ public sealed partial class Fernlicht
         dialClickWait -= dt;
         dialLanded += dt;
         float stuck = dialStick;
-        dialKick = Max(0, dialKick - dt * 9);
+        if (Mathf.Abs(Mathf.DeltaAngle(dialSeen, dialAngle)) > .01f)
+            dialHold = Max(dialHold, cfg.dialKeep);
         if (dialPending != 0)
             dialHold = Max(dialHold, Max(.2f, cfg.dialKeep));
         else
@@ -118,36 +103,42 @@ public sealed partial class Fernlicht
         );
         if (stuck < 1 && dialStick >= 1 && cfg.dialShow >= .5f)
         {
+            dialStartAngle = dialSeen;
             dialLanded = 0;
             Sound(PlopClip, cfg.dialPlopVolume);
         }
-        if (dialPending != 0 && dialStick >= 1 && dialClickWait <= 0)
+        bool gripping = cfg.touchShow < .5f || cfg.dialShow < .5f || touchKind != TouchDrag || touchClock >= cfg.touchReach;
+        if (gripping && dialPending != 0 && dialStick >= 1 && dialClickWait <= 0
+            && Mathf.Abs(Mathf.DeltaAngle(dialSeen, dialAngle)) < .01f)
         {
             int way = dialPending > 0 ? 1 : -1;
             dialPending -= way;
-            dialWay = way;
             dialAngle = Mathf.Repeat(dialAngle + way * cfg.dialStepAngle, 360);
             dialClickWait = cfg.dialClickGap;
-            dialKick = 1;
             dialClicks++;
             Sound(DialClip, cfg.dialVolume);
         }
         // Mit "Reduce camera motion" springt der Knopf ohne Zwischenbilder
-        dialSeen = mild ? dialAngle : Mathf.MoveTowardsAngle(dialSeen, dialAngle, dt * 900);
+        float old = dialSeen;
+        dialSeen = mild ? dialAngle : Mathf.MoveTowardsAngle(dialSeen, dialAngle, dt * cfg.dialSpeed);
+        float change = Mathf.DeltaAngle(old, dialSeen);
+        float roll = Mathf.Clamp(Mathf.DeltaAngle(dialStartAngle, old) + change, -52, 52);
+        if (Abs(change) < .001f)
+            roll = Mathf.MoveTowards(roll, 0, dt * cfg.dialSpeed * .5f);
+        dialStartAngle = dialSeen - roll;
         if (touchKind == TouchDrag)
             touchTo = KnobGrip();
     }
 
-    /// <summary>Saugnapf mit Rädchen am rechten Bildschirmrand.</summary>
+    /// <summary>Saugnapf mit Rädchen am rechten Terminalrand.</summary>
     void DrawDial(float shown)
     {
         if (shown < .97f || dialStick <= 0 || cfg.dialShow < .5f || quitAsk || numberOpen)
             return;
         float size = DialSize,
-            away = mild ? 0 : 1 - Curve(dialStick), // Anflug von innen zum Rand
-            squash = mild ? 0 : cfg.dialSquash * Mathf.Exp(-dialLanded * 14) * Cos(dialLanded * 42);
+            squash = DialSquish;
         Quaternion face = DialFace;
-        Vector3 at = DialAnchor + face * new Vector3(away * .12f, 0, 0);
+        Vector3 at = DialAnchor;
         // Beim Aufprall staucht sich der Napf längs und wird breiter
         var scale = new Vector3(1 - squash, 1 + squash * .6f, 1 + squash * .6f) * size;
         Matrix4x4 before = parent;

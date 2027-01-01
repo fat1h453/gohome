@@ -11,6 +11,7 @@ Shader "Fernlicht/Weather" {
    #pragma fragment frag
    #pragma target 3.0
    #include "UnityCG.cginc"
+   float _LocalShower;
    float3 _Origin;   // Mitte des Wetterwürfels in der Welt
    float3 _Box;      // Kantenlängen des Würfels
    float3 _Drift;    // bisher zurückgelegter Weg durch Wind und Fall
@@ -23,7 +24,7 @@ Shader "Fernlicht/Weather" {
    v2f vert(appdata v){
     v2f o; o.uv=v.uv.xy;
     float rate=.72+.56*v.seed.x, turn=v.seed.y*6.2832;
-    float3 cell=frac(v.vertex.xyz+(_Drift*rate-_Origin)/_Box);
+    float3 cell=frac(v.vertex.xyz+(_Drift*rate-_Origin*(1.0-_LocalShower))/_Box);
     float3 p=(cell-.5)*_Box+_Origin;
     p.x+=_Sway*sin(_Phase*(.9+v.seed.x)+turn);
     p.z+=_Sway*cos(_Phase*(.7+v.seed.y)+turn*1.7);
@@ -32,6 +33,7 @@ Shader "Fernlicht/Weather" {
     float near=_Shape>3.5?smoothstep(2.5,7.0,dist):smoothstep(.6,1.9,dist);
     float fade=saturate((1.0-max(edge.x,edge.z))*5.0)*saturate((1.0-edge.y)*6.0)*near;
     float3 right,up;
+    if(_LocalShower>.5)fade*=1.0-smoothstep(.72,1.0,length(edge.xz));
     float size=_Size*(.6+.8*v.seed.x);
     if(_Shape>.5&&_Shape<1.5){            // Streifen: Regen, Schneeschleier, Sand
      up=normalize(_Velocity+float3(.0001,.0001,.0001));

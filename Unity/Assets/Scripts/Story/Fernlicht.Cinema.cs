@@ -128,7 +128,7 @@ public sealed partial class Fernlicht
         };
     }
 
-    void Accent(string id, float power = 1) => Sound(id, power * cfg.cineAccent);
+    void Accent(string id, float power = 1) => Sound(id, power * cfg.cineAccent * QuietGain);
 
     void CineVoice(int i, string kind)
     {

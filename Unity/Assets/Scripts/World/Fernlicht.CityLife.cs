@@ -43,6 +43,20 @@ public sealed partial class Fernlicht
     {
         const string look = "City Look",
             page = "City Sounds";
+        yield return Cfg(look,nameof(Tuning.stuntCount),"Stunt bikes incl. loop","",0,3,whole:true);
+        yield return Cfg(look,nameof(Tuning.stuntSpeed),"Wheelie straight","m/s",4,14);
+        yield return Cfg(look,nameof(Tuning.loopTime),"Loop lap","s",1.6f,4);
+        yield return Cfg(look,nameof(Tuning.stuntHeight),"Stunt jump height","m",0,4);
+        yield return Cfg(look,nameof(Tuning.stuntTrick),"Air spin chance","",0,1);
+        yield return Cfg(look,nameof(Tuning.stuntSmoke),"Burnout smoke","",0,2);
+        yield return Cfg(look,nameof(Tuning.dogPatrols),"K9 patrol vehicles","",0,2,whole:true);
+        yield return Cfg(look,nameof(Tuning.dogVoice),"K9 bark and sniff volume","",0,1.5f);
+        yield return Cfg(look,nameof(Tuning.dogRange),"K9 alert range","m",3,24);
+        yield return Cfg(look,nameof(Tuning.pressPeriod),"Scrap press cycle","s",8,45);
+        yield return Cfg(look,nameof(Tuning.streetAppeal),"Roadside appeals and recovery","",0,1,whole:true);
+        yield return Cfg(look,nameof(Tuning.appealEvery),"Pause after delivery","s",1,120);
+        yield return Cfg(look,nameof(Tuning.patrolMin),"Patrol delay minimum","s",0,180);
+        yield return Cfg(look,nameof(Tuning.patrolMax),"Patrol delay maximum","s",0,180);
         yield return Cfg(look, nameof(Tuning.cityLayers), "Street detail layers", "", 0, 3, whole: true);
         yield return Cfg(look, nameof(Tuning.lampGlow), "Street lamps: brightness", "x", 0, 2);
         yield return Cfg(look, nameof(Tuning.lampSize), "Street lamps: glow size", "m", .2f, 5);
@@ -152,6 +166,11 @@ public sealed partial class Fernlicht
         TickFlair(dt);
         TickRadio();
         TickCityAir(dt);
+        TickRecovery(dt);
+        TickJuniors(dt);
+        TickFeast(dt);
+        TickDogs(dt);
+        TickStunts(dt);
     }
 
     /// <summary>Irgendein Fahrzeug in Hörweite dreht hoch, schaltet oder knallt aus dem Auspuff.</summary>

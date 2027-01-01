@@ -126,10 +126,11 @@ public sealed partial class Fernlicht
         bool acting = !characterEditorOpen && cfg.heroFear > 0 && (InCapsule && !Waking || InRealm && (story == StoryToss || story == StoryFlight));
         float lean = headTilt.at + (acting ? MoodTilt(0) : 0),
             turn = headTurn.at + (characterEditorOpen ? HangPart * cfg.leverHeadTurn : 0); // über die Schulter
+        if(renderingPlayer && !characterEditorOpen) MirrorHead(ref turn,ref nod);
         void Head(string id) =>
             Put(id, 0, .756f, .041f, turn, nod, lean, 1, 1, 1, true);
         if (renderingPlayer && !characterEditorOpen)
-            landHeadMatrix = parent * Matrix4x4.TRS(HeadJoint, Rotation(headTurn.at, nod, lean), Vector3.one);
+            landHeadMatrix = parent * Matrix4x4.TRS(HeadJoint, Rotation(turn, nod, lean), Vector3.one);
         if (characterEditorOpen && renderingPlayer)
             editorHead = parent * Matrix4x4.TRS(new Vector3(0, .756f, .041f), Rotation(turn, nod, headTilt.at), Vector3.one);
         Head(FaceModel());
@@ -189,11 +190,19 @@ public sealed partial class Fernlicht
                 relaxed = root + Bone(UpperArm, swing, spread) + Bone(ForeArm, swing + bend, spread),
                 spot = parent.inverse.MultiplyPoint3x4(punchSpot);
             spot -= (spot - root).normalized * (DieHalf * cfg.dieSize);
-            Vector3 tip = Vector3.Lerp(relaxed, spot, PunchReach());
+            Vector3 axis = (spot - root).normalized;
+            float hit = PunchReach();
+            // Der Schwingbogen verschwindet am Treffpunkt. Den Handrücken aus der
+            // kürzesten Drehung der Ruheachse ableiten, auch bei seitlichem Schlag.
+            Vector3 bendPole = Quaternion.AngleAxis(cfg.punchAlign, axis) * new Vector3(side, -.7f, -.3f);
+            Vector3 tip = Vector3.Lerp(relaxed, spot, hit) + bendPole.normalized * (cfg.punchArc * Sin(hit * Mathf.PI));
+            Vector3 strike = (tip - root).normalized;
+            Vector3 face = Quaternion.AngleAxis(cfg.punchTwist, strike)
+                * (Quaternion.FromToRotation(Vector3.down, strike) * Vector3.forward);
             // Nur den Schlagarm verlängern, auch bei weggedrehter Plattform.
             float stretch = Max(1, (tip - root).magnitude / ((UpperArm + ForeArm) * .998f));
             Reach(UpperModels[Look(look, side)], ForeModels[Look(look, side)], root, tip,
-                UpperArm * stretch, ForeArm * stretch, new Vector3(side, -.7f, -.3f), Vector3.zero, side, false, stretch);
+                UpperArm * stretch, ForeArm * stretch, bendPole, face, side, false, stretch);
             return tip;
         }
         if (side > 0 && RubPart(0) > 0)
@@ -221,11 +230,10 @@ public sealed partial class Fernlicht
         return joint + Bone(ForeArm, swing + bend, spread);
     }
 
-    /// <summary>Ausrüstung am Körper: Angel, Stachel, Eisbanane, Handschuh und Fisch. Seil und Haken: Player/Fernlicht.PackRope.cs.</summary>
+    /// <summary>Ausrüstung am Körper: Angel, Stachel, Handschuh und Fisch. Seil und Haken: Player/Fernlicht.PackRope.cs.</summary>
     void DrawCarried()
     {
         float swing = Sin(stepPhase) * striding + 6 * landing.at;
-        DrawBananaOnPack(swing);
         DrawHangingGlove(swing);
         if (rod && !Stowing("rod"))
             DrawRod();
@@ -270,7 +278,7 @@ public sealed partial class Fernlicht
         float ache = BellyAche(),
             hunch = HungryFace ? cfg.hungryHunch + cfg.acheHunch * ache : 0; // krümmt sich vor Hunger
         if (rides) // er sitzt mit Abstand zum Rucksack, beim Gasgeben klammert er, beim Bremsen rutscht er nach vorn
-            hunch += friendHold * (cfg.friendHunch * Mathf.Deg2Rad * cfg.rideLean + cfg.rideSway * (.14f * bikeGas * Sat(1 - Abs(bikeSpeed) / 25) + .2f * RideBrake + .012f * bikeDip));
+            hunch += friendHold * (cfg.friendHunch * Mathf.Deg2Rad * cfg.rideLean + cfg.rideSway * (.14f * bikeGas * Sat(1 - Abs(bikeSpeed) / 25) + .06f * RideBrake + .012f * bikeDip));
         Root(a, hip + breath * (1 - friendHold), c, face + twist, .3f * Sin(3.1415927f * hostSeat) + hunch, rock - lean - friendHold * RiderBend, 1);
         Part("body2", 0, 0, 0, 0, 0);
         DrawPenguinBelly(0, inPodNpc ? .5f : sit);
@@ -284,12 +292,14 @@ public sealed partial class Fernlicht
             nod += .053f * Sin(clock * 14);
         bool rubs = inPodNpc && RubPart(1) > 0;
         float daze = inPodNpc && !Waking ? MoodTilt(1) : 0;
+        float passengerTurn=Sin(clock*1.3f)*.076f-.8f*twist+friendHold*cfg.friendAside*Mathf.Deg2Rad;
+        if(rides) MirrorHead(ref passengerTurn,ref nod);
         DrawPenguinHead(
             HungryFace ? "head2Hungry" : "head2",
             Matrix4x4.TRS(
                 HeadJoint,
                 Rotation(
-                    Sin(clock * 1.3f) * .076f - .8f * twist + friendHold * cfg.friendAside * Mathf.Deg2Rad, // am Rucksack vorbei
+                    passengerTurn,
                     nod + (rubs ? RubNod(1) : 0),
                     -rock * .56f + (rubs ? RubTilt(1) : 0) + daze + cfg.waddleHead * lean
                 ),

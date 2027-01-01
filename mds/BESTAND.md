@@ -9,6 +9,14 @@ beschreibung: Architektur und Quellstand
 
 **28.12.2026 · Quellstand.** Die Übersicht beschreibt den Code und die Ressourcen der vier Kapitel. Prüfergebnisse stehen in [[BUGFIXES|BUGFIXES.md]]. Einstieg über [[CLAUDE|CLAUDE.md]].
 
+## Aktueller Paketstand · 01.01.2027
+
+**Stadt und Party.** Der Musikloop läuft während der aktiven Stadtfahrt. Seine Lautstärke hängt vom Abstand zum Schacht und von der Kabinenhöhe ab. Tanz, Pool, Licht und Clown folgen Musik oder Spielzeit. Erst auf dem Deck laufen Begrüßung und Interaktionen. Beim Verlassen verfallen Eimer und laufende Übergabe. Die erreichten Lackstufen bleiben erhalten.
+
+**Grafik.** Die sieben Einstellungen aus [[Debugmenu#Erweiterte Grafik im Pausenmenü]] gelten pro Gerät. Das Spiel speichert sie unabhängig vom Terminal. Die gewählte Bewegungsunschärfe ruht bei reduzierter Bewegung. Der Spiegelvergleich der Waschstraße bleibt bei deaktivierten Umgebungsspiegeln verfügbar.
+
+**Intro.** Die drei Antriebsarten verwenden dieselbe Düsenform. Im All treiben ein Triebwerk mit Schaufelrad und ein gewölbtes Rumpfstück mit Bullauge vorbei. Vor dem entscheidenden Schuss stellt der Roboter das Feuer ein und hebt seinen Rücken in die Flugbahn. Bei der Bruchlandung umfasst er die geschlossene Kabine. Die Kamera zeigt anschließend, wo die beiden Speicherobjekte landen.
+
 ## Spielreihenfolge und Änderungsgrenzen
 
 | Abschnitt | Ausgangspunkt | Änderung im Projekt |
@@ -63,7 +71,7 @@ Die neue Geschichte setzt hier an. Eine spätere Übergabe an die Königin ände
 | Gesicht | Im Editor sauber. Nach der Bruchlandung genähte Narben an Stirn und Wange, Schnitte an Braue, Nase, Schläfe und Kinn, dazu Schmutz und Ruß. Das gilt für alle Ausdrücke, auch im Schlaf und unter der Kapuze. | `Player/Expression`, `Rendering/PersonRendering`, `Blender/hero_player.py` |
 | Start | Beide Türhälften schließen, der linke Unterarm kommt hoch, der rechte Zeigefinger drückt dreimal den grünen Knopf. Danach salutiert er. Das Flugzeug rollt an und hebt ab, der Roboter landet mit einem Rückwärtssalto bäuchlings auf dem Dach. | `Story/CapsuleLaunch` |
 | Vorspann | Eine Filmsequenz ohne Schnitt, rund 61 s vom Hebel bis zum Aufprall: Steigflug durch die Wolken, Schallmauer, ruhiger Flug über der Erde, Angriff der Außerirdischen mit Mutterschiff, der Roboter schießt zurück, letzter Treffer, Trudeln, Wiedereintritt. Drei eigene Musikstücke (friedlich, Kampf, tragisch). Jede Taste überspringt bis zur Bruchlandung. Reduzierte Bewegung lässt Salto, Wackeln und Trudeln weg, ohne Blitzlicht sind Explosionen gedämpft. | `Story/SpaceFlight`, `Rendering/SpaceFlight` |
-| Bruchlandung | Beim Aufprall fliegen alle Teile auseinander und verglühen. Der linke Arm landet genau in der Ruhelage des Speicherarms. Der Kopf reißt ab, verliert eine Ecke und schwebt am Ende genau dort, wo das Speicherterminal steht. Die Kamera folgt dem Arm. | `Rendering/CapsuleBot`, `Rendering/Camera` |
+| Bruchlandung | Die Kamera folgt Arm und Kopf gemeinsam. Der Arm federt am Speicherknopf nach, der Kopf schwebt am Terminalplatz. Übrige Trümmer verglühen. | `Rendering/CapsuleBot`, `Rendering/Camera` |
 
 Unterarm, Hand und Knopf sind dieselben Modelle wie am Speicherarm (`Rendering/RobotArm`). `botHead` und `termFrame` entstehen aus derselben Form, einmal heil und einmal mit Bruchstelle. Spielfigur, Roboter und Terminal liegen in `HeroModels.bytes`. Speicherstände und `SaveSession` bleiben unverändert. Beim Laden eines Spielstands entfällt der Ablauf.
 
@@ -131,7 +139,7 @@ Stand 29.12.2026.
 | Kein Clippen | Jedes stehende Fahrzeug sucht den nächsten freien Platz neben Krater, Haufen, Kran, Grenze, Straße und anderen Fahrzeugen. Auf der Straße gelten feste Abstände. | `World/CarParking` | Living Cars |
 | Bergung | Nach der Bruchlandung greift der Autokran die verbogene Zelle mit einer Gabel, hebt sie aus dem Krater und schwenkt sie zur Seite. | `Story/CraneRescue` | Crane Rescue |
 | Abschlepphaken | Ein beschädigtes Abschleppauto fährt vor, schießt den Haken in den Ring der Zellentür und reißt sie ab. | `Story/CraneRescue` | Tow Hook |
-| Kopflandung | Der Kran dreht die Zelle kopfüber. Figur und Inuit rutschen heraus, landen auf dem Kopf, strampeln und kippen auf den Rücken. Danach folgt die Kamerafahrt mit „to be continued“. | `Story/CraneRescue` | Head Landing |
+| Kopflandung | Der Kran dreht die Zelle kopfüber. Figur und Inuit rutschen heraus, landen auf dem Kopf, strampeln und kippen auf den Rücken. Beide stehen auf. Ab dem Zellstart bleiben Abstand, Höhe und Sichtfeld gleich. Wetter, Fahrzeuge und Geräusche des Schrottplatzes laufen bis ins freie Spiel weiter. | `Story/CraneRescue` | Head Landing |
 
 ## Früherer Auftrag · Kartenmodelle
 
@@ -372,7 +380,7 @@ Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Die Stadt ist h
 | `Input/LookHold` | Kamera erst nach der Animation |
 | `Audio/PenguinVoice`, `Audio/RichMusic` | erzeugte Pinguinrufe und Stadtmusik |
 | `Player/GearLoss` | Gegenstände weg auf dem Autoplaneten |
-| `UI/Butter` | 120-FPS-Gimmick |
+| `UI/Butter` | Ein Butterstrich beim Wechsel auf mindestens 120 FPS |
 | `Creatures/BeeSting` | Schlag von hinten aus der Hocke, Wegflug der Biene, fallender Stachel |
 | `Player/PackRope` | Seil und Haken unter dem Rückengerät, fertiger Greifhaken |
 | `Rendering/NoseBubbles` | CO₂-Bläschen vom Kanister in die Nase |

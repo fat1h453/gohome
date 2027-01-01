@@ -2,27 +2,17 @@
 
 Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle Auftragsanforderungen stehen direkt in `mds/KI-PLAN.md`; jede neue Etappe ersetzt den alten Inhalt. Pro Punkt nur den relevanten Abschnitt lesen (Überschrift per `Grep`, dann `offset`/`limit`). `mds/` ist zugleich Obsidian-Vault; Pfade beziehen sich auf den Ordner darüber. Beim KI-Plan: Quellstand prüfen, nur Neues oder Geändertes umsetzen. Frühere Funktionen bleiben, sofern ihre Entfernung nicht verlangt ist.
 
-## Bearbeitungsstand (01.01.2027, hier weitermachen)
+## Bearbeitungsstand (01.01.2027)
 
-Branch `KD-KI-Entwickler`. Spieltitel Where Is Home, überarbeitete Editoranimationen, Hals ohne Seitenknopf, ESC in Kamerarichtung und detailliertere Erde. Windows-Player aktualisiert, Prüfgrenzen siehe [[BUGFIXES]].
+Branch `KD-KI-Entwickler`, Spieltitel Where Is Home. Die offenen Implementierungen der früheren Auftragsliste aus `a985865` sind erledigt. **24** hält die Kamera ab dem Zellstart ruhig, **34** ersetzt das Butter-Gimmick durch einen einzelnen Streich, **05** erneuert die Schatten nach einem Moduswechsel. Greifhaken, Bremsposition und Eisbanane wurden korrigiert. `FernTerminal.CheckAlone` läuft durch.
 
-**Fertig** (Prüfungen laut Agentenberichten bestanden, Einzelheiten in [[BUGFIXES]]): [[KI-PLAN]] 01 bis 04, 06 bis 23, 25 bis 33. Dazu das neue Intro (noch nicht committet): eine Filmsequenz vom Weltraumbahnhof über Start, Schallmauer und Weltraumkampf bis zur Bruchlandung. `Game-Build/` enthält diesen Stand.
+Die Unity-Prüfungen für den erweiterten Stadtstand 08–09 und für die Änderungen sind bestanden. Der aktuelle Windows-Build liegt unter `Game-Build/Fernlicht.exe`. Die Berichte im Projektstamm beschreiben Waschstraße, Spiegel, Dachparty, Aufzug und Fahrzeuge. Intro, Stadtroutine und lokale Änderungen sind nicht committet. Details und Bildvergleiche in [[BUGFIXES]], Bedienung in [[Debugmenu]], Aufbau in [[BESTAND]] und [[ENTWICKLER]].
 
-**Car Planet, Stadtroutine** (Chat, 31.12.2026, nicht committet): Fahrzeugziele ohne Raus-und-rein-Schleife, Spiegel, VIP-Plätze mit Drohne, Blicke, Funkwechsel, Dschungelklang aus, Waschstraße, Aufzug mit Türsteher. Prüfung `FernHolo.Routine`.
+Die Windows-Abnahme für 05 ist bestanden. Fenster und rahmenloses Vollbild bei Tag und Nacht sowie zwei Neustarts mit 1280 × 800 wurden im separaten Windows-Testplayer geprüft. Grenzen und Vorversuche siehe [[BUGFIXES]].
 
-**Offen:**
+**Offene Abnahme**
 
-1. **24** Cozy Sequenzen ab Cell Launch: noch nichts begonnen.
-2. **34** Butter-Animation knackiger (Modelle und Code) und **05** Auflösungswechsel: offen.
-
-**Bekannte Restpunkte:**
-
-- Greifhaken in der Hand (20): kein Clipping nicht sauber belegt, im Bild verdeckt der Mast.
-- Ohne „Car planet takes all items“ steckt der Haken auf dem Motorrad im Mantel des Inuit.
-- Rucksack im Pausemenü abnehmen: Eisbanane bleibt am Körper.
-- Beim Bremsen berührt der Schnabel des Inuit knapp den Rucksack.
-- `FernTerminal.CheckAlone` bricht an bekanntem Altfehler ab (`savedAt` leer).
-- Nichts mit echtem Controller am Steam Deck getestet. CSharpier fehlt, nichts ist formatiert.
+- Steam Deck mit echtem Controller, Bildrate und hörbaren Ton prüfen. CSharpier und .NET SDK fehlen.
 
 **Wünsche des Nutzers:**
 
@@ -101,3 +91,4 @@ Select-String -Path Unity\Logs\check.log -Pattern "BESTANDEN|FEHLER|error CS|Exc
 ## Dokumente
 
 - [[BESTAND]] Architektur und Stand · [[ENTWICKLER]] Integration, Modellpipeline, Builds · [[BUGFIXES]] Prüfungen, offene Fehler · [[Debugmenu]] Regler, Texte · [[RUECKFRAGEN]], [[POTENZIELLE-PROBLEME]], [[VORSCHLAEGE]] Entscheidungen, Risiken, Ideen.
+- [[KI-PAKETE]] KI-Pläne als RAR an externe Agenten geben.

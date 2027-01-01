@@ -9,6 +9,49 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## 05 · Windows-Abnahme am 01.01.2027
+
+**Bestanden im normal gestarteten Windows-Testplayer.** Unity 6000.3.10f1, Windows 11, Direct3D 12, RTX 5080, Desktop 3840 × 2160. Der separate Build mit `FernBuild.Shot` und eigenem Profil lief auf einem separaten Windows-Desktop. Der Test ruft die Menüfunktionen `SwitchFullscreen` und `TakeResolution` direkt auf. Das ausgelieferte Spiel und dessen Einstellungen blieben unverändert. Kein Eingabetest der Menüknöpfe.
+
+Die Simulation stand für den Bildvergleich in Welt 42 still. Die Aufnahmen stammen aus dem Windows-Bildpuffer am Bildende. Fenster und rahmenloses Vollbild durchliefen bei Tag und bei Nacht jeweils 1280 × 800 → 1280 × 720 → 1024 × 768 → 1280 × 800. Innerhalb des ersten Prozesses ergaben sich bei gleicher Auflösung und Tageszeit keine messbaren Farbunterschiede. Alle 25 Aufnahmen erreichten den Zielmodus und die Zielgröße. Die 64 Stichproben der 2048er Schattenkarte ergaben jedes Mal 1 % hohe und 6 % leere Stellen.
+
+| Neustart | Tatsächlicher Modus | Tatsächliche Größe | Abweichende Pixel am Tag | Abweichende Pixel bei Nacht |
+|---|---|---|---|---|
+| 1 | Windowed | 1280 × 800 | 172 | 143 |
+| 2 | FullScreenWindow | 1280 × 800 | 148 | 120 |
+
+Die Werte zählen Pixel mit einer Summe der absoluten RGB-Differenzen über 24 gegenüber dem ersten Bild derselben Tageszeit und Auflösung. Der Anteil beträgt höchstens 0,017 %. Kein sichtbarer Helligkeitssprung oder Schattenverlust. Bilder, drei Prozessprotokolle und `stats.csv` liegen lokal unter `Unity/Logs/wincheck-visible/`.
+
+**Abweichende Startbedingungen.** Bei einem Vorversuch mit zwei Modusanforderungen im selben Bild blieb die alte Größe erhalten. Im normalen Ablauf erfolgen Umschalten und Übernehmen getrennt. Bei explizit verstecktem Fenster (SW_HIDE) meldete Unity ungültiges Auslesen des Bildpuffers im Fenster und beim Vollbildneustart 3840 × 2160. Diese Vorversuche sind in den 25 Bildern nicht enthalten.
+
+## 01.01.2027 · Zellflug, Butter und Auflösung
+
+Die Nummern 24, 34 und 05 beziehen sich auf `mds/KI-PLAN.md` in Git-Stand `a985865`. Die späteren Pakete verwenden die Nummern anders.
+
+- **24** · `FernHolo.Plan47` bestanden. Die Kamera behält Abstand, Höhe und Sichtfeld bei. Ab dem Aufprall bleibt sie am selben Ort, auch bei der Bergung, beim Aufstehen und nach acht Sekunden ohne Eingabe. Das Vergleichspaar bei 1280 × 800 zeigt 5.901 Pixel über der Farbdifferenzschwelle (0,58 %). Die Figuren wechseln in die Spielhaltung. Regen, Beleuchtung und geparkte Fahrzeuge bleiben im Bild. Der Reifenplanet ist in `47-chapter-14.png` sichtbar. Die beiden RGB-Atlanten des Intros liefern nur die Basisstufe. Unity berechnet die Mipmaps nach dem Hochladen dieser Stufe.
+- **34** · `FernHolo.Butter` bestanden. Ein Streich in 1,55 s, Ton beim Ansetzen, Klinge und Hand mit gemeinsamem Griffpunkt. Blender hat `ErrandModels.bytes` neu exportiert. 93 Bilder bei 1280 × 800 mit simulierten 60 Schritten pro Sekunde, einzelne Phasen visuell geprüft. Die Animation startet beim Wechsel auf 120 FPS.
+- **05** · `FernHolo.Resolution` bestanden. Bei Verlust der Schattenkarte zeichnet auch der Sparmodus sofort neu. Vier Vergleiche bei Tag und Nacht mit beiden Grafikstufen, jeweils über 960 × 600, 1600 × 1000 und 1024 × 640 zurück zu 1280 × 800. Jeweils null Pixel über der Farbdifferenzschwelle. Das sind Renderziele im Editor. Den anschließenden Windows-Lauf beschreibt die Abnahme oben.
+- **Ausrüstung** · `FernHolo.PackBanana` fand bei allen vier Positionen genau eine Banane am Gerät. `FernHolo.RopeSeats` bestanden. Die Rolle dreht den Haken beim Aufsteigen zum Fahrer. In der Bremsprobe bleibt Platz zwischen Schnabel und Gerät. `FernHolo.Sting` zeigt den Knoten aus der Nähe ohne verdeckenden Mast. Die Bilder belegen einzelne Posen, keine vollständige Kollisionsfreiheit.
+- **Terminal** · `FernTerminal.CheckAlone` bestanden. Der Test ohne Figurenzeichnung beendet die Eingabesperre der Erdgeste explizit. Gespeichert wird wie im Spiel nur beim Sprung auf den Knopf.
+
+Der Windows-Build mit `FernBuild.Windows` war erfolgreich. Die Bilder liegen lokal unter `Unity/Logs/codex-images/`. Alle Unity-Läufe waren stumm. Es gab keinen Test mit einem echten Steam Deck oder Controller und keine Messung der Bildrate auf dem Gerät. CSharpier und .NET SDK fehlen.
+
+## Nachtrag 08–09 · Prüfstand vom 01.01.2027
+
+**Ausgeführt.** Blender hat die beiden Trümmer und beide Antriebsteile exportiert. Die Prüfung der vier Modelle umfasste Koordinaten, Indizes und Dreiecksflächen. Ein externer HLSL-Test mit ersetzten Unity-Hilfsfunktionen prüfte zwölf Kombinationen aus Shaderstufe, Grafikmodus und Plattformmakros. Klammerstruktur, Menüschlüssel und Shaderzuordnungen wurden statisch geprüft.
+
+**Unity-Abnahme vom 01.01.2027.** Import und Kompilierung erfolgreich. `FernHolo.Plan89`, `FernHolo.Planet`, `FernHolo.Routine`, `FernHolo.Plan47`, `FernHolo.CityLife` und `FernHolo.AdvancedGraphics` bestanden. Im Stadttest aktualisiert die Wetterüberblendung jetzt auch die Musiklautstärke. Die gemessenen Pegel für Sprecher und Stadtmusik lagen bei 0,0145 und 0,0183. Der Ball auf dem Spielfeld normalisiert seine Drehung, die Quaternion-Warnungen blieben im Wiederholungslauf aus. Die folgenden manuellen Bild-, Ton- und Geräteprüfungen bleiben offen.
+
+| Prüfung | Durchführung | Erwartetes Ergebnis |
+|---|---|---|
+| `FernHolo.AdvancedGraphics` | Im Windows-Editor einzeln starten. Danach die Unterseite mit Maus und Controller bedienen. | Sieben einzeln gespeicherte Werte, korrekte Standards und erreichbare Rückkehr zur Hauptseite. |
+| Grafik im Spiel | Denselben Blick am Ufer, unter Bäumen und im Gegenlicht vergleichen. Bei einer Drehung reduzierte Bewegung einschalten. | Schattenkante, Nahschatten und Durchlicht getrennt erkennbar. Keine Bewegungsunschärfe bei reduzierter Bewegung. |
+| `FernHolo.Plan47` | Bildproben `89-guard`, `89-intercept`, `89-brace` und `89-parts` ansehen. Mit und ohne Mutterschiff wiederholen. | Der Schuss trifft den Rücken. Die Arme schließen sich um die Kabine. Beide Speicherobjekte erreichen ihre Spiellage. |
+| Landung | Armzeit 0,4 s und Kopfzeit 2,1 s wählen, dann tauschen. Trümmerdauer auf 0,3 s setzen. | Beide Teile bleiben sichtbar. Kein Positionssprung beim Aufwachen. Der Knopf lässt sich danach benutzen. |
+| `FernHolo.Plan89` | Stadt, Waschstraße und Aufzug durchspielen. Vor dem Aufzug warten, pausieren, hochfahren und zurückkehren. | Musik läuft ohne Neustart. Erst oben beginnen die Dialoge. Die Prüfung vergleicht Mischwerte. Den Ton separat hören. |
+| Spiegelvergleich | Mit schmutzigem Bike einfahren, vor dem Vergleich Gas loslassen und erneut Gas geben. | Vorherfoto, Handspiegel und Collage funktionieren weiter. |
+| Leistung | Bei 1280 × 800 dieselbe Fahrt mit und ohne Spiegel, Nebellicht und AO messen. | Bildzeiten und Gerät festhalten. Zielwert für 60 Bilder/s ist rund 16,7 ms pro Bild. |
+
 ## 01.01.2027 · Where Is Home – Figureneditor, Kamera und Erde
 
 Die Werkzeugarme greifen von vorne um die geöffnete Tür. Eimer stehen vor dem Rumpf, die Pinsel begrenzen den Winkel am Würfel. Die Figur schlägt ohne Sprung oder Drehung zu. Der seitliche Knopfsockel am Hals entfällt. ESC übernimmt beim Öffnen die horizontale Kamerarichtung. Erde und Wolkenschale sind feiner modelliert. Der sichtbare Titel kommt aus `look.title`, die interne Speicherkennung bleibt `Fernlicht`.
@@ -895,3 +938,7 @@ Der erreichte Stand steht oben. Noch offen:
 - **Build:** Editor-Build `FernBuild.Windows` erfolgreich, `Game-Build` ist erneuert. Der Build selbst wurde nicht gestartet.
 - **Offen:** Spiel mit Controller, Klang der fünf neuen Geräusche, Bildrate auf dem Steam Deck, CSharpier (kein .NET SDK). Die Schürze des Dachses ist starr, bei großen Schritten könnte der Oberschenkel durchstoßen.
 - **Werkzeug:** Der Blender-MCP meldet „Blender executable not found“. Die Modelle entstanden mit dem direkten, unsichtbaren Blender-Aufruf.
+
+## Autostadt · Kamerabot und Spiegel
+
+- Aufnahme und Handspiegel arbeiten getrennt. Das Bike bleibt für beide Aufnahmen am selben Ort. Der Bot verwirft leere Bilder und versucht die Aufnahme erneut. Die Vergleichskamera hat freien Abstand zur Halle.

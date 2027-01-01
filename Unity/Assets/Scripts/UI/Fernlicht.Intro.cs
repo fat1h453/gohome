@@ -22,7 +22,7 @@ public sealed partial class Fernlicht
         introShown = true;
         introTime += Min(dt, .05f);
         bool pressed =
-            Input.anyKeyDown || Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began;
+            Input.anyKeyDown || Down(PadA) || Down(PadB) || Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began;
         if (introTime > .25f && pressed)
         {
             // Der erste Druck überspringt nur das Intro, der Hinweis braucht einen eigenen

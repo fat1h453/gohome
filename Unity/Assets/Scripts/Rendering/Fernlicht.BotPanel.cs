@@ -24,7 +24,7 @@ public sealed partial class Fernlicht
     {
         float goal = launchTime < 0 ? 1 : 0,
             before = headOut;
-        headOut = mild ? goal : Mathf.MoveTowards(headOut, goal, dt / Max(.05f, goal > 0 ? cfg.headOutTime : cfg.headBackTime));
+        headOut = mild ? goal : Mathf.MoveTowards(headOut, goal, dt * cfg.monitorSpeed / Max(.05f, goal > 0 ? cfg.headOutTime : cfg.headBackTime));
         if (before != headOut && (before <= 0 || before >= 1))
             BotSound("botServo", cfg.headVolume);
         float open = PickerOpen ? 1 : 0;
@@ -42,6 +42,17 @@ public sealed partial class Fernlicht
         return window;
     }
 
+    Rect gearArea;
+    bool gearHot, zoomArmPass;
+    MaterialPropertyBlock zoomArmBlock;
+
+    MaterialPropertyBlock ZoomArmBlock()
+    {
+        zoomArmBlock ??= new MaterialPropertyBlock();
+        zoomArmBlock.SetFloat("_ArmDepth", CloseDepth + cfg.zoomPanelOffset + cfg.zoomArmGap);
+        return zoomArmBlock;
+    }
+
     const float CloseDepth = .5f; // Abstand von Menü und Hebel zur Kamera in der Nahaufnahme
 
     /// <summary>Lage des ausgefahrenen Terminals: seine Bildschirmfläche deckt sich mit dem Fenster.</summary>
@@ -51,7 +62,7 @@ public sealed partial class Fernlicht
         Transform eye = viewCamera.transform;
         float depth = Max(1.2f, Vector3.Dot(neck - eye.position, eye.forward) - cfg.headFront);
         // In der Nahaufnahme ganz nach vorne, sonst schnitten Figur oder Boden beim Zoomen und Schwenken hinein
-        depth = Lerp(depth, Min(depth, CloseDepth), portraitDash);
+        depth = Lerp(depth, Min(depth, CloseDepth + cfg.zoomPanelOffset), portraitDash);
         Vector3 World(float x, float y) => viewCamera.ViewportToWorldPoint(new Vector3(x / ScreenW, 1 - y / ScreenH, depth));
         Vector3 middle = World(window.center.x, window.center.y);
         float high = Vector3.Distance(World(window.center.x, window.yMin), World(window.center.x, window.yMax));
@@ -76,12 +87,31 @@ public sealed partial class Fernlicht
         Quaternion turn = Quaternion.Slerp(head.rotation, panel.rotation, far);
         float size = Lerp(head.lossyScale.x, panel.lossyScale.x, far),
             narrow = Max(.08f, Abs(Mathf.Cos(far * 3.1415927f)));
+        // Erst den Bildschirm über das Gelenk heben, dann ausschwenken.
+        Vector3 backAxis = turn * Vector3.back;
+        float clearance = .15f * cfg.neckThick + cfg.monitorGap;
+        float lift = Smooth01(Sat(far * 6)) * (1 - Smooth01(Sat((far - .4f) / .55f)));
+        at += root.MultiplyVector(Vector3.up) * ((NeckAbove + clearance) * lift);
+        float behind = Vector3.Dot(neck - at, backAxis);
+        at -= backAxis * Max(0, .25f * size + clearance - behind) * Smooth01(Sat(far * 2));
         head = Matrix4x4.TRS(at, turn, new Vector3(narrow, 1, 1) * size);
-        BotPiece("botNeckSocket", root * Matrix4x4.Translate(crown));
+        float rise = Smooth01(Sat(far * 6));
+        neck = root.MultiplyPoint3x4(crown + Vector3.up * (NeckAbove * rise));
+        if (rise > .001f)
+            BotPiece("botNeckSocket", root * Matrix4x4.TRS(crown, Quaternion.identity, new Vector3(1, rise, 1)));
         if (portraitDash < .5f) // in der Nahaufnahme liefe der Hals quer vor der Figur
         {
-            BotPiece("botNeckJoint", Matrix4x4.TRS(neck, root.rotation, Vector3.one * cfg.neckThick));
-            DrawBotNeck(neck, head, root.rotation);
+            BotPiece("botNeckJoint", Matrix4x4.TRS(neck, root.rotation, Vector3.one * (cfg.neckThick * rise)));
+            if (far >= .5f)
+                DrawBotNeck(neck, head, root.rotation);
+            else
+            {
+                Vector3 socket = head.MultiplyPoint3x4(Vector3.down * .86f);
+                Vector3 rod = socket - neck;
+                if (rod.sqrMagnitude > .0001f)
+                    BotPiece("botNeckPiston", Matrix4x4.TRS(neck, AlongX(rod, root.rotation * Vector3.forward),
+                        new Vector3(rod.magnitude, cfg.neckThick, cfg.neckThick)));
+            }
         }
         if (far < .5f)
             return false;
@@ -108,7 +138,10 @@ public sealed partial class Fernlicht
             float t = i / (float)parts,
                 u = 1 - t;
             Vector3 to = u * u * u * neck + 3 * u * u * t * first + 3 * u * t * t * second + t * t * t * end,
-                way = to - from;
+                rear = head.MultiplyVector(Vector3.back).normalized;
+            if (i < parts)
+                to += rear * Max(0, .15f * thick + cfg.monitorGap - Vector3.Dot(to - end, rear));
+            Vector3 way = to - from;
             float length = way.magnitude;
             if (length > .001f)
             {

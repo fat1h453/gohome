@@ -8,6 +8,8 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
+        public float curbWait=8;
+        public float curbDrone=1;
         public float droneWait = 5; // s auf dem Platz, bis sie kommt
         public float droneCome = 1.6f; // s Anflug und Abflug
         public float droneCarry = 6; // m/s
@@ -29,6 +31,8 @@ public sealed partial class Fernlicht
 
     const float DroneLift = 1, DroneLower = 1; // s Anheben und Absetzen
 
+    int stopZone=-2;
+    Vector2 stopPoint;
     float droneClock = -1, // seit dem Alarm, -1 = keine Drohne unterwegs
         vipClock; // Standzeit auf einem Platz
     Vector3 droneFrom, // Motorrad, relativ zu CarFloor
@@ -40,6 +44,7 @@ public sealed partial class Fernlicht
 
     void CalmDrone()
     {
+        stopZone=-2;
         droneClock = -1;
         vipClock = 0;
     }
@@ -68,22 +73,35 @@ public sealed partial class Fernlicht
         if (droneClock < 0)
         {
             int bay = VipBayAt(me);
-            if (bay < 0 || onDeck || bikeAir || Abs(bikeSpeed) > .6f || BikeBusy)
+            bool curb=cfg.curbDrone>.5f && Abs(me.x)>=6 && me.y>=10 && me.y<171;
+            if ((bay<0 && !curb) || onDeck || bikeAir || Abs(bikeSpeed)>.6f || BikeBusy || gateBraking || !barrierBroken)
             {
-                vipClock = 0;
+                stopZone=-2;
+                vipClock=0;
                 return;
             }
+            if (bay!=stopZone || (me-stopPoint).sqrMagnitude>.36f)
+            {
+                stopPoint=me;
+                stopZone=bay;
+                vipClock=0;
+            }
+            float wait=Max(1,bay<0?cfg.curbWait:cfg.droneWait);
+            if (dt<=0) return;
             float before = vipClock;
             vipClock += dt;
-            if (before < cfg.droneWait * .4f && vipClock >= cfg.droneWait * .4f)
-                Remark("drone.warn", Max(2, cfg.droneWait * .6f));
-            if (vipClock < cfg.droneWait)
+            if (before < wait * .4f && vipClock >= wait * .4f)
+                Remark(bay<0?"drone.curb":"drone.warn", Max(2,wait*.6f));
+            if (vipClock < wait)
                 return;
             vipClock = 0;
             droneClock = 0;
-            float side = Mathf.Sign(VipBays[bay].x);
+            float side = Mathf.Sign(me.x);
+            bikeGas=bikeSpeed=bikeSlip=0;
+            bikePushing=false;
             droneFrom = new Vector3(bikeAt.x, 0, bikeAt.z);
-            droneTo = CitySpot(side * LaneSide, VipBays[bay].y);
+            float z0=bay<0?Mathf.Clamp(me.y,12,164):VipBays[bay].y;
+            droneTo=CitySpot(side*LaneSide,z0);
             return;
         }
         float was = droneClock,
@@ -103,7 +121,7 @@ public sealed partial class Fernlicht
         }
         if (was < DroneDrop)
         {
-            bikeAt = droneTo;
+            bikeAt = CityFree(droneTo);
             BikeSound("botServo", cfg.droneVolume);
             Remark("drone.done", 3.5f);
         }
@@ -155,6 +173,8 @@ public sealed partial class Fernlicht
     IEnumerable<Tool> DroneTools()
     {
         const string page = "Gold Drone";
+        yield return Cfg(page,nameof(Tuning.curbDrone),"Enforce roadside parking","",0,1,whole:true);
+        yield return Cfg(page,nameof(Tuning.curbWait),"Comes after standing at the roadside for","s",1,120);
         yield return Cfg(page, nameof(Tuning.droneWait), "Comes after standing on a VIP bay for", "s", 1, 60);
         yield return Cfg(page, nameof(Tuning.droneCome), "Flying in and out takes", "s", .3f, 5);
         yield return Cfg(page, nameof(Tuning.droneCarry), "Carrying speed", "m/s", 1, 20);

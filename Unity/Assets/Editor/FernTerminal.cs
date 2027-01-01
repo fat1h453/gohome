@@ -341,6 +341,10 @@ public static class FernTerminal
         for (int i = 0; i < 90 * 7; i++)
             Call("Sim", Step);
         Expect((int)Get("state") == 1, name + ": Absturz endet nicht");
+        // Sim allein zeichnet keine Figur. Ohne UpdateGesture endet die Eingabesperre
+        // der Erdgeste nie. Die Geste gehört nicht zum Terminaltest.
+        Set("earthWait", -1f);
+        Set("statsAfterEarth", false);
         Same("Aufwachen");
         for (int i = 0; i < 90 * 20; i++)
         {
@@ -543,7 +547,7 @@ public static class FernTerminal
             when (problem.InnerException is InvalidOperationException) { }
     }
 
-    /// <summary>Stellt die Figur ans Terminal und drückt E.</summary>
+    /// <summary>Lässt die Figur auf den Speicherknopf springen.</summary>
     static void SaveHere()
     {
         Set("state", 1);

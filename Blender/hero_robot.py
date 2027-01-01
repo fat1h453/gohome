@@ -167,17 +167,21 @@ def pelvis():
     m=Mo("botPelvis");m.lathe((0,-.30,0),(0,-1,0),[(0,.62),(.05,.61),(.12,.56),(.17,.46),(.18,.02)],JO,48);m.torus((0,-.36,0),(0,1,0),.585,.028,GO,52,10)
     for s in(-1,1):m.ell((s*.48,-.44,0),(.27,.22,.27),JO,32,18)
     return m
-def leg():
+def leg(split=False):
     m=Mo("botLeg")
     m.lathe((0,0,0),(0,-1,0),[(0,.17),(.14,.17)],JO,28)
     m.lathe((0,-.10,0),(0,-1,0),[(0,.17),(.012,.235),(.05,.270),(.10,.278),(.24,.282),(.29,.272),(.31,.24)],lambda j,i,p:AR,40)
     m.torus((0,-.215,0),(0,1,0),.279,.024,TE,44,10,1.3);m.torus((0,-.395,0),(0,1,0),.262,.034,CR,44,12)
+    if split:
+        shin=m
+        shin.name="flightShin"
+        m=Mo("flightBoot")
     n=48;P=lambda v,e:math.copysign(abs(v)**e,v)
     ring=lambda y,w,l,dz:[(w*P(sin(tau*i/n),.72),y,dz+l*P(cos(tau*i/n),.72)) for i in range(n)]
     m.loft([ring(-.61,.265,.345,.07),ring(-.605,.285,.365,.07),ring(-.56,.290,.37,.07),ring(-.545,.280,.36,.07)],JOD)
     m.loft([ring(-.55,.268,.345,.07),ring(-.50,.272,.348,.07),ring(-.46,.262,.325,.055),ring(-.42,.236,.275,.025),ring(-.39,.20,.215,.0)],lambda j,i,p:ARD if i<9 or i>39 else AR)
     for x in(-.13,0,.13):m.ell((x,-.505,.405-.02*abs(x)*4),(.022,.022,.016),CR,12,8)
-    return m
+    return (shin,m) if split else m
 def limb(m,rows,n=36,sy=1,sz=1):
     """Drehkoerper entlang x: (x, Radius, Farbe ab hier)"""
     for (x0,r0,c),(x1,r1,_) in zip(rows,rows[1:]):

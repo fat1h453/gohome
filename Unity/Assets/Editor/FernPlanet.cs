@@ -20,6 +20,92 @@ public static partial class FernHolo
         Set("mountClock", 99f);
     }
 
+    public static void Plan89() =>
+        Play(() =>
+        {
+            Call("ChapterJump",17);
+            Sim(3);
+            Set("barrierBroken",true);
+            Set("bikeWashed",false);
+            Call("EnterCity");
+            Place("City",-18,24,0,0);
+            Set("flashes",false);
+            Set("flashWhite",0f);
+            Ride(1,0,6);
+            Render("before-wash");
+            Expect(Get("dirtyPrint") is Texture2D && !(bool)Get("bikeWashed"),"Vorherbild vor der ersten Bürste");
+            Expect((float)Get("flashWhite")==0,"Blitz abgeschaltet");
+            Ride(1,0,(float)Of(Get("cfg"),"washTime")+1);
+            Render("after-wash");
+            Ride(1,0,12);
+            Expect((bool)Prop("Album") && (float)Get("showClock")>=0,"Gehaltenes Gas überspringt den Vergleich nicht");
+            Expect(!(bool)Prop("Posted"), "Bot behält das Bild bis zur Abfahrt");
+            foreach(string key in new[]{"dirtyPrint","cleanPrint"})
+            {
+                var pixels=((Texture2D)Get(key)).GetPixels32();
+                int lo=765,hi=0;
+                foreach(var c in pixels){ int v=c.r+c.g+c.b; lo=Mathf.Min(lo,v); hi=Mathf.Max(hi,v); }
+                Expect(hi-lo>45,"Bild enthält Kontrast "+key);
+            }
+            var dirtyPixels=((Texture2D)Get("dirtyPrint")).GetPixels32();
+            var cleanPixels=((Texture2D)Get("cleanPrint")).GetPixels32();
+            int changedPixels=0;
+            for(int i=0;i<dirtyPixels.Length;i++)
+                if (!dirtyPixels[i].Equals(cleanPixels[i])) changedPixels++;
+            Expect(changedPixels>100,"Vorher und nachher unterscheiden sich");
+            float paint0=(float)Prop("BikeColour");
+            Expect(Mathf.Abs(paint0-(float)Of(Get("cfg"),"washColour"))<.001f,"Farbanteil nach Wäsche");
+            Render("mirror-hold");
+            Ride(0,0,30);
+            Expect((float)Get("showClock")>=0,"Ohne Gas bleibt der Vergleich bestehen");
+            Ride(1,0,.2f);
+            Expect((float)Get("showClock")<0,"Erneutes Gasgeben beendet den Vergleich");
+            Ride(0,0,(float)Of(Get("cfg"),"placeTime")+.2f);
+            Expect((bool)Prop("Posted"),"Fotopaar am Podest");
+            Render("camera-bot-gallery");
+            Place("City",22,193.5f,0,0);
+            Expect(!(bool)Prop("OnParty") && (float)Prop("ClubMix")>0 && (float)Prop("ClubMix")<1,"Party vor der Auffahrt hörbar");
+            Set("liftArmed",true);
+            Set("ropeOpen",1f);
+            float travel=(float)Of(Get("cfg"),"liftTime")+1;
+            Ride(0,0,travel);
+            Expect((bool)Prop("OnParty"),"Aufzug erreicht die Party");
+            Expect((int)Get("bikeFinishStage")==1 && (float)Prop("BikeColour")>=paint0,"Lack auf dem Partydeck");
+            Expect((float)Prop("ClubMix")==1,"Musik oben in voller Lautstärke");
+            Render("party-arrival");
+            void Park(float a,float c,float angle)
+            {
+                Place("City",a,c,angle,0);
+                Set("bikeAt",Bike3+Vector3.up*12.5f);
+                Ride(0,0,.25f);
+            }
+            void Press()
+            {
+                Set("use",true);
+                Ride(0,0,.05f);
+            }
+            Park(7.5f,211,-90);
+            Press();
+            Expect((bool)Get("hasIce"),"Eimer genommen");
+            Park(29,210,90);
+            Press();
+            Expect((bool)Get("offered"),"Eimer überreicht");
+            Press();
+            Ride(0,0,.45f);
+            Expect((float)Get("toastTime")>0,"Korken ausgelöst");
+            Render("champagne");
+            Ride(0,0,(float)Prop("ToastEnd"));
+            Expect((float)Get("toastTime")<0,"Scheibenwischer beendet");
+            Expect((int)Get("bikeFinishStage")==2, "Letzte Lackstufe bleibt erhalten");
+            Park(7.5f,211,-90);
+            Press();
+            Expect((bool)Get("hasIce"),"Eimer wieder holbar");
+            Park(22,193.5f,180);
+            Ride(0,0,travel);
+            Expect(!(bool)Get("onDeck") && !(bool)Get("hasIce"),"Rückfahrt beendet den Besuch");
+            Expect((float)Prop("ClubMix")>0,"Musik läuft nach der Rückfahrt weiter");
+        });
+
     public static void Planet() =>
         Play(() =>
         {
@@ -79,6 +165,7 @@ public static partial class FernHolo
             Place("City", 0, -8, 0, gate + 3);
             Ride(1, 0, 1);
             Expect((bool)Get("barrierBroken") && Bike3.z > line, "08 mit Tempo bricht die Schranke");
+            Expect((bool)Get("gateBraking") || (float)Get("bikeSpeed")<.1f,"Automatische Vollbremsung");
             Ride(1, 0, 1.5f);
 
             // 09: Sperre hält, nichts schließt ein
@@ -94,9 +181,16 @@ public static partial class FernHolo
             Call("Sim", 1f / 90);
             Expect(!(bool)Get("bikeAir"), "07 vor der Wäsche kein Sprung");
             Place("City", -18, 24, 0, 0);
+            Ride(0,0,(float)Of(cfg,"botApproach")+.8f);
+            Render("bot-before");
+            Expect(Get("dirtyPrint") != null && !(bool)Get("bikeWashed"),"Foto vor der Wäsche");
             Ride(0, 0, (float)Of(cfg, "washTime") + .5f);
+            Render("bot-after");
             Expect((bool)Get("bikeWashed"), "07 die Waschstraße wäscht");
             Ride(0, 0, (float)Of(cfg, "mirrorTime") + (float)Of(cfg, "joyHops") * .55f + 2);
+            Expect((float)Get("showClock") >= 0 && (bool)Prop("Album"),"Vergleich bleibt stehen");
+            Render("comparison");
+            Ride(1,0,.2f);
             Expect((float)Get("showClock") < 0, "07 Spiegelszene endet");
             Place("City", 20, 138, 0, 7);
             Ride(1, 0, 1);

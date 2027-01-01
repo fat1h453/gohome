@@ -25,6 +25,7 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Verlässt den Figureneditor und startet die Absturzsequenz.</summary>
     void BeginFromCharacterEditor()
     {
+        if (signalOut) signalOut.Stop();
         characterEditorOpen = false;
         launchTime = -1;
         cameByFlight = false;
@@ -169,23 +170,9 @@ public sealed partial class Fernlicht : MonoBehaviour
                 Sound("crash", .84f);
                 Burst(-7, 1, 9, "coal", 57, .73f);
             }
-            float armDown = BotImpact + cfg.botArmTime;
-            if (sceneTime >= armDown && sceneTime - dt < armDown)
-            {
-                // Der letzte Rest des Kapselroboters schlägt am Wrack auf
-                Vector3 arm = KeySpot();
-                Sound("magnetClang", .5f * cfg.botVolume);
-                Burst(arm.x, arm.y + .3f, arm.z, "coal", 14, .3f);
-            }
-            float headDown = BotImpact + cfg.botHeadTime;
-            if (sceneTime >= headDown && sceneTime - dt < headDown)
-            {
-                // Der Kopf fängt sich über dem Boden und schwebt als Speicherterminal weiter
-                Vector3 head = TerminalPose().GetColumn(3);
-                Sound("magnetClang", .35f * cfg.botVolume);
-                Burst(head.x, head.y, head.z, "coal", 8, .3f);
-            }
-            if (sceneTime > 5.87f)
+            if (sceneTime >= BotImpact && sceneTime - dt < BotImpact)
+                Sound("cellBoom0", cfg.burstGain);
+            if (sceneTime > Max(5.87f, BotImpact + Max(cfg.botArmTime + .32f, cfg.botHeadTime) + .62f))
                 Wake();
             return;
         }
@@ -504,9 +491,21 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "VoyageModels",
                 "VehicleModels", // Bewohner des Autoplaneten, ersetzt die einfachen Formen aus VoyageModels
                 "ScrapyardModels", // Zaun, Autoleichen und Schrott auf dem Autoplaneten
+                "Orbit",
                 "SkyModels", // Erde und Flugobjekte am Himmel
                 "HighwayModels", // Motorrad, Motorhaube, Highway und Großstadt
                 "CityModels", // Stationen der Stadt, Wetter- und Pampa-Requisiten
+                "ClubModels",
+                "SkyClub",
+                "RunningGear",
+                "Recovery",
+                "Badlands",
+                "Juniors",
+                "PressLine",
+                "K9Models",
+                "Stunts",
+                "AirFence",
+                "Pierrot",
                 "PlanetModels", // neues Motorrad, Flugplatz, Attraktionen, Polizei, Aufzug
                 "CourtModels", // Frosch-Barde, Dachs-Schmied und Burgschnecke im Ritter-Universum
                 "BugModels", // Glühwürmchen am Terminal des Erfinders
@@ -516,6 +515,8 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "StingModels", // Biene ohne Stachel, Greifhaken, Seil am Rückengerät
                 "ErrandModels", // Alltag der Fahrzeuge, Topf und Feuer, Butter, Reifenplanet
                 "CityLifeModels", // Straßenmobiliar, Bremsqualm, Auspuffflamme, Radio und Luftverkehr der Stadt
+                "FlightFit",
+                "FluxDrive",
                 "SpaceportModels", // Weltraumbahnhof, Außerirdische, Geschosse und Schäden des Vorspanns
             }
         )
@@ -561,6 +562,18 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Gibt selbst erzeugte Grafikdaten frei.</summary>
     void OnDestroy()
     {
+        ReleaseClub();
+        if (landingAtlas) Destroy(landingAtlas);
+        if (portLanding) Destroy(portLanding);
+        if (landingClouds) Destroy(landingClouds);
+        if (portEarth) Destroy(portEarth);
+        if (portClouds) Destroy(portClouds);
+        if (orbitAtlas) Destroy(orbitAtlas);
+        if (orbitBall) Destroy(orbitBall);
+        if (orbitRock) Destroy(orbitRock);
+        if (orbitTrail) Destroy(orbitTrail);
+        if (alarmTone) Destroy(alarmTone);
+        if (sosTone) Destroy(sosTone);
         depthPass?.Release();
         if (breathMaterial)
             Destroy(breathMaterial);
@@ -745,6 +758,17 @@ public sealed partial class Fernlicht : MonoBehaviour
         if (state != StatePlaying)
             RestToggles();
         bool click = !Application.isMobilePlatform && Input.GetMouseButtonDown(0);
+        if (debugMovie && !debugOpen && state != StatePaused && Time.unscaledTime - movieStarted > .4f)
+        {
+            if (Down(PadB) || Down(KeyCode.Escape))
+            {
+                debugMovie = false;
+                ReloadSession();
+                return;
+            }
+            if (state == StatePlaying && story == StoryNone && courtScene == 0 && !Launching)
+                debugMovie = false;
+        }
         if (quitting) { } // die Figur legt sich schlafen, siehe UI/Fernlicht.Farewell.cs
         else if (debugOpen)
         {
@@ -762,9 +786,16 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
         else if (
             (Down(KeyCode.P) || Down(PadView))
-            && (state == StatePlaying || state == StatePaused || characterEditorOpen && launchTime < 0)
+            && (state == StatePlaying || state == StatePaused || state == StateCrash || characterEditorOpen)
         )
             OpenTools();
+        else if (state == StateEditor && characterEditorOpen && launchTime < 0 && !PickerOpen
+            && !LeverBusy && Down(PadMenu))
+        {
+            Sound("uiBack", cfg.gearClick);
+            turning = gearHot = false;
+            Toggle();
+        }
         else if (quitAsk && state == StateDead && (Down(KeyCode.Escape) || Down(PadB)))
             CloseSubMenu();
         else if ((Down(statsKey) || Down(PadY)) && state == StatePlaying)
@@ -777,7 +808,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 PlaceStar();
         }
         else if (
-            !characterEditorOpen
+            (!characterEditorOpen || state == StatePaused)
             && (Down(KeyCode.Escape) || Down(PadMenu) || Down(PadB) && state == StatePaused)
             && state != StateDead
         )

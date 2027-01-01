@@ -38,6 +38,7 @@ public sealed partial class Fernlicht
         public float blink; // 1 = Augen zu
         public bool fear; // Mund nach unten, beim Absturz
         public float leg; // Beine pendeln im All
+        public float callLeft, callRight, flying, jet;
         public float press; // Knopf am Unterarm eingedrückt
         public Quaternion rightTurn; // Richtung der rechten Hand, x zeigt zu den Fingern
         public float rightAim, // so stark gilt rightTurn
@@ -133,18 +134,30 @@ public sealed partial class Fernlicht
             );
         // Die Beine drehen mit der Plattform mit, sonst schneidet der sich drehende Unterteil durch sie hindurch
         for (int s = -1; s <= 1; s += 2)
-            BotPiece(
-                "botLeg",
-                platform
-                    * Matrix4x4.TRS(
-                        new Vector3(.48f * s, -.42f, 0),
-                        Quaternion.Euler(5 * p.leg * s, 0, 2.5f * s * Abs(p.leg)),
-                        Vector3.one
-                    )
-            );
+        {
+            Matrix4x4 shin = platform * Matrix4x4.TRS(
+                new Vector3(Lerp(.48f, cfg.jetSpan * .5f, p.jet) * s, -.42f, 0),
+                Quaternion.Euler(5 * p.leg * s, 0, 2.5f * s * Abs(p.leg)), Vector3.one);
+            if (p.jet <= 0)
+            {
+                BotPiece("botLeg", shin);
+                continue;
+            }
+            BotPiece("flightShin", shin);
+            Matrix4x4 ankle = shin * Matrix4x4.Translate(Vector3.down * .395f);
+            if (p.jet < .99f)
+                BotPiece("flightBoot", ankle * Matrix4x4.Scale(Vector3.one * (1 - p.jet))
+                    * Matrix4x4.Translate(Vector3.up * .395f));
+            float length = cfg.jetLength * p.jet;
+            BotPiece("bootJet", ankle * Matrix4x4.Scale(new Vector3(p.jet, length, p.jet)));
+            DrawDrive(ankle.MultiplyPoint3x4(Vector3.down*(.46f*length)),
+                ankle.MultiplyVector(Vector3.down), .30f*p.jet, 1.55f*length, cfg.jetGlow*p.jet);
+        }
         DrawBotHead(root, p);
+        zoomArmPass = characterEditorOpen && launchTime < 0 && portraitDash > .5f && PanelReady;
         Matrix4x4 left = DrawBotArm(root, -1, p.left, p.leftUp, null, p);
-        DrawBotArm(root, 1, p.right, 0, p.tap, p);
+
+        zoomArmPass = false;
         DrawChestLever(root);
         DrawScope(root);
         DrawCabinDie(root);
@@ -153,7 +166,15 @@ public sealed partial class Fernlicht
             DrawPaint(root);
             DrawBarberFoam(root);
         }
-        BotPiece("botDial", root * Matrix4x4.TRS(DialSpot, Quaternion.Euler(0, 0, -p.dial * Mathf.Rad2Deg), Vector3.one));
+        Matrix4x4 gear = root * Matrix4x4.Translate(DialSpot);
+        bool canUseGear = characterEditorOpen && launchTime < 0 && portraitDash < .5f && !PickerOpen && !LeverBusy;
+        gearArea = canUseGear ? ScreenArea(gear, new Vector3(-.34f, -.34f, -.05f), new Vector3(.34f, .34f, .05f)) : default;
+        if (!canUseGear)
+            gearHot = false;
+        if (gearHot)
+            DrawGlow(gear.GetColumn(3), 1.05f, cfg.gearLight, new Color(1, .72f, .2f));
+        BotPiece("botDial", gear * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, -p.dial * Mathf.Rad2Deg),
+            Vector3.one * (gearHot ? cfg.gearScale : 1)));
         // Der grüne Knopf schwebt wie später am Wrack über der Fassung des linken Unterarms
         float wide = cfg.keyWide / Max(.1f, cfg.armSize);
         Matrix4x4 key =
@@ -163,17 +184,38 @@ public sealed partial class Fernlicht
                 Quaternion.identity,
                 new Vector3(1, 1 - .4f * p.press, 1) * wide
             );
+        // Ziel aus der wirklichen Oberseite des Knopfes, auch bei anderer Armgröße.
+        if (p.tap.HasValue)
+        {
+            Vector3 contact = root.inverse.MultiplyPoint3x4(key.MultiplyPoint3x4(new Vector3(0, .055f, 0)));
+            p.tap = Vector3.Lerp(p.tap.Value, contact + Vector3.up * (.12f * (1 - p.press)),
+                Smooth01(Sat((p.callRight - .55f) / .4f)));
+        }
+        zoomArmPass = characterEditorOpen && launchTime < 0 && portraitDash > .5f && PanelReady;
+        DrawBotArm(root, 1, p.right, 0, p.tap, p);
+        zoomArmPass = false;
         // Beim Sprühen und Frisieren verschwindet der Knopf, er stünde sonst groß vor dem Gesicht
         if (!characterEditorOpen || launchTime >= 0 || PaintAmount() + BarberAmount() < .3f)
+        {
+            zoomArmPass = characterEditorOpen && launchTime < 0 && portraitDash > .5f && PanelReady;
             BotPiece("armKey", key);
+            zoomArmPass = false;
+        }
         return key.GetColumn(3);
     }
 
     /// <summary>Lage des Kopfs, Ursprung in der Bildschirmmitte. Er dreht und neigt sich um die Oberkante des Halses.</summary>
-    Matrix4x4 BotHeadPose(Matrix4x4 root, BotPose p) =>
-        root
-        * Matrix4x4.TRS(new Vector3(0, BotCrown * BotStretch, 0), Rotation(p.headTurn, p.headTilt, 0), Vector3.one * BotHead)
-        * Matrix4x4.Translate(new Vector3(0, .86f, 0));
+    Matrix4x4 BotHeadPose(Matrix4x4 root, BotPose p)
+    {
+        bool editing = characterEditorOpen && launchTime < BotSealed;
+        float yaw = editing ? Mathf.Clamp(p.headTurn * Mathf.Rad2Deg, cfg.monitorMin, cfg.monitorMax)
+            * Mathf.Deg2Rad : p.headTurn;
+        Quaternion rotation = Rotation(yaw, p.headTilt, 0);
+        float pivot = editing ? cfg.monitorPivot : 0;
+        float height = editing ? cfg.monitorGap + .16f * Abs(Sin(p.headTilt)) : 0;
+        return root * Matrix4x4.TRS(new Vector3(0, BotCrown * BotStretch + height, pivot),
+            rotation, Vector3.one * BotHead) * Matrix4x4.Translate(new Vector3(0, .86f, -pivot / BotHead));
+    }
 
     /// <summary>Der Kopf ist das noch heile Speicherterminal. Augen und Mund leuchten auf seiner Bildröhre.</summary>
     void DrawBotHead(Matrix4x4 root, BotPose p)
@@ -230,7 +272,7 @@ public sealed partial class Fernlicht
         float longer = side < 0 && p.stretch > 0 ? Max(1, reach.magnitude / (upperRest + foreRest - .01f)) : 1,
             upper = upperRest * longer,
             fore = foreRest * longer,
-            span = Mathf.Clamp(reach.magnitude, .4f, upper + fore - .01f);
+            span = Mathf.Clamp(reach.magnitude, .4f, upper + fore - .01f * (1 - p.flying));
         Vector3 dir = reach.normalized;
         float along = (upper * upper + span * span - fore * fore) / (2 * span),
             away = Sqrt(Max(0, upper * upper - along * along));
@@ -252,6 +294,16 @@ public sealed partial class Fernlicht
         }
         else
             wrist = shoulder + dir * span;
+        float calling = side < 0 ? p.callLeft : p.callRight;
+        if (calling > 0)
+        {
+            // Der Ellbogen läuft außen um die geschlossene Tür. Danach erst nach innen.
+            float front = CallFront;
+            Vector3 safe = new Vector3(side * 1.72f, p.left.y + .1f, front);
+            elbow = Vector3.Lerp(elbow, safe, Smooth01(Sat(calling * 1.7f)));
+            wrist = side < 0 ? p.left : p.right;
+            ClearHull(shoulder, ref elbow, ref wrist, Max(upper, Vector3.Distance(shoulder, elbow)), false);
+        }
         if (characterEditorOpen && launchTime < 0) // beim Start zielt die Hand genau auf den Knopf
         {
             ClearHull(shoulder, ref elbow, ref wrist, upper, p.door > .5f);
@@ -283,10 +335,13 @@ public sealed partial class Fernlicht
         else
         {
             Vector3 toward = tap.Value - wrist;
+            // Die gestreckte Fingerspitze liegt um .155 lokale Einheiten über der Handachse.
+            Vector3 fingerUp = Vector3.ProjectOnPlane(Vector3.up, toward).normalized;
+            toward -= fingerUp * (.155f * BotArm);
             float rod = Max(0, toward.magnitude - .86f * BotArm);
             Quaternion aimed = AlongX(toward.normalized, Vector3.up);
             Vector3 end = wrist + toward.normalized * rod;
-            if (rod > .02f)
+            if (rod > .001f)
                 BotPiece(
                     "armRod",
                     root * Matrix4x4.TRS(end, aimed * Quaternion.Euler(0, 0, -90), new Vector3(BotArm, rod, BotArm))
@@ -298,6 +353,8 @@ public sealed partial class Fernlicht
             leftHand = hand; // an ihr hängen Dose und Schaumspender
         if (held != null && tap == null)
             DrawBarberTool(held, hand);
+        else if (side < 0 && p.flying > 0)
+            DrawArmHand(hand, Lerp(.22f, cfg.skyFist, p.flying), false, -35);
         else if (side > 0 && tap == null)
         {
             // Zum Werkzeug schließt er die Faust, zieht die Finger ein und fährt die Gabel mit dem Ritzel aus
@@ -359,11 +416,22 @@ public sealed partial class Fernlicht
     /// Der Roboter liegt bäuchlings auf dem Dach, der Kopf zeigt zum Bug und die Düsen am Rücken nach hinten. So dient er
     /// als zusätzliches Triebwerk.
     /// </summary>
+    float DeckDepth => Mathf.Clamp(cfg.deckInset - cfg.deckHeight - cfg.botLieHigh, .25f, .82f);
+    float DeckFront => Mathf.Clamp(cfg.botLieFront, -.24f, .24f);
+    float DeckTilt => Mathf.Clamp(cfg.botLieTilt, -3, 5);
+    float FlightFitAmount => characterEditorOpen && launchTime >= 0
+        ? 1 - LaunchPart(FlightDoom - .45f, FlightDoom + .13f) : 0;
+
+    // Vor dem Schuss stemmt sich der Roboter aus der Mulde und fängt ihn mit dem Rücken ab.
+    float ShieldRise => characterEditorOpen && launchTime>=0
+        ? .72f*LaunchPart(FlightDoom-GuardLead,FlightDoom-.48f)
+            *(1-LaunchPart(FlightDoom,FlightDoom+.38f)) : 0;
+
     Matrix4x4 BotOnShip(Matrix4x4 ship) =>
         ship
         * Matrix4x4.TRS(
-            BotDock + new Vector3(0, BotBelly + cfg.botLieHigh, cfg.botLieFront),
-            Quaternion.Euler(90 - cfg.botLieTilt, 0, 0),
+            BotDock + new Vector3(0, BotBelly + ShieldRise + Lerp(cfg.botLieHigh, -DeckDepth, FlightFitAmount), Lerp(cfg.botLieFront, DeckFront, FlightFitAmount)),
+            Quaternion.Euler(90 - Lerp(cfg.botLieTilt, DeckTilt, FlightFitAmount), 0, 0),
             Vector3.one
         )
         * Matrix4x4.Translate(Vector3.down * BotMiddle);
@@ -388,13 +456,26 @@ public sealed partial class Fernlicht
         thrust *= cfg.botLieThrust;
         if (thrust <= .01f)
             return;
-        float flicker = flashes ? 1 + .12f * Sin(botClock * 47) : 1;
         foreach (Vector3 jet in botJets)
-            for (int i = 0; i < 3; i++)
-            {
-                Vector3 at = root.MultiplyPoint3x4(jet + Vector3.down * (.28f * i * thrust));
-                DrawGlow(at, (1.1f - .25f * i) * thrust * flicker, .9f - .2f * i, i == 0 ? new Color(.7f, .95f, 1) : new Color(1, .55f, .15f));
-            }
+            DrawDrive(root.MultiplyPoint3x4(jet),root.MultiplyVector(Vector3.down),
+                .21f,1.35f*thrust,Sat(thrust));
+    }
+
+    // Gleiche Silhouette an allen Düsen. Die Ringe atmen mit dem Schub.
+    void DrawDrive(Vector3 at, Vector3 axis, float radius, float length, float light)
+    {
+        if (radius < .002f || length < .005f) return;
+        axis.Normalize();
+        Quaternion turn=Quaternion.FromToRotation(Vector3.forward,axis);
+        FlightPiece("fluxCollar",at,turn,radius);
+        float pulse=mild ? 0f : Sin(botClock*8);
+        Vector3 start=at+axis*(.08f*radius);
+        FlightPiece("fluxStream",Matrix4x4.TRS(start,
+            turn*Quaternion.AngleAxis(mild ? 0f : botClock*65,Vector3.forward),
+            new Vector3(radius,radius,length*(1+.045f*pulse))));
+        if (light<=0) return;
+        DrawGlow(start,3.8f*radius,.76f*light,new Color(.2f,.85f,1));
+        DrawGlow(start+axis*(.29f*length),2.1f*radius,.55f*light,new Color(.58f,1,.95f));
     }
 
     // ---------------------------------------------------------------- Bruchlandung
@@ -405,6 +486,8 @@ public sealed partial class Fernlicht
     static readonly (string id, Vector3 at, Vector3 speed, Vector3 spin)[] botScrap =
     {
         ("botShell", new Vector3(0, .3f, 0), new Vector3(-1.4f, 4.6f, 1.2f), new Vector3(110, 40, 80)),
+        ("botDoor", new Vector3(0, 2, 0), new Vector3(.8f, 7, 1), new Vector3(200, 30, 70)),
+        ("botUpper", new Vector3(-1.4f, 1.84f, 0), new Vector3(-7, 6, 1), new Vector3(30, 310, 160)),
         ("botDoor", new Vector3(.5f, .4f, .8f), new Vector3(6.2f, 6.5f, -1.8f), new Vector3(380, 120, 60)),
         ("botDoor", new Vector3(-.5f, .4f, .8f), new Vector3(-4.6f, 7.4f, -3), new Vector3(-300, 200, 90)),
         ("botPelvis", new Vector3(0, -.3f, 0), new Vector3(-3, 3.6f, 3), new Vector3(90, 200, 30)),
@@ -415,47 +498,72 @@ public sealed partial class Fernlicht
         ("armFore", new Vector3(1.8f, 1.2f, 0), new Vector3(5.2f, 8.2f, -3.6f), new Vector3(120, 420, 80)),
     };
 
-    /// <summary>Er klammert sich ans Dach, die Arme rutschen immer wieder ab. time: Uhr der Absturzsequenz, k: Stärke.</summary>
-    void BotPanics(ref BotPose p, float time, float k)
+    // Die Arme umfassen die Seiten der Kapsel. Die Bauchklappe liegt am Deck.
+    void ProtectCabin(ref BotPose p, float weight, float time, float recoil)
     {
-        float flail = time * (mild ? 4 : 9);
-        p.left += k * new Vector3(-.3f * Sat(Sin(flail)), .25f * Sin(flail), -.7f * Sat(Sin(flail)));
-        p.right += k * new Vector3(.3f * Sat(Sin(flail + 2.4f)), .25f * Sin(flail + .8f), -.7f * Sat(Sin(flail + 2.4f)));
-        p.headTurn = Lerp(p.headTurn, .4f * Sin(flail * .6f), k);
-        p.leg = Lerp(p.leg, Sin(flail * .5f), k);
-        p.fear = k > .3f;
+        float brace=Smooth01(Sat((time-BotImpact+1.55f)/1.15f));
+        float close=brace*.24f;
+        float h=BotShoulder.y*BotStretch-.47f-close;
+        Vector3 grip=new Vector3(1.22f-close,h,1.04f+.13f*brace);
+        p.left=Vector3.Lerp(p.left,new Vector3(-grip.x,grip.y,grip.z),weight);
+        p.right=Vector3.Lerp(p.right,grip,weight);
+        p.leftAim*=1-weight;
+        p.rightAim*=1-weight;
+        p.rightCurl=Lerp(p.rightCurl,1,weight);
+        p.headTurn=Lerp(p.headTurn,0,weight);
+        p.headTilt=Lerp(p.headTilt,-.38f+.52f*brace+.24f*recoil,weight);
+        p.blink=Max(p.blink,weight*Max(recoil,Smooth01(Sat((time-BotImpact+.45f)/.3f))));
+        p.leg*=1-weight;
+        p.fear=false;
     }
 
-    /// <summary>Der Roboter in der Absturzsequenz: erst rudernd auf dem Flugzeug, dann in Stücken. ship: Lage des Flugzeugs.</summary>
+    BotPose LandingGuard(float time)
+    {
+        BotPose pose=BotLying();
+        ProtectCabin(ref pose,1,time,0);
+        return pose;
+    }
+
     void DrawCrashBot(Matrix4x4 ship)
     {
         Matrix4x4 root = BotOnShip(ship);
         float q = sceneTime - BotImpact;
         if (q < 0)
         {
-            BotPose p = BotLying();
-            float flail = sceneTime * (mild ? 4 : 9);
-            BotPanics(ref p, sceneTime, 1);
-            DrawCapsuleBot(root, p);
-            DrawBotJets(root, .55f + .45f * Sat(Sin(flail * 1.7f)));
+            DrawCapsuleBot(root, LandingGuard(sceneTime));
+            DrawBotJets(root,.9f+.5f*Smooth01(Sat(sceneTime/BotImpact)));
             return;
         }
-        // Alles außer dem linken Arm und dem Kopf verglüht
-        float left = 1 - Smooth01(Sat((q - cfg.botScrapTime * .5f) / Max(.05f, cfg.botScrapTime * .5f)));
-        if (left > .01f)
-            foreach (var (id, spot, speed, spin) in botScrap)
+        // Die beiden bleibenden Teile sind unabhängig von der Dauer der Trümmer sichtbar.
+        if (terminal!=null)
+        {
+            Matrix4x4 previous=parent;
+            DrawLostArm(root,q);
+            Matrix4x4 frame=LostHeadPose(root,q);
+            DrawTerminalBody(frame);
+            if (q>=cfg.botHeadTime)
             {
-                Vector3 at =
-                    root.MultiplyPoint3x4(spot) + q * cfg.botScrapThrow * speed + Vector3.down * (6.2f * q * q);
-                at.y = Max(at.y, H(at.x, at.z) + .25f * left);
-                BotPiece(
-                    id,
-                    Matrix4x4.TRS(at, root.rotation * Quaternion.Euler(spin * Min(q, 1.1f)), Vector3.one * left)
-                );
-                Obj("ember", at.x, at.y + .3f, at.z, q * 5, .16f * (1 - left) * Sat(left * 4) + .05f * left);
+                if (holoMaterials==null) InitializeTerminal();
+                DrawHologram(frame,Dist(terminal.x-cx,terminal.z-cz));
             }
-        DrawLostArm(root, q);
-        DrawTerminalBody(LostHeadPose(root, q));
+            parent=previous;
+        }
+
+        float u = Sat(q / Max(.1f, cfg.botScrapTime));
+        if (u >= 1) return;
+        DrawBlast(root.MultiplyPoint3x4(Vector3.up), q, cfg.burstPower, 42, true);
+        float scale = 1 - Smooth01(Sat((u - .65f) / .35f));
+        for (int i = 0; i < Whole(cfg.burstParts); i++)
+        {
+            var (id, spot, speed, spin) = botScrap[i % botScrap.Length];
+            Vector3 at = root.MultiplyPoint3x4(spot);
+            float travel = cfg.botScrapThrow * u;
+            at += Quaternion.Euler(0, 137 * (i / botScrap.Length), 0) * speed * travel;
+            at.y += (4 * u + 145 * u * u * u) * Max(.2f, cfg.botScrapThrow);
+            float turn = mild ? .1f : cfg.burstSpin;
+            BotPiece(id, Matrix4x4.TRS(at, root.rotation * Quaternion.Euler(spin * (q * turn)), Vector3.one * scale));
+            Obj("ember", at.x, at.y - .35f, at.z, q * 5, .12f * scale);
+        }
     }
 
     /// <summary>
@@ -468,7 +576,7 @@ public sealed partial class Fernlicht
         Matrix4x4 rest = TerminalPose();
         if (k >= 1)
             return rest;
-        Matrix4x4 from = BotHeadPose(root, BotAtRest(0));
+        Matrix4x4 from = BotHeadPose(root, LandingGuard(BotImpact));
         float soft = Smooth01(k),
             turns = mild ? 0 : 360 * soft; // eine ganze Umdrehung, sie endet ohne Sprung
         Vector3 at =
@@ -490,8 +598,10 @@ public sealed partial class Fernlicht
         Vector3 from = root.MultiplyPoint3x4(new Vector3(-BotShoulder.x, 1.4f + BotRise, .3f));
         Matrix4x4 rest = ArmPose();
         Vector3 at = Vector3.Lerp(from, rest.GetColumn(3), k) + Vector3.up * (4 * cfg.botArmHigh * k * (1 - k) + hop);
-        float turns = (mild ? 180 : 720) * (1 - k);
-        return Matrix4x4.TRS(at, rest.rotation * Quaternion.Euler(turns * .5f, turns, 0), Vector3.one * cfg.armSize);
+        if (k>=1 && hop==0) return rest;
+        float turns = (mild ? 0 : 720) * (1 - k);
+        Quaternion bend = Quaternion.Slerp(root.rotation,rest.rotation,Smooth01(k));
+        return Matrix4x4.TRS(at, bend * Quaternion.Euler(turns * .5f, turns, 0), Vector3.one * Lerp(BotArm,cfg.armSize,Smooth01(k)));
     }
 
     void DrawLostArm(Matrix4x4 root, float q)
@@ -499,7 +609,7 @@ public sealed partial class Fernlicht
         Matrix4x4 arm = LostArmPose(root, q);
         DrawArmBody(arm, 0, 0);
         // Der Knopf hält seinen Abstand über der Fassung, nach dem Aufwachen zeichnet ihn DrawRobotArm
-        float size = Max(.1f, cfg.armSize);
+        float size = Max(.1f, arm.lossyScale.x);
         BotPiece(
             "armKey",
             arm

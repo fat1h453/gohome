@@ -34,7 +34,15 @@ Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen. Leit
 
 ## 04 · Vergleichsbild als Erinnerung an die Herkunft
 
+**Frühere Vorgabe.** Der folgende Abschnitt beschreibt den ursprünglichen Auftrag. Für die aktuelle Abnahme gilt der Nachtrag zur Waschstraße.
+
 - **Was:** Zwei-Klassen-Gesellschaft: Das eigene Vergleichsbild erinnert den Spieler jederzeit daran, woher er kommt. Ein kleiner Abzug klebt nach der Wäsche sichtbar am Motorrad, die große Collage bleibt in der Stadt und erscheint auf Werbeflächen. Die Reichen reagieren darauf herablassend und ablehnend.
 - **Modelle (Opus):** Kleiner Foto-Abzug am Motorrad, Werbeflächen mit Bildfeld, Blick- und Abwendgesten der Fahrzeuge.
 - **Regler (Debug-Menü P):** Abzug Ein/Aus und Größe, Anzahl Werbeflächen, Häufigkeit der Reaktionen, englische Kommentare.
 - **Abnahme:** Nach der Wäsche ist das Bild beim Fahren und zu Fuß immer am Bike sichtbar, ohne die Sicht zu stören (1280 × 800).
+
+## Nachtrag · Waschstraße und Spiegelqualität
+
+Die große Collage bleibt am Werbepodest. Am Bike selbst hängt im aktuellen Paket kein Foto. Im Vergleich hält der Bot den Vorherabzug neben den Handspiegel. Erst erneutes Gasgeben beendet den Vergleich.
+
+**Abnahme.** Mit schmutzigem Bike in die Waschstraße fahren. Auch mit deaktivierten Live mirrors muss der Bot das eigene schmutzige Bike vor der ersten Bürste und das saubere vor der Ausfahrt erfassen. Am Ausgang müssen Foto und Spiegel frei sichtbar sein. Gas loslassen und erneut drücken. Auf dem ersten Podest links Schmutz, rechts frischen Lack prüfen. Am Terminal speichern und nach dem Laden erneut vergleichen. Bei den Luxusfahrzeugen sind identische Bildhälften beabsichtigt. Beim Weiterfahren zum Aufzug ist die laufende Party aus [[KI-PLAN-09]] schon unten zu hören.

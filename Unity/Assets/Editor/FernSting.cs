@@ -255,7 +255,12 @@ public static partial class FernHolo
                     Vector3 right = new Vector3(Mathf.Cos(course), .2f, -Mathf.Sin(course)),
                         mid = Me + Vector3.up * 1.2f;
                     LookFrom(mid + right * 2.6f, mid + new Vector3(Mathf.Sin(course), 0, Mathf.Cos(course)) * .5f);
-                    shot.Add(Render(i == 3 ? "20_hand" : null));
+                    if (i <= 3)
+                    {
+                        Vector3 hand = ((Vector3[])Get("ropeHands"))[1];
+                        LookFrom(hand + right * .85f + Vector3.up * .32f, hand + new Vector3(Mathf.Sin(course), 0, Mathf.Cos(course)) * .2f);
+                    }
+                    shot.Add(Render(i == 3 ? "20_hand" : i == 0 ? "20_griff" : null));
                     if (i > 20)
                     {
                         var anchor = (Vector3)Prop("HookPlace");
@@ -480,6 +485,15 @@ public static partial class FernHolo
                 BikeView(eye, 1.05f);
                 shots.Add(Render("21_motorrad_" + shots.Count));
             }
+            Set("rideHold", 6);
+            for (int i = 0; i < 36; i++)
+            {
+                LiveFrame(0, 0);
+                Flush();
+            }
+            BikeView(new Vector3(1.9f, 1.3f, -.3f), 1.05f);
+            Render("21_bremse");
+            Set("rideHold", 0);
             Set("friendSeat", 0f);
             foreach (Vector3 eye in new[] { new Vector3(1.9f, 1.3f, -.3f), new Vector3(-1.4f, 1.3f, -1.2f) })
             {

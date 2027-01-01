@@ -21,8 +21,9 @@ public sealed partial class Fernlicht
     /// <summary>Laune eines Luxuswagens gegenüber dem Motorrad, -1 = er bemerkt es nicht.</summary>
     int Stare(string model, Vector3 at, int seed)
     {
-        if (!InRichTown || cfg.stareNear <= 0 || !Luxury(model) || Dist(at.x - x, at.z - z) > cfg.stareNear)
+        if (onDeck || !InRichTown || cfg.stareNear <= 0 || !Luxury(model) || Dist(at.x - x, at.z - z) > cfg.stareNear)
             return -1;
+        if (Album && PhotoSnub(seed)>0) return StareSnub;
         return (seed + Whole(clock / Max(1, cfg.stareBeat) + Scatter(seed + 3))) % 3;
     }
 
@@ -39,7 +40,7 @@ public sealed partial class Fernlicht
         return (look, hop, 5 + 3 * Sin(beat * .7f), 6 * Sin(beat));
     }
 
-    /// <summary>Die Spiegel, darin das flach gedrückte Spiegelbild jedes Wagens, der davor steht.</summary>
+    /// <summary>Rahmen und Herzfunken. Das Spiegelbild entsteht in CityPhotos.</summary>
     void DrawMirrors(Vector3 floor)
     {
         for (int i = 0; i < MirrorSpots.Length; i++)
@@ -54,10 +55,6 @@ public sealed partial class Fernlicht
                 Errand e = errands[k];
                 if (e.goal != GoalMirror + i || e.phase != 2)
                     continue;
-                Vector3 front = Quaternion.Euler(0, turn, 0) * Vector3.forward,
-                    image = at + front * .08f + Vector3.up * (.4f * CityScale);
-                var (_, hop, nose, roll) = AdmireSelf(e, floor, image, 400 + k);
-                DrawLiveCar(e.model, image, turn, 1, 400 + k, ErrandWorld(e.at) + Vector3.up, hop * .5f, nose, Min(cfg.vehicleScale, CityScale) * .9f, -roll, .025f);
                 // Herzklopfen: rosa Funken steigen auf
                 for (int h = 0; h < 3; h++)
                 {

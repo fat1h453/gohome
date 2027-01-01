@@ -47,7 +47,8 @@ public sealed partial class Fernlicht
     int TuneNow =>
         IntroTune != TuneNone ? IntroTune
         : !InRealm ? TuneNone
-        : InYard ? (InRichTown ? TuneRich : bike == Bike.City ? TuneNone : TuneWestern)
+        : YardGloom ? TuneWestern
+        : InYard && barrierBroken ? TuneRich
         : courtScene >= MagicScene ? CellTune
         : story == StoryFlight && DuelPart > .05f && DuelPart < DuelStarts ? TuneSoar
         : story == StoryToss || story == StoryFlight ? TuneEpic
@@ -78,13 +79,19 @@ public sealed partial class Fernlicht
     void MixTunes(float dt)
     {
         MixChapter(dt);
+        MixClub();
         int now = TuneNow;
         for (int i = 0; i < tunes.Length; i++)
         {
             float goal =
                 now == i ? TuneVolume(i) * music * (state == StatePaused ? .19f : .386f) : 0;
             // Die epische Musik setzt mit dem Wurf ein, die anderen blenden weich über
-            tuneLevel[i] = Lerp(tuneLevel[i], goal, Sat(dt * TunePace(i, goal > 0)));
+            if (InYard && barrierBroken && (i == TuneWestern || i == TuneRich))
+            {
+                float level = TuneVolume(i) * music * (state == StatePaused ? .19f : .386f);
+                tuneLevel[i] = (1-ClubMix) * level * (i == TuneWestern ? yardSoak : cityGlow);
+            }
+            else tuneLevel[i] = Lerp(tuneLevel[i], goal, Sat(dt * TunePace(i, goal > 0)));
             if (tuneLevel[i] > .002f && !tunes[i].isPlaying)
                 tunes[i].Play();
             else if (tuneLevel[i] <= .002f && tunes[i].isPlaying)

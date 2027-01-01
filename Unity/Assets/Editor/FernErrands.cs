@@ -73,6 +73,8 @@ public static partial class FernHolo
             Expect((bool)Prop("YardGloom"), "16 Ambiente schon beim Aufsetzen");
             Set("courtScene", 0);
             float cityZ = (float)Prop("CityZ");
+            Set("barrierBroken", true);
+            Set("barrierClock", 999f);
             Place("City", 0, 60, 0, 0);
             Sim(.1f);
             Expect((int)Prop("TuneNow") == 8, "15 in der Stadt die reiche Musik");

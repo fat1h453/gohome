@@ -168,6 +168,9 @@ public sealed partial class Fernlicht
             case "Hard Braking":
                 DrawCityHead(page);
                 break;
+            case "Intro Sound":
+                DrawGrid(("Test alarm", false, () => SignalRobot(false)), ("Test SOS", false, () => SignalRobot(true)));
+                break;
             case "Intro Flight":
                 DrawIntroHead();
                 break;

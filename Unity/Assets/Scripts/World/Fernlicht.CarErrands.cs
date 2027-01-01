@@ -313,10 +313,29 @@ public sealed partial class Fernlicht
             }
             e.held = 0;
             float face = Atan2(way.x, way.z) * Mathf.Rad2Deg + (leg.back ? 180 : 0);
-            e.turn = Mathf.MoveTowardsAngle(e.turn, face, 260 * dt);
+            float yawRate=Mathf.Clamp(4.6f/Max(1,e.pace*CityScale)*Mathf.Rad2Deg,36,145);
+            e.turn=Mathf.MoveTowardsAngle(e.turn,face,yawRate*dt);
         }
         float pace = e.lifting ? cfg.errandLift : cfg.errandDrive * (leg.back || path.Length > 1 ? .6f : .8f);
-        e.pace = e.lifting ? 0 : pace;
+        if (e.lifting) e.pace=0;
+        else
+        {
+            float exit=0;
+            if(e.leg+1<path.Length && leg.back==path[e.leg+1].back)
+            {
+                Vector3 next=path[e.leg+1].to-leg.to;
+                float bend=Vector3.Angle(left,next)*Mathf.Deg2Rad;
+                exit=Min(pace,Sqrt(4.6f*2.55f/(CityScale*Max(.05f,bend))));
+            }
+            float target=Min(pace,Sqrt(exit*exit+2*cfg.carBraking*flat));
+            if(flat>.01f)
+            {
+                float heading=Atan2(left.x,left.z)*Mathf.Rad2Deg+(leg.back?180:0);
+                target*=Mathf.Clamp(Cos(Mathf.DeltaAngle(e.turn,heading)*Mathf.Deg2Rad),.08f,1);
+            }
+            e.pace=Mathf.MoveTowards(e.pace,target,(target>e.pace?3.5f:cfg.carBraking)*dt);
+            pace=e.pace;
+        }
         e.at = Vector3.MoveTowards(e.at, leg.to, pace * dt);
         if (e.lifting && Whole(clock * 2) != Whole((clock - dt) * 2))
             ErrandSound("carHum", cfg.errandSounds, e.at, 1);
@@ -408,8 +427,6 @@ public sealed partial class Fernlicht
             if (e.phase == 2 && e.goal == GoalCare)
                 patient = e;
             Vector3 at = ErrandWorld(e.at);
-            if (!InView(at.x, at.z, 5))
-                continue;
             float talk = e.talking > 0 ? Sin(e.talking * 16) : 0,
                 nose = 1.5f * talk + (e.phase == 2 && e.goal == GoalCafe ? -3 - 2 * Sin(clock * 3) : 0),
                 slope = 0;

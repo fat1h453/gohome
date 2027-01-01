@@ -32,3 +32,8 @@ Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
 - **Regler (Debug-Menü P):** Saugnapf-Position am Rand, Saugnapf-Drehung und -Abstand, Beugewinkel je Finger, Daumenstellung, Griffweite, Abstand zum Display, Drehtempo.
 - **Abnahme:** Bilder jeder Pose frontal und seitlich bei 1280 × 800: Gummi am Rand, plan anliegend, kein Clipping, keine Lücke zwischen Finger und Hand. Beim Drehen per Controller bleiben beide Kuppen am Regler.
 
+## Nachtrag · Erweiterte Grafik
+
+Im gemeinsamen Optionsmenü führt **Graphics → Advanced graphics** zu sieben separat gespeicherten Schaltern. Namen, Vorgaben und Wechselwirkungen stehen in [[Debugmenu#Erweiterte Grafik im Pausenmenü]].
+
+**Abnahme.** Mit Maus und Controller alle sieben Zeilen sowie beide unteren Schaltflächen erreichen. Eine Einstellung ändern, das Spiel neu starten und den Wert kontrollieren. Auf der Unterseite zurücksetzen und prüfen, dass Auflösung und Bildrate unverändert bleiben. Danach den Rückweg zur Grafikseite und zum Spiel prüfen.

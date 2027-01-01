@@ -4,6 +4,7 @@ public sealed partial class Fernlicht
 {
     void ContinuationButtons()
     {
+        ToolNote("Chapter jumps replace unsaved progress. B during a film reloads the last save.");
         ToolNote($"Workshop {workshopStage}  |  Troll KO {trollFixed}  |  Broken mast {mastBroken}  |  Radio {returnStage}  |  Cell {courtScene}");
         ToolNote($"Flight {DuelPart*100:F1}%   |   Pickup {returnWait:F1}s   |   Slide {slideProgress*100:F0}%   |   Cell size {PodScale:F2}");
         ToolNote($"Track {course.length:F1} m  |  Drop {course.drop:F1} m  |  Strike {100*StrikePart:F1}%  |  Rescue {100*ReachPart:F1}%");
@@ -25,12 +26,18 @@ public sealed partial class Fernlicht
             ("Cell launch",false,()=>ChapterJump(13)),
             ("Deep space",false,()=>ChapterJump(14)),
             ("Car planet",false,()=>ChapterJump(15)),
-            ("Crane rescue",false,()=>ChapterJump(16)),
+            ("Cell descent",false,()=>ChapterJump(18)),
+            ("Skid",false,()=>ChapterJump(16)),
+            ("Crane rescue",false,()=>ChapterJump(19)),
+            ("Magic",false,()=>ChapterJump(20)),
+            ("Cell closure",false,()=>ChapterJump(21)),
+            ("Crown offering",false,()=>ChapterJump(22)),
             ("Scrapyard walk",InYard,()=>ChapterJump(17)));
     }
 
     void ChapterJump(int id)
     {
+        if (debugOpen) BeginMovie(false);
         if (state!=StatePlaying && state!=StatePaused) return;
         EndVisit();
         earthWait=-1;
@@ -120,10 +127,26 @@ public sealed partial class Fernlicht
         WarpTo(QueenStand.x,AudiencePoint.z+cfg.courtRadius+.35f,0);
         yaw=dir=Mathf.PI;
         if (id==12) return;
+        if (id==22) { CourtPhase(OfferScene); return; }
         crownLit=true;
         returnStage=Departed;
+        if (debugMovie)
+        {
+            barrierBroken = false;
+            barrierClock = -1;
+            yardSoak = cityGlow = 0;
+        }
         CourtPhase(MagicScene);
-        CourtPhase(id==13?LaunchScene:id==14?SpaceScene:id==16?SkidScene:FinalScene);
+        if (id==20) return;
+        if (id==19)
+        {
+            CourtPhase(SkidScene);
+            podCentre=LandingSpot;
+        }
+        CourtPhase(id switch {
+            13 => LaunchScene, 14 => SpaceScene, 16 => SkidScene,
+            18 => DescentScene, 19 => RescueScene, 21 => SealScene, _ => FinalScene
+        });
         TickCourt(0);
         if (id==17) OpenYard();
     }

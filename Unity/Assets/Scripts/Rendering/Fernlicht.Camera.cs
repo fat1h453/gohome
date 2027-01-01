@@ -23,7 +23,7 @@ public sealed partial class Fernlicht
         }
         bool reaching = gesture == GestureEarth && !mild && !characterEditorOpen;
         if (reaching && earthCam <= 0)
-            earthHeld = EarthViewSpot(new Vector3(cx, cy, cz));
+            earthHeld = EarthViewSpot(new Vector3(cx, cy + cfg.earthStartLift, cz));
         float step = Mathf.Clamp(clock - earthCamClock, 0, .1f);
         earthCamClock = clock;
         earthCam = mild
@@ -57,19 +57,27 @@ public sealed partial class Fernlicht
             }
             float k = Sat(sceneTime / 3.55f);
             (cx, cy, cz) = (12 - 4 * k, 12 - 7 * k, -1 + 2 * k); // wie CrashEye
-            // Nach dem Aufprall folgt der Blick dem Arm des Kapselroboters, der am Wrack liegen bleibt
-            float toArm = .7f * Smooth01(Sat((sceneTime - BotImpact - .15f) / 1.1f));
-            Vector3 arm = KeySpot(),
-                near = arm + new Vector3(-Sin(terminal.a) * 4.4f + 2, 2.3f, -Cos(terminal.a) * 4.4f);
-            cx = Lerp(cx, near.x, toArm);
-            cy = Lerp(cy, near.y, toArm);
-            cz = Lerp(cz, near.z, toArm);
-            LookAt(
-                Lerp(-7, arm.x, toArm),
-                Lerp(1.62f + 21 * (1 - k), arm.y + .7f, toArm),
-                Lerp(9 + 29 * (1 - k), arm.z, toArm)
-            );
-            fov = Lerp(56, 42, toArm);
+            float sinceImpact=sceneTime-BotImpact;
+            float braceShot=Smooth01(Sat((sceneTime-1.1f)/1.8f));
+            Vector3 crashFocus=new Vector3(-7,1.62f+21*(1-k)+1.85f*braceShot,9+29*(1-k));
+            fov=Lerp(56,mild ? 51 : 42,braceShot);
+            if (sinceImpact>=0 && terminal!=null)
+            {
+                Matrix4x4 impactRoot=BotOnShip(WreckPlace(0));
+                Vector3 flyingArm=LostArmPose(impactRoot,sinceImpact).GetColumn(3);
+                Vector3 flyingHead=LostHeadPose(impactRoot,sinceImpact).GetColumn(3);
+                Vector3 middle=(flyingArm+flyingHead)*.5f;
+                float follow=Smooth01(Sat(sinceImpact/.32f));
+                crashFocus=Vector3.Lerp(crashFocus,middle,follow);
+                // Beide Flugbahnen im Bild halten, auch bei verschiedenen Landezeiten.
+                float settle=Smooth01(Sat(sinceImpact/Max(.4f,Max(cfg.botArmTime,cfg.botHeadTime))));
+                float framing=Max(7.5f,5+1.65f*Vector3.Distance(flyingArm,flyingHead));
+                Vector3 shot=middle+new Vector3(.69f,.44f,-.79f).normalized*framing;
+                Vector3 cameraAt=Vector3.Lerp(new Vector3(cx,cy,cz),shot,settle*(mild ? .35f : 1f));
+                cx=cameraAt.x; cy=cameraAt.y; cz=cameraAt.z;
+                fov=Lerp(fov,54,follow);
+            }
+            LookAt(crashFocus.x,crashFocus.y,crashFocus.z);
             if (!mild && sceneTime > 3.51f)
                 roll = .096f * Sin(clock * 38) * Sat(4.5f - sceneTime);
             return;

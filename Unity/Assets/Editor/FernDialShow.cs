@@ -66,8 +66,15 @@ public static partial class FernHolo
             for (int i = 0; i < 8 && (int)Get("frameLimit") < 120; i++)
                 Call("StepLimit", 1);
             Expect((float)Get("butterClock") >= 0, "05 ab " + Get("frameLimit") + " Bildern läuft es");
-            for (int i = 0; i < 4; i++)
-                MenuFrame("butter" + i, i == 0 ? 20 : 30);
+            MenuFrame();
+            Call("PlayButter");
+            for (int i = 1; i <= 120; i++)
+            {
+                Call("TickMenuRide", 1f / 60);
+                if (i <= 93)
+                    Render($"butter{i:000}", true);
+            }
+            Expect((float)Get("butterClock") < 0, "34 Gimmick nach zwei Sekunden beendet");
             Call("Toggle");
             Set("uiFlatTest", false);
         });

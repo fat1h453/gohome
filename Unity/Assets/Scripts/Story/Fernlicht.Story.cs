@@ -228,7 +228,7 @@ public sealed partial class Fernlicht
 
     /// <summary>Nebeldichte hinter der Burg. Im Anflug auf den Planeten bleibt die Sicht frei.</summary>
     float StoryFog =>
-        BeyondCastle ? 0 : InYard ? cfg.yardFog : story == StoryFlight ? cfg.fog * cfg.dragonFog
+        YardWorld ? cfg.yardFog : BeyondCastle ? 0 : story == StoryFlight ? cfg.fog * cfg.dragonFog
         : StoryPlace == PlaceSea ? cfg.seaFog
         : StoryPlace == PlaceApes ? cfg.apeFog
         : cfg.shipFog;
@@ -242,7 +242,7 @@ public sealed partial class Fernlicht
             : StoryPlace == PlaceApes ? cfg.apeGold
             : 0;
         wet = StoryPlace == PlaceSea && story != StoryFlight ? 1 : 0;
-        if (InYard)
+        if (YardWorld)
         {
             gold *= 1 - yardSoak;
             wet = yardSoak * .85f * Sat(cfg.yardRain); // nasser Boden mit Pfützen und Regenringen
@@ -401,13 +401,22 @@ public sealed partial class Fernlicht
 
     void DrawStoryTools()
     {
-        ToolNote("The journey behind the castle. Each button starts at that part.");
+        ToolNote("Debug jumps replace unsaved progress. B during a film reloads the last save.");
         DrawGrid(
+            ("Royal magic", false, () => JumpToStory(StoryBind)),
+            ("Shield deflection", false, () => JumpToStory(StoryDeflect)),
+            ("Thrown into UFO", false, () => JumpToStory(StoryHurl)),
+            ("Royal shove", false, () => JumpToStory(StoryShove)),
+            ("UFO crash", false, () => { BeginMovie(false); JumpToFall(); }),
             ("Flight with the dragon", story == StoryFlight, () => JumpToStory(StoryFlight)),
             ("Water planet", Swimming, () => JumpToStory(StorySink)),
             ("Last pufferfish", false, () => JumpToStory(StorySuck)),
             ("Pirate ship", StoryPlace == PlaceShip && InRealm, () => JumpToStory(StoryWake)),
             ("Koalas overboard", false, ClearCrew),
+            ("Jump to UFO", false, () => JumpToStory(StoryLeap)),
+            ("Warp", false, () => JumpToStory(StoryWarp)),
+            ("At the pole", false, () => JumpToStory(StoryPole)),
+            ("Royal portrait", false, () => JumpToStory(StoryPortrait)),
             ("Captured on the UFO", story == StoryNet, () => JumpToStory(StoryNet)),
             ("Gorilla planet", story == StoryPole || story == StoryCaged, () => JumpToStory(StoryLanding)),
             ("Exhibition room", story == StoryPortrait, () => JumpToStory(StoryWalk)),
@@ -423,13 +432,42 @@ public sealed partial class Fernlicht
     /// <summary>Beginnt die Reise an einem bestimmten Abschnitt.</summary>
     void JumpToStory(int part)
     {
+        if (debugOpen) BeginMovie(false);
         if (state != StatePlaying && state != StatePaused || Visiting || Flinging)
             return;
         ResetStory();
         if (!InRealm)
             EnterRealm();
         realmVisited = true;
-        if (part == StoryFlight)
+        if (part == StoryBind || part == StoryShove || part == StoryDeflect || part == StoryHurl)
+        {
+            WarpTo(QueenStand.x, AudiencePoint.z, 0);
+            if (part == StoryBind) StartWrath();
+            else
+            {
+                StartShove();
+                if (part == StoryDeflect)
+                {
+                    stowFlights.Clear();
+                    rodInHand = false;
+                    shieldOwned = true;
+                    shieldUp = 1;
+                    magnetState = MagnetNone;
+                    ufoParked = true;
+                    if (wrathKing != null)
+                    {
+                        dir = yaw = Atan2(wrathKing.at.x - x, wrathKing.at.z - z);
+                        DeflectShove();
+                    }
+                }
+                if (part == StoryHurl && wrathKing != null)
+                {
+                    ufoParked = true;
+                    StartHurl();
+                }
+            }
+        }
+        else if (part == StoryFlight)
         {
             WarpTo(RealmX, 30, 0);
             y = 50;
@@ -446,18 +484,29 @@ public sealed partial class Fernlicht
             (x, z) = (RealmX + PufferX, SeaZ + 188);
             y = camY = SwimHeight(x, z);
             seaRound = Whole(cfg.pufferRounds) - 1;
-            StartStory(StorySwim);
+            pufferOpen = 1;
+            suckFrom = new Vector3(x, y, z);
+            StartStory(StorySuck);
         }
         else if (part == StoryWake)
             WakeOnShip();
-        else if (part == StoryNet)
+        else if (part == StoryNet || part == StoryLeap || part == StoryWarp)
         {
             WakeOnShip();
             storyBlack = 0;
             ClearCrew();
             shipFireTime = 7;
             (x, y, z) = (NetSpot.x, NetSpot.y, NetSpot.z);
-            StartNet();
+            if (part == StoryLeap)
+            {
+                leapStart = new Vector3(RealmX + ShipHalf(0), y, ShipZ);
+                StartStory(StoryLeap);
+            }
+            else
+            {
+                StartNet();
+                if (part == StoryWarp) StartStory(StoryWarp);
+            }
         }
         else if (part >= StoryLanding)
         {
@@ -476,6 +525,19 @@ public sealed partial class Fernlicht
             for (int i = 0; i < ApeGuards; i++)
                 apes[i].at = new Vector3(i % 2 == 0 ? -2.5f : 2.5f, 0, TempleZ + 9.5f + i);
             SendApesInside();
+            if (part == StoryPole) StartPole();
+            if (part == StoryPortrait)
+            {
+                ApeKing.at = ApeKing.goal = KingStage;
+                z = ApesZ + HallEnd - 9;
+                StartStory(StoryPortrait);
+            }
+            if (part == StoryFree)
+            {
+                boardFrom = BoardSpot + Vector3.back * 2;
+                lidOpen = 1;
+                StartStory(StoryBoard);
+            }
         }
     }
 

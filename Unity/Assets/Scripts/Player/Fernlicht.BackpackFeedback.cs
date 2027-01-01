@@ -215,6 +215,7 @@ public sealed partial class Fernlicht
         Part(HarnessModels[suit], 0, 0, 0, 0, 0);
         DrawGear(suit, swing);
         DrawPackRope(suit);
+        if (!characterEditorOpen) DrawBananaOnPack(swing + 6 * landing.at);
         if (gap > .012f)
             for (int i = 0; i < 2; i++)
             {

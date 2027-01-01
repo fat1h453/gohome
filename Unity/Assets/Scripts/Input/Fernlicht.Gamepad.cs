@@ -59,7 +59,7 @@ public sealed partial class Fernlicht
             || Abs(Input.GetAxisRaw("Mouse X")) + Abs(Input.GetAxisRaw("Mouse Y")) > .05f
         )
             usingPad = false;
-        if (PickerOpen && characterEditorOpen && !debugOpen)
+        if (PickerOpen && characterEditorOpen && state != StatePaused && !debugOpen)
         {
             TickColorPicker(cross.sqrMagnitude > .25f ? cross : padMove, dt);
             // Drehen und Zoomen bleiben, die Pfeiltasten gehören hier dem Farbkreis
@@ -71,7 +71,7 @@ public sealed partial class Fernlicht
             return;
         }
         ReadMenuPad(cross.sqrMagnitude > .25f ? cross : padMove, dt);
-        if (characterEditorOpen && !debugOpen)
+        if (characterEditorOpen && state != StatePaused && !debugOpen)
         {
             TurnFigureByKeys(padLook.x, dt);
             ScopeByPad(padLook, dt);

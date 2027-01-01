@@ -7,7 +7,7 @@ public sealed partial class Fernlicht
     {
         public float dialShow = 1; // 0 = kein Regler am Rand, das Knarren bleibt
         public float dialSize = 108; // Durchmesser des Saugrands (Menüpunkte)
-        public float dialOut = .006f; // Abstand der Saugfläche vom rechten Bildschirmrand, Anteil der Bildbreite
+        public float dialOut = 0; // Abstand der Saugfläche vom rechten Terminalrand, Anteil der Bildbreite
         public float dialStickTime = .1f; // Ansaugen und Lösen (s)
         public float dialKeep = 1.2f; // bleibt nach dem letzten Schritt haften (s)
         public float dialValueStep = 2.5f; // Reglerweg je Drehschritt (% des Bereichs)
@@ -29,7 +29,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Menu Dial", nameof(Tuning.dialSize), "Suction cup size", "", 30, 180);
         yield return Cfg("Menu Dial", nameof(Tuning.dialGrip), "Fingertips off the wheel", "x", -.2f, 1);
         yield return Cfg("Menu Dial", nameof(Tuning.dialSettle), "Screen settles after Apply", "s", .1f, 3);
-        yield return Cfg("Menu Dial", nameof(Tuning.dialOut), "Off the screen edge", "", -.01f, .1f);
+        yield return Cfg("Menu Dial", nameof(Tuning.dialOut), "Offset from terminal edge", "", -.01f, .1f);
         yield return Cfg("Menu Dial", nameof(Tuning.dialStickTime), "Suction time", "s", 0, 1);
         yield return Cfg("Menu Dial", nameof(Tuning.dialRoll), "Fingertip roll per step", "x", 0, 3);
         yield return Cfg("Menu Dial", nameof(Tuning.dialSquash), "Squash on plop", "x", 0, .8f);

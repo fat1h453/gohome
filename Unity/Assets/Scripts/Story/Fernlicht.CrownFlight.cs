@@ -80,11 +80,17 @@ public sealed partial class Fernlicht
             Sound("royalToss",1);
         }
         if (stage==SpaceScene) StartTumble();
-        if (stage==DescentScene) { podCentre=DescentPoint(0); flashWhite=flashes?1:.25f; }
+        if (stage == DescentScene)
+        {
+            ResetBike();
+            podCentre = DescentPoint(0);
+            flashWhite = flashes ? 1 : .25f;
+        }
         if (stage==SkidScene)
         {
             impactStrength=cfg.podImpact;
             Cue(ExtraSound.PodCrash,"crash",HeroPoint);
+            if (bike != Bike.Rusty || bikeAt != BikeHome) ResetBike();
             HitCarPlanet();
             inertia[0]=new Vector3(1,-4,-1);
             inertia[1]=new Vector3(-1,-3,1);
@@ -92,6 +98,7 @@ public sealed partial class Fernlicht
         if (stage==RescueScene) CraneStart();
         if (stage==FinalScene)
         {
+            if (bike != Bike.Rusty || bikeAt != BikeHome) ResetBike();
             // Nach dem Laden oder einem Sprung steht das Ende der Bergung sofort fest
             returnStage=CarWorld;
             impactStrength=0;
@@ -109,6 +116,7 @@ public sealed partial class Fernlicht
         u=v=w=walkRate=0;
         aim=shoot=jump=tap=use=false;
         grounded=false;
+        if (courtScene == DescentScene || courtScene == SkidScene) TickCarWorld(dt);
         if (Offering)
         {
             Vector3 p=Vector3.Lerp(approachFrom,QueenStand+Vector3.forward*cfg.jewelReach,Smooth01(t/cfg.courtOffer));

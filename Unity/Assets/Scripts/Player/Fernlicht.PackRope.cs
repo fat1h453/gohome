@@ -22,6 +22,7 @@ public sealed partial class Fernlicht
         public float pickupPower = 1; // Funken und Lichtspur beim Aufheben
         public float pickupVolume = 1;
         public float fuseEndTime = 1.8f; // Endphase: Der Knoten zieht sich fest, danach steht der fertige Greifhaken (s)
+        public float hookGripGap = .105f; // Abstand des Knotens von der Hand beim Wurf
         public float hookSeat = 0; // der Haken sitzt so viel tiefer am Seil (m)
     }
 
@@ -40,6 +41,7 @@ public sealed partial class Fernlicht
         yield return Cfg(PageGear, nameof(Tuning.pickupPower), "Picking up: sparks and trail", "x", 0, 3);
         yield return Cfg(PageGear, nameof(Tuning.pickupVolume), "Picking up: volume", "x", 0, 2);
         yield return Cfg(PageGear, nameof(Tuning.fuseEndTime), "Combining: knot and finished grapple", "s", 0, 6);
+        yield return Cfg(PageGear, nameof(Tuning.hookGripGap), "Grapple: knot clearance", "m", .05f, .18f);
         yield return Cfg(PageGear, nameof(Tuning.hookSeat), "Grapple: hook lower on the rope", "m", -.03f, .03f);
     }
 
@@ -116,6 +118,9 @@ public sealed partial class Fernlicht
                 ),
                 new Vector3(wide, 1, 1) * size
             );
+        // Auf dem Motorrad liegt der Haken auf der fahrerseitigen Hälfte der Rolle.
+        if (Mounted && !rideActive)
+            parent *= Matrix4x4.Rotate(Quaternion.Euler(0, 180 * MountPart, 0));
         Put("packRope", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         if (HasGrapple && grapple <= 0)
             Put("packHook", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);

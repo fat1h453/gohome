@@ -32,6 +32,7 @@ public sealed partial class Fernlicht
     {
         if (launchTime >= 0)
             return;
+        orbitSeed = System.Environment.TickCount & 65535;
         launchTime = 0;
         pickerPart = -1;
         leverClicked = true;
@@ -48,7 +49,7 @@ public sealed partial class Fernlicht
     /// <summary>Uhr des Roboters, Geräusche des Starts und Überspringen, einmal je Bild.</summary>
     void TickCapsule(float dt)
     {
-        if (!characterEditorOpen)
+        if (!characterEditorOpen || debugOpen && Launching || state == StatePaused && !debugOpen)
             return;
         float step = Min(dt, .05f);
         botClock += step * Tempo(cfg.tempoIdle);
@@ -93,7 +94,8 @@ public sealed partial class Fernlicht
         pressed |= skipProbe;
 #endif
         bool done = launchTime >= BotGone;
-        if (done || launchTime > .5f && pressed)
+        if (done || launchTime > .5f && pressed && !Down(KeyCode.P) && !Down(PadView)
+            && (!debugMovie || Time.unscaledTime - movieStarted > .4f))
         {
             launchVeil = !done;
             BeginFromCharacterEditor();
@@ -150,6 +152,8 @@ public sealed partial class Fernlicht
         DrawPort();
         DrawFlight(ship, root);
         UpdateScreenEffects(aspect);
+        if (editorOptionsBackdrop)
+            return;
         Vector3 key = DrawCapsuleBot(root, pose);
         if (launchTime < BotSealed)
         {
@@ -166,6 +170,8 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Haltung und Ort von Roboter und Flugzeug zum Zeitpunkt launchTime.</summary>
+    float CallFront => 1.68f + cfg.callClearance;
+
     void LaunchPose(Vector3 home, ref Matrix4x4 root, ref BotPose p, out Matrix4x4 ship)
     {
         float t = launchTime,
@@ -179,12 +185,16 @@ public sealed partial class Fernlicht
         p.door = 1 - LaunchPart(.12f, BotSealed - .05f);
         p.blink *= 1 - Sat(t * 2);
         p.leg *= 1 - LaunchPart(BotDocked - .6f, BotDocked);
-        p.left = Vector3.Lerp(p.left, new Vector3(-.72f, 1.42f + BotRise, 1.5f), raise);
+        p.callLeft = raise;
+        p.callRight = tap;
+        Vector3 reach = Quaternion.AngleAxis(cfg.callAngle, Vector3.forward) * Vector3.right * cfg.callReach;
+        p.left = ToolPath(-1, p.left, new Vector3(-1.72f, 1.42f + BotRise, CallFront) + reach, raise);
         p.leftUp = raise;
         p.press = 0;
         foreach (float mark in BotTaps)
             p.press = Max(p.press, Sat(1 - Abs(t - mark - .04f) * 9));
-        p.right = Vector3.Lerp(p.right, new Vector3(.42f, 1.5f + BotRise, 1.34f), tap);
+        p.press *= cfg.callDepth;
+        p.right = ToolPath(1, p.right, new Vector3(.38f, 1.76f + BotRise, CallFront + .12f), tap);
         if (tap > .55f)
         {
             // Der Finger wartet knapp über dem Knopf und taucht bei jedem Druck hinunter
@@ -232,7 +242,7 @@ public sealed partial class Fernlicht
             bed = BotOnShip(dock);
         Quaternion yaw = Quaternion.Slerp(Rotation(3.141593f, 0, 0), dock.rotation, Sat(turn * 1.6f));
         // Vorneigen in die Liegelage, davon abgezogen die ganzen Umdrehungen nach hinten
-        float lean = (90 - cfg.botLieTilt) * Smooth01(Sat((turn - .3f) / .7f));
+        float lean = (90 - DeckTilt) * Smooth01(Sat((turn - .3f) / .7f));
         Quaternion tilt = yaw * Quaternion.Euler(lean - 360 * flips * flip, 0, 0);
         // Kurz in die Knie vor dem Absprung
         float dip = mild ? 0 : .3f * Sin(LaunchPart(BotJump - .3f, BotJump + .05f) * 3.141593f);

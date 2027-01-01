@@ -241,9 +241,10 @@ public static partial class FernHolo
                 if (i % (steps / 16) == 0 && shots.Count < 16)
                 {
                     shots.Add(Render());
-                    Put(cfg, "wakeView", .5f);
+                    float distance = (float)Of(cfg, "quietBoostDistance");
+                    Put(cfg, "quietBoostDistance", 7f);
                     close.Add(Render());
-                    Put(cfg, "wakeView", 1f);
+                    Put(cfg, "quietBoostDistance", distance);
                     if (shots.Count == 11)
                         Render("reiben");
                 }

@@ -12,7 +12,118 @@ public partial class Fernlicht
     static void BeginShots()
     {
         var found = FindFirstObjectByType<Fernlicht>();
-        found.StartCoroutine(found.TakeShots());
+        string pass = System.Environment.GetEnvironmentVariable("FERN_SCREEN_PASS");
+        found.StartCoroutine(string.IsNullOrEmpty(pass) ? found.TakeShots() : found.ScreenShots(pass));
+    }
+
+    // Echter Windows-Player, kein Kamera-Renderziel. Gleiche Karte und eingefrorene
+    // Simulation, damit Beleuchtung und Schatten bei jedem Wechsel vergleichbar sind.
+    IEnumerator ScreenShots(string pass)
+    {
+        Application.runInBackground = true;
+        enabled = false;
+        string folder = System.Environment.GetEnvironmentVariable("FERN_OUT");
+        Directory.CreateDirectory(folder);
+        Debug.Log($"ScreenTest {pass} PID {System.Diagnostics.Process.GetCurrentProcess().Id}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, Modi {string.Join(", ", screenModes)}");
+        Debug.Log($"ScreenTest geladen {screenMode} full={screenFull} prefs={PlayerPrefs.GetInt("fernlicht.screen.width", -1)}x{PlayerPrefs.GetInt("fernlicht.screen.height", -1)} full={PlayerPrefs.GetInt("fernlicht.screen.full", -1)}");
+        introTime = 999;
+        characterEditorOpen = false;
+        characterGender = characterSkinTone = characterHairStyle = characterHairTone = 0;
+        characterHeadwear = characterPack = characterBeard = characterBeardStyle = characterBeardTone = characterShoes = 0;
+        ClearPartColors();
+        SetCharacterAppearance();
+        RebuildWorld(42);
+        state = StatePlaying;
+        (safeX, safeZ, safeYaw) = (6, -14, .6f);
+        Spawn();
+        fade = 0;
+        life = 80;
+        for (int i = 0; i < 45; i++) Sim(1f / 90);
+        yaw = dir = .6f;
+        pitch = .12f;
+        var end = new WaitForEndOfFrame();
+        int number = 0;
+        bool failed = false;
+
+        IEnumerator Check(bool full, int width, int height, bool startup = false, int light = 0)
+        {
+            string tag = $"{pass}-{number++:00}-{(full ? "full" : "window")}-{width}x{height}";
+            if (!startup)
+            {
+                if (screenFull != full)
+                {
+                    SwitchFullscreen();
+                    // Unity übernimmt den Modus erst am Bildende. Apply folgt separat.
+                    float until = Time.realtimeSinceStartup + 1;
+                    do { yield return null; } while (Time.realtimeSinceStartup < until);
+                }
+                screenDraft = new Vector2Int(width, height);
+                TakeResolution();
+            }
+            float start = Time.realtimeSinceStartup;
+            int stable = 0;
+            bool night = light == 2;
+            while (true)
+            {
+                WatchScreen();
+                if (screenSettle > 0)
+                {
+                    screenSettle -= Time.unscaledDeltaTime;
+                    if (screenSettle <= 0) SettleScreen();
+                }
+                dayMode = night ? 2 : 1;
+                daylight = night ? 0 : 1;
+                DrawScene(viewCamera.aspect);
+                PaintShadows();
+                yield return end;
+                bool matches = Screen.width == width && Screen.height == height &&
+                    Screen.fullScreenMode == (full ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
+                stable = matches && screenSettle <= 0 ? stable + 1 : 0;
+                if (stable < 6 && Time.realtimeSinceStartup - start < 5)
+                {
+                    yield return null;
+                    continue;
+                }
+                string id = tag + (night ? "-night" : "-day");
+                var image = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+                image.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+                File.WriteAllBytes(Path.Combine(folder, id + ".png"), image.EncodeToPNG());
+                Destroy(image);
+                ProbeShadows();
+                Debug.Log($"ScreenTest {id} actual {Screen.width}x{Screen.height} {Screen.fullScreenMode} settled={stable} light={ShownDaylight} {shadowReport}");
+                failed |= stable < 6 || !matches || !shadowMap.IsCreated();
+                yield return null;
+                if (night || light == 1) break;
+                night = true;
+                stable = 0;
+                start = Time.realtimeSinceStartup;
+            }
+        }
+
+        if (pass == "first")
+        {
+            // Der erste Wechsel beginnt bei der nativen Auflösung.
+            Vector2Int native = NativeSize();
+            yield return Check(true, native.x, native.y, false, 1);
+            foreach (int light in new[] { 1, 2 })
+            foreach (bool full in new[] { false, true })
+            {
+                dayMode = light;
+                daylight = light == 1 ? 1 : 0;
+                yield return Check(full, 1280, 800, false, light);
+                yield return Check(full, 1280, 720, false, light);
+                yield return Check(full, 1024, 768, false, light);
+                yield return Check(full, 1280, 800, false, light);
+            }
+            yield return Check(false, 1280, 800);
+        }
+        else
+        {
+            yield return Check(pass == "restart-full", 1280, 800, true);
+            if (pass == "restart-window") yield return Check(true, 1280, 800);
+        }
+        Debug.Log("ScreenTest Ende " + pass + " failed=" + failed);
+        Application.Quit(failed ? 1 : 0);
     }
 
     IEnumerator TakeShots()

@@ -143,6 +143,7 @@ public sealed partial class Fernlicht
     /// <summary>Ein Schritt des Motorrads, läuft nur auf dem Schrottplatz.</summary>
     void TickBike(float dt)
     {
+        TickMill(dt);
         bikeClock += dt;
         friendHitAge += dt;
         bikeShake = Max(0, bikeShake - dt * 3);
@@ -566,18 +567,21 @@ public sealed partial class Fernlicht
     /// <summary>Freie Fahrt nach vorne, mit Schanzen. Ohne Gas rollt es langsam weiter, damit man die Stadt erreicht.</summary>
     void TickHighway(float dt)
     {
+        if (pursuitStarted<0 && bikeAt.z>=LandZ+.42f*cfg.highwayLong-54) pursuitStarted=clock;
         float wide = Max(2, cfg.highwayWide);
         if (bikeAir)
         {
+            Vector3 airStart = bikeAt;
             if (BikeFly(BikeGasInput(), BikeBrakeInput(), rudder, wide, dt))
                 BikeTouchDown();
+            GateCheck(airStart);
             return;
         }
         // Die Straße endet am Stadttor, ohne Lenken zieht das Motorrad sanft zur Mitte
         float home = Atan2((cfg.bikeSpotX - bikeAt.x) * cfg.highwayCentre, 14) * Mathf.Rad2Deg;
         Vector3 before = bikeAt;
         BikeRoll(BikeGasInput(), BikeBrakeInput(), rudder, BikeSlides, cfg.highwayPace, wide, home, .7f, dt);
-        if (!GateHoldsCreep)
+        if (!GateHoldsCreep && !gateBraking)
             bikeSpeed = Max(cfg.highwayCreep, bikeSpeed);
         BikeSeams(dt);
         BikeGround(before.x, before.z, out float slope, out _);
@@ -590,6 +594,7 @@ public sealed partial class Fernlicht
             bikeLean *= .5f;
             ground = BikeGround(bikeAt.x, bikeAt.z, out next, out _);
         }
+        GateCheck(before);
         BikeJump();
         if (bikeAir)
             return;
@@ -602,8 +607,7 @@ public sealed partial class Fernlicht
         }
         bikeAt.y = ground;
         bikePitch = Lerp(bikePitch, Mathf.Atan(next) * Mathf.Rad2Deg, Ease(16, dt));
-        GateCheck(before);
-        if (bikeAt.z >= CityZ - 2)
+        if (barrierBroken && bikeAt.z >= CityZ - 2)
             BikeStage(Bike.City); // ohne Schnitt, die Fahrt geht einfach weiter
     }
 
@@ -641,12 +645,18 @@ public sealed partial class Fernlicht
         float behind = bike >= Bike.Ride ? 1 : 0;
         if (showClock >= 0)
         {
-            // Spiegelszene: von der Seite, mit reduzierter Bewegung ganz still
-            // Links, auf der Seite des Spiegels
-            float orbit = (BikeYaw - 115 - (mild ? 0 : 6 * showClock)) * Mathf.Deg2Rad;
-            (cx, cy, cz) = (at.x + cfg.mirrorView * Sin(orbit), at.y + 1.9f, at.z + cfg.mirrorView * Cos(orbit));
-            Vector3 face = BikePoint(0, 1, .8f);
+            Vector3 face = Vector3.Lerp(WashGlass,HeldPicture,.46f) + Vector3.up*.22f;
+            Vector3 eyeAt = ComparisonEye;
+            fov = 48;
+            (cx,cy,cz) = (eyeAt.x,eyeAt.y,eyeAt.z);
             LookAt(face.x, face.y, face.z);
+            return;
+        }
+        if (Approaching)
+        {
+            Vector3 point = at+Vector3.up;
+            (cx,cy,cz) = (point.x+1.5f,point.y+1.3f,point.z-5);
+            LookAt(point.x,point.y,point.z);
             return;
         }
         if (bike == Bike.Building)
@@ -661,38 +671,38 @@ public sealed partial class Fernlicht
         }
         float side = behind > 0 ? 0 : .7f,
             pace = behind > 0 ? Sat(bikeSpeed / Max(5, cfg.highwayPace)) : 0;
-        // Verfolger ohne Eingabe von Stick und Maus: Er schwenkt der Fahrtrichtung nach, bleibt beim Beschleunigen etwas zurück und sieht mit dem Tempo weiter
-        float follow = Ease(cfg.bikeCameraFollow, Mathf.Clamp(clock - bikeEyeClock, 0, .1f));
-        bikeEyeTurn = behind <= 0 ? BikeRoams || cfg.yardFree > 0 ? bikeTurn : 0
-            : BikeRoams ? Mathf.LerpAngle(bikeEyeTurn, bikeTurn, follow)
-            : Lerp(bikeEyeTurn, bikeTurn * cfg.bikeCameraTurn, follow);
-        bikeEyeClock = clock;
-        float swing = bikeEyeTurn * Mathf.Deg2Rad,
-            back = cfg.bikeCamera * (1 + .22f * pace) * (1 - .5f * side);
-        float eyeFloor = onDeck || liftClock >= 0 ? at.y : Max(at.y * .75f + floor.y * .25f, floor.y);
-        (cx, cy, cz) = (at.x + cfg.bikeCamera * side - back * Sin(swing), eyeFloor + cfg.bikeCameraHigh, at.z - back * Cos(swing));
-        LookAt(at.x + 5 * behind * Sin(swing), at.y + 1.1f, at.z + 5 * behind * Cos(swing));
-        pan += cfg.bikeCameraTilt * Mathf.Deg2Rad;
-        if (behind > 0 && (Abs(lookTurn) + Abs(lookLift) > .01f))
+        float elapsed=Mathf.Clamp(clock-bikeEyeClock,0,.1f);
+        float heading=BikeRoams || cfg.yardFree>0 ? bikeTurn : bikeTurn*cfg.bikeCameraTurn;
+        if (behind<=0 || clock-bikeEyeClock>.5f) bikeEyeTurn=heading;
+        else bikeEyeTurn+=Mathf.Clamp(Mathf.DeltaAngle(bikeEyeTurn,heading)*Ease(cfg.bikeCameraFollow+pace,elapsed),-180*elapsed,180*elapsed);
+        bikeEyeClock=clock;
+        float yawView=bikeEyeTurn+behind*lookTurn;
+        Vector3 pivot=at+Vector3.up*1.1f;
+        float back=cfg.bikeCamera*(1+.22f*pace)*(1-.5f*side);
+        float elevation=Atan2(cfg.bikeCameraHigh-1.1f,back)*Mathf.Rad2Deg;
+        Vector3 arm=Quaternion.Euler(Mathf.Clamp(elevation-behind*lookLift,-4,69),yawView,0)*Vector3.back*Dist(back,cfg.bikeCameraHigh-1.1f)+Vector3.right*(side*cfg.bikeCamera);
+        arm.y=Max(arm.y,floor.y+.46f+(onDeck?DeckHigh*CityScale:0)-pivot.y);
+        float room=1;
+        if (behind>0 && bike==Bike.City && !onDeck && liftClock<0)
         {
-            // Umsehen: Kamera um das Motorrad drehen, ohne durch Boden oder Wände zu sehen
-            var pivot = new Vector3(at.x, at.y + 1.1f, at.z);
-            var arm = new Vector3(cx, cy, cz) - pivot;
-            float height = Atan2(arm.y, Dist(arm.x, arm.z)) * Mathf.Rad2Deg,
-                lift = Mathf.Clamp(height - lookLift, -5, 75);
-            Vector3 eye = pivot + Quaternion.Euler(-lift, swing * Mathf.Rad2Deg + lookTurn + 180, 0) * Vector3.forward * arm.magnitude;
-            eye.y = Max(eye.y, floor.y + .5f + (onDeck ? DeckHigh * CityScale : 0));
-            if (bike == Bike.City && !onDeck)
-                eye = floor + CityFree(eye - floor);
-            else if (bike != Bike.City)
+            for (int j=1;j<=24;j++)
             {
-                Vector3 way = eye - pivot;
-                eye = pivot + way * Mathf.Clamp(Segment(pivot.x, pivot.y, pivot.z, way.x, way.y, way.z, .16f, true) - .02f, .2f, 1);
+                Vector3 test=(pivot+arm*(j/24f)-floor-CitySpot(0,0))/CityScale;
+                foreach (Vector4 box in CitySolids)
+                    if (Abs(test.x-box.x)<box.z+.18f && Abs(test.z-box.y)<box.w+.18f)
+                    { room=Max(.16f,(j-1)/24f); break; }
+                if (room<1) break;
             }
-            (cx, cy, cz) = (eye.x, eye.y, eye.z);
-            float ahead = 5 * Sat(1 - Abs(lookTurn) / 45);
-            LookAt(at.x + ahead * Sin(swing), pivot.y, at.z + ahead * Cos(swing));
         }
+        else if (behind>0 && bike!=Bike.City)
+            room=Mathf.Clamp(Segment(pivot.x,pivot.y,pivot.z,arm.x,arm.y,arm.z,.16f,true)-.025f,.18f,1);
+        chaseReach=Min(room,Lerp(chaseReach,room,Ease(6,elapsed)));
+        Vector3 eye=pivot+arm*chaseReach;
+        (cx,cy,cz)=(eye.x,eye.y,eye.z);
+        float ahead=behind*(1.15f+3.85f*pace)*Sat(1-Abs(lookTurn)/62)*chaseReach;
+        Vector3 focus=pivot+Quaternion.Euler(0,bikeEyeTurn,0)*Vector3.forward*ahead;
+        LookAt(focus.x,focus.y,focus.z);
+        pan+=cfg.bikeCameraTilt*Mathf.Deg2Rad;
         if (behind > 0 && !mild)
         {
             fov += cfg.bikeCameraZoom * pace * pace;
@@ -706,12 +716,16 @@ public sealed partial class Fernlicht
     /// <summary>Motorrad, Rampe, Highway und Stadt.</summary>
     void DrawBike(Vector3 floor)
     {
-        if (!InYard)
+        if (!YardWorld)
             return;
+        wetActor = LocalShower && cfg.bikeRain>.5f;
+        drawingOwnBike=photoPending;
         DrawPlanetBike(
             BikeFrame,
             OnBikeSeat ? floor + bikeAt + Quaternion.Euler(0, BikeYaw, 0) * new Vector3(0, 1, 9) : HeroPoint + Vector3.up
         );
+        drawingOwnBike=false;
+        wetActor = false;
         if (bike == Bike.Offer)
         {
             // Der freie Sitz leuchtet
@@ -763,10 +777,12 @@ public sealed partial class Fernlicht
             // Das letzte Stück endet genau am Stadttor
             float long_ = Min(12, CityZ - z);
             ExtraPiece(model, floor + new Vector3(middle, .04f, z), Quaternion.identity, new Vector3(1, 1, long_ / 12));
+            DrawShoulder(floor,i,middle,z,long_,eye);
             if (i % 2 == 0)
                 for (int s = -1; s <= 1; s += 2)
                     ExtraPiece("hwLamp", floor + new Vector3(middle + 6.78f * s, 0, z), Quaternion.Euler(0, s > 0 ? 0 : 180, 0), Vector3.one);
         }
+        DrawPursuit(floor);
         DrawKicks(floor, eye);
         DrawCity(floor, eye);
     }
@@ -799,6 +815,7 @@ public sealed partial class Fernlicht
     void DrawBikeOverlay()
     {
         DrawRadioCaption();
+        ClubHints();
         if (!InYard || bike != Bike.Ride || !bikeDriven || bikeClock >= cfg.bikeHintTime + 2)
             return;
         // Zuerst die Erklärung, sie verschwindet mit der Zeit

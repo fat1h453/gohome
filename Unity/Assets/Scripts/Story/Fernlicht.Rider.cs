@@ -75,7 +75,7 @@ public sealed partial class Fernlicht
     Vector3 riderHipAt; // Hüfte im gezeichneten Bild, beim Aufspringen noch unterwegs
     Matrix4x4 riderTorso = Matrix4x4.identity; // Oberkörper des Fahrers im System des Motorrads, aus dem letzten Bild
 
-    float RideBrake => rideHold == HoldBrake ? 1 : BikeBrakeInput();
+    float RideBrake => gateBraking || rideHold == HoldBrake ? 1 : BikeBrakeInput();
     bool RideAir => bikeAir || rideHold == HoldJump;
 
     RideState RideNow() =>
@@ -91,7 +91,7 @@ public sealed partial class Fernlicht
                 : bikePushing ? RideState.Push
                 : BikeBusy || BikeBurns ? RideState.Sit
                 : Abs(bikeSpeed) < .4f ? RideState.Idle
-                : BikeBrakeInput() > .3f ? RideState.Brake
+                : RideBrake > .3f ? RideState.Brake
                 : RideState.Ride,
         };
 
