@@ -28,10 +28,10 @@ public sealed partial class Fernlicht
     // Hinter dem Hallenrand bleiben auch bei kleiner Stadt 6 m für die Vergleichskamera.
     Vector3 WashOutside => CitySpot(-18,24) + Vector3.forward*(5f*CityScale+6f);
     Vector3 WashExit => CarFloor + WashOutside;
-    Vector3 WashGlass => WashExit + new Vector3(-2.75f,1.62f,0);
-    Vector3 ComparisonEye => WashGlass + new Vector3(Max(5.9f,cfg.mirrorView+2.6f),.51f,
+    Vector3 WashGlass => WashExit + new Vector3(cfg.washViewSide,cfg.washViewHeight,cfg.washViewAhead);
+    Vector3 ComparisonEye => WashGlass + new Vector3(Max(5.9f,cfg.mirrorView+2.6f),cfg.washCameraLift,
         -Mathf.Clamp(4.3f+cfg.compareAngle*.053f,3.65f,4.85f));
-    Vector3 HeldPicture => WashGlass + new Vector3(-1.72f,0,-3.04f);
+    Vector3 HeldPicture => WashGlass + new Vector3(cfg.washPhotoSide,0,-cfg.washPhotoBack);
     bool Posted => Album && showClock<0 && printAge>=cfg.placeTime;
     Vector3 DisplaySlot(int i) => CarFloor+CitySpot(cfg.adStandX,cfg.adStandZ+(i%2==0?1.87f:-1.87f),1.52f+1.64f*(i/2));
 
@@ -41,18 +41,18 @@ public sealed partial class Fernlicht
         {
             centre=body.MultiplyPoint3x4(MirrorAt);
             orientation=body.rotation;
-            scale=body.lossyScale;
+            scale=Vector3.Scale(body.lossyScale,new Vector3(cfg.waiterWidth,1,1));
             return;
         }
         Vector3 hand=body.MultiplyPoint3x4(MirrorAt-Vector3.up*.86f);
-        scale=new Vector3(3.43f,1.38f,1);
+        scale=new Vector3(cfg.washGlassWidth,cfg.washGlassHigh,1);
         centre=hand+Vector3.up*(.86f*scale.y);
         orientation=Quaternion.identity;
         // Einfallswinkel = Ausfallswinkel. Das Gelenk dreht um den Griff.
         for(int j=0;j<3;j++)
         {
             Vector3 observer=(viewCamera.transform.position-centre).normalized;
-            Vector3 subject=(WashExit+Vector3.up*1.02f-centre).normalized;
+            Vector3 subject=(WashExit+new Vector3(0,cfg.washAimHigh,cfg.washAimAhead)-centre).normalized;
             Vector3 normal=observer+subject;
             if (normal.sqrMagnitude>.001f) orientation=Quaternion.LookRotation(normal);
             centre=hand+orientation*Vector3.up*(.86f*scale.y);
@@ -348,14 +348,19 @@ public sealed partial class Fernlicht
         }
     }
 
+    // Der gehaltene Spiegel hat Vorrang vor der Blickrichtung der Kamera.
+    float GlassAttention => showClock>=0 ? Smooth01(Sat((showClock-.65f)/Max(.1f,cfg.washNotice-.65f))) : mirrorWeight;
+    Vector3 GlassTarget => showClock>=0 ? WashGlass : mirrorFixation;
+
     void MirrorHead(ref float yaw0,ref float pitch0)
     {
-        if(mirrorWeight<=0 || !Mounted || bike!=Bike.City) return;
-        Vector3 d=parent.inverse.MultiplyPoint3x4(mirrorFixation)-HeadJoint;
+        float weight=GlassAttention;
+        if(weight<=0 || !Mounted || bike!=Bike.City) return;
+        Vector3 d=parent.inverse.MultiplyPoint3x4(GlassTarget)-HeadJoint;
         float turn=Mathf.Clamp(Atan2(d.x,d.z),-1.42f,1.42f);
         float tilt=Mathf.Clamp(-Atan2(d.y,Dist(d.x,d.z)),-.92f,.65f);
-        yaw0=Lerp(yaw0,turn,mirrorWeight);
-        pitch0=Lerp(pitch0,tilt,mirrorWeight);
+        yaw0=Lerp(yaw0,turn,weight);
+        pitch0=Lerp(pitch0,tilt,weight);
     }
 
     struct MirrorShot
@@ -447,7 +452,7 @@ public sealed partial class Fernlicht
                 Vector3 point=sight.GetPoint(distance);
                 Vector3 local=Quaternion.Inverse(frame)*(point-center);
                 float u=local.x/w, v0=local.y/h;
-                bool inside=hand?u*u+v0*v0<=1:Abs(u)<=1 && Abs(v0)<=1;
+                bool inside=hand?Sq(u*u*u)+Sq(v0*v0*v0)<=1:Abs(u)<=1 && Abs(v0)<=1;
                 if(distance>0 && distance<closest && inside)
                 {
                     closest=distance;
@@ -483,7 +488,7 @@ public sealed partial class Fernlicht
             PrintQuad(surface,shot.center,shot.frame*Quaternion.Euler(0,180,0),
                 (still?2:-2)*shot.w,2*shot.h,cfg.glassLight,i==6,!live && !still);
         }
-        SetMirrorFocus(hitMirror,hitAt);
+        SetMirrorFocus(compare ? -1 : hitMirror,hitAt);
         for (int i=0;i<exposureCount;i++)
             GeometryUtility.CalculateFrustumPlanes(exposures[i].eye,exposures[i].planes);
     }
@@ -594,7 +599,9 @@ public sealed partial class Fernlicht
         return lens.image;
     }
 
-    void PhotoPair(Vector3 p, Quaternion q, float width, int sample=-1)
+    Vector2 AdSite(int i) => new Vector2(i%2==0 ? cfg.adSide : -cfg.adSide, cfg.adStart+cfg.adGap*i);
+
+    void PhotoPair(Vector3 p, Quaternion q, float width, int sample=-1, float gain=1)
     {
         float h = width*.4f;
         Texture stock=sample<0 ? null : LuxuryPhoto(sample);
@@ -603,7 +610,7 @@ public sealed partial class Fernlicht
         for (int side=-1;side<=1;side+=2)
         {
             Vector3 slot = p+q*new Vector3(side*width*.25f,0,-.036f);
-            if (sample<0) PrintQuad(side<0?dirtyPrint:cleanPrint,slot,q,width*.485f,h);
+            if (sample<0) PrintQuad(side<0?dirtyPrint:cleanPrint,slot,q,width*.485f,h,gain);
             else
             {
                 PrintQuad(stock,slot,q,width*.485f,h);
@@ -673,10 +680,18 @@ public sealed partial class Fernlicht
         if (!Posted) return;
         for (int i=0;i<Whole(cfg.adCount);i++)
         {
-            Vector3 p=floor+CitySpot(i%2==0?10:-10,42+22*i,4.7f);
+            Vector2 site=AdSite(i);
+            Vector3 p=floor+CitySpot(site.x,site.y,cfg.adHeight);
             if ((p-viewCamera.transform.position).sqrMagnitude>4900) continue;
-            ExtraPiece("clubPlinth",p-Vector3.up*4.7f*CityScale+Vector3.forward*.29f,Quaternion.identity,new Vector3(2,4.5f*CityScale,1));
-            PhotoPair(p,Quaternion.identity,5);
+            float side=cfg.adWidth*CityScale;
+            ExtraPiece("clubPlinth",floor+CitySpot(site.x,site.y),Quaternion.identity,
+                new Vector3(1.65f,cfg.adHeight,1.65f)*CityScale);
+            for (int face=0; face<4; face++)
+            {
+                Quaternion turn=Quaternion.Euler(0,face*90,0);
+                Vector3 panel=p+turn*Vector3.back*(side*.54f);
+                PhotoPair(panel,turn,side,-1,cfg.adLight);
+            }
         }
     }
 }

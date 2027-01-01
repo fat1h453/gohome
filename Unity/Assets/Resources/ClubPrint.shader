@@ -21,7 +21,12 @@ Shader "Fernlicht/ClubPrint" {
     return o;
    }
    fixed4 frag(V i):SV_Target {
-    if (_Oval>.5) clip(.25-dot(i.uv-.5,i.uv-.5));
+    if (_Oval>.5)
+    {
+     float2 p = 2*i.uv-1;
+     float2 cube = p*p*p;
+     clip(1-dot(cube,cube));
+    }
     if (_NormalGlass>.5) {
      // Blickabhängiger Horizont und zwei breite Glanzkanten ohne zweite Kamera.
      float3 ray=normalize(i.ray);

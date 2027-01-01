@@ -530,8 +530,11 @@ def waiter_car():
 def waiter_mirror():
     """Grosser Handspiegel, Ursprung in der Mitte des Glases, Flaeche nach +z, Griff nach unten bis -1.0."""
     glass = Plain("waiterMirror", 0.0)
-    n, a, b = 28, 0.52, 0.68
-    at = lambda k, q, z: (a * q * math.cos(TAU * k / n), b * q * math.sin(TAU * k / n), z)
+    n, a, b = 64, 0.52, 0.68
+    def at(k, q, z):
+        x, y = math.cos(TAU * k / n), math.sin(TAU * k / n)
+        radial = q / (x**6 + y**6)**(1/6)  # gleiche Rundung wie ClubPrint.shader
+        return a * x * radial, b * y * radial, z
     deep, light = rgb(150, 190, 204), rgb(226, 242, 246)
     for k in range(n):
         for q0, q1 in ((0, 0.5), (0.5, 0.94)):
@@ -541,7 +544,7 @@ def waiter_mirror():
             glass.face([p for p, _ in quad], [c for _, c in quad])
         for (q0, z0), (q1, z1), tone in (((0.94, 0.0), (0.97, 0.045), DEEPGOLD), ((0.97, 0.045), (1.08, 0.035), GOLD), ((1.08, 0.035), (1.12, -0.02), GOLD), ((1.12, -0.02), (0.9, -0.05), DEEPGOLD), ((0.9, -0.05), (0, -0.05), WINE)):
             glass.face([at(k, q0, z0), at(k + 1, q0, z0), at(k + 1, q1, z1), at(k, q1, z1)] if q1 else [at(k, q0, z0), at(k + 1, q0, z0), (0, 0, z1)], tone)
-        if k % 4 == 0:  # Perlen im Rahmen
+        if k % 8 == 0:  # Perlen im Rahmen
             glass.ball(at(k, 1.03, 0.045), 0.030, HOT, 6, 4)
     for x0, y0, x1, y1, w in ((-0.30, -0.18, 0.12, 0.42, 0.030), (-0.18, -0.24, 0.24, 0.36, 0.014)):  # Glanz
         glass.face([(x0 - w, y0, 0.006), (x0 + w, y0, 0.006), (x1 + w, y1, 0.006), (x1 - w, y1, 0.006)], WHITE)

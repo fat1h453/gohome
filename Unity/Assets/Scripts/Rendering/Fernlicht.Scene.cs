@@ -480,7 +480,8 @@ public sealed partial class Fernlicht
         float sx,
         float sy,
         float sz,
-        bool child
+        bool child,
+        MaterialPropertyBlock overrideBlock = null
     )
     {
         if (!meshes.TryGetValue(id, out Mesh model))
@@ -541,7 +542,7 @@ public sealed partial class Fernlicht
         {
             depthPass.DrawMesh(model, matrix, caster, 0, 0);
         }
-        MaterialPropertyBlock block = zoomArmPass ? ZoomArmBlock()
+        MaterialPropertyBlock block = overrideBlock != null ? overrideBlock : zoomArmPass ? ZoomArmBlock()
                 : tinted ? ShoeBlock()
                 : id is "sprayCanBody" or "paintOver" or "paintTuft" ? PaintBlock()
                 : id.StartsWith("beard", System.StringComparison.Ordinal) ? BeardBlock()

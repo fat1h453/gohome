@@ -4,6 +4,26 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
+        public float washViewHeight = 3.1f;
+        public float washViewSide = -2.75f;
+        public float washViewAhead = 1.3f;
+        public float washPhotoSide = -1.95f;
+        public float washPhotoBack = 3.7f;
+        public float washGlassWidth = 3.85f;
+        public float washGlassHigh = 2.5f;
+        public float waiterWidth = 1.48f;
+        public float washAimHigh = 1.2f;
+        public float washAimAhead = 0.45f;
+        public float washCameraLift = 1.25f;
+        public float washTurn = 23f;
+        public float washNotice = 1.32f;
+        public float washOpen = 0.16f;
+        public float washBeat = 0.55f;
+        public float washRock = 5f;
+        public float washGiggle = 0.6f;
+        public float washEyeTime = 3f;
+        public float washEyeTint = 0.42f;
+        public float champEyeTint = 0.75f;
         public float skyClub;
         public float glassOn = 1f;
         public float glassPixels = 384f;
@@ -19,6 +39,8 @@ public sealed partial class Fernlicht
         public float adStandX = -11.65f;
         public float adStandZ = 24.7f;
         public float placeTime = 3f;
+        public float adWidth=4.4f, adHeight=5.1f, adLight=1.35f;
+        public float adSide=10, adStart=42, adGap=22;
         public float adCount = 4f;
         public float photoReaction = 7f;
         public float dancers = 4f;
@@ -49,6 +71,26 @@ public sealed partial class Fernlicht
 
     IEnumerable<Tool> ClubTools()
     {
+        yield return Cfg("City Photos", nameof(Tuning.washViewHeight), "Comparison height", "m", 2.4f, 4f);
+        yield return Cfg("City Photos", nameof(Tuning.washViewSide), "Mirror lateral position", "m", -3.6f, -2.3f);
+        yield return Cfg("City Photos", nameof(Tuning.washViewAhead), "Mirror forward distance", "m", 0.4f, 2f);
+        yield return Cfg("City Photos", nameof(Tuning.washPhotoSide), "Photo lateral offset", "m", -3f, -1f);
+        yield return Cfg("City Photos", nameof(Tuning.washPhotoBack), "Photo separation", "m", 3f, 5f);
+        yield return Cfg("City Photos", nameof(Tuning.washGlassWidth), "Comparison mirror width", "x", 3f, 4.4f);
+        yield return Cfg("City Photos", nameof(Tuning.washGlassHigh), "Comparison mirror height", "x", 1.8f, 3f);
+        yield return Cfg("City Photos", nameof(Tuning.waiterWidth), "Entrance mirror width", "x", 1f, 2f);
+        yield return Cfg("City Photos", nameof(Tuning.washAimHigh), "Reflection target height", "m", 0.7f, 1.8f);
+        yield return Cfg("City Photos", nameof(Tuning.washAimAhead), "Reflection target forward", "m", -0.4f, 1f);
+        yield return Cfg("City Photos", nameof(Tuning.washCameraLift), "Camera above comparison", "m", 0f, 2f);
+        yield return Cfg("City Photos", nameof(Tuning.washTurn), "Bike turn to mirror", "deg", 0f, 32f);
+        yield return Cfg("City Photos", nameof(Tuning.washNotice), "Surprise delay", "s", 1f, 2f);
+        yield return Cfg("City Photos", nameof(Tuning.washOpen), "Eye opening time", "s", 0.08f, 0.5f);
+        yield return Cfg("City Photos", nameof(Tuning.washBeat), "Cheer interval", "s", 0.3f, 1f);
+        yield return Cfg("City Photos", nameof(Tuning.washRock), "Happy sway", "deg", 0f, 8f);
+        yield return Cfg("City Photos", nameof(Tuning.washGiggle), "Surprise sound", "x", 0f, 1f);
+        yield return Cfg("City Photos", nameof(Tuning.washEyeTime), "Eye colour return", "s", 0.2f, 9f);
+        yield return Cfg("City Photos", nameof(Tuning.washEyeTint), "Iris after wash", "x", 0f, 1f);
+        yield return Cfg("City Photos", nameof(Tuning.champEyeTint), "Iris after champagne", "x", 0f, 1f);
         yield return Cfg("City Photos", nameof(Tuning.glassOn), "Live mirrors", "", 0f, 1f, whole: true);
         yield return Cfg("City Photos", nameof(Tuning.glassPixels), "Mirror width (px)", "", 128f, 768f, whole: true);
         yield return Cfg("City Photos", nameof(Tuning.glassRate), "Mirror rate limit (Hz)", "", 5f, 60f, whole: true);
@@ -63,6 +105,12 @@ public sealed partial class Fernlicht
         yield return Cfg("City Photos", nameof(Tuning.adStandX), "Roadside podium X", "", -12.4f, -10.6f);
         yield return Cfg("City Photos", nameof(Tuning.adStandZ), "Roadside podium Z", "", 24f, 25f);
         yield return Cfg("City Photos", nameof(Tuning.placeTime), "Delivery time (s)", "", .5f, 9f);
+        yield return Cfg("City Photos", nameof(Tuning.adWidth), "Ad face width", "m", 3, 5);
+        yield return Cfg("City Photos", nameof(Tuning.adHeight), "Ad centre height", "m", 4, 8);
+        yield return Cfg("City Photos", nameof(Tuning.adLight), "Ad brightness", "x", .65f, 2);
+        yield return Cfg("City Photos", nameof(Tuning.adSide), "Ad roadside offset", "m", 9, 12);
+        yield return Cfg("City Photos", nameof(Tuning.adStart), "First ad", "m", 40, 45);
+        yield return Cfg("City Photos", nameof(Tuning.adGap), "Ad spacing", "m", 18, 24);
         yield return Cfg("City Photos", nameof(Tuning.adCount), "Roadside ads", "", 0f, 6f, whole: true);
         yield return Cfg("City Photos", nameof(Tuning.photoReaction), "Time between remarks (s)", "", 2f, 30f);
         yield return Cfg("Sky Party", nameof(Tuning.skyClub), "Use large club deck", "", 0, 1, whole: true);

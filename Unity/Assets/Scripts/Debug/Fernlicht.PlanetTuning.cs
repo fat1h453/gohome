@@ -11,7 +11,7 @@ public sealed partial class Fernlicht
         public float eyeBlue = .95f;
         public float eyeGlow = .45f;
         public float eyeBlink = 4f; // s
-        public float washColour=.30f;
+        public float washColour=.5f;
         public float prestigeStep=.20f;
         public float ringStrength = 1f;
         public float dirtStrength = 1f;
@@ -26,8 +26,8 @@ public sealed partial class Fernlicht
         public float rideBarAngle = 26f;
         public float rideTurn = 1f;
         public float rideLag = 9f;
-        public float rideSeatUp = 0f;
-        public float friendSeatUp = 0f;
+        public float rideSeatUp = .075f;
+        public float friendSeatUp = .155f;
         public float rideHipUp = .1f; // Gesäß über dem Sitzpunkt (m)
 
         // 06 Motorklang

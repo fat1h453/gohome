@@ -18,6 +18,20 @@ public sealed partial class Fernlicht
         }
     }
 
+    MaterialPropertyBlock scrapEye;
+    MaterialPropertyBlock ScrapEyeBlock(string model)
+    {
+        if (ShapeOf(model) is not ("junkCar" or "towCar" or "beatCar" or "junkVan" or "beatVan" or "littleCar" or
+            "beatLittle" or "motorBike" or "bigRig" or "rideToy" or "junkPlane" or "craneBase" or "digBase")
+            && !model.EndsWith("NoHood",System.StringComparison.Ordinal)) return null;
+        if (scrapEye==null)
+        {
+            scrapEye=new MaterialPropertyBlock();
+            scrapEye.SetFloat("_ScrapEye",1);
+        }
+        return scrapEye;
+    }
+
     static LiveBody BodyOf(string model) =>
         model.EndsWith("NoHood", System.StringComparison.Ordinal) ? BodyOf(model[..^6]) : ShapeOf(model) switch
         {
@@ -161,7 +175,7 @@ public sealed partial class Fernlicht
                 high = Lerp(high, 18, snub);
             }
             parent = body * Matrix4x4.TRS(place, Quaternion.Euler(-high, side, 0), Vector3.one * eyes);
-            Put(plain ? "carEye~" : "carEye", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            Put(plain ? "carEye~" : "carEye", 0, 0, 0, 0, 0, 0, 1, 1, 1, true, ScrapEyeBlock(model));
             // Das Lid ist eine Kugelschale um den Augapfel und dreht sich um dessen Mitte, so stößt es nie an ihn. Traurige
             // Lider hängen außen, stolze sinken lässig. Geschlossen liegt die Kante weit unten.
             float slant = shape.eye.x == 0 ? 0 : s * (authority ? cfg.luxSlant+9 : lux ? cfg.luxSlant : Min(0, mood) * 20),

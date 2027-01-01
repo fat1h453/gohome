@@ -31,12 +31,13 @@ public sealed partial class Fernlicht
         // Halt und Schieben: Motorrad und Hüfte gehen zum Standfuß, weil die Beine kurz sind
         public float idleLean = 14; // Grad
         public float idleSlide = .07f; // m
-        public float idleToes = 28; // Zehenstand (Grad)
-        public float idleFootWide = .42f; // m neben der Mitte
+        public float stanceReach = 1.14f;
+        public float idleToes = 46; // Zehenstand (Grad)
+        public float idleFootWide = .37f; // m neben der Mitte
         public float idleFootFront = -.1f;
         public float pushRock = 7.5f; // Grad
         public float reverseSeat = .04f; // m, beim Rückwärtsschieben sitzt er höher
-        public float reverseLegs = .09f; // m, so viel weiter stehen die Füße neben dem Motorrad
+        public float reverseLegs = .04f; // m, so viel weiter stehen die Füße neben dem Motorrad
         public float reverseLook = 105; // Grad, Blick über die Schulter, minus = linke Schulter
         public float pushSlide = .06f;
         public float pushToes = 55; // beim Aufsetzen und Abstoßen weiter auf die Zehen (Grad)
@@ -97,6 +98,7 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.friendShin), "Inuit: lower legs", "°", -45, 60);
         yield return Cfg(page, nameof(Tuning.idleLean), "Standstill: bike leans to the foot", "°", 0, 25);
         yield return Cfg(page, nameof(Tuning.idleSlide), "Standstill: hip slides to the foot", "m", 0, .2f);
+        yield return Cfg(page, nameof(Tuning.stanceReach), "Ground contact reach", "x", 1, 1.25f);
         yield return Cfg(page, nameof(Tuning.idleToes), "Foot on its toes", "°", 0, 50);
         yield return Cfg(page, nameof(Tuning.idleFootWide), "Foot on the ground: sideways", "m", .2f, .7f);
         yield return Cfg(page, nameof(Tuning.idleFootFront), "Foot on the ground: ahead", "m", -.5f, .5f);

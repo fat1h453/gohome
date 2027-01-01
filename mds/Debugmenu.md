@@ -43,7 +43,7 @@ Die Liste am linken Rand zeigt 17 Überpunkte. Ein Überpunkt klappt mit A oder 
 | Figure | Figur, Fähigkeiten, Kampf, Gang, Gesten und Haltungen | Player, Character, Skills, Combat, Actions, Footwork, Gestures, Tool poses, Ruin poses, Head Landing, Traveler Outfit |
 | Items | Ausrüstung, Respawnkanister, Schilde, Atmungskanister, Kochtopf | Gear, Respawn Item, Troll / Shield, Turtle Shield, Turtle Spray, Jewel on Pack, Rope on Pack, Breathing Canisters, Cook Pot, Tools XYZ |
 | Motorcycle | Motorrad auf Schrottplatz und Highway, Fahrphysik, Sitzhaltung, Sitzhöhe je Zustand, Kamera | Yard Bike, Bike Physics, Rider Pose, Rider Height, Bike Camera |
-| City life | Hub, Flughafen, Orte, Tankstelle, Kinder, Fußball, Schleuse, Stadtbild, Klang, Radio, Luftverkehr | City Hub, City Airport, City Places, Fuel Station, City Kids, Kids Football, Scrap Lock, City Look, City Sounds, City Radio, City Air |
+| City life | Hub, Flughafen, Orte, Tankstelle, Kinder, Fußball, Schrottfahrzeugpresse, Stadtbild, Klang, Radio, Luftverkehr | City Hub, City Airport, City Places, Fuel Station, City Kids, Kids Football, City Look, City Sounds, City Radio, City Air |
 | Vehicles and city | Highway und Stadt, Bremsen, lebende Autos, ihr Alltag, Luxusfahrzeuge | Highway, Hard Braking, Living Cars, Car Life, Snobs, Rich and Poor, Motor poses |
 | Scrapyard | Schrottplatz mit Zaun, Dampf und Regen, Kran, Haken, Reifenplanet | Car Planet, Scrapyard, Yard Fence, Yard Scrap, Yard Steam, Yard Wake, Yard Play, Crane Rescue, Tow Hook, Tyre Planet |
 | Camera | Spielkamera und Einstellungen der Szenen | Camera, Cinema, Cam Strike, Cam Rescue, Cam Slide, Cam Radio, Cam Jewel, Cam Spell, Cam Flight, Cam Planet |
@@ -705,7 +705,7 @@ Verrostetes Motorrad auf dem Schrottplatz: Startversuche, Teamwork mit dem Inuit
 | Jump onto seat within | 0,8 bis 4 m | 1,8 |
 | Seat height | 0,3 bis 1,6 m | 0,955 |
 | Seated figure drops by | 0 bis 1,5 m | 0,9 |
-| Seat: traveler | -1 bis 1 m | -0,22 |
+| Seat: traveler | -1 bis 1 m | -0,14 |
 | Seat: Inuit | -1,2 bis 0,5 m | -0,94 |
 | Inuit jumps on after | 0 bis 3 s | 0,6 |
 | One hood flies | 0,2 bis 3 s | 0,8 |
@@ -782,8 +782,8 @@ Verrostetes Motorrad auf dem Schrottplatz: Startversuche, Teamwork mit dem Inuit
 | Riders steer along | 0 bis 2 × | 1 |
 | Riders follow the lean | 2 bis 30 1/s | 9 |
 | Rider hip above the seat | -0,2 bis 0,35 m | 0,1 |
-| Rider seat offset | -,2 bis 0,3 m | 0 |
-| Passenger seat offset | -,2 bis 0,3 m | 0 |
+| Rider seat offset | -0,2 bis 0,3 m | 0,075 |
+| Passenger seat offset | -0,2 bis 0,3 m | 0,155 |
 | Engine: base pitch | 0,3 bis 1,5 × | 0,75 |
 | Engine: pitch range | 0 bis 2 × | 0,9 |
 | Engine: fade in | 0,02 bis 2 s | 0,15 |
@@ -834,13 +834,14 @@ Haltung und Neigen von Figur und Inuit auf dem Motorrad. Knöpfe zum Festhalten:
 | Inuit: legs apart, thighs, lower legs | Beinhaltung des Inuit | 0,1 bis 0,45 m / -90 bis 0° / -45 bis 60° | 0,27 / -55 / 10 |
 | Standstill: bike leans to the foot | Im Stand kippt das Motorrad zum linken Fuß | 0 bis 25° | 14 |
 | Standstill: hip slides to the foot | Hüfte rutscht auf der Bank mit | 0 bis 0,2 m | 0,07 |
-| Foot on its toes | Zehenstand des Standfußes | 0 bis 50° | 28 |
-| Foot on the ground: sideways, ahead | Platz des Standfußes | 0,2 bis 0,7 / -0,5 bis 0,5 m | 0,42 / -0,1 |
+| Ground contact reach | Maximale Beinlänge beim Abstützen und Schieben relativ zur Ruhelänge | 1 bis 1,25 x | 1,14 |
+| Foot on its toes | Zehenstand des Standfußes | 0 bis 50° | 46 |
+| Foot on the ground: sideways, ahead | Platz des Standfußes | 0,2 bis 0,7 / -0,5 bis 0,5 m | 0,37 / -0,1 |
 | Push: bike rocks to the foot | Wiegen beim Schieben, bei reduzierter Bewegung halb | 0 bis 20° | 7,5 |
 | Push: hip slides to the foot | Hüfte rutscht zum Standfuß | 0 bis 0,2 m | 0,06 |
 | Push: toes at the ends of a step | Zehenstand beim Aufsetzen und Abstoßen | 0 bis 80° | 55 |
 | Reverse: seat height | Beim Rückwärtsschieben sitzt er höher | -0,1 bis 0,2 m | 0,04 |
-| Reverse: legs apart | Füße weiter neben dem Motorrad | 0 bis 0,3 m | 0,09 |
+| Reverse: legs apart | Füße weiter neben dem Motorrad | 0 bis 0,3 m | 0,04 |
 | Reverse: look over the shoulder | Blick nach hinten, minus = linke Schulter | -130 bis 130° | 105 |
 
 ### Rider Height
@@ -1089,21 +1090,6 @@ Drei gegen drei am Autokino. Knöpfe: Tor für Rot oder Blau, Anstoß, neues Spi
 | Kicks, whistle and cheers: volume | Lautstärke | 0 bis 1,5 x | 0,6 |
 | How often: cars watch the match | Ziel Zuschauer | 0 bis 3 | 1 |
 | Watching for | Aufenthalt | 4 bis 60 s | 18 |
-
-### Scrap Lock
-
-Schleuse mit Fließband gegenüber der Arenastraße. Texte: `lock.0` bis `lock.4`, Schild `sign.lock`.
-
-| Regler | Beschreibung | Bereich | Vorgabe |
-|---|---|---|---|
-| Pumps up a container every | Pumptakt. Nie kürzer, als das Band zum Freiräumen braucht | 3,5 bis 25 s | 7 |
-| Conveyor speed | Bandtempo | 0,1 bis 1,5 m/s | 0,45 |
-| Wrecks: twitching | Zuckstärke, bei reduzierter Bewegung ein Viertel | 0 bis 3 x | 1 |
-| Wrecks: call every | Abstand der Rufe | 2 bis 60 s | 7 |
-| Wrecks: heard within | Hörweite | 5 bis 80 m | 26 |
-| Wrecks: volume | Lautstärke der Rufe | 0 bis 1,5 x | 0,5 |
-| Wrecks: show what they say | Rufe auch als Text, bis 16 m | 0 bis 1 | 1 |
-| Pump and doors: volume | Kolben, Türen, Anschlag | 0 bis 1,5 x | 0,5 |
 
 ### City Look
 
@@ -5399,7 +5385,7 @@ Intro Flight startet den Vorspann auch aus dem laufenden Spiel. Story shortcuts 
 
 ## KI-PLAN 08 und 09 · Vehicles and city
 
-- **City Photos** steuert die sechs Standspiegel und den ovalen Handspiegel. Breite in Pixeln, Bildrate (60 aktualisiert mit jedem Bild), Reichweite, Helligkeit und Schalter. Der Foto-Bot hat eigene Regler für Anflug, Blitz und Auslöseton. Auf derselben Seite stehen Vergleichswinkel, Bildgröße, Podestlage, Anzahl der Bildpaare inklusive eigenem Bild, Lieferzeit, Reklame und Reaktionsabstand.
+- **City Photos** steuert die sechs Standspiegel und den rechteckigen Handspiegel mit abgerundeten Ecken. Breite in Pixeln, Bildrate (60 aktualisiert mit jedem Bild), Reichweite, Helligkeit und Schalter. Der Foto-Bot hat eigene Regler für Anflug, Blitz und Auslöseton. Auf derselben Seite stehen Vergleichswinkel, Bildgröße, Podestlage, Anzahl der Bildpaare inklusive eigenem Bild, Lieferzeit, Reklame und Reaktionsabstand.
 - **Highway** enthält weiterhin den Kameraabstand und die Zeit bis zum Jubel. Der Vergleich bleibt bis zum erneuten Gasgeben aktiv.
 - **Sky Party** enthält die Anzahl der vier Gästegruppen, Musiklautstärke, BPM, Lichttempo und zwei Farbtöne (0 bis 1), Wellen, Blickdistanz, Verzögerung, Spottanteil und Lachen. Schaumanzahl, Sprühzeit, Korkenhöhe, Knall, Zischen, Schluck, Trink- und Wischerzeit steuern die Übergabe.
 - **Texts** führt die englischen Hinweise, Bildtitel und Kommentare unter „Skyline“. Leere Einträge verändern die Steuerung nicht.
@@ -5410,7 +5396,7 @@ Mit P das Debugmenü öffnen. Die Bezeichnungen entsprechen den englischen Regle
 
 | Seite | Einstellung | Vorgabe und Wirkung |
 |---|---|---|
-| Yard Bike | Bike colour after wash | 0,30 für die türkisfarbene Verkleidung |
+| Yard Bike | Bike colour after wash | 0,50 für die türkisfarbene Verkleidung |
 | Yard Bike | Extra colour per story milestone | Je 0,20 zusätzlich beim ersten Aufstieg und nach der Übergabe mit anschließender Feier. Beide Stufen sind einmalig. |
 | Yard Play | City rain on motorcycle | An. Bei ausgeschaltetem Hauptregen bleibt der lokale Regen aus. |
 | Bike Camera | Look around with stick and mouse | An. Bei alten Einstellungen gegebenenfalls einschalten. |
@@ -5471,7 +5457,45 @@ Vom Hub nach links, vor der Wache springen und in der mintfarbenen Box halten. N
 
 P → Palace steuert Podestdauer und Kamera, Jubel, Waschzeit, Wasser, Funkeln, Blickweite, Herzgröße, Herztempo, Reaktionszeit, Wachen, Tor, Wheelie, Abwurf, Landung, Posen, Blitz und Fotografen. Der globale Blitzschalter bleibt wirksam.
 
-Nach der ersten gewonnenen Fahrt folgt die Ehrung. Interaktion überspringt sie ab einer halben Sekunde. Nach der Wäsche führt der Rückweg aus der Arena geradeaus vom Hub zur Krone. Die Wachen lassen nur das Bike in den Hof. Char und Inuit bleiben vor dem Tor. Am kleinen leuchtenden Speicherterminal links vom Tor speichert die Interaktion manuell. Das Herz bestätigt. Der Spielstand setzt beide vor den Hof, das Bike ist beim Präsidenten.
+Nach der ersten gewonnenen Fahrt folgt die Ehrung. Interaktion überspringt sie ab einer halben Sekunde. Nach der Wäsche führt der Rückweg aus der Arena geradeaus vom Hub zur Krone. Die Wachen lassen nur das Bike in den Hof. Char und Inuit bleiben vor dem Tor. Am kleinen leuchtenden Speicherterminal links vom Tor speichert die Interaktion manuell. Der Spielstand setzt beide vor den Hof, das Bike ist beim Präsidenten.
 
-Das reguläre HUD verwendet Bildzeichen. Sonnen zählen die Startsignale, Flaggen und Kronen zeigen die Runden. Spielertexte bleiben intern für ältere Abläufe und den Debug-Editor erhalten. Technische Menüs, Figureneditor und Endbildschirm nutzen weiterhin Schrift.
-Vor dem Figureneditor bleiben Entwickler-Vorspann und Hinweis zum fehlenden Autosave als Text sichtbar. Die Bildzeichen gelten für das anschließende Spiel.
+Kompass und Tag-/Nacht-Anzeige behalten die ursprüngliche Darstellung. Die Startampel an der Strecke gibt das Startsignal. Es gibt keine zusätzlichen Wetter-, Buff-, Runden- oder Hinweiszeichen im HUD. Entwickler-Vorspann und Hinweis zum fehlenden Autosave bleiben als Text erhalten.
+
+## Car City · Vergleich, Sitzposition und Schrottplatz
+
+**Yard Bike** legt die Grundstellung auf der Bank fest. **Rider Height** ergänzt die Werte für Char und Inuit separat für Fahrt, Sitzen, Halt, beide Kurvenrichtungen, Schieben, Bremsen und Sprung. **Rider Pose** regelt die Fußstellung und die Reichweite beim Abstützen.
+
+**City Photos** steuert Bild, Handspiegel und Reaktion unabhängig von den sechs Stadtspiegeln. Die Höhen beziehen sich auf den Boden, die Position des Fotos auf den Handspiegel. Der Gelenkpunkt bleibt in der Hand des Pagen. Für den Jubel gelten zusätzlich die vorhandenen Regler Delay before cheering, Joy hops und Cheer volume. Die Räder bleiben am Boden. Reduzierte Bewegung dämpft das Wippen.
+
+| Regler | Bereich | Vorgabe |
+|---|---|---|
+| Comparison height | 2,4 bis 4 m | 3,1 |
+| Mirror lateral position | -3,6 bis -2,3 m | -2,75 |
+| Mirror forward distance | 0,4 bis 2 m | 1,3 |
+| Photo lateral offset | -3 bis -1 m | -1,95 |
+| Photo separation | 3 bis 5 m | 3,7 |
+| Comparison mirror width | 3 bis 4,4 x | 3,85 |
+| Comparison mirror height | 1,8 bis 3 x | 2,5 |
+| Entrance mirror width | 1 bis 2 x | 1,48 |
+| Reflection target height | 0,7 bis 1,8 m | 1,2 |
+| Reflection target forward | -0,4 bis 1 m | 0,45 |
+| Camera above comparison | 0 bis 2 m | 1,25 |
+| Bike turn to mirror | 0 bis 32 deg | 23 |
+| Surprise delay | 1 bis 2 s | 1,32 |
+| Eye opening time | 0,08 bis 0,5 s | 0,16 |
+| Cheer interval | 0,3 bis 1 s | 0,55 |
+| Happy sway | 0 bis 8 deg | 5 |
+| Surprise sound | 0 bis 1 x | 0,6 |
+| Eye colour return | 0,2 bis 9 s | 3 |
+| Iris after wash | 0 bis 1 x | 0,42 |
+| Iris after champagne | 0 bis 1 x | 0,75 |
+| Ad face width | 3 bis 5 m | 4,4 |
+| Ad centre height | 4 bis 8 m | 5,1 |
+| Ad brightness | 0,65 bis 2 x | 1,35 |
+| Ad roadside offset | 9 bis 12 m | 10 |
+| First ad | 40 bis 45 m | 42 |
+| Ad spacing | 18 bis 24 m | 22 |
+
+Schrottfahrzeuge haben graue Augen. Die Iris des Bikes und ihr Leuchten folgen der Sauberkeit. Nach der Wäsche baut sich die Farbe über Eye colour return auf. Iris after wash und Iris after champagne bestimmen die Zwischenstufen. Bei voller Sauberkeit gilt die RGB-Farbe aus Yard Bike. Das rechte Bild zeigt den gewaschenen Zustand. An jedem Werbeturm wiederholen vier Seiten denselben Vergleich ohne Schrift.
+
+**City Look** steuert die Presse in der Ostnische gegenüber der Arenastraße. Press east stellt die Querposition von 50 bis 54 m ein, Vorgabe 51,5 m. Press north verschiebt die Anlage zwischen 94,5 und 96 m, Vorgabe 95 m. Press scale reicht von 0,35 bis 0,47, Vorgabe 0,46. Scrap press cycle bleibt bei 16 s. Förderband, Kollision, Geräusche und Abholung folgen der Anlage.

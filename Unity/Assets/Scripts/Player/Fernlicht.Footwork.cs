@@ -13,6 +13,7 @@ public sealed partial class Fernlicht
 {
     class Foot
     {
+        public float seatReach = 1;
         public readonly int side; // 1 = rechts, -1 = links
         public Vector3 at; // Punkt am Boden unter dem Knöchel, in der Welt
         public float yaw; // Richtung der Zehen
@@ -738,19 +739,20 @@ public sealed partial class Fernlicht
     {
         float heading = bodyFace + hipTurn.at;
         Root(foot.hip.x, foot.hip.y, foot.hip.z, heading, 0, 0, 1);
-        Part(ThighModels[look], 0, 0, 0, foot.thigh, foot.spread);
-        Vector3 knee = Bone(ThighLength, foot.thigh, foot.spread);
+        float reach = Mounted && renderingPlayer ? foot.seatReach : 1;
+        Put(ThighModels[look], 0, 0, 0, 0, foot.thigh, foot.spread, 1, reach, 1, true);
+        Vector3 knee = Bone(ThighLength*reach, foot.thigh, foot.spread);
         // Die Sprungstiefel ersetzen die alten Schuhe ganz: Ihr Schaft folgt dem Schienbein, der Schuh dem Fuß
         bool jumpers = WearingBoots;
-        Part(
+        Put(
             (jumpers ? BareShinModels : ShinModels)[look],
             knee.x,
             knee.y,
-            knee.z,
+            knee.z, 0,
             foot.shin,
-            foot.spread
+            foot.spread, 1, reach, 1, true
         );
-        Vector3 ankle = knee + Bone(ShinLength, foot.shin, foot.spread);
+        Vector3 ankle = knee + Bone(ShinLength*reach, foot.shin, foot.spread);
         if (jumpers)
         {
             DrawBoot(

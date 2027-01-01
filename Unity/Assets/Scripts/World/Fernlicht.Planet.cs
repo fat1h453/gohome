@@ -24,7 +24,7 @@ public sealed partial class Fernlicht
             var axle = new Vector3(0, .345f, .8f);
             Vector3 axis = (new Vector3(0, 1.22f, .48f) - axle).normalized;
             return Matrix4x4.Translate(axle)
-                * Matrix4x4.Rotate(Quaternion.AngleAxis(bikeSteerNow * cfg.rideBarAngle, axis))
+                * Matrix4x4.Rotate(Quaternion.AngleAxis(bikeSteerNow * cfg.rideBarAngle - (showClock>=0 ? cfg.washTurn*GlassAttention : 0), axis))
                 * Matrix4x4.Translate(-axle);
         }
     }
@@ -32,19 +32,18 @@ public sealed partial class Fernlicht
     /// <summary>Iris und Ringkratzer bekommen ihre Farbe je Zeichenaufruf.</summary>
     MaterialPropertyBlock PlanetBlock(string id)
     {
-        if (id is "bikeBody" or "bikeBody~" or "bikeSteer")
+        if (id is "bikeBody" or "bikeBody~" or "bikeSteer" or "bikeLid")
         {
             lacquerBlock ??= new MaterialPropertyBlock();
             lacquerBlock.SetFloat("_BikeFinish",BikeColour);
             return lacquerBlock;
         }
-        if (id == "bikeIris")
         if (id is "partyTilesA" or "partyTilesB")
             return TileBlock(id == "partyTilesB");
         if (id is "bikeIris" or "bikeIrisWide")
         {
             irisBlock ??= new MaterialPropertyBlock();
-            irisBlock.SetColor("_CharacterTint", new Color(cfg.eyeRed, cfg.eyeGreen, cfg.eyeBlue));
+            irisBlock.SetColor("_CharacterTint", BikeEyeTint);
             return irisBlock;
         }
         if (!id.StartsWith("bikeRing", StringComparison.Ordinal))
@@ -124,7 +123,7 @@ public sealed partial class Fernlicht
         Dirt("bikeDirtWheel", rear);
 
         // Ein Auge: folgt dem Blickziel, blinzelt, vor der Wäsche trüb gesenkt
-        float shock = BikeShock; // beim Streicheln reißt es das Auge auf
+        float shock = Max(BikeShock, WashAmazement);
         float eyes = .95f * Lerp(cfg.carEyes, cfg.petEyes, shock),
             every = Max(1, cfg.eyeBlink),
             beat = Mathf.Repeat(clock, every),
@@ -133,11 +132,11 @@ public sealed partial class Fernlicht
             aim = steer.inverse.MultiplyPoint3x4(look) - place;
         float side = Mathf.Clamp(Mathf.Atan2(aim.x, Max(.1f, aim.z)) * Mathf.Rad2Deg, -34, 34),
             high = Mathf.Clamp(Mathf.Atan2(aim.y, Max(.4f, Dist(aim.x, aim.z))) * Mathf.Rad2Deg, -22, 26);
-        if(Mounted && bike==Bike.City && mirrorWeight>0)
+        if(Mounted && bike==Bike.City && GlassAttention>0)
         {
-            Vector3 local=steer.inverse.MultiplyPoint3x4(mirrorFixation)-place;
-            side=Lerp(side,Mathf.Clamp(Atan2(local.x,local.z)*Mathf.Rad2Deg,-82,82),mirrorWeight);
-            high=Lerp(high,Mathf.Clamp(Atan2(local.y,Dist(local.x,local.z))*Mathf.Rad2Deg,-48,48),mirrorWeight);
+            Vector3 local=steer.inverse.MultiplyPoint3x4(GlassTarget)-place;
+            side=Lerp(side,Mathf.Clamp(Atan2(local.x,local.z)*Mathf.Rad2Deg,-82,82),GlassAttention);
+            high=Lerp(high,Mathf.Clamp(Atan2(local.y,Dist(local.x,local.z))*Mathf.Rad2Deg,-48,48),GlassAttention);
         }
         Matrix4x4 ball = steer * Matrix4x4.TRS(place, Quaternion.Euler(-high, side, 0), Vector3.one * eyes);
         Piece(shock > 0 ? "bikeEyeWide" : "bikeEyeball", ball);
@@ -148,7 +147,7 @@ public sealed partial class Fernlicht
             steer.MultiplyPoint3x4(place + Vector3.forward * (.16f * eyes)),
             .4f * size,
             cfg.eyeGlow * (1 - blink),
-            new Color(cfg.eyeRed, cfg.eyeGreen, cfg.eyeBlue)
+            BikeEyeTint
         );
     }
 

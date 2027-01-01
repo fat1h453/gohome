@@ -111,6 +111,13 @@ public sealed partial class Fernlicht
             }
             return new Vector3(cfg.bikeSpotX + a * scale, spot.y, CityZ + c * scale);
         }
+        if (Posted)
+            for(int i=0;i<Whole(cfg.adCount);i++)
+            {
+                Vector2 site=AdSite(i);
+                float radius=spot.y/scale>=cfg.adHeight-.23f*cfg.adWidth ? .54f*cfg.adWidth : .87f;
+                PushOut(ref a,ref c,site.x,site.y,radius+round,radius+round);
+            }
         PushOut(ref a,ref c,cfg.adStandX,cfg.adStandZ,.55f+round,3.85f+round);
         foreach (Vector4 box in CitySolids)
             PushOut(ref a, ref c, box.x, box.y, box.z + round, box.w + round);

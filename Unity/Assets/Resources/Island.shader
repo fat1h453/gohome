@@ -2,6 +2,7 @@ Shader "Fernlicht/Atmosphere" {
  Properties {
   _OrbitAtlas ("Earth", 2D) = "white" {}
   _AtlasControl ("Detail", Vector) = (0,0,0,0)
+  _ScrapEye ("Scrap eye",Float) = 0
   _BikeFinish ("Bike paint",Float) = -1
   _TravellerWet ("Local rain", Float) = 0
   _Sun ("Shadow", 2D) = "black" {}
@@ -75,7 +76,7 @@ Shader "Fernlicht/Atmosphere" {
    float3 cloudTone(float3 mist){return lerp(lerp(mist*float3(.24,.34,.57)*_NightLight,mist,_Daylight),float3(.70,.76,.84),smoothstep(.25,.95,_CloudBank));}
    sampler2D _OrbitAtlas;
    float4 _AtlasControl;
-   float _StarDensity, _OrbitSeed, _TravellerWet, _BikeFinish;
+   float _StarDensity, _OrbitSeed, _TravellerWet, _BikeFinish, _ScrapEye;
    float _Space, _SpaceStars; // Vorspann: Anteil Weltraum im Himmel, siehe Rendering/Fernlicht.SpaceFlight.cs
 #ifdef FERN_LITE
  #define LIGHTS 4
@@ -367,12 +368,15 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
   c+=float3(.085,.084,.144)*edgeLight*(.38+.62*sun);
   float unlit=clamp(1.0-dep/10.0,0.0,1.0);
   c+=col*.196*unlit;
+  if(_ScrapEye>.5) c=dot(c,float3(.2126,.7152,.0722)).xxx;
   if(_BikeFinish>=0.0){
    // Türkis lackierte Verkleidung. Leder, Reifen und verchromte Teile behalten ihre Materialfarbe.
-   float paintMask=smoothstep(.055,.185,min(col.g,col.b)-col.r);
+   float petrol=smoothstep(.025,.135,min(col.g,col.b)-col.r);
+   float rust=smoothstep(.06,.18,col.r-col.g)*smoothstep(.018,.06,col.g-col.b);
+   float paintMask=max(petrol,rust);
    float lum=dot(c,float3(.2126,.7152,.0722));
    float3 oldPaint=lerp(lum*float3(.88,.96,1.0),c,.18);
-   float3 enamel=c*float3(.56,1.48,1.67)+float3(.07,.34,.41)*edgeLight;
+   float3 enamel=float3(.10,.82,.88)*(.37+lum*1.6)+float3(.07,.34,.41)*edgeLight;
    float gloss=pow(saturate(dot(reflect(dir,norm),lightDir)),26.0);
    enamel+=float3(.94,.88,.69)*(.75*gloss+.07*edgeLight);
    c=lerp(c,lerp(oldPaint,enamel,_BikeFinish),paintMask);

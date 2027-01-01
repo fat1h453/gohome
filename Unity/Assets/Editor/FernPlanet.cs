@@ -20,6 +20,37 @@ public static partial class FernHolo
         Set("mountClock", 99f);
     }
 
+    public static void MirrorCheck() => Play(() =>
+    {
+        HubStart();
+        Set("bikeWashed",false);
+        Place("City",-18,24,0,0);
+        Ride(1,0,6);
+        Render("wash_before");
+        Expect((float)Prop("EyeStage")==0 && (float)Prop("DirtLeft")>.99f,"Vorher farblos und schmutzig");
+        Ride(1,0,(float)Of(Get("cfg"),"washTime")+1);
+        Render("wash_after");
+        Expect((float)Prop("DirtLeft")<.5f && (float)Prop("BikeColour")>0,"Nachher mit gewaschenem Lack");
+        float tint=(float)Prop("EyeStage");
+        Ride(0,0,1.8f);
+        Render("wash_seen");
+        Render("wash_focus");
+        Expect((float)Prop("EyeStage")>tint,"Augenfarbe kehrt zurück");
+        Expect((float)Prop("GlassAttention")>.99f && (float)Prop("WashAmazement")>.99f,"Spiegelblick und Staunen");
+        Ride(0,0,2.38f);
+        Render("wash_joy");
+        Expect(Mathf.Abs((float)Prop("WashWiggle"))>.1f,"Freude auf der Sitzbank");
+        Ride(1,0,.2f);
+        Ride(0,0,(float)Of(Get("cfg"),"placeTime")+.3f);
+        Expect((bool)Prop("Posted"),"Fotopaar ausgestellt");
+        for (int face=0;face<4;face++)
+        {
+            Vector3 centre=CityAt(10,42,5.1f);
+            LookFrom(centre+Quaternion.Euler(0,90*face+24,0)*new Vector3(0,-1,-9),centre);
+            Render("ad_"+face);
+        }
+    });
+
     public static void Plan89() =>
         Play(() =>
         {

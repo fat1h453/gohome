@@ -7,6 +7,10 @@ public sealed partial class Fernlicht
 {
     const string PaintKey="fernlicht.bikeFinishStage";
     int bikeFinishStage;
+    float eyeRecovery=1;
+    float EyeStage => !bikeWashed ? 0 : Smooth01(eyeRecovery) * CleanScale(
+        dirtClean<0 ? bikeClean : dirtClean,0,cfg.washEyeTint,cfg.champEyeTint,1);
+    Color BikeEyeTint => Color.Lerp(Color.gray,new Color(cfg.eyeRed,cfg.eyeGreen,cfg.eyeBlue),EyeStage);
     float BikeColour=>bikeWashed?Sat(cfg.washColour+cfg.prestigeStep*bikeFinishStage):0;
     const string WashedKey = "fernlicht.bikeWashed",
         BarrierKey = "fernlicht.barrierBroken",
@@ -76,6 +80,7 @@ public sealed partial class Fernlicht
         girlMet = resume && PlayerPrefs.GetInt(GirlKey) == 1;
         bikeClean = !resume ? 0 : PlayerPrefs.HasKey(BikeCleanKey) ? Sat(PlayerPrefs.GetFloat(BikeCleanKey)) : bikeWashed ? cfg.champClean : 0;
         dirtClean = -1;
+        eyeRecovery = 1;
         bikePride = -1;
         CalmPlanet();
     }
@@ -145,6 +150,7 @@ public sealed partial class Fernlicht
         lookTurn = Lerp(lookTurn, orbitYaw, Ease(16, dt));
         lookLift = Lerp(lookLift, orbitPitch, Ease(16, dt));
         TickRideGaze(dt);
+        if (bikeWashed) eyeRecovery=Min(1,eyeRecovery+dt/Max(.1f,cfg.washEyeTime));
         dirtClean = dirtClean < 0 ? bikeClean : Mathf.MoveTowards(dirtClean, bikeClean, dt * .35f);
         TickRiderPose(dt);
         jumpCool -= dt;
@@ -242,6 +248,21 @@ public sealed partial class Fernlicht
         }
     }
 
+    float WashBeat => Max(.1f,cfg.washBeat);
+    float WashCheerAt => Max(cfg.washNotice+cfg.washOpen+.35f,cfg.mirrorTime);
+    float WashAmazement => showClock<0 ? 0 : Smooth01(Sat((showClock-cfg.washNotice)/Max(.01f,cfg.washOpen))) *
+        (1-Smooth01(Sat((showClock-WashCheerAt-.28f)/.5f)));
+    float WashWiggle
+    {
+        get
+        {
+            float t=showClock-WashCheerAt;
+            if(t<0 || t>=Whole(cfg.joyHops)*WashBeat) return 0;
+            float phase=Mathf.Repeat(t/WashBeat,1)*Mathf.PI;
+            return cfg.washRock*(mild ? .22f : 1f)*Sin(2*phase)*Sin(phase);
+        }
+    }
+
     void TickWash(Vector2 me, float dt)
     {
         if (Album && showClock<0) printAge += dt;
@@ -260,7 +281,8 @@ public sealed partial class Fernlicht
             Vector3 outside = WashOutside;
             bikeAt = Vector3.MoveTowards(bikeAt, outside, 8 * dt);
             bikeTurn = Mathf.MoveTowardsAngle(bikeTurn, 0, 120 * dt);
-            float joyAt = cfg.mirrorTime;
+            float joyAt = WashCheerAt;
+            if (before < cfg.washNotice && showClock >= cfg.washNotice) BikeSound("carGiggle", cfg.washGiggle*cfg.joyVolume);
             // Er sieht sich und dankt. Springen lernt er erst auf der Party
             if (before < joyAt * .55f && showClock >= joyAt * .55f)
                 Remark("bike.thanks1", 3);
@@ -269,7 +291,7 @@ public sealed partial class Fernlicht
                 Remark("bike.thanks2", 3);
             }
             int hops = Whole(cfg.joyHops);
-            float beat = .55f;
+            float beat = WashBeat;
             for (int i = 0; i < hops; i++)
                 if (before < joyAt + i * beat && showClock >= joyAt + i * beat)
                     BikeSound("cheer", cfg.joyVolume);
@@ -314,6 +336,8 @@ public sealed partial class Fernlicht
         bikeFinishStage=0;
         bikeWashed = true;
         bikeClean = Max(bikeClean, cfg.washClean);
+        dirtClean = bikeClean; // Der Foto-Bot nimmt schon im nächsten Bild auf.
+        eyeRecovery = 0;
         showClock = 0;
         washClock = 0;
         bikeSpeed = 0;

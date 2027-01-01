@@ -1019,3 +1019,10 @@ FernHolo.ArenaCheck in Unity bestanden. Einlass, Startbox, Frühstart, Signal, S
 - Sichtkontrolle bei 1280 × 800 an Start, Podest und Hof. Podest zur Bahnmitte versetzt, Krone nach vorn, Gäste weiter auseinander. Rennbegrenzung und Fahrzeugkontakt nutzen die spielinterne Kollision. Vorplatz mit begrenzter Gehfläche und Kollision für Speicherterminal und Alltagsverkehr.
 - Offen bleiben durchgehende Controllerfahrt, Steam Deck mit 60 FPS, Tonabnahme, vollständige Prüfung aller Kamera- und Kollisionslagen sowie der älteren Kapitel auf eingebettete Schrift und kantige Modelle. Das Skript Tools/build_arena.js erzeugt die neuen Zusatzmodelle.
 Win64 unter Game-Build aktualisiert. 141 Dateien per SHA-256 mit dem Build verglichen. Kurzer stummer Start im Batchmodus ohne protokollierte Ausnahme.
+
+## Intro, Waschstraße und Sitzbank · 01.01.2027
+
+- Der Biomplanet hat eine feste Position. Der abgerissene rechte Arm behält die Brandspuren und den beweglichen Daumen. Kompass und Tageszeit sind wieder im ursprünglichen HUD. Zusätzliche Symbole sind entfernt.
+- Die Presse ersetzt Car Renewal in der Ostnische. FernHolo.PressCheck prüft Kollision und Zufahrt und zeichnet vier Phasen.
+- Das Nachher-Foto übernimmt sofort den neuen Schmutzstand. Die Iris gewinnt erst mit der Sauberkeit Farbe. Die Werbetürme zeigen auf jeder Seite links vorher und rechts nachher. FernHolo.MirrorCheck prüft Blick, Staunen, Bewegung und Farbrückkehr.
+- FernHolo.Heights hat nach Anpassung der Sitzbank beide Bodenkontakte und die Übergänge bestanden. FernGear.CheckCapsuleAlone meldete 457 erfolgreiche Prüfungen. FernTerminal.CheckAlone bestand auch die Platzierungsprüfung über 24 Welten.

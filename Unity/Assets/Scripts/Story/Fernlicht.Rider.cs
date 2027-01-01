@@ -42,7 +42,7 @@ public sealed partial class Fernlicht
             return Matrix4x4.Translate(CarFloor + bikeAt + Vector3.up * (hit - bikeSag + JoyLift))
                 * Matrix4x4.Rotate(Quaternion.Euler(-(bikePitch + bikeDip + jolt), BikeYaw + jolt, 0))
                 * Matrix4x4.Translate(Vector3.up * pivot)
-                * Matrix4x4.Rotate(Quaternion.Euler(0, 0, -bikeLean - BikeProp))
+                * Matrix4x4.Rotate(Quaternion.Euler(0, 0, -bikeLean - BikeProp + WashWiggle))
                 * Matrix4x4.Translate(Vector3.down * pivot)
                 * Matrix4x4.Scale(new Vector3(size, size * (1 + .02f * breath), size));
         }
@@ -256,8 +256,12 @@ public sealed partial class Fernlicht
             float dx = reachTo.x * Cos(heading) - reachTo.z * Sin(heading),
                 dz = reachTo.x * Sin(heading) + reachTo.z * Cos(heading),
                 dy = reachTo.y / Max(.2f, cfg.rideKnee);
-            leg.spread = Mathf.Asin(Mathf.Clamp(dx / (ThighLength + ShinLength), -.7f, .7f));
-            float shrink = Cos(leg.spread),
+            // Nur beim Bodenkontakt den fehlenden Weg auf beide Beinsegmente verteilen.
+            float planted = Max(push, leg.side<0 ? idle : 0)*mounted;
+            float needed = new Vector3(dx,dy,dz).magnitude / ((ThighLength+ShinLength)*.998f);
+            leg.seatReach=Lerp(1,Mathf.Clamp(needed,1,cfg.stanceReach),planted);
+            leg.spread = Mathf.Asin(Mathf.Clamp(dx / ((ThighLength + ShinLength)*leg.seatReach), -.7f, .7f));
+            float shrink = Cos(leg.spread)*leg.seatReach,
                 upper = ThighLength * shrink,
                 lower = ShinLength * shrink,
                 reach = Mathf.Clamp(Dist(dy, dz), .28f, (upper + lower) * .998f),
