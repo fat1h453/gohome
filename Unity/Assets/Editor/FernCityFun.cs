@@ -4,7 +4,7 @@ using UnityEngine;
 using Debug = UnityEngine.Debug;
 
 /// <summary>
-/// Stadtleben (KI-Plan 06): Orte mit Gästen, Tankwart, Schleuse, Brunnen, Kinder und Fußball.
+/// Stadtleben (KI-Plan 06): Orte mit Gästen, Tankwart, Presse, Brunnen, Kinder und Fußball.
 /// Aufruf über -executeMethod FernHolo.CityPlaces, .Football oder .CityWatch (ohne -quit), Bilder nach FERN_OUT.
 /// </summary>
 public static partial class FernHolo
@@ -25,7 +25,7 @@ public static partial class FernHolo
         {
             Set("clock", (float)Get("clock") + 1f / 30);
             Call("TickErrands", 1f / 30);
-            Call("TickScrapLock", me, 1f / 30);
+            Call("TickMill", 1f / 30);
             Call("TickFootball", 1f / 30);
             Call("TickWell", me, 1f / 30);
             for (int p = 0; p < (int)Prop("ParadeCount"); p++)
@@ -34,6 +34,19 @@ public static partial class FernHolo
                 return;
         }
     }
+
+    public static void PressCheck() => Play(() =>
+    {
+        HubStart();
+        Place("City", 46, 96, 90, 0);
+        Expect(!FreeSpot(52, 96) && FreeSpot(46, 96), "Presse und Zufahrt");
+        foreach (float phase in new[] { 0f, 4.9f, 9.3f, 13.5f })
+        {
+            Set("millClock", phase);
+            LookFrom(CityAt(46, 94, 3), CityAt(53, 97, 1.5f));
+            Render("mill_" + (int)phase);
+        }
+    });
 
     public static void CityPlaces() =>
         Play(() =>
@@ -45,7 +58,7 @@ public static partial class FernHolo
             {
                 "ladyBelle#0", "ladyMini~#3", "kidBug#0", "kidVan~#5", "kidRace#1", "hostCar", "hostArm", "hostCloth", "carLash", "carEye~", "carLid~", "erLuxLid~", "hatSun", "hatBow",
                 "pumpNozzle", "pumpHose", "luxStation", "photoStand", "photoCam", "viewDeck", "viewScope", "espBar", "espTray", "hatShop", "kidRide", "kidRideTop", "ballField", "ballGoal",
-                "playBall", "ballBoard", "lockHouse", "lockBelt", "lockLeaf", "lockPiston", "lockCrate", "lockWreckA", "lockWreckB", "wreckEye", "wreckLid", "fuelWell", "fuelPool", "fuelArc", "fuelSpurt",
+                "playBall", "ballBoard", "crusherLine", "pressYardArm", "ramHead", "scrapCrate", "bale", "fuelWell", "fuelPool", "fuelArc", "fuelSpurt",
                 "fuelDrop", "fuelRing", "fuelPuddle",
             })
                 Expect(meshes.ContainsKey(id), "Modell " + id);
@@ -53,10 +66,10 @@ public static partial class FernHolo
                 Expect(((Dictionary<string, AudioClip>)Get("clips")).ContainsKey(id), "Klang " + id);
 
             // Neue Orte sind fest und vom Hub aus erreichbar
-            foreach (var (name, a, c) in new[] { ("Espressobar", -38f, 19.5f), ("Hüte", -38f, 36f), ("Aussicht", 34f, 175f), ("Karussell", 38f, 135f), ("Fußballplatz", -36.6f, 221f), ("Schleuse", 52f, 96f), ("Zapfinsel", 34.7f, 64.5f) })
+            foreach (var (name, a, c) in new[] { ("Espressobar", -38f, 19.5f), ("Hüte", -38f, 36f), ("Aussicht", 34f, 175f), ("Karussell", 38f, 135f), ("Fußballplatz", -36.6f, 221f), ("Presse", 52f, 96f), ("Zapfinsel", 34.7f, 64.5f) })
                 Expect(!FreeSpot(a, c), "fest: " + name);
             var open = Flood();
-            foreach (var (name, a, c) in new[] { ("Säule 1", 31.6f, 64.5f), ("Säule 2", 37.8f, 64.5f), ("Foto", 35.5f, 79.5f), ("Espressobar", -30.5f, 19.5f), ("Karussell", 30.6f, 136f), ("Fußballplatz", -28.7f, 220f), ("Schleuse", 46f, 96f), ("Brunnen", 11f, 40f) })
+            foreach (var (name, a, c) in new[] { ("Säule 1", 31.6f, 64.5f), ("Säule 2", 37.8f, 64.5f), ("Foto", 35.5f, 79.5f), ("Espressobar", -30.5f, 19.5f), ("Karussell", 30.6f, 136f), ("Fußballplatz", -28.7f, 220f), ("Presse", 46f, 96f), ("Brunnen", 11f, 40f) })
                 Expect(open.Contains((Mathf.RoundToInt(a * 2), Mathf.RoundToInt(c * 2))), "erreichbar: " + name);
 
             var shots = new List<Color32[]>();
@@ -185,7 +198,7 @@ public static partial class FernHolo
             foreach (var (name, eye, to) in new[]
             {
                 ("Brunnen", new Vector3(5, 4, 20), new Vector3(18, 0, 40)), ("Tankstelle und Foto", new Vector3(4, 4, 40), new Vector3(35, 1, 72)), ("Läden", new Vector3(-6, 4, 50), new Vector3(-36, 1, 24)),
-                ("Karussell und Aussicht", new Vector3(8, 6, 112), new Vector3(36, 1, 150)), ("Fußball", new Vector3(-20, 6, 190), new Vector3(-36, 0, 222)), ("Schleuse", new Vector3(10, 4, 96), new Vector3(52, 2, 96)),
+                ("Karussell und Aussicht", new Vector3(8, 6, 112), new Vector3(36, 1, 150)), ("Fußball", new Vector3(-20, 6, 190), new Vector3(-36, 0, 222)), ("Presse", new Vector3(10, 4, 96), new Vector3(52, 2, 96)),
             })
             {
                 float most = 0;
@@ -203,41 +216,13 @@ public static partial class FernHolo
                 Expect(most < 1, $"kein Flimmern {name}: höchstens {most:0.00} % der Bildpunkte kippen je 3 mm");
             }
 
-            // Schleuse: fünf Minuten ohne Lücke und ohne Überlappung
-            Place("City", 46, 95, 90, 0);
-            var crates = (List<Vector2>)Get("beltCrates");
-            Call("ResetLock");
-            float tight = 99, empty = 0;
-            int pumped = (int)Get("lockNumber");
-            Town(300, () =>
+            Place("City", 46, 96, 90, 0);
+            Set("barrierBroken", true);
+            foreach (float phase in new[] { 0f, 4.9f, 9.3f, 13.5f })
             {
-                for (int i = 1; i < crates.Count; i++)
-                    for (int j = 0; j < i; j++)
-                        tight = Mathf.Min(tight, Mathf.Abs(crates[i].x - crates[j].x));
-                // Der Container beim Schieben gegen den davor
-                float push = (float)Prop("LockPush");
-                if (push > 0 && push < 1 && 3.5f - 5 * Mathf.SmoothStep(0, 1, push) < .7f)
-                    foreach (Vector2 crate in crates)
-                        tight = Mathf.Min(tight, Mathf.Abs(4.6f - crate.x));
-                empty = crates.Count == 0 ? empty + 1f / 30 : 0;
-                return false;
-            });
-            pumped = (int)Get("lockNumber") - pumped;
-            Expect(pumped > 38 && tight >= 2.5f && empty == 0, $"05 {pumped} Container in 5 Minuten, engster Abstand {tight:0.00} m");
-            Shot(new Vector3(45, 2.4f, 94), new Vector3(51, 1.6f, 97), "lock");
-            Shot(new Vector3(47.2f, 2.3f, 97.5f), new Vector3(50, 1.7f, 96), "lock_near");
-            Set("lockClock", (float)Prop("LockBeat") * .58f);
-            Shot(new Vector3(46.5f, 2.6f, 99), new Vector3(53, 1.8f, 100.6f), "lock_push");
-            Shot(new Vector3(24, 5, 96), new Vector3(54, 3, 96), "lock_far");
-            Place("City", 46, 97, 90, 0);
-            Set("lockCall", 0f);
-            Set("feedbackTimer", 0f);
-            Sim(.2f);
-            Expect((float)Get("lockCryUntil") > (float)Get("clock"), "05 ein Wrack ruft");
-            NoLook();
-            Set("bikeEyeTurn", 90f);
-            Sim(.6f);
-            shots.Add(Render("lock_bike"));
+                Set("millClock", phase);
+                Shot(new Vector3(46, 3, 94), new Vector3(53, 1.5f, 97), "press_" + (int)phase);
+            }
         });
 
     /// <summary>Stellt Wagen nebeneinander und zeigt sie von vorn oder hinten.</summary>
@@ -385,7 +370,7 @@ public static partial class FernHolo
             var meshes = (Dictionary<string, Mesh>)Get("meshes");
             foreach (var (name, a, c, turn) in new[]
             {
-                ("Tor", 0f, 8f, 0f), ("Brunnen", 5f, 30f, 20f), ("Tankstelle", 24f, 58f, 50f), ("Hub", 0f, 70f, 0f), ("Hub zurück", 0f, 120f, 180f), ("Schleuse", 40f, 96f, 90f),
+                ("Tor", 0f, 8f, 0f), ("Brunnen", 5f, 30f, 20f), ("Tankstelle", 24f, 58f, 50f), ("Hub", 0f, 70f, 0f), ("Hub zurück", 0f, 120f, 180f), ("Presse", 40f, 96f, 90f),
                 ("Aufzugstraße", 22f, 130f, 0f), ("Fußball", -22f, 205f, -20f),
             })
             {

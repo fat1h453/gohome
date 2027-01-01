@@ -369,7 +369,7 @@ Der Motor ist ein erzeugter, nahtloser Schleifenton ohne Gänge. Hinter dem Pala
 |---|---|
 | `World/CarErrands` | Alltag der Fahrzeuge: Rundfahrt, fünf Ziele, Flugzeug |
 | `World/Snobs` | arrogante Luxuswagen |
-| `World/CityPlaces`, `World/FuelStation`, `World/CityKids`, `World/KidsFootball`, `World/ScrapLock` | Espressobar, Hüte, Foto, Aussicht, Benzinbrunnen; Tankwart; Damen, Kinder, Karussell; Kinderfußball; Schleuse mit Fließband. Lage: [[STADTPLAN]] |
+| `World/CityPlaces`, `World/FuelStation`, `World/CityKids`, `World/KidsFootball`, `World/PressLine` | Espressobar, Hüte, Foto, Aussicht, Benzinbrunnen; Tankwart; Damen, Kinder, Karussell; Kinderfußball; Schrottfahrzeugpresse mit Fließband. Lage: [[STADTPLAN]] |
 | `World/CityHub`, `World/CityAirport`, `World/CityText` | Hub, Straßen, Wegweiser, Aufzugschild, verbeulte Wagen; Zaun und Schranke; Schrift in der Welt. Lage: [[STADTPLAN]] |
 | `World/CityLife` | Straßenmobiliar, Laternen, Motoren, Fehlzündungen mit Flamme, Tonquellen der Stadt |
 | `World/HardBraking` | Bremsspuren, Qualm, Krümel, Quietschen; Stadtwagen bremsen mit Verzögerung |

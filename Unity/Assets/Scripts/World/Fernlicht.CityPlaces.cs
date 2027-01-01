@@ -74,13 +74,13 @@ public sealed partial class Fernlicht
         new Vector4(37.9f, 135, 4.9f, 4.9f), // Karussell
         new Vector4(-36.6f, 221, 5.9f, 14.9f), // Fußballplatz
         new Vector4(-42.6f, 221, .4f, 1.3f), // Anzeigetafel
-        new Vector4(53.6f, 96, 5.5f, 7.8f), // Schleuse
     };
 
     void PlaceSolids(ref float a, ref float c, float round)
     {
         foreach (Vector4 box in PlaceBlocks)
             CityBox(ref a, ref c, box.x, box.y, box.z, box.w, round);
+        CityBox(ref a,ref c,MillX+2.7f*MillScale,MillZ+1.8f*MillScale,5.1f*MillScale,15*MillScale,round);
         StationSolids(ref a, ref c, round);
     }
 
@@ -150,7 +150,6 @@ public sealed partial class Fernlicht
         DrawRide(floor);
         DrawFootball(floor);
         DrawStation(floor);
-        DrawScrapLock(floor);
     }
 
     /// <summary>Kleinteil, das nur aus der Nähe gezeichnet wird.</summary>

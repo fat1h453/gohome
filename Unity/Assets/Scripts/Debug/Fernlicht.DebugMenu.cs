@@ -173,9 +173,6 @@ public sealed partial class Fernlicht
             case "Kids Football":
                 DrawFootballTools();
                 break;
-            case "Scrap Lock":
-                DrawLockTools();
-                break;
             case "Party":
                 DrawPartyTools();
                 break;

@@ -1655,7 +1655,6 @@ public sealed partial class Fernlicht
         list.AddRange(FuelTools());
         list.AddRange(CityKidTools());
         list.AddRange(FootballTools());
-        list.AddRange(LockTools());
         list.AddRange(PartyTools());
         list.AddRange(GirlTools());
         list.AddRange(PalaceTools());

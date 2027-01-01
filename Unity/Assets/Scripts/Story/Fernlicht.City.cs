@@ -241,7 +241,6 @@ public sealed partial class Fernlicht
         TickHub(me, dt);
         TickErrands(dt);
         TickWell(me, dt);
-        TickScrapLock(me, dt);
         TickFootball(dt);
         TickFamilies(dt);
         TickSnobs(dt);

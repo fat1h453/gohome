@@ -142,11 +142,6 @@ public sealed partial class Fernlicht
                 Mark("raceRed",0,-.06f,.84f,.72f);Mark("raceWhite",.22f,.33f,.25f,.2f);
                 Mark("raceGold",0,0,.14f,.55f,30);
             }
-            else if(key==Txt("sign.lock"))
-            {
-                Mark("raceGold",0,-.13f,.8f,.55f);
-                Mark("raceWhite",0,.25f,.48f,.33f);
-            }
             else
             {
                 Mark("raceWhite",0,0,1.05f,.24f); Mark("raceWhite",0,0,.24f,.9f);

@@ -52,6 +52,9 @@ public sealed partial class Fernlicht
         yield return Cfg(look,nameof(Tuning.dogPatrols),"K9 patrol vehicles","",0,2,whole:true);
         yield return Cfg(look,nameof(Tuning.dogVoice),"K9 bark and sniff volume","",0,1.5f);
         yield return Cfg(look,nameof(Tuning.dogRange),"K9 alert range","m",3,24);
+        yield return Cfg(look,nameof(Tuning.pressX),"Press east","m",50,54);
+        yield return Cfg(look,nameof(Tuning.pressZ),"Press north","m",94.5f,96);
+        yield return Cfg(look,nameof(Tuning.pressScale),"Press scale","x",.35f,.47f);
         yield return Cfg(look,nameof(Tuning.pressPeriod),"Scrap press cycle","s",8,45);
         yield return Cfg(look,nameof(Tuning.streetAppeal),"Roadside appeals and recovery","",0,1,whole:true);
         yield return Cfg(look,nameof(Tuning.appealEvery),"Pause after delivery","s",1,120);

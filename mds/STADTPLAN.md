@@ -25,7 +25,7 @@ Stand 01.01.2027, gebaut mit [[KI-PLAN-05]], Abschnitt 6 mit [[KI-PLAN-06]]. Par
                  c 172     ║   Tor (0,172)        Türsteher (22,189)
    Café, Pflege, Parkturm  ║        ║             ║  Garten, Aufzugstraße a+22
    Salon                   ║   ┌────╨────┐        ║  Villa
- ARENA ═══ Armstraße c 96 ═╬═══╡   HUB   ╞════════╬══ Nische Ost (Schleuse 06)
+ ARENA ═══ Armstraße c 96 ═╬═══╡   HUB   ╞════════╬══ Nische Ost (Presse 06)
    Boutique                    └────╥────┘           Foto, Tankstelle (06)
    Garage, Waschstraße              ║ Allee          Brunnen, Spa
                  c 0            Prachttor
@@ -96,7 +96,7 @@ Wracks a/c: A (30.5, 193.5), B (35.1, 191.8), C (31.6, 198.2), D (35.4, 197.4), 
 | 06 Foto und Aussicht | a 28.5 bis 43, c 74 bis 87 und 158 bis 182 |
 | 06 weiterer POI | a 28.5 bis 43, c 128 bis 142 |
 | 06 Kinderfußball | a -43 bis -28, c 202 bis 240 |
-| 06 Schleuse mit Fließband | Nische a 46 bis 59, c 89 bis 103 (weit weg vom Hof) |
+| 06 Schrottfahrzeugpresse | Nische a 46 bis 59, c 89 bis 103 (weit weg vom Hof) |
 | 06 Benzinbrunnen | ersetzt den Brunnen (18, 40) |
 | 08 Arena | Tor (-96, 96), Gelände a -176 bis -96, c 36 bis 156, Türsteher (-93, 96). Eigener Boden nötig, `motorLand` endet bei a -138. Bis dahin Absperrung bei a -94 |
 | 09 Präsidentenhof | a ±16.5, c 172 bis 240. Tor (0, 172), Springbrunnen (0, 190), Teppich und Fotos (0, 204), Palast ab c 217 |
@@ -196,7 +196,7 @@ Umgesetzt am 01.01.2027. Maßstäbe (`citySize`, `vehicleScale`) stehen auf 1. D
 | Espressobar | (-38, 19.5) | (-30.5, 19.5), Blick 180 | (-38.7, 19.5) 4.4 × 4.3 |
 | Hut-Boutique | (-38, 36) | (-30.5, 36), Blick 180 | (-38.5, 36) 4.6 × 4.7 |
 | Fußballplatz | (-36.6, 221) | Zuschauer (-28.7, 220), Blick 180 | 5.7 × 14.9 |
-| Schleuse | (51.5, 96) | keiner, Motorrad schaut aus a 44 bis 47.5 zu | (53.6, 96) 5.5 × 7.8 |
+| Presse | (51.5, 95) | Blick von der Arenastraße auf das Band | Kollision folgt der Größe |
 | Benzinbrunnen | (18, 40) | keiner, 2 badende Wagen bei a 18 ± 3.2, c 40, Blick 0 und 180 | bleibt 5 × 5 |
 
 ### Neue Ziele und Wege
@@ -225,13 +225,13 @@ Nummern 0 bis 18 bleiben. `eastUp`, `westUp`, `eastDown`, `westDown`, `eastBack`
 - **Kinder:** Bis zu drei Mütter ziehen ein Kind auf ihrer eigenen Spur 3,4 m hinter sich her. Familien fahren nur vorwärts befahrbare Ziele (5 bis 11, 13, 14, 19 bis 23, 25, 26). Am Karussell hüpft das Kind auf den freien Platz und danach zurück.
 - **Fußball:** 3 gegen 3 (je ein Torwart). Ein Feldspieler jagt den Ball von hinten, der andere bietet sich an. Schuss mit der Nase (Nicken), Banden prallen ab. Tor → Jubel (Hüpfen, Drehung) → Anstoß. Ball liegt 3 s: Der Nächste schießt. 25 s ohne Berührung: Anstoß. Bei 5 Toren neues Spiel. Posen kommen aus dem Code, keine Modelle.
 - **Tankwart:** einer für beide Säulen. Ablauf: Gruß, Zapfen, Polieren, Verbeugung. Der Wagen fährt erst danach. Schmutziges Motorrad: Er dreht sich weg, wedelt mit dem Tuch, hängt die Pistole ein („Not here. You are dripping on the marble.“). Sauber: knappe Höflichkeit.
-- **Schleuse:** Hebebühne pumpt den Container hoch, Türen auf, Stößel schiebt ihn aufs Band (Takt 7 s, Band 0,45 m/s), am Ende verschwindet er hinter einem Gummivorhang. Die Wracks blinzeln, zucken und rufen leise, ihre Augen folgen dem Motorrad. Schild „RENEWAL CENTER“.
+- **Presse** — Zwei Zugmaschinen verdichten Wracks auf dem Förderband. Ein Hubschrauber holt die Ballen für den Schrottplatz ab.
 
 ### Modelle
 
 **Neu `Blender/build_city_fun.py` → `CityFunModels.bytes`**, geladen direkt nach `HubModels`. Werkzeuge laden wie `build_hub.py` Zeile 23 bis 26, Fahrzeuge aus `build_vehicles.py` in eigenem Namensraum wie `garage()` in `build_hub.py`, aber ohne dessen Beschädigungen. Andere Skripte und `.bytes` bleiben unberührt.
 
-**Regeln:** wie Abschnitt 4, mit einer Ausnahme: Bauten stehen fertig gedreht, **x = a und z = c** (Drehung 0 im Spiel). Böden mit Oberkante 0.03, Rand auf 0 abgeschrägt. Außenkante nirgends über |a| 43.0 (nur die Schleuse steht dahinter in der Nische). Namen höchstens 15 Zeichen samt `~`. Fernmodelle mit `thinned` (Anteil 0.16). Textfelder bleiben leer, dunkel (NIGHT) mit Goldrahmen. Stil: Marmor, Gold, sauber, teuer.
+**Regeln:** wie Abschnitt 4, mit einer Ausnahme: Bauten stehen fertig gedreht, **x = a und z = c** (Drehung 0 im Spiel). Böden mit Oberkante 0.03, Rand auf 0 abgeschrägt. Außenkante nirgends über |a| 43.0 (nur die Presse steht dahinter in der Nische). Namen höchstens 15 Zeichen samt `~`. Fernmodelle mit `thinned` (Anteil 0.16). Textfelder bleiben leer, dunkel (NIGHT) mit Goldrahmen. Stil: Marmor, Gold, sauber, teuer.
 
 **Farbregel für `lady…` und `kid…`:** Der Lack ist reines Grün, Grundton (0.30, 0.80, 0.30), hell (0.45, 0.95, 0.45). Grün liegt damit mindestens 0.2 über Rot und Blau. Das Spiel färbt genau diese Flächen um. Sonst am Modell kein Grün, auch kein SAGE. Räder mit `disc_wheel` (sparsam) statt `wheel`.
 
@@ -286,20 +286,9 @@ Espresso nutzt `erFuelCup` und `cafeSteam` weiter.
 | `playBall` | Ball Radius .32, Ursprung Mitte, weiß mit weinroten Feldern | 240 |
 | `ballBoard` | Anzeigetafel, Mast 2.4, Tafel 2.2 × 1.0, Mitte y 2.9, Front +x bei x .12, leer | 200 |
 
-#### Schleuse (Ursprung Nischenmitte)
+#### Schrottfahrzeugpresse
 
-| Id | Inhalt | nah / `~` |
-|---|---|---|
-| `lockHouse` | Gebäude x 2.0 bis 7.2, z ±7.4, Höhe 7.5, zwei Schlote bis 9.4, elegante Marmorfassade nach -x, Milchglas mit rotem Schein. Schleusenkammer offen: z 3.1 bis 6.1, y 1.0 bis 3.3, x 2.0 bis 5.0, innen dunkel, Schacht im Boden. Tisch mit Rollen x -.35 bis 2.0, z 3.1 bis 6.1, y 1.0. Glaszylinder für den Kolben (1.7, y 1.2 bis 4.6, z .5), Radius .5. Bandgestell x -2.65 bis -.35, z -7.2 bis 6.4, Oberkante .97. Portal x -3.0 bis 0, z -7.4 bis -4.6, y bis 3.3, Öffnung nach +z 2.5 × 1.9 ab y 1.0, innen schwarz, Gummistreifen. Geländer x -3.2, Höhe .9. Textfeld x 1.95, y 5.9, z ±3 | 5 500 / 900 |
-| `lockBelt` | ein Meter Gurt mit Mitnehmer, x ±1.05, z 0 bis 1, y 0 (liegt auf 1.0), aneinanderreihbar | 30 |
-| `lockLeaf` | Türblatt z 0 bis 1.5, y 0 bis 2.3, Stärke .12, Warnstreifen, wird gespiegelt | 120 |
-| `lockPiston` | Kolben Radius .46, Höhe .5, Stange 2.2 nach oben | 120 |
-| `lockCrate` | Container x ±1.1, z ±1.25, y 0 bis 1.5, oben offen, zur Seite -x nur 4 Gitterstäbe, sonst Blech mit Rost | 450 / 90 |
-| `lockWreckA` | zwei gequetschte Autogesichter, Blick -x, Füllung x ±.98, z ±1.12, y .08 bis 1.5. Augen (-.98, .72, -.75) (-.98, .72, -.25) und (-.70, 1.28, .35) (-.70, 1.28, .80) | 2 600 / 420 |
-| `lockWreckB` | Kleinwagen auf der Seite und einzelne Haube. Augen (-.98, .60, .30) (-.98, 1.05, .30) und einzeln (-.90, 1.20, -.65) | 2 600 / 420 |
-| `wreckEye`, `wreckLid` | trübes Auge Radius .15, Iris nach +z, und Lidschale, Ursprung Augenmitte | 130 / 90 |
-
-Basis der Wracks: `husk`, `dent` und `hub` aus `build_scrapyard.py`, danach ausdünnen.
+Die vorhandene Anlage aus Blender/build_press.py steht um 180° gedreht in der Ostnische. Das Band liegt straßenseitig vor den Zugmaschinen. Die frühere Presse am Hof entfällt.
 
 #### Benzinbrunnen (ersetzt `fuelFountain`, das alte Modell bleibt ungenutzt)
 
@@ -321,7 +310,7 @@ Basis der Wracks: `husk`, `dent` und `hub` aus `build_scrapyard.py`, danach ausd
 | `World/Fernlicht.FuelStation.cs` (neu) | Tankstelle, Tankwart (Zustände im Simulationsschritt), Verhalten zum Motorrad, Seite „Fuel Station“ |
 | `World/Fernlicht.CityKids.cs` (neu) | Damen, Kinder, Farben über `Repaint`, Nachfahren, Karussell, Seite „City Kids“ |
 | `World/Fernlicht.KidsFootball.cs` (neu) | Ballphysik, Spieler, Tore, Anstoß, Tafel über `SignText`, Seite „Kids Football“ |
-| `World/Fernlicht.ScrapLock.cs` (neu) | Takt, Band, Wracks, Rufe, Seite „Scrap Lock“ |
+| World/Fernlicht.PressLine.cs | Band, Stempel, Ballen, Lufttransport |
 | `World/Fernlicht.CarErrands.cs` | `MaxErrands` 12, Vorfahrt für die Längsstraße beim Kreuzen, Ziele 19 bis 26, `GoalWeight` (heute gilt alles ab 15 als Hub-Bucht), Zweck, Typ, Sperrliste, Rundenlimit, Neigung aus der Steigung des Wegs |
 | `World/Fernlicht.HardBraking.cs` | Abstand auch zu nachfahrenden Kindern, Halt der Limousinen |
 | `World/Fernlicht.CarPlanet.cs`, `Snobs.cs`, `Audio/Fernlicht.CityRadio.cs`, `CityLife.cs` | `BodyOf`, Fernaugen, Wimpern, `Luxury` für Damen, Dachpunkt, Auspuffstelle |
@@ -331,4 +320,8 @@ Basis der Wracks: `husk`, `dent` und `hub` aus `build_scrapyard.py`, danach ausd
 
 **Regler:** Fahrzeuganzahl, Häufigkeit und Aufenthalt je Ziel, Fahrtempo, Shuttle-Halt. Anteil Damen und Kinder, Stimmen (Lautstärke, Höhe), Wimpern. Schussstärke, Balltempo, Feldgröße (0.7 bis 1), Jubeldauer, Klänge. Pumptakt, Bandtempo (Abstand mindestens 2,9 m), Zuckstärke, Rufe, Hörweite. Strahlhöhe, Menge, Farbe, Zähigkeit, Plätschern. Tankdauer, Grußtexte, Klänge, Licht.
 
-**Prüfungen:** neu `FernHolo.CityPlaces` (Wege frei, jedes Ziel besucht, Schleuse ohne Lücke, Tankwart bedient und weist ab, Bilder), `FernHolo.Football` (5 Minuten: Ball im Feld, mehrere Tore, niemand steht über 10 s) und `FernHolo.CityWatch` (5 Minuten: keine volle Runde ohne Halt, kein Ziel doppelt, kein fremdes Motorrad gezeichnet, Dreiecke und Bildzeit). Anpassen: `Hub` (Nische Ost jetzt bis a 47, zwei Limousinen), `HubTraffic`, `CarLife`, `CityLife`, `Routine`, `Stage`, `DebugGroups`.
+**Prüfungen:** neu `FernHolo.CityPlaces` (Wege frei, jedes Ziel besucht, Presse und Zufahrt, Tankwart bedient und weist ab, Bilder), `FernHolo.Football` (5 Minuten: Ball im Feld, mehrere Tore, niemand steht über 10 s) und `FernHolo.CityWatch` (5 Minuten: keine volle Runde ohne Halt, kein Ziel doppelt, kein fremdes Motorrad gezeichnet, Dreiecke und Bildzeit). Anpassen: `Hub` (Nische Ost jetzt bis a 47, zwei Limousinen), `HubTraffic`, `CarLife`, `CityLife`, `Routine`, `Stage`, `DebugGroups`.
+
+## Werbetürme der Waschstraße
+
+Nach der Lieferung durch den Foto-Bot zeigen vier Seiten jedes Turms dieselbe Fahrtgeschichte. Links bleibt das erste Bild vom Schrottplatz-Bike, rechts steht das gewaschene Bike. Die Türme stehen ab c 42 im Abstand von 22 m abwechselnd auf beiden Straßenseiten. Die Sockel haben eine eigene Kollision.

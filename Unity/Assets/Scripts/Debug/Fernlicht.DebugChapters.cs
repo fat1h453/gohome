@@ -55,7 +55,6 @@ public sealed partial class Fernlicht
                 "Fuel Station",
                 "City Kids",
                 "Kids Football",
-                "Scrap Lock",
                 "Party",
                 "Rich Girl",
                 "Palace",
