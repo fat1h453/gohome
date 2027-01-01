@@ -306,41 +306,43 @@ public sealed partial class Fernlicht
     void DrawCity(Vector3 floor, float eye)
     {
         float away = CityZ - eye;
-        if (away >= cfg.cityView)
+        if (away >= SightFarthest())
             return;
+        sightGroup = Sight.Building;
+        DrawCityParts(floor, away > cfg.shellSimple);
+        sightGroup = Sight.None;
+    }
+
+    void DrawCityParts(Vector3 floor, bool far)
+    {
         Vector3 gate = floor + CitySpot(0, 0);
-        // Boden unter der Stadt, sonst schwebte sie über dem Rand des Platzes
-        // Nah liegt der Boden mit dem Loch für die Tiefgarage darunter
-        if (away > cfg.carDetail * 2)
-            for (int i = 0; i < 3; i++)
-                ExtraPiece("motorLand", gate + new Vector3(0, -.7f, (25 + 75 * i) * CityScale), Quaternion.identity, Vector3.one);
-        else
-            ExtraPiece("erCityLand", gate, Quaternion.identity, Vector3.one * CityScale);
+        // Boden mit dem Loch für die Tiefgarage, sonst schwebte die Stadt über dem Rand des Platzes
+        ExtraPiece("erCityLand", gate, Quaternion.identity, Vector3.one * CityScale);
         if (!barrierBroken)
         {
             DrawBarrier(floor);
             return;
         }
-        DrawCityShell(gate, away > cfg.carDetail * 2);
-        DrawCityAir(floor);
-        if (away > cfg.carDetail * 2)
-            return;
-        DrawCityLook(floor);
+        // Jeder Abschnitt gibt vor, mit welcher Sichtweite seine freien Modelle gemessen werden
+        void As(Sight group) => sightGroup = group;
+        DrawCityShell(gate, far);
+        As(Sight.Vehicle); DrawCityAir(floor);
+        As(Sight.Deco); DrawCityLook(floor);
         DrawHub(floor);
         DrawCityGate(floor);
-        DrawCityWash(floor);
+        As(Sight.Building); DrawCityWash(floor);
         DrawCityFuel(floor);
-        DrawFeast(floor);
+        As(Sight.Npc); DrawFeast(floor);
         DrawDogs(floor);
-        DrawCityShop(floor);
+        As(Sight.Building); DrawCityShop(floor);
         DrawCitySpa(floor);
         DrawCityPark(floor);
-        DrawCityParade(floor);
+        As(Sight.Vehicle); DrawCityParade(floor);
         DrawRecovery(floor);
-        DrawJuniors(floor);
-        DrawPlanet(floor);
-        DrawErrands(floor);
-        DrawPlaces(floor);
+        As(Sight.Npc); DrawJuniors(floor);
+        As(Sight.Deco); DrawPlanet(floor);
+        As(Sight.Npc); DrawErrands(floor);
+        As(Sight.Building); DrawPlaces(floor);
     }
 
     /// <summary>Boden, Tor, Häuserzeilen, Schwebebahn und der Hof des Präsidenten. far: einfache Fassung aus der Ferne.</summary>
@@ -357,7 +359,9 @@ public sealed partial class Fernlicht
             string row = CityRows[i];
             float offset = row[7] == 'L' ? -s : s;
             Part(far ? FarRows[i] : row, offset, 0, 1);
+            sightGroup = Sight.Vehicle;
             Residents(row, 200 + i, gate + Vector3.right * (offset * scale), 0, scale, scale);
+            sightGroup = Sight.Building;
         }
         Part("cityTrain" + end, 0, 0, (46 + s) / 46);
         if (s > 0) // weiter hinausgeschobene Zeilen: der Streifen dazwischen

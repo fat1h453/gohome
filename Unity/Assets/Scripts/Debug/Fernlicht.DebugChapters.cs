@@ -60,6 +60,7 @@ public sealed partial class Fernlicht
                 "Palace",
                 "Arena",
                 "City Look",
+                "City Sight",
                 "City Sounds",
                 "City Radio",
                 "City Air",

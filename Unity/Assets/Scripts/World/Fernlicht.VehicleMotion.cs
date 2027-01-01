@@ -184,7 +184,7 @@ public sealed partial class Fernlicht
             Vector4 bay=bays[i];
             Vector3 at=origin+q*new Vector3(bay.x*scale,bay.y*height,bay.z*scale);
             float dist=(at-viewCamera.transform.position).sqrMagnitude;
-            if(dist>Sq(Max(130,cfg.carDetail+12))) continue;
+            if(dist>Sq(Max(SightRange(Sight.Vehicle),cfg.carDetail+12))) continue;
             int seed=10000+group*2048+i;
             string model=RichCars[(seed+group)%3];
             Quaternion face=Quaternion.Euler(0,angle+bay.w,0);

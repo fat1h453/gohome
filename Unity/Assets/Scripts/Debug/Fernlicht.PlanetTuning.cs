@@ -72,7 +72,6 @@ public sealed partial class Fernlicht
 
         // 04 Flugverkehr
         public float airDensity = 1f;
-        public float airView = 220f;
         public float airBeat = 24f; // s je Start und Landung
         public float airVolume = .35f;
 
@@ -176,7 +175,6 @@ public sealed partial class Fernlicht
         yield return T(Road, nameof(Tuning.signSize), "Sign size", "x", .5f, 2);
         yield return T(Road, nameof(Tuning.signGlow), "Sign glow", "x", 0, 1.5f);
         yield return T(Road, nameof(Tuning.airDensity), "Aircraft and garages", "x", 0, 1);
-        yield return T(Road, nameof(Tuning.airView), "Airfield view distance", "m", 60, 400);
         yield return T(Road, nameof(Tuning.airBeat), "Take off and landing every", "s", 8, 90);
         yield return T(Road, nameof(Tuning.airVolume), "Flight noise volume", "x", 0, 1.5f);
         yield return T(Road, nameof(Tuning.cafeOn), "Charging café", "", 0, 1, true);

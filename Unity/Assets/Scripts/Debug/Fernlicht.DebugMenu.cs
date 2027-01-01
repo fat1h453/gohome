@@ -180,6 +180,7 @@ public sealed partial class Fernlicht
                 DrawGirlTools();
                 break;
             case "City Look":
+            case "City Sight":
             case "City Sounds":
             case "City Radio":
             case "City Air":

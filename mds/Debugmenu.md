@@ -5424,6 +5424,29 @@ Beim Blick in einen Spiegel ermittelt der mittlere Kamerastrahl die Blickstelle 
 
 Looping und Stunt-Bikes sind entfernt, ihre Regler auf City Look ebenso.
 
+### City Sight (KI-Plan 02, 01.01.2027)
+
+Sichtweiten in Car City. Gemessen wird bis zum nächsten Punkt des Modells, davor rastert es in der Einblendzone ein. **Reset page** stellt die Vorgaben wieder her.
+
+| Regler | Standard | Gilt für |
+|---|---|---|
+| All city view distances | 1 | Faktor auf alle Gruppen |
+| Fade-in zone width | 30 m | Breite der Einblendung |
+| Stadium and arena | 700 m | Tribünen, Bahn, Galerien |
+| Characters | 220 m | Figuren-Fahrzeuge mit eigenem Ablauf, Fußball, Fest |
+| Vehicles | 280 m | geparkte Wagen, Parade, Luftverkehr |
+| Boards and signs | 400 m | Schilder, Portale, Tafeln |
+| Advertising banners | 700 m | Fotoreklame, Zeppelinwerbung |
+| Buildings | 900 m | Häuserzeilen, Palast, Läden, Boden |
+| Lamp posts | 450 m | Laternenmodelle |
+| Trees and street planting | 400 m | Gehweg-Ausstattung mit Bäumen und festen Bannern |
+| Decoration | 260 m | übrige Kleinteile, Randstreifen |
+| Light glows | 300 m | Lampen- und Lichtschein |
+| Effects | 160 m | Schaum, Konfetti, Rauch, Bremsspuren |
+| Simple building shells beyond | 220 m | Anfahrt: einfache Häuserfassung |
+
+Entfallen: `City appears within`, `Street lamps glow up to`, `Airfield view distance`. `Road drawn ahead` hat jetzt 600 m (bis 900).
+
 ## Erweiterte Grafik im Pausenmenü
 
 **ESC → Graphics → Advanced graphics** öffnet die sieben Schalter. Änderungen wirken sofort und werden auf dem Gerät gespeichert. **Back to graphics** führt zurück. **Reset graphics** auf der Unterseite stellt die acht Vorgaben wieder her. Auf der Hauptseite setzt die Schaltfläche zusätzlich die Bildschirmeinstellungen zurück.

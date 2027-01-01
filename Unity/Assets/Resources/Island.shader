@@ -5,6 +5,7 @@ Shader "Fernlicht/Atmosphere" {
   _ScrapEye ("Scrap eye",Float) = 0
   _BikeFinish ("Bike paint",Float) = -1
   _TravellerWet ("Local rain", Float) = 0
+  _SightVanish ("City sight fade", Float) = 0
   _Sun ("Shadow", 2D) = "black" {}
   _Kind ("Surface",Float) = 0
   _Daylight ("Daylight",Range(0,1)) = 1
@@ -76,7 +77,7 @@ Shader "Fernlicht/Atmosphere" {
    float3 cloudTone(float3 mist){return lerp(lerp(mist*float3(.24,.34,.57)*_NightLight,mist,_Daylight),float3(.70,.76,.84),smoothstep(.25,.95,_CloudBank));}
    sampler2D _OrbitAtlas;
    float4 _AtlasControl;
-   float _StarDensity, _OrbitSeed, _TravellerWet, _BikeFinish, _ScrapEye;
+   float _StarDensity, _OrbitSeed, _TravellerWet, _BikeFinish, _ScrapEye, _SightVanish;
    float _Space, _SpaceStars; // Vorspann: Anteil Weltraum im Himmel, siehe Rendering/Fernlicht.SpaceFlight.cs
 #ifdef FERN_LITE
  #define LIGHTS 4
@@ -225,6 +226,8 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     return o;
    }
    float4 frag(ToPixel i):SV_Target{
+   // Einblenden an der Sichtgrenze der Stadt: ein wachsender Anteil der Bildpunkte, ohne Durchsichtigkeit
+   if(_SightVanish>0)clip(frac(52.9829189*frac(dot(floor(i.vertex.xy),float2(.06711056,.00583715))))-_SightVanish);
    if(_Beacon>.5){float h=saturate(_Health);float fade=_AnimalEye>.5?1.0-smoothstep(_EyeRange*.4,_EyeRange,distance(i.world.xz,_GlowFrom.xz)):1.0;return float4(lerp(float3(.65,.12,.08),float3(.18,.66,.28),h)*(.75+.12*h)*fade,1.0);}
     float3 pos=i.world; float3 col=i.col;
     // Grabende Tiere: Unter der Schnitthoehe steht der Bohrer, darueber glueht ein schmaler Rand

@@ -16,7 +16,6 @@ public sealed partial class Fernlicht
         public float lampRed = 1;
         public float lampGreen = .8f;
         public float lampBlue = .5f;
-        public float lampView = 80; // m
         public float cityCrowd = .35f; // Stimmengewirr, Brunnen und ferner Verkehr
 
         public float cityNoiseEvery = 5; // s
@@ -60,7 +59,6 @@ public sealed partial class Fernlicht
         yield return Cfg(look, nameof(Tuning.lampRed), "Street lamps: red", "", 0, 1);
         yield return Cfg(look, nameof(Tuning.lampGreen), "Street lamps: green", "", 0, 1);
         yield return Cfg(look, nameof(Tuning.lampBlue), "Street lamps: blue", "", 0, 1);
-        yield return Cfg(look, nameof(Tuning.lampView), "Street lamps glow up to", "m", 0, 200);
         yield return Cfg(look, nameof(Tuning.cityCrowd), "City ambience volume", "x", 0, 1.5f);
         yield return Cfg(page, nameof(Tuning.cityNoiseEvery), "Car noises every", "s", 1, 40);
         yield return Cfg(page, nameof(Tuning.cityReach), "Heard within", "m", 5, 120);
@@ -452,13 +450,14 @@ public sealed partial class Fernlicht
             {
                 Vector3 lamp = floor + CitySpot(row * s, 9 + 10 * k, 4.9f);
                 float away = Dist(lamp.x - cx, lamp.z - cz);
-                if (away > cfg.lampView || !InView(lamp.x, lamp.z, 2))
+                if (away > SightRange(Sight.Light) || !InView(lamp.x, lamp.z, 2))
                     continue;
-                float power = cfg.lampGlow * Sat((cfg.lampView - away) * .1f);
+                float power = cfg.lampGlow; // DrawGlow blendet an der Sichtgrenze aus
                 DrawGlow(lamp, cfg.lampSize, power, tint);
-                if (away < 35)
+                float close = Sat((45 - away) * .1f); // die Seitenlampen kommen weich dazu
+                if (close > 0)
                     for (int e = -1; e <= 1; e += 2)
-                        DrawGlow(floor + CitySpot(row * s, 9 + 10 * k + .74f * e, 4.25f), .6f * cfg.lampSize, .8f * power, tint);
+                        DrawGlow(floor + CitySpot(row * s, 9 + 10 * k + .74f * e, 4.25f), .6f * cfg.lampSize, .8f * power * close, tint);
             }
     }
 

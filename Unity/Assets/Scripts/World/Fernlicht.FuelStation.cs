@@ -182,7 +182,7 @@ public sealed partial class Fernlicht
         PoiPiece("luxStation", floor, FuelSpot.x, FuelSpot.y, 0);
         Vector3 mid = floor + CitySpot(FuelSpot.x, FuelSpot.y);
         float away = Dist(mid.x - cx, mid.z - cz);
-        if (away > 130 || !InView(mid.x, mid.z, 12))
+        if (away > SightRange(Sight.Building) || !InView(mid.x, mid.z, 12))
             return;
         SignText(Txt("sign.fuel"), CityPose(floor, FuelSpot.x - 5.37f, FuelSpot.y, 4.85f, -90), 3.8f, .36f, cfg.signTextSize);
         bool upset = BikeAtPumps && !bikeWashed;

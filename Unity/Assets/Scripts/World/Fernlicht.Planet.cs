@@ -345,7 +345,7 @@ public sealed partial class Fernlicht
         DrawLift(floor);
         DrawMirrors(floor);
         DrawDrone(floor);
-        if (eye > 196 - cfg.airView)
+        if (eye > 196 - SightRange(Sight.Building))
             DrawAirfield(floor);
 
         // Klänge der Attraktionen, reihum

@@ -211,7 +211,8 @@ public sealed partial class Fernlicht
 
     void DrawArena(Vector3 floor)
     {
-        if (BikeInCity.x > -32) return;
+        if (BikeInCity.x - BowlX > SightRange(Sight.Arena) + 100) return;
+        sightGroup = Sight.Arena;
         float x0 = BowlX;
         ExtraPiece("raceBowl",floor+CitySpot(x0,HubC),Quaternion.identity,new Vector3(1,cfg.standRise,1)*CityScale);
         for(int i=0;i<18;i++)

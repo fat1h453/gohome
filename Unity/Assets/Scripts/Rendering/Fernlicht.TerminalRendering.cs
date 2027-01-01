@@ -166,7 +166,14 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Runder Schein, der immer zur Kamera zeigt.</summary>
-    void DrawGlow(Vector3 at, float size, float power, Color tint) =>
+    void DrawGlow(Vector3 at, float size, float power, Color tint)
+    {
+        if (sightGroup != Sight.None)
+        {
+            power *= 1 - Faded((at - viewCamera.transform.position).magnitude, SightRange(Sight.Light));
+            if (power <= 0)
+                return;
+        }
         DrawHolo(
             HoloGlow,
             holoQuad,
@@ -174,6 +181,7 @@ public sealed partial class Fernlicht
             power,
             tint
         );
+    }
 
     /// <summary>Das ganze Terminal eines Bildes. Während des Absturzes fliegt es noch, siehe DrawLostHead.</summary>
     void DrawTerminal()

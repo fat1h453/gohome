@@ -101,7 +101,7 @@ public sealed partial class Fernlicht
         float s=CityScale;
         Vector3 Pos(Vector2 p,float h)=>floor+CitySpot(p.x,p.y,h);
         Vector3 center=Pos(PitchCentre,0);
-        if((center-viewCamera.transform.position).sqrMagnitude>Sq(95*s)) return;
+        if((center-viewCamera.transform.position).sqrMagnitude>Sq(SightRange(Sight.Npc)+20*s)) return;
         ExtraPiece("juniorPitch",center,Quaternion.identity,Vector3.one*s);
         for(int side=-1;side<=1;side+=2)
             ExtraPiece("juniorGoal",center+Vector3.forward*(side*6.6f*s),Quaternion.Euler(0,side>0?0:180,0),Vector3.one*s);

@@ -520,6 +520,9 @@ public sealed partial class Fernlicht
         if (child)
             matrix = parent * matrix;
         if (collectingProps) TrackProp(id,model,matrix);
+        float vanish = sightGroup == Sight.None || renderingPlayer ? 0 : SightVanish(id, model, matrix);
+        if (vanish >= 1)
+            return;
 #if UNITY_EDITOR
         drawProbe?.Invoke(id, matrix);
 #endif
@@ -532,6 +535,7 @@ public sealed partial class Fernlicht
             );
         if (
             shadowTurn
+            && vanish < .5f
             && (
                 trait.land
                 || trait.shadow
@@ -553,6 +557,12 @@ public sealed partial class Fernlicht
             block ??= wetBlock;
             block.SetFloat("_TravellerWet", cfg.localGrey * (1 - yardSoak));
         }
+        if (vanish > 0)
+        {
+            sightBlock ??= new MaterialPropertyBlock();
+            block ??= sightBlock;
+            block.SetFloat("_SightVanish", vanish);
+        }
         Graphics.DrawMesh(
             model, matrix, mat, 0, viewCamera, 0, block,
             UnityEngine.Rendering.ShadowCastingMode.Off,
@@ -565,5 +575,6 @@ public sealed partial class Fernlicht
         if (id != "clubCam" && id != "sea" && id != "seaGlobe") EchoMesh(model,matrix,mat,block);
         // DrawMesh kopiert den Block. Ein anderer Wagen darf ihn danach wiederverwenden.
         if (wetActor) block.SetFloat("_TravellerWet", 0);
+        if (vanish > 0) block.SetFloat("_SightVanish", 0);
     }
 }

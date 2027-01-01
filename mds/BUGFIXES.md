@@ -9,6 +9,13 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## KI-Plan 02 · Sichtweiten in Car City (01.01.2027)
+
+- Ursache des Aufploppens: Mehr als 40 m vor der Stadt zeichnete das Spiel nur die Häuser; die ganze Stadt erschien erst ab 190 m.
+- Neu: eine Sichtweite je Gruppe mit gerasterter Einblendung (`_SightVanish` in `Island.shader`), Seite `City Sight`.
+- Bestanden: `FernHolo.CitySight` (Regler wirken, Anfahrt aus 250 m wächst stetig), `FernHolo.Stage`, `FernHolo.Plan47`.
+- Offen: Rundfahrt bei Höchsttempo und 60 fps auf dem Steam Deck von Hand prüfen.
+
 ## KI-Plan 01 · Wetter-Schalter, Looping und Stadt-Bikes (01.01.2027)
 
 - Neu: Schalter `Scrapyard look (on/off)`. Der bestehende Regler `localRain` heißt jetzt `City rain (on/off)`. Beide unabhängig.

@@ -266,7 +266,8 @@ public sealed partial class Fernlicht
     // Die Mauerkante der Zeilen beginnt 7,8 m ab der Straßenmitte.
     void DrawArenaFrontages(Vector3 floor)
     {
-        if (BikeInCity.x > -12) return;
+        if (BikeInCity.x - (-70 - RowShift) > SightRange(Sight.Arena)) return;
+        sightGroup = Sight.Arena;
         float x0=-70-RowShift;
         for(int side=-1;side<=1;side+=2)
         {
@@ -316,7 +317,7 @@ public sealed partial class Fernlicht
             if (!InView(at.x, at.z, 4))
                 continue;
             CityPiece("cityLamp", floor, lamp.x, lamp.y, 0, lamp.z);
-            float power = cfg.hubLampGlow * Sat((cfg.lampView - away) * .1f);
+            float power = cfg.hubLampGlow;
             if (power > 0)
                 DrawGlow(CityPose(floor, lamp.x, lamp.y, 0, lamp.z).MultiplyPoint3x4(new Vector3(1.4f, 4.6f, 0)), cfg.hubLampSize, power, tint);
         }

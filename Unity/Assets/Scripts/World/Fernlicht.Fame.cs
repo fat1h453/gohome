@@ -302,7 +302,7 @@ public sealed partial class Fernlicht
                     Quaternion.Euler(0,i*35,rinse?0:clock*120),new Vector3(.06f,rinse?.4f:.14f,.07f));
             }
         }
-        if(BikeInCity.y<94)return;
+        if(178-BikeInCity.y>SightRange(Sight.Npc))return;
         for(int s=-1;s<=1;s+=2) for(int j=0;j<6;j++)
         {
             Vector3 lamp=floor+CitySpot(s*4.4f,178+j*5,1.1f);
