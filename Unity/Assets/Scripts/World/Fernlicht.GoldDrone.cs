@@ -22,7 +22,7 @@ public sealed partial class Fernlicht
     static readonly Vector2[] VipBays =
     {
         new Vector2(13.5f, 18),
-        new Vector2(13.5f, 74),
+        new Vector2(13.5f, 66),
         new Vector2(-13.5f, 12),
         new Vector2(-13.5f, 140),
     };

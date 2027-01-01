@@ -80,6 +80,10 @@ public sealed partial class Fernlicht
         || id is "cancelBase" or "cancelCap" or "leverBase" or "leverArm" // werden fürs Menü selbst schattiert
         || id is "face00" or "face10" or "n_harness0" or "n_newfoot00" or "n_newfoot00_t" // Abbilder im Figureneditor, siehe UI/Fernlicht.LookPictures.cs
         || id.StartsWith("beard", System.StringComparison.Ordinal)
+        || id.StartsWith("glyph", System.StringComparison.Ordinal) // werden zu Schildern zusammengesetzt, siehe World/Fernlicht.CityText.cs
+        || id.StartsWith("lady", System.StringComparison.Ordinal) // Stadtfahrzeuge in mehreren Farben, siehe World/Fernlicht.CityKids.cs
+        || id.StartsWith("kid", System.StringComparison.Ordinal) && !id.StartsWith("kidRide", System.StringComparison.Ordinal)
+        || id is "fuelPool" or "fuelArc" or "fuelSpurt" or "fuelDrop" or "fuelRing" or "fuelPuddle" // Benzinfarbe
         || id.StartsWith("icon", System.StringComparison.Ordinal) // Symbole im Figureneditor
         || id.StartsWith("locks", System.StringComparison.Ordinal)
         || id.StartsWith("ape", System.StringComparison.Ordinal)

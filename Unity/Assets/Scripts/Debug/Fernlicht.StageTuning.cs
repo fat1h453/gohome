@@ -57,7 +57,8 @@ public sealed partial class Fernlicht
         public float cityPace = 12f; // Höchsttempo (m/s)
         public float cityOpenAt = 16f; // Stationen erwachen ab (m)
         public float cityOpenTime = 1.6f; // s
-        public float cityParade = 6;
+        public float cityParade = 2; // Limousinen als Shuttle
+        public float shuttleStay = 12; // s am Hub
         public float cityParadePace = 3.5f; // m/s
         public float cityGreetEvery = 6f; // s
         public float cityHorn = .35f;
@@ -123,6 +124,7 @@ public sealed partial class Fernlicht
         yield return Cfg(Road, nameof(Tuning.cityOpenAt), "City stations wake within", "m", 5, 60);
         yield return Cfg(Road, nameof(Tuning.cityOpenTime), "City stations start up in", "s", .1f, 5);
         yield return Cfg(Road, nameof(Tuning.cityParade), "Parade cars", "", 0, 6, whole: true);
+        yield return Cfg(Road, nameof(Tuning.shuttleStay), "Parade cars wait at the hub", "s", 0, 40);
         yield return Cfg(Road, nameof(Tuning.cityParadePace), "Parade speed", "m/s", 0, 10);
         yield return Cfg(Road, nameof(Tuning.cityGreetEvery), "Cars greet again after", "s", 1, 30);
         yield return Cfg(Road, nameof(Tuning.cityHorn), "City horn volume", "x", 0, 1.5f);

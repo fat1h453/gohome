@@ -59,10 +59,10 @@ public static partial class FernHolo
             (Vector3 eye, Vector3 at)[] views =
             {
                 (City(-8, 48, 12), City(-19, 60, -2)),
-                (City(6, 94, 9), City(23, 109, 3)),
-                (City(20, 116, 5), City(37, 125, 3.6f)),
+                (City(20, 98, 9), City(37, 113, 3)),
+                (City(42, 120.5f, 6.5f), City(50, 125, 3.6f)),
                 (City(-5, 140, 4), City(-15, 149, 1)),
-                (City(-6, 90, 4), City(-16, 97, 1)),
+                (City(-22, 134, 4), City(-32, 141, 1)),
             };
             for (int g = 0; g < 5; g++)
             {
@@ -81,7 +81,7 @@ public static partial class FernHolo
             Shot(views[1].eye, views[1].at);
             Set("flyClock", 6.5f);
             Run(9);
-            Shot(City(16, 225, 9), City(-20, 285, 12));
+            Shot(City(-14, 262, 5), City(-32, 310, 7));
 
             // 14: Luxuswagen aus der Nähe
             Place("City", 0, 30, 0, 0);

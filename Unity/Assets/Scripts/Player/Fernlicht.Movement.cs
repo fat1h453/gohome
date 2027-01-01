@@ -42,7 +42,10 @@ public sealed partial class Fernlicht
         if (InYard && OnBikeSeat)
         {
             // Die Kamera auf dem Motorrad folgt von selbst, siehe Story/Fernlicht.BikeCamera.cs
-            LookFromBike(dx, dy);
+            // Wie zu Fuß: Die Kamera beim Fahren rechnet ihre Höhe andersherum. "Invert Drive Camera" dreht beide Achsen
+            float way = invertDrive ? -1 : 1;
+            LookFromBike(way * dx, -way * dy);
+            GazeInput(way * dx);
             dx = dy = 0;
         }
         yaw += dx;

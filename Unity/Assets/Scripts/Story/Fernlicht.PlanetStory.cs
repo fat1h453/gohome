@@ -54,6 +54,7 @@ public sealed partial class Fernlicht
         washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = 0;
         CalmRiders();
         CalmDrone();
+        CalmAirport();
         showClock = liftClock = -1;
         barrierClock = barrierBroken ? 999 : -1; // längst abgesperrt
         onDeck = false;
@@ -99,6 +100,7 @@ public sealed partial class Fernlicht
             lookTurn = Lerp(lookTurn, 0, k);
             lookLift = Lerp(lookLift, 0, k);
         }
+        TickRideGaze(dt);
         TickRiderPose(dt);
         jumpCool -= dt;
         barrierShake = Max(0, barrierShake - dt);

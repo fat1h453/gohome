@@ -13,7 +13,7 @@ public sealed partial class Fernlicht
     float FlightSpace => BotDocked + Max(3, cfg.introClimb); // im Weltraum
     float FlightFight => FlightSpace + Max(2, cfg.introCalm); // der Angriff beginnt
     float FlightDoom => FlightFight + Max(6, cfg.introBattle); // der entscheidende Treffer
-    float FlightDive => FlightDoom + Max(2, cfg.introFall); // Wiedereintritt
+    float FlightDive => FlightBlown + Max(.5f, cfg.introFail) + Max(2, cfg.introFall); // Wiedereintritt, davor Story/Fernlicht.Sacrifice.cs
     float BotGone => FlightDive + Max(3.5f, cfg.introEntry); // der Absturz übernimmt
     float FlightClouds => Lerp(BotDocked, FlightSpace, .6f); // mitten in der Wolkendecke über dem Bahnhof
     float FlightBoom => Lerp(BotDocked, FlightSpace, .8f); // Durchbruch der Schallmauer
@@ -132,7 +132,7 @@ public sealed partial class Fernlicht
     /// <summary>Baut die Bahnen aus den eingestellten Dauern neu auf, wenn sich eine geändert hat.</summary>
     void PlanFlight()
     {
-        float key = BotDocked * 1.7f + FlightSpace * 3.1f + FlightFight * 5.3f + FlightDoom * 7.9f + FlightDive * 11.3f + BotGone * 13.7f + cfg.botPace * 17.9f + (mild ? 1e4f : 0);
+        float key = BotDocked * 1.7f + FlightSpace * 3.1f + FlightFight * 5.3f + FlightDoom * 7.9f + FlightDive * 11.3f + BotGone * 13.7f + cfg.botPace * 17.9f + FlightSalute * 19.3f + FlightBeam * 23.9f + FlightBlown * 29.3f + (mild ? 1e4f : 0);
         if (key == trackKey)
             return;
         trackKey = key;
@@ -173,9 +173,11 @@ public sealed partial class Fernlicht
         Ship(Fight(.78f), 8, 655, -450, back + .16f * swing, -.06f, -.4f * swing);
         Ship(FlightDoom, 11, 652, -458, back - .04f, .02f, .12f);
         // Getroffen: Die Nase sinkt, der Planet zieht das Flugzeug an
-        float Sink(float k) => Lerp(FlightDoom, FlightDive, k);
-        Ship(Sink(.2f), 13, 651, -462, back - .14f, .1f, .34f);
-        Ship(Sink(.65f), 11, 655, -470, 2.9f, .34f, .6f);
+        // Bis der Roboter gefeuert hat, hält sich das Flugzeug noch, dann stürzt es
+        Ship(FlightSalute, 12, 651.5f, -460, back - .1f, .06f, .24f);
+        Ship(FlightBlown, 12.5f, 651, -463, back - .14f, .09f, .2f);
+        float Sink(float k) => Lerp(FlightBlown, FlightDive, k);
+        Ship(Sink(.6f), 11, 655, -470, 2.9f, .34f, .6f);
         Ship(FlightDive, 8, 654, -480, 2.74f, .56f, .8f);
         var (into, turned) = CrashApproach(FlightLands - .5f);
         Ship(Lerp(FlightDive, FlightLands - .5f, .5f), Lerp(8, into.x, .5f), into.y + 5, Lerp(-480, into.z, .5f), 2.66f, turned.y, turned.z);
@@ -208,7 +210,15 @@ public sealed partial class Fernlicht
         Eye(Fight(.55f), -12, 5, 12, 2, 2, -8, 60);
         Eye(Fight(.75f), 6, 6, 17, 1, 3, -9, 62);
         Eye(FlightDoom, 11, 5, 14, 1, 2, -6, 60);
-        Eye(Sink(.3f), 10, 6, 13, 0, 1, -2, 56);
+        // Gruß von vorne, Überladung, dann von hinten über den Roboter zum Mutterschiff, zuletzt der verbrannte Arm
+        Eye(Lerp(FlightDoom, FlightSalute, .55f), -11, 9, 5, 0, 3, 0, 52); // außen herum, sonst flöge sie durch den Roboter
+        Eye(FlightSalute, -4.5f, 5.5f, -8, 0, 4.1f, 2, 42);
+        Eye(FlightCharge + .6f, -6.5f, 5.5f, -6.5f, 0, 4.1f, 2, 42);
+        Eye(Lerp(FlightCharge + .6f, FlightBeam - .25f, .5f), -13, 7, 2, 1, 5, -3, 52);
+        Eye(FlightBeam - .25f, -8, 6, 11, 4, 9, -18, 62);
+        Eye(FlightBlown, -10, 7, 14, 5, 10, -24, 62);
+        Eye(FlightBlown + .4f * Max(.5f, cfg.introFail), -13, 9, 3, 1, 4, -3, 50);
+        Eye(FlightBlown + .8f * Max(.5f, cfg.introFail), -6.5f, 9, -7, 0, 3.2f, 1, 42);
         Eye(FlightDive, 13, 8, 10, 0, 0, -4, 58);
         Eye(Lerp(FlightDive, FlightLands, .5f), 16, 4, -3, 0, 0, -1, 58);
         Eye(FlightLands, 11, -1, -14, 0, .5f, 0, 57);
@@ -237,9 +247,10 @@ public sealed partial class Fernlicht
     /// <summary>Überschläge nach dem entscheidenden Treffer. Sie enden als ganze Drehungen, die Bruchlandung schließt ohne Sprung an.</summary>
     Vector3 FlightTumble(float t)
     {
-        if (mild || t <= FlightDoom)
+        float from = FlightBlown + Max(.5f, cfg.introFail); // erst wenn der Roboter zusammengesackt ist
+        if (mild || t <= from)
             return Vector3.zero;
-        float k = Sat((t - FlightDoom) / (FlightLands - .4f - FlightDoom)),
+        float k = Sat((t - from) / (FlightLands - .4f - from)),
             fade = Sin(k * 3.141593f);
         return new Vector3(
             .3f * fade * Sin(k * 9),
@@ -304,7 +315,8 @@ public sealed partial class Fernlicht
             climb = .035f * Smooth01(Sat((t - BotDocked) / 2)) * (1 - Smooth01(Sat((t - FlightBoom) / 1.2f))),
             crack = boom > 0 ? .5f * Mathf.Exp(-3.2f * boom) * Sat(boom * 20) : 0,
             entry = .14f * Smooth01(Sat((t - FlightDive + .6f) / 2)) * (1 - Smooth01(Sat((t - FlightLands) / 1.2f)));
-        return cfg.introShake * (climb + crack + entry + .32f * FlightJolt(t));
+        float beam = cfg.introBeamShake * .3f * Sat((t - FlightBeam) * 8) * (1 - Sat((t - FlightBlown) * 2));
+        return cfg.introShake * (climb + crack + entry + beam + .32f * FlightJolt(t));
     }
 
     // ---------------------------------------------------------------- Kampf, alles neben dem Flugzeug gemessen
@@ -361,8 +373,10 @@ public sealed partial class Fernlicht
     {
         float k = b / FightLength,
             come = 1 - Smooth01(Sat((k - .42f) / .4f)),
-            leave = Max(0, b - FightLength - .6f);
+            leave = Max(0, b - (FlightBlown - FlightFight)), // erst nach dem Strahl dreht es ab
+            thrown = Smooth01(Sat((b - (BeamHits - FlightFight)) / .8f));
         return new Vector3(16, 27, -100)
+            + new Vector3(5, 7, -28) * thrown
             + new Vector3(60, 90, -760) * (come * come)
             + new Vector3(3, 9, -16) * (leave * leave)
             + new Vector3(3 * Sin(b * .5f), 1.5f * Sin(b * .8f), 0);
@@ -453,9 +467,8 @@ public sealed partial class Fernlicht
     {
         if (t > FlightFight && t < FlightDoom + 1)
             BotFires(ref p, root.inverse.MultiplyPoint3x4(ship + BotAims(Min(t, FlightDoom) - FlightFight)), t);
-        float panic = Smooth01(Sat((t - FlightDoom) / 1.6f));
-        if (panic > 0)
-            BotPanics(ref p, CrashClock(t), panic);
+        if (t >= FlightDoom)
+            SacrificePose(ref p, root, ship, t);
     }
 
     // ---------------------------------------------------------------- Uhr und Klang
@@ -494,6 +507,14 @@ public sealed partial class Fernlicht
             Sound("alienHorn", 1.1f * loud);
         if (Passed(FlightDoom))
             Sound("spaceDoom", 1.5f * loud);
+        if (Passed(FlightCharge))
+            Sound("botOverload", cfg.introOverSound);
+        if (Passed(FlightBeam))
+            Sound("botBeam", 1.3f * cfg.introBeamSound);
+        if (Passed(FlightBlown))
+            Sound("botShutdown", cfg.introShutdown);
+        if (Passed(BeamHits))
+            Sound("spaceBlast0", 1.2f * loud);
         if (Passed(FlightDive - .5f))
             Sound("reentryRoar", 1.2f * loud);
         for (int i = 0; i < Kills; i++)
@@ -544,6 +565,8 @@ public sealed partial class Fernlicht
             ("Calm flight", false, () => PlayIntroFrom(FlightSpace)),
             ("Alien attack", false, () => PlayIntroFrom(FlightFight)),
             ("Final hit", false, () => PlayIntroFrom(FlightDoom - 1)),
+            ("Salute", false, () => PlayIntroFrom(FlightSalute - .5f)),
+            ("Cannon beam", false, () => PlayIntroFrom(FlightBeam - 1)),
             ("Re-entry", false, () => PlayIntroFrom(FlightDive)),
             ("Crash world", false, () => PlayIntroFrom(FlightLands - .5f))
         );

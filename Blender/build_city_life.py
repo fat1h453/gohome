@@ -6,8 +6,9 @@ Optional hinter "--": anderer Zielpfad.
 Formen und Farben kommen aus build_planet.py (Plain = schlicht und billig, Car = weich schattiert).
 x = rechts, y = oben, z = vorne, Meter. Ursprung = Drehpunkt, er steht bei jedem Modell dabei.
 
-cityDetail0 bis 2 haben denselben Ursprung wie cityCore (Boden mitten im Prachttor) und stehen nur auf den Gehwegen
-(|x| 32.4 bis 35.6), nie auf der befahrbaren Flaeche. Mehr Detaildichte = mehr Lagen zeichnen.
+cityDetail0L bis 2R haben denselben Ursprung wie cityCore (Boden mitten im Prachttor) und stehen nur auf den Gehwegen
+(|x| 44.4 bis 47.6), nie auf der befahrbaren Flaeche. L = x < 0, R = x > 0, damit sie mit ihrer Haeuserzeile wandern koennen.
+Zwischen z = 88 und 104 (GAP) bleibt alles frei. Mehr Detaildichte = mehr Lagen zeichnen.
 Haupt- und Heckrotor: heliRotor aus PlanetModels.bytes sitzt bei beiden Hubschraubern auf HUB, heliTail auf TAIL.
 Der Shader kennt keine Deckkraft: Qualm und Spuren verschwinden durch Schrumpfen oder ueber die Stufen brakeMark0 bis 3.
 """
@@ -229,8 +230,8 @@ def disc_xy(m, c, r, tone, n=16):
 
 def frame_xy(m, x, y, w, h, z, rim, tone, edge=0.06):
     m.face([(x - w / 2, y - h / 2, z), (x + w / 2, y - h / 2, z), (x + w / 2, y + h / 2, z), (x - w / 2, y + h / 2, z)], rim)
-    w, h = w - 2 * edge, h - 2 * edge
-    m.face([(x - w / 2, y - h / 2, z + 0.012), (x + w / 2, y - h / 2, z + 0.012), (x + w / 2, y + h / 2, z + 0.012), (x - w / 2, y + h / 2, z + 0.012)], tone)
+    w, h, z = w - 2 * edge, h - 2 * edge, z + 0.03  # unter 3 cm flimmert es aus der Ferne
+    m.face([(x - w / 2, y - h / 2, z), (x + w / 2, y - h / 2, z), (x + w / 2, y + h / 2, z), (x - w / 2, y + h / 2, z)], tone)
 
 
 def planter(m, seed):
@@ -245,7 +246,7 @@ def planter(m, seed):
         for q in range(5):
             a, tone = TAU * q / 5 + k, (CARPET, HOT, PINK, WHITE)[(k + seed) % 4]
             m.ball((x + 0.19 * math.cos(a), 0.90 + 0.05 * (q % 2), 0.05 * (-1) ** k + 0.19 * math.sin(a)), 0.055, tone, 5, 3)
-    city_emblem(m, (0, 0.31, 0.385), (1, 0, 0), (0, 1, 0), 0.13, seed % 6, GOLD)
+    city_emblem(m, (0, 0.31, 0.412), (1, 0, 0), (0, 1, 0.182), 0.13, seed % 6, GOLD)  # liegt auf der schraegen Wand, sonst steckt es halb darin
 
 
 def bollards(m, seed):
@@ -265,7 +266,7 @@ def charge_post(m, seed):
     m.prism(rect(0, 0, 0.255, 0.165), rect(0, 0, 0.255, 0.165), 1.55, 1.62, GLOW, GLOW)
     frame_xy(m, 0, 1.26, 0.36, 0.34, 0.170, GOLD, NIGHT, 0.03)
     for k in range(4):  # Ladebalken
-        m.face([(-0.11 + 0.06 * k, 1.15, 0.19), (-0.07 + 0.06 * k, 1.15, 0.19), (-0.07 + 0.06 * k, 1.21 + 0.04 * k, 0.19), (-0.11 + 0.06 * k, 1.21 + 0.04 * k, 0.19)], GLOW if k < 3 else AMBER)
+        m.face([(-0.11 + 0.06 * k, 1.15, 0.225), (-0.07 + 0.06 * k, 1.15, 0.225), (-0.07 + 0.06 * k, 1.21 + 0.04 * k, 0.225), (-0.11 + 0.06 * k, 1.21 + 0.04 * k, 0.225)], GLOW if k < 3 else AMBER)
     city_emblem(m, (0, 0.72, 0.186), (1, 0, 0), (0, 1, 0), 0.20, 4, HOT)
     m.ball((0.27, 1.02, 0), (0.05, 0.10, 0.07), GOLD, 7, 5)
     m.tube([(0.27, 1.00, 0.02), (0.36, 0.62, 0.10), (0.40, 0.22, 0.16), (0.30, 0.13, 0.26), (0.12, 0.30, 0.27), (0.02, 0.42, 0.24)], 0.026, COAL, 6)
@@ -276,7 +277,7 @@ def bin_(m, seed):
     """Polierter Abfallbehaelter, zwei Fassungen nebeneinander."""
     for x, tone in ((-0.32, WINE), (0.32, TEAL)):
         m.turned((x, 0, 0), [(0, 0.20, GOLD), (0.06, 0.24, tone), (0.40, 0.27, tone), (0.44, 0.285, GOLD), (0.50, 0.285, GOLD), (0.54, 0.27, tone), (0.80, 0.26, tone), (0.84, 0.28, GOLD), (0.94, 0.20, GOLD), (1.02, 0.07, GOLD), (1.08, 0, HOT)], 12)
-        frame_xy(m, x, 0.68, 0.26, 0.14, 0.27, GOLD, INK, 0.02)
+        frame_xy(m, x, 0.68, 0.26, 0.14, 0.29, GOLD, INK, 0.02)
 
 
 def ad_column(m, seed):
@@ -311,18 +312,18 @@ def map_board(m, seed):
     for z, way in ((0.055, 1), (-0.055, -1)):
         at = lambda x, y, e: (x * way, y, z + way * e)
         box_ = lambda x0, x1, y0, y1, e, tone: m.face([at(x0, y0, e), at(x1, y0, e), at(x1, y1, e), at(x0, y1, e)], tone)
-        box_(-0.72, 0.72, 0.82, 2.02, 0.004, rgb(232, 222, 196))
-        box_(-0.10, 0.10, 0.82, 1.78, 0.008, ASPHALT)
+        box_(-0.72, 0.72, 0.82, 2.02, 0.025, rgb(232, 222, 196))  # jede Schicht rund 3 cm vor der vorigen, sonst flimmert es aus der Ferne
+        box_(-0.10, 0.10, 0.82, 1.78, 0.055, ASPHALT)
         for k in range(6):
-            box_(-0.012, 0.012, 0.88 + 0.15 * k, 0.95 + 0.15 * k, 0.012, PAINT)
+            box_(-0.012, 0.012, 0.88 + 0.15 * k, 0.95 + 0.15 * k, 0.085, PAINT)
         for g in SIDES:
             for k in range(5):
-                box_(*sorted((g * 0.50, g * 0.66)), 0.88 + 0.21 * k, 1.02 + 0.21 * k, 0.008, (HONEY, ROSE, OCEAN, PLUM, JADE)[(k + (g > 0) * 2) % 5])
+                box_(*sorted((g * 0.50, g * 0.66)), 0.88 + 0.21 * k, 1.02 + 0.21 * k, 0.055, (HONEY, ROSE, OCEAN, PLUM, JADE)[(k + (g > 0) * 2) % 5])
         for x, y, tone in ((-0.30, 1.05, TEAL), (0.30, 1.05, FUEL), (-0.30, 1.30, PINK), (0.30, 1.30, LILAC), (-0.30, 1.58, GOLD)):
-            m.face([at(x + 0.055 * math.cos(TAU * k / 8), y + 0.055 * math.sin(TAU * k / 8), 0.010) for k in range(8)], tone)
-        city_emblem(m, at(0, 1.89, 0.010), (way, 0, 0), (0, 1, 0), 0.09, 2, GOLD)
-        m.ball(at(0.02, 1.42, 0.05), (0.075, 0.075, 0.03), CARPET, 8, 5)
-        m.face([at(-0.035, 1.37, 0.03), at(0.075, 1.37, 0.03), at(0.02, 1.24, 0.012)], CARPET)
+            m.face([at(x + 0.055 * math.cos(TAU * k / 8), y + 0.055 * math.sin(TAU * k / 8), 0.055) for k in range(8)], tone)
+        city_emblem(m, at(0, 1.89, 0.055), (way, 0, 0), (0, 1, 0), 0.09, 2, GOLD)
+        m.ball(at(0.02, 1.42, 0.115), (0.075, 0.075, 0.03), CARPET, 8, 5)
+        m.face([at(-0.035, 1.37, 0.115), at(0.075, 1.37, 0.115), at(0.02, 1.24, 0.095)], CARPET)
 
 
 def ticker(m, seed):
@@ -331,17 +332,17 @@ def ticker(m, seed):
     m.block((0, 0.85, 0), (0.20, 1.12, 0.12), GOLD)
     m.block((0, 2.10, 0), (1.90, 1.40, 0.20), GOLD, HOT, floor=True)
     for way in (1, -1):
-        at = lambda x, y, e: (x * way, y, way * (0.10 + e))
-        m.face([at(-0.88, 1.48, 0.005), at(0.88, 1.48, 0.005), at(0.88, 2.72, 0.005), at(-0.88, 2.72, 0.005)], mix(NIGHT, INK, 0.6))
+        at = lambda x, y, e: (-x * way, y, way * (0.10 + e))  # x laeuft fuer den Betrachter nach rechts, die Kurse steigen also
+        m.face([at(-0.88, 1.48, 0.03), at(0.88, 1.48, 0.03), at(0.88, 2.72, 0.03), at(-0.88, 2.72, 0.03)], mix(NIGHT, INK, 0.6))
         heights = (0.16, 0.24, 0.20, 0.36, 0.32, 0.50, 0.62)
         for k, h in enumerate(heights):
             x = -0.76 + 0.20 * k
-            m.face([at(x, 1.56, 0.012), at(x + 0.13, 1.56, 0.012), at(x + 0.13, 1.56 + h, 0.012), at(x, 1.56 + h, 0.012)], GLOW if k != 2 and k != 4 else PINK)
+            m.face([at(x, 1.56, 0.06), at(x + 0.13, 1.56, 0.06), at(x + 0.13, 1.56 + h, 0.06), at(x, 1.56 + h, 0.06)], GLOW if k != 2 and k != 4 else PINK)
         dots = [(-0.70 + 0.20 * k, 1.74 + h * 1.05) for k, h in enumerate(heights)]
         for (xa, ya), (xb, yb) in zip(dots, dots[1:]):
-            m.face([at(xa, ya - 0.02, 0.018), at(xb, yb - 0.02, 0.018), at(xb, yb + 0.02, 0.018), at(xa, ya + 0.02, 0.018)], HOT)
-        m.face([at(0.60, 2.36, 0.018), at(0.82, 2.36, 0.018), at(0.71, 2.60, 0.018)], HOT)
-        m.face([at(0.66, 1.70, 0.018), at(0.76, 1.70, 0.018), at(0.76, 2.36, 0.018), at(0.66, 2.36, 0.018)], HOT)
+            m.face([at(xa, ya - 0.02, 0.09), at(xb, yb - 0.02, 0.09), at(xb, yb + 0.02, 0.09), at(xa, ya + 0.02, 0.09)], HOT)
+        m.face([at(0.60, 2.36, 0.09), at(0.82, 2.36, 0.09), at(0.71, 2.60, 0.09)], HOT)
+        m.face([at(0.66, 1.70, 0.09), at(0.76, 1.70, 0.09), at(0.76, 2.36, 0.09), at(0.66, 2.36, 0.09)], HOT)
 
 
 def guard_booth(m, seed):
@@ -384,7 +385,7 @@ def kiosk(m, seed):
     for k in range(8):
         x, z = ring[k]
         m.block((x * 0.98, 1.75, z * 0.98), (0.07, 1.24, 0.07), GOLD)
-        city_emblem(m, (0.96 * math.cos(TAU * (k + 1) / 8), 0.58, 0.87 * math.sin(TAU * (k + 1) / 8)), (math.sin(TAU * (k + 1) / 8), 0, -math.cos(TAU * (k + 1) / 8)), (0, 1, 0), 0.20, (k + seed) % 6, GOLD)
+        city_emblem(m, (0.98 * math.cos(TAU * (k + 1) / 8), 0.58, 0.89 * math.sin(TAU * (k + 1) / 8)), (math.sin(TAU * (k + 1) / 8), 0, -math.cos(TAU * (k + 1) / 8)), (0, 1, 0), 0.20, (k + seed) % 6, GOLD)
     for k in range(5):  # Auslage: kleine Wagen auf der Theke
         a, first = PI * (0.12 + 0.19 * k), len(m.faces)
         small_car(m, 0, 0, 0, PI / 2 - a, COATS[(k + seed) % 8], 1, k % 3)
@@ -417,21 +418,167 @@ def statue(m, seed):
         m.turned((s * 1.05, 0.12, 0.95), [(0, 0.10, COAL), (0.10, 0.12, GOLD), (0.16, 0.10, HOT), (0.20, 0, HOT)], 8)
 
 
+PHOTO_Z, PHOTO_BOX = -0.45, (-1.20, 0.45, 1.20, 2.35)  # Mitte des Rahmens, Bildflaeche (sichtbar x -1.17 bis 1.17, y 0.48 bis 2.32)
+STILL_AT, SHOT_AT = 0.050, 0.095  # Abstand des eingebauten Standbilds und der Wechselfotos von der Rahmenmitte, vorne und hinten
+
+
+def face_car(u, v, s, body, look=0.0, blush=None):
+    """Wagen von vorne mit Augen und Laecheln: 2 s breit, Reifen stehen auf v."""
+    at = lambda points: [(u + x * s, v + y * s) for x, y in points]
+    ring = lambda x, y, r, tone, n=16: dot(u + x * s, v + y * s, r * s, tone, n)
+    dark, light = mix(body, INK, 0.28), mix(body, WHITE, 0.30)
+    shapes = [dot(u, v + 0.02 * s, 1.12 * s, mix(body, INK, 0.72), 18, 0.10)]
+    for g in SIDES:
+        shapes.append((at([(g * 0.58, 0), (g * 0.90, 0), (g * 0.94, 0.05), (g * 0.94, 0.40), (g * 0.54, 0.40), (g * 0.54, 0.05)]), INK))
+        shapes.append((at([(g * 0.70, 0.90), (g * 0.98, 0.94), (g * 0.98, 1.06), (g * 0.74, 1.04)]), dark))  # Spiegel
+    shapes += [(at([(-0.74, 0.84), (0.74, 0.84), (0.54, 1.32), (0.42, 1.38), (-0.42, 1.38), (-0.54, 1.32)]), dark),
+               (at([(-0.62, 0.88), (0.62, 0.88), (0.45, 1.28), (-0.45, 1.28)]), rgb(150, 206, 226)),
+               (at([(-0.30, 0.88), (-0.08, 0.88), (0.10, 1.28), (-0.06, 1.28)]), rgb(226, 246, 252)),
+               (at([(-0.96, 0.22), (0.96, 0.22), (1.03, 0.34), (1.03, 0.66), (0.88, 0.86), (0.62, 0.92), (-0.62, 0.92), (-0.88, 0.86), (-1.03, 0.66), (-1.03, 0.34)]), body),
+               (at([(-0.44, 0.91), (0.44, 0.91), (0.30, 0.70), (-0.30, 0.70)]), light),
+               (at([(-1.0, 0.20), (1.0, 0.20), (1.04, 0.25), (1.0, 0.31), (-1.0, 0.31), (-1.04, 0.25)]), CHROME)]
+    smile = [(0.34 * q, 0.43 + 0.13 * q * q) for q in (-1, -0.6, -0.2, 0.2, 0.6, 1)]
+    for (xa, ya), (xb, yb) in zip(smile, smile[1:]):
+        shapes.append((at([(xa, ya - 0.032), (xb, yb - 0.032), (xb, yb + 0.032), (xa, ya + 0.032)]), INK))
+    for g in SIDES:
+        shapes += [ring(g * 0.64, 0.62, 0.25, GOLD), ring(g * 0.64, 0.62, 0.205, WHITE), ring(g * 0.64 + look, 0.60, 0.115, INK, 12), ring(g * 0.64 + look - 0.04, 0.65, 0.040, WHITE, 8)]
+        if blush:
+            shapes.append(ring(g * 0.42, 0.40, 0.055, blush, 8))
+    return shapes
+
+
+def side_car(u, v, s, body):
+    """Langer Sportwagen von der Seite, Front nach rechts, 2.3 s lang, Reifen stehen auf v."""
+    at = lambda points: [(u + x * s, v + y * s) for x, y in points]
+    ring = lambda x, y, r, tone, n=16: dot(u + x * s, v + y * s, r * s, tone, n)
+    light, dark = mix(body, WHITE, 0.45), mix(body, INK, 0.30)
+    shapes = [dot(u, v + 0.02 * s, 1.20 * s, mix(body, INK, 0.72), 18, 0.07),
+              (at([(-0.80, 0.52), (0.44, 0.52), (0.10, 0.90), (-0.06, 0.94), (-0.40, 0.94), (-0.56, 0.88)]), dark),
+              (at([(-0.62, 0.55), (-0.20, 0.55), (-0.20, 0.87), (-0.40, 0.87), (-0.50, 0.83)]), rgb(206, 238, 250)),
+              (at([(-0.14, 0.55), (0.32, 0.55), (0.06, 0.84), (-0.05, 0.87), (-0.14, 0.87)]), rgb(206, 238, 250)),
+              (at([(-1.12, 0.20), (1.12, 0.20), (1.16, 0.30), (1.10, 0.44), (0.72, 0.56), (-1.06, 0.60), (-1.16, 0.46)]), body),
+              (at([(-1.04, 0.50), (0.74, 0.47), (0.66, 0.52), (-1.02, 0.56)]), light),
+              (at([(-1.16, 0.18), (1.16, 0.18), (1.16, 0.245), (-1.16, 0.245)]), CHROME),
+              (at([(-1.24, 0.62), (-0.86, 0.62), (-0.90, 0.68), (-1.24, 0.72)]), dark),
+              ring(0.96, 0.43, 0.115, WHITE, 12), ring(1.00, 0.43, 0.055, INK, 10),
+              (at([(0.80, 0.27), (1.08, 0.31), (1.06, 0.35), (0.80, 0.31)]), INK)]
+    for x in (-0.66, 0.60):
+        shapes += [ring(x, 0.22, 0.235, INK), ring(x, 0.22, 0.140, CHROME, 12), ring(x, 0.22, 0.050, GOLD, 8)]
+    return shapes
+
+
+def spark(u, v, r, tone, slim=0.24):
+    """Funkelstern mit vier Zacken."""
+    k = r * slim
+    return [([(u, v - r), (u + k, v), (u, v + r), (u - k, v)], tone), ([(u - r, v), (u, v - k), (u + r, v), (u, v + k)], tone)]
+
+
+def star2(u, v, r, tone):
+    tip = lambda k, e: (u + r * e * math.sin(PI * k / 5), v + r * e * math.cos(PI * k / 5))
+    return [([(u, v), tip(k - 1, 0.42), tip(k, 1), tip(k + 1, 0.42)], tone) for k in range(0, 10, 2)]
+
+
+def heart2(u, v, r, tone):
+    return [dot(u - 0.46 * r, v + 0.30 * r, 0.54 * r, tone, 16), dot(u + 0.46 * r, v + 0.30 * r, 0.54 * r, tone, 16), ([(u - 0.90 * r, v), (u, v - 0.95 * r), (u + 0.90 * r, v), (u, v + 0.42 * r)], tone)]
+
+
+def crown2(u, v, r, tone, gem):
+    shapes = [([(u + (x - 0.34) * r, v), (u + (x + 0.34) * r, v), (u + x * 1.35 * r, v + h * r)], tone) for x, h in ((-0.62, 0.95), (0, 1.15), (0.62, 0.95))]
+    shapes.append(box2(u - 0.98 * r, v - 0.24 * r, u + 0.98 * r, v + 0.12 * r, tone))
+    for x, h in ((-0.84, 0.97), (0, 1.17), (0.84, 0.97)):
+        shapes.append(dot(u + x * r, v + h * r, 0.12 * r, gem, 8))
+    return shapes + [dot(u + x * r, v - 0.06 * r, 0.085 * r, gem, 8) for x in (-0.55, 0, 0.55)]
+
+
+def rays2(u, v, count, tone, turn=0.0):
+    return [([(u, v), (u + 4 * math.cos(a), v + 4 * math.sin(a)), (u + 4 * math.cos(a + PI / count), v + 4 * math.sin(a + PI / count))], tone) for a in (turn + TAU * k / count for k in range(count))]
+
+
+def photo_still():
+    """Standbild: Filmstar im Abendlicht, rote Bahn, Strahlen."""
+    shapes = [box2(-2, 0, 2, 1.0, rgb(128, 60, 104)), box2(-2, 0.9, 2, 2.6, fade(rgb(255, 186, 96), rgb(236, 98, 116), 0.9, 2.3))]
+    shapes += rays2(0, 1.25, 11, rgb(255, 214, 140), 0.14) + [dot(0, 1.25, 0.62, rgb(255, 236, 176), 24)]
+    shapes += [box2(-2, 0, 2, 0.86, rgb(112, 58, 110)), ([(-0.95, 0.4), (0.95, 0.4), (0.62, 0.86), (-0.62, 0.86)], CARPET)]
+    shapes += face_car(0, 0.66, 0.74, rgb(36, 150, 156), 0.03)
+    for u, v, r in ((-0.86, 2.00, 0.15), (0.88, 1.94, 0.12), (-0.94, 1.48, 0.08), (0.62, 2.14, 0.07)):
+        shapes += spark(u, v, r, WHITE)
+    return shapes
+
+
+def photo_crown():
+    """Foto A: stolzer Goldwagen mit Krone und Sternen vor violettem Vorhang."""
+    shapes = [box2(-2, 0, 2, 2.6, fade(rgb(70, 36, 104), rgb(128, 66, 168), 0.5, 2.2))]
+    for k in range(7):  # Falten
+        u = -1.12 + 0.34 * k
+        shapes.append(([(u, 0.4), (u + 0.13, 0.4), (u + 0.17, 2.4), (u + 0.04, 2.4)], fade(rgb(56, 28, 88), rgb(104, 50, 144), 0.5, 2.2)))
+    shapes += [dot(0, 1.25, 0.95, rgb(168, 104, 206), 24), box2(-2, 0, 2, 0.80, rgb(150, 24, 48)), box2(-2, 0.78, 2, 0.83, GOLD)]
+    shapes += face_car(0, 0.62, 0.70, rgb(246, 186, 58), 0.0) + crown2(0, 1.68, 0.30, rgb(255, 226, 92), CARPET)
+    for u, v, r in ((-0.80, 1.86, 0.19), (0.80, 1.86, 0.19), (-0.92, 1.38, 0.11), (0.92, 1.38, 0.11), (-0.46, 2.10, 0.09), (0.46, 2.10, 0.09)):
+        shapes += star2(u, v, r, rgb(255, 240, 150))
+    return shapes
+
+
+def photo_clean():
+    """Foto B: blitzsauberer Wagen vor der Stadt, Schaumblasen."""
+    shapes = [box2(-2, 0, 2, 2.6, fade(rgb(206, 240, 248), rgb(70, 160, 220), 0.9, 2.3)), dot(0.74, 1.94, 0.17, rgb(255, 240, 150), 16)]
+    for u, v, r in ((-0.72, 2.04, 0.11), (-0.58, 2.08, 0.14), (-0.42, 2.03, 0.10)):
+        shapes.append(dot(u, v, r, WHITE, 12))
+    for k, (u, w, top) in enumerate(((-1.00, 0.26, 1.66), (-0.72, 0.22, 1.92), (-0.45, 0.24, 1.55), (-0.16, 0.20, 1.80), (0.14, 0.28, 2.02), (0.46, 0.22, 1.62), (0.74, 0.26, 1.58), (1.02, 0.22, 1.74))):
+        tone = (rgb(96, 128, 176), rgb(128, 110, 176), rgb(84, 148, 170))[k % 3]
+        shapes += [box2(u - w / 2, 0.8, u + w / 2, top, tone), ([(u - w / 4, top), (u + w / 4, top), (u, top + 0.13)], GOLD)]
+        for q in range(3):
+            shapes.append(box2(u - 0.07, 1.20 + 0.14 * q, u + 0.07, 1.26 + 0.14 * q, rgb(255, 236, 150)))
+    shapes += [box2(-2, 0, 2, 0.98, rgb(206, 190, 176)), box2(-2, 0, 2, 0.86, rgb(74, 72, 92))]
+    shapes += [box2(-1.0 + 0.55 * k, 0.60, -0.70 + 0.55 * k, 0.635, rgb(244, 236, 214)) for k in range(4)]
+    shapes += side_car(0, 0.70, 0.80, rgb(226, 42, 54))
+    for u, v, r in ((-0.52, 1.56, 0.15), (0.66, 1.30, 0.13), (0.98, 1.10, 0.09), (-0.94, 1.36, 0.10)):
+        shapes += spark(u, v, r, WHITE)
+    for u, v, r in ((-0.98, 0.74, 0.085), (-0.86, 0.66, 0.06), (0.94, 0.70, 0.08), (1.04, 0.80, 0.05)):
+        shapes += [dot(u, v, r, rgb(178, 230, 246), 12), dot(u - 0.25 * r, v + 0.25 * r, 0.45 * r, WHITE, 8)]
+    return shapes
+
+
+def photo_heart():
+    """Foto C: zwei verliebte Wagen unter einem grossen Herz."""
+    shapes = [box2(-2, 0, 2, 2.6, fade(rgb(255, 206, 196), rgb(244, 120, 164), 0.6, 2.3))]
+    shapes += heart2(0, 1.72, 0.50, rgb(255, 226, 226)) + heart2(0, 1.73, 0.40, rgb(224, 34, 66))
+    shapes += [box2(-2, 0, 2, 0.84, rgb(178, 74, 128))]
+    shapes += face_car(-0.54, 0.64, 0.50, rgb(64, 168, 150), 0.06, rgb(250, 150, 160)) + face_car(0.54, 0.64, 0.50, rgb(250, 236, 214), -0.06, rgb(250, 150, 160))
+    for u, v, r in ((-0.86, 1.86, 0.13), (0.86, 1.86, 0.13), (-0.72, 1.52, 0.08), (0.74, 1.54, 0.08)):
+        shapes += heart2(u, v, r, rgb(224, 34, 66))
+    return shapes
+
+
+def photo_hang(m, shapes, off):
+    """Haengt ein Foto mit weissem Rand vorne und hinten in den Rahmen, auf beiden Seiten richtig herum."""
+    parts = paint(shapes, PHOTO_BOX, (0.10, PEARL))
+    for way in (1, -1):
+        hang(m, parts, lambda u, v: (-way * u, v, PHOTO_Z + way * off))
+
+
+def photo_shots():
+    """Wechselfotos photoShotA bis C, Ursprung wie photo_spot (Boden unter dem Rahmen), decken das Standbild auf beiden Seiten ganz ab."""
+    for name, shapes in (("photoShotA", photo_crown()), ("photoShotB", photo_clean()), ("photoShotC", photo_heart())):
+        photo_hang(Plain(name, 0.0), shapes, SHOT_AT)
+
+
 def photo_spot(m, seed):
-    """Goldener Bilderrahmen zum Posieren, davor eine Kamera auf dem Stativ."""
+    """Goldener Bilderrahmen mit Standbild auf beiden Seiten, davor eine Kamera auf dem Stativ. Front +z."""
     for a, b, c, d in ((-1.35, 1.35, 0.30, 0.48), (-1.35, 1.35, 2.32, 2.50), (-1.35, -1.17, 0.48, 2.32), (1.17, 1.35, 0.48, 2.32)):
-        m.block(((a + b) / 2, (c + d) / 2, -0.45), (b - a, d - c, 0.14), GOLD, HOT if c > 2 else GOLD, floor=True)
+        m.block(((a + b) / 2, (c + d) / 2, PHOTO_Z), (b - a, d - c, 0.25), GOLD, HOT if c > 2 else GOLD, floor=True)
+    m.block((0, 1.40, PHOTO_Z), (2.40, 1.90, 0.03), DEEPGOLD, floor=True)
+    photo_hang(m, photo_still(), STILL_AT)
     for x, y in ((-1.26, 0.39), (1.26, 0.39), (-1.26, 2.41), (1.26, 2.41)):
-        m.ball((x, y, -0.45), (0.17, 0.17, 0.12), DEEPGOLD, 8, 6)
+        m.ball((x, y, PHOTO_Z), (0.17, 0.17, 0.17), DEEPGOLD, 8, 6)
     city_emblem(m, (0, 2.74, -0.42), (1, 0, 0), (0, 1, 0), 0.24, 2, GOLD)
     for s in SIDES:
         m.block((s * 0.95, 0.15, -0.45), (0.20, 0.30, 0.44), MARBLE)
     for k in range(3):
         a = TAU * k / 3 + 0.5
-        m.tube([(0.9, 1.20, 0.55), (0.9 + 0.30 * math.cos(a), 0, 0.55 + 0.26 * math.sin(a))], 0.022, CHROME, 5)
-    m.block((0.9, 1.34, 0.55), (0.34, 0.24, 0.20), COAL, WINE)
-    m.lathe((0.86, 1.34, 0.45), (-0.15, 0, -1), [(0, 0.09, CHROME), (0.10, 0.09, GOLD), (0.14, 0.08, INK), (0.10, 0, GLOW)], 12)
-    m.block((1.02, 1.50, 0.52), (0.10, 0.08, 0.08), HOT)
+        m.tube([(1.5, 1.20, 0.55), (1.5 + 0.30 * math.cos(a), 0, 0.55 + 0.26 * math.sin(a))], 0.022, CHROME, 5)
+    m.block((1.5, 1.34, 0.55), (0.34, 0.24, 0.20), COAL, WINE)  # steht neben dem Bild, sonst verdeckt sie es von der Allee aus
+    m.lathe((1.46, 1.34, 0.45), (-0.45, 0, -1), [(0, 0.09, CHROME), (0.10, 0.09, GOLD), (0.14, 0.08, INK), (0.10, 0, GLOW)], 12)
+    m.block((1.62, 1.50, 0.52), (0.10, 0.08, 0.08), HOT)
 
 
 def mirror(m, seed):
@@ -455,16 +602,16 @@ def vending(m, seed):
     m.prism(rect(0, 0, 0.62, 0.42), rect(0, 0, 0.62, 0.42), 0, 0.12, GOLD, GOLD)
     m.prism(rect(0, 0, 0.56, 0.38), rect(0, 0, 0.56, 0.38), 0.12, 2.02, (WINE, OCEAN)[seed % 2], mix((WINE, OCEAN)[seed % 2], WHITE, 0.18), GOLD)
     m.prism(rect(0, 0, 0.60, 0.42), rect(0, 0, 0.50, 0.32), 2.02, 2.20, GOLD, HOT, GOLD)
-    frame_xy(m, -0.12, 1.24, 0.80, 1.36, 0.385, GOLD, AMBER, 0.05)
+    frame_xy(m, -0.12, 1.24, 0.80, 1.36, 0.41, GOLD, AMBER, 0.05)
     for i in range(3):
-        m.block((-0.12, 0.70 + 0.42 * i, 0.42), (0.70, 0.03, 0.06), CHROME, floor=True)
+        m.block((-0.12, 0.70 + 0.42 * i, 0.465), (0.70, 0.03, 0.06), CHROME, floor=True)
         for k in range(4):
             tone = (TEAL, MUSTARD, PINK, CARPET, JADE)[(i * 2 + k + seed) % 5]
-            m.turned((-0.38 + 0.175 * k, 0.715 + 0.42 * i, 0.43), [(0, 0.055, tone), (0.19, 0.055, tone), (0.24, 0.022, GOLD), (0.29, 0.022, GOLD), (0.29, 0, GOLD)], 6)
-    frame_xy(m, 0.42, 1.44, 0.16, 0.26, 0.385, GOLD, GLOW, 0.02)
+            m.turned((-0.38 + 0.175 * k, 0.715 + 0.42 * i, 0.475), [(0, 0.055, tone), (0.19, 0.055, tone), (0.24, 0.022, GOLD), (0.29, 0.022, GOLD), (0.29, 0, GOLD)], 6)
+    frame_xy(m, 0.42, 1.44, 0.16, 0.26, 0.41, GOLD, GLOW, 0.02)
     for k in range(4):
-        disc_xy(m, (0.42, 1.18 - 0.09 * k, 0.392), 0.030, (HOT, PINK, GLOW, PEARL)[k], 8)
-    frame_xy(m, -0.12, 0.32, 0.70, 0.24, 0.385, CHROME, INK, 0.04)
+        disc_xy(m, (0.42, 1.18 - 0.09 * k, 0.415), 0.030, (HOT, PINK, GLOW, PEARL)[k], 8)
+    frame_xy(m, -0.12, 0.32, 0.70, 0.24, 0.41, CHROME, INK, 0.04)
 
 
 LAYERS = ((planter, bollards, charge_post, bin_), (ad_column, map_board, ticker, guard_booth, flags), (kiosk, statue, photo_spot, vending, mirror))
@@ -483,18 +630,20 @@ def street_life():
             lots[n % 3].append((s, z))
             n += 1
     for layer, spots in enumerate(lots):
-        m = Plain("cityDetail%d" % layer, 0.03)
+        sides = {s: Plain("cityDetail%d%s" % (layer, "L" if s < 0 else "R"), 0.03) for s in SIDES}
         for s, z in spots:
-            kinds = LAYERS[layer]
+            kinds, m = LAYERS[layer], sides[s]
             make, seed, first = kinds[turn_count[layer] % len(kinds)], turn_count[layer] + 3 * layer, len(m.faces)
             turn_count[layer] += 1
+            if GAP[0] < z < GAP[1]:  # erst nach dem Verteilen, damit alle uebrigen Plaetze und die Fotostaende bleiben
+                continue
             make(m, seed)
-            small = make in (planter, bollards, charge_post, bin_)
-            put(m, first, s * (33.0 if small else 33.6), z, -s * PI / 2)
+            x = s * (CORRIDOR + (1.0 if make in (planter, bollards, charge_post, bin_) else 1.6))
+            put(m, first, x, z, -s * PI / 2)
             for points, _ in m.faces[first:]:
                 for p in points:
                     p.y += FLOOR_Y
-            print("cityDetail%d %-12s x %6.2f z %6.1f" % (layer, make.__name__, s * (33.0 if small else 33.6), z))
+            print("%s %-12s x %6.2f z %6.1f" % (m.name, make.__name__, x, z))
 
 
 # ================================================================ 29 Luftverkehr
@@ -717,35 +866,37 @@ def zeppelin():
 
 
 def zep_ads():
-    """Drei Werbebilder ohne Schrift, 7.4 x 2.3 m, beidseitig. Gleicher Ursprung wie zeppelin."""
+    """Drei Werbebilder ohne Schrift, 7.4 x 2.3 m, beidseitig. Gleicher Ursprung wie zeppelin.
+
+    Jedes Bild ist eine einzige Flaeche (paint): uebereinanderliegende Schichten flimmern auf Flughoehe, bis nur der Rahmen bleibt."""
     looks = (("zepAdA", NIGHT, 0, HOT, PINK), ("zepAdB", CARPET, 2, HOT, WHITE), ("zepAdC", rgb(18, 96, 104), 5, rgb(214, 246, 250), HOT))
+    u, v, at = (1, 0, 0), (0, 1, 0), lambda q, y, e=0.0: (q, y, 0)
     for name, back, kind, tone, second in looks:
         m = Plain(name, 0.0)
+        ground_ = lambda q, y: mix(mix(back, WHITE, 0.30 * math.exp(-(q / 1.9) ** 2)), INK, 0.25 * min(1, max(0, 0.5 - y / 2.24)))
+        for k in range(10):
+            m.face([at(-3.72 + 0.744 * q, y) for q, y in ((k, -1.12), (k + 1, -1.12), (k + 1, 1.12), (k, 1.12))], back)
+        for k in range(12):  # Strahlenkranz
+            a = TAU * (k + 0.5) / 12
+            e, w = Vector((math.cos(a), math.sin(a))), Vector((-math.sin(a), math.cos(a))) * 0.05
+            f = min(1.45, 1.06 / max(0.01, abs(e.y)))
+            if f > 1.08:
+                m.face([at(*(e * 1.02 - w)), at(*(e * 1.02 + w)), at(*(e * f))], second)
+        city_emblem(m, at(0, 0), u, v, 0.92, kind, tone)
+        for g in SIDES:
+            if name == "zepAdA":  # Wagen links und rechts des Rads
+                icon_side(m, at, g * 2.45, -0.10, 1.0, (CARPET, TEAL)[g > 0], g)
+            elif name == "zepAdB":
+                city_emblem(m, at(g * 1.85, 0), u, v, 0.42, 1, second)
+                city_emblem(m, at(g * 2.95, 0), u, v, 0.58, 0, GOLD)
+            else:
+                city_emblem(m, at(g * 1.90, 0.10), u, v, 0.50, 3, HOT)
+                city_emblem(m, at(g * 3.00, 0), u, v, 0.52, 4, PINK)
+        shapes = [([(p.x, p.y) for p in points], ground_ if k < 10 else color) for k, (points, color) in enumerate(m.faces)]
+        del m.faces[:]
+        parts = paint(shapes, (-3.72, -1.12, 3.72, 1.12))
         for s in SIDES:
-            x = s * (ZEP_FAT + 0.24)
-            at = lambda q, y, e=0.0: (x + s * e, 0.15 + y, 0.2 - s * q)  # q laeuft im Bild nach rechts
-            cells = 10
-            for k in range(cells):
-                q0, q1 = -3.72 + 7.44 * k / cells, -3.72 + 7.44 * (k + 1) / cells
-                c0, c1 = (mix(back, WHITE, 0.30 * math.exp(-(q / 1.9) ** 2)) for q in (q0, q1))
-                m.face([at(q0, -1.12), at(q1, -1.12), at(q1, 1.12), at(q0, 1.12)], [mix(c0, INK, 0.25), mix(c1, INK, 0.25), c1, c0])
-            m.face([at(-3.72, -1.12, -0.05), at(3.72, -1.12, -0.05), at(3.72, 1.12, -0.05), at(-3.72, 1.12, -0.05)], DEEPGOLD)
-            for k in range(12):  # Strahlenkranz
-                a = TAU * (k + 0.5) / 12
-                e, u = Vector((math.cos(a), math.sin(a))), Vector((-math.sin(a), math.cos(a))) * 0.05
-                f = min(1.45, 1.06 / max(0.01, abs(e.y)))
-                if f > 1.08:
-                    m.face([at(*(e * 1.02 - u), 0.02), at(*(e * 1.02 + u), 0.02), at(*(e * f), 0.02)], second)
-            city_emblem(m, at(0, 0, 0.03), (0, 0, -s), (0, 1, 0), 0.92, kind, tone)
-            for g in SIDES:
-                if name == "zepAdA":  # Wagen links und rechts des Rads
-                    icon_side(m, at, g * 2.45, -0.10, 1.0, (CARPET, TEAL)[g > 0], g)
-                elif name == "zepAdB":
-                    city_emblem(m, at(g * 1.85, 0, 0.03), (0, 0, -s), (0, 1, 0), 0.42, 1, second)
-                    city_emblem(m, at(g * 2.95, 0, 0.03), (0, 0, -s), (0, 1, 0), 0.58, 0, GOLD)
-                else:
-                    city_emblem(m, at(g * 1.90, 0.10, 0.03), (0, 0, -s), (0, 1, 0), 0.50, 3, HOT)
-                    city_emblem(m, at(g * 3.00, 0, 0.03), (0, 0, -s), (0, 1, 0), 0.52, 4, PINK)
+            hang(m, parts, lambda q, y: (s * (ZEP_FAT + 0.22), 0.15 + y, 0.2 - s * q))  # q laeuft im Bild nach rechts, Tiefe mitten im Rahmen
 
 
 def icon_side(m, at, q, y, k, tone, way):
@@ -776,7 +927,7 @@ def zep_prop():
 
 # ================================================================ Bau und Export
 
-for make in (exhaust_flames, smoke, brake_marks, rubber_crumbs, radio, street_life, police_heli, police_light, heli_tail, news_heli, news_camera, zeppelin, zep_ads, zep_prop):
+for make in (exhaust_flames, smoke, brake_marks, rubber_crumbs, radio, street_life, photo_shots, police_heli, police_light, heli_tail, news_heli, news_camera, zeppelin, zep_ads, zep_prop):
     make()
 
 if __name__ == "__main__":

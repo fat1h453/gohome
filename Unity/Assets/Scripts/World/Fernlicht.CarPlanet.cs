@@ -19,11 +19,11 @@ public sealed partial class Fernlicht
     }
 
     static LiveBody BodyOf(string model) =>
-        model.EndsWith("NoHood", System.StringComparison.Ordinal) ? BodyOf(model[..^6]) : model switch
+        model.EndsWith("NoHood", System.StringComparison.Ordinal) ? BodyOf(model[..^6]) : ShapeOf(model) switch
         {
-            "junkCar" or "towCar" => new LiveBody(.55f, .76f, 1.78f, 1),
-            "junkVan" => new LiveBody(.6f, .97f, 2.03f, 1.05f),
-            "littleCar" => new LiveBody(.55f, .74f, 1.92f, .95f),
+            "junkCar" or "towCar" or "beatCar" => new LiveBody(.55f, .76f, 1.78f, 1),
+            "junkVan" or "beatVan" => new LiveBody(.6f, .97f, 2.03f, 1.05f),
+            "littleCar" or "beatLittle" => new LiveBody(.55f, .74f, 1.92f, .95f),
             "bigRig" => new LiveBody(.76f, 1.24f, 3.02f, 1.25f),
             "motorBike" => new LiveBody(0, 1.02f, .72f, .95f),
             "rideToy" => new LiveBody(.109f, .27f, .42f, .3f),
@@ -40,6 +40,12 @@ public sealed partial class Fernlicht
             "jetPlane" => new LiveBody(0, 1.02f, 2.36f, 1.45f),
             "policeHeli" => new LiveBody(.42f, 1.06f, 1.62f, .95f),
             "newsHeli" => new LiveBody(.46f, 1.02f, 1.78f, .95f),
+            "ladyBelle" => new LiveBody(.58f, .66f, 2.05f, .9f),
+            "ladyMini" => new LiveBody(.54f, .78f, 1.62f, 1),
+            "kidBug" => new LiveBody(.29f, .52f, .93f, .74f),
+            "kidVan" => new LiveBody(.3f, .62f, .98f, .74f),
+            "kidRace" => new LiveBody(.3f, .44f, .98f, .7f),
+            "hostCar" => new LiveBody(.27f, 1.12f, .9f, .62f),
             "zeppelin" => new LiveBody(1.25f, .35f, 8.05f, 2.6f),
             _ => new LiveBody(.6f, .6f, 2.1f, .86f), // Sportwagen
         };
@@ -66,10 +72,15 @@ public sealed partial class Fernlicht
         Cue(ExtraSound.CarHorn, rich ? "sportMotor" : "carHorn", CarFloor + new Vector3(rich ? BorderX + 6 : -4, 1, 4));
     }
 
+    // Bagger, Kran und Abschleppwagen richten sich in ihren Szenen auf, Flugzeug und Zeppelin fliegen
+    static bool Wheeled(string model) =>
+        !(model.StartsWith("crane", System.StringComparison.Ordinal) || model.StartsWith("tow", System.StringComparison.Ordinal)
+            || model.StartsWith("dig", System.StringComparison.Ordinal) || model is "jetPlane" or "junkPlane" or "zeppelin");
+
     /// <summary>
     /// Ein lebendiges Fahrzeug. mood -1 = traurig, 1 = stolz. Die Augen folgen look, blinzeln und bleiben im Scheinwerfer.
     /// </summary>
-    Matrix4x4 DrawLiveCar(string model, Vector3 at, float turn, float mood, int seed, Vector3 look, float hop = 0, float nose = 0, float size = 0, float roll = 0, float flat = 1)
+    Matrix4x4 DrawLiveCar(string model, Vector3 at, float turn, float mood, int seed, Vector3 look, float hop = 0, float nose = 0, float size = 0, float roll = 0, float flat = 1, bool coarse = false, float slope = 0)
     {
         if (size <= 0)
             size = cfg.vehicleScale;
@@ -100,19 +111,32 @@ public sealed partial class Fernlicht
         if (stare == StareWonder)
             roll += 8;
         look = Vector3.Lerp(look, at + Quaternion.Euler(0, turn, 0) * new Vector3(0, -.6f, 4.5f), sad * cfg.sadGlance);
+        float side_ = 1.6f * breath * (1 - .6f * sad) + roll;
+        // Fahrzeuge am Boden liegen mit allen Rädern auf: Gefühle neigen den Rumpf höchstens um carLean, die Rampe zählt voll
+        if (flat >= 1 && Wheeled(model))
+        {
+            nose = Mathf.Clamp(nose, -cfg.carLean, cfg.carLean);
+            side_ = Mathf.Clamp(side_, -cfg.carLean, cfg.carLean);
+        }
+        nose += Mathf.Clamp(slope, -cfg.carSlopeMost, cfg.carSlopeMost);
         Matrix4x4 body = Matrix4x4.TRS(
             at + Vector3.up * hop,
-            Quaternion.Euler(-nose, turn, 1.6f * breath * (1 - .6f * sad) + roll),
+            Quaternion.Euler(-nose, turn, side_),
             new Vector3(size, size * (1 + .02f * breath - .025f * sigh), size * flat)
         );
         parent = body;
-        string far = model + "~"; // Fernmodell aus Blender/build_vehicles.py
-        bool distant = Dist(at.x - cx, at.z - cz) > cfg.carDetail && meshes.ContainsKey(far);
+        string far = CarNames(model).far; // Fernmodell aus Blender/build_vehicles.py
+        bool distant = (coarse || Dist(at.x - cx, at.z - cz) > cfg.carDetail) && meshes.ContainsKey(far);
         Put(distant ? far : model, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+        if (InYard && Dist(at.x - cx, at.z - cz) > cfg.carFace)
+            return body; // Augen und Lider wären hier nur noch ein paar Bildpunkte groß
         LiveBody shape = BodyOf(model);
         float beat = Mathf.Repeat(clock * .27f + Scatter(seed), 1),
             blink = Sat(Abs(beat - .5f) * 60),
             eyes = shape.size * cfg.carEyes * (stare == StareWonder ? cfg.stareEyes : 1);
+        bool child = Child(model),
+            plain = distant && meshes.ContainsKey("carEye~"), // aus der Ferne reichen Auge und Lid mit je 100 Dreiecken
+            lashes = cfg.lashSize > 0 && flat >= 1 && Lady(model) && Dist(at.x - cx, at.z - cz) < 60;
         for (int s = shape.eye.x == 0 ? 1 : -1; s <= 1; s += 2)
         {
             var place = new Vector3(s * shape.eye.x, shape.eye.y, shape.eye.z + EyeShift(shape));
@@ -125,13 +149,15 @@ public sealed partial class Fernlicht
                 high = Lerp(high, 18, snub);
             }
             parent = body * Matrix4x4.TRS(place, Quaternion.Euler(-high, side, 0), Vector3.one * eyes);
-            Put("carEye", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            Put(plain ? "carEye~" : "carEye", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
             // Das Lid ist eine Kugelschale um den Augapfel und dreht sich um dessen Mitte, so stößt es nie an ihn. Traurige
             // Lider hängen außen, stolze sinken lässig. Geschlossen liegt die Kante weit unten.
             float slant = shape.eye.x == 0 ? 0 : s * (lux ? cfg.luxSlant : Min(0, mood) * 20),
-                lid = Lerp(70, stare == StareWonder ? -cfg.lidProud - 16 : stare == StareMock ? 16 : lux ? cfg.luxLid + 14 * snub : mood < 0 ? -cfg.lidSad + 16 * sad + 14 * sigh : -cfg.lidProud, blink); // trübe, halb gesenkt
+                lid = Lerp(70, stare == StareWonder ? -cfg.lidProud - 16 : stare == StareMock ? 16 : lux ? cfg.luxLid + 14 * snub : child && mood > 0 ? -cfg.kidLid : mood < 0 ? -cfg.lidSad + 16 * sad + 14 * sigh : -cfg.lidProud, blink); // trübe, halb gesenkt
             parent = body * Matrix4x4.TRS(place, Quaternion.Euler(0, 0, slant) * Quaternion.Euler(lid, 0, 0), Vector3.one * eyes);
-            Put(lux ? "erLuxLid" : "carLid", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            Put(lux ? plain ? "erLuxLid~" : "erLuxLid" : plain ? "carLid~" : "carLid", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
+            if (lashes)
+                Put("carLash", 0, 0, 0, 0, 0, 0, cfg.lashSize, cfg.lashSize, cfg.lashSize, true);
         }
         if (model == "junkPlane")
         {

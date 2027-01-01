@@ -4,13 +4,19 @@ Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle 
 
 ## Bearbeitungsstand (01.01.2027, hier weitermachen)
 
-Branch `KD-KI-Entwickler`. Spieltitel Where Is Home, überarbeitete Editoranimationen, Hals ohne Seitenknopf, ESC in Kamerarichtung und detailliertere Erde. Windows-Player aktualisiert, Prüfgrenzen siehe [[BUGFIXES]].
+Branch `KD-KI-Entwickler`. Neue Pläne [[KI-PLAN-01]] bis [[KI-PLAN-09]]: **01 bis 05 umgesetzt und geprüft, noch nicht committet** (Einzelheiten in [[BUGFIXES]], Lageplan [[STADTPLAN]]). **Offen: 06 bis 09.** `Game-Build/` ist noch nicht erneuert (erst nach der Etappe).
 
-**Fertig** (Prüfungen laut Agentenberichten bestanden, Einzelheiten in [[BUGFIXES]]): [[KI-PLAN]] 01 bis 04, 06 bis 23, 25 bis 33. Dazu das neue Intro (noch nicht committet): eine Filmsequenz vom Weltraumbahnhof über Start, Schallmauer und Weltraumkampf bis zur Bruchlandung. `Game-Build/` enthält diesen Stand.
+**Wünsche des Nutzers:**
 
-**Car Planet, Stadtroutine** (Chat, 31.12.2026, nicht committet): Fahrzeugziele ohne Raus-und-rein-Schleife, Spiegel, VIP-Plätze mit Drohne, Blicke, Funkwechsel, Dschungelklang aus, Waschstraße, Aufzug mit Türsteher. Prüfung `FernHolo.Routine`.
+- Höchstens ein Subagent gleichzeitig. Laut [[KI-PLAN]] gehen offene Aufträge an Opus, Modelle an `blender-opus`.
+- Beim Modellieren Blender **sichtbar** (abweichend von unten), stumm, keine Endlosschleife, Fenster danach schließen. Unity und Tests unsichtbar und stumm.
 
-**Offen:** die neuen Aufträge aus [[KI-PLAN]] ([[KI-PLAN-01]] bis [[KI-PLAN-09]]), noch nichts umgesetzt. Die Nummern unter „Fertig“ meinen frühere Pläne.
+**Pfade auf dem Rechner vom 01.01.2027** (die Angaben weiter unten sind hier falsch):
+
+- Unity: `C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Unity.exe`
+- Blender: `C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe` (Blender-MCP nicht verfügbar, Direktaufruf). CSharpier fehlt.
+
+Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.
 
 **Bekannte Restpunkte:**
 

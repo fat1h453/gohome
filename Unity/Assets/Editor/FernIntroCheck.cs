@@ -38,7 +38,7 @@ public static partial class FernGear
         float gone = (float)Property("BotGone"),
             lands = (float)Property("FlightLands"),
             impact = gone + 3.55f;
-        require(impact > 57 && impact < 65, $"Der Vorspann dauert {impact:0.0} s");
+        require(impact > 60 && impact < 70, $"Der Vorspann dauert {impact:0.0} s");
         Debug.Log($"FernIntro: {impact:0.0} s vom Hebel bis zum Aufprall");
 
         foreach (bool calm in new[] { false, true })
@@ -177,8 +177,10 @@ public static partial class FernGear
                 // Ab dem Absprung muss das Flugzeug im Bild sein
                 if (t > (float)Property("BotDocked") - .8f)
                 {
-                    Vector3 way = at - eye;
-                    if (Vector3.Angle(way, now[3]) > .5f * now[5].x)
+                    // Bei Gruß, Schuss und Ausfall gilt das Bild dem Roboter auf dem Dach
+                    bool robot = t > (float)Property("FlightDoom") && t < (float)Property("FlightBlown") + 2;
+                    Vector3 way = (robot ? shell.MultiplyPoint3x4(Vector3.up * 1.5f) : at) - eye;
+                    if (Vector3.Angle(way, now[3]) > (robot ? .72f : .5f) * now[5].x) // quer ist das Bild breiter als hoch
                         hidden++;
                 }
                 if (count > 1)
@@ -304,6 +306,7 @@ public static partial class FernGear
         Span(boom - .8f, boom + 1.2f, .2f);
         Span(doom - .6f, doom + 1.6f, .2f);
         Span(doom + .02f, doom + .4f, .04f); // hier wird aus dem heilen Flugzeug das Wrack
+        Span(doom + 1.7f, (float)Property("FlightDive") + .6f, .3f); // Gruß, Überladung, Strahl, Ausfall
         Span(lands - .8f, gone, .2f);
         Span(gone - .3f, gone - .01f, .1f);
         Call("LaunchCapsule");

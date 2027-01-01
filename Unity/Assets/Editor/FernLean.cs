@@ -341,7 +341,8 @@ public static partial class FernHolo
             Expect(eye < .35f && turn < 8, $"30 Aufsteigen ohne Bildsprung: Kamera höchstens {eye:0.00} m und {turn:0.0} Grad je Bild");
             Sheet("kamera_aufsteigen", shots);
 
-            // Fahrt zweimal gleich, einmal mit gerührtem Stick: Die Bilder müssen übereinstimmen
+            // Mit "Look around" aus, Fahrt zweimal gleich, einmal mit gerührtem Stick: Die Bilder müssen übereinstimmen
+            Put(Get("cfg"), "bikeLookFree", 0f);
             var way = new List<Vector4>();
             float apart = 0;
             for (int run = 0; run < 2; run++)
@@ -363,6 +364,8 @@ public static partial class FernHolo
             }
             Expect(apart < .02f, $"30 Stick und Maus ohne Wirkung beim Fahren, Abweichung {apart:0.000}");
             Expect((float)Get("lookTurn") == 0 && (bool)Prop("LookHeld"), "30 der Blick ist gesperrt");
+
+            Put(Get("cfg"), "bikeLookFree", 1f);
 
             // Absteigen: Die Kamera gleitet zurück und ist danach frei
             ToCity(0, 40, 0);

@@ -698,6 +698,7 @@ public sealed partial class Fernlicht
             fov += cfg.bikeCameraZoom * pace * pace;
             roll = -bikeLean * Mathf.Deg2Rad * cfg.bikeCameraLean;
         }
+        BikeCameraShake();
     }
 
     float bikeEyeTurn, // Schwenk der Verfolgerkamera (Grad)
@@ -710,7 +711,7 @@ public sealed partial class Fernlicht
             return;
         DrawPlanetBike(
             BikeFrame,
-            OnBikeSeat ? floor + bikeAt + Quaternion.Euler(0, BikeYaw, 0) * new Vector3(0, 1, 9) : HeroPoint + Vector3.up
+            OnBikeSeat ? BikeLookPoint(floor) : HeroPoint + Vector3.up
         );
         if (bike == Bike.Offer)
         {

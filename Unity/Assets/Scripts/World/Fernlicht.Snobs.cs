@@ -17,7 +17,7 @@ public sealed partial class Fernlicht
         public float luxVolume = .7f;
     }
 
-    static bool Luxury(string model) => model is "sportCar" or "superCar" or "luxCar" or "luxLimo";
+    static bool Luxury(string model) => ShapeOf(model) is "sportCar" or "superCar" or "luxCar" or "luxLimo" or "ladyBelle" or "ladyMini";
 
     /// <summary>0 bis 1: der Wagen wendet gerade demonstrativ den Blick ab.</summary>
     float Snub(Vector3 at, int seed)
@@ -53,7 +53,7 @@ public sealed partial class Fernlicht
             snobWait = cfg.luxSayEvery;
             int line = snobLine++ % 8;
             Feedback(Txt("snob." + line), 2.6f, true);
-            ErrandSound(line % 2 == 0 ? "carScoff" : "carGiggle", cfg.luxVolume, new Vector3(car.x, 0, car.y), 1);
+            ErrandSound(line % 2 == 0 ? "carScoff" : "carGiggle", cfg.luxVolume, new Vector3(car.x, 0, car.y), i < ErrandCount && Lady(errands[i].model) ? cfg.ladyPitch : 1);
             return;
         }
     }

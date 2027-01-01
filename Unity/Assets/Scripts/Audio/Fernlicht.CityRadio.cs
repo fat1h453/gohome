@@ -61,7 +61,14 @@ public sealed partial class Fernlicht
     /// <summary>Hat dieser Wagen ein Radio auf dem Dach? Verteilt auf Parade und Rundfahrt.</summary>
     bool HasRadio(int car) => (car * 5 + 2) % StreetCars < Whole(cfg.radioSets);
 
-    static Vector3 RoofOf(string model) => model == "luxLimo" ? new Vector3(0, 1.47f, -.6f) : new Vector3(0, 1.185f, -.12f);
+    static Vector3 RoofOf(string model) =>
+        ShapeOf(model) switch
+        {
+            "luxLimo" => new Vector3(0, 1.47f, -.6f),
+            "ladyBelle" => new Vector3(0, 1.33f, -.25f),
+            "ladyMini" => new Vector3(0, 1.53f, -.1f),
+            _ => new Vector3(0, 1.185f, -.12f),
+        };
 
     /// <summary>Nächstes Radio, relativ zu CarFloor.</summary>
     Vector3 NearestRadio(out float away)

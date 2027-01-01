@@ -187,25 +187,29 @@ public sealed partial class Fernlicht
         }
         if (t < FlightClouds)
             return;
-        Vector3 way = earthTrack.Point(t, 0);
-        float half = earthTrack.At(t, 3),
+        Vector3 way = Quaternion.Euler(cfg.introEarthPitch, cfg.introEarthYaw, 0) * earthTrack.Point(t, 0);
+        float half = cfg.introEarthSize * earthTrack.At(t, 3),
             haze = earthTrack.At(t, 4);
-        Quaternion spin = Quaternion.Euler(64, 0, 14) * Quaternion.Euler(0, 40 + .9f * t, 0);
+        float rate = cfg.introPlanetSpin;
+        Quaternion spin = Quaternion.Euler(64, 0, 14) * Quaternion.Euler(0, 40 + .9f * rate * t, 0);
         if (t < FlightDive)
         {
             SkyBall("earth", way, half, haze, spin, portEarth);
-            SkyBall("earthClouds", way, half, haze, spin * Quaternion.Euler(0, .4f * t, 0), portClouds);
+            SkyBall("earthClouds", way, half, haze, spin * Quaternion.Euler(0, .4f * rate * t, 0), portClouds);
         }
-        if (t < FlightFight)
+        // Der Biomplanet, Ziel der Bruchlandung, ist im ganzen Weltraum zu sehen
+        if (t < FlightSpace - 1)
             return;
-        way = worldTrack.Point(t, 0);
-        half = worldTrack.At(t, 3);
+        way = (Quaternion.Euler(cfg.introBioPitch, cfg.introBioYaw, 0) * worldTrack.Point(t, 0)).normalized;
+        half = cfg.introBioSize * worldTrack.At(t, 3) * Smooth01(Sat((t - FlightSpace + 1) / 1.5f));
         haze = worldTrack.At(t, 4);
-        spin = Quaternion.Euler(30, 0, -20) * Quaternion.Euler(0, 1.5f * t, 0);
-        // Die Welt der Bruchlandung: derselbe Globus, von Dschungel überwachsen und mit türkisem Meer
-        var jungle = new Color(.95f, 1.12f, .52f);
-        SkyBall("earth", way, half, haze, spin, portEarth, jungle);
-        SkyBall("earthClouds", way, half, haze, spin * Quaternion.Euler(0, 90 + t, 0), portClouds, new Color(1, .97f, .86f));
+        // Schaut die Kamera weg, rückt er an den Bildrand nach
+        float within = viewCamera.fieldOfView * .42f + .4f * half;
+        Vector3 ahead = viewCamera.transform.forward;
+        way = Vector3.RotateTowards(ahead, way, within * Mathf.Deg2Rad, 0);
+        spin = Quaternion.Euler(30, 0, -20) * Quaternion.Euler(0, 240 + 1.5f * rate * (t - FlightDoom), 0); // beim Treffer zeigt er viel Land
+        SkyBall("bioPlanet", way, half, haze, spin, portEarth);
+        SkyBall("bioClouds", way, half, haze, spin * Quaternion.Euler(0, rate * (t - FlightDoom), 0), portClouds);
     }
 
     // ---------------------------------------------------------------- Flug
@@ -223,6 +227,7 @@ public sealed partial class Fernlicht
         {
             DrawBattle(at, t);
             DrawBurning(ship, t);
+            DrawSacrifice(at, root, t);
         }
         DrawReentry(ship, t);
     }
@@ -418,6 +423,9 @@ public sealed partial class Fernlicht
             if (b < falls + .06f && b < length + 4.5f)
             {
                 var (at, turn) = FoePose(i, b);
+                // Abdrehende Jäger flögen sonst beim Gruß groß durchs Bild
+                if (t > FlightDoom && (ship + at - viewCamera.transform.position).sqrMagnitude < 400)
+                    continue;
                 FlightPiece("alienFighter", ship + at, turn, 1);
                 Vector3 tail = ship + at + turn * new Vector3(0, .05f, -2.2f);
                 DrawGlow(tail, 2.2f, .7f, new Color(.55f, 1, .25f));
@@ -503,16 +511,29 @@ public sealed partial class Fernlicht
     void DrawMother(float b, Vector3 ship)
     {
         float size = cfg.introMother;
-        if (size <= .01f || b < .4f * FightLength || b > FightLength + 6)
+        float hit = BeamHits - FlightFight,
+            since = b - hit;
+        if (size <= .01f || b < .4f * FightLength || b > FlightBlown - FlightFight + 6)
             return;
         Vector3 at = ship + MotherAt(b);
-        Quaternion turn = Quaternion.LookRotation(ship - at) * Quaternion.Euler(0, 0, 5 * Sin(b * .4f));
+        Quaternion turn = MotherTurn(at - ship, b);
         FlightPiece("alienMother", at, turn, size);
         FlightPiece("alienRing", at, turn * Quaternion.Euler(0, 0, 26 * b), size);
         // Das Maul lädt sich für den entscheidenden Schuss auf
         Vector3 mouth = at + turn * new Vector3(0, .8f, 21) * size;
         float charge = Smooth01(Sat((b - FightLength + 3.2f) / 2.6f)) * (1 - Sat((b - FightLength) / .3f));
-        DrawGlow(mouth, (6 + 22 * charge) * size, .45f + .55f * charge, new Color(.75f, 1, .2f));
+        // Für den zweiten, tödlichen Schuss lädt es erneut, bis der Strahl des Roboters dazwischenfährt
+        if (since < 0)
+            charge = Max(charge, Smooth01(Sat((b - FightLength - .5f) / Max(.3f, hit - FightLength - .5f))));
+        if (since >= 0)
+        {
+            FlightPiece("alienMotherScar", at, turn, size);
+            DrawBlast(mouth, since, 5 * size, 70);
+            DrawBlast(mouth + turn * new Vector3(6, 2, -8) * size, since - .35f, 4 * size, 71);
+            DrawBlast(at + turn * new Vector3(-9, -1, 2) * size, since - .8f, 4 * size, 72);
+        }
+        if (since < 0)
+            DrawGlow(mouth, (6 + 22 * charge) * size, .45f + .55f * charge, new Color(.75f, 1, .2f));
         float k = 1 + (b - FightLength) / .7f;
         if (k > 0 && k < 1)
         {
@@ -520,6 +541,13 @@ public sealed partial class Fernlicht
             for (int i = 1; i < 5; i++)
                 DrawGlow(Vector3.Lerp(mouth, ship, k - .05f * i), 8 - i, .5f, new Color(.7f, 1, .2f));
         }
+    }
+
+    /// <summary>Lage des Mutterschiffs. off: Ort neben dem Flugzeug. Getroffen kippt es weg.</summary>
+    Quaternion MotherTurn(Vector3 off, float b)
+    {
+        float thrown = Smooth01(Sat((b - (BeamHits - FlightFight)) / 2.5f));
+        return Quaternion.LookRotation(-off) * Quaternion.Euler(-22 * thrown, 14 * thrown, 5 * Sin(b * .4f) + 40 * thrown);
     }
 
     /// <summary>Lage des Roboters neben dem Flugzeug im Augenblick eines Schusses.</summary>
@@ -588,7 +616,9 @@ public sealed partial class Fernlicht
         float first = FlightFight + FirstBurn * FightLength,
             weak = Sat((t - first) / .4f),
             full = Sat((t - FlightDoom) / .5f),
-            fire = cfg.introFire * Max(.45f * weak, full);
+            fire = cfg.introFire * Max(.45f * weak, full)
+                // Während Gruß und Schuss züngelt es flacher, sonst verdeckte es den Roboter
+                * (1 - .45f * Max(BotReared(t), Smooth01(Sat((t - FlightSalute) * 2)) * (1 - Smooth01(Sat((t - FlightBlown - cfg.introFail) * 2)))));
         if (weak <= 0)
             return;
         FlightPiece("planeBurn0", ship);

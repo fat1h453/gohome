@@ -289,7 +289,7 @@ public sealed partial class Fernlicht
             Matrix4x4.TRS(
                 HeadJoint,
                 Rotation(
-                    Sin(clock * 1.3f) * .076f - .8f * twist + friendHold * cfg.friendAside * Mathf.Deg2Rad, // am Rucksack vorbei
+                    Sin(clock * 1.3f) * .076f - .8f * twist + friendHold * FriendGaze(), // Blickziel, sonst zeitweise am Rucksack vorbei
                     nod + (rubs ? RubNod(1) : 0),
                     -rock * .56f + (rubs ? RubTilt(1) : 0) + daze + cfg.waddleHead * lean
                 ),

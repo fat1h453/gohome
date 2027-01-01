@@ -81,7 +81,7 @@ public sealed partial class Fernlicht
         if (i < 6)
         {
             var (spot, facing) = Parade(paradeAt[i]);
-            (at, turn, pace, model) = (CitySpot(spot.x, spot.y), facing, paradePace[i], ParadeCars[i]);
+            (at, turn, pace, model) = (RoadSpot(spot.x, spot.y), facing, paradePace[i], ParadeCars[i]);
             return i < ParadeCount;
         }
         if (i - 6 >= ErrandCount)
@@ -90,7 +90,7 @@ public sealed partial class Fernlicht
             return false;
         }
         Errand e = errands[i - 6];
-        (at, turn, pace, model) = (CitySpot(e.at.x, e.at.z, e.at.y), e.turn, e.pace, e.model);
+        (at, turn, pace, model) = (RoadSpot(e.at.x, e.at.z, e.at.y), e.turn, e.pace, e.model);
         return true;
     }
 
@@ -125,7 +125,7 @@ public sealed partial class Fernlicht
         passWait = 0;
         System.Array.Clear(bangClock, 0, bangClock.Length);
         for (int i = 0; i < paradePace.Length; i++)
-            paradePace[i] = cfg.cityParadePace;
+            (paradePace[i], shuttleWait[i], shuttleLast[i]) = (cfg.cityParadePace, 0, -1);
         CalmBrakes();
     }
 
@@ -344,7 +344,10 @@ public sealed partial class Fernlicht
         float age = clock + 1 - bangClock[car];
         if (age < 0 || age > 1.4f)
             return;
-        Vector3 pipe = new Vector3(.34f, .33f, model == "luxLimo" ? -3.52f : -2.2f),
+        // Die Damen haben nur ein Rohr, links
+        string shape = ShapeOf(model);
+        bool single = Lady(model);
+        Vector3 pipe = shape == "ladyBelle" ? new Vector3(.42f, .3f, -2.15f) : shape == "ladyMini" ? new Vector3(.36f, .29f, -1.74f) : new Vector3(.34f, .33f, shape == "luxLimo" ? -3.52f : -2.2f),
             ahead = body.MultiplyVector(Vector3.forward);
         ahead.y = 0;
         // Waagerecht statt mit dem Wagen geneigt: Die gehobene Front drückt das Heck sonst samt Flamme in den Boden
@@ -352,7 +355,7 @@ public sealed partial class Fernlicht
         float burn = Sat(1 - age / Max(.05f, cfg.flameTime)),
             // Drei Stöße im Takt des Knallens
             beat = age < .13f ? 1 : age < .21f ? .55f : age < .36f ? .8f : .5f;
-        for (int s = -1; s <= 1; s += 2)
+        for (int s = -1; s <= (single ? -1 : 1); s += 2)
         {
             Vector3 mouth = body.MultiplyPoint3x4(new Vector3(pipe.x * s, pipe.y, pipe.z));
             mouth.y = Max(mouth.y, body.m13 + .19f * cfg.vehicleScale);
@@ -377,19 +380,62 @@ public sealed partial class Fernlicht
         }
     }
 
+    // Die Bilderrahmen der vier Fotostände, Lage wie photo_spot in cityDetail2L und 2R (Blender/build_city_life.py)
+    static readonly Vector2[] PhotoSpots = { new Vector2(-45.6f, 56.5f), new Vector2(-45.6f, 146.5f), new Vector2(45.6f, 66.5f), new Vector2(45.6f, 161.5f) };
+    static readonly string[] PhotoShots = { "photoShotA", "photoShotB", "photoShotC" };
+    int pictureCoat = -1;
+    float pictureFill = -1;
+
+    /// <summary>Zeichnet ein Bild (Foto, Werbung) mit der eingestellten Helligkeit.</summary>
+    void PicturePiece(string id, Matrix4x4 pose)
+    {
+        if (pictureCoat < 0)
+            pictureCoat = LitMaterial(.3f);
+        if (pictureFill != cfg.cityPictureLight)
+            materials[pictureCoat].SetFloat("_Fill", pictureFill = cfg.cityPictureLight);
+        creatureRendering = true;
+        creatureMaterial = pictureCoat;
+        Piece(id, pose);
+        EndBright();
+    }
+
+    /// <summary>Die Fotos der Kamera-Bots wechseln reihum.</summary>
+    void DrawPhotos(Vector3 floor)
+    {
+        for (int i = 0; i < PhotoSpots.Length; i++)
+        {
+            Vector2 spot = PhotoSpots[i];
+            Vector3 at = floor + CitySpot(spot.x + Mathf.Sign(spot.x) * RowShift, spot.y, .262f);
+            if (InView(at.x, at.z, 3))
+                PicturePiece(
+                    PhotoShots[(Whole(clock / Max(.5f, cfg.photoTime)) + i) % 3],
+                    Matrix4x4.TRS(at, Quaternion.Euler(0, spot.x < 0 ? 90 : -90, 0), Vector3.one * CityScale)
+                );
+        }
+    }
+
+    static readonly string[] DetailLeft = { "cityDetail0L", "cityDetail1L", "cityDetail2L" },
+        DetailRight = { "cityDetail0R", "cityDetail1R", "cityDetail2R" };
+
     /// <summary>Lagen mit Straßenmobiliar und der Schein der Laternen, nur aus der Nähe.</summary>
     void DrawCityLook(Vector3 floor)
     {
         int layers = Mathf.Clamp(Whole(cfg.cityLayers), 0, liteGraphics ? 1 : 3);
         for (int i = 0; i < layers; i++)
-            ExtraPiece("cityDetail" + i, floor + CitySpot(0, 0), Quaternion.identity, Vector3.one * CityScale);
+        {
+            CityPiece(DetailLeft[i], floor, -RowShift, 0, 0, 0);
+            CityPiece(DetailRight[i], floor, RowShift, 0, 0, 0);
+        }
+        if (layers > 2)
+            DrawPhotos(floor);
         if (cfg.lampGlow <= 0)
             return;
         var tint = new Color(cfg.lampRed, cfg.lampGreen, cfg.lampBlue);
-        for (int k = 0; k < 16; k++)
-            for (int s = -1; s <= 1; s += 2)
+        float row = 44.9f + RowShift;
+        for (int k = 0; k < 24; k++)
+            for (int s = -1; s <= 1 && Abs(9 + 10 * k - HubC) > 8; s += 2) // in der Lücke am Hub stehen keine
             {
-                Vector3 lamp = floor + CitySpot(32.9f * s, 9 + 10 * k, 4.9f);
+                Vector3 lamp = floor + CitySpot(row * s, 9 + 10 * k, 4.9f);
                 float away = Dist(lamp.x - cx, lamp.z - cz);
                 if (away > cfg.lampView || !InView(lamp.x, lamp.z, 2))
                     continue;
@@ -397,7 +443,7 @@ public sealed partial class Fernlicht
                 DrawGlow(lamp, cfg.lampSize, power, tint);
                 if (away < 35)
                     for (int e = -1; e <= 1; e += 2)
-                        DrawGlow(floor + CitySpot(32.9f * s, 9 + 10 * k + .74f * e, 4.25f), .6f * cfg.lampSize, .8f * power, tint);
+                        DrawGlow(floor + CitySpot(row * s, 9 + 10 * k + .74f * e, 4.25f), .6f * cfg.lampSize, .8f * power, tint);
             }
     }
 

@@ -223,7 +223,7 @@ public sealed partial class Fernlicht
         ship = port * FlightShip(t);
         if (t >= BotDocked)
         {
-            root = BotOnShip(ship);
+            root = FlightRoot(ship, t);
             FlightPose(ref p, root, ship.GetColumn(3), t);
             return;
         }
@@ -314,7 +314,8 @@ public sealed partial class Fernlicht
             }
         }
         // Beim Abflug zündet der Roboter seine eigenen Düsen
-        DrawBotJets(root, LaunchPart(BotDocked, BotLeave) * (.6f + .9f * Sat(launchTime - BotLeave)) * (1 - .4f * Sat(launchTime - FlightDoom)));
+        DrawBotJets(root, LaunchPart(BotDocked, BotLeave) * (.6f + .9f * Sat(launchTime - BotLeave)) * (1 - .4f * Sat(launchTime - FlightDoom)) * (1 - Sat((launchTime - FlightBlown) * 2))); // ausgefallen schweigen sie
+        DrawArmSmoke(root, pose, launchTime, Sat(launchTime - FlightBlown));
     }
 
     // Düsen des Flugzeugs: zwei Triebwerke und das Heck

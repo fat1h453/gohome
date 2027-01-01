@@ -32,7 +32,6 @@ public sealed partial class Fernlicht : MonoBehaviour
         state = StateCrash;
         Lock(true);
         Sound("jet", .79f);
-        PlanetSounds();
     }
 
     /// <summary>Beendet die Absturzsequenz und übergibt die Steuerung.</summary>
@@ -516,6 +515,8 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "StingModels", // Biene ohne Stachel, Greifhaken, Seil am Rückengerät
                 "ErrandModels", // Alltag der Fahrzeuge, Topf und Feuer, Butter, Reifenplanet
                 "CityLifeModels", // Straßenmobiliar, Bremsqualm, Auspuffflamme, Radio und Luftverkehr der Stadt
+                "HubModels", // Hub, Straßen, Schilder, Zaun und verbeulte Wagen der Stadt
+                "CityFunModels", // Damen, Kinder, Tankwart, Orte, Fußball, Schleuse und Benzinbrunnen der Stadt
                 "SpaceportModels", // Weltraumbahnhof, Außerirdische, Geschosse und Schäden des Vorspanns
             }
         )
@@ -524,6 +525,21 @@ public sealed partial class Fernlicht : MonoBehaviour
             if (models != null)
                 LoadMeshes(models.bytes);
         }
+        PaintCityCars();
+        // Berechnete Klänge des Autoplaneten, auch nach dem Laden eines Spielstands vorhanden
+        PlanetSounds();
+        CarClips();
+        HubClips();
+        StationClips();
+        PlaceClips();
+        MatchClips();
+        // Sonst gehen Modelle erst beim ersten Zeichnen an die Grafikkarte und Klänge erst beim ersten Abspielen in den
+        // Speicher: ein Ruckler, etwa an der Schranke der Stadt
+        foreach (Mesh mesh in meshes.Values)
+            mesh.UploadMeshData(false);
+        foreach (AudioClip clip in clips.Values)
+            if (clip.loadState == AudioDataLoadState.Unloaded)
+                clip.LoadAudioData();
         Application.targetFrameRate = 144;
         Physics.simulationMode = SimulationMode.Script; // Kollision rechnet World/Fernlicht.Collision.cs selbst
         useGUILayout = false; // die Menüs setzen alles selbst, so entfällt ein Durchgang je Bild

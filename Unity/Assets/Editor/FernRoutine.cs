@@ -13,6 +13,7 @@ public static partial class FernHolo
             Set("daylight", 1f);
             Call("ChapterJump", 17);
             Sim(3);
+            Put(cfg, "cityParade", 6f); // die Launen zählen sechs Wagen
 
             for (int i = 0; i < 200; i++)
                 Call("MixSoundscape", (int)Get("biome"), .05f);

@@ -184,7 +184,35 @@ public sealed partial class Fernlicht
         BrakeStep(car + 1, force >= cfg.brakeHard, at, turn, pace, (model == "luxLimo" ? 2.2f : 1.35f) * cfg.vehicleScale, .8f * cfg.vehicleScale, dt);
     }
 
-    /// <summary>Fahrspur der Parade: Sie hält vor dem Motorrad und hinter dem Wagen davor an.</summary>
+    // Haltestellen der Limousinen am Hub, Weg auf der Rundfahrt: rechts bei c 114, links bei c 108
+    static readonly float[] ShuttleStops = { 94, 130 + Mathf.PI * 7 + 42 };
+    readonly float[] shuttleWait = new float[6]; // s, die sie noch steht
+    readonly int[] shuttleLast = { -1, -1, -1, -1, -1, -1 };
+
+    /// <summary>Shuttle-Halt: Liefert den Weg bis zur nächsten Haltestelle, 0 = sie steht dort gerade.</summary>
+    float ShuttleRoom(int i, float dt)
+    {
+        if (cfg.shuttleStay <= 0)
+            return float.PositiveInfinity;
+        if (shuttleWait[i] > 0)
+        {
+            shuttleWait[i] -= dt;
+            return 0;
+        }
+        for (int s = 0; s < ShuttleStops.Length; s++)
+        {
+            float left = Mathf.Repeat(ShuttleStops[s] - paradeAt[i], ParadeLength);
+            if (s == shuttleLast[i] || left > paradePace[i] * paradePace[i] / 3 + .6f)
+                continue;
+            if (paradePace[i] > .1f || left > .8f)
+                return left;
+            (shuttleWait[i], shuttleLast[i]) = (cfg.shuttleStay, s);
+            return 0;
+        }
+        return float.PositiveInfinity;
+    }
+
+    /// <summary>Fahrspur der Parade: Sie hält vor dem Motorrad, hinter dem Wagen davor und an den Haltestellen.</summary>
     void DriveParade(int i, float front, float lateral, float dt)
     {
         float room = front > 0 && front < 9 && lateral < 2.2f ? Max(0, front - 5) : float.PositiveInfinity;
@@ -199,6 +227,24 @@ public sealed partial class Fernlicht
                 room = Min(room, Max(0, ahead - Halt));
             touching |= ahead < Halt - .3f;
         }
+        room = Min(room, ShuttleRoom(i, dt));
+        // Wer gerade noch ihre Spur kreuzt, darf erst hinüber, auch das Kind dahinter
+        var (here, facing) = Parade(paradeAt[i]);
+        var ahead_ = new Vector2(Sin(facing * Mathf.Deg2Rad), Cos(facing * Mathf.Deg2Rad));
+        void Crossing(Vector3 other)
+        {
+            Vector2 gap = new Vector2(other.x, other.z) - here;
+            float away = Vector2.Dot(gap, ahead_);
+            if (other.y < 1 && away > 0 && away < 10 && Abs(gap.x * ahead_.y - gap.y * ahead_.x) < 2)
+                room = Min(room, Max(0, away - (i < 2 ? 5.6f : 4.6f)));
+        }
+        for (int k = 0; k < ErrandCount; k++)
+            if (errands[k].phase != 0)
+            {
+                Crossing(errands[k].at);
+                if (errands[k].kid != null)
+                    Crossing(errands[k].kidAt);
+            }
         paradePace[i] = CarPace(paradePace[i], cfg.cityParadePace, room, 2.5f, dt, out float force);
         if (touching)
             paradePace[i] = 0; // letzte Sicherung, sonst stünde er im Vordermann oder das Motorrad im Kühler
@@ -228,7 +274,11 @@ public sealed partial class Fernlicht
         }
         for (int i = 0; i < ErrandCount; i++)
             if (errands[i] != me)
+            {
                 Look(errands[i].at, 6.5f, 5.2f);
+                if (errands[i].kid != null)
+                    Look(errands[i].kidAt, 5, 3.9f);
+            }
         // In der unteren Kehre läuft die Parade außen herum: Wer dort auf der Spur ist, kann sie nie treffen
         bool inside = me.phase == 0 && me.at.z < LaneFrom + .5f;
         for (int i = 0; i < ParadeCount && !inside; i++)
@@ -249,7 +299,8 @@ public sealed partial class Fernlicht
         if (flairWait > 0)
             return;
         flairWait = Max(2, cfg.carShowEvery) * (.7f + .6f * Scatter(++cityDraws * 11));
-        CarFlair();
+        if (!CarFlair())
+            flairWait = 1; // gerade hat keiner freie Bahn
     }
 
     bool CarFlair()
@@ -263,8 +314,14 @@ public sealed partial class Fernlicht
             var (_, facing) = Lane(e.round);
             Vector3 way = Quaternion.Euler(0, facing, 0) * Vector3.forward;
             // Nur auf freier Gerade und nicht kurz vor der Abzweigung
-            bool free = e.phase == 0 && gap < near && float.IsInfinity(ErrandRoom(e, way, out _))
+            // Platz für den ganzen Sprint samt Bremsweg, sonst bremst er vorher sanft ab
+            float kept = e.pace;
+            e.pace = 2.05f * cfg.errandDrive;
+            bool open = float.IsInfinity(ErrandRoom(e, way, out _));
+            e.pace = kept;
+            bool free = e.phase == 0 && gap < near && open
                 && Mathf.Repeat(e.round, LaneStraight + LaneBend) < LaneStraight - 32
+                && e.kid == null // mit Kind rast niemand
                 && (e.goal < 0 || Mathf.Repeat(GoalTurnOff(e.goal) - e.round, LaneRound) > 32);
             if (free)
                 (pick, near) = (e, gap);

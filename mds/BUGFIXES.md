@@ -9,6 +9,46 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## 01.01.2027 · KI-Plan 05 (neu): Straßennetz, Hub und Flughafen
+
+- **Stadt:** 12 m breiter je Seite, Hub bei c 96 mit Parkbuchten, Schilderbrücke und Wegweisern, Straßen zu Aufzug, Flughafen und Arena. Etliche Orte sind umgezogen, siehe [[STADTPLAN]]. Der Palast steht 45 m weiter hinten, davor ein noch geschlossener Hof (Plan 09). Die Arenastraße endet an einer Absperrung (Plan 08).
+- **Verkehr:** sieben neue Ziele, abgebogen wird nur nach rechts, die Parade hat Vorfahrt. Behoben: Wagen auf der Gegenspur galten als Hindernis.
+- **Aufzugschild:** steckte in den Palaststufen. Jetzt Leuchtschild am Kragarm mit einstellbarem Text.
+- **Flughafen:** rundum Zaun, Schranke öffnet für Motorrad und Wagen. Beim Bauen gefunden: Dünne Wände ziehen das Motorrad beim Aufsetzen nach einem Sprung hindurch. Zaun und Hecke sind deshalb 1,2 m stark gerechnet.
+- **Zwei Bahnen:** Die beiden Flugzeuge überschneiden sich nicht mehr.
+- **Leistung:** Häuser in vier Teilen, Augen und Lider ab 90 m weggelassen. CPU-Zeit je Bild im Editor 1,2 bis 1,6 ms Zeichnen, 0,4 ms Simulation. Bis rund 1 Mio. Dreiecke vor dem Ausblenden, Grafikkarte und Steam Deck nicht gemessen.
+- **Bestanden:** `FernHolo.Hub`, `.HubTraffic`, `.Routine`, `.CarLife`, `.CityLife`, `.Planet`, `.Stage`, `.GateTime`, `.DebugGroups`, `.Motorbike`, `.BikeCam`, `.Drive`, `.Gaze`, `FernReload.Run`. Alte Koordinaten in vier Prüfungen angepasst. Bilder gesichtet. Flimmern der Fahrbahnen aus vier Blickpunkten per Bildvergleich geprüft.
+- **Offen:** In der Kehre vor dem Hof kreuzt die Parade die Spur der anderen Wagen (schon vorher so), dort berühren sich in zehn Minuten ein bis drei Wagen. Nicht mit echtem Controller geprüft, Klang nicht angehört, `Game-Build/` nicht erneuert.
+
+## 01.01.2027 · KI-Plan 04 (neu): Fahren – Kamera, Boden und Körper
+
+- **Kamera:** Stick und Maus wirken beim Fahren jetzt wie zu Fuß (bisher folgte die Kamera allein; „Look around with stick and mouse“ steht neu auf 1). Beim Umsehen war hoch/runter vertauscht. Neuer Schalter „Invert Drive Camera“ (`fernlicht.invertDrive`).
+- **Wackeln** nach Tempo und Schäden, aus bei reduzierter Bewegung.
+- **Reifen:** Einfedern und Nicken ziehen die Räder nicht mehr unter den Boden.
+- **Fahrzeuge:** Gefühle kippen den Rumpf nicht mehr (Regler, Vorgabe 0°), die Rampenneigung gleitet.
+- **Rückwärts:** Blick über die Schulter, Beine weiter außen, Hüfte 4 cm höher. Durchdringungsfreiheit nur im Bild geprüft, nicht geometrisch, ohne Gepäckvarianten.
+- `FernHolo.Drive`, `.Motorbike`, `.BikeCam` (Prüfung 30 auf ausgeschaltetes Umsehen umgestellt), `.Routine`, `.CityLife`, `.Gaze`, `.Menu` bestanden.
+
+## 01.01.2027 · KI-Plan 03 (neu): Blicke und Mimik beim Fahren
+
+- Stick, Maus und Spiegel lenken Char, Inuit und Motorrad gemeinsam, der Blick kehrt von selbst zurück.
+- Ursache des stehenden Blicks: Der Inuit hatte beim Fahren dauerhaft 50° Versatz „am Rucksack vorbei“. Jetzt höchstens 3 s, dann nach vorne.
+- Das Motorrad zeigt drei Lidstellungen (schmutzig, angefahren, sauber) und hebt sauber die Lenkpartie. Schmutzig und angefahren unterscheiden sich im Bild nur wenig.
+- `FernHolo.Gaze`: Stick beide Seiten und Rückkehr, sechs Spiegel in beiden Richtungen, 200 zufällige Fahrabschnitte ohne stehenden Blick (keine 10 Minuten am Stück). Nicht mit echtem Controller geprüft.
+
+## 01.01.2027 · KI-Plan 02 (neu): Schranke, Spiegel, Fotos und Banner
+
+- **Schranke:** Im Editor (`FernHolo.GateTime`, CPU-Zeit je Simulationsschritt) einmal 24,5 ms beim ersten Bruch gemessen, in Wiederholungen vorher wie nachher höchstens 11 ms (erstes Bild), zweite Durchfahrt 5 ms, dritte 2 ms. Der Ruckler war so nicht verlässlich nachzustellen. Vorsorglich gehen Modelle jetzt beim Start an die Grafikkarte und Klänge in den Speicher. Im Windows-Player nicht gemessen.
+- **Spiegel:** Zeichneten schon jedes Bild, zeigten aber nur davor stehende Wagen. Jetzt auch vorbeifahrende, mit vier Reglern. Das eigene Motorrad spiegelt sich nicht.
+- **Fotos und Banner:** Die Rahmen der Fotostände hatten keine Bildfläche. Jetzt drei wechselnde Fotos. Flimmergefährdete Schichten (Zeppelin, Banner, Tafeln, Autokino) entschärft.
+- `FernHolo.CityLife`, `.Routine`, `.Planet` bestanden, `FernHolo.Pictures` gesichtet. FernPerf nicht ausgeführt (misst die Biome, nicht die Stadt).
+
+## 01.01.2027 · KI-Plan 01 (neu): Opfer des Roboters und Biomplanet
+
+Nach dem entscheidenden Treffer: Gruß an die Figur im Bauch, Armüberladung, Kanonenstrahl auf das Mutterschiff, Ausfall. Der Roboter bleibt mit verbranntem, qualmendem Arm und durchgestrichenen Augen bis zur Bruchlandung bewusstlos. Der Biomplanet ist im ganzen Weltraum im Bild. Der Vorspann dauert mit Vorgaben 67,9 s.
+
+`FernGear.CheckCapsuleAlone`: 435 Prüfungen, 0 Fehler (Grenzen für Dauer und Bildausschnitt an die neue Szene angepasst). Bildfolge aus `FernGear.ShowIntroAlone` gesichtet. Nicht gehört, nicht mit Controller oder am Steam Deck geprüft. Beim Kameraschwenk zum Strahl (51 s) und zurück (54 s) ist der Roboter kurz nur am Bildrand.
+
 ## 01.01.2027 · Where Is Home – Figureneditor, Kamera und Erde
 
 Die Werkzeugarme greifen von vorne um die geöffnete Tür. Eimer stehen vor dem Rumpf, die Pinsel begrenzen den Winkel am Würfel. Die Figur schlägt ohne Sprung oder Drehung zu. Der seitliche Knopfsockel am Hals entfällt. ESC übernimmt beim Öffnen die horizontale Kamerarichtung. Erde und Wolkenschale sind feiner modelliert. Der sichtbare Titel kommt aus `look.title`, die interne Speicherkennung bleibt `Fernlicht`.

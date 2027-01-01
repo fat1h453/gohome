@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 // Car Planet: das Motorrad mit lila Auge, Schranke und Polizeisperre, Schilder, Attraktionen, Flugplatz, Aufzug und die
-// selbst erzeugten Klänge dazu. Modelle: Blender/build_planet.py. Ablauf: Story/Fernlicht.PlanetStory.cs.
+// selbst erzeugten Klänge dazu. Modelle: Blender/build_planet.py, Lageplan: mds/STADTPLAN.md. Ablauf: Story/Fernlicht.PlanetStory.cs.
 public sealed partial class Fernlicht
 {
     static readonly Vector3 BikeEyeAt = new Vector3(0, 1.02f, .72f),
@@ -83,10 +83,12 @@ public sealed partial class Fernlicht
             Piece("bikeBody~", body);
             return;
         }
-        Matrix4x4 steer = body * SteerTurn,
+        // Gehobene oder hängende Schnauze: Die Lenkpartie dreht um die Vorderachse, das Rad bleibt am Boden
+        var axle = new Vector3(0, .345f, .8f);
+        Matrix4x4 steer = body * SteerTurn * Matrix4x4.Translate(axle) * Matrix4x4.Rotate(Quaternion.Euler(-PrideNose, 0, 0)) * Matrix4x4.Translate(-axle),
             spin = Matrix4x4.Rotate(Quaternion.Euler(wheelAngle, 0, 0)),
-            front = steer * Matrix4x4.Translate(new Vector3(0, .345f, .8f)) * spin,
-            rear = body * Matrix4x4.Translate(new Vector3(0, .345f, -.8f)) * spin;
+            front = steer * Matrix4x4.Translate(new Vector3(0, .345f + WheelLift(.8f), .8f)) * spin,
+            rear = body * Matrix4x4.Translate(new Vector3(0, .345f + WheelLift(-.8f), -.8f)) * spin;
         Piece("bikeBody", body);
         Piece("bikeSteer", steer);
         Piece("bikeWheel", front);
@@ -115,7 +117,7 @@ public sealed partial class Fernlicht
         Matrix4x4 ball = steer * Matrix4x4.TRS(place, Quaternion.Euler(-high, side, 0), Vector3.one * eyes);
         Piece("bikeEyeball", ball);
         Piece("bikeIris", ball);
-        float open = bikeWashed ? -cfg.lidProud : BikeCheers ? -18 : -cfg.lidSad;
+        float open = PrideLid();
         Piece("bikeLid", steer * Matrix4x4.TRS(place, Quaternion.Euler(Lerp(open, 70, blink), 0, 0), Vector3.one * eyes));
         DrawGlow(
             steer.MultiplyPoint3x4(place + Vector3.forward * (.16f * eyes)),
@@ -193,14 +195,16 @@ public sealed partial class Fernlicht
 
     static readonly string[] Signs = { "signNoWreck", "signNoYard", "signCleanOnly", "signLuxuryOnly" };
 
-    static Vector2 SignSpot(int i) => new Vector2(i % 2 == 0 ? -10.2f : 10.2f, 14 + 16 * i);
+    static readonly float[] SignRows = { 14, 30, 46, 62, 120, 120, 136, 140 }; // entlang der Allee, der Hub bleibt frei
+
+    static Vector2 SignSpot(int i) => new Vector2(i % 2 == 0 ? -10.2f : 10.2f, SignRows[i]);
 
     int SignCount => Mathf.Clamp(Whole(cfg.signCount), 0, 8);
 
-    static readonly Vector2 CafeSpot = new Vector2(-23, 155),
-        SalonSpot = new Vector2(-23, 103),
-        CinemaSpot = new Vector2(0, 268),
-        GardenSpot = new Vector2(20, 150),
+    static readonly Vector2 CafeSpot = new Vector2(-37, 155),
+        SalonSpot = new Vector2(-36, 111),
+        CinemaSpot = new Vector2(-35, 196),
+        GardenSpot = new Vector2(36, 150),
         WaiterSpot = new Vector2(-12.5f, 47);
 
     void CityBox(ref float a, ref float c, float x0, float z0, float halfX, float halfZ, float round) =>
@@ -252,9 +256,9 @@ public sealed partial class Fernlicht
     int Villas => Mathf.RoundToInt(3 * Sat(cfg.airDensity));
     int Helis => Mathf.RoundToInt(2 * Sat(cfg.airDensity));
 
-    static Vector2 VillaSpot(int i) => i == 0 ? new Vector2(-10, 216) : i == 1 ? new Vector2(-10, 236) : new Vector2(6, 232);
+    static Vector2 VillaSpot(int i) => new Vector2(38, 207.5f + 13.5f * i);
 
-    static Vector2 HeliSpot(int i) => new Vector2(23, 242 + 22 * i);
+    static Vector2 HeliSpot(int i) => new Vector2(23, 262 + 22 * i);
 
     float HeliHigh(int i)
     {
@@ -266,17 +270,21 @@ public sealed partial class Fernlicht
     (Vector2 at, float high, float turn) Airliner()
     {
         float p = Mathf.Repeat(clock / Max(8, cfg.airBeat), 1);
+        const float Bay = 256; // Bahn B, das Düsenflugzeug hat seine eigene
         if (p < .25f)
-            return (new Vector2(-24, 208), 0, 0);
+            return (new Vector2(RunwayB, Bay), 0, 0);
         if (p < .55f)
         {
             float k = (p - .25f) / .3f;
-            return (new Vector2(-24, 208 + 190 * k * k), 40 * Sq(Sat(k * 2 - .8f)), 0);
+            return (new Vector2(RunwayB, Bay + 190 * k * k), 40 * Sq(Sat(k * 2 - .8f)), 0);
         }
         float back = Sat((p - .6f) / .4f),
             near = 1 - Sq(1 - back);
-        return (new Vector2(-24, 398 - 190 * near), 40 * Sq(Sat(1 - back * 1.6f)), back > .94f ? Mathf.LerpAngle(180, 0, (back - .94f) / .06f) : 180);
+        return (new Vector2(RunwayB, Bay + 190 - 190 * near), 40 * Sq(Sat(1 - back * 1.6f)), back > .94f ? Mathf.LerpAngle(180, 0, (back - .94f) / .06f) : 180);
     }
+
+    const float RunwayA = -34,
+        RunwayB = -10;
 
     float attractionNext;
     int attractionTurn;
@@ -394,7 +402,7 @@ public sealed partial class Fernlicht
             CityPiece("filmCarA", floor, CinemaSpot.x + Mathf.PingPong(t * 10, 9) - 4.5f, CinemaSpot.y - .45f, 3.4f + .3f * Abs(Sin(t * 14)), 180);
             CityPiece("filmCarB", floor, CinemaSpot.x + 4.5f - Mathf.PingPong(t * 7 + 3, 9), CinemaSpot.y - .5f, 5.4f, 180);
             for (int i = -1; i <= 1; i++)
-                CityCar(RichCars[i + 1], floor, 4.5f * i, 254, 0, 0, 342 + i);
+                CityCar(RichCars[i + 1], floor, CinemaSpot.x + 4.5f * i, CinemaSpot.y - 14, 0, 0, 342 + i);
         }
     }
 
@@ -404,7 +412,8 @@ public sealed partial class Fernlicht
         CityPiece("liftShaft", floor, ShaftSpot.x, ShaftSpot.y, 0, 0);
         CityPiece("liftCabin", floor, ShaftSpot.x, ShaftSpot.y, high + .02f, 0);
         CityPiece("skyDeck", floor, ShaftSpot.x, 206, DeckHigh, 0);
-        CityPiece("signLiftClean", floor, ShaftSpot.x - 4.4f, RopeSpot.y, 0, 180, 1.2f);
+        DrawLiftSign(floor);
+        DrawBeaten(floor);
         DrawBouncer(floor);
     }
 
@@ -434,12 +443,18 @@ public sealed partial class Fernlicht
 
     void DrawAirfield(Vector3 floor)
     {
-        // Boden hinter der Stadt, bündig mit der Straße (sie endet bei z = 200)
+        // Boden hinter der Stadt, bündig mit der Straße (sie endet bei z = 244)
         if (meshes.TryGetValue("motorLand", out Mesh land))
             for (int i = 0; i < 2; i++)
                 ExtraPiece("motorLand", floor + CitySpot(0, 250 + 75 * i) + Vector3.down * (land.bounds.max.y + .02f), Quaternion.identity, Vector3.one);
-        for (int i = 0; i < 9; i++)
-            CityPiece("runwayStrip", floor, -24, 196 + 12 * i, .02f, 0);
+        for (int i = 0; i < 8; i++)
+        {
+            CityPiece("runwayStrip", floor, RunwayA, 252 + 12 * i, .02f, 0);
+            CityPiece("runwayStrip", floor, RunwayB, 252 + 12 * i, .02f, 0);
+        }
+        DrawAirportGate(floor);
+        for (int i = 0; i < 4; i++) // Hecke zwischen Aufzug und Villen
+            CityPiece("jumpWall", floor, 19 + 4 * i, 202, 0, 0);
         for (int i = 0; i < Villas; i++)
             CityPiece("villaGarage", floor, VillaSpot(i).x, VillaSpot(i).y, 0, 180);
         if (cfg.airDensity > 0)

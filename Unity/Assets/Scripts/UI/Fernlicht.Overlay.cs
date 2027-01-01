@@ -63,7 +63,10 @@ public sealed partial class Fernlicht
             DrawDebugMenu();
         }
         else if (Launching)
+        {
+            DrawBeamFlash();
             DrawLaunchOverlay();
+        }
         else if (characterEditorOpen)
             DrawCharacterEditor();
         else if (state == StateDead && loadingSave)

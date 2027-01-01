@@ -3,7 +3,7 @@ using UnityEngine;
 // Die luxuriöse Stadt am Ende des Highways: eine reine Fahrzeugstadt. Man fährt ohne Schnitt hinein, bleibt auf dem
 // Motorrad und fährt frei, begrenzt durch Collider. Alles läuft mühelos und vollautomatisch.
 // Lage in Metern relativ zum Stadttor (x nach rechts, z in die Stadt), mal cfg.citySize.
-// Modelle: Blender/build_highway.py (cityCore) und Blender/build_city.py. Regler: Debug-Seite "Highway".
+// Modelle: Blender/build_highway.py (cityCore, cityRow…) und Blender/build_city.py. Regler: Debug-Seite "Highway".
 public sealed partial class Fernlicht
 {
     const int CityGate = 0,
@@ -18,9 +18,9 @@ public sealed partial class Fernlicht
         new Vector2(0, 2),
         new Vector2(-18, 24), // weit vor der Tiefgarage, damit die Spiegelszene Platz hat
         new Vector2(18, 40),
-        new Vector2(-20, 80),
-        new Vector2(20, 80),
-        new Vector2(-20, 125),
+        new Vector2(-36, 78),
+        new Vector2(37, 34),
+        new Vector2(-36, 126),
     };
 
     // Feste Hindernisse: Mitte x, Mitte z, halbe Breite, halbe Tiefe
@@ -30,27 +30,25 @@ public sealed partial class Fernlicht
         new Vector4(-10.6f, 2.5f, 2.7f, 2),
         new Vector4(14.6f, 2.5f, 1.7f, 1.7f),
         new Vector4(-14.6f, 2.5f, 1.7f, 1.7f),
-        new Vector4(23, 1.7f, 7, .5f), // Flügelmauern bis an den Rand
-        new Vector4(-23, 1.7f, 7, .5f),
-        new Vector4(30.5f, 1.7f, 1, .5f),
-        new Vector4(-30.5f, 1.7f, 1, .5f),
+        new Vector4(38, 1.7f, 22, .5f), // Flügelmauern bis an den Rand
+        new Vector4(-38, 1.7f, 22, .5f),
         new Vector4(-21.6f, 24, .6f, 4), // Pfeiler des Waschpalasts
         new Vector4(-14.4f, 24, .6f, 4),
         new Vector4(18, 40, 5, 5), // Brunnen
-        new Vector4(-20, 80, 4.2f, 7), // Boutique
-        new Vector4(-12.6f, 80, 1.1f, 3.15f), // Kunde vor der Boutique
-        new Vector4(20, 66, 1.6f, 3.15f), // Hebebühnen
-        new Vector4(20, 80, 1.6f, 3.15f),
-        new Vector4(20, 94, 1.6f, 3.15f),
-        new Vector4(-20, 125, 5, 5), // Parkturm
-        new Vector4(0, 183.3f, 16.5f, 11.4f), // Palast
+        new Vector4(-36, 78, 4.2f, 7), // Boutique
+        new Vector4(-28.6f, 78, 1.1f, 3.15f), // Kunde vor der Boutique
+        new Vector4(37, 20, 1.6f, 3.15f), // Hebebühnen
+        new Vector4(37, 34, 1.6f, 3.15f),
+        new Vector4(37, 48, 1.6f, 3.15f),
+        new Vector4(-36, 126, 5, 5), // Parkturm
+        new Vector4(0, 206, 16.6f, 34), // Hof des Präsidenten samt Palast
         new Vector4(-20.6f, 58.9f, 10, 9.1f), // Tiefgarage
-        new Vector4(22, 108, 6.9f, 7.4f), // Villa
-        new Vector4(34.4f, 124.6f, 5.6f, 1.8f), // Aufzug am Appartement
+        new Vector4(36.4f, 112, 6.9f, 7.4f), // Villa
         new Vector4(-16, 148, .8f, 1.6f), // Benzinbar
     };
 
-    static readonly string[] ParadeCars = { "luxLimo", "sportCar", "luxCar", "luxLimo", "superCar", "luxCar" };
+    static readonly string[] ParadeCars = { "luxLimo", "luxLimo", "sportCar", "luxCar", "superCar", "luxCar" };
+    static readonly int[] ParadeOrder = { 0, 3, 1, 4, 2, 5 }; // so stehen auch wenige Wagen weit auseinander
 
     readonly float[] cityOpen = new float[6]; // 0 = ruht, 1 = in vollem Gang
     readonly float[] paradeAt = new float[6], // Weg auf der Rundfahrt (m)
@@ -111,6 +109,9 @@ public sealed partial class Fernlicht
         foreach (Vector4 box in CitySolids)
             PushOut(ref a, ref c, box.x, box.y, box.z + round, box.w + round);
         PlanetSolids(ref a, ref c, spot.y / scale, round);
+        HubSolids(ref a, ref c, round);
+        AirportSolids(ref a, ref c, round);
+        PlaceSolids(ref a, ref c, round);
         for (int i = 0; i < ParadeCount; i++)
         {
             var (at, turn) = Parade(paradeAt[i]);
@@ -120,11 +121,13 @@ public sealed partial class Fernlicht
             PushOut(ref a, ref c, at.x, at.y, ca * 1.1f + sa * long_ + round, sa * 1.1f + ca * long_ + round);
         }
         // Ränder: beim Tor nur die Durchfahrt, dahinter der ganze Boulevard
-        float wide = c < 6 ? 7.6f : 31.4f;
-        a = Mathf.Clamp(a, -wide + round, wide - round);
+        if (c < 6)
+            a = Mathf.Clamp(a, -7.6f + round, 7.6f - round);
+        else
+            CityBounds(ref a, ref c, round);
         // Die Sperre schiebt nie nach vorn, sie lässt nur nicht mehr zurück
         float back = PoliceThere ? Mathf.Clamp(BikeInCity.y - .02f, -14, BlockLine) : -14;
-        c = Mathf.Clamp(c, back, 300);
+        c = Mathf.Clamp(c, back, AirBack - 1);
         return new Vector3(cfg.bikeSpotX + a * scale, spot.y, CityZ + c * scale);
     }
 
@@ -146,7 +149,7 @@ public sealed partial class Fernlicht
     {
         System.Array.Clear(cityOpen, 0, cityOpen.Length);
         for (int i = 0; i < paradeAt.Length; i++)
-            paradeAt[i] = ParadeLength * i / paradeAt.Length;
+            paradeAt[i] = ParadeLength * ParadeOrder[i] / paradeAt.Length;
         ResetCityLife();
     }
 
@@ -181,12 +184,17 @@ public sealed partial class Fernlicht
             BikeBump(CityFree, dt);
             bikeAt = CityFree(bikeAt); // letzte Sicherung, auch quer zum Rad
             GateCheck(stood);
-            bikeAt.y = Mathf.MoveTowards(bikeAt.y, onDeck ? DeckHigh * CityScale : 0, 6 * dt);
+            bikeAt.y = Mathf.MoveTowards(bikeAt.y, BikeGround(bikeAt.x, bikeAt.z, out _, out _), 6 * dt);
             bikePitch = Lerp(bikePitch, 0, Ease(10, dt));
         }
         Vector2 me = BikeInCity;
         TickPlanet(me, dt);
+        TickHub(me, dt);
         TickErrands(dt);
+        TickWell(me, dt);
+        TickScrapLock(me, dt);
+        TickFootball(dt);
+        TickFamilies(dt);
         TickSnobs(dt);
         TickCityLife(dt);
         for (int i = 0; i < cityOpen.Length; i++)
@@ -259,11 +267,12 @@ public sealed partial class Fernlicht
                 ExtraPiece("motorLand", gate + new Vector3(0, -.7f, (25 + 75 * i) * CityScale), Quaternion.identity, Vector3.one);
         else
             ExtraPiece("erCityLand", gate, Quaternion.identity, Vector3.one * CityScale);
-        ExtraPiece(away > cfg.carDetail * 2 ? "cityCore~" : "cityCore", gate, Quaternion.identity, Vector3.one * CityScale);
+        DrawCityShell(gate, away > cfg.carDetail * 2);
         DrawCityAir(floor);
         if (away > cfg.carDetail * 2)
             return;
         DrawCityLook(floor);
+        DrawHub(floor);
         DrawCityGate(floor);
         DrawCityWash(floor);
         DrawCityFuel(floor);
@@ -273,7 +282,31 @@ public sealed partial class Fernlicht
         DrawCityParade(floor);
         DrawPlanet(floor);
         DrawErrands(floor);
+        DrawPlaces(floor);
     }
+
+    /// <summary>Boden, Tor, Häuserzeilen, Schwebebahn und der Hof des Präsidenten. far: einfache Fassung aus der Ferne.</summary>
+    void DrawCityShell(Vector3 gate, bool far)
+    {
+        string end = far ? "~" : "";
+        float scale = CityScale,
+            s = RowShift;
+        void Part(string id, float a, float c, float wide) =>
+            ExtraPiece(id, gate + new Vector3(a, 0, c) * scale, Quaternion.identity, new Vector3(wide, 1, 1) * scale);
+        Part("cityCore" + end, 0, 0, 1);
+        foreach (string row in far ? FarRows : CityRows)
+            Part(row, row[7] == 'L' ? -s : s, 0, 1);
+        Part("cityTrain" + end, 0, 0, (46 + s) / 46);
+        if (s > 0) // weiter hinausgeschobene Zeilen: der Streifen dazwischen
+            for (int side = -1; side <= 1; side += 2)
+                Part("cityVerge", 44 * side, 0, s * side);
+        Part("cityPalace", 0, 229, 1);
+        if (!far)
+            Part("courtEdge", 0, 206, 1);
+    }
+
+    static readonly string[] CityRows = { "cityRowLA", "cityRowLB", "cityRowRA", "cityRowRB" },
+        FarRows = { "cityRowLA~", "cityRowLB~", "cityRowRA~", "cityRowRB~" };
 
     /// <summary>Schranke öffnet von selbst, der rote Teppich rollt aus, Drohnen werfen Konfetti.</summary>
     void DrawCityGate(Vector3 floor)
@@ -323,26 +356,6 @@ public sealed partial class Fernlicht
         CityPiece("polishBot", floor, spot.x + target.x + 1.5f * Sin(round), spot.y + target.y + 1.5f * Cos(round), 0, round * Mathf.Rad2Deg + 180);
     }
 
-    /// <summary>Treibstoff sprudelt aus goldenen Becken, Autos baden darin.</summary>
-    void DrawCityFuel(Vector3 floor)
-    {
-        Vector2 spot = CityStations[CityFuel];
-        float k = .35f + .65f * cityOpen[CityFuel];
-        CityPiece("fuelFountain", floor, spot.x, spot.y, 0, 0);
-        for (int i = 0; i < 7; i++)
-        {
-            float a = i * .9f,
-                r = i == 0 ? 0 : 2.3f,
-                high = (i == 0 ? 1.4f : 1.6f) * k * (1 + .22f * Sin(clock * 5 + i * 1.7f));
-            ExtraPiece("fuelJet", floor + CitySpot(spot.x + r * Sin(a), spot.y + r * Cos(a), i == 0 ? 4.3f : .35f), Quaternion.identity, new Vector3(1, high, 1) * CityScale);
-        }
-        for (int i = 0; i < 3; i++)
-        {
-            float a = clock * .18f + i * 2.1f;
-            CityCar(RichCars[i], floor, spot.x + 3.4f * Sin(a), spot.y + 3.4f * Cos(a), .05f + .05f * Sin(clock * 2 + i), a * Mathf.Rad2Deg + 90, 210 + i);
-        }
-    }
-
     /// <summary>Greifarme tauschen makellose Felgen nur zum Spaß, die alten fliegen weg.</summary>
     void DrawCityShop(Vector3 floor)
     {
@@ -372,14 +385,15 @@ public sealed partial class Fernlicht
         float k = .3f + .7f * cityOpen[CitySpa];
         for (int i = 0; i < 3; i++)
         {
-            float z = 66 + 14 * i;
-            CityPiece("spaLift", floor, 20, z, 0, 0);
-            ExtraPiece("cityGantry", floor + CitySpot(20, z), Quaternion.identity, new Vector3(1, 4.3f, 1) * CityScale);
-            CityCar(RichCars[(i + 1) % 3], floor, 20, z, 1.2f + .06f * Sin(clock * 1.3f + i) * k, 0, 230 + i);
+            Vector2 spa = CityStations[CitySpa];
+            float z = spa.y + 14 * (i - 1);
+            CityPiece("spaLift", floor, spa.x, z, 0, 0);
+            ExtraPiece("cityGantry", floor + CitySpot(spa.x, z), Quaternion.identity, new Vector3(1, 4.3f, 1) * CityScale);
+            CityCar(RichCars[(i + 1) % 3], floor, spa.x, z, 1.2f + .06f * Sin(clock * 1.3f + i) * k, 0, 230 + i);
             for (int s = -1; s <= 1; s += 2)
                 ExtraPiece(
                     "spaHand",
-                    floor + CitySpot(20 + .4f * s, z + .9f * s + .5f * Sin(clock * 2.6f * k + i + s), 4.3f + .12f * Sin(clock * 7 + s) * k),
+                    floor + CitySpot(spa.x + .4f * s, z + .9f * s + .5f * Sin(clock * 2.6f * k + i + s), 4.3f + .12f * Sin(clock * 7 + s) * k),
                     Quaternion.Euler(8 * Sin(clock * 2.6f + i), 0, 0),
                     Vector3.one * CityScale
                 );
@@ -406,7 +420,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < ParadeCount; i++)
         {
             var (at, turn) = Parade(paradeAt[i]);
-            CityCar(ParadeCars[i], floor, at.x, at.y, 0, turn, 250 + i, i);
+            CityCar(ParadeCars[i], floor, at.x, at.y, CityRise(at.x, at.y), turn, 250 + i, i);
             Vector3 fwd = Quaternion.Euler(0, turn, 0) * Vector3.forward,
                 mid = floor + CitySpot(at.x, at.y, .8f);
             // Lichthupe zum Gruß
