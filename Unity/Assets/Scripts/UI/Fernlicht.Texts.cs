@@ -901,7 +901,7 @@ public sealed partial class Fernlicht
         ("controls.weapon.pad", TextControls, "Fists or glove: controller", "D-pad left / right"),
         ("controls.respawn.pad", TextControls, "Respawn item: controller", "R3"),
         // Figureneditor
-        ("look.title", TextLook, "Title", ""),
+        ("look.title", TextLook, "Title", "Where Is Home"),
         ("look.model", TextLook, "Model", ""),
         ("look.skin", TextLook, "Skin tone", ""),
         ("look.hair", TextLook, "Hair style", ""),

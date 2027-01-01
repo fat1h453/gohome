@@ -424,8 +424,13 @@ public static class FernMenu
         Stand();
         Expect((bool)Call("RoomForDevice"), "auf freier Fläche ist kein Platz für die Fahrt");
         float clock = (float)Get("clock");
+        var camera = (Camera)Get("viewCamera");
+        Vector3 forward = camera.transform.forward;
+        float bearing = Mathf.Atan2(forward.x, forward.z);
+        Set("dir", bearing + Mathf.PI);
 
         Call("Toggle");
+        Expect(Mathf.Abs((float)Get("menuBearing") - bearing) < .001f, "Die Tafel folgt der Figur statt der Kamera");
         Expect(
             State == Paused && Riding,
             "Escape startet die Fahrt nicht oder hält das Spiel nicht an"
@@ -538,6 +543,7 @@ public static class FernMenu
                 Set("z", sz - gap);
                 Set("y", ground);
                 Set("yaw", 0f);
+                ((Camera)Get("viewCamera")).transform.rotation = Quaternion.identity;
                 return;
             }
         });
@@ -575,6 +581,7 @@ public static class FernMenu
         for (float turn = 0; turn < 6.2f; turn += .3f)
         {
             Set("yaw", turn);
+            ((Camera)Get("viewCamera")).transform.rotation = Quaternion.Euler(0, turn * Mathf.Rad2Deg, 0);
             if ((bool)Call("RoomForDevice"))
                 return;
         }

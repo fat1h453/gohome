@@ -5,7 +5,7 @@ tags:
 beschreibung: Einstieg
 ---
 
-GO HOME / FERNLICHT
+Where Is Home
 Unity source and German implementation plans · 29 December 2026
 
 All documents are in the folder mds, which is also an Obsidian vault.
@@ -97,7 +97,7 @@ Before that: a kangaroo in the jungle skips with the
 rope you need for the grapple. It kicks anyone it notices. Sneak up from
 behind and punch it once. The giant snail also attacks in reverse and runs
 over animals. The pause menu is now a hologram that the backpack projects
-into the map. The character taps, swipes and pinches it with one hand. The
+into the map in the camera's viewing direction when opened. The character taps, swipes and pinches it with one hand. The
 Graphics page has a monitor selection. Tuning pages: Kangaroo, Kangaroo Rope,
 Snail Reverse, Menu Hologram, Menu Touch, Monitors.
 
@@ -111,8 +111,8 @@ Cell flight: war music while the fox king casts his spell, trumpets,
 explosions and burning sounds during the cell flight (page Cell Sound), the
 player sits upside down in the UFO seat (page UFO and Igloo) and lies
 completely inside a closed net (page Net and Cross).
-Characters and animals: the robot hits its button with the palm and its screen
-shows static (page Robot Punch), the character screen has a dice button for a random look (X
+Characters and animals: the character punches the die without moving from the platform
+for a random look (page Die Punch, X
 on a controller, R on a keyboard), all animals have new models, feet no longer
 stick to the ground when walking or crouching and steering keeps the Jump
 Boost spin going (page Footwork).

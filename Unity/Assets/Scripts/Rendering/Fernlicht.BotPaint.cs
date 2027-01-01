@@ -201,10 +201,13 @@ public sealed partial class Fernlicht
             hand = can * Quaternion.Euler(0, 180, 0);
         Vector3 nozzle = paintTarget + from * cfg.botSprayNear,
             grip = nozzle - can * (CanNozzle * CanScale) + can * (Vector3.up * (.16f * CanScale)),
-            wrist = grip - hand * (CanInHand * BotArm),
-            // Der Arm geht vor der Hülle herum, nicht durch sie hindurch
-            way = new Vector3(-cfg.sprayWaySide, wrist.y, cfg.sprayWayFront);
-        p.left = Vector3.Lerp(Vector3.Lerp(p.left, way, amount), Vector3.Lerp(way, wrist, amount), amount);
+            wrist = grip - hand * (CanInHand * BotArm);
+        if (paintPart == PaintShoes)
+        {
+            wrist.z = Max(wrist.z, ToolFront);
+            wrist.y = Max(wrist.y, CanNozzle.y * CanScale);
+        }
+        p.left = ToolPath(-1, p.left, wrist, amount);
         p.leftTurn = hand;
         p.leftAim = amount;
         p.leftGrip = amount;

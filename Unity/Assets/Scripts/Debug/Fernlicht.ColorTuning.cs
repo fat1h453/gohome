@@ -20,7 +20,7 @@ public sealed partial class Fernlicht
         public float brushRetract = .22f; // so lange ziehen die Pinsel vom Gesicht weg, bevor der Arm geht (s)
         public float brushBack = .45f; // so weit
         public float brushClear = .06f; // Abstand der Borsten vor dem Gesicht beim Streichen
-        public float bucketFront = .55f; // Eimer vor dem Gesicht
+        public float bucketFront = .55f; // Abstand vor Bauchklappe und Würfel
         public float bucketOut = .62f; // Eimer neben dem Gesicht
         public float bucketDown = .55f; // Eimer unter dem Gesicht
         public float brushVolume = .9f;
@@ -49,7 +49,7 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.bucketOut), "Buckets beside the face", "", 0, 1.5f);
         yield return Cfg(page, nameof(Tuning.bucketDown), "Buckets below the face", "", 0, 1.5f);
         yield return Cfg(page, nameof(Tuning.brushLength), "Brush length", "x", 1, 3.5f);
-        yield return Cfg(page, nameof(Tuning.brushAngle), "Brush comes from the side", "°", 20, 100);
+        yield return Cfg(page, nameof(Tuning.brushAngle), "Brush comes from the side", "°", 0, 100);
         yield return Cfg(page, nameof(Tuning.brushVolume), "Brush volume", "x", 0, 2);
     }
 }

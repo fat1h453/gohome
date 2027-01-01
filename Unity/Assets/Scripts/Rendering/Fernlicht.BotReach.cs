@@ -9,6 +9,21 @@ public sealed partial class Fernlicht
     const float BotHullDeep = .92f, // der Rumpf ist vorne und hinten flacher als zur Seite
         BotGate = .80f; // halber Öffnungswinkel der Bauchklappe (rad)
 
+    // Erst um die Tür herum, dann von vorne durchs Fenster. Der Ellbogen bleibt
+    // draußen, auch wenn das Handgelenk schon wieder in die Kabine eintaucht.
+    float ToolFront => Max(BotBelly + .35f * BotArm + cfg.botArmGap, cfg.sprayWayFront);
+
+    Vector3 ToolPath(int side, Vector3 rest, Vector3 goal, float amount)
+    {
+        Vector3 corner = new Vector3(side * Max(BotShoulder.x, cfg.sprayWaySide), goal.y, ToolFront);
+        Vector3 front = new Vector3(goal.x, goal.y, Max(goal.z, ToolFront));
+        return Vector3.Lerp(
+            Vector3.Lerp(rest, corner, Smooth01(Sat(amount * 2))),
+            Vector3.Lerp(front, goal, Smooth01(Sat((amount - .75f) * 4))),
+            Smooth01(Sat((amount - .4f) / .4f))
+        );
+    }
+
     // Höhe (im Modell) und Radius des Rumpfs
     static readonly Vector2[] botHull =
     {

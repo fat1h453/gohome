@@ -157,7 +157,6 @@ public sealed partial class Fernlicht
             dress = FreshDress();
             var at = new Vector3(side, bob + .02f, dashZ);
             float face = 3.14159f + turn;
-            PunchPlace(root, ref at, ref face);
             HangPlace(root, ref at, ref face);
             Person(at.x, at.y, at.z, face, 0, false);
             dress = null;

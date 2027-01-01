@@ -58,8 +58,18 @@ public sealed partial class Fernlicht
             Vector3.one
         );
 
-    /// <summary>Das Menü steht immer in Fahrt- oder Blickrichtung der Figur, egal wie die Kamera gedreht ist.</summary>
-    float MenuHeading => Mounted ? BikeYaw * Mathf.Deg2Rad : dir;
+    // Beim Öffnen festhalten, sonst dreht die Menüfahrt ihr eigenes Ziel weiter.
+    float menuBearing;
+    float MenuHeading
+    {
+        get
+        {
+            if (rideActive)
+                return menuBearing;
+            Vector3 forward = viewCamera.transform.forward;
+            return forward.x * forward.x + forward.z * forward.z > .0001f ? Atan2(forward.x, forward.z) : yaw;
+        }
+    }
 
     /// <summary>Kameraplatz am Ziel der Fahrt: rechts hinter der Figur, die Tafel füllt das Bild bis menuFill.</summary>
     void MenuView(out Vector3 eye, out Vector3 centre, out float heading, out float tilt)

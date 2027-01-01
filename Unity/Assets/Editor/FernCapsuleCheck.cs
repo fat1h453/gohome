@@ -370,8 +370,10 @@ public static partial class FernGear
         var die = (Rect)Get("dieArea");
         require(die.width > 10 && die.center.y > lever.center.y, $"Der Würfel liegt nicht in der Kabine: {die}");
         Set("punchTime", -1f);
+        float beforePunch = (float)Get("turnAngle");
         Call("RandomLookPressed");
         Tick(.2f);
+        require((float)Get("genderTime") < 0 && (float)Get("turnAngle") == beforePunch, "Der Würfel dreht die Plattform");
         require((float)Get("dieTime") < .3f, "Der Würfel dreht beim Zufall nicht");
         drawn &= Draws();
         float fist = Vector3.Distance(((Vector3[])Get("ropeHands"))[0], (Vector3)Get("punchSpot"));
@@ -526,7 +528,9 @@ public static partial class FernGear
         var shafts = (System.Collections.IList)Get("brushShafts");
         int head = 0,
             hull = 0,
+            die = 0,
             frames = 0;
+        var cube = new Bounds((Vector3)Property("DieLocal"), Vector3.one * (.3f * (float)cfg.GetType().GetField("dieSize").GetValue(cfg)));
         string first = "";
         foreach (int gender in new[] { 0, 1 })
         {
@@ -562,6 +566,7 @@ public static partial class FernGear
                             inHull = (float)Call("HullDepth", args) > .05f;
                         head += inHead ? 1 : 0;
                         hull += inHull ? 1 : 0;
+                        die += cube.Contains(at) ? 1 : 0;
                         if ((inHead || inHull) && first == "")
                             first = $"Bild {i}, Typ {gender}, {s:0.00} am Stiel, {(inHead ? "Kopf" : "Hülle")} bei {at}";
                     }
@@ -570,6 +575,7 @@ public static partial class FernGear
             Set("paintTime", 99f);
         }
         require(frames > 100, $"Nur {frames} Bilder mit Pinseln");
+        require(die == 0, $"Pinsel stecken {die}-mal im Würfel");
         require(head == 0 && hull == 0, $"Pinsel stecken {head}-mal im Kopf, {hull}-mal in der Hülle: {first}");
         Set("characterGender", 0);
         Call("SetCharacterAppearance");

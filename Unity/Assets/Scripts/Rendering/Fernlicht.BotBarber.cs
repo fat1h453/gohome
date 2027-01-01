@@ -119,8 +119,8 @@ public sealed partial class Fernlicht
             rightTip = ScissorTip;
             leftSpot = top + new Vector3(-cfg.barberWide, comb * .6f - .02f, .03f);
             rightSpot = top + new Vector3(cfg.barberWide * .6f + .05f * Sin(t * 9), .06f + .04f * Sin(t * 17), .04f);
-            leftDir = new Vector3(.92f, -.15f, -.36f);
-            rightDir = new Vector3(-.92f, -.2f, -.34f);
+            leftDir = new Vector3(.25f, -.15f, -1);
+            rightDir = new Vector3(-.45f, -.2f, -1);
         }
         else
         {
@@ -131,8 +131,8 @@ public sealed partial class Fernlicht
             rightTip = BarberSecondHalf ? RazorTip : TrimmerTip;
             leftSpot = chin + new Vector3(-cfg.barberFoamGap, -.05f, cfg.barberFoamGap * .6f);
             rightSpot = chin + new Vector3(.07f, stroke, .03f);
-            leftDir = chin - (leftSpot + new Vector3(-.01f, .001f, .01f));
-            rightDir = new Vector3(-.92f, .05f, -.38f);
+            leftDir = new Vector3(.25f, .05f, -1);
+            rightDir = new Vector3(-.45f, .05f, -1);
         }
         // Die y-Achse legt fest, wie das Werkzeug gerollt ist: Kamm und Messer zeigen dem Betrachter ihre flache Seite,
         // Zinken und Schneide nach unten
@@ -154,15 +154,16 @@ public sealed partial class Fernlicht
         void Aim(int side, Vector3 dir, Vector3 roll, Vector3 spot, Vector3 tip, ref Vector3 wrist, ref Quaternion turn)
         {
             turn = AlongX(dir, roll);
-            Vector3 goal = spot - turn * (Vector3.Scale(tip, new Vector3(1, 1, -side)) * BotArm),
-                way = new Vector3(side * -cfg.sprayWaySide, goal.y, cfg.sprayWayFront);
-            wrist = Vector3.Lerp(Vector3.Lerp(wrist, way, amount), Vector3.Lerp(way, goal, amount), amount);
+            Vector3 goal = spot - turn * (Vector3.Scale(tip, new Vector3(1, 1, -side)) * BotArm);
+            wrist = ToolPath(side, wrist, goal, amount);
         }
     }
 
     /// <summary>Zeichnet das Werkzeug, das an die Stelle einer Hand tritt.</summary>
     void DrawBarberTool(string tool, Matrix4x4 hand)
     {
+        // Erst vor der Tür ausfahren, bevor die Klingen zur Figur schwenken.
+        hand *= Matrix4x4.Scale(Vector3.one * Smooth01(Sat(BarberAmount() * 2)));
         BotPiece(tool, hand);
         if (tool != "barberShearBase")
             return;

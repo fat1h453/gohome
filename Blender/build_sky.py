@@ -1,6 +1,7 @@
 """Baut die Erde und die fliegenden Himmelsobjekte und schreibt Unity/Assets/Resources/SkyModels.bytes.
 
 blender --background --factory-startup --python-exit-code 3 --python Blender/build_sky.py
+python Blender/build_sky.py --earth-only  (nur die beiden Kugelschalen in vorhandener Datei ersetzen)
 
 Masse in Spielkoordinaten (x rechts, y oben, z vorne), Ursprung in der Mitte, Nase und Flugrichtung +z.
 earth         Kugel Radius 1, Achse y. Laenge 0 (Greenwich) liegt bei -z, Osten von dort aus bei +x
@@ -17,13 +18,19 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(HERE)
 sys.dont_write_bytecode = True
-import bmesh  # noqa: E402
-import hero_forms  # noqa: E402
-import lumen  # noqa: E402
-from hero_forms import RX, RY, RZ, T, Matrix, Mo, V, cos, exp, mx, noise, pi, sin, sqrt, tau  # noqa: E402
-from math import asin, atan2, degrees, hypot, radians  # noqa: E402
+from math import asin, atan2, cos, degrees, exp, hypot, pi, radians, sin, sqrt, tau
+from pathlib import Path
 
-hero_forms.Q = 1  # Teilungen stehen hier direkt in den Aufrufen
+SKY = Path(HERE).parent / "Unity" / "Assets" / "Resources" / "SkyModels.bytes"
+EARTH_ONLY = "--earth-only" in sys.argv
+if not EARTH_ONLY:
+    import bmesh
+    import hero_forms
+    import lumen
+    from hero_forms import RX, RY, RZ, T, Matrix, Mo, V, noise
+
+    hero_forms.Q = 1  # Teilungen stehen hier direkt in den Aufrufen
+
 GLOW = 200
 CREAM, TEAL, BRASS, RUST = (236, 224, 196), (34, 118, 122), (232, 168, 62), (206, 88, 46)
 STEEL, GREY, DARK, SOOT = (176, 186, 194), (112, 122, 132), (44, 50, 64), (26, 26, 32)
@@ -37,15 +44,28 @@ def opacity(x):
 
 
 # --- Kugelnetz -------------------------------------------------------------------------------------------------------
-def icosphere(k):
+def mx(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def unit(p):
+    r = hypot(*p)
+    return tuple(x / r for x in p)
+
+
+def icosphere(k, globe_mesh=False):
     """Ikosaeder, jede Kante in k Teile geteilt: 20 k k gleichmaessige Dreiecke, aussen herum richtig fuer Unity"""
     g = (1 + sqrt(5)) / 2
-    base = [V(p).normalized() for p in ((-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1))]
+    normalize = unit if globe_mesh else lambda p: V(p).normalized()
+    base = [normalize(p) for p in ((-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1))]
     faces = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
     points, index, out = [], {}, []
 
     def at(a, b, c, i, j):
-        p = (a * (k - i - j) + b * i + c * j).normalized()
+        if globe_mesh:
+            p = unit(tuple(x * (k - i - j) + y * i + z * j for x, y, z in zip(a, b, c)))
+        else:
+            p = (a * (k - i - j) + b * i + c * j).normalized()
         key = tuple(round(x, 5) + 0.0 for x in p)
         if key not in index:
             index[key] = len(points)
@@ -71,7 +91,7 @@ def cut(points, faces, field):
         if key not in cache:
             t = field[a] / (field[a] - field[b])
             cache[key] = len(points)
-            points.append(points[a].lerp(points[b], max(0.04, min(0.96, t))).normalized())
+            points.append(unit(mx(points[a], points[b], max(0.04, min(0.96, t)))))
             field.append(0.0)
         return cache[key]
 
@@ -133,11 +153,24 @@ LAND = [
     # Nowaja Semlja, Spitzbergen
     [(52, 71), (56, 74.5), (68, 77), (57.5, 71)],
     [(11, 79.5), (26, 80.3), (17, 76.7)],
+    # Mittelmeer, Taiwan und die Inselkette am Banda-Meer
+    [(8.1, 41.3), (9.7, 41.2), (9.5, 39), (8.4, 39.2)],
+    [(12.3, 38), (15.6, 38.3), (15.1, 36.6)],
+    [(120, 23), (121.5, 25.4), (122, 24.7), (121, 21.8)],
+    [(119, -8.3), (123, -8), (122, -9.2), (119, -9.5)],
+    [(123, -10.4), (127.4, -8.3), (126.5, -9.7)],
+    # Inseln im kanadischen Polarmeer
+    [(-126, 71), (-123, 74.6), (-116, 74), (-121, 71)],
+    [(-115, 75), (-108, 76.8), (-99, 75.5), (-105, 74)],
+    [(-99, 73), (-94, 74), (-92, 71), (-98, 71)],
 ]
 LAKES = [
     [(47, 45), (52, 47), (53.5, 44.5), (53, 41), (54, 37), (50.3, 37.3), (49.5, 40.5), (47.5, 43)],  # Kaspisches Meer
     [(-92, 46.8), (-85, 48.6), (-82, 45.6), (-79.5, 43.4), (-83, 42), (-87.5, 41.8)],  # Grosse Seen
     [(31.8, 0.4), (34.2, 0.3), (33.4, -2.6), (31.8, -2.3)],  # Viktoriasee
+    [(104, 51.5), (109, 55.9), (110, 54.8), (107, 51.5)],  # Baikalsee
+    [(-118, 65), (-122, 67), (-118, 67.5), (-115, 66)],
+    [(-117, 61), (-110, 62.7), (-114, 60.6)],
 ]
 
 
@@ -156,26 +189,43 @@ def outline(lon, lat, poly):
 
 def globe(p):
     """Laenge und Breite eines Punktes der Einheitskugel"""
-    return degrees(atan2(p.x, -p.z)), degrees(asin(max(-1, min(1, p.y))))
+    return degrees(atan2(p[0], -p[2])), degrees(asin(max(-1, min(1, p[1]))))
+
+
+def ripple(p, scale):
+    """Nahtlose Farbflecken und Kuestenbuchten, auch am Datumswechsel."""
+    x, y, z = (v * scale for v in p)
+    return (sin(1.7*x + z) * cos(1.3*y - x) + sin(1.8*z - y) * cos(x + y) + sin(y + z + x)) / 3
+
+
+def bounds(poly):
+    x, y = zip(*poly)
+    return min(x), max(x), min(y), max(y), poly
+
+
+COASTS = [bounds(poly) for poly in LAND]
 
 
 def shore(p):
     """Abstand zur Kueste in Grad, an Land negativ"""
     lon, lat = globe(p)
-    rough = 0.9 * noise.noise(p * 14) + 0.6 * noise.noise(p * 31)
+    rough = 0.55 * ripple(p, 32) + 0.38 * ripple(p, 71)
     ice = lat + 69 + 3.5 * sin(radians(lon - 60)) + 2.5 * sin(radians(2 * lon + 40))  # Antarktis, zum Weddell- und Rossmeer eingebuchtet
     ice += 6 * exp(-(((lon + 45) / 18) ** 2)) + 7 * exp(-(((abs(lon) - 178) / 16) ** 2)) - 6 * exp(-(((lon + 62) / 6) ** 2))
-    best = ice
-    for poly in LAND:
-        for turn in (0, 360, -360):
-            best = min(best, outline(lon + turn, lat, poly))
+    # Fuer die Schelffarbe reicht ein Saum von sechs Grad.
+    best = min(6, ice)
+    k = cos(radians(lat))
+    for west, east, south, north, poly in COASTS:
+        x = lon + 360 * round(((west + east) / 2 - lon) / 360)
+        if south - 6 <= lat <= north + 6 and max(west - x, x - east) * k <= 6:
+            best = min(best, outline(x, lat, poly))
     for poly in LAKES:
         best = max(best, -outline(lon, lat, poly))
     return best + rough * 0.8
 
 
 # Einfluss (Laenge, Breite, Halbachsen, Farbe, Staerke)
-FOREST, JUNGLE, SAND, TAN, STEPPE, ROCK = (70, 118, 58), (28, 92, 44), (222, 186, 116), (196, 142, 84), (158, 152, 84), (142, 120, 92)
+FOREST, JUNGLE, SAND, TAN, STEPPE, ROCK = (87, 148, 72), (24, 103, 64), (244, 199, 117), (213, 146, 80), (181, 170, 86), (156, 129, 104)
 ZONES = [
     (5, 23, 26, 9, SAND, 1.5), (28, 23, 16, 9, SAND, 1.5), (47, 23, 11, 9, SAND, 1.4), (60, 32, 12, 7, TAN, 1.1),
     (62, 42, 16, 6, STEPPE, 1.0), (90, 41, 18, 6, SAND, 1.1), (72, 27, 5, 4, SAND, 0.9), (0, 13, 30, 4, STEPPE, 1.0),
@@ -189,69 +239,87 @@ ZONES = [
 ICE, TUNDRA = (240, 246, 250), (138, 138, 112)
 
 
-def ground(p):
+RIDGES = [
+    [(-73, 8), (-78, -6), (-68, -19), (-70, -35), (-73, -51)],  # Anden
+    [(-147, 62), (-124, 55), (-112, 44), (-106, 34)],  # Kordilleren
+    [(72, 36), (79, 31), (87, 28), (95, 30)],  # Himalaya
+    [(6, 45), (10, 47), (16, 47)], [(37, 44), (48, 41)],
+]
+
+
+def ground(p, inland):
     lon, lat = globe(p)
     colour, weight = [x * 0.45 for x in FOREST], 0.45
     for x, y, rx, ry, c, power in ZONES:
         w = power * exp(-(((lon - x) / rx) ** 2) - ((lat - y) / ry) ** 2)
         colour, weight = [a + b * w for a, b in zip(colour, c)], weight + w
     c = tuple(a / weight for a in colour)
-    grain = noise.noise(p * 9) + 0.6 * noise.noise(p * 22)
+    grain = ripple(p, 12) + 0.6 * ripple(p, 33)
     c = tuple(max(0, min(255, x * (1 + 0.13 * grain))) for x in c)
+    for ridge in RIDGES:
+        for a, b in zip(ridge, ridge[1:]):
+            distance = abs(outline(lon, lat, [a, b]))
+            height = max(0, 1 - distance / 2.8 + grain * 0.25)
+            c = mx(c, ROCK, min(1, height))
+            c = mx(c, ICE, min(1, max(0, (height - 0.66) * 2.5)))
+    c = mx(c, (239, 209, 139), 0.38 * exp(-inland / 0.55))
     edge = lat + 3 * grain
     c = mx(c, TUNDRA, max(0, min(1, (edge - 63) / 6)))
     c = mx(c, ICE, max(0, min(1, (edge - 73) / 4)))
-    if lat < -58 or outline(lon, lat, LAND[9]) < -1.2 or (lat > 58 and outline(lon, lat, LAND[9]) < 0.8 and lat > 70):
-        c = mx(ICE, (206, 224, 238), max(0, min(1, 0.5 + 0.7 * grain)))
+    if lat < -58 or (lat > 59 and outline(lon, lat, LAND[9]) < 0.6):
+        c = mx((151, 211, 232), ICE, min(1, max(0, 0.36 + inland / 3 + grain * 0.23)))
     return tuple(c)
 
 
 def water(p, off):
     lon, lat = globe(p)
-    c = mx((20, 58, 128), (26, 84, 150), max(0, min(1, 0.5 + noise.noise(p * 3))))
-    c = mx(c, (28, 104, 160), max(0, 1 - abs(lat) / 26) * 0.5)
-    c = mx(c, (58, 152, 184), exp(-off / 2.2) * 0.75)
-    pack = max((lat - 79 + 4 * noise.noise(p * 6)) / 4, (-lat - 71 + 5 * noise.noise(p * 5)) / 4)
+    c = mx((17, 49, 116), (24, 93, 166), max(0, min(1, 0.5 + ripple(p, 5))))
+    c = mx(c, (21, 115, 172), max(0, 1 - abs(lat) / 32) * 0.55)
+    c = mx(c, (31, 143, 179), exp(-off / 2.5))
+    c = mx(c, (91, 207, 198), exp(-off / 0.68))
+    pack = max(lat - 78, -lat - 68) + 4 * ripple(p, 13) + 2 * ripple(p, 39)
+    pack = (pack + 1) / 4
     return tuple(mx(c, ICE, max(0, min(1, pack))))
 
 
-def surface(m, points, faces, colour):
+def surface(mesh, points, faces, colour, radius=1):
     """Uebernimmt nur die benutzten Punkte, damit Land und Meer an der Kueste eigene Farben haben"""
     used = sorted({i for f in faces for i in f})
-    place = {i: j for j, i in enumerate(used)}
-    m.add([points[i] for i in used], [tuple(place[i] for i in f) for f in faces], lambda j, p: colour(used[j]))
+    vertices, triangles = mesh
+    place = {i: len(vertices) + j for j, i in enumerate(used)}
+    vertices.extend((tuple(x * radius for x in points[i]), colour(i)) for i in used)
+    triangles.extend(tuple(place[i] for i in f) for f in faces)
 
 
 def earth():
-    points, faces = icosphere(28)
+    points, faces = icosphere(56, globe_mesh=True)
     points, field, land, sea = cut(points, faces, [shore(p) for p in points])
-    m = Mo("earth")
+    m = [], []
     surface(m, points, sea, lambda i: water(points[i], max(0, field[i])))
-    surface(m, points, land, lambda i: ground(points[i]))
+    surface(m, points, land, lambda i: ground(points[i], -field[i]))
     return m
 
 
 def cloud(p):
     """Dichte der Wolken: Guertel am Aequator, Wirbelbaender der mittleren Breiten, klare Wuestenzonen"""
     lon, lat = globe(p)
-    q = V((p.x, p.y * 3.4, p.z))
-    warp = V((noise.noise(p * 2.3), noise.noise(p * 2.3 + V((9, 2, 5))), noise.noise(p * 2.3 + V((3, 7, 1)))))
-    n = noise.noise(q * 2.6 + warp * 1.5) + 0.55 * noise.noise(q * 6 + warp * 2.5) + 0.28 * noise.noise(q * 13)
+    x, y, z = p
+    q = (x + 0.11 * ripple(p, 5), y * 3.6 + 0.38 * ripple(p, 4), z)
+    n = ripple(q, 6) + 0.44 * ripple(q, 13) + 0.23 * ripple(p, 41)
     belt = 0.24 * exp(-(((lat - 5) / 9) ** 2)) + 0.26 * exp(-(((abs(lat) - 52) / 13) ** 2)) - 0.22 * exp(-(((abs(lat) - 24) / 9) ** 2))
-    return n + belt - 0.29 - max(0, abs(lat) - 74) * 0.03
+    return n + belt - 0.40 - max(0, abs(lat) - 68) * 0.06
 
 
 def clouds():
-    points, faces = icosphere(34)
+    points, faces = icosphere(42, globe_mesh=True)
     points, field, _, thick = cut(points, faces, [cloud(p) for p in points])
-    m = Mo("earthClouds")
-    m.m = Matrix.Scale(1.015, 4)
+    m = [], []
 
     def colour(i):
-        d = min(1, max(0, field[i]) / 0.30)
-        return mx((226, 234, 242), (255, 255, 255), d) + (opacity(25 + 220 * d),)
+        d = min(1, max(0, field[i]) / 0.52)
+        return mx((211, 233, 250), (255, 255, 255), d) + (opacity(8 + 148 * d),)
 
-    surface(m, points, thick, colour)
+    surface(m, points, thick, colour, 1.015)
     return m
 
 
@@ -513,7 +581,46 @@ def finish(m, shell=False):
     return o
 
 
-objects = [finish(earth(), True), finish(clouds(), True)]
-objects += [finish(fit(make())) for make in (ship, plane, ufo, probe, capsule, turbine, fragment, meteor)]
-objects.append(finish(fit_trail(trail())))
-lumen.save(os.path.join(HERE, "..", "Unity", "Assets", "Resources", "SkyModels.bytes"), objects)
+def replace_shells(shells):
+    """Wie lumen.pack, direkt in Spielachsen. Alle weiteren Bloecke unveraendert lassen."""
+    import struct
+
+    data = SKY.read_bytes()
+    count, = struct.unpack_from("<i", data)
+    pos = 4
+    out = bytearray(data[:pos])
+    pending = dict(shells)
+    for _ in range(count):
+        name, nv, ni = struct.unpack_from("<16sii", data, pos)
+        end = pos + 24 + 16 * nv + 4 * ni
+        if nv <= 0 or ni <= 0 or ni % 3 or end > len(data):
+            raise ValueError("Ungueltiger Modellblock")
+        mesh = pending.pop(name.rstrip(b"\0").decode("ascii"), None)
+        if mesh is None:
+            out.extend(data[pos:end])
+        else:
+            vertices, faces = mesh
+            out.extend(struct.pack("<16sii", name, len(vertices), 3 * len(faces)))
+            for p, c in vertices:
+                rgba = (*c, 255) if len(c) == 3 else c
+                out.extend(struct.pack("<3f4B", *p, *map(round, rgba)))
+            for face in faces:
+                out.extend(struct.pack("<3i", *face))
+        pos = end
+    if pending or pos != len(data):
+        raise ValueError("Unvollstaendige SkyModels.bytes")
+    SKY.write_bytes(out)
+
+
+shells = {"earth": earth(), "earthClouds": clouds()}
+if EARTH_ONLY:
+    replace_shells(shells)
+else:
+    objects = []
+    for name, (vertices, faces) in shells.items():
+        m = Mo(name)
+        m.add([p for p, c in vertices], faces, lambda i, p: vertices[i][1])
+        objects.append(finish(m, True))
+    objects += [finish(fit(make())) for make in (ship, plane, ufo, probe, capsule, turbine, fragment, meteor)]
+    objects.append(finish(fit_trail(trail())))
+    lumen.save(str(SKY), objects)

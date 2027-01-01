@@ -9,6 +9,12 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## 01.01.2027 · Where Is Home – Figureneditor, Kamera und Erde
+
+Die Werkzeugarme greifen von vorne um die geöffnete Tür. Eimer stehen vor dem Rumpf, die Pinsel begrenzen den Winkel am Würfel. Die Figur schlägt ohne Sprung oder Drehung zu. Der seitliche Knopfsockel am Hals entfällt. ESC übernimmt beim Öffnen die horizontale Kamerarichtung. Erde und Wolkenschale sind feiner modelliert. Der sichtbare Titel kommt aus `look.title`, die interne Speicherkennung bleibt `Fernlicht`.
+
+In einer instrumentierten Kopie des Windows-Players 6000.3.10f1 bei 1280 × 800 geprüft: 1.512 Bilder (zwei Figurtypen, jeweils 108 Schritte für ein bis drei Pinsel, Schnitt, Rasur, Schuhe und Schlag). Keine Treffer der geprüften Werkzeug- und Armvertices gegen Würfel und Rumpfprofil außerhalb des Schultergelenks bei Standardwerten. Die Faust erreichte den Würfel auch bei gedrehter Plattform. Fünf Kamerawinkel beim Öffnen des Menüs bestanden. Beide Erdschichten im Player geladen. Kein vollständiger Dreiecks-Kollisionstest. Unity-Editorprüfungen nicht ausgeführt: Zielversion fehlt, lokale 6000.0.37f1 ohne Licensing Client. Windows-Fenstertitel im Batchmodus nicht sichtbar.
+
 **Statische Prüfung vom 28.12.2026** · 503 zusätzliche Einstellwerte sind eindeutig registriert, mit Verwendung im Quellcode, passender Menüseite und Vorgabe im Wertebereich. Die damals 37 (inzwischen 81) Modelle in `VoyageModels.bytes` haben gültige Indizes und endliche Koordinaten. Alle neu referenzierten Modell- und Klangnamen wurden gefunden. Eine separate stumme Blender-Vorschau umfasste 20 Einzelmodelle. Die Asset-GUIDs wurden auf Duplikate geprüft.
 
 Eine unabhängige Rechenprobe mit Standardwerten erfasste 62.504 Punkte des Zugangs, der Rutschenmittellinie und der Stationsfläche in vier Drehungen, mit beiden Kurvenrichtungen und 13 seitlichen Plateauversätzen. Alle Punkte blieben im Wüstenbereich innerhalb der Insel und auf oder über dem berechneten Gelände. Die Probe erfasst keine prozeduralen Hindernisse. Die Schadensrechnung für S1 ergab 26,5 und 40,9 HP.

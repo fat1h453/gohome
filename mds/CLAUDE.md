@@ -1,10 +1,10 @@
-# Go Home · Steuerzentrale
+# Where Is Home · Steuerzentrale
 
 Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle Auftragsanforderungen stehen direkt in `mds/KI-PLAN.md`; jede neue Etappe ersetzt den alten Inhalt. Pro Punkt nur den relevanten Abschnitt lesen (Überschrift per `Grep`, dann `offset`/`limit`). `mds/` ist zugleich Obsidian-Vault; Pfade beziehen sich auf den Ordner darüber. Beim KI-Plan: Quellstand prüfen, nur Neues oder Geändertes umsetzen. Frühere Funktionen bleiben, sofern ihre Entfernung nicht verlangt ist.
 
-## Bearbeitungsstand (31.12.2026, hier weitermachen)
+## Bearbeitungsstand (01.01.2027, hier weitermachen)
 
-Branch `KD-KI-Entwickler`, committet, nicht gepusht. Der Stand kompiliert.
+Branch `KD-KI-Entwickler`. Spieltitel Where Is Home, überarbeitete Editoranimationen, Hals ohne Seitenknopf, ESC in Kamerarichtung und detailliertere Erde. Windows-Player aktualisiert, Prüfgrenzen siehe [[BUGFIXES]].
 
 **Fertig** (Prüfungen laut Agentenberichten bestanden, Einzelheiten in [[BUGFIXES]]): [[KI-PLAN]] 01 bis 04, 06 bis 23, 25 bis 33. Dazu das neue Intro (noch nicht committet): eine Filmsequenz vom Weltraumbahnhof über Start, Schallmauer und Weltraumkampf bis zur Bruchlandung. `Game-Build/` enthält diesen Stand.
 
@@ -52,7 +52,7 @@ Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.
 
 ## Spiel und Architektur
 
-- Go Home (im Code Fernlicht): gemütliches, retro-futuristisches Survival. Stand: [[BESTAND]].
+- Where Is Home (im Code Fernlicht): gemütliches, retro-futuristisches Survival. Stand: [[BESTAND]].
 - Unity 6000.3.10f1, Szene `Unity/Assets/Scenes/Lumen.unity`. `Fernlicht` ist partielle Klasse; Hauptdatei und `.meta` beibehalten.
 - Bewegung und Zustände in Simulationsschritten. Modelle über `Graphics.DrawMesh`, Menüs über IMGUI.
 - Modelle aus `Blender/` als Ressourcen; `HeroModels.bytes` überschreibt gleichnamige.

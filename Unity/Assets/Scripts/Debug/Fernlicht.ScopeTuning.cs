@@ -47,7 +47,6 @@ public sealed partial class Fernlicht
         public float dieY = 1.62f; // Höhe über dem Kabinenboden
         public float dieZ = .55f; // zur Kamera
         public float diePin = .3f; // Länge des Zapfens zur Wand
-        public float dieReach = .5f; // so weit reicht der Arm, den Rest springt die Figur
         public float dieSpinTime = .9f; // so lange wirbelt er (s)
         public float dieSpinTurns = 2;
         public float genderSpinTime = 1.2f; // Wirbel der Figur beim Typwechsel (s), 0 = sofort
@@ -147,7 +146,6 @@ public sealed partial class Fernlicht
         yield return Cfg("Robot Die", nameof(Tuning.dieY), "Die position up", "m", .5f, 2.5f);
         yield return Cfg("Robot Die", nameof(Tuning.dieZ), "Die position forward", "m", 0, 1.4f);
         yield return Cfg("Robot Die", nameof(Tuning.diePin), "Die pin length", "m", 0, .8f);
-        yield return Cfg("Robot Die", nameof(Tuning.dieReach), "Punch reach before hopping", "m", .2f, .8f);
         yield return Cfg("Robot Die", nameof(Tuning.dieSpinTime), "Die spins for", "s", .1f, 3);
         yield return Cfg("Robot Die", nameof(Tuning.dieSpinTurns), "Die turns", "", 0, 8, whole: true);
         yield return Cfg("Robot Die", nameof(Tuning.genderSpinTime), "Swirl on model change", "s", 0, 3);

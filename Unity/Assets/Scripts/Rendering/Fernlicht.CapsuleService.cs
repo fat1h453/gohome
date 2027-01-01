@@ -213,7 +213,7 @@ public sealed partial class Fernlicht
 
     float ButtonTravel => .12f * cfg.botPunchPress;
 
-    /// <summary>Der Aufprall wirft Roboter und Figur gemeinsam zur Seite, danach schwingen beide aus.</summary>
+    /// <summary>Der Roboter schwingt nach dem Treffer aus, die Figur bleibt stehen.</summary>
     Matrix4x4 BotJolt(Vector3 home)
     {
         float fade = Max(.05f, cfg.botJoltTime);

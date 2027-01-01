@@ -190,9 +190,11 @@ public sealed partial class Fernlicht
                 spot = parent.inverse.MultiplyPoint3x4(punchSpot);
             spot -= (spot - root).normalized * (DieHalf * cfg.dieSize);
             Vector3 tip = Vector3.Lerp(relaxed, spot, PunchReach());
+            // Nur den Schlagarm verlängern, auch bei weggedrehter Plattform.
+            float stretch = Max(1, (tip - root).magnitude / ((UpperArm + ForeArm) * .998f));
             Reach(UpperModels[Look(look, side)], ForeModels[Look(look, side)], root, tip,
-                UpperArm, ForeArm, new Vector3(side, -.7f, -.3f), Vector3.zero, side, false);
-            return root + Vector3.ClampMagnitude(tip - root, UpperArm + ForeArm);
+                UpperArm * stretch, ForeArm * stretch, new Vector3(side, -.7f, -.3f), Vector3.zero, side, false, stretch);
+            return tip;
         }
         if (side > 0 && RubPart(0) > 0)
             return DrawRubArm(0, side, UpperModels[Look(look,side)], ForeModels[Look(look,side)],

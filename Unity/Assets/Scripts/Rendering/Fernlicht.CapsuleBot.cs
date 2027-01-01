@@ -242,7 +242,16 @@ public sealed partial class Fernlicht
         pole = Vector3.Slerp(pole, new Vector3(side * cfg.sprayElbowOut, -.2f, 1), side < 0 ? p.elbowLeft : p.elbowRight);
         pole = (pole - dir * Vector3.Dot(pole, dir)).normalized;
         Vector3 elbow = shoulder + dir * along + pole * away;
-        wrist = shoulder + dir * span;
+        float working = side < 0 ? p.elbowLeft : p.elbowRight;
+        if (working > 0 && (side < 0 ? p.leftGrip > 0 || p.toolLeft != null : p.toolRight != null))
+        {
+            Vector3 corner = new Vector3(side * (BotShoulder.x + cfg.sprayElbowOut), (shoulder.y + wrist.y) * .5f, ToolFront);
+            elbow = Vector3.Lerp(elbow, corner, Smooth01(Sat(working * 2)));
+            // Beim Absenken zu den Schuhen zuerst seitlich an der Schulter vorbeiführen.
+            elbow.x += side * cfg.sprayElbowOut * Sin(Mathf.PI * working);
+        }
+        else
+            wrist = shoulder + dir * span;
         if (characterEditorOpen && launchTime < 0) // beim Start zielt die Hand genau auf den Knopf
         {
             ClearHull(shoulder, ref elbow, ref wrist, upper, p.door > .5f);

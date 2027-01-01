@@ -11,7 +11,7 @@ public sealed partial class Fernlicht
     /// Zeichnet ein Glied von einem Punkt zum anderen. sideways: das Modell zeigt nach rechts (+x) statt nach unten (-y).
     /// pole gibt an, wohin die Oberseite (sideways) oder die Vorderseite des Modells zeigt.
     /// </summary>
-    void Bone(string id, Vector3 from, Vector3 to, Vector3 pole, float side, bool sideways)
+    void Bone(string id, Vector3 from, Vector3 to, Vector3 pole, float side, bool sideways, float lengthScale = 1)
     {
         Vector3 along = (to - from).normalized;
         // Ohne pole dreht sich das Teil wie ein Scharnier um die Querachse mit. Das bleibt stetig, wenn der Arm von
@@ -29,7 +29,7 @@ public sealed partial class Fernlicht
         else
             turn = Quaternion.LookRotation(face, -along);
         Matrix4x4 before = parent;
-        parent = parent * Matrix4x4.TRS(from, turn, new Vector3(side, 1, 1));
+        parent = parent * Matrix4x4.TRS(from, turn, new Vector3(side, lengthScale, 1));
         Put(id, 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         parent = before;
     }
@@ -48,7 +48,8 @@ public sealed partial class Fernlicht
         Vector3 bend,
         Vector3 pole,
         float side,
-        bool sideways
+        bool sideways,
+        float lengthScale = 1
     )
     {
         Vector3 way = tip - root;
@@ -63,8 +64,8 @@ public sealed partial class Fernlicht
             (upperLength * upperLength + span * span - lowerLength * lowerLength) / (2 * span);
         Vector3 joint =
             root + along * part + off * Mathf.Sqrt(Max(0, upperLength * upperLength - part * part));
-        Bone(upper, root, joint, pole, side, sideways);
-        Bone(lower, joint, root + along * span, pole, side, sideways);
+        Bone(upper, root, joint, pole, side, sideways, lengthScale);
+        Bone(lower, joint, root + along * span, pole, side, sideways, lengthScale);
         if (keyFlight >= 0 && lower == "apeWrist" && side > 0)
             storyPalm = parent.MultiplyPoint3x4(root + along * span);
     }

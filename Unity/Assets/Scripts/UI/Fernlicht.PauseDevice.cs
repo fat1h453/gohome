@@ -44,6 +44,7 @@ public sealed partial class Fernlicht
         }
         if (state != StatePlaying || !RoomForDevice())
             return false;
+        menuBearing = MenuHeading;
         SwitchPause();
         rideActive = true;
         rideWay = 1;
@@ -66,8 +67,8 @@ public sealed partial class Fernlicht
             || cfg.distance * cameraReach < 1.1f
         )
             return false;
-        float si = Sin(yaw),
-            co = Cos(yaw);
+        float si = Sin(MenuHeading),
+            co = Cos(MenuHeading);
         for (float ahead = .4f; ahead < 1; ahead += .4f)
             if (H(x + si * ahead, z + co * ahead) > y + .75f)
                 return false;
@@ -142,7 +143,7 @@ public sealed partial class Fernlicht
         clock = rideClock;
         u = w = walkRate = 0;
         dropTimer = 1; // Tropfen blieben in der Pause in der Luft hängen
-        float face = GoingToSleep ? FarewellFace() : dir + Delta(yaw - dir) * RidePart(0, .35f);
+        float face = GoingToSleep ? FarewellFace() : dir + Delta(MenuHeading - dir) * RidePart(0, .35f);
         DrawExplorer(a, h, c, face, suit);
         clock = realClock;
         u = realU;

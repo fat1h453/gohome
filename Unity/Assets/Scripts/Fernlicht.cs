@@ -335,6 +335,11 @@ public sealed partial class Fernlicht : MonoBehaviour
         MixAdventure(dt, editing ? music * level : 0);
     }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern bool SetWindowText(System.IntPtr window, string text);
+#endif
+
     /// <summary>Von Unity beim Start aufgerufen: erzeugt Kamera, Ton, Materialien, Modelle und Welt.</summary>
     void Awake()
     {
@@ -533,6 +538,16 @@ public sealed partial class Fernlicht : MonoBehaviour
         LoadSavedAt();
         StartGame(resume);
         LoadTuning();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // Den Produktnamen für bestehende Spielstände und PlayerPrefs beibehalten.
+        if (!Application.isBatchMode)
+        {
+            using var process = System.Diagnostics.Process.GetCurrentProcess();
+            string title = Txt("look.title");
+            if (!Blank(title) && !SetWindowText(process.MainWindowHandle, title))
+                Debug.LogWarning("Fenstertitel konnte nicht gesetzt werden.");
+        }
+#endif
         calmUntil = calmStart ? Time.realtimeSinceStartup + cfg.respawnCalm : 0;
         calmStart = false;
         if (characterEditorOpen)

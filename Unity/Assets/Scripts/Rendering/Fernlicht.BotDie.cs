@@ -53,7 +53,6 @@ public sealed partial class Fernlicht
     const int PunchArm = -1; // die Figur schaut zur Kamera, ihre linke Hand ist im Bild rechts
 
     Vector3 punchSpot; // Würfel in der Welt, aus dem letzten Bild
-    float punchShoulder = 1.2f; // Höhe der Schulter über den Füßen
 
     /// <summary>Platz des Würfels in Roboterkoordinaten, -x liegt im Bild rechts, +z zur Kamera.</summary>
     Vector3 DieLocal => new Vector3(-cfg.dieX, cfg.dieY, cfg.dieZ);
@@ -68,6 +67,7 @@ public sealed partial class Fernlicht
         }
         float press = ButtonTravel * Sat((PunchReach() - .9f) * 10);
         Vector3 at = DieLocal + Vector3.left * press;
+        punchSpot = root.MultiplyPoint3x4(at);
         Matrix4x4 seat = root * Matrix4x4.TRS(at, Quaternion.identity, Vector3.one * cfg.dieSize);
         BotPiece("botDie", seat * Matrix4x4.Rotate(DieTurn));
         // Der Lagerzapfen dreht sich nicht mit, er reicht von der Würfelmitte zur Kabinenwand
@@ -81,20 +81,6 @@ public sealed partial class Fernlicht
         if (dieHot)
             DrawGlow(seat.GetColumn(3), .6f * cfg.dieSize, .5f, new Color(1, .72f, .2f));
         dieArea = ScreenArea(seat, -Vector3.one * DieHalf, Vector3.one * DieHalf);
-    }
-
-    /// <summary>Platz und Blickrichtung der Figur beim Schlag: Sie dreht sich zum Würfel und springt ihm entgegen.</summary>
-    void PunchPlace(Matrix4x4 root, ref Vector3 at, ref float face)
-    {
-        punchSpot = root.MultiplyPoint3x4(DieLocal);
-        float grab = PunchReach();
-        if (grab <= 0 || launchTime >= 0 || LeverBusy || portraitDash > .5f) // nah ist der Würfel nicht im Bild
-            return;
-        Vector3 way = punchSpot - (at + Vector3.up * punchShoulder);
-        face = Mathf.LerpAngle(face * Mathf.Rad2Deg, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, Sat(grab * 1.5f)) * Mathf.Deg2Rad;
-        float far = way.magnitude;
-        if (far > cfg.dieReach)
-            at += way / far * ((far - cfg.dieReach) * grab);
     }
 
     /// <summary>Schaltfläche über dem Würfel.</summary>

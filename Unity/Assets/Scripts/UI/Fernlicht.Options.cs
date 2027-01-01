@@ -37,7 +37,8 @@ public sealed partial class Fernlicht
             return;
         }
         Rect window = Place(900, 690, escapeScale, new Vector2(.5f, .5f));
-        DrawWindow(window, Txt("menu.paused"));
+        string title = Txt("look.title"), paused = Txt("menu.paused");
+        DrawWindow(window, Blank(title) ? paused : Blank(paused) ? title : title + "  •  " + paused);
         for (int i = 0; i < optionTabs.Length; i++)
             optionTabs[i] = Txt(OptionPages[i]);
         escapePage = MenuTabs(At(28, 70, 844, 44), escapePage, optionTabs, optionTabs.Length);

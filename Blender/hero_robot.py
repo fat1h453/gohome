@@ -868,17 +868,13 @@ def neckjoint():
 SOCKET_BUTTON=(.25,.245,0)  # Ursprung von botButton auf der Halsbuchse, Schlagflaeche nach +x
 SOCKET_JOINT=.56            # Hoehe der Gelenkmitte ueber der Halsoberkante, damit der Hals ueber dem Knopf vorbeigeht
 def necksocket():
-    """Kragen auf der Halsoberkante, seitlich Fassung fuer den Schlagknopf, in der Mitte die Saeule mit Pfanne"""
+    """Kragen auf der Halsoberkante, in der Mitte die Saeule mit Pfanne"""
     m=Mo("botNeckSocket");up=(0,1,0);o=(0,0,0)
     m.lathe(o,up,[(-.03,.250),(.055,.250),(.075,.240)],CR,48);m.lathe(o,up,[(.075,.240),(.090,.215),(.098,.130)],JO,48);m.torus((0,.052,0),up,.250,.016,GO,48,10)
     for k in range(8):a=tau*(k+.5)/8;m.ell((.178*sin(a),.094,.178*cos(a)),(.013,.010,.013),CH,12,7)
     m.lathe(o,up,[(.08,.112),(.13,.096),(.40,.088),(.43,.100),(.47,.124),(.500,.126),(.500,.108),(.455,.04)],lambda j,i,p:JO if j<3 else JOD,36)
     for y in(.18,.25,.32):m.torus((0,y,0),up,.092,.013,JOD,34,8)
     m.torus((0,.492,0),up,.120,.013,GO,36,8)
-    # Fassung des Knopfs: liegender Topf auf einem Fuss
-    x,y,z=SOCKET_BUTTON
-    m.lathe((x-.17,y,z),(1,0,0),[(0,.110),(.02,.150),(.06,.186),(.13,.190)],TE,40);m.lathe((x-.04,y,z),(1,0,0),[(0,.190),(.004,.198),(.040,.198),(.048,.188),(.040,.174),(.0,.174)],GO,40)
-    m.lathe((x-.045,y,z),(1,0,0),[(.0,.176),(.012,.002)],SOOT,32);m.rbox((x-.085,.085,z),(.12,.09,.24),.025,TED,4)
     return m
 def tabx():
     """Klappe mit X-Taste. Scharnier entlang y im Ursprung, zeigt nach +x. Um z gedreht (180 Grad) passt sie an die Kante -x"""

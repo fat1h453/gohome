@@ -3299,7 +3299,7 @@ Zahnrad auf seiner rechten Seite. Es dreht sich mit der Figur.
 
 ### Die Punch
 
-Faustschlag der Spielfigur gegen den Würfel in der Kabine, nur beim Zufall (Klick auf den Würfel, X oder R). Die Figur dreht sich zu ihm, springt ihm entgegen und boxt; der Bildschirm zeigt kurz digitales Bildrauschen. Ohne Blitzlicht bleibt das Rauschen ein ruhiges, dunkleres Bild. Weniger Bewegung dämpft das Wackeln auf ein Viertel. In der Nahaufnahme wechselt nur das Aussehen.
+Faustschlag der Spielfigur gegen den Würfel in der Kabine, nur beim Zufall (Klick auf den Würfel, X oder R). Nur der Schlagarm greift zum Würfel, die Figur bleibt an ihrem Platz und behält die Blickrichtung. Der Bildschirm zeigt kurz digitales Bildrauschen. Ohne Blitzlicht bleibt das Rauschen ein ruhiges, dunkleres Bild. Weniger Bewegung dämpft das Wackeln auf ein Viertel. In der Nahaufnahme wechselt nur das Aussehen.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
@@ -3310,7 +3310,7 @@ Faustschlag der Spielfigur gegen den Würfel in der Kabine, nur beim Zufall (Kli
 | Screen static lasts, 0 = off | Dauer des Bildrauschens ab dem Treffer | 0 bis 2 s | 0,4 |
 | Static changes | So oft wechselt das Rauschbild | 1 bis 60 Hz | 24 |
 | Impact sound | Lautstärke des Aufpralls | 0 bis 2 x | 1 |
-| Robot and figure tilt | Neigung von Roboter und Figur nach dem Treffer | 0 bis 15 ° | 5 |
+| Robot and figure tilt | Neigung des Roboters nach dem Treffer | 0 bis 15 ° | 5 |
 | Robot and figure slide | Seitlicher Ruck | 0 bis 0,4 m | 0,11 |
 | Wobble rate | Tempo des Wackelns | 0,5 bis 10 Hz | 3,1 |
 | Wobble fades within | So schnell klingt es ab | 0,05 bis 2 s | 0,42 |
@@ -3448,7 +3448,6 @@ Zufallswürfel oben rechts in der Kabine (Modelle `botDie`, `botDiePin`): Ein Kl
 | Die position up | Höhe über dem Kabinenboden | 0,5 bis 2,5 m | 1,62 |
 | Die position forward | Zur Kamera | 0 bis 1,4 m | 0,55 |
 | Die pin length | Zapfen zur Kabinenwand | 0 bis 0,8 m | 0,3 |
-| Punch reach before hopping | So weit reicht der Arm, den Rest springt die Figur | 0,2 bis 0,8 m | 0,5 |
 | Die spins for | Dauer des Wirbelns | 0,1 bis 3 s | 0,9 |
 | Die turns | Ganze Umdrehungen | 0 bis 8 | 2 |
 | Swirl on model change | Wirbel der Figur beim Typwechsel, 0 = sofort | 0 bis 3 s | 1,2 |
@@ -3494,11 +3493,11 @@ Farbkreis des Figureneditors, Dosenbündel und Lackierpinsel für die Haut.
 | Brushes leave the face | So lange ziehen die Pinsel am Ende vom Gesicht weg, erst dann geht der Arm | 0,05 bis 1 s | 0,22 |
 | Brushes pull back | Weg dabei | 0 bis 1 m | 0,45 |
 | Bristles before the face | Abstand der Borsten beim Streichen | -0,05 bis 0,3 m | 0,06 |
-| Buckets before the face | Eimer vor dem Gesicht | 0,2 bis 1,2 m | 0,55 |
+| Buckets before the face | Abstand vor Bauchklappe und Würfel | 0,2 bis 1,2 m | 0,55 |
 | Buckets beside the face | Eimer neben dem Gesicht | 0 bis 1,5 | 0,62 |
 | Buckets below the face | Eimer unter dem Gesicht | 0 bis 1,5 | 0,55 |
 | Brush length | Gestreckter Stiel | 1 bis 3,5 x | 2,2 |
-| Brush comes from the side | Richtung des Arms, 0 = von vorne | 20 bis 100° | 54 |
+| Brush comes from the side | Maximaler Seitenwinkel, am Würfel automatisch begrenzt | 0 bis 100° | 54 |
 | Brush volume | Lautstärke beim Lackieren | 0 bis 2 x | 0,9 |
 
 ### Editor Icons
@@ -3679,7 +3678,7 @@ Hologramm V-tistics mit Vorschau unten im Fenster.
 
 ### Menu Hologram
 
-Pausemenü als Hologramm in der Karte. Fertige Schwierigkeitsgrade lassen diese Seite, **Menu Touch** und **Monitors** unberührt.
+Das Pausemenü öffnet sich in der horizontalen Blickrichtung der Kamera beim Öffnen, unabhängig von Figur und Motorrad. Fertige Schwierigkeitsgrade lassen diese Seite, **Menu Touch** und **Monitors** unberührt.
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
@@ -4811,7 +4810,7 @@ Der Figureneditor ist textfrei, alle Vorgaben sind leer. Wer hier etwas einträg
 
 | Name im Menü | Einsatz | Schlüssel | Vorgabe |
 |---|---|---|---|
-| Title | Titel des Figureneditors | `look.title` | (leer) |
+| Title | Spieltitel im Figureneditor und Pausenmenü sowie beim Windows-Start | `look.title` | Where Is Home |
 | Model | Figurenmodell | `look.model` | (leer) |
 | Skin tone | Hautton | `look.skin` | (leer) |
 | Hair style | Frisur | `look.hair` | (leer) |

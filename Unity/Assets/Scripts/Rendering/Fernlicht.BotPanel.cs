@@ -59,7 +59,7 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>
-    /// Kopf unterwegs oder ausgefahren: Halsbuchse mit Schlagknopf, Hals und Terminal. Unter halbem Weg ist es noch der
+    /// Kopf unterwegs oder ausgefahren: Halsbuchse, Hals und Terminal. Unter halbem Weg ist es noch der
     /// Kopf mit Gesicht, dann liefert die Funktion false und DrawBotHead zeichnet ihn an der Lage head.
     /// </summary>
     bool DrawBotPanel(Matrix4x4 root, BotPose p, ref Matrix4x4 head)
@@ -69,7 +69,7 @@ public sealed partial class Fernlicht
             return false;
         float far = Smooth01(headOut);
         Vector3 crown = new Vector3(0, BotCrown * BotStretch, 0),
-            neck = root.MultiplyPoint3x4(crown + Vector3.up * NeckAbove); // Gelenk über der Buchse und ihrem Knopf
+            neck = root.MultiplyPoint3x4(crown + Vector3.up * NeckAbove);
         Matrix4x4 panel = PanelPose(neck);
         // Lage zwischen Rumpf und Terminal. In der Mitte steht er schmal, dort wechselt das Modell
         Vector3 at = Vector3.Lerp(head.GetColumn(3), panel.GetColumn(3), far);

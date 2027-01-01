@@ -83,24 +83,15 @@ public sealed partial class Fernlicht
             RollLook();
     }
 
-    /// <summary>Der Würfel am Hals: Die Hand schlägt ihn an, er wirbelt, die Figur ist neu.</summary>
+    /// <summary>Nur der Würfel wirbelt. Die Plattform bleibt auch bei einem zufälligen Typwechsel stehen.</summary>
     void RandomLookPressed()
     {
         if (LeverBusy)
             return;
-        FinishGenderSpin();
-        int before = characterGender;
+        genderTime = -1;
+        paintTurning = 0;
         RollLook();
-        if (characterGender != before)
-        {
-            int rolled = characterGender;
-            characterGender = before;
-            SetCharacterAppearance();
-            SmashButton();
-            ChangeGender(rolled);
-        }
-        else
-            SmashButton();
+        SmashButton();
     }
 
     void RollLook()

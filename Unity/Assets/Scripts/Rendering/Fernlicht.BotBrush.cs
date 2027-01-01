@@ -31,14 +31,15 @@ public sealed partial class Fernlicht
 
     /// <summary>Platz von Eimer i im Kabinenraum: unter dem Gesicht, zur Pinselhand hin.</summary>
     Vector3 BucketSpot(int i) =>
-        paintTarget
-        + new Vector3(-cfg.bucketOut - i * BucketGap, -cfg.bucketDown + .03f * Sin(botClock * 2.4f + i * 2), cfg.bucketFront);
+        new Vector3(
+            paintTarget.x - cfg.bucketOut - i * BucketGap,
+            paintTarget.y - cfg.bucketDown + .03f * Sin(botClock * 2.4f + i * 2),
+            Max(BotBelly, DieLocal.z + DieHalf * cfg.dieSize) + cfg.bucketFront
+        );
 
     /// <summary>Mitte der Borstenspitzen, Richtung der Pinsel und Richtung, in der sie nebeneinander stehen.</summary>
     void BrushPath(out Vector3 tip, out Vector3 along, out Vector3 across)
     {
-        // Der Pinsel kommt steiler von der Seite als die Dose, so bleibt das Gesicht frei
-        Vector3 from = Quaternion.Euler(0, -cfg.brushAngle, 0) * Vector3.forward;
         int count = MixChannels(paintTint);
         // Eintauchen: von oben in alle Eimer zugleich
         float dip = Sat((paintTime - .2f) / Max(.05f, DipEnd - .2f));
@@ -54,6 +55,11 @@ public sealed partial class Fernlicht
             + Vector3.right * (swing * Cos(stroke * 3.1415927f * strokes))
             + Vector3.up * (.12f - .24f * stroke)
             + Vector3.forward * cfg.brushClear;
+        // Den Stiel auf Höhe des Würfels um seine halbe Breite freihalten.
+        float halfWidth = .07f * BrushScale * 1.25f;
+        float gap = Max(0, faceTip.x - DieLocal.x - DieHalf * cfg.dieSize - halfWidth);
+        float angle = Atan2(gap, Max(.01f, DieLocal.z + DieHalf * cfg.dieSize - paintTarget.z));
+        Vector3 from = Quaternion.Euler(0, -Min(cfg.brushAngle, angle * Mathf.Rad2Deg), 0) * Vector3.forward;
         float go = Smooth01(Sat((paintTime - DipEnd) / Max(.05f, StrokeStart - DipEnd))),
             back = Smooth01(Sat((paintTime - StrokeEnd) / Max(.05f, cfg.brushRetract)));
         tip =
@@ -74,9 +80,8 @@ public sealed partial class Fernlicht
         Quaternion fist = Quaternion.LookRotation(forward, along),
             hand = fist * Quaternion.Euler(0, 180, 0);
         Vector3 grip = tip - along * (BrushTip * BrushScale * cfg.brushLength),
-            wrist = grip - hand * (CanInHand * BotArm),
-            way = new Vector3(-cfg.sprayWaySide, wrist.y, cfg.sprayWayFront); // vorne auf der eigenen Seite
-        p.left = Vector3.Lerp(Vector3.Lerp(p.left, way, amount), Vector3.Lerp(way, wrist, amount), amount);
+            wrist = grip - hand * (CanInHand * BotArm);
+        p.left = ToolPath(-1, p.left, wrist, amount);
         p.leftTurn = hand;
         p.leftAim = amount;
         p.leftGrip = amount;
@@ -101,15 +106,9 @@ public sealed partial class Fernlicht
             BotPiece("paintOver", pot);
         }
 
-        BrushPath(out Vector3 tip, out Vector3 along, out Vector3 across);
-        // Die Pinsel stecken fest in der Faust, beim Holen wachsen sie heraus und am Ende ziehen sie sich zurück. Erst
-        // wenn der Arm fast da ist, zielen ihre Spitzen genau auf Eimer und Gesicht: Nie spannen sie quer durch den Körper
-        float amount = PaintAmount(),
-            grow = Smooth01(Sat((amount - .3f) / .55f)),
-            aim = Sat((amount - .85f) / .15f);
+        BrushPath(out Vector3 tip, out _, out Vector3 across);
+        float grow = Smooth01(Sat((shown - .75f) / .25f));
         Vector3 grip = leftHand.MultiplyPoint3x4(CanInHand),
-            axis = leftHand.MultiplyVector(Vector3.up).normalized,
-            spread = leftHand.MultiplyVector(Vector3.left).normalized,
             wideway = root.MultiplyVector(across),
             middle = root.MultiplyPoint3x4(tip);
 #if UNITY_EDITOR
@@ -119,10 +118,9 @@ public sealed partial class Fernlicht
         for (int i = 0; i < count && grow > .02f; i++)
         {
             float off = (i - (count - 1) * .5f) * BucketGap;
-            Vector3 fixedEnd = grip + axis * (BrushTip * scale * cfg.brushLength) + spread * off,
-                end = Vector3.Lerp(fixedEnd, middle + wideway * off, aim);
+            Vector3 end = middle + wideway * off;
             Vector3 y = (end - grip).normalized,
-                x = Vector3.ProjectOnPlane(Vector3.Lerp(spread, wideway, aim), y).normalized;
+                x = Vector3.ProjectOnPlane(wideway, y).normalized;
             float length = Min((end - grip).magnitude / (BrushTip * scale), cfg.brushLength * 1.3f) * grow;
 #if UNITY_EDITOR
             Matrix4x4 cabin = root.inverse;
