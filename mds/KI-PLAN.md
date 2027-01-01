@@ -23,7 +23,7 @@ Stand 01.01.2027. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Dieser Plan is
 
 | Nr. | Plan | Abschnitte | Ausführung |
 |---|---|---|---|
-| 01 | [[KI-PLAN-01]] | Chareditor und Menüs | Sonnet |
+| 01 | [[KI-PLAN-01]] | Chareditor, Menüs und Optionsmenü | Opus, Sonnet |
 | 02 | [[KI-PLAN-02]] | Roboterkörper und Werkzeuge | Opus, Sonnet |
 | 03 | [[KI-PLAN-03]] | Flugzeug und Roboter im Flug | Opus, Sonnet |
 | 04 | [[KI-PLAN-04]] | Bruchlandung und Erde | Opus, Sonnet |

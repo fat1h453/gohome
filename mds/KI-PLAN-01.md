@@ -25,3 +25,10 @@ Teil von [[KI-PLAN]]. Stand 01.01.2027. Vor der Umsetzung [[CLAUDE]] lesen.
 - **Regler (Debug-Menü P):** Armabstand zur Kamera im Zoom, Tiefenversatz des Menüs.
 - **Abnahme:** Im Zoom und bei Menübedienung erscheinen keine Arme durch das Menü. Geprüft mit Controller bei 1280 × 800.
 
+## 03 · Saugnapf und Finger im Optionsmenü
+
+- **Was:** Die Saugnapfseite sitzt am Rand des Optionsterminals, der Drehregler rechts. Die Fingeranimationen bleiben realistisch: Daumen und Zeigefinger fassen den Mini-Drehregler von gegenüberliegenden Seiten und drehen ihn mit. Kein Finger dringt in irgendeiner Phase durchs Display. Die Finger sind gegliedert, in die Hand integriert und bewegen sich mit ihr, mit stimmigen Winkeln.
+- **Modelle (Opus):** Hand mit Daumenballen und gegliederten Fingern, bei Bedarf neu; Posen für Saugnapf halten, Regler greifen und drehen; Saugnapf am Rand neu ausrichten.
+- **Regler (Debug-Menü P):** Saugnapf-Position am Rand, Saugnapf-Drehung und -Abstand, Beugewinkel je Finger, Daumenstellung, Griffweite, Abstand zum Display, Drehtempo.
+- **Abnahme:** Bilder jeder Pose frontal und seitlich bei 1280 × 800: Gummi am Rand, plan anliegend, kein Clipping, keine Lücke zwischen Finger und Hand. Beim Drehen per Controller bleiben beide Kuppen am Regler.
+
