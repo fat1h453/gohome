@@ -325,3 +325,7 @@ Die vorhandene Anlage aus Blender/build_press.py steht um 180° gedreht in der O
 ## Werbetürme der Waschstraße
 
 Nach der Lieferung durch den Foto-Bot zeigen vier Seiten jedes Turms dieselbe Fahrtgeschichte. Links bleibt das erste Bild vom Schrottplatz-Bike, rechts steht das gewaschene Bike. Die Türme stehen ab c 42 im Abstand von 22 m abwechselnd auf beiden Straßenseiten. Die Sockel haben eine eigene Kollision.
+
+## Fahrbahn und Golddrohne
+
+Die Asphaltflächen am Hub und auf den Straßen zur Arena, zur Presse, zum Aufzug und zum Flughafen bleiben frei von der Parkaufsicht. Hinter dem Hub endet der Asphalt bei 4,25 m von der Straßenmitte. Randband, Parkbuchten und Serviceflächen zählen weiterhin zum Seitenbereich. Die Regler stehen unter Gold Drone.

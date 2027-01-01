@@ -73,7 +73,7 @@ public sealed partial class Fernlicht
         if (droneClock < 0)
         {
             int bay = VipBayAt(me);
-            bool curb=cfg.curbDrone>.5f && Abs(me.x)>=6 && me.y>=10 && me.y<171;
+            bool curb=cfg.curbDrone>.5f && me.y>=10 && me.y<171 && !CityAsphalt(me);
             if ((bay<0 && !curb) || onDeck || bikeAir || Abs(bikeSpeed)>.6f || BikeBusy || gateBraking || !barrierBroken)
             {
                 stopZone=-2;

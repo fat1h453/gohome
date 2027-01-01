@@ -12,6 +12,10 @@ public static partial class FernHolo
         Expect(Bike3.z > entryZ+.2f, "Can drive after city shortcut");
         HubStart();
         float center = (float)Prop("BowlX");
+        bool Asphalt(float x,float z) => (bool)Call("CityAsphalt",new Vector2(x,z));
+        Expect(Asphalt(-68,96) && Asphalt(35,96) && Asphalt(-22,140) && Asphalt(22,140)
+            && Asphalt(22,85) && Asphalt(0,75),"All hub road arms");
+        Expect(!Asphalt(-68,100.4f) && !Asphalt(13.75f,82) && !Asphalt(34,65),"Curbs, bays and service courts excluded");
         void Step(float dt) => Call("TickRace",dt);
         void At(float a,float c) => Place("City",center+a,96+c,0,0);
         string Phase() => Get("raceState").ToString();

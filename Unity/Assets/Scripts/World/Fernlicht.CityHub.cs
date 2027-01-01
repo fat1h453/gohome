@@ -70,6 +70,23 @@ public sealed partial class Fernlicht
     /// <summary>Stelle im Hub entlang der Allee, gebaut für 44 m.</summary>
     float HubAt(float c) => HubC + (c - HubC) * HubScale;
 
+    // Fahrbelag aus build_hub.py. CityRise enthält zusätzlich Plätze und Marmorränder.
+    bool CityAsphalt(Vector2 p)
+    {
+        float x0=Abs(p.x), z0=Abs(p.y-HubC);
+        if (x0<6) return true;
+        if (z0<=HubEnd)
+        {
+            if (x0<=8.3f || Abs(x0-SideRoad)<=RoadHalf) return true;
+            if (x0<=HubHalf && z0<=RoadHalf*HubScale) return true;
+        }
+        const float asphaltHalf=4.25f; // danach beginnt das goldene Bordband
+        if (x0>=HubHalf && p.x>=BowlX+44 && p.x<=44+RowShift && z0<=asphaltHalf) return true;
+        if (p.y>HubC+HubEnd && p.y<=(p.x<0 ? 244 : 184) && Abs(x0-SideRoad)<=asphaltHalf) return true;
+        float radius=(p-Bowl).sqrMagnitude;
+        return radius>=23*23 && radius<=44*44;
+    }
+
     /// <summary>Höhe der Fahrbahn über dem Stadtboden (Stadtmaß), am Rand abgeschrägt.</summary>
     float CityRise(float a, float c)
     {
