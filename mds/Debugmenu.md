@@ -5501,3 +5501,5 @@ Schrottfahrzeuge haben graue Augen. Die Iris des Bikes und ihr Leuchten folgen d
 **City Look** steuert die Presse in der Ostnische gegenüber der Arenastraße. Press east stellt die Querposition von 50 bis 54 m ein, Vorgabe 51,5 m. Press north verschiebt die Anlage zwischen 94,5 und 96 m, Vorgabe 95 m. Press scale reicht von 0,35 bis 0,47, Vorgabe 0,46. Scrap press cycle bleibt bei 16 s. Förderband, Kollision, Geräusche und Abholung folgen der Anlage.
 
 **City Hub** — Arena road parking levels regelt die offenen Fahrzeuggalerien an beiden Seiten der Arenazufahrt. Zwei bis sechs Ebenen sind möglich, vier sind voreingestellt. Die Fahrbahn und die Gehwege bleiben frei.
+
+**Arena** — Grandstand height skaliert die Höhe von Tribünen und Dach von 0,9 bis 1,4, Vorgabe 1. Spectator rows belegt eine bis fünf Fahrzeugterrassen, Vorgabe fünf. Das Tor bleibt im Osten offen zugänglich. Die Innenfläche trägt die vier Bases.

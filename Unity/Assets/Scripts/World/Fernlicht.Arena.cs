@@ -5,6 +5,7 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
+        public float standRise=1, standRows=5;
         public float raceCheck = 12f;
         public float raceOpen = 1f;
         public float raceCars = 4f;
@@ -25,6 +26,8 @@ public sealed partial class Fernlicht
 
     IEnumerable<Tool> ArenaTools()
     {
+        yield return Cfg("Arena", nameof(Tuning.standRise), "Grandstand height", "x", .9f, 1.4f);
+        yield return Cfg("Arena", nameof(Tuning.standRows), "Spectator rows", "", 1, 5, whole:true);
         yield return Cfg("Arena", nameof(Tuning.raceCheck), "Jump check", "m", 4f, 22f);
         yield return Cfg("Arena", nameof(Tuning.raceOpen), "Gate", "s", 0.2f, 4f);
         yield return Cfg("Arena", nameof(Tuning.raceCars), "Rivals", "", 1f, 5f, whole: true);
@@ -210,7 +213,7 @@ public sealed partial class Fernlicht
     {
         if (BikeInCity.x > -32) return;
         float x0 = BowlX;
-        CityPiece("raceBowl",floor,x0,HubC,0,0);
+        ExtraPiece("raceBowl",floor+CitySpot(x0,HubC),Quaternion.identity,new Vector3(1,cfg.standRise,1)*CityScale);
         for(int i=0;i<18;i++)
         {
             Vector2 point=TrackPoint(10+i*20,21);
@@ -219,19 +222,20 @@ public sealed partial class Fernlicht
             ExtraPiece("vipLamp",lamp,Quaternion.identity,Vector3.one*.7f);
             DrawGlow(lamp,2.4f,.55f,new Color(1,.74f,.38f));
         }
-        // Two terraced rows face the track. Only nearby spectators need animated eyes.
-        for(int i=0;i<72;i++)
+        // Fahrzeuge sitzen auf den fünf Terrassen. Nur nahe Gäste bewegen ihre Augen.
+        for(int i=0;i<48*Whole(cfg.standRows);i++)
         {
-            float angle=12+336*(i%36)/35f;
-            bool upper=i>=36;
-            Vector2 seat=TrackPoint(angle,upper?50.8f:47.4f);
-            Vector3 at=floor+CitySpot(seat.x,seat.y,upper?3.6f:2);
+            int row=i/48;
+            float angle=12+336*(i%48)/47f;
+            float height=(2.2f+row*3.1f)*cfg.standRise;
+            Vector2 seat=TrackPoint(angle,46.575f+row*2.35f);
+            Vector3 at=floor+CitySpot(seat.x,seat.y,height);
             if(!InView(at.x,at.z,4)) continue;
             string car=i%5==1?"ladyBelle":RichCars[i%3];
             float hop=Max(0,Sin(clock*3+i*.72f))*(raceCeremony>=0?.42f:.07f);
             if((at-viewCamera.transform.position).sqrMagnitude<900)
                 DrawLiveCar(car,at,-90-angle,1,9200+i,floor+bikeAt,hop,0,.54f*CityScale);
-            else CityPiece(car,floor,seat.x,seat.y,(upper?3.6f:2)+hop,-90-angle,.54f);
+            else CityPiece(meshes.ContainsKey(CarNames(car).far)?CarNames(car).far:car,floor,seat.x,seat.y,height+hop,-90-angle,.54f);
         }
         RacePart("raceDark",floor,x0+46,HubC,-.09f,6,.16f,10);
         RacePart("raceGold",floor,x0+46,HubC,1+raceGate*5,1,1.8f,10);
