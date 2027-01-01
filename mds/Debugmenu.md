@@ -5499,3 +5499,5 @@ Kompass und Tag-/Nacht-Anzeige behalten die ursprüngliche Darstellung. Die Star
 Schrottfahrzeuge haben graue Augen. Die Iris des Bikes und ihr Leuchten folgen der Sauberkeit. Nach der Wäsche baut sich die Farbe über Eye colour return auf. Iris after wash und Iris after champagne bestimmen die Zwischenstufen. Bei voller Sauberkeit gilt die RGB-Farbe aus Yard Bike. Das rechte Bild zeigt den gewaschenen Zustand. An jedem Werbeturm wiederholen vier Seiten denselben Vergleich ohne Schrift.
 
 **City Look** steuert die Presse in der Ostnische gegenüber der Arenastraße. Press east stellt die Querposition von 50 bis 54 m ein, Vorgabe 51,5 m. Press north verschiebt die Anlage zwischen 94,5 und 96 m, Vorgabe 95 m. Press scale reicht von 0,35 bis 0,47, Vorgabe 0,46. Scrap press cycle bleibt bei 16 s. Förderband, Kollision, Geräusche und Abholung folgen der Anlage.
+
+**City Hub** — Arena road parking levels regelt die offenen Fahrzeuggalerien an beiden Seiten der Arenazufahrt. Zwei bis sechs Ebenen sind möglich, vier sind voreingestellt. Die Fahrbahn und die Gehwege bleiben frei.

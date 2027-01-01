@@ -8,6 +8,7 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
+        public float avenueLevels=4;
         public float cityWide = 44; // m, halbe Breite bis zum Gehweg
         public float hubDeep = 44; // m entlang der Allee
         public float hubParked = 8;
@@ -32,6 +33,7 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.cityWide), "City: half width", "m", 44, 56);
         yield return Cfg(page, nameof(Tuning.hubDeep), "Hub: size along the avenue", "m", 38, 46);
         yield return Cfg(page, nameof(Tuning.hubParked), "Hub: parked cars", "", 0, 16, whole: true);
+        yield return Cfg(page, nameof(Tuning.avenueLevels), "Arena road parking levels", "", 2, 6, whole:true);
         yield return Cfg(page, nameof(Tuning.hubLampGlow), "Road lamps: brightness", "x", 0, 2);
         yield return Cfg(page, nameof(Tuning.hubLampSize), "Road lamps: glow size", "m", .2f, 5);
         yield return Cfg(page, nameof(Tuning.signTextLight), "Signposts: text brightness", "", 0, 1);
@@ -261,6 +263,38 @@ public sealed partial class Fernlicht
         return Blank(text) ? text : before + text + after;
     }
 
+    // Die Mauerkante der Zeilen beginnt 7,8 m ab der Straßenmitte.
+    void DrawArenaFrontages(Vector3 floor)
+    {
+        if (BikeInCity.x > -12) return;
+        float x0=-70-RowShift;
+        for(int side=-1;side<=1;side+=2)
+        {
+            float z0=HubC+side*10.35f;
+            float top=Whole(cfg.avenueLevels)*3.2f+.25f;
+            for(int col=-2;col<=2;col++)
+                RacePart("raceDark",floor,x0+col*4.9f,z0+side*2,top*.5f,.38f,top,.45f);
+            for(int level=0;level<=Whole(cfg.avenueLevels);level++)
+            {
+                float y0=.25f+level*3.2f;
+                RacePart("raceDark",floor,x0,z0,y0-.15f,20,.3f,5);
+                RacePart(side<0?"raceMint":"raceGold",floor,x0,z0-side*2.5f,y0-.12f,20,.14f,.09f);
+                if(level==Whole(cfg.avenueLevels)) break;
+                for(int j=0;j<7;j++)
+                {
+                    int seed=level*7+j;
+                    Vector3 at=floor+CitySpot(x0+(j-3)*2.72f,z0-side*.3f,y0);
+                    if(!InView(at.x,at.z,4)) continue;
+                    float yaw0=side>0?180:0;
+                    string car=RichCars[seed%3];
+                    if((viewCamera.transform.position-at).sqrMagnitude<Sq(cfg.carDetail))
+                        DrawLiveCar(car,at,yaw0,.8f,12300+side*100+seed,floor+bikeAt,0,0,.68f*CityScale);
+                    else ExtraPiece(car,at,Quaternion.Euler(0,yaw0,0),Vector3.one*(.68f*CityScale));
+                }
+            }
+        }
+    }
+
     void DrawHub(Vector3 floor)
     {
         float s = RowShift;
@@ -271,6 +305,7 @@ public sealed partial class Fernlicht
         DrawRoad(floor, -HubHalf, HubC, -90, 55 + s);
         DrawRoad(floor, HubHalf, HubC, 90, 17 + s);
         CityPiece("arenaRoad", floor, -82 - s, HubC, 0, -90);
+        DrawArenaFrontages(floor);
         DrawArena(floor);
 
         var tint = new Color(cfg.lampRed, cfg.lampGreen, cfg.lampBlue);
