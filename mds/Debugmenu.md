@@ -5503,3 +5503,5 @@ Schrottfahrzeuge haben graue Augen. Die Iris des Bikes und ihr Leuchten folgen d
 **City Hub** — Arena road parking levels regelt die offenen Fahrzeuggalerien an beiden Seiten der Arenazufahrt. Zwei bis sechs Ebenen sind möglich, vier sind voreingestellt. Die Fahrbahn und die Gehwege bleiben frei.
 
 **Arena** — Grandstand height skaliert die Höhe von Tribünen und Dach von 0,9 bis 1,4, Vorgabe 1. Spectator rows belegt eine bis fünf Fahrzeugterrassen, Vorgabe fünf. Das Tor bleibt im Osten offen zugänglich. Die Innenfläche trägt die vier Bases.
+
+**Yard Bike** — Der Inuit holt seitlich aus und trifft das Bike bei 52 % der Bewegung. Flipper slap duration regelt die Dauer von 0,28 bis 0,8 s (0,52 s), Flipper backswing den Bogen von 0,2 bis 0,52 m (0,42 m), Flipper slap volume die Lautstärke von 0 bis 1 (0,7). Der Treffer startet das Zeitfenster für den gemeinsamen Schlag.

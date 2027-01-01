@@ -345,10 +345,27 @@ public sealed partial class Fernlicht
                     continue;
                 }
             }
-            if (friendFree && s == 1)
+            if (friendFree && !rides && friendStrike>0 && bike==Bike.Rusty)
             {
-                arm -= 1.5f * friendStrike;
-                elbow += .2f * friendStrike;
+                float t=1-friendStrike;
+                float wind=Smooth01(Sat(t/.32f));
+                float sweep=Smooth01(Sat((t-.32f)/.2f));
+                float release=Smooth01(Sat((t-.52f)/.48f));
+                if(s==1)
+                {
+                    Vector3 root=new Vector3(.277f,.43f,0);
+                    Vector3 rest=root+Bone(.297f,arm,side)+Bone(.285f,arm+elbow,side);
+                    Vector3 cheek=parent.inverse.MultiplyPoint3x4(BikeSteerFrame.MultiplyPoint3x4(BikeEyeAt));
+                    cheek.z=Min(.55f,cheek.z-.21f*cfg.vehicleScale);
+                    Vector3 lifted=root+new Vector3(cfg.slapArc,.15f,.15f);
+                    Vector3 tip=Vector3.Lerp(Vector3.Lerp(rest,lifted,wind),cheek,sweep);
+                    tip.y+=.08f*Sin(sweep*Mathf.PI);
+                    tip.x-=.09f*Sin(release*Mathf.PI);
+                    Reach("upper2","fore2",root,Vector3.Lerp(tip,rest,release),.297f,.285f,
+                        new Vector3(1,-.38f,-.2f),Vector3.zero,1,false);
+                    continue;
+                }
+                side-=.35f*wind*(1-release);
             }
             elbow = Lerp(elbow, s == 1 ? -.53f : -.74f, aiming);
             side = Lerp(side, s == 1 ? .04f : .46f, aiming);

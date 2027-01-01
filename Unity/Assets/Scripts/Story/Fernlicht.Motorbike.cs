@@ -147,7 +147,14 @@ public sealed partial class Fernlicht
         bikeClock += dt;
         friendHitAge += dt;
         bikeShake = Max(0, bikeShake - dt * 3);
-        friendStrike = Max(0, friendStrike - dt * 4);
+        float beforeSlap=friendStrike;
+        friendStrike=Max(0,friendStrike-dt/Max(.1f,Min(cfg.slapTime,cfg.bikeFriendBeat)));
+        if (bike==Bike.Rusty && beforeSlap>.48f && friendStrike<=.48f)
+        {
+            friendHitAge=0;
+            bikeShake=.7f;
+            BikeSound("knock",cfg.slapVolume);
+        }
         Vector3 me = HeroPoint - CarFloor;
         switch (bike)
         {
@@ -220,13 +227,8 @@ public sealed partial class Fernlicht
         // Nach ein paar Schlägen kommt der Inuit dazu und haut im Takt mit
         if (bikeHits >= Whole(cfg.bikeFriendAt) && Dist(friendAt.x - CarFloor.x - bikeAt.x, friendAt.z - CarFloor.z - bikeAt.z) < 1.7f)
         {
-            if (friendHitAge >= cfg.bikeFriendBeat)
-            {
-                friendHitAge = 0;
-                friendStrike = 1;
-                bikeShake = .7f;
-                BikeSound("knock", .7f);
-            }
+            if (friendStrike<=0 && !friendWalks && friendHitAge >= cfg.bikeFriendBeat-.52f*Min(cfg.slapTime,cfg.bikeFriendBeat))
+                friendStrike=1;
         }
     }
 
@@ -622,7 +624,8 @@ public sealed partial class Fernlicht
             from = spot - HeroPoint;
         from.y = 0;
         // Gegenüber der Figur, damit beide draufhauen können
-        Vector3 goal = spot + (from.sqrMagnitude < .01f ? Vector3.right : from.normalized) * 1.15f;
+        Vector3 flank=BikeFrame.rotation*Vector3.right;
+        Vector3 goal=BikePoint(Vector3.Dot(flank,from)<0 ? -.78f : .78f,0,.52f);
         float left = Dist(goal.x - friendAt.x, goal.z - friendAt.z),
             speed = cfg.friendRun,
             step = Min(left, speed * dt);
