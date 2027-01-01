@@ -30,7 +30,7 @@ public static partial class FernGear
 
     static void CheckIntro(Action<bool, string> require)
     {
-        foreach (string id in new[] { "portPad", "portLand", "portField", "alienFighter", "alienMother", "alienRing", "botPulse", "botRocket", "alienBolt", "spaceBoom", "shockCone", "shockRing", "cloudDeck", "planeWhole", "flightHull", "flightSimple", "bootJet", "flightBoot", "flightShin", "planeBurn0", "planeBurn1", "burnFlame", "earth", "earthClouds", "seaGlobe", "seaIsles" })
+        foreach (string id in new[] { "ashPalm", "ashThumb", "botUpperBurnt", "armForeBurnt", "armHandBurnt", "portPad", "portLand", "portField", "alienFighter", "alienMother", "alienRing", "botPulse", "botRocket", "alienBolt", "spaceBoom", "shockCone", "shockRing", "cloudDeck", "planeWhole", "flightHull", "flightSimple", "bootJet", "flightBoot", "flightShin", "planeBurn0", "planeBurn1", "burnFlame", "earth", "earthClouds", "seaGlobe", "seaIsles" })
             require(((IDictionary)Get("meshes")).Contains(id), "Modell fehlt: " + id);
         foreach (string id in new[] { "musicPeace", "musicBattle", "musicTragic", "sonicBoom", "spaceBotShot", "spaceRocket", "alienShot", "hullHit", "spaceBlast0", "spaceBlast1", "spaceDoom", "alienHorn", "reentryRoar", "cloudRush" })
             require(((IDictionary)Get("clips")).Contains(id), "Klang fehlt: " + id);
@@ -42,6 +42,14 @@ public static partial class FernGear
         Debug.Log($"FernIntro: {impact:0.0} s vom Hebel bis zum Aufprall");
 
         OpenEditor();
+        Vector3 center = (Vector3)Property("BiomeCenter");
+        float originalTime = (float)Get("launchTime");
+        foreach (string mark in new[] {"FlightSpace","FlightFight","FlightDoom","FlightDive","FlightLands"})
+        {
+            Set("launchTime",(float)Property(mark));
+            require(((Vector3)Property("BiomeCenter")-center).sqrMagnitude<1e-8f,"Biomplanet bewegt sich bei "+mark);
+        }
+        Set("launchTime",originalTime);
         float docked = (float)Property("BotDocked");
         object PoseAt(float at)
         {

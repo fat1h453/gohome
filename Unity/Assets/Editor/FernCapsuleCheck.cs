@@ -136,7 +136,7 @@ public static partial class FernGear
                 Require(Apart((Matrix4x4)Call("LostHeadPose", somewhere, time + .01f), frame) < .001f, "Der Kopf landet nicht als Terminal");
                 Require(Apart((Matrix4x4)Call("LostHeadPose", somewhere, time * .999f), frame) < .1f, "Der Kopf springt beim Landen");
                 Vector3 start = ((Matrix4x4)Call("LostHeadPose", somewhere, 0f)).GetColumn(3),
-                    neck = somewhere.MultiplyPoint3x4(new Vector3(0, 3.428f, 0));
+                    neck = ((Matrix4x4)Call("BotHeadPose", somewhere, Call("LandingGuard", 3.55f))).GetColumn(3);
                 Require(Vector3.Distance(start, neck) < .01f, "Der Kopf löst sich nicht vom Hals");
             }
             Put(cfg, "botHeadTime", 1.6f);

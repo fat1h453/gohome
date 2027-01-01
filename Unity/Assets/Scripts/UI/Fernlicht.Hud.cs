@@ -233,7 +233,7 @@ public sealed partial class Fernlicht
         {
             if (projector > 0 && HudShown(hudStats))
                 DrawSkillStats();
-            if (HudShown(hudCompass) && !(Wordless && InYard))
+            if (HudShown(hudCompass))
                 DrawCompass(HudRect(hudCompass, hudCompass.standard()));
             if (HudShown(hudDaytime))
                 DrawDaytime(HudRect(hudDaytime, hudDaytime.standard()));
@@ -243,8 +243,7 @@ public sealed partial class Fernlicht
                     Sat(skillLevelUpToast * 3) * Sat((cfg.notice - skillLevelUpToast) * 5)
                 );
         }
-        if (Wordless) PlayIcons();
-        else DrawBalloon();
+        if (!Wordless) DrawBalloon();
         uiAlpha = 1;
         DrawSnore();
     }
@@ -298,7 +297,7 @@ public sealed partial class Fernlicht
                 color
             );
             if (letter != null)
-                Write(
+                WriteLabel(
                     At(px - 20, 5, 40, 27),
                     letter,
                     20,
@@ -322,8 +321,8 @@ public sealed partial class Fernlicht
         }
         Fill(At(208.6f, 32, 2.8f, 20), Mint);
         Fill(At(204, 50, 12, 3), Mint);
-        if (!Wordless) DrawPlate(At(177, 54, 66, 25), plateWell, .8f);
-        Write(
+        DrawPlate(At(177, 54, 66, 25), plateWell, .8f);
+        WriteLabel(
             At(181, 54, 58, 25),
             degrees.ToString("000", CultureInfo.InvariantCulture) + "°",
             18,
@@ -445,7 +444,7 @@ public sealed partial class Fernlicht
             py = 36 - 20 * Sin(path * 3.14159f);
         Texture2D disc = night ? Discs().moon : Discs().sun;
         Picture(At(px - 11, py - 11, 22, 22), disc);
-        Write(
+        WriteLabel(
             At(74, 4, 78, 24),
             dayMode == 0
                 ? GameTime(dayPhase)
@@ -460,7 +459,7 @@ public sealed partial class Fernlicht
             : night ? "time.night"
             : dayPhase < .5f ? "time.dusk"
             : "time.dawn";
-        Write(
+        WriteLabel(
             At(74, 25, 78, 20),
             Txt(dayMode == 0 ? part : "time.fixed"),
             17,

@@ -268,13 +268,4 @@ public sealed partial class Fernlicht
             ExtraPiece("raceGold",at,Quaternion.identity,Vector3.one*.4f);
         }
     }
-
-    void RaceHud()
-    {
-        if (!InYard || bike != Bike.City || !(Staged || raceState == Heat.Racing)) return;
-        int count = Staged ? startSignal : raceLaps;
-        for (int i=0;i<count;i++)
-            IconAt(Staged ? Emblem.Sun : raceDegrees>=360*(i+1) ? Emblem.Crown : Emblem.Flag,
-                ScreenW*.5f+(i-(count-1)*.5f)*43*Unit,ScreenH*.13f,36);
-    }
 }

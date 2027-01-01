@@ -130,7 +130,7 @@ def upper_burnt():
     return burnt("botUpperBurnt",hero_robot.botupper(),UPPER,holes,11,(-1.16,-.22))
 
 
-def hand_burnt():
+def hand_burnt(split=False):
     """Kralle: Finger ungleich nach -z verkrampft, der Zeigefinger hat seine Kuppe verloren"""
     m=Mo("armHandBurnt");merge(m,hero_robot.bothand(),Matrix.Identity(4))
     curls=((14,62,0),(34,66,58),(26,78,70),(48,58,74));fan=(9,2,-4,-12);stub=None
@@ -140,10 +140,18 @@ def hand_burnt():
             M=M@RY(math.radians(c))
             if i==0 and k==2:stub=M;break
             merge(m,hero_robot.botfinger(),M);M=M@T(.15,0,0)
+    thumb_first=len(m.f)
     merge(m,hero_robot.botthumb(),T(.215,.235,-.10)@RY(math.radians(18))@RZ(math.radians(-74)))
     for i,p in enumerate(m.v):
         g=nz(p,9,3);m.c[i]=char(m.c[i],p,3,.12)
         if g>.42:m.c[i]=mx(m.c[i],EMBER,clamp((g-.42)*3.5))
+    if split:
+        thumb=Mo('ashThumb')
+        thumb.v=[tuple(V(p)-V((.215,.235,-.10))) for p in m.v]
+        thumb.c=m.c.copy()
+        thumb.f=m.f[thumb_first:]
+        m.f=m.f[:thumb_first]
+        m.name='ashPalm'
     tones=(RD,GO,BLUE)
     for k,c in enumerate(tones):  # Kabel am Stumpf
         a=tau*k/3;P=smooth([stub@V((-.02,.018*cos(a),.018*sin(a))),stub@V((.05,.030*cos(a),.030*sin(a))),stub@V((.095+.02*k,.055*cos(a),.05*sin(a)-.02))],4)
@@ -158,6 +166,7 @@ def hand_burnt():
     for s in(-1,1):m.tube(smooth([(.03,s*.10,-.103),(.14,s*.06,-.112),(.24,s*.09,-.110),(.36,s*.05,-.110)],3),lambda t:.010*(1-.7*t),EMBER,5)
     for i in range(6):  # geschwaerzte Manschette
         a=tau*i/6+.3;m.tube([on(-.03,a,.145),on(.05,a+.12,.165)],lambda t:.022*(1-.8*t),CHAR,6)
+    if split:return tidy(m),tidy(thumb)
     return tidy(m)
 
 

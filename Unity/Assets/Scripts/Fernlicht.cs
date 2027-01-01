@@ -521,6 +521,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "HubModels", // Hub, Straßen, Schilder, Zaun und verbeulte Wagen der Stadt
                 "CityFunModels", // Damen, Kinder, Tankwart, Orte, Fußball, Schleuse und Benzinbrunnen der Stadt
                 "PartyModels", // Party auf dem Aussichtsdeck, Rich Girl, Champagner und das aufgerissene Auge
+                "LostArmModels",
                 "SpaceportModels", // Weltraumbahnhof, Außerirdische, Geschosse und Schäden des Vorspanns
             }
         )
@@ -582,8 +583,6 @@ public sealed partial class Fernlicht : MonoBehaviour
     /// <summary>Gibt selbst erzeugte Grafikdaten frei.</summary>
     void OnDestroy()
     {
-        foreach (var badge in emblems.Values) Destroy(badge);
-        emblems.Clear();
         ReleaseClub();
         if (landingAtlas) Destroy(landingAtlas);
         if (portLanding) Destroy(portLanding);

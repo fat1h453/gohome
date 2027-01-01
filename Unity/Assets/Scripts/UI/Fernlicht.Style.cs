@@ -4,6 +4,8 @@ using UnityEngine;
 // Gezeichnet wird in Entwurfseinheiten. Eine Einheit entspricht einem Pixel bei 1280x800 (Steam Deck).
 public sealed partial class Fernlicht
 {
+    bool Wordless => !IntroRunning && !debugOpen && !characterEditorOpen && state!=StatePaused && state!=StateDead && !hudEditing && !quitting;
+
     static readonly Color Petrol = new Color(.03f, .092f, .12f);
     static readonly Color PetrolLight = new Color(.07f, .185f, .22f);
     static readonly Color PetrolHover = new Color(.12f, .29f, .33f);
@@ -294,9 +296,22 @@ public sealed partial class Fernlicht
         bool italic = false
     )
     {
+        if (!Wordless) WriteLabel(area,text,size,color,align,bold,wrap,italic);
+    }
+
+    void WriteLabel(
+        Rect area,
+        string text,
+        float size,
+        Color color,
+        TextAnchor align = TextAnchor.MiddleLeft,
+        bool bold = false,
+        bool wrap = false,
+        bool italic = false
+    )
+    {
         if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text))
             return;
-        if (Wordless) return;
         writer.alignment = align;
         writer.fontStyle =
             italic ? FontStyle.Italic

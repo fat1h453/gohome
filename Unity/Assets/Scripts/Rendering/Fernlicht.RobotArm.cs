@@ -138,8 +138,8 @@ public sealed partial class Fernlicht
     Matrix4x4 DrawArmBody(Matrix4x4 arm, float hand, float shiver)
     {
         // Der Oberarm hängt etwas nach hinten, als wäre er so liegen geblieben
-        BotPiece("armUpper", arm * Matrix4x4.Rotate(Quaternion.Euler(0, 9, -2 + shiver * 80)));
-        BotPiece("armFore", arm * Matrix4x4.Rotate(Quaternion.Euler(shiver * 60, 0, shiver * 40)));
+        BotPiece("botUpperBurnt", arm * Matrix4x4.Rotate(Quaternion.Euler(0, 9, -2 + shiver * 80)));
+        BotPiece("armForeBurnt", arm * Matrix4x4.Rotate(Quaternion.Euler(shiver * 60, 0, shiver * 40)));
 
         // Hand: liegt mit der Innenfläche nach unten, oben zeigt der Daumen in den Himmel
         float turn = Sat(hand),
@@ -164,7 +164,13 @@ public sealed partial class Fernlicht
         forcedGlow = ThumbGlow(Sat(hand * 1.6f - .6f) * cfg.thumbGlow);
         // Erst liegt der Daumen an der Faust, dann schnellt er sichtbar nach oben und federt nach
         float raise = ThumbRaise();
-        DrawArmHand(palm, turn, false, Lerp(-62, cfg.thumbAngle, Curve(turn)) + ThumbBounce(), 1, raise);
+        Matrix4x4 right = palm * Matrix4x4.Scale(new Vector3(1,1,-1));
+        BotPiece("ashPalm", right);
+        // The exported thumb already includes its curled pose (-74 degrees).
+        Quaternion curl = Quaternion.Euler(0,18,0) * Quaternion.Euler(0,0,-74);
+        Quaternion raised = Quaternion.Euler(0,0,cfg.thumbAngle + ThumbBounce()) * Quaternion.Inverse(curl);
+        BotPiece("ashThumb", right * Matrix4x4.TRS(new Vector3(.215f,.235f,-.1f),
+            Quaternion.Slerp(Quaternion.identity,raised,Sat(raise)),Vector3.one*Lerp(1,cfg.thumbLong,Sat(raise))));
         forcedGlow = null;
         return palm;
     }

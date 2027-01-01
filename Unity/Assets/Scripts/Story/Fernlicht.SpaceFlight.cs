@@ -115,8 +115,7 @@ public sealed partial class Fernlicht
 
     readonly FlightTrack shipTrack = new FlightTrack(6, 40), // Ort, Kurs (Richtung, Neigung, Rollen im Bogenmaß)
         eyeTrack = new FlightTrack(7, 40), // Kamera neben dem Flugzeug, Blickpunkt neben dem Flugzeug, Öffnungswinkel
-        earthTrack = new FlightTrack(6, 16), // Richtung der Erde, halber Winkel, Dunst
-        worldTrack = new FlightTrack(6, 16); // dasselbe für den Planeten der Bruchlandung
+        earthTrack = new FlightTrack(6, 16);
     float trackKey = float.NaN;
 
     /// <summary>Lage des Flugzeugs in der Bruchlandung, in die Zeit davor verlängert, in Koordinaten des Bahnhofs.</summary>
@@ -235,13 +234,6 @@ public sealed partial class Fernlicht
         earthTrack.Add(FlightDoom, new Vector3(-.75f, -.3f, -.58f), new Vector3(8, 0, 0));
         earthTrack.Add(FlightDive, new Vector3(-.95f, .15f, -.25f), new Vector3(4, 0, 0));
         earthTrack.Add(BotGone, new Vector3(-.9f, .4f, 0), new Vector3(3, 1, 0));
-        worldTrack.Clear();
-        worldTrack.Add(FlightFight, new Vector3(.62f, -.1f, -.8f), new Vector3(1, 0, 0));
-        worldTrack.Add(Fight(.6f), new Vector3(.5f, -.2f, -.84f), new Vector3(6, 0, 0));
-        worldTrack.Add(FlightDoom, new Vector3(-.07f, -.32f, -.95f), new Vector3(16, 0, 0));
-        worldTrack.Add(FlightDive, new Vector3(-.4f, -.54f, -.74f), new Vector3(38, .05f, 0));
-        worldTrack.Add(Lerp(FlightDive, FlightLands, .6f), new Vector3(-.68f, -.72f, .1f), new Vector3(66, .4f, 0));
-        worldTrack.Add(FlightLands, new Vector3(0, -1, -.1f), new Vector3(78, .95f, 0));
     }
 
     /// <summary>Überschläge nach dem entscheidenden Treffer. Sie enden als ganze Drehungen, die Bruchlandung schließt ohne Sprung an.</summary>
@@ -288,13 +280,14 @@ public sealed partial class Fernlicht
             look = ship + eyeTrack.Point(t, 3);
         float wide = eyeTrack.At(t, 6);
         float close=Smooth01(Sat((t-FlightDoom+2.35f)/1.55f))*
-            (1-Smooth01(Sat((t-FlightDoom-.22f)/1.6f)));
+            (1-Smooth01(Sat((t-FlightDoom+.35f)/1.52f)));
         if (close>0)
         {
             Matrix4x4 craft=FlightShip(t);
+            ship=Vector3.Lerp(ship,shipTrack.Point(t,0),close);
             Vector3 back=ShieldPoint(BotOnShip(craft))-(Vector3)craft.GetColumn(3);
             look=Vector3.Lerp(look,ship+back*.76f,close);
-            eye=Vector3.Lerp(eye,ship+back+new Vector3(8,4,5),close*(mild ? .45f:1f));
+            eye=Vector3.Lerp(eye,ship+back+new Vector3(6,5,8),close*(mild ? .45f:1f));
             wide=Lerp(wide,46,close);
         }
         if (t > FlightLands)

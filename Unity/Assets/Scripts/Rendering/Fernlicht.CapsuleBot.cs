@@ -267,7 +267,7 @@ public sealed partial class Fernlicht
     Vector3 BotAntenna(Matrix4x4 root, BotPose p) => BotHeadPose(root, p).MultiplyPoint3x4(BotAerial);
 
     /// <summary>Ein Arm mit gebeugtem Ellbogen. Mit tap fährt die Hand am Teleskop zu diesem Punkt. Liefert den Unterarm.</summary>
-    Matrix4x4 DrawBotArm(Matrix4x4 root, int side, Vector3 wrist, float up, Vector3? tap, BotPose p)
+    (Vector3 shoulder, Vector3 elbow, Vector3 dir, float span, float upper, float fore) BotArmJoint(int side, Vector3 wrist, BotPose p)
     {
         const float upperRest = 1.05f * BotArm,
             foreRest = 1.25f * BotArm;
@@ -289,6 +289,13 @@ public sealed partial class Fernlicht
         pole = Vector3.Slerp(pole, new Vector3(side * cfg.sprayElbowOut, -.2f, 1), side < 0 ? p.elbowLeft : p.elbowRight);
         pole = (pole - dir * Vector3.Dot(pole, dir)).normalized;
         Vector3 elbow = shoulder + dir * along + pole * away;
+        return (shoulder,elbow,dir,span,upper,fore);
+    }
+
+    Matrix4x4 DrawBotArm(Matrix4x4 root, int side, Vector3 wrist, float up, Vector3? tap, BotPose p)
+    {
+        var (shoulder, elbow, dir, span, upper, fore) = BotArmJoint(side,wrist,p);
+        const float upperRest = 1.05f * BotArm, foreRest = 1.25f * BotArm;
         float working = side < 0 ? p.elbowLeft : p.elbowRight;
         if (working > 0 && (side < 0 ? p.leftGrip > 0 || p.toolLeft != null : p.toolRight != null))
         {
@@ -515,9 +522,8 @@ public sealed partial class Fernlicht
         ("botPelvis", new Vector3(0, -.3f, 0), new Vector3(-3, 3.6f, 3), new Vector3(90, 200, 30)),
         ("botLeg", new Vector3(.5f, -.4f, 0), new Vector3(4.4f, 5, 2.4f), new Vector3(420, 0, 160)),
         ("botLeg", new Vector3(-.5f, -.4f, 0), new Vector3(-6, 5.6f, .8f), new Vector3(-360, 60, 210)),
-        ("botUpperBurnt", new Vector3(1.4f, 1.84f, 0), new Vector3(7, 7.2f, 1), new Vector3(0, 340, 300)),
         ("botDial", new Vector3(1.6f, .42f, 1), new Vector3(3.4f, 9.2f, 2.2f), new Vector3(260, 90, 480)),
-        ("armForeBurnt", new Vector3(1.8f, 1.2f, 0), new Vector3(5.2f, 8.2f, -3.6f), new Vector3(120, 420, 80)),
+        ("armFore", new Vector3(-1.8f, 1.2f, 0), new Vector3(5.2f, 8.2f, -3.6f), new Vector3(120, 420, 80)),
     };
 
     // Die Arme umfassen die Seiten der Kapsel. Die Bauchklappe liegt am Deck.
@@ -619,18 +625,24 @@ public sealed partial class Fernlicht
         );
     }
 
-    /// <summary>Der abgerissene linke Arm wirbelt durch die Luft und fällt genau dorthin, wo er im Spiel liegt.</summary>
+    /// <summary>Der verbrannte rechte Arm wirbelt durch die Luft und fällt genau dorthin, wo er im Spiel liegt.</summary>
     Matrix4x4 LostArmPose(Matrix4x4 root, float q)
     {
         float k = Sat(q / Max(.1f, cfg.botArmTime)),
             after = q - cfg.botArmTime,
             hop = after > 0 && after < .32f ? .16f * Sin(after / .32f * 3.141593f) : 0;
-        Vector3 from = root.MultiplyPoint3x4(new Vector3(-BotShoulder.x, 1.4f + BotRise, .3f));
+        BotPose pose = BotLying();
+        BotFallsLimp(ref pose,1);
+        if (!mild) pose.right.y += .07f * Sin(BotImpact * 13 + 1);
+        var joint = BotArmJoint(1,pose.right,pose);
+        Vector3 from = root.MultiplyPoint3x4(joint.elbow);
         Matrix4x4 rest = ArmPose();
         Vector3 at = Vector3.Lerp(from, rest.GetColumn(3), k) + Vector3.up * (4 * cfg.botArmHigh * k * (1 - k) + hop);
         if (k>=1 && hop==0) return rest;
         float turns = (mild ? 0 : 720) * (1 - k);
-        Quaternion bend = Quaternion.Slerp(root.rotation,rest.rotation,Smooth01(k));
+        Quaternion start = root.rotation * AlongX((joint.dir * joint.span + joint.shoulder - joint.elbow).normalized,
+            new Vector3(1,.25f,.2f));
+        Quaternion bend = Quaternion.Slerp(start,rest.rotation,Smooth01(k));
         return Matrix4x4.TRS(at, bend * Quaternion.Euler(turns * .5f, turns, 0), Vector3.one * Lerp(BotArm,cfg.armSize,Smooth01(k)));
     }
 

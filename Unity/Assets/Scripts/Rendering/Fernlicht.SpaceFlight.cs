@@ -260,6 +260,10 @@ public sealed partial class Fernlicht
         }
     }
 
+    float BiomeRadius => 55f * cfg.introBioSize;
+    Vector3 BiomeCenter => portAt + LandShift + new Vector3(-7,0,9)
+        + Quaternion.Euler(cfg.introBioPitch,0,cfg.introBioYaw) * (Vector3.down * BiomeRadius);
+
     void DrawFlightSky(float t)
     {
         ReadyHeaven();
@@ -285,17 +289,13 @@ public sealed partial class Fernlicht
             SkyBall("earth", way, half, haze, spin, portEarth);
             SkyBall("earthClouds", way, half, haze, spin * Quaternion.Euler(0, .4f * rate * t, 0), portClouds);
         }
-        // Der Biomplanet, Ziel der Bruchlandung, ist im ganzen Weltraum zu sehen
-        if (t < FlightSpace - 1)
-            return;
-        way = (Quaternion.Euler(cfg.introBioPitch, cfg.introBioYaw, 0) * worldTrack.Point(t, 0)).normalized;
-        half = cfg.introBioSize * worldTrack.At(t, 3) * Smooth01(Sat((t - FlightSpace + 1) / 1.5f));
-        haze = worldTrack.At(t, 4);
-        // Schaut die Kamera weg, rückt er an den Bildrand nach
-        float within = viewCamera.fieldOfView * .42f + .4f * half;
-        Vector3 ahead = viewCamera.transform.forward;
-        way = Vector3.RotateTowards(ahead, way, within * Mathf.Deg2Rad, 0);
-        spin = Quaternion.LookRotation(way.normalized)*Quaternion.Euler(0,0,-8);
+        if (t < FlightSpace - 1) return;
+        // SkyBall projects a sphere onto the sky layer. Only translation changes
+        // the sightline. Never clamp the planet to the camera's field of view.
+        way = BiomeCenter - viewCamera.transform.position;
+        half = Mathf.Asin(Mathf.Clamp(BiomeRadius / Max(.01f,way.magnitude),0,.9999f))*Mathf.Rad2Deg;
+        haze = .95f * Smooth01(Sat((t-FlightDive)/Max(.1f,FlightLands-FlightDive)));
+        spin = Quaternion.Euler(0,0,-8);
         if (!landingAtlas) return;
         SkyBall("earth", way, half, haze, spin, portLanding);
         SkyBall("earthClouds", way, half, haze, spin*Quaternion.Euler(0,90+rate*t,0),landingClouds);
