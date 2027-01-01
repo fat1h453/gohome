@@ -517,6 +517,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "FlightFit",
                 "FluxDrive",
                 "ArenaModels",
+                "RaceHurdle",
                 "HubModels", // Hub, Straßen, Schilder, Zaun und verbeulte Wagen der Stadt
                 "CityFunModels", // Damen, Kinder, Tankwart, Orte, Fußball, Schleuse und Benzinbrunnen der Stadt
                 "PartyModels", // Party auf dem Aussichtsdeck, Rich Girl, Champagner und das aufgerissene Auge

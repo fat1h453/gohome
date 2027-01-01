@@ -206,7 +206,6 @@ public static partial class FernHolo
             Set("bikeJumps", true);
             Place("City", (float)Prop("BowlX") + 32, 96, 90, 0);
             Set("raceState", Enum.Parse(typeof(Fernlicht).GetNestedType("Heat", Any), "Grid"));
-            Set("raceGate", 1f);
             object track = Prop("Circuit");
             Debug.Log($"FernHolo: 03 Strecke {(float)Of(track, "length"):0.0} m, {(int)Of(track, "count")} Punkte");
 

@@ -89,7 +89,8 @@ public sealed partial class Fernlicht
     {
         raceCeremony = departure = -1;
         raceState = Heat.Locked;
-        raceGate = raceWait = mudTimer = 0;
+        raceWait = mudTimer = 0;
+        ResetHurdle();
         fieldReady = fieldRacing = false;
         washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = 0;
         CalmRiders();
@@ -223,13 +224,18 @@ public sealed partial class Fernlicht
         if (!jump)
             return;
         jump = false;
-        if (gateBraking || !bikeJumps || bikeAir || jumpCool > 0 || BikeBusy)
+        // Kurz nach dem Verlassen des Bodens zählt der Tastendruck noch (später Absprung)
+        bool late = bikeAir && !bikeLeapt && bikeAirTime <= cfg.jumpGrace;
+        if (gateBraking || !bikeJumps || bikeAir && !late || jumpCool > 0 || BikeBusy)
             return;
-        BikeTakeOff(0);
-        bikeRise = cfg.jumpPower;
+        if (!bikeAir)
+            BikeTakeOff(0);
+        bikeLeapt = true;
+        bikeRise = Sqrt(2 * BikeGravity * cfg.jumpGravity * cfg.bikeJumpHigh);
+        bikePitchSpeed = cfg.jumpNose;
         bikeSagSpeed -= 2;
         jumpCool = cfg.jumpWait;
-        BikeSound("jet", .35f);
+        BikeSound("jet", cfg.jumpVolume);
         BikeSmoke("coal", 6, .07f);
     }
 

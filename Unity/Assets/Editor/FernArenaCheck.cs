@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 public static partial class FernHolo
 {
@@ -39,19 +40,33 @@ public static partial class FernHolo
         string Phase() => Get("raceState").ToString();
         At(50,0);
         Step(.1f);
-        Vector3 solid=(Vector3)Call("CityFree",(Vector3)Call("CitySpot",center+45,96f,0f));
-        Expect(solid.x > ((Vector3)Call("CitySpot",center+46,96f,0f)).x,"Physical gate");
-        Expect(Phase()=="Locked","Gate locked without a jump");
+        // Die Barriere hebt sich nie: am Boden wird abgebremst und zurückgeworfen
+        Place("City", center+46.4f, 96, -90, 9);
+        Step(.02f);
+        Expect((float)Get("hurdleKick")>0 && (float)Get("bikeSpeed")==0,"Barrier throws the bike back");
+        Expect((float)((Vector2)Prop("BikeInCity")).x >= center+46.8f,"Bike stays outside");
+        for(int i=0;i<100;i++)Step(.02f);
+        Expect((float)Get("hurdleKick")==0 && Phase()=="Locked","No sticking, still locked");
+        // Aus normalem Anlauf mit echter Fahrphysik darüber
         Set("bikeJumps",true);
-        Set("bikeAir",true);
-        Set("bikeAt",Bike3+Vector3.up);
-        Vector3 launch=Bike3;
-        Ride(0,0,.05f);
-        Expect(Mathf.Abs(Bike3.x-launch.x)<1,"Airborne bike stays at the arena gate");
-        Step(.1f);
-        Set("bikeAir",false);
-        Step(1);
-        Expect((float)Get("raceGate")==1,"Jump opens gate");
+        foreach (float pace in new[] { 5f, 11f })
+        {
+            Set("raceState", Enum.Parse(typeof(Fernlicht).GetNestedType("Heat", Any), "Locked"));
+            Call("ResetHurdle");
+            Place("City", center+56, 96, -90, pace);
+            Ride(1,0,.1f);
+            Render("barrier_"+pace,true);
+            bool leapt=false;
+            float highest=0;
+            for(int i=0;i<150 && Phase()=="Locked";i++)
+            {
+                if(!leapt && (float)((Vector2)Prop("BikeInCity")).x < center+46+(float)Get("bikeSpeed")*.22f+.9f) { Set("jump",true); leapt=true; }
+                Ride(1,0,.02f);
+                highest=Mathf.Max(highest,Bike3.y);
+                if(Mathf.Abs((float)((Vector2)Prop("BikeInCity")).x-center-46)<.4f && Bike3.y>.9f) Render("barrier_air_"+pace,true);
+            }
+            Expect(Phase()=="Grid" && (float)Get("hurdleKick")==0, $"Clean jump at {pace} m/s, height {highest:0.0} m");
+        }
         At(32,0);
         Step(1);
         Expect(Phase()=="Grid","Grid waits");

@@ -6,8 +6,6 @@ public sealed partial class Fernlicht
     partial class Tuning
     {
         public float standRise=1, standRows=5;
-        public float raceCheck = 12f;
-        public float raceOpen = 1f;
         public float raceCars = 4f;
         public float raceRounds = 2f;
         public float raceBox = 1.8f;
@@ -25,8 +23,6 @@ public sealed partial class Fernlicht
     {
         yield return Cfg("Arena", nameof(Tuning.standRise), "Grandstand height", "x", .9f, 1.4f);
         yield return Cfg("Arena", nameof(Tuning.standRows), "Spectator rows", "", 1, 5, whole:true);
-        yield return Cfg("Arena", nameof(Tuning.raceCheck), "Jump check", "m", 4f, 22f);
-        yield return Cfg("Arena", nameof(Tuning.raceOpen), "Gate", "s", 0.2f, 4f);
         yield return Cfg("Arena", nameof(Tuning.raceCars), "Rivals", "", 1f, 5f, whole: true);
         yield return Cfg("Arena", nameof(Tuning.raceRounds), "Laps", "", 1f, 6f, whole: true);
         yield return Cfg("Arena", nameof(Tuning.raceBox), "Grid tolerance", "m", 1f, 3f);
@@ -42,7 +38,7 @@ public sealed partial class Fernlicht
 
     enum Heat { Locked, Grid, Countdown, Racing, Lost, Won }
     Heat raceState;
-    float raceGate, raceWait, raceTime, mudTimer;
+    float raceWait, raceTime, mudTimer;
     int startSignal, raceCount, raceLaps;
     float BowlX => -140 - RowShift;
     Vector2 Bowl => new Vector2(BowlX, HubC);
@@ -58,7 +54,6 @@ public sealed partial class Fernlicht
     {
         VehicleContact(ref a,ref c,bikeAt.y/CityScale,round,new Vector3(BowlX+48,0,HubC+4),90,"policeVan");
         Vector2 v = new Vector2(a,c) - Bowl;
-        if (raceGate < .95f) { a = Max(a,BowlX+46.5f+round); c=Mathf.Clamp(c,HubC-5+round,HubC+5-round); return; }
         if (v.x > 44 - round && Abs(v.y) < 6)
         {
             c = Mathf.Clamp(c, HubC - 5 + round, HubC + 5 - round);
@@ -71,6 +66,7 @@ public sealed partial class Fernlicht
 
     void TickRace(float dt)
     {
+        TickHurdle(dt);
         Vector2 v = BikeInCity - Bowl;
         float radius = v.magnitude;
         if (raceState == Heat.Racing)
@@ -93,17 +89,12 @@ public sealed partial class Fernlicht
             PlaceField();
         if (raceState == Heat.Locked)
         {
-            if (v.x < 46 || v.x > 46 + cfg.raceCheck || Abs(v.y) > 5) return;
-            if (!bikeAir || !bikeJumps || bikeAt.y < .12f)
-            {
-                if (feedbackTimer <= 0) Remark("race.jump", 2);
-                return;
-            }
+            // Wer innen ist, hat die Barriere übersprungen
+            if (v.x >= HurdleOut || Abs(v.y) > 6) return;
             raceState = Heat.Grid;
             BikeSound("cheer", cfg.raceCrowd);
             Remark("race.grid", 4);
         }
-        raceGate = Mathf.MoveTowards(raceGate, 1, dt / cfg.raceOpen);
         if (radius > 47 || v.x > 46 && raceState == Heat.Racing)
         {
             raceState = Heat.Grid;
@@ -195,7 +186,8 @@ public sealed partial class Fernlicht
             else CityPiece(meshes.ContainsKey(CarNames(car).far)?CarNames(car).far:car,floor,seat.x,seat.y,height+hop,-90-angle,.54f);
         }
         RacePart("raceDark",floor,x0+46,HubC,-.09f,6,.16f,10);
-        RacePart("raceGold",floor,x0+46,HubC,1+raceGate*5,1,1.8f,10);
+        // Die Barriere bleibt immer unten. Das Modell ist 1 m hoch, cfg.hurdleHigh ist in Weltmetern
+        RacePart("raceHurdle",floor,x0+HurdleOut,HubC,0,1,cfg.hurdleHigh/CityScale,1);
         DrawLiveCar("policeVan",floor+CitySpot(x0+48,HubC+4),90,1,8500,floor+bikeAt);
         if (raceCeremony>=0) return;
         CityPiece("raceBox",floor,x0+GridLane,HubC-3,0,0);

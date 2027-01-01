@@ -291,6 +291,8 @@ public sealed partial class Fernlicht
     {
         float tilt = Mathf.Atan(slope);
         bikeAir = true;
+        bikeLeapt = false;
+        bikeAirTime = 0;
         bikeRise = bikeSpeed * Sin(tilt);
         bikeSpeed *= Cos(tilt); // ab jetzt das waagerechte Tempo
         bikePitchSpeed = 0;
@@ -300,10 +302,13 @@ public sealed partial class Fernlicht
     bool BikeFly(float gas, float brake, float steer, float width, float dt)
     {
         if (gateBraking) gas=brake=0;
-        float g = BikeGravity,
+        // Beim eigenen Sprung wirken Schwerkraft und Weite aus den Sprungreglern, auf den Schanzen nicht
+        float g = BikeGravity * (bikeLeapt ? cfg.jumpGravity : 1),
+            reach = bikeLeapt ? cfg.jumpReach : 1,
             a = bikeTurn * Mathf.Deg2Rad;
-        bikeAt.x = Mathf.Clamp(bikeAt.x + Sin(a) * bikeSpeed * dt, cfg.bikeSpotX - width, cfg.bikeSpotX + width);
-        bikeAt.z += Cos(a) * bikeSpeed * dt;
+        bikeAirTime += dt;
+        bikeAt.x = Mathf.Clamp(bikeAt.x + Sin(a) * bikeSpeed * reach * dt, cfg.bikeSpotX - width, cfg.bikeSpotX + width);
+        bikeAt.z += Cos(a) * bikeSpeed * reach * dt;
         bikeAt.y += (bikeRise - .5f * g * dt) * dt; // genaue Wurfparabel, unabhängig von der Schrittweite
         bikeRise -= g * dt;
         // Der Bug folgt träge der Flugbahn. Gas dreht ihn über das Hinterrad hoch, die Bremse drückt ihn herunter
@@ -348,7 +353,8 @@ public sealed partial class Fernlicht
         bikePitch = tilt;
         bikeWobble = Max(bikeWobble, rough);
         shake = Max(shake, (mild ? .1f : .34f) * Sat(hit / 9));
-        BikeSound("magnetClang", Sat(hit / 7));
+        BikeSound("magnetClang", Sat(hit / 7) * cfg.jumpLandVolume);
+        bikeLeapt = false;
         if (rough > .15f && clock > bikeSquealNext)
         {
             bikeSquealNext = clock + .8f;

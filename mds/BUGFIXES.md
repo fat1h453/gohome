@@ -18,6 +18,13 @@ beschreibung: Prüfungen und offene Fehler
 - `FernHolo.Hub` meldet neun Fehler (Flughafentor, freie Wege). Ohne diese Änderung sind es dieselben neun.
 - Offen: Rennen am Controller und 60 fps auf dem Steam Deck von Hand prüfen.
 
+## KI-Plan 04 · Bike-Sprung und tiefe Barriere (01.01.2027)
+
+- Das hochfahrende Arenator ist durch die feste Barriere `raceHurdle` ersetzt (`Blender/build_hurdle.py`).
+- Bestanden: `FernHolo.ArenaCheck` (Abprall, kein Hängenbleiben, sauberer Sprung mit 5 und 11 m/s Anlauf), `FernHolo.RaceCheck`.
+- Sprungtaste bleibt die vorhandene (`Jump button: 0 = A, 1 = RB`), ohne zweite Aktion auf dem Motorrad.
+- Offen: Gefühl und Ton am Controller von Hand prüfen. Der Polizeiwagen steht neben der Einfahrt nahe an der Barriere.
+
 ## KI-Plan 02 · Sichtweiten in Car City (01.01.2027)
 
 - Ursache des Aufploppens: Mehr als 40 m vor der Stadt zeichnete das Spiel nur die Häuser; die ganze Stadt erschien erst ab 190 m.

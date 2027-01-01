@@ -5447,6 +5447,23 @@ Sichtweiten in Car City. Gemessen wird bis zum nächsten Punkt des Modells, davo
 
 Entfallen: `City appears within`, `Street lamps glow up to`, `Airfield view distance`. `Road drawn ahead` hat jetzt 600 m (bis 900).
 
+### Sprung und Barriere (KI-Plan 04, 01.01.2027)
+
+Seite **Road**. Die Arena-Barriere hebt sich nie; `Jump check`, `Gate` und `Bike jump power` entfallen.
+
+| Regler | Standard |
+|---|---|
+| Bike jump height | 1,8 m |
+| Bike jump length | 1 x |
+| Jump gravity | 1 x |
+| Late jump window | 0,15 s |
+| Nose lift at take-off | 45 °/s |
+| Rider stands up in the air | 0,14 m |
+| Take-off volume | 0,35 |
+| Landing volume | 1 |
+| Arena barrier height | 0,9 m |
+| Barrier recoil | 0,55 x |
+
 ## Erweiterte Grafik im Pausenmenü
 
 **ESC → Graphics → Advanced graphics** öffnet die sieben Schalter. Änderungen wirken sofort und werden auf dem Gerät gespeichert. **Back to graphics** führt zurück. **Reset graphics** auf der Unterseite stellt die acht Vorgaben wieder her. Auf der Hauptseite setzt die Schaltfläche zusätzlich die Bildschirmeinstellungen zurück.

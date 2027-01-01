@@ -275,7 +275,8 @@ public sealed partial class Fernlicht
 
     void SitOnBike()
     {
-        Vector3 seat = SeatSpot(cfg.bikeSeatFront, cfg.bikeSeatHigh + cfg.rideSeatUp);
+        // Im Sprung hebt sich die Figur aus dem Sattel, beim Aufsetzen federt sie tief ein
+        Vector3 seat = SeatSpot(cfg.bikeSeatFront, cfg.bikeSeatHigh + cfg.rideSeatUp + JumpStance);
         float up = Sat(mountClock / Max(.1f, cfg.mountTime));
         if (up < 1) // Aufsprung im Bogen vom Standplatz in den Sitz
             seat = Vector3.Lerp(CarFloor + mountStart, seat, Smooth01(up)) + Vector3.up * (cfg.mountArc * Sin(up * Mathf.PI));
@@ -697,7 +698,7 @@ public sealed partial class Fernlicht
             for (int j=1;j<=24;j++)
             {
                 Vector3 test=(pivot+arm*(j/24f)-floor-CitySpot(0,0))/CityScale;
-                if (test.x < BowlX+49 && raceGate>.95f)
+                if (test.x < BowlX+49 && raceState != Heat.Locked)
                 {
                     Vector2 radial=new Vector2(test.x-BowlX,test.z-HubC);
                     if (radial.magnitude<23.2f || radial.magnitude>43.8f && (radial.x<40 || Abs(radial.y)>5))
