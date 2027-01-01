@@ -124,7 +124,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Intro Sound", nameof(Tuning.signalGap), "Time between signals", "s", 2.2f, 12f);
         yield return Cfg("Yard Play", nameof(Tuning.gateFade), "Gate: weather, colour and music blend", "s", 0.1f, 10f);
         yield return Cfg("Yard Play", nameof(Tuning.bikeRain), "City rain on motorcycle", "", 0f, 1f, whole: true);
-        yield return Cfg("Yard Play", nameof(Tuning.localRain), "Rain follows the three travellers", "", 0f, 1f, whole: true);
+        yield return Cfg("Yard Play", nameof(Tuning.localRain), "City rain (on/off)", "", 0f, 1f, whole: true);
         yield return Cfg("Yard Play", nameof(Tuning.localGrey), "Traveller grading", "x", 0f, 1f);
         yield return Cfg("Yard Play", nameof(Tuning.localRadius), "Rain radius", "m", 0.3f, 1.8f);
         yield return Cfg("Yard Play", nameof(Tuning.localDrops), "Drops per traveller", "", 0f, 220f, whole: true);

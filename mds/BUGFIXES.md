@@ -9,6 +9,14 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## KI-Plan 01 · Wetter-Schalter, Looping und Stadt-Bikes (01.01.2027)
+
+- Neu: Schalter `Scrapyard look (on/off)`. Der bestehende Regler `localRain` heißt jetzt `City rain (on/off)`. Beide unabhängig.
+- Looping und Stunt-Fahrer entfernt (Code, Kollision, Rauch, Regler, `Stunts.bytes`, `build_stunts.py`).
+- Bestanden: `FernHolo.Plan47` (alle vier Schalterkombinationen vor und nach dem Tor) und `FernHolo.Stage` (Stadt ohne Looping und fremde Bikes).
+- `FernHolo.Stage` scheiterte schon vorher an neun Stadtprüfungen, weil der Test das Tor nicht als durchbrochen setzte. Testaufbau berichtigt.
+- Offen: Laden eines alten Speicherstands, Controller-Bedienung und Bild auf dem Steam Deck von Hand.
+
 ## 05 · Windows-Abnahme am 01.01.2027
 
 **Bestanden im normal gestarteten Windows-Testplayer.** Unity 6000.3.10f1, Windows 11, Direct3D 12, RTX 5080, Desktop 3840 × 2160. Der separate Build mit `FernBuild.Shot` und eigenem Profil lief auf einem separaten Windows-Desktop. Der Test ruft die Menüfunktionen `SwitchFullscreen` und `TakeResolution` direkt auf. Das ausgelieferte Spiel und dessen Einstellungen blieben unverändert. Kein Eingabetest der Menüknöpfe.

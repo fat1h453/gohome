@@ -11,7 +11,7 @@ public sealed partial class Fernlicht
     }
     readonly Dictionary<string,PropGroup> propGroups=new Dictionary<string,PropGroup>();
     static bool SolidSurface(string id)=>id is
-        "airportFence" or "padFence" or "velvetLoop" or "juniorGoal" or "juniorPitch" or "cityCore" or "cityCore~" or "erGarage" or "erCityLand" or "erVilla" or "erFuelBar" or
+        "airportFence" or "padFence" or "juniorGoal" or "juniorPitch" or "cityCore" or "cityCore~" or "erGarage" or "erCityLand" or "erVilla" or "erFuelBar" or
         "cityDetail0" or "cityDetail1" or "cityDetail2" or "galaDeck" or "clubPool" or "liftShaft" or
         "washArch" or "washArch~" or "hwRoad" or "hwRoad~" or "dust0" or "dust1" or "dust2" or "dust3" or
         "motorLand" or "scrapField" or "scrapHeap" or "crashCrater" or "tyreSalon" or "chargeCafe" or

@@ -43,12 +43,6 @@ public sealed partial class Fernlicht
     {
         const string look = "City Look",
             page = "City Sounds";
-        yield return Cfg(look,nameof(Tuning.stuntCount),"Stunt bikes incl. loop","",0,3,whole:true);
-        yield return Cfg(look,nameof(Tuning.stuntSpeed),"Wheelie straight","m/s",4,14);
-        yield return Cfg(look,nameof(Tuning.loopTime),"Loop lap","s",1.6f,4);
-        yield return Cfg(look,nameof(Tuning.stuntHeight),"Stunt jump height","m",0,4);
-        yield return Cfg(look,nameof(Tuning.stuntTrick),"Air spin chance","",0,1);
-        yield return Cfg(look,nameof(Tuning.stuntSmoke),"Burnout smoke","",0,2);
         yield return Cfg(look,nameof(Tuning.dogPatrols),"K9 patrol vehicles","",0,2,whole:true);
         yield return Cfg(look,nameof(Tuning.dogVoice),"K9 bark and sniff volume","",0,1.5f);
         yield return Cfg(look,nameof(Tuning.dogRange),"K9 alert range","m",3,24);
@@ -173,7 +167,6 @@ public sealed partial class Fernlicht
         TickJuniors(dt);
         TickFeast(dt);
         TickDogs(dt);
-        TickStunts(dt);
     }
 
     /// <summary>Irgendein Fahrzeug in Hörweite dreht hoch, schaltet oder knallt aus dem Auspuff.</summary>

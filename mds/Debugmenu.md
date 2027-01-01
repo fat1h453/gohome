@@ -5413,9 +5413,16 @@ Beim Blick in einen Spiegel ermittelt der mittlere Kamerastrahl die Blickstelle 
 ### Nachträge zu 08 und 09
 
 - Sky Party → Party speed limit begrenzt beide Fahrtrichtungen auf dem Deck. Standard 4 m/s, einstellbar 1–15 m/s, höchstens das Stadtlimit. Scrapyard clown und Clown act interval regeln den Auftritt. Mocking guests und Laughter volume steuern die Reaktionen.
-- City Look → Stunt bikes incl. loop schaltet die Show in Stufen von 0 bis 3. Zuerst fährt ein Motorrad im Looping, dann kommen bis zu zwei Wheelie-Fahrer dazu. Wheelie straight, Loop lap und Burnout smoke regeln Geschwindigkeit, Umlaufzeit und Rauch.
 - Die Zufahrten zu Landebahn und Helipads bleiben gesperrt. Die Schranken gehören nicht zur durchfahrbaren Stadtsperre.
-- City Look → Stunt jump height regelt die Sprunghöhe (0 deaktiviert die Sprünge). Air spin chance steuert die Wahrscheinlichkeit für eine 360°-Drehung pro Sprung. Standard 2,1 m und 45 %. Unter 0,5 m bleiben die Bikes gerade.
+
+### Wetter-Schalter (KI-Plan 01, 01.01.2027)
+
+| Seite | Regler | Standard | Wirkung |
+|---|---|---|---|
+| Yard Play | City rain (on/off) | 1 | Nur der Regen in der Stadt samt Geräusch. Der Schrottplatz bleibt, wie er ist. |
+| Yard Play | Scrapyard look (on/off) | 1 | Grau, Dunst, Nebel, Regen und Pfützen des Schrottplatzes. Die Stadt bleibt, wie sie ist. |
+
+Looping und Stunt-Bikes sind entfernt, ihre Regler auf City Look ebenso.
 
 ## Erweiterte Grafik im Pausenmenü
 

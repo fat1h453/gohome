@@ -137,12 +137,6 @@ public sealed partial class Fernlicht
         }
         if(PoliceThere)
             for(int j=0;j<DogCount;j++) VehicleContact(ref a,ref c,spot.y/scale,round,dogs[j].at,dogs[j].turn,"policeCar",.86f*Min(cfg.vehicleScale,CityScale));
-        if(StuntCount>0)
-        {
-            PushOut(ref a,ref c,23,130,1.85f+round,5.45f+round);
-            for(int j=0;j<StuntCount-1;j++)
-                VehicleContact(ref a,ref c,spot.y/scale,round,starsOnWheels[j].at,starsOnWheels[j].yaw,"bikeBody",StuntSize);
-        }
         FeastContacts(ref a,ref c,spot.y/scale,round);
         JuniorContacts(ref a,ref c,spot.y/scale,round);
         RecoveryContact(ref a,ref c,spot.y/scale,round);
@@ -338,7 +332,6 @@ public sealed partial class Fernlicht
         DrawCityFuel(floor);
         DrawFeast(floor);
         DrawDogs(floor);
-        DrawStunts(floor);
         DrawCityShop(floor);
         DrawCitySpa(floor);
         DrawCityPark(floor);

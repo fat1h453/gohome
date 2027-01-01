@@ -252,7 +252,7 @@ public sealed partial class Fernlicht
         SkyShade(skyVeil, EarthFar);
         SkyShade(skyCraft, CraftFar);
         SkyShade(skyStreak, CraftFar);
-        if (yardSoak > .5f)
+        if (LookSoak > .5f)
             return; // unter der Wolkendecke des Schrottplatzes gibt es keinen Himmel zu sehen
         var eye = new Vector3(cx, cy, cz);
         DrawEarth(eye);

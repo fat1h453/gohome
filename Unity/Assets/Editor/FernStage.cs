@@ -160,6 +160,25 @@ public static partial class FernHolo
             Set("barrierClock", 999f);
             Call("MixYardWeather", .01f);
             Expect((float)Get("yardSoak") == 0 && (bool)Prop("LocalShower"), "Geladener Durchbruch, lokaler Regen");
+
+            // Stadtregen und Schrottplatz-Look: alle vier Kombinationen, keiner wirkt auf den anderen
+            foreach (bool broken in new[] { false, true })
+            foreach (float look in new[] { 0f, 1f })
+            foreach (float rain in new[] { 0f, 1f })
+            {
+                Put(cfg, "yardLook", look);
+                Put(cfg, "localRain", rain);
+                Set("barrierBroken", broken);
+                Set("barrierClock", 999f);
+                Set("yardSoak", broken ? 0f : 1f);
+                Call("MixYardWeather", .01f);
+                string name = $"Tor {broken}, Look {look}, Regen {rain}";
+                Expect((bool)Prop("LocalShower") == (broken && rain > 0), "Stadtregen folgt nur seinem Schalter: " + name);
+                float gloom = Shader.GetGlobalFloat("_Gloom");
+                Expect(broken || look == 0 ? gloom == 0 : gloom > 0, "Look folgt nur seinem Schalter: " + name);
+            }
+            Put(cfg, "yardLook", 1f);
+            Put(cfg, "localRain", 1f);
         });
 
     public static void Stage() =>
@@ -300,7 +319,7 @@ public static partial class FernHolo
             Render("regen");
 
             // 10: Stadt
-            Set("bike", BikeStageNamed("City"));
+            Set("bike", BikeStageNamed("City")); Set("barrierBroken", true); Set("barrierClock", 999f);
             Set("bikeClock", 0f);
             Set("bikeAt", new Vector3((float)Of(cfg, "bikeSpotX"), 0, (float)Prop("CityZ")));
             Set("bikeTurn", 0f);
@@ -323,8 +342,9 @@ public static partial class FernHolo
                     models.Add(d.id);
                 city.Add(Render());
             }
-            foreach (string id in new[] { "cityBarrier", "washArch", "fuelWell", "boutique", "spaLift", "parkTower", "luxLimo", "parkPlate", "gripArm", "drone" })
-                Expect(models.Contains(id), "10 gezeichnet: " + id);
+            Expect(!models.Contains("velvetLoop") && !models.Contains("racerSilk0") && !models.Contains("racerSilk1") && !models.Contains("bikeSteer~"), "10 kein Looping, keine fremden Bikes");
+            foreach (string id in new[] { "barrierPost", "washArch", "fuelWell", "boutique", "spaLift", "parkTower", "luxLimo", "parkPlate", "gripArm", "drone" })
+                Expect(new List<string>(models).Exists(m => m.StartsWith(id)), "10 gezeichnet: " + id);
             LookFrom(origin + new Vector3(30, 40, -25), origin + new Vector3(0, 0, 70));
             city.Add(Render());
             NoLook();

@@ -503,7 +503,6 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "Juniors",
                 "PressLine",
                 "K9Models",
-                "Stunts",
                 "AirFence",
                 "Pierrot",
                 "PlanetModels", // neues Motorrad, Flugplatz, Attraktionen, Polizei, Aufzug
