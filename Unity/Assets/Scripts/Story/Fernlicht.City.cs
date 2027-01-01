@@ -222,7 +222,7 @@ public sealed partial class Fernlicht
         else
         {
             bool held = BikeBusy;
-            float limit=onDeck?Min(cfg.cityPace,Max(1,cfg.partyPace)):cfg.cityPace;
+            float limit=onDeck?Min(cfg.cityPace,Max(1,cfg.partyPace)):BikeStreetTop;
             if(onDeck) bikeSpeed=Mathf.Clamp(bikeSpeed,-limit,limit);
             BikeRoll(held ? 0 : BikeGasInput(), held ? 0 : BikeBrakeInput(), held ? 0 : rudder, !held && BikeSlides, limit, 99, bikeTurn, 0, dt);
             if(onDeck) bikeSpeed=Mathf.Clamp(bikeSpeed,-limit,limit);

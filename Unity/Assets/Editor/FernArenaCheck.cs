@@ -69,7 +69,7 @@ public static partial class FernHolo
         {
             float angle = i*Mathf.Deg2Rad;
             At(26*Mathf.Cos(angle),26*Mathf.Sin(angle));
-            Step(.04f);
+            Step(.03f);
         }
         Expect(Phase()=="Won" && (float)Get("bikeClean")<.2f,"Muddy racing line wins");
         Call("TickAwards",2f);
@@ -120,8 +120,9 @@ public static partial class FernHolo
         At(25.5f,-3);
         for(int i=0;i<6000 && Phase()!="Lost";i++)Step(.02f);
         Expect(Phase()=="Lost","Rivals finish");
-        Step(4);
-        Step(.5f);
-        Expect(Phase()=="Countdown","Retry from box");
+        // Das Feld fährt zu Ende und rollt auf seine Startplätze, so lange wartet die Ampel
+        float waited=0;
+        for(;waited<24 && Phase()!="Countdown";waited+=.1f){At(25.5f,-3);Step(.1f);}
+        Expect(Phase()=="Countdown" && waited<23.5f,$"Retry from box after {waited:0} s");
     });
 }

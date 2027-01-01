@@ -146,6 +146,8 @@ public sealed partial class Fernlicht
             side_ = Mathf.Clamp(side_, -cfg.carLean, cfg.carLean);
         }
         nose += Mathf.Clamp(slope, -cfg.carSlopeMost, cfg.carSlopeMost);
+        if (motion.sprung)
+            (nose, side_, hop) = (motion.nose, motion.lean, -motion.sag);
         Matrix4x4 body = Matrix4x4.TRS(
             at + Vector3.up * hop,
             Quaternion.Euler(-nose, turn, side_),

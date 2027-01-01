@@ -74,6 +74,7 @@ public sealed partial class Fernlicht
     {
         if(champion) return;
         raceCeremony = 0;
+        fieldReady = false; // das Feld steht nach der Ehrung wieder am Start
         awardFrom = bikeAt;
         CalmBike();
         bikeSpeed = 0;

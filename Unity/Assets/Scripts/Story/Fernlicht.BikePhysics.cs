@@ -115,10 +115,13 @@ public sealed partial class Fernlicht
         // Hinterrad: Beim Beschleunigen drückt das Gewicht nach hinten und gibt ihm mehr Haftung
         bikeGas = Lerp(bikeGas, gas, Ease(cfg.bikeThrottleRate, dt));
         bool burns = TickBurnout(gas, dt);
-        float pull = bikeGas * cfg.bikePull * Min(1, cfg.bikePowerFrom / Max(1, speed)),
+        float pull = bikeGas * cfg.bikePull * Min(1, Max(cfg.bikePowerFrom, raceState == Heat.Racing ? .8f * top : 0) / Max(1, speed)),
             hold = .5f * grip / Max(.25f, 1 - cfg.bikeGrip * tall / wheels);
         bikeSpin = Lerp(bikeSpin, Sat((pull - hold) / Max(.5f, .35f * hold)), Ease(9, dt));
         pull = burns ? 0 : Min(pull, hold);
+        // Im Rennen regelt der Motor am Höchsttempo ab, sonst fehlte die Haftung für die Kurve
+        if (raceState == Heat.Racing && bikeSpeed > top - .5f)
+            pull = Min(pull, cfg.bikeRoll + cfg.bikeDrag * bikeSpeed * bikeSpeed + 2 * pull * Sat(top - bikeSpeed));
         if (burns)
             bikeSpin = 1;
         // Bremse: höchstens die Haftung und nie so stark, dass das Motorrad über das Vorderrad kippt
@@ -161,7 +164,7 @@ public sealed partial class Fernlicht
         bikeLean += bikeLeanSpeed * dt;
         float turn = Lerp(
             bikeSpeed / wheels * Mathf.Tan(bikeSteerNow * cfg.bikeLock * Mathf.Deg2Rad),
-            g * Mathf.Tan(bikeLean * Mathf.Deg2Rad) / Max(3, speed),
+            BikeRaceTurn * g * Mathf.Tan(bikeLean * Mathf.Deg2Rad) / Max(3, speed),
             fast
         );
         if (slide)

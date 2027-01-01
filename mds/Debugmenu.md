@@ -5481,7 +5481,33 @@ Unter **P → Sky Party → Use large club deck** vor der Aufzugfahrt wählen. 0
 
 ## Arena
 
-Vom Hub nach links, vor der Wache springen und in der mintfarbenen Box halten. Nach dem Signal linksherum fahren. Innen durch den Schlamm ist der Weg kürzer. Nach einer Niederlage drei Sekunden warten und erneut in der Box halten. P → Arena regelt Einlass, Start, Gegner, Schlamm, Licht und Ton. Modelle mit node Tools/build_arena.js erzeugen.
+Vom Hub nach links, vor der Wache springen und in der mintfarbenen Box halten. Nach dem Signal linksherum fahren. Innen durch den Schlamm ist der Weg kürzer. Nach dem Rennen fährt das Feld zu Ende und zurück auf seine Startplätze. Steht es dort, startet das Halten in der Box das nächste Rennen. P → Arena regelt Einlass, Start, Zahl der Gegner, Runden, Schlamm, Licht und Ton, P → Race Tempo und Fahrverhalten. Modelle mit node Tools/build_arena.js erzeugen.
+
+### Race (KI-Plan 03, 01.01.2027)
+
+Alle Werte wirken sofort, auch im laufenden Rennen. **Reset page** stellt die Vorgaben wieder her.
+
+| Regler | Bereich | Vorgabe | Wirkung |
+|---|---|---|---|
+| Race tempo, everyone | 0,4 bis 2 x | 1 | Gesamtfaktor für Motorrad und Feld, das Kurventempo wächst mit |
+| Bike top speed | 5 bis 45 m/s | 16 | Höchsttempo des Motorrads im Rennen. Außerhalb gilt weiter City top speed |
+| Rivals top speed | 5 bis 45 m/s | 16 | Höchsttempo der Teilnehmer. In Kurven begrenzt die Haftung, im Rund der Arena also ab etwa 20 |
+| Rivals acceleration | 2 bis 20 m/s² | 8 | Beschleunigung, nimmt zum Höchsttempo hin ab |
+| Rivals braking | 4 bis 25 m/s² | 11 | Bremskraft, bestimmt auch, wie spät sie vor Kurven bremsen |
+| Rivals tyre grip | 0,5 bis 2,5 g | 1,2 | Haftung. Kurventempo = Wurzel aus Haftung mal Radius |
+| Drift angle | 0 bis 30° | 12 | So weit steht das Heck nahe der Haftgrenze quer, kostet etwas Tempo |
+| Slipstream | 0 bis 0,3 x | 0,08 | Zusätzliches Höchsttempo dicht hinter einem anderen, auch für das Motorrad |
+| Aggression | 0 bis 1 | 0,5 | Abstand, seitliche Lücke und wie früh sie überholen |
+| Driver mistakes | 0 bis 12 /min | 1,5 | Fehler je Fahrer: zu spät gebremst, zu weit, vom Gas, Heck kommt herum. Danach fahren sie kurz vorsichtig |
+| Skill spread | 0 bis 0,25 x | 0,06 | So viel langsamer ist der schwächste Fahrer. Die Rollen wechseln von Rennen zu Rennen |
+| Rubber band | 0 bis 0,3 x | 0,06 | Tempo zum Motorrad hin, voll ab 35 m Abstand. 0 = aus |
+| Collision recoil | 0 bis 2 x | 1 | Rückstoß für beide Seiten und an der Wand |
+| Spin after a hard hit | 0 bis 1 | 0,45 | Wahrscheinlichkeit eines Drehers (vorher Crash chance auf Arena) |
+| Swing around mud early | 4 bis 20 | 12 | Je größer, desto früher umfahren sie den Schlamm (vorher Avoidance auf Arena) |
+| Field back on the grid within | 0 bis 90 s | 25 | So lange wartet die Box höchstens auf das Feld, danach wird es hingestellt |
+| Body roll and suspension | 0 bis 2 x | 1 | Neigung, Nicken und Einfedern des Aufbaus. Reduzierte Bewegung dämpft auf 35 % |
+| Tyre squeal volume | 0 bis 1 x | 0,35 | Quietschen im Drift und Dreher |
+| Bump volume | 0 bis 1,5 x | 0,6 | Rempler und Wandkontakt |
 
 ## Präsidentenhof und Spiel ohne Schrift
 

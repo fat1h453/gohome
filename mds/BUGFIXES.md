@@ -9,6 +9,15 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## KI-Plan 03 · Renntempo und Rennphysik (01.01.2027)
+
+- Neu: `World/Fernlicht.RaceTrack.cs` (Strecke aus Stützpunkten, daraus Krümmung und Ideallinie) und `World/Fernlicht.RacePhysics.cs` (Fahrer, Reifen, Windschatten, Überholen, Stöße, Fehler, Gummiband, Federung). Regler auf der Seite `Race`.
+- Das Feld fährt nach der Entscheidung zu Ende und danach sichtbar zurück auf die Startplätze, statt zu springen.
+- Im Rennen regelt der Motor des Motorrads am Höchsttempo ab. Vorher verbrauchte Vollgas die Haftung, die in der Kurve fehlte.
+- Bestanden: `FernHolo.RaceCheck` (sechs Rennen in der Arena, dazu eine 1269 m lange Probestrecke) und `FernHolo.ArenaCheck`.
+- `FernHolo.Hub` meldet neun Fehler (Flughafentor, freie Wege). Ohne diese Änderung sind es dieselben neun.
+- Offen: Rennen am Controller und 60 fps auf dem Steam Deck von Hand prüfen.
+
 ## KI-Plan 02 · Sichtweiten in Car City (01.01.2027)
 
 - Ursache des Aufploppens: Mehr als 40 m vor der Stadt zeichnete das Spiel nur die Häuser; die ganze Stadt erschien erst ab 190 m.

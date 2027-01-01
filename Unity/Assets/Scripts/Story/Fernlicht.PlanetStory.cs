@@ -89,7 +89,8 @@ public sealed partial class Fernlicht
     {
         raceCeremony = departure = -1;
         raceState = Heat.Locked;
-        raceGate = raceWait = mudTimer = crashTimer = 0;
+        raceGate = raceWait = mudTimer = 0;
+        fieldReady = fieldRacing = false;
         washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = 0;
         CalmRiders();
         CalmDrone();
