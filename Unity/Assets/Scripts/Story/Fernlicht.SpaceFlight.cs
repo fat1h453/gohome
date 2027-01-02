@@ -13,7 +13,11 @@ public sealed partial class Fernlicht
     float FlightSpace => BotDocked + Max(3, cfg.introClimb); // im Weltraum
     float FlightFight => FlightSpace + Max(2, cfg.introCalm); // der Angriff beginnt
     float FlightDoom => FlightFight + Max(6, cfg.introBattle); // der entscheidende Treffer
-    float FlightDive => FlightBlown + Max(.5f, cfg.introFail) + Max(2, cfg.introFall); // Wiedereintritt, davor Story/Fernlicht.Sacrifice.cs
+    float FlightReveal => FlightBlown + Max(.5f, cfg.introFail);
+    float CriticalTravel => Max(1, cfg.criticalTravel);
+    float CriticalFire => FlightDoom - CriticalTravel;
+    float CriticalProgress(float t) => Smooth01(Sat((t - CriticalFire) / CriticalTravel));
+    float FlightDive => FlightReveal + Max(2, cfg.introFall); // Wiedereintritt, davor Story/Fernlicht.Sacrifice.cs
     float BotGone => FlightDive + Max(3.5f, cfg.introEntry); // der Absturz übernimmt
     float FlightClouds => Lerp(BotDocked, FlightSpace, .6f); // mitten in der Wolkendecke über dem Bahnhof
     float FlightBoom => Lerp(BotDocked, FlightSpace, .8f); // Durchbruch der Schallmauer
@@ -177,11 +181,15 @@ public sealed partial class Fernlicht
         // Bis der Roboter gefeuert hat, hält sich das Flugzeug noch, dann stürzt es
         Ship(FlightSalute, 12, 651.5f, -460, back - .1f, .06f, .24f);
         Ship(FlightBlown, 12.5f, 651, -463, back - .14f, .09f, .2f);
-        float Sink(float k) => Lerp(FlightBlown, FlightDive, k);
-        Ship(Sink(.6f), 11, 655, -470, 2.9f, .34f, .6f);
-        Ship(FlightDive, 8, 654, -480, 2.74f, .56f, .8f);
         var (into, turned) = CrashApproach(FlightLands - .5f);
-        Ship(Lerp(FlightDive, FlightLands - .5f, .5f), Lerp(8, into.x, .5f), into.y + 5, Lerp(-480, into.z, .5f), 2.66f, turned.y, turned.z);
+        void Sink(float t, float fraction, float yaw, float pitch, float bank)
+        {
+            Vector3 at = Vector3.Lerp(new Vector3(12.5f, 651, -463), into, fraction);
+            Ship(t, at.x, at.y, at.z, yaw, pitch, bank);
+        }
+        Sink(FlightReveal, .04f, 2.9f, .34f, .6f);
+        Sink(FlightDive, .52f, 2.74f, .56f, .8f);
+        Sink(Lerp(FlightDive, FlightLands - .5f, .5f), .84f, 2.66f, turned.y, turned.z);
         for (int i = 0; i < 3; i++)
         {
             float t = FlightLands - .5f + .5f * i;
@@ -210,9 +218,9 @@ public sealed partial class Fernlicht
         Eye(Fight(.35f), -8, 6, 15, 1, 2, -8, 60);
         Eye(Fight(.55f), -12, 5, 12, 2, 2, -8, 60);
         Eye(Fight(.75f), 6, 6, 17, 1, 3, -9, 62);
-        Eye(FlightDoom, 11, 5, 14, 1, 2, -6, 60);
+        Eye(FlightDoom, -11, 5, 14, 1, 2, -6, 60);
         // Gruß von vorne, Überladung, dann von hinten über den Roboter zum Mutterschiff, zuletzt der verbrannte Arm
-        Eye(Lerp(FlightDoom, FlightSalute, .55f), -11, 9, 5, 0, 3, 0, 52); // außen herum, sonst flöge sie durch den Roboter
+        Eye(Lerp(FlightDoom, FlightSalute, .45f), -13, 8, 3, 0, 3, 0, 46); // außen herum, sonst flöge sie durch den Roboter
         Eye(FlightSalute, -4.5f, 5.5f, -8, 0, 4.1f, 2, 42);
         Eye(FlightCharge + .6f, -6.5f, 5.5f, -6.5f, 0, 4.1f, 2, 42);
         Eye(Lerp(FlightCharge + .6f, FlightBeam - .25f, .5f), -13, 7, 2, 1, 5, -3, 52);
@@ -220,9 +228,10 @@ public sealed partial class Fernlicht
         Eye(FlightBlown, -10, 7, 14, 5, 10, -24, 62);
         Eye(FlightBlown + .4f * Max(.5f, cfg.introFail), -13, 9, 3, 1, 4, -3, 50);
         Eye(FlightBlown + .8f * Max(.5f, cfg.introFail), -6.5f, 9, -7, 0, 3.2f, 1, 42);
-        Eye(FlightDive, 13, 8, 10, 0, 0, -4, 58);
-        Eye(Lerp(FlightDive, FlightLands, .5f), 16, 4, -3, 0, 0, -1, 58);
-        Eye(FlightLands, 11, -1, -14, 0, .5f, 0, 57);
+        Eye(Lerp(FlightReveal, FlightDive, .26f), -14, 11, 4, 0, 1, -1, 55);
+        Eye(FlightDive, 6, 8, 15, 0, 1, -6, 58);
+        Eye(Lerp(FlightDive, FlightLands, .5f), 4, 11, 15, 0, 0, -4, 60);
+        Eye(FlightLands, 7, 14, 11, 0, .5f, 0, 57);
         Eye(BotGone, 10, -4, -20, 0, .1f, 0, 56);
 
         // Erde und Zielplanet: Richtung, dann (halber Winkel in Grad, Anteil Dunst)
@@ -281,16 +290,22 @@ public sealed partial class Fernlicht
         Vector3 eye = ship + eyeTrack.Point(t, 0),
             look = ship + eyeTrack.Point(t, 3);
         float wide = eyeTrack.At(t, 6);
-        float close=Smooth01(Sat((t-FlightDoom+2.35f)/1.55f))*
-            (1-Smooth01(Sat((t-FlightDoom+.35f)/1.52f)));
-        if (close>0)
+        // Erst die Waffe, dann das Geschoss bis zum Schutzpanzer verfolgen.
+        float shot = Smooth01(Sat((t - CriticalFire + 1.35f) / 1.2f))
+            * (1 - Smooth01(Sat((t - FlightDoom) / Max(.2f, cfg.introHurt))));
+        if (shot > 0 && cfg.introMother > .01f)
         {
-            Matrix4x4 craft=FlightShip(t);
-            ship=Vector3.Lerp(ship,shipTrack.Point(t,0),close);
-            Vector3 back=ShieldPoint(BotOnShip(craft))-(Vector3)craft.GetColumn(3);
-            look=Vector3.Lerp(look,ship+back*.76f,close);
-            eye=Vector3.Lerp(eye,ship+back+new Vector3(6,5,8),close*(mild ? .45f:1f));
-            wide=Lerp(wide,46,close);
+            Matrix4x4 craft = Matrix4x4.TRS(shipTrack.Point(t, 0), Rotation(shipTrack.At(t, 3), shipTrack.At(t, 4), shipTrack.At(t, 5)), Vector3.one);
+            Vector3 shield = ship + (ShieldPoint(BotOnShip(craft)) - (Vector3)craft.GetColumn(3));
+            float progress = CriticalProgress(t);
+            Vector3 mouth = MotherMouth(ship, t);
+            Vector3 bolt = Vector3.Lerp(mouth, shield, progress);
+            eye = Vector3.Lerp(eye, ship + new Vector3(mild ? -10 : -14, 7, 12), shot);
+            // Den Schwenk vor dem Einschlag abbremsen, auch wenn der Schuss nahe kommt.
+            Vector3 follow = Vector3.Slerp((mouth - eye).normalized, (shield - eye).normalized, progress);
+            Vector3 aim = Vector3.Slerp(follow, (bolt - eye).normalized, .32f);
+            look = eye + Vector3.Slerp((look - eye).normalized, aim, shot);
+            wide = Lerp(wide, Lerp(42, 56, progress), shot);
         }
         if (t > FlightLands)
         {
@@ -368,6 +383,13 @@ public sealed partial class Fernlicht
             (i % 3 == 2 ? -1 : 7) + 5 * Scatter(i + 31) + 3 * Sin(1.3f * turn + i),
             -30 + 26 * Cos(turn) // immer vor der Kamera, die hinter dem Flugzeug steht
         );
+        // Die Eskorte gibt die Feuerlinie frei, bevor die Hauptwaffe feuert.
+        if (i >= Kills && cfg.introMother > .01f)
+        {
+            float clear = Smooth01(Sat((b - FightLength + CriticalTravel + 1.8f) / 1.6f));
+            orbit.x = Lerp(orbit.x, side * (36 + 2 * i), clear);
+            orbit.y += clear * (12 + 2 * i);
+        }
         return orbit
             + new Vector3(side * 70 * Jitter(i + 2), 40 + 20 * Scatter(i), -340) * (come * come * come)
             + new Vector3(side * 6, 9, -14) * (leave * leave);
@@ -591,6 +613,8 @@ public sealed partial class Fernlicht
             Sound("sonicBoom", 1.5f * cfg.introBoom);
         if (Passed(FlightFight + .42f * FightLength))
             Sound("alienHorn", 1.1f * loud);
+        if (Passed(CriticalFire) && cfg.introMother > .01f)
+            Sound("alienShot", 1.25f * loud);
         if (Passed(FlightDoom))
             Sound("spaceDoom", 1.5f * loud);
         if (Passed(FlightCharge))
@@ -622,7 +646,7 @@ public sealed partial class Fernlicht
         {
             float first = FoeEnters(i) + 1.5f + .37f * i;
             int bolt = Whole((to - first) / FoeShotGap);
-            if (bolt >= 0 && to < Min(FoeFalls(i), FightLength) && bolt > Whole((from - first) / FoeShotGap))
+            if (bolt >= 0 && to < Min(FoeFalls(i), FightLength - CriticalTravel) && bolt > Whole((from - first) / FoeShotGap))
                 Sound("alienShot", (.3f + .25f * Scatter(i + bolt)) * cfg.introShots);
         }
     }

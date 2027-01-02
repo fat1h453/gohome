@@ -27,7 +27,6 @@ public sealed partial class Fernlicht
     bool bikeWashed,
         barrierBroken,
         bikeJumps, // kann selbst springen, seit dem Champagner
-        bikeBrakeAlt, // Hinterradbremse, sobald A springt (X oder Shift)
         onDeck,
         liftArmed = true;
     float bikeClean, // 0 = schmutzig, gewaschen und Champagner siehe cfg.washClean und cfg.champClean, 1 = makellos
@@ -120,8 +119,6 @@ public sealed partial class Fernlicht
         chaseReach=1;
     }
 
-    /// <summary>Hinterradbremse: A wie früher. Sobald das Motorrad springen kann, springt A und gebremst wird mit X.</summary>
-    bool BikeSlides => bikeJumps ? bikeBrakeAlt : jumpHeld;
 
     /// <summary>Die Figur sitzt gerade fest: Spiegelszene oder Aufzugfahrt.</summary>
     bool BikeBusy => toastTime >= 0 || approachTime > 0 && !bikeWashed || showClock >= 0 || liftClock >= 0 || girlClock >= 0 || DroneHolds;

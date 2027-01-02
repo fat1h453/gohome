@@ -201,7 +201,9 @@ public static partial class FernHolo
                 Debug.Log($"FernHolo: 03 t {i / 90} Bike Weg {(float)Get("bikeRaceWay"):0} quer {(float)Get("bikeOff"):0.0} mit {(float)Get("bikeSpeed"):0.0} m/s, Feld {string.Join(" ", Field().Select(r => $"{(float)Of(r, "total"):0}/{(float)Of(r, "off"):0.0}/{((Vector2)Of(r, "vel")).magnitude:0}"))}");
             Pilot(side, pace, skill, left);
             log.waited = Mathf.Max(log.waited, log.phase != null ? (float)Get("raceWait") : 0);
-            Measure(log, last, still, true, 1f / 90);
+            // In der Luft greifen die zweidimensionalen Banden und Reifen nicht.
+            if (Phase != "Lost")
+                Measure(log, last, still, true, 1f / 90);
             each?.Invoke(i / 90f);
             if (log.phase != null && (Phase == "Countdown" || !(bool)Get("fieldRacing") && Field().All(r => (bool)Of(r, "parked"))))
             {
@@ -252,7 +254,8 @@ public static partial class FernHolo
             bool flushed = false;
             float slowest = 99, fastest = 0;
             ((Camera)Get("viewCamera")).farClipPlane = (float)Prop("FarPlane");
-            RaceLog good = RunRace(0, 30, .85f, t =>
+            // Der schnelle Fahrer nutzt auch auf den Geraden das eingestellte Motorradtempo.
+            RaceLog good = RunRace(0, (float)Of(cfg, "raceBike"), .85f, t =>
             {
                 if (t > 8 && Phase == "Racing")
                     foreach (object r in Field())
@@ -302,6 +305,7 @@ public static partial class FernHolo
 
             // Regler im laufenden Rennen
             Put(cfg, "raceReturn", 180f);
+            float normalPace = (float)Of(cfg, "racePace"), normalBike = (float)Of(cfg, "raceBike");
             float before = 0, after = 0, half = 0, bikeBefore = 0, bikeAfter = 0;
             RunRace(-1, 99, .9f, t =>
             {
@@ -319,8 +323,8 @@ public static partial class FernHolo
                 if (Mathf.Abs(t - 16) < .004f)
                 {
                     half = Pace();
-                    Put(cfg, "racePace", 24f);
-                    Put(cfg, "raceBike", 25f);
+                    Put(cfg, "racePace", normalPace);
+                    Put(cfg, "raceBike", normalBike);
                     Put(cfg, "raceTempo", 1f);
                 }
             });

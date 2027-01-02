@@ -49,8 +49,10 @@ change is untested.
 
 Newest, not yet run in Unity: the Inuit is a penguin in the usual clothes and
 waddles, the beak moves while talking. The motorbike has real weight, grip, suspension and
-ballistic jumps: RT or W throttle, LT or S brake, left stick or A and D lean,
-A or Space rear brake. The knight planet has gentle hills. The character screen
+ballistic jumps: RT or W throttle, LT or S brake, left stick or A and D lean.
+Hold a sharp turn at speed to drift. Once unlocked, jump with A or Space.
+After a loss, magnet robots return everyone to the grid for a new countdown.
+After winning, jump the barrier back into town. The knight planet has gentle hills. The character screen
 uses pictures, offers five beard types and lets you pick any colour from a colour
 wheel; the robot mixes it from red, green and blue. The lever on the robot's
 shoulder starts the expedition. A rooster crows at dawn in every biome. Tuning

@@ -866,7 +866,6 @@ public sealed partial class Fernlicht : MonoBehaviour
                 );
             ReadWeaponSwitch();
             jumpHeld = Held(KeyCode.Space) + Held(PadA) > 0;
-            bikeBrakeAlt = Held(KeyCode.LeftShift) + Held(PadX) > 0;
             bool leap = Down(KeyCode.Space) || Down(InYard && OnBikeSeat && bikeJumps && cfg.bikeJumpPad >= .5f ? PadRightBumper : PadA) || mobileJump;
             StepToggles(
                 Held(KeyCode.LeftShift) + Held(KeyCode.RightShift) + Held(PadLeftBumper) > 0

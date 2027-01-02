@@ -12,6 +12,7 @@ public sealed partial class Fernlicht
         public float gazeMirror = 16; // m, so nah wird ein Spiegel angesehen
         public float gazeBack = .8f; // s bis zur Rückkehr nach dem letzten Stickausschlag
         public float gazeAsideMost = 3; // s, längste Dauer des Blicks am Rucksack vorbei
+        public float prideVAngle = 38;
         public float prideDirtyLid = -34; // Lidstellung schmutzig (Grad, mehr = weiter zu)
         public float prideCheerLid = -12; // gewaschen
         public float prideChampagneLid = -2; // nach dem Champagner
@@ -111,7 +112,7 @@ public sealed partial class Fernlicht
         return p < a ? Lerp(dirty, washed, Max(0, p) / a) : p < b ? Lerp(washed, champagne, (p - a) / (b - a)) : Lerp(champagne, spotless, Sat((p - b) / (1 - b)));
     }
 
-    float PrideLid() => champion ? cfg.prideCleanLid+8 : CleanScale(bikePride, cfg.prideDirtyLid, cfg.prideCheerLid, cfg.prideChampagneLid, cfg.prideCleanLid);
+    float PrideLid() => champion ? cfg.prideCleanLid+8 : CleanScale(photoPending ? bikeClean : bikePride, cfg.prideDirtyLid, cfg.prideCheerLid, cfg.prideChampagneLid, cfg.prideCleanLid);
 
     /// <summary>So viel vom Schmutz ist noch da, 1 = alles.</summary>
     float DirtLeft => CleanScale(dirtClean < 0 ? bikeClean : dirtClean, 1, cfg.washDirt, cfg.champDirt, 0);
@@ -121,6 +122,7 @@ public sealed partial class Fernlicht
     System.Collections.Generic.IEnumerable<Tool> RideGazeTools()
     {
         const string page = "Ride Gaze";
+        yield return Cfg(page, nameof(Tuning.prideVAngle), "V-shaped brow when spotless", "deg", 0, 60);
         yield return Cfg(page, nameof(Tuning.gazeSpeed), "Gaze turns", "°/s", 30, 720);
         yield return Cfg(page, nameof(Tuning.gazeHead), "Largest head angle", "°", 0, 110);
         yield return Cfg(page, nameof(Tuning.gazeMirror), "Looks into mirrors within", "m", 0, 40);

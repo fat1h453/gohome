@@ -51,6 +51,7 @@ public sealed partial class Fernlicht
         public float introCalm = 12;
         public float introBattle = 20;
         public float introFall = 3.5f;
+        public float criticalTravel = 1.45f, corePower = 1, remnantHeat = .28f;
         public float introHurt = 1.1f;
         public float introSalute = 1.8f;
         public float introCharge = 2;
@@ -168,6 +169,9 @@ public sealed partial class Fernlicht
         yield return Cfg(battle, nameof(Tuning.introMother), "Mothership size, 0 = none", "x", 0, 2);
         yield return Cfg(battle, nameof(Tuning.introBlast), "Explosion size", "x", 0, 2.5f);
         yield return Cfg(battle, nameof(Tuning.introFire), "Fire and smoke on the plane", "x", 0, 2);
+        yield return Cfg(battle, nameof(Tuning.criticalTravel), "Follow critical shot", "s", 1, 2);
+        yield return Cfg(battle, nameof(Tuning.corePower), "Energy transfer", "x", 0, 2);
+        yield return Cfg(battle, nameof(Tuning.remnantHeat), "Wreck residual heat", "x", 0, 1);
         yield return Cfg(battle, nameof(Tuning.introHurt), "Robot reels after the final hit", "s", .2f, 4);
         yield return Cfg(battle, nameof(Tuning.introSalute), "Robot salutes", "s", .8f, 5);
         yield return Cfg(battle, nameof(Tuning.introCharge), "Arm overloads", "s", .8f, 6);

@@ -247,7 +247,7 @@ public sealed partial class Fernlicht
                 continue;
             kidSayWait = cfg.kidSayEvery;
             snobWait = Max(snobWait, 4); // nicht gleich der nächste Spruch
-            string line = Txt("kid." + kidLine++ % 4 + (bikeWashed ? "c" : ""));
+            string line = champion ? Txt("kid.hero") : Txt("kid." + kidLine++ % 4 + (bikeWashed ? "c" : ""));
             if (!Blank(line))
                 Feedback(line, 3, true);
             e.kidTalks = clock + 1.2f;

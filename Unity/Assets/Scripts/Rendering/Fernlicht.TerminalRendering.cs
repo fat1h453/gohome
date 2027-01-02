@@ -208,8 +208,21 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Gehäuse mit der Bruchstelle und den losen Kabeln, ohne Licht.</summary>
+    float WreckHeat => state == StateCrash
+        ? Lerp(1, cfg.remnantHeat, Smooth01(Sat((sceneTime - BotImpact) / Max(.1f, cfg.botHeadTime))))
+        : cfg.remnantHeat;
+
+    void DrawHeadHeat(Matrix4x4 pose, float heat)
+    {
+        if (heat <= 0 || cfg.introOverload <= 0) return;
+        for (int i = 0; i < terminalCables.Length; i++)
+            DrawGlow(pose.MultiplyPoint3x4(terminalCables[i].at), .64f * pose.lossyScale.x,
+                .85f * heat * cfg.introOverload, new Color(1, .32f, .06f));
+    }
+
     void DrawTerminalBody(Matrix4x4 pose)
     {
+        DrawHeadHeat(pose, WreckHeat);
         parent = pose;
         Put("termFrame", 0, 0, 0, 0, 0, 0, 1, 1, 1, true);
         for (int i = 0; i < terminalCables.Length; i++)

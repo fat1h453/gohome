@@ -15,14 +15,17 @@ public sealed partial class Fernlicht
 {
     partial class Tuning
     {
+        public float racePower = 1.55f, raceTraction = 1.36f, raceFov = 12;
+        public float raceEngine = 1.55f, raceExhaust = .65f, raceMusic = 1.65f;
+        public float magnetTime = 6, magnetHeight = 7, magnetVolume = .85f, awardBurst = 1;
         public float raceTempo = 1f; // Faktor auf das ganze Rennen
-        public float raceBike = 25f; // m/s
-        public float raceBikeTurn = 1.25f; // Kurventempo des Motorrads
-        public float racePace = 24f; // m/s, Teilnehmer
+        public float raceBike = 36f; // m/s
+        public float raceBikeTurn = 1.55f; // Kurventempo des Motorrads
+        public float racePace = 31f; // m/s, Teilnehmer
         public float rivalPace1, rivalPace2, rivalPace3, rivalPace4, rivalPace5; // 0 = racePace, Startplatz 1 bis 5
-        public float raceAccel = 8f; // m/s²
-        public float raceBrake = 11f; // m/s²
-        public float raceGrip = 1.2f; // g
+        public float raceAccel = 13f; // m/s²
+        public float raceBrake = 16f; // m/s²
+        public float raceGrip = 1.4f; // g
         public float raceDrift = 12f; // Grad
         public float raceDraft = .08f; // Anteil am Höchsttempo
         public float raceAggro = .5f;
@@ -41,6 +44,16 @@ public sealed partial class Fernlicht
     IEnumerable<Tool> RaceTools()
     {
         const string page = "Race";
+        yield return Cfg(page, nameof(Tuning.racePower), "Bike engine power", "x", .5f, 3);
+        yield return Cfg(page, nameof(Tuning.raceTraction), "Bike traction", "x", .5f, 2);
+        yield return Cfg(page, nameof(Tuning.raceFov), "High speed FOV boost", "deg", 0, 25);
+        yield return Cfg(page, nameof(Tuning.raceEngine), "Bike engine volume", "x", 0, 3);
+        yield return Cfg(page, nameof(Tuning.raceExhaust), "Rival exhaust volume", "", 0, 1);
+        yield return Cfg(page, nameof(Tuning.raceMusic), "Arena music", "x", 0, 3);
+        yield return Cfg(page, nameof(Tuning.magnetTime), "Magnetic return time", "s", 3, 14);
+        yield return Cfg(page, nameof(Tuning.magnetHeight), "Magnetic lift height", "m", 3, 16);
+        yield return Cfg(page, nameof(Tuning.magnetVolume), "Magnet volume", "", 0, 1);
+        yield return Cfg(page, nameof(Tuning.awardBurst), "Podium celebration", "x", 0, 2);
         yield return Cfg(page, nameof(Tuning.raceTempo), "Race tempo, everyone", "x", .4f, 2);
         yield return Cfg(page, nameof(Tuning.raceBike), "Bike top speed", "m/s", 5, 45);
         yield return Cfg(page, nameof(Tuning.raceBikeTurn), "Bike cornering", "x", .7f, 2);
@@ -85,6 +98,7 @@ public sealed partial class Fernlicht
     /// <summary>Ein Teilnehmer. Ort und Tempo in Metern wie in RaceTrack, Winkel in rad.</summary>
     sealed class Racer
     {
+        public float backfire = -10;
         public string model;
         public Vector2 at,
             vel,
@@ -559,6 +573,14 @@ public sealed partial class Fernlicht
         }
         r.yawRate = Mathf.Clamp(r.yawRate, -5, 5);
         r.yaw = Mathf.Repeat(r.yaw + r.yawRate * dt, 2 * Mathf.PI);
+        // Beim Hochschalten eine kurze Fehlzuendung am jeweiligen Auspuff.
+        float interval = Max(1, RivalPace(self) * RaceTempo / 5);
+        if (chase && pull > 0 && clock - r.backfire > 1.4f &&
+            Mathf.FloorToInt(v / interval) < Mathf.FloorToInt(r.vel.magnitude / interval))
+        {
+            r.backfire = clock;
+            RaceSound(r, "cityBang", cfg.bangVolume * cfg.raceExhaust);
+        }
         r.at += r.vel * dt;
         float wheels = Mathf.Atan(2.55f * cfg.vehicleScale * curveWish) - r.slip; // im Drift gegengelenkt
         r.steer = Lerp(r.steer, r.back > 0 ? -20 * Mathf.Sign(curveWish) : Mathf.Clamp(wheels * Mathf.Rad2Deg, -32, 32), Ease(12, dt));
@@ -888,13 +910,19 @@ public sealed partial class Fernlicht
         {
             Racer r = racers[i];
             Vector3 at = floor + CitySpot(r.at.x / CityScale, r.at.y / CityScale, RoadRise);
+            if (raceState == Heat.Lost)
+            {
+                at.y += ReturnLift(i);
+                DrawMarshal(at, i);
+            }
             float turn = r.Body * Mathf.Rad2Deg;
             RoadMotion m = VehicleBox(r.model, 8510 + i, at, Quaternion.Euler(0, turn, 0), cfg.vehicleScale);
             m.sprung = true;
             (m.steer, m.nose, m.lean, m.sag) = (r.steer, r.dip, r.lean, r.sag);
             // Im Rennen zählt die Straße, sonst mustern sie das Motorrad
             Vector3 look = fieldRacing && !Staged ? at + Quaternion.Euler(0, turn + r.steer, 0) * new Vector3(0, .8f, 14) : floor + bikeAt;
-            DrawLiveCar(r.model, at, turn, 1, 8510 + i, look);
+            Matrix4x4 body = DrawLiveCar(r.model, at, turn, 1, 8510 + i, look);
+            if (fieldRacing && !Staged) ExhaustAt(body, r.model, clock - r.backfire);
             if (r.sagRate == 0 || !Circuit.Dirty(r.way, r.off) || r.vel.sqrMagnitude < 9 || mild)
                 continue;
             for (int k = 0; k < 6; k++) // Schlamm spritzt hinter den Rädern hoch

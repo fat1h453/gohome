@@ -12,6 +12,7 @@ public sealed partial class Fernlicht
         public float bikeCameraFollow = 3.5f; // so schnell schwenkt sie der Fahrtrichtung nach (1/s)
         public float bikeCameraBlend = .9f; // Übergang beim Auf- und Absteigen (s)
         public float bikeLookFree = 1; // 1 = Umsehen mit Stick und Maus, danach schwenkt sie zurück
+        public float motorShake = 1;
         public float driveShake = 1; // Wackeln beim Fahren
         public float driveShakeRate = 23; // rad/s
         public float driveShakePace = 1.5f; // so stark hängt es am Tempo
@@ -26,6 +27,7 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.bikeCameraFollow), "Chase camera swings after the bike", "1/s", .5f, 15);
         yield return Cfg(page, nameof(Tuning.bikeCameraBlend), "Camera change takes", "s", 0, 3);
         yield return Cfg(page, nameof(Tuning.bikeLookFree), "Look around with stick and mouse", "", 0, 1, whole: true);
+        yield return Cfg(page, nameof(Tuning.motorShake), "Engine vibration near the bike", "x", 0, 4);
         yield return Cfg(page, nameof(Tuning.driveShake), "Camera shake while driving", "x", 0, 4);
         yield return Cfg(page, nameof(Tuning.driveShakeRate), "Driving shake frequency", "rad/s", 5, 80);
         yield return Cfg(page, nameof(Tuning.driveShakePace), "Driving shake grows with speed", "", .2f, 4);
@@ -34,10 +36,19 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Die Verfolgerkamera zittert mit dem Tempo und kräftiger, wenn das Motorrad wegen Schäden rüttelt.</summary>
+    void MotorShake(float weight)
+    {
+        float pulse = cfg.motorShake * weight * BikePulse;
+        cy += .026f * pulse;
+        pan += .004f * pulse;
+        roll += .006f * pulse;
+    }
+
     void BikeCameraShake()
     {
         if (mild || !OnBikeSeat || showClock >= 0 || girlClock >= 0)
             return;
+        MotorShake(bikeAir ? .25f : 1);
         float pace = bikeAir ? 0 : Sat(Abs(bikeSpeed) / Max(5, cfg.highwayPace)),
             fault = cfg.faultShake * Sat(bikeWobble + bikeShake),
             drive = cfg.driveShake * Mathf.Pow(pace, cfg.driveShakePace),

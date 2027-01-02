@@ -11,6 +11,10 @@ beschreibung: Regler, Schaltflächen, Texte
 
 [Bedienung](#bedienung) · [Suche](#suche) · [Fußzeile](#fußzeile) · [Seiten](#seiten) · [Tierarten](#tierarten) · [Texte](#texte)
 
+## Ergänzung zum K-Planeten vom 02.01.2027
+
+Unter **Arena** steht der gemeinsame Publikumspegel „Crowd, overall volume“ auf 1. Unter **Victory** bestimmt „Cheering radius“ die Entfernung, bis zu der die Augen dem Sieger auch zwischen den Jubelrufen folgen. Die Texte „kid.hero“ und „race.retry“ lassen sich auf den Textseiten ändern. Die neuen Regler stehen unten bei den jeweiligen Seiten.
+
 ## Bedienung
 
 Das Menü hält das Spiel an. Beim Schließen werden geänderte Werte gespeichert. Den Spielfortschritt speichert nur der Knopf am Terminal neben dem Wrack.
@@ -802,7 +806,10 @@ Fahrphysik von Motorrad und Kamera, für Rampe und Highway. Aufbau: `Story/Fernl
 | Centre of mass height | Höhe des Schwerpunkts, bestimmt Gewichtsverlagerung und Wheelie | 0,1 bis 1 m | 0,5 |
 | Steering curve | Kennlinie des Sticks, höher = feiner um die Mitte | 0,5 bis 3 | 1,4 |
 | Turns away from the road at most | Größter Winkel zur Fahrbahn | 10 bis 60° | 35 |
-| Rear brake | Bremswirkung der Hinterradbremse | 0 bis 10 m/s² | 3 |
+| Drift steering threshold | Mindestlenkeinschlag | 0,1 bis 0,95 | 0,48 |
+| Full lock before drift | Haltedauer bei vollem Lenkeinschlag | 0 bis 2 s | 0,48 |
+| Minimum drift speed | Mindesttempo | 3 bis 25 m/s | 7 |
+| Drift drag | Tempoverlust beim Driften | 0 bis 10 m/s² | 1,4 |
 | Grip while sliding | Restliche Haftung beim Rutschen | 0,2 bis 1 x | 0,8 |
 | Tail slides out | So weit bricht das Heck aus | 0 bis 60° | 26 |
 | Slide tightens the turn | So viel enger wird die Kurve im Drift | 0,5 bis 3 x | 1,5 |
@@ -3275,6 +3282,9 @@ Angriff der Außerirdischen und Gegenwehr des Roboters.
 | Mothership size, 0 = none | Größe des Mutterschiffs, 0 = keins | 0 bis 2 x | 1 |
 | Explosion size | Größe der Explosionen | 0 bis 2,5 x | 1 |
 | Fire and smoke on the plane | Feuer und Rauch am Flugzeug | 0 bis 2 x | 1 |
+| Follow critical shot | Flugzeit des Schusses vom Mutterschiff | 1 bis 2 s | 1,45 |
+| Energy transfer | Stärke des Energieflusses zur Kanone | 0 bis 2 | 1 |
+| Wreck residual heat | Restglut an Kopf und Arm | 0 bis 1 | 0,28 |
 | Robot reels after the final hit | Zeit zwischen Treffer und Gruß | 0,2 bis 4 s | 1,1 |
 | Robot salutes | Dauer des Grußes an die Figur in seinem Bauch | 0,8 bis 5 s | 1,8 |
 | Arm overloads | Dauer der Überladung: Glühen, Risse, Funken, Mündung | 0,8 bis 6 s | 2 |
@@ -3839,8 +3849,8 @@ Oben wählt man eine Gruppe. Enter fügt einen Zeilenumbruch ein. Platzhalter wi
 
 | Schlüssel | Vorgabe |
 |---|---|
-| `bike.washedPad` | RT throttle · LT brake · A jump · X rear brake |
-| `bike.washedKeys` | W throttle · S brake · Space jump · Shift rear brake |
+| `bike.washedPad` | RT throttle · LT brake · A jump · hold a turn to drift |
+| `bike.washedKeys` | W throttle · S brake · Space jump · hold a turn to drift |
 | `bike.thanks1` | Is that... me? So clean... |
 | `bike.thanks2` | I have not shone like this in years! |
 | `bike.thanks3` | Thank you. Thank you, forever! Now I can jump. Press A! |
@@ -4937,8 +4947,8 @@ Die Spalte **Schlüssel** hilft bei der Suche im Menü. ⏎ steht für einen Zei
 | Clock: always day | Uhr: immer Tag | `time.fixedDay` | DAY |
 | Clock: always night | Uhr: immer Nacht | `time.fixedNight` | NIGHT |
 | Clock: stopped | Uhr: angehalten | `time.fixed` | fixed |
-| Motorbike: controls (controller) | Motorrad: Steuerung am Controller | `bike.helpPad` | RT throttle · LT brake · left stick leans · A rear brake |
-| Motorbike: controls (keyboard) | Motorrad: Steuerung mit der Tastatur | `bike.helpKeys` | W throttle · S brake · A and D lean · Space rear brake |
+| Motorbike: controls (controller) | Motorrad: Steuerung am Controller | `bike.helpPad` | RT throttle · LT brake · left stick leans · hold a turn to drift |
+| Motorbike: controls (keyboard) | Motorrad: Steuerung mit der Tastatur | `bike.helpKeys` | W throttle · S brake · A and D lean · hold a turn to drift |
 
 ### Texts · V-tistics
 
@@ -5527,7 +5537,7 @@ Unter **P → Sky Party → Use large club deck** vor der Aufzugfahrt wählen. 0
 
 ## Arena
 
-Vom Hub nach links, über die Barriere springen und geradeaus durch den Eingang in die mintfarbene Box fahren, ohne zu wenden. Nach dem Signal im Uhrzeigersinn fahren, eine Runde ist 1,2 km lang. Innen durch den Schlamm ist der Weg kürzer. Nach dem Rennen fahren alle eine Runde weiter bis auf ihre Startplätze. Steht das Feld dort, startet das Halten in der Box das nächste Rennen. P → Arena regelt Größe, Besucher, Start, Zahl der Gegner, Runden, Schlamm, Licht und Ton, P → Race Tempo und Fahrverhalten.
+Vom Hub nach links, über die Barriere springen und geradeaus durch den Eingang in die mintfarbene Box fahren, ohne zu wenden. Nach dem Signal im Uhrzeigersinn fahren, eine Runde ist 1,2 km lang. Innen durch den Schlamm ist der Weg kürzer. Nach einer Niederlage heben Magnetroboter das Feld zurück in die Startboxen. Der Countdown startet automatisch. Nach der Ehrung kann Spike über die Schranke zurück in die Stadt springen. P → Arena regelt Größe, Besucher, Start, Zahl der Gegner, Runden, Schlamm, Licht und Ton, P → Race Tempo und Fahrverhalten.
 
 Streckenplan: `py -3 Tools/arena_track.py` schreibt `Resources/ArenaTrack.txt`, daraus lesen Physik, Besucherplätze und `Blender/build_arena_world.py`. Kleinteile der Ehrung kommen weiter aus `node Tools/build_arena.js`.
 
@@ -5574,9 +5584,9 @@ Reduzierte Bewegung: kein Hüpfen, kein Schwenken, ruhige Drohnen, weniger und l
 | Host subtitles (on/off) | 0 / 1 | 0 | Blendet den Text unten ein. Ab Werk aus, weil im Spiel Bilder statt Schrift gelten |
 | Confetti | 0 bis 2 x | 1 | Menge, 0 = aus |
 | Fireworks | 0 bis 2 x | 1 | Dichte der Raketen, 0 = aus |
-| Volume: murmur | 0 bis 1 | 0,35 | Raunen |
+| Volume: murmur | 0 bis 1 | 0,63 | Raunen |
 | Volume: cheering | 0 bis 1 | 0,9 | Jubel |
-| Volume: chants | 0 bis 1 | 0,4 | Sprechchor |
+| Volume: chants | 0 bis 1 | 0,72 | Sprechchor |
 | Volume: horns | 0 bis 1 | 0,45 | Hupkonzert |
 | Volume: snack jingle | 0 bis 1 | 0,45 | Glocke der Verkäufer |
 | Volume: drones | 0 bis 1 | 0,2 | nächste Kameradrohne |
@@ -5626,12 +5636,22 @@ Alle Werte wirken sofort, auch im laufenden Rennen. **Reset page** stellt die Vo
 | Regler | Bereich | Vorgabe | Wirkung |
 |---|---|---|---|
 | Race tempo, everyone | 0,4 bis 2 x | 1 | Gesamtfaktor für Motorrad und Feld, das Kurventempo wächst mit |
-| Bike top speed | 5 bis 45 m/s | 25 | Höchsttempo des Motorrads in der Arena. Außerhalb gilt weiter City top speed |
-| Bike cornering | 0,7 bis 2 x | 1,25 | Kurventempo des Motorrads in der Arena |
-| Rivals top speed | 5 bis 45 m/s | 24 | Höchsttempo der Teilnehmer. In Kurven begrenzt die Haftung |
-| Rivals acceleration | 2 bis 20 m/s² | 8 | Beschleunigung, nimmt zum Höchsttempo hin ab |
-| Rivals braking | 4 bis 25 m/s² | 11 | Bremskraft, bestimmt auch, wie spät sie vor Kurven bremsen |
-| Rivals tyre grip | 0,5 bis 2,5 g | 1,2 | Haftung. Kurventempo = Wurzel aus Haftung mal Radius |
+| Bike engine power | 0,5 bis 3 | 1,55 | Antrieb in der Arena |
+| Bike traction | 0,5 bis 2 | 1,36 | Reifenhaftung |
+| High speed FOV boost | 0 bis 25° | 12 | Zusätzlicher Bildwinkel bei Höchsttempo ohne reduzierte Bewegung |
+| Bike engine volume | 0 bis 3 | 1,55 | Motor des Spielers |
+| Rival exhaust volume | 0 bis 1 | 0,65 | Motoren, Gasstöße und Fehlzündungen |
+| Arena music | 0 bis 3 | 1,65 | Faktor auf die Stadtmusik |
+| Magnetic return time | 3 bis 14 s | 6 | Dauer bis zum Countdown |
+| Magnetic lift height | 3 bis 16 m | 7 | Grundhöhe beim Rücktransport |
+| Magnet volume | 0 bis 1 | 0,85 | Aufnehmen und Absetzen |
+| Podium celebration | 0 bis 2 | 1 | Konfetti, Pokalglanz und zusätzlicher Jubel |
+| Bike top speed | 5 bis 45 m/s | 36 | Höchsttempo des Motorrads in der Arena. Außerhalb gilt weiter City top speed |
+| Bike cornering | 0,7 bis 2 x | 1,55 | Kurventempo des Motorrads in der Arena |
+| Rivals top speed | 5 bis 45 m/s | 31 | Höchsttempo der Teilnehmer. In Kurven begrenzt die Haftung |
+| Rivals acceleration | 2 bis 20 m/s² | 13 | Beschleunigung, nimmt zum Höchsttempo hin ab |
+| Rivals braking | 4 bis 25 m/s² | 16 | Bremskraft, bestimmt auch, wie spät sie vor Kurven bremsen |
+| Rivals tyre grip | 0,5 bis 2,5 g | 1,4 | Haftung. Kurventempo = Wurzel aus Haftung mal Radius |
 | Drift angle | 0 bis 30° | 12 | So weit steht das Heck nahe der Haftgrenze quer, kostet etwas Tempo |
 | Slipstream | 0 bis 0,3 x | 0,08 | Zusätzliches Höchsttempo dicht hinter einem anderen, auch für das Motorrad |
 | Aggression | 0 bis 1 | 0,5 | Abstand, seitliche Lücke und wie früh sie überholen |

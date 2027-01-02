@@ -18,7 +18,7 @@ public sealed partial class Fernlicht
         public float raceHold = 0.35f;
         public float raceBeat = 1f;
         public float raceDirt = 0.12f;
-        public float raceCrowd = 0.7f;
+        public float raceCrowd = 1f;
         public float raceShot = 1f;
         public float raceBeep = 1f;
         public float raceFlare = 2f;
@@ -66,8 +66,90 @@ public sealed partial class Fernlicht
         (a, c) = (free.x, free.y);
     }
 
+    // Die Aufnahmepunkte bleiben fest, auch wenn ein Bild ausgelassen wird.
+    readonly Vector2[] returnFrom = new Vector2[MostRivals + 1];
+    float returnY, returnSpan;
+    float ReturnPart => Sat(1 - raceWait / Max(.01f, returnSpan));
+    float ReturnLift(int i) => (cfg.magnetHeight + i * .85f) * (mild ? .45f : 1)
+        * Smooth01(Sat((ReturnPart - .15f) / .2f)) * Smooth01(Sat((.87f - ReturnPart) / .2f));
+
+    void BeginReturn()
+    {
+        raceState = Heat.Lost;
+        raceWait = returnSpan = Max(3, cfg.magnetTime);
+        returnFrom[MostRivals] = BikeOnTrack;
+        returnY = bikeAt.y;
+        CalmBike();
+        ResetHurdle();
+        bikeSpeed = bikePitch = 0;
+        fieldRacing = false;
+        for (int i = 0; i < racers.Count; i++)
+        {
+            returnFrom[i] = racers[i].at;
+            racers[i].vel = Vector2.zero;
+        }
+    }
+
+    void TickReturn(float dt)
+    {
+        float before = ReturnPart;
+        raceWait = Max(0, raceWait - dt);
+        float k = ReturnPart, travel = Smooth01(Sat((k - .32f) / .38f));
+        if (before < .15f && k >= .15f) BikeSound("magnetClang", cfg.magnetVolume);
+        if (before < .87f && k >= .87f) BikeSound("magClick", cfg.magnetVolume);
+        BikeOnTrack = Vector2.Lerp(returnFrom[MostRivals], Circuit.Spot(BoxPlace.x, BoxPlace.y), travel);
+        bikeAt.y = returnY * (1 - travel) + ReturnLift(MostRivals);
+        bikeTurn = Mathf.MoveTowardsAngle(bikeTurn, Circuit.Heading(BoxPlace.x) * Mathf.Rad2Deg, 120 * dt);
+        for (int i = 0; i < racers.Count; i++)
+        {
+            Racer r = racers[i];
+            Vector2 grid = Circuit.grid[i];
+            r.at = Vector2.Lerp(returnFrom[i], Circuit.Spot(grid.x, grid.y), travel);
+            r.yaw += Mathf.Clamp(Turn(r.yaw, Circuit.Heading(grid.x)), -2 * dt, 2 * dt);
+        }
+        if (raceWait > 0) return;
+        PlaceField();
+        StartCountdown();
+    }
+
+    void DrawMarshal(Vector3 at, int i)
+    {
+        float k = ReturnPart;
+        float reach = Smooth01(Sat(k / .15f)) * Smooth01(Sat((1 - k) / .13f));
+        if (reach <= 0) return;
+        Vector3 pad = at + Vector3.up * ((i == MostRivals ? 2.45f : 2 * cfg.vehicleScale) + (1 - reach) * 6);
+        Quaternion face = Quaternion.Euler(0, i == MostRivals ? bikeTurn + 180 : 90, 0);
+        ExtraPiece("camDrone", pad + Vector3.up * .94f, face, Vector3.one * .86f);
+        ExtraPiece("botHead", pad + Vector3.up * .51f, face, Vector3.one * .48f);
+        ExtraPiece("liftDisc", pad, Quaternion.identity, Vector3.one * .62f);
+        for (int s = -1; s <= 1; s += 2)
+        {
+            Vector3 eye = pad + face * new Vector3(.17f * s, .56f, .08f);
+            ExtraPiece("botEye", eye, face, Vector3.one * .46f);
+            DrawGlow(eye, .38f, reach, Color.cyan);
+        }
+        DrawGlow(pad, 2.4f, reach, Color.cyan);
+    }
+
+    void StartCountdown()
+    {
+        raceState = Heat.Countdown;
+        raceLaps = Whole(cfg.raceRounds);
+        bikeSpeed = bikeSlip = bikeGas = bikeSteerNow = cornerTime = cornerSlide = 0;
+        ArmField();
+        foreach (Racer racer in racers)
+            RaceSound(racer, "cityRev", cfg.revVolume * cfg.raceExhaust);
+        startSignal = 4;
+        raceTime = 0;
+    }
+
     void TickRace(float dt)
     {
+        if (raceState == Heat.Lost)
+        {
+            TickReturn(dt);
+            return;
+        }
         TickHurdle(dt);
         Vector2 v = BikeInCity - new Vector2(GateA, HubC);
         if (raceState == Heat.Racing)
@@ -101,7 +183,7 @@ public sealed partial class Fernlicht
             SendHome(); // abgebrochen
             return;
         }
-        if (raceState == Heat.Lost || raceState == Heat.Won)
+        if (raceState == Heat.Won)
         {
             // Die übrigen Teilnehmer fahren ihr Rennen zu Ende
             if ((raceWait -= dt) <= 0) { raceWait = 0; raceState = Heat.Grid; }
@@ -115,12 +197,7 @@ public sealed partial class Fernlicht
             // Erst wenn das Feld heimgefahren ist, oder nach der eingestellten Wartezeit
             if (raceWait < cfg.raceHold || !FieldParked() && raceWait < cfg.raceReturn) return;
             if (!FieldParked()) PlaceField();
-            raceState = Heat.Countdown;
-            raceLaps = Whole(cfg.raceRounds);
-            bikeSpeed = bikeSlip = bikeGas = bikeSteerNow = 0;
-            ArmField();
-            startSignal = 4;
-            raceTime = 0;
+            StartCountdown();
         }
         raceTime += dt;
         if (Staged)
@@ -148,8 +225,7 @@ public sealed partial class Fernlicht
         foreach (Racer r in racers)
             if (r.done)
             {
-                raceState = Heat.Lost;
-                raceWait = 3;
+                BeginReturn();
                 Remark("race.retry", 4);
                 return;
             }
@@ -396,6 +472,7 @@ public sealed partial class Fernlicht
         TrackPiece("raceBox", floor, BoxPlace.x, BoxPlace.y, ground, Vector3.one * CityScale);
         showFilm = showTaking; // das Feld kommt auch auf den Großbildschirm
         DrawField(floor);
+        if (raceState == Heat.Lost) DrawMarshal(floor + bikeAt, MostRivals);
         showFilm = false;
         foreach (Vector2 slot in Circuit.grid)
             TrackPiece("raceWhite", floor, slot.x + 2.7f * cfg.vehicleScale, slot.y, ground + .01f, new Vector3(2.3f, .04f, .3f) * CityScale);

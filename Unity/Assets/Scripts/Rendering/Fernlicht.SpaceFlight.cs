@@ -305,7 +305,7 @@ public sealed partial class Fernlicht
             SkyBall("earth", way, half, haze, spin, portEarth);
             SkyBall("earthClouds", way, half, haze, spin * Quaternion.Euler(0, .4f * rate * t, 0), portClouds);
         }
-        if (t < FlightSpace - 1) return;
+        if (t < FlightReveal) return;
         // SkyBall projects a sphere onto the sky layer. Only translation changes
         // the sightline. Never clamp the planet to the camera's field of view.
         way = BiomeCenter - viewCamera.transform.position;
@@ -673,7 +673,7 @@ public sealed partial class Fernlicht
         {
             float fired = first + n * gap,
                 k = (b - fired) / BoltFlight;
-            if (k < 0 || k > 2.2f || fired > Min(FoeFalls(i), FightLength))
+            if (k < 0 || k > 2.2f || fired > Min(FoeFalls(i), FightLength - CriticalTravel))
                 continue;
             var (at, turn) = FoePose(i, fired);
             // Knapp daneben, die echten Treffer stehen in HullHits
@@ -703,7 +703,8 @@ public sealed partial class Fernlicht
         FlightPiece("alienRing", at, turn * Quaternion.Euler(0, 0, 26 * b), size);
         // Das Maul lädt sich für den entscheidenden Schuss auf
         Vector3 mouth = at + turn * new Vector3(0, .8f, 21) * size;
-        float charge = Smooth01(Sat((b - FightLength + 3.2f) / 2.6f)) * (1 - Sat((b - FightLength) / .3f));
+        float ignition = b - FightLength + CriticalTravel;
+        float charge = Smooth01(Sat(1 + ignition / 1.6f)) * (1 - Sat(ignition / .3f));
         // Für den zweiten, tödlichen Schuss lädt es erneut, bis der Strahl des Roboters dazwischenfährt
         if (since < 0)
             charge = Max(charge, Smooth01(Sat((b - FightLength - .5f) / Max(.3f, hit - FightLength - .5f))));
@@ -716,7 +717,7 @@ public sealed partial class Fernlicht
         }
         if (since < 0)
             DrawGlow(mouth, (6 + 22 * charge) * size, .45f + .55f * charge, new Color(.75f, 1, .2f));
-        float k = 1 + (b - FightLength) / .7f;
+        float k = CriticalProgress(b + FlightFight);
         if (k > 0 && k < 1)
         {
             DrawBolt(mouth, shield, k, 2.3f);

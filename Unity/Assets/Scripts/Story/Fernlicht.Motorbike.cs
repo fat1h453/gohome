@@ -92,6 +92,7 @@ public sealed partial class Fernlicht
         bikeGas = bikeSteerNow = bikeLean = bikeLeanSpeed = bikeDip = bikeDipSpeed = bikeSag = bikeSagSpeed = 0;
         bikeSlip = bikeSpin = bikeRise = bikePitchSpeed = bikeWobble = bikeRumble = bikeSmokeWait = bikeSquealNext = 0;
         bikeAir = bikeScraping = false;
+        cornerTime = cornerSlide = 0;
         CalmRide();
     }
 
@@ -502,7 +503,6 @@ public sealed partial class Fernlicht
             BikeGasInput(),
             BikeBrakeInput(),
             rudder * (1 - .75f * lined),
-            BikeSlides,
             cfg.bikeSpeed,
             Lerp(2, .8f, lined),
             roams && lined <= 0 ? bikeTurn : home,
@@ -583,7 +583,7 @@ public sealed partial class Fernlicht
         // Die Straße endet am Stadttor, ohne Lenken zieht das Motorrad sanft zur Mitte
         float home = Atan2((cfg.bikeSpotX - bikeAt.x) * cfg.highwayCentre, 14) * Mathf.Rad2Deg;
         Vector3 before = bikeAt;
-        BikeRoll(BikeGasInput(), BikeBrakeInput(), rudder, BikeSlides, cfg.highwayPace, wide, home, .7f, dt);
+        BikeRoll(BikeGasInput(), BikeBrakeInput(), rudder, cfg.highwayPace, wide, home, .7f, dt);
         if (!GateHoldsCreep && !gateBraking)
             bikeSpeed = Max(cfg.highwayCreep, bikeSpeed);
         BikeSeams(dt);
@@ -725,6 +725,8 @@ public sealed partial class Fernlicht
         if (behind > 0 && !mild)
         {
             fov += cfg.bikeCameraZoom * pace * pace;
+            if (OnCourse)
+                fov += cfg.raceFov * Smooth01(Sat((Abs(bikeSpeed) / Max(1, BikeStreetTop) - .36f) / .64f));
             roll = -bikeLean * Mathf.Deg2Rad * cfg.bikeCameraLean;
         }
         BikeCameraShake();

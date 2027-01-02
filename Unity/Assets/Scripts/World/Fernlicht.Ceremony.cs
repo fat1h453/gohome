@@ -58,7 +58,22 @@ public sealed partial class Fernlicht
         float local = t - cfg.awardTime;
 
         CityPiece("vipPodium", floor, a, c, 0, clock * 6);
-        CityPiece("trophy", floor, a + 1.6f, c, .65f, clock * 60, .55f);
+        float salute = Sin(Mathf.PI * Sat(t / Max(.1f, cfg.awardTime)));
+        float trophyY = .65f + (mild ? .45f : 1.65f) * salute;
+        CityPiece("trophy", floor, a + 1.6f, c, trophyY, mild ? 0 : clock * 60, .65f + .35f * salute);
+        if (step == 0 && cfg.awardBurst > 0)
+        {
+            DrawGlow(floor + CitySpot(a + 1.6f, c, trophyY + .65f), 3, salute * cfg.awardBurst, new Color(1, .72f, .22f));
+            int bits = Whole(120 * cfg.showConfetti * cfg.awardBurst * (mild ? .3f : 1));
+            for (int i = 0; i < bits; i++)
+            {
+                float u = Mathf.Repeat(t * (mild ? .18f : .45f) + Scatter(i), 1);
+                Vector3 p = centre + new Vector3((i % 2 == 0 ? 1 : -1) * (4 - 3 * u * Scatter(i + 11)),
+                    .4f + 4 * u * (1 - u) * (3 + 3 * Scatter(i + 31)), 4 * Jitter(i + 23));
+                Matrix4x4 piece = Matrix4x4.TRS(p, Quaternion.Euler(360 * u, i * 57, 180 * u), Vector3.one * salute);
+                if (!StackUp(ConfettiBits[i % 4], piece)) StackUp("confetti", piece);
+            }
+        }
         CityPiece("raceHost", floor, a - 3.6f, c + 2.4f, 0, 125);
         for (int i = 0; i < 3; i++)
         {

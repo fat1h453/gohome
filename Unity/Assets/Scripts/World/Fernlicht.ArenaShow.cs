@@ -28,9 +28,9 @@ public sealed partial class Fernlicht
         public float showSubtitles = 0;
         public float showConfetti = 1;
         public float showFire = 1;
-        public float showBedVolume = .35f;
+        public float showBedVolume = .63f;
         public float showRoarVolume = .9f;
-        public float showChantVolume = .4f;
+        public float showChantVolume = .72f;
         public float showHornVolume = .45f;
         public float showBellVolume = .45f;
         public float showDroneVolume = .2f;
@@ -866,15 +866,26 @@ public sealed partial class Fernlicht
     /// <summary>Einmal je Bild: Raunen, Sprechchor und Drohnen, dazu die Lautstärke der laufenden Geräusche.</summary>
     void MixShow(float dt)
     {
-        bool inside = InRichTown && ShowAlive;
+        bool inside = InYard && ShowAlive;
         showHear = Mathf.MoveTowards(showHear, inside ? Sat((90 - BikeInCity.x + GateA) / 75) : 0, dt);
         foreach (CityVoice voice in showVoices)
             if (voice != null && voice.source.isPlaying)
                 voice.source.volume = Sat(voice.volume * effects * cityHear * showHear);
         float loud = effects * showHear,
             joy = Min(1, showJoy);
+        for (int i = 0; i < MostRivals; i++)
+        {
+            Racer rival = inside && i < racers.Count && fieldRacing ? racers[i] : null;
+            float speed = rival == null ? 0 : rival.vel.magnitude;
+            float rpm = Sat(speed / Max(1, RivalPace(i) * RaceTempo));
+            Vector3 exhaust = rival == null ? bikeAt : CitySpot(rival.at.x / CityScale, rival.at.y / CityScale, RoadRise) + Vector3.up;
+            float rev = Staged ? .5f + .3f * Sin(clock * 5 + i) : Mathf.Repeat(rpm * 4.99f, 1);
+            CityHum(HumRivals + i, "cityEngine", CarFloor + exhaust,
+                rival == null ? 0 : loud * cfg.raceExhaust * (.32f + .45f * rpm + .23f * rev),
+                .72f + .42f * rev + .38f * rpm + .035f * i, 65, dt, 3);
+        }
         CityHum(HumArena, "crowdBed", CarFloor + bikeAt, inside ? cfg.showBedVolume * cfg.raceCrowd * loud * (.7f + .6f * joy) : 0, 1, 50, dt, .6f);
-        CityHum(HumChant, "crowdChant", CarFloor + (inside ? StandAt(bikeWay + 30, -1) : bikeAt), inside && olaLeft > 1 ? cfg.showChantVolume * cfg.raceCrowd * loud * (1 - .5f * joy) : 0, 1, 260, dt, .3f);
+        CityHum(HumChant, "crowdChant", CarFloor + (inside ? StandAt(bikeWay + 30, -1) : bikeAt), inside && (olaLeft > 1 || raceState == Heat.Racing || raceCeremony >= 0) ? cfg.showChantVolume * cfg.raceCrowd * loud * (1 - .5f * joy) : 0, 1, 260, dt, .3f);
         float nearest = float.MaxValue;
         Vector3 at = bikeAt;
         for (int i = 0; inside && i < showDrones.Count; i++)

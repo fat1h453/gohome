@@ -61,7 +61,7 @@ public sealed partial class Fernlicht
         else if (!characterEditorOpen)
             hip = FoldLegs(h, hip);
         // Auf dem Sattel nicht: die Hinkepose überschriebe sonst die Sitzbeine
-        if ((AfterCrash || InCapsule) && !Mounted)
+        if ((AfterCrash || InCapsule) && !Mounted && !(InYard && Airborne(h)))
             hip = LimpLegs(h, hip);
         if (InCapsule)
             foreach (Foot leg in feet)

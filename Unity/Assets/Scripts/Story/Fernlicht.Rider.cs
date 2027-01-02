@@ -26,6 +26,17 @@ public sealed partial class Fernlicht
         FriendHip = .53f, // Hüfte des sitzenden Inuit über friendAt
         ToeLift = .21f; // Knöchel bis Fußspitze, so weit hebt der Zehenstand
 
+    // Identische Phase am Rahmen und an der Kamera, auch beim Anlassen.
+    float BikePulse
+    {
+        get
+        {
+            if (mild) return 0;
+            float idle = bike == Bike.Rusty ? (bikeTry < Max(1.5f, cfg.bikeTry) * .45f ? .35f : 0) : .12f;
+            return (idle + bikeShake + .14f * bikeGas) * Sin(clock * 47);
+        }
+    }
+
     bool Mounted => InYard && OnBikeSeat;
 
     /// <summary>Lage des gezeichneten Motorrads: Ort, Federung, Nicken, Schräglage, Rütteln und Atmen.</summary>
@@ -34,8 +45,7 @@ public sealed partial class Fernlicht
         get
         {
             float size = cfg.vehicleScale,
-                rattle = bike == Bike.Rusty ? (bikeTry < Max(1.5f, cfg.bikeTry) * .45f ? .35f : 0) + bikeShake : .12f,
-                jolt = mild ? 0 : rattle * Sin(clock * 47) * 2.5f,
+                jolt = BikePulse * 2.5f,
                 hit = OnBikeSeat ? 0 : Sat(bikeShake) * .08f,
                 breath = cfg.carBreath * Sin(clock * 2 + 3),
                 pivot = cfg.leanPivot;

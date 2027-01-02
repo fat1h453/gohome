@@ -9,6 +9,18 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## Vergleichsporträts am K-Planeten (02.01.2027)
+
+Die dunkle Rückwand des geladenen Rahmens verdeckte die fertigen Fotos. DrawPrintFrame richtet die Goldkante nach vorne aus und setzt das Bild vor die tatsächliche Modellgrenze. FernHolo.MirrorCheck vergleicht jetzt das Helligkeitsmuster der gerenderten Flächen mit den beiden Originalaufnahmen. Alle elf Vergleiche bestanden, darunter der Kamerabot, beide Galerieporträts und beide Fotos auf jeder der vier Werbeseiten.
+
+## Opferung und K-Planet (02.01.2027)
+
+- FernGear.CheckCapsuleAlone hat 457 Prüfungen bestanden. Beim entscheidenden Schuss prüft FernIntroCheck die Sicht auf Waffe und Geschoss, danach wieder die des Roboters. Der Planet erscheint erst nach dem Systemausfall. Kopf und rechter Arm lösen sich aus der letzten Pose vor dem Aufprall.
+- FernHolo.ArenaCheck hat die Einfahrt, den Rücksprung zur Stadt nach der Ehrung, das automatische Aufstellen nach einer Niederlage und den lenkabhängigen Drift geprüft.
+- FernHolo.YardAndReturnCheck hat beim Sprung aus dem Stand die Bewegung beider Knie geprüft. Das Motorrad wurde angehoben und der Countdown neu gestartet. Lady, Kind und Sportwagen richteten den Blick auf Spike.
+- FernHolo.RaceCheck hat mit dem konfigurierten Motorradtempo statt der früheren Testgrenze von 30 m/s bestanden. Der schnelle Fahrer gewann in 92,0 s. Der langsame verlor nach 104,2 s und kam nach 6 s wieder an den Start. Während des magnetischen Transports gilt die Kollisionsmessung am Boden nicht.
+- Offen bleiben der Höreindruck und der Test auf dem Steam Deck. Bei voller Tribüne meldete der Editor 24,30 ms für die Zeichenaufrufe im Feld.
+
 ## Merge GitHub 9221a31 mit dem lokalen Stand (02.01.2027)
 
 - 01 bis 08 in der GitHub-Fassung. Übernommen vom lokalen Stand: 09 bis 13, fünf Gegnertempos, Sitzhöhenregler, Rücksprung nach dem Sieg und Replay pickup. Die lokale Fassung von 01 bis 08 liegt im Branch `sicherung/vor-merge-2027-01-02`.

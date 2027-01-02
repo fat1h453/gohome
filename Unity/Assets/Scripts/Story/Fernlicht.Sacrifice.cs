@@ -92,12 +92,17 @@ public sealed partial class Fernlicht
             p.cracks = Sat(charge * 1.4f - .25f);
             p.headTilt = Lerp(p.headTilt, -.3f, aim);
             // Die linke Hand stützt den Oberarm
-            p.left = Vector3.Lerp(p.left, BotLying().left, aim);
+            p.left = Vector3.Lerp(p.left, new Vector3(-.72f, 1.25f + BotRise, 1.42f), aim);
+            float drain = Sat((t - FlightBeam) / (FlightBlown - FlightBeam));
+            p.fear = charge > .62f;
+            p.blink = Max(p.blink, drain * drain);
+            p.burnt = drain > .58f;
         }
         // Ausfall: Alles sackt zusammen
         float fail = Smooth01(Sat((t - FlightBlown) / Max(.3f, cfg.introFail)));
         if (t >= FlightBlown)
         {
+            p.out_ = true;
             p.burnt = true;
             p.cannon = false;
         }
@@ -118,7 +123,8 @@ public sealed partial class Fernlicht
         p.headTurn = Lerp(p.headTurn, .45f, k);
         p.leg *= 1 - k;
         p.fear = false;
-        p.out_ = k > .35f;
+        p.out_ = true;
+        p.blink = 0;
     }
 
     int shineCoat = -1;
@@ -136,9 +142,9 @@ public sealed partial class Fernlicht
     static readonly Vector3[] ForeEmbers = { new Vector3(.7f, -.22f, .18f), new Vector3(.27f, -.23f, -.19f), new Vector3(.9f, .23f, -.11f) },
         UpperEmbers = { new Vector3(-.46f, .17f, .21f), new Vector3(-.95f, -.23f, -.26f) };
 
-    void DrawArmEmbers(Matrix4x4 above, Matrix4x4 below)
+    void DrawArmEmbers(Matrix4x4 above, Matrix4x4 below, float heat = 1)
     {
-        float strength = cfg.introOverload;
+        float strength = cfg.introOverload * heat;
         if (strength <= 0)
             return;
         for (int i = 0; i < ForeEmbers.Length + UpperEmbers.Length; i++)
@@ -167,13 +173,41 @@ public sealed partial class Fernlicht
     /// <summary>Glühen, Funken, Risse und der Kanonenstrahl.</summary>
     void DrawSacrifice(Vector3 ship, Matrix4x4 root, float t)
     {
-        if (t < FlightCharge || t > FlightDive)
+        if (t < FlightDoom || t > FlightBlown + BeamRest)
             return;
         var (wrist, way, muzzle) = BeamArm(root, ship, t);
         var shoulder = new Vector3(BotShoulder.x, BotShoulder.y * BotStretch, 0);
         float charge = Sat((t - FlightCharge) / (FlightBeam - FlightCharge)),
             over = cfg.introOverload,
             flick = mild || !flashes ? 1 : 1 + .25f * Sin(t * 47);
+        // Die gruenen Ladungen wandern vom Einschlag um die Kapsel.
+        // Eigene blaue Reserven laufen aus beiden Seiten zum selben Kern.
+        float capture = Smooth01(Sat((t - FlightDoom) / (FlightSalute - FlightDoom)));
+        float release = Smooth01(Sat((charge - .28f) / .72f));
+        float power = cfg.corePower * (1 - Sat((t - FlightBeam) / .45f));
+        if (power > 0)
+        {
+            Vector3 core = root.MultiplyPoint3x4(new Vector3(0, BotMiddle * BotStretch, 1.48f));
+            Color alien = new Color(.7f, 1, .2f), own = new Color(.22f, .8f, 1);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    float u = Sat(capture * 1.4f - i * .08f);
+                    Vector3 arc = Vector3.Lerp(ShieldPoint(root), core, u)
+                        + root.MultiplyVector(Vector3.right * (side * 1.65f * Sin(u * Mathf.PI)));
+                    if (u < 1) DrawGlow(arc, 1.1f, .68f * power, alien);
+                    float v = Sat(charge * 2 - i * .14f);
+                    Vector3 cell = root.MultiplyPoint3x4(new Vector3(side * 1.36f, .22f, .85f));
+                    if (v > 0 && v < 1) DrawGlow(Vector3.Lerp(cell, core, v), .85f, power, own);
+                    float w = Sat(release * 1.5f - i * .1f);
+                    if (w > 0 && w < 1)
+                        DrawGlow(Vector3.Lerp(core, muzzle, w), 1.1f, power, side < 0 ? alien : own);
+                }
+            }
+            DrawGlow(core, 2.8f * (1 + charge), capture * (1 - release) * power, Color.Lerp(alien, own, charge));
+        }
+        if (t < FlightCharge) return;
         if (t < FlightBlown)
         {
             // Der Arm glüht und sprüht Funken

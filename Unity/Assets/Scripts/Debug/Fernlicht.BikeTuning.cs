@@ -68,7 +68,8 @@ public sealed partial class Fernlicht
         public float bikeMassHigh = .5f; // Höhe des Schwerpunkts, bestimmt die Gewichtsverlagerung (m)
         public float bikeSteerCurve = 1.4f; // kleine Ausschläge des Sticks wirken feiner
         public float bikeTurnMost = 35; // größter Winkel zur Strecke (Grad)
-        public float bikeSlideBrake = 3; // Hinterradbremse (m/s²)
+        public float slideInput = .48f, slideDelay = .48f, bikeSlideMinimum = 7;
+        public float bikeSlideBrake = 1.4f; // Hinterradbremse (m/s²)
         public float bikeSlideGrip = .8f; // Haftung beim Rutschen
         public float bikeSlideAngle = 26; // so weit bricht das Heck aus (Grad)
         public float bikeSlideTurn = 1.5f; // engere Kurve beim Rutschen
@@ -162,7 +163,10 @@ public sealed partial class Fernlicht
         yield return Cfg(Physics, nameof(Tuning.bikeMassHigh), "Centre of mass height", "m", .1f, 1);
         yield return Cfg(Physics, nameof(Tuning.bikeSteerCurve), "Steering curve", "", .5f, 3);
         yield return Cfg(Physics, nameof(Tuning.bikeTurnMost), "Turns away from the road at most", "°", 10, 60);
-        yield return Cfg(Physics, nameof(Tuning.bikeSlideBrake), "Rear brake", "m/s²", 0, 10);
+        yield return Cfg(Physics, nameof(Tuning.slideInput), "Drift steering threshold", "", .1f, .95f);
+        yield return Cfg(Physics, nameof(Tuning.slideDelay), "Full lock before drift", "s", 0, 2);
+        yield return Cfg(Physics, nameof(Tuning.bikeSlideMinimum), "Minimum drift speed", "m/s", 3, 25);
+        yield return Cfg(Physics, nameof(Tuning.bikeSlideBrake), "Drift drag", "m/s²", 0, 10);
         yield return Cfg(Physics, nameof(Tuning.bikeSlideGrip), "Grip while sliding", "x", .2f, 1);
         yield return Cfg(Physics, nameof(Tuning.bikeSlideAngle), "Tail slides out", "°", 0, 60);
         yield return Cfg(Physics, nameof(Tuning.bikeSlideTurn), "Slide tightens the turn", "x", .5f, 3);

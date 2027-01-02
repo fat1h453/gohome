@@ -324,8 +324,8 @@ public sealed partial class Fernlicht
             }
         }
         // Beim Abflug zündet der Roboter seine eigenen Düsen
-        DrawBotJets(root, LaunchPart(BotDocked, BotLeave) * (.6f + .9f * Sat(launchTime - BotLeave)) * (1 - .4f * Sat(launchTime - FlightDoom)) * (1 - Sat((launchTime - FlightBlown) * 2))); // ausgefallen schweigen sie
-        DrawArmSmoke(root, pose, launchTime, Sat(launchTime - FlightBlown));
+        DrawBotJets(root, LaunchPart(BotDocked, BotLeave) * (.6f + .9f * Sat(launchTime - BotLeave)) * (1 - .4f * Sat(launchTime - FlightDoom)) * (1 - LaunchPart(FlightCharge, FlightBeam))); // ausgefallen schweigen sie
+        DrawArmSmoke(root, pose, launchTime, LaunchPart(FlightBeam, FlightBlown));
     }
 
     // Düsen des Flugzeugs: zwei Triebwerke und das Heck

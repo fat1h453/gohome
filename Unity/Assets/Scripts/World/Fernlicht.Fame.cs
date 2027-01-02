@@ -97,12 +97,19 @@ public sealed partial class Fernlicht
         float wash = Sat((raceCeremony-cfg.awardTime)/WashSeconds);
         bikeAt = Vector3.Lerp(awardFrom, CitySpot(AwardSpot.x,AwardSpot.y,.65f),Smooth01(Sat(raceCeremony)));
         bikeTurn = Mathf.MoveTowardsAngle(bikeTurn,0,180*dt);
+        if (before < cfg.awardTime * .46f && raceCeremony >= cfg.awardTime * .46f && raceCeremony < cfg.awardTime)
+        {
+            BikeSound("crowdRoar", cfg.vipCheer * cfg.awardBurst);
+            rocketsLeft += Whole(10 * cfg.awardBurst);
+        }
         SoundStep();
         if(wash>0) bikeClean = Max(bikeClean,wash);
         if(wash < 1 && !(use && raceCeremony > cfg.awardTime + .5f)) return;
         use = false;
         raceCeremony = -1;
-        champion = true;
+        champion = bikeJumps = true;
+        ResetHurdle();
+        jumpCool = 0;
         bikeWashed = true;
         bikeFinishStage = 2;
         bikeClean = dirtClean = bikePride = 1;
@@ -242,6 +249,11 @@ public sealed partial class Fernlicht
         Vector3 focus = CarFloor+bikeAt+Vector3.up;
         Vector3 eye = raceCeremony>=0 ? focus+new Vector3(.72f,.32f,.8f)*cfg.awardCam :
             CarFloor+CitySpot(cfg.throwCam,163,3.8f);
+        if (raceCeremony >= 0 && !mild)
+        {
+            float sweep = Sin(Mathf.PI * Sat(raceCeremony / Max(.1f, cfg.awardTime)));
+            eye = focus + Quaternion.Euler(0, -58 * sweep, 0) * (eye - focus) * (1 - .24f * sweep);
+        }
         if(departure>=0) focus=Vector3.Lerp(focus,HeroPoint+Vector3.up,.5f);
         if (Tossed)
         {

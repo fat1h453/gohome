@@ -6,6 +6,8 @@ Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle 
 
 Branch `KD-KI-Entwickler`, Stand GitHub 9221a31 und lokaler Stand am 02.01.2027 zusammengeführt. [[KI-PLAN]] 01 bis 13 sind umgesetzt (Prüfungen: [[BUGFIXES]]). Für 01 bis 08 gilt die Fassung von GitHub, 09 bis 13 und die Ergänzungen aus dem Spieltest kommen vom lokalen Stand. Offen ist die Abnahme von Hand: Steam Deck mit 60 fps, Ton, Controller, alte Speicherstände. Aktuelle Vorgabe für die Spielwelt sind Bilder und Umgebung statt Text. Keine kantigen Ersatzmodelle.
 
+Nachtrag vom 02.01.2027 zu Intro und K-Planet in [[BUGFIXES]]. Neue Regler für Energieübertragung, automatischen Drift, Renntempo, Ton und Rücktransport in [[Debugmenu]]. Die Hinkepose greift auf dem Schrottplatz nur am Boden. FernHolo.MirrorCheck prüft nun auch die sichtbaren Vergleichsporträts auf den Werbetafeln.
+
 **Wünsche des Nutzers:**
 
 - Höchstens ein Subagent gleichzeitig. Token sparen: Subagenten nur, wenn nötig, Tests gezielt. Laut [[KI-PLAN]] gehen offene Aufträge an Opus, Modelle an `blender-opus`.

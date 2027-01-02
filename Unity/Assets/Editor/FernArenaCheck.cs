@@ -42,6 +42,68 @@ public static partial class FernHolo
         NoLook();
     }
 
+    public static void YardAndReturnCheck() => Play(() =>
+    {
+        Call("ChapterJump", 17);
+        Sim(3);
+        Flush();
+        float Knee(int side) => (float)Of(((Array)Get("feet")).GetValue(side), "shin");
+        float left = Knee(0), right = Knee(1);
+        SetJump();
+        for (int i = 0; i < 10; i++)
+        {
+            Sim(.02f);
+            Flush();
+        }
+        Expect((bool)Prop("InYard") && !(bool)Get("grounded"), "Standing jump on the scrapyard");
+        Expect(Mathf.Abs(left - Knee(0)) > .1f && Mathf.Abs(right - Knee(1)) > .1f, "Both knees bend in flight");
+        Call("ChapterJump", 23);
+        Sim(.3f);
+        Set("bikeJumps", true);
+        StateOfRace("Grid");
+        PlaceInBox();
+        ToGreen();
+        PlaceOnTrack(80, 0, 15);
+        Call("BeginReturn");
+        float span = (float)Get("returnSpan");
+        Call("TickRace", span * .48f);
+        Render("magnetic_return");
+        Expect(Bike3.y > 1, "Bike airborne during return");
+        Call("TickRace", span * .53f);
+        Expect(Phase == "Countdown", "Automatic restart");
+        Set("champion", true);
+        StateOfRace("Grid");
+        Place("City", Gate - 3, 96, 90, 11);
+        SetJump();
+        Ride(1, 0, .7f);
+        Expect(((Vector2)Prop("BikeInCity")).x > Gate + 1, "Return to town");
+        Vector3 target = V("CarFloor") + Bike3;
+        foreach (string model in new[] { "ladyBelle", "kidBug", "sportCar" })
+        {
+            object[] args = { model, target + Vector3.right * 4, 0f, Vector3.zero, 0f, 421 };
+            typeof(Fernlicht).GetMethod("Cheer", Any).Invoke(game, args);
+            Expect(Vector3.Distance((Vector3)args[3], target + Vector3.up) < .01f, model + " watches Spike");
+        }
+    });
+
+    public static void CityWestCheck() => Play(() =>
+    {
+        HubStart();
+        Set("daylight", 1f);
+        int index = 0;
+        foreach (var (x, z) in new[] { (0, 14), (0, 43), (0, 96), (-40, 96), (-65, 96), (0, 150), (22, 185) })
+        {
+            Place("City", x, z, -90, 0);
+            Sim(.12f);
+            foreach (int side in new[] { 0, 35, -35 })
+            {
+                LookFrom(CityAt(x + 4, z, 2.8f), CityAt(x - 60, z + side, 1));
+                Render("west_" + index++);
+            }
+        }
+        NoLook();
+    });
+
     public static void ArenaApproach() => Play(() =>
     {
         HubStart();
@@ -286,6 +348,11 @@ public static partial class FernHolo
         Call("TickAwards",12f);
         Expect((bool)Get("champion") && (float)Get("bikeClean")==1,"Champion clean");
         Expect(FreeSpot(((Vector2)Prop("BikeInCity")).x,((Vector2)Prop("BikeInCity")).y),"Podium on free ground");
+        Expect((bool)Get("bikeJumps"), "Champion can jump");
+        Place("City", Gate - 3, 96, 90, 11);
+        SetJump();
+        Ride(1, 0, .7f);
+        Expect(((Vector2)Prop("BikeInCity")).x > Gate + 1, "Champion jumps back into town");
         Place("City",0,166,0,0);
         Set("champion",false);
         Call("TickPalaceGate",.1f);
@@ -325,9 +392,18 @@ public static partial class FernHolo
         PlaceInBox();
         for(int i=0;i<12000 && Phase!="Lost";i++)Step(.02f);
         Expect(Phase=="Lost","Rivals finish");
-        // Das Feld fährt zu Ende und rollt auf seine Startplätze, so lange wartet die Ampel
-        float waited=0;
-        for(;waited<80 && Phase!="Countdown";waited+=.1f){PlaceInBox();Step(.1f);}
-        Expect(Phase=="Countdown" && waited<(float)Of(cfg,"raceReturn")-1,$"Retry from box after {waited:0} s");
+        float duration = (float)Of(cfg,"magnetTime");
+        Step(duration * .5f);
+        Expect(Bike3.y > 1, "Magnet lifts the bike");
+        Step(duration * .51f);
+        Vector2 grid = (Vector2)Prop("BoxPlace");
+        Expect(Phase == "Countdown" && Vector2.Distance((Vector2)Prop("BikeInCity"), OnTrack(grid.x, grid.y)) < .05f,
+            "Magnetic return starts countdown automatically");
+        Expect(Field().All(r => ((Vector2)Of(r, "vel")).sqrMagnitude == 0), "All rivals reset");
+        Set("bikeSpeed", 15f);
+        Expect((float)Call("CornerSlide", 1f, .1f) == 0, "Brief corrections keep grip");
+        for (int i = 0; i < 12; i++) Call("CornerSlide", 1f, .1f);
+        Expect((float)Call("CornerSlide", 1f, .1f) > .9f, "Held turn slides");
+        Expect((float)Call("CornerSlide", -1f, .05f) == 0, "Countersteering releases drift");
     });
 }

@@ -138,8 +138,11 @@ public sealed partial class Fernlicht
     Matrix4x4 DrawArmBody(Matrix4x4 arm, float hand, float shiver)
     {
         // Der Oberarm hängt etwas nach hinten, als wäre er so liegen geblieben
-        BotPiece("botUpperBurnt", arm * Matrix4x4.Rotate(Quaternion.Euler(0, 9, -2 + shiver * 80)));
-        BotPiece("armForeBurnt", arm * Matrix4x4.Rotate(Quaternion.Euler(shiver * 60, 0, shiver * 40)));
+        Matrix4x4 upper = arm * Matrix4x4.Rotate(Quaternion.Euler(0, 9, -2 + shiver * 80));
+        Matrix4x4 lower = arm * Matrix4x4.Rotate(Quaternion.Euler(shiver * 60, 0, shiver * 40));
+        BotPiece("botUpperBurnt", upper);
+        BotPiece("armForeBurnt", lower);
+        DrawArmEmbers(upper, lower, WreckHeat);
 
         // Hand: liegt mit der Innenfläche nach unten, oben zeigt der Daumen in den Himmel
         float turn = Sat(hand),

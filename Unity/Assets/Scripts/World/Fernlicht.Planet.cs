@@ -24,7 +24,7 @@ public sealed partial class Fernlicht
             var axle = new Vector3(0, .345f, .8f);
             Vector3 axis = (new Vector3(0, 1.22f, .48f) - axle).normalized;
             return Matrix4x4.Translate(axle)
-                * Matrix4x4.Rotate(Quaternion.AngleAxis(bikeSteerNow * cfg.rideBarAngle - (showClock>=0 ? cfg.washTurn*GlassAttention : 0), axis))
+                * Matrix4x4.Rotate(Quaternion.AngleAxis(photoPending ? 36 : bikeSteerNow * cfg.rideBarAngle - (showClock>=0 ? cfg.washTurn*GlassAttention : 0), axis))
                 * Matrix4x4.Translate(-axle);
         }
     }
@@ -92,6 +92,33 @@ public sealed partial class Fernlicht
         return body * SteerTurn * Matrix4x4.Translate(axle) * Matrix4x4.Rotate(Quaternion.Euler(-PrideNose, 0, 0)) * Matrix4x4.Translate(-axle);
     }
 
+    // Die Haube bleibt auf ihrer Kugel. Die Mitte sinkt, die Seiten steigen an.
+    Mesh browMesh;
+    Vector3[] browRest, browBent;
+    float browLast;
+    void ShapeBikeLid(float angle)
+    {
+        if (!meshes.TryGetValue("bikeLid", out var lid)) return;
+        if (browMesh != lid)
+        {
+            browMesh = lid;
+            browRest = lid.vertices;
+            browBent = new Vector3[browRest.Length];
+            browLast = 0;
+        }
+        if (Mathf.Approximately(angle, browLast)) return;
+        browLast = angle;
+        for (int i = 0; i < browRest.Length; i++)
+        {
+            Vector3 p = browRest[i];
+            float a = angle * Mathf.Deg2Rad * (.25f - 1.4f * Sat(Abs(p.x) / .218f));
+            float c = Mathf.Cos(a), s = Sin(a);
+            browBent[i] = new Vector3(p.x, c*p.y - s*p.z, s*p.y + c*p.z);
+        }
+        lid.vertices = browBent;
+        lid.RecalculateNormals();
+    }
+
     void DrawPlanetBike(Matrix4x4 body, Vector3 look)
     {
         float size = cfg.vehicleScale;
@@ -131,7 +158,7 @@ public sealed partial class Fernlicht
         float eyes = .95f * Lerp(cfg.carEyes, cfg.petEyes, shock),
             every = Max(1, cfg.eyeBlink),
             beat = Mathf.Repeat(clock, every),
-            blink = Sat(1 - Abs(beat - .12f) / .12f) * (1 - shock);
+            blink = photoPending ? 0 : Sat(1 - Abs(beat - .12f) / .12f) * (1 - shock);
         Vector3 place = BikeEyeAt + Vector3.forward * (.1f * (eyes - .95f)),
             aim = steer.inverse.MultiplyPoint3x4(look) - place;
         float side = Mathf.Clamp(Mathf.Atan2(aim.x, Max(.1f, aim.z)) * Mathf.Rad2Deg, -34, 34),
@@ -146,6 +173,8 @@ public sealed partial class Fernlicht
         Piece(shock > 0 ? "bikeEyeWide" : "bikeEyeball", ball);
         Piece(shock > 0 ? "bikeIrisWide" : "bikeIris", ball);
         float open = Lerp(PrideLid(), -80, shock);
+        float polish = photoPending || dirtClean < 0 ? bikeClean : dirtClean;
+        ShapeBikeLid(cfg.prideVAngle * Sat(polish) * (1 - blink) * (1 - shock));
         Piece("bikeLid", steer * Matrix4x4.TRS(place, Quaternion.Euler(Lerp(open, 70, blink), 0, 0), Vector3.one * eyes));
         DrawGlow(
             steer.MultiplyPoint3x4(place + Vector3.forward * (.16f * eyes)),

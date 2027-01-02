@@ -62,7 +62,7 @@ public sealed partial class Fernlicht
     /// Ekstase eines Stadtfahrzeugs: zum Motorrad drehen, hüpfen, hupen, Scheinwerfer und Herzen. Danach ruht es die
     /// Abklingzeit lang und fährt normal weiter.
     /// </summary>
-    void Cheer(Vector3 at, ref float turn, ref Vector3 look, ref float hop, int seed)
+    void Cheer(string model, Vector3 at, ref float turn, ref Vector3 look, ref float hop, int seed)
     {
         // Während des Rückflugs drehen sich die Wagen spöttisch weg
         if (Broadcasting && Dist(at.x - HeroPoint.x, at.z - HeroPoint.z) < cfg.haulMock)
@@ -75,18 +75,25 @@ public sealed partial class Fernlicht
             return;
         Vector3 to = CarFloor + bikeAt - at;
         to.y = 0;
+        if (to.sqrMagnitude > Sq(cfg.joyRadius)) return;
+        // Auch zwischen den Jubelrufen verfolgen die Augen den Sieger.
+        look = CarFloor + bikeAt + Vector3.up;
+        bool lady = Lady(model), child = Child(model);
         bool known = joySince.TryGetValue(seed, out float since);
         float age = known ? clock - since : float.MaxValue;
         if (age >= cfg.joyTime)
         {
-            if (to.sqrMagnitude > Sq(cfg.joyRadius) || age < cfg.joyTime + cfg.joyRest)
+            if (age < cfg.joyTime + cfg.joyRest)
+            {
+                if (lady || child) ChampionGesture(at, seed, age, child, .65f);
                 return;
+            }
             joySince[seed] = clock;
             age = 0;
             if (clock >= joyHornAt) // nicht alle gleichzeitig
             {
                 joyHornAt = clock + .25f;
-                SoundAt("carHorn", cfg.joyVolume2, at.x, at.y + 1, at.z);
+                SoundAt(child || lady ? "carGiggle" : "carHorn", cfg.joyVolume2, at.x, at.y + 1, at.z);
             }
         }
         float swell = Smooth01(Sat(age * 4)) * Smooth01(Sat((cfg.joyTime - age) * 2)) * cfg.joyStrength;
@@ -102,9 +109,14 @@ public sealed partial class Fernlicht
         Vector3 side = new Vector3(ahead.z, 0, -ahead.x);
         for (int s = -1; s <= 1; s += 2)
             DrawGlow(at + ahead * 2.1f * cfg.vehicleScale + side * (.6f * s) + Vector3.up * .8f, .9f, .8f * Sat(swell), new Color(1, .96f, .8f));
+        if (lady || child) ChampionGesture(at, seed, age, child, Sat(swell));
+    }
+
+    void ChampionGesture(Vector3 at, int seed, float age, bool child, float strength)
+    {
         float rise = Mathf.Repeat(age * cfg.heartRate + Scatter(seed), 1);
-        ExtraPiece("vipHeart", at + Vector3.up * (2 + rise * 1.6f), Quaternion.Euler(0, Mathf.Atan2(cx - at.x, cz - at.z) * Mathf.Rad2Deg, 0),
-            Vector3.one * (cfg.heartSize * Mathf.Sin(rise * Mathf.PI)));
+        ExtraPiece(child ? "vipCrown" : "vipHeart", at + Vector3.up * ((child ? 1.5f : 2) + rise * 1.6f), Quaternion.Euler(0, Mathf.Atan2(cx - at.x, cz - at.z) * Mathf.Rad2Deg, 0),
+            Vector3.one * (strength * cfg.heartSize * Mathf.Sin(rise * Mathf.PI)));
     }
 
     IEnumerable<Tool> VictoryTools()

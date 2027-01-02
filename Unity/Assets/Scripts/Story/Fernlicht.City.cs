@@ -204,7 +204,7 @@ public sealed partial class Fernlicht
         if (departure>=0) { TickDeparture(dt); return; }
         if (backInYard) { TickGardenLamp(dt); return; }
         if (leftBehind) { TickShoot(dt); TickErrands(dt); TickCityLife(dt); return; }
-        if (Staged) { jump = false; TickRace(dt); TickShow(dt); return; }
+        if (Staged || raceState == Heat.Lost) { jump = false; TickRace(dt); TickShow(dt); return; }
         BikeJump();
         if (showClock>=0 || approachTime>0 && !bikeWashed)
         {
@@ -232,7 +232,7 @@ public sealed partial class Fernlicht
             bool held = BikeBusy;
             float limit=onDeck?Min(cfg.cityPace,Max(1,cfg.partyPace)):BikeStreetTop;
             if(onDeck) bikeSpeed=Mathf.Clamp(bikeSpeed,-limit,limit);
-            BikeRoll(held ? 0 : BikeGasInput(), held ? 0 : BikeBrakeInput(), held ? 0 : rudder, !held && BikeSlides, limit, 99, bikeTurn, 0, dt);
+            BikeRoll(held ? 0 : BikeGasInput(), held ? 0 : BikeBrakeInput(), held ? 0 : rudder, limit, 99, bikeTurn, 0, dt);
             if(onDeck) bikeSpeed=Mathf.Clamp(bikeSpeed,-limit,limit);
             if (held)
                 bikeSpeed = 0;

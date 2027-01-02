@@ -229,6 +229,8 @@ public sealed partial class Fernlicht
         if (DrawBotPanel(root, p, ref head))
             return;
         BotPiece("botHead", head);
+        if (p.cracks > 0 || p.burnt)
+            DrawHeadHeat(head * Matrix4x4.Rotate(Quaternion.Euler(0, 180, 0)), p.burnt ? 1 : p.cracks);
         Vector3 look = p.eyes;
         if (DrawBotStatic(head))
             return;
@@ -374,7 +376,7 @@ public sealed partial class Fernlicht
         }
         if (burnt || side > 0 && p.cannon)
         {
-            BotPiece(burnt ? "armHandBurnt" : "botCannon", hand);
+            BotPiece(p.cannon ? "botCannon" : "armHandBurnt", hand);
             return lower;
         }
         string held = side < 0 ? p.toolLeft : p.toolRight;
@@ -526,30 +528,16 @@ public sealed partial class Fernlicht
         ("armFore", new Vector3(-1.8f, 1.2f, 0), new Vector3(5.2f, 8.2f, -3.6f), new Vector3(120, 420, 80)),
     };
 
-    // Die Arme umfassen die Seiten der Kapsel. Die Bauchklappe liegt am Deck.
-    void ProtectCabin(ref BotPose p, float weight, float time, float recoil)
-    {
-        float brace=Smooth01(Sat((time-BotImpact+1.55f)/1.15f));
-        float close=brace*.24f;
-        float h=BotShoulder.y*BotStretch-.47f-close;
-        Vector3 grip=new Vector3(1.22f-close,h,1.04f+.13f*brace);
-        p.left=Vector3.Lerp(p.left,new Vector3(-grip.x,grip.y,grip.z),weight);
-        p.right=Vector3.Lerp(p.right,grip,weight);
-        p.leftAim*=1-weight;
-        p.rightAim*=1-weight;
-        p.rightCurl=Lerp(p.rightCurl,1,weight);
-        p.headTurn=Lerp(p.headTurn,0,weight);
-        p.headTilt=Lerp(p.headTilt,-.38f+.52f*brace+.24f*recoil,weight);
-        p.blink=Max(p.blink,weight*Max(recoil,Smooth01(Sat((time-BotImpact+.45f)/.3f))));
-        p.leg*=1-weight;
-        p.fear=false;
-    }
-
     BotPose LandingGuard(float time)
     {
-        BotPose pose=BotLying();
-        ProtectCabin(ref pose,1,time,0);
-        return pose;
+        BotPose p = BotLying();
+        BotFallsLimp(ref p, 1);
+        if (!mild)
+        {
+            p.left.y += .07f * Sin(time * 11);
+            p.right.y += .07f * Sin(time * 13 + 1);
+        }
+        return p;
     }
 
     void DrawCrashBot(Matrix4x4 ship)
@@ -558,14 +546,7 @@ public sealed partial class Fernlicht
         float q = sceneTime - BotImpact;
         if (q < 0)
         {
-            BotPose p = BotLying();
-            BotFallsLimp(ref p, 1);
-            // Der Fahrtwind rüttelt nur an den schlaffen Gliedern
-            if (!mild)
-            {
-                p.left.y += .07f * Sin(sceneTime * 11);
-                p.right.y += .07f * Sin(sceneTime * 13 + 1);
-            }
+            BotPose p = LandingGuard(sceneTime);
             DrawCapsuleBot(root, p);
             DrawArmSmoke(root, p, sceneTime + 10, 1);
             return;
@@ -631,9 +612,7 @@ public sealed partial class Fernlicht
         float k = Sat(q / Max(.1f, cfg.botArmTime)),
             after = q - cfg.botArmTime,
             hop = after > 0 && after < .32f ? .16f * Sin(after / .32f * 3.141593f) : 0;
-        BotPose pose = BotLying();
-        BotFallsLimp(ref pose,1);
-        if (!mild) pose.right.y += .07f * Sin(BotImpact * 13 + 1);
+        BotPose pose = LandingGuard(BotImpact);
         var joint = BotArmJoint(1,pose.right,pose);
         Vector3 from = root.MultiplyPoint3x4(joint.elbow);
         Matrix4x4 rest = ArmPose();

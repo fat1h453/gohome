@@ -180,12 +180,9 @@ public sealed partial class Fernlicht
         }
         photoAttempts=0;
         if (bikeWashed) cleanPrint=copy;
-        else
-        {
-            dirtyPrint=copy;
-            Sound("magClick",cfg.botClick);
-            if (flashes && !mild) flashWhite=.15f*cfg.botFlash;
-        }
+        else dirtyPrint=copy;
+        Sound("cameraClick",cfg.botClick);
+        if (flashes && !mild) flashWhite=Max(flashWhite,Sat(.45f*cfg.botFlash));
     }
 
     void StorePrint(string key, Texture2D picture)
@@ -363,15 +360,15 @@ public sealed partial class Fernlicht
     }
 
     // Der gehaltene Spiegel hat Vorrang vor der Blickrichtung der Kamera.
-    float GlassAttention => showClock>=0 ? Smooth01(Sat((showClock-.65f)/Max(.1f,cfg.washNotice-.65f))) : mirrorWeight;
-    Vector3 GlassTarget => showClock>=0 ? WashGlass : mirrorFixation;
+    float GlassAttention => photoPending ? 1 : showClock>=0 ? Smooth01(Sat((showClock-.65f)/Max(.1f,cfg.washNotice-.65f))) : mirrorWeight;
+    Vector3 GlassTarget => photoPending ? PhotoEye : showClock>=0 ? WashGlass : mirrorFixation;
 
     void MirrorHead(ref float yaw0,ref float pitch0)
     {
         float weight=GlassAttention;
         if(weight<=0 || !Mounted || bike!=Bike.City) return;
         Vector3 d=parent.inverse.MultiplyPoint3x4(GlassTarget)-HeadJoint;
-        float turn=Mathf.Clamp(Atan2(d.x,d.z),-1.42f,1.42f);
+        float turn=photoPending ? Atan2(d.x,d.z) : Mathf.Clamp(Atan2(d.x,d.z),-1.42f,1.42f);
         float tilt=Mathf.Clamp(-Atan2(d.y,Dist(d.x,d.z)),-.92f,.65f);
         yaw0=Lerp(yaw0,turn,weight);
         pitch0=Lerp(pitch0,tilt,weight);
@@ -616,15 +613,27 @@ public sealed partial class Fernlicht
 
     Vector2 AdSite(int i) => new Vector2(i%2==0 ? cfg.adSide : -cfg.adSide, cfg.adStart+cfg.adGap*i);
 
+    // Der dunkle Bildtraeger muss hinter der Goldkante liegen. Je nach
+    // Modellversion zeigt die Vorderseite des Rahmens nach +Z oder -Z.
+    Vector3 DrawPrintFrame(Vector3 center, Quaternion face, float width, float height)
+    {
+        Bounds bounds = meshes["clubFrame"].bounds;
+        bool reversed = bounds.center.z < 0;
+        Quaternion frame = reversed ? face * Quaternion.Euler(0, 180, 0) : face;
+        ExtraPiece("clubFrame", center, frame, new Vector3(width, height, 1));
+        float depth = reversed ? bounds.max.z : -bounds.min.z;
+        return center + face * Vector3.back * (depth + .012f);
+    }
+
     void PhotoPair(Vector3 p, Quaternion q, float width, int sample=-1, float gain=1)
     {
         float h = width*.4f;
         Texture stock=sample<0 ? null : LuxuryPhoto(sample);
         if (sample>=0 && !stock) return;
-        ExtraPiece("clubFrame",p,q,new Vector3(width,h,1));
+        Vector3 surface = DrawPrintFrame(p, q, width, h);
         for (int side=-1;side<=1;side+=2)
         {
-            Vector3 slot = p+q*new Vector3(side*width*.25f,0,-.036f);
+            Vector3 slot = surface + q * Vector3.right * (side * width * .25f);
             if (sample<0) PrintQuad(side<0?dirtyPrint:cleanPrint,slot,q,width*.485f,h,gain);
             else
             {
@@ -637,10 +646,10 @@ public sealed partial class Fernlicht
     {
         float height=Lerp(width*.786f,width*.4f,unfold);
         float left=width*(1-.5f*unfold);
-        ExtraPiece("clubFrame",picture,face,new Vector3(width,height,1));
-        PrintQuad(dirtyPrint,picture+face*new Vector3((left-width)*.5f,0,-.036f),face,left*.984f,height);
+        Vector3 surface = DrawPrintFrame(picture, face, width, height);
+        PrintQuad(dirtyPrint, surface + face * Vector3.right * ((left - width) * .5f), face, left * .984f, height);
         if (unfold>.001f)
-            PrintQuad(cleanPrint,picture+face*new Vector3(left*.5f,0,-.036f),face,(width-left)*.984f,height);
+            PrintQuad(cleanPrint, surface + face * Vector3.right * (left * .5f), face, (width - left) * .984f, height);
         Vector3 bot=picture+Vector3.up*(height*.55f+.27f);
         ExtraPiece("clubCam",bot,face*Quaternion.Euler(0,180,0),Vector3.one);
     }

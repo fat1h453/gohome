@@ -208,7 +208,7 @@ public sealed partial class Fernlicht
 
     readonly List<CityVoice> cityVoices = new List<CityVoice>();
 
-    const int HumMotorA = 0, HumMotorB = 1, HumPolice = 2, HumNews = 3, HumZep = 4, HumStatic = 5, HumSpeaker = 6, HumCrowd = 7, HumArena = 8, HumChant = 9, HumDrone = 10, HumHaul = 11, HumCount = 12;
+    const int HumMotorA = 0, HumMotorB = 1, HumPolice = 2, HumNews = 3, HumZep = 4, HumStatic = 5, HumSpeaker = 6, HumCrowd = 7, HumArena = 8, HumChant = 9, HumDrone = 10, HumHaul = 11, HumRivals = 12, HumCount = HumRivals + MostRivals;
 
     readonly AudioSource[] cityHums = new AudioSource[HumCount];
     readonly int[] motorCar = { -1, -1 };
@@ -293,7 +293,7 @@ public sealed partial class Fernlicht
     /// <summary>Einmal je Bild: Lautstärken und Orte aller Stadtklänge. Außerhalb der Stadt und in der Pause still.</summary>
     void MixCityLife(float dt)
     {
-        cityHear = Mathf.MoveTowards(cityHear, InRichTown && state == StatePlaying ? 1 : 0, dt * 3);
+        cityHear = Mathf.MoveTowards(cityHear, (InRichTown || InYard && ShowAlive) && state == StatePlaying ? 1 : 0, dt * 3);
         bool hauling = state == StatePlaying && Tossed && departure >= HaulStart && HaulClock < HaulDuration + 4.75f;
         CityHum(HumHaul, "cityRotor", HeroPoint + Vector3.up * 6, hauling ? cfg.haulRotor * effects : 0, .86f, 45, dt, 2);
         if (cityHear <= 0 && !InRichTown && !cityHums[HumCrowd])
@@ -357,7 +357,11 @@ public sealed partial class Fernlicht
     {
         if (bangClock[car] <= 0)
             return;
-        float age = clock + 1 - bangClock[car];
+        ExhaustAt(body, model, clock + 1 - bangClock[car]);
+    }
+
+    void ExhaustAt(Matrix4x4 body, string model, float age)
+    {
         if (age < 0 || age > 1.4f)
             return;
         // Die Damen haben nur ein Rohr, links

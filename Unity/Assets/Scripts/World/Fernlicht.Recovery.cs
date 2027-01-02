@@ -39,7 +39,7 @@ public sealed partial class Fernlicht
         if(appealIndex<0)
         {
             int seed=worldSeed%10000+87*(++appealRound);
-            int start=Mathf.FloorToInt(Scatter(seed)*appealStops.Length);
+            int start=Mathf.Clamp(Mathf.FloorToInt(Scatter(seed)*appealStops.Length),0,appealStops.Length-1);
             float best=float.MaxValue;
             for(int j=0;j<appealStops.Length;j++)
             {
@@ -51,7 +51,7 @@ public sealed partial class Fernlicht
             }
             if(appealIndex<0){ appealTime=-1; return; }
             patrolDelay=Lerp(Min(cfg.patrolMin,cfg.patrolMax),Max(cfg.patrolMin,cfg.patrolMax),Scatter(seed+31));
-            appealCar=appealModels[Mathf.FloorToInt(Scatter(seed+39)*appealModels.Length)];
+            appealCar=appealModels[Mathf.Clamp(Mathf.FloorToInt(Scatter(seed+39)*appealModels.Length),0,appealModels.Length-1)];
         }
         Vector2 bay=appealStops[appealIndex];
         float side=Mathf.Sign(bay.x), ratio=cfg.vehicleScale/CityScale;

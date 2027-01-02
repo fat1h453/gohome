@@ -94,28 +94,44 @@ public sealed partial class Fernlicht
 
     const float KickHalf = 1.1f; // halbe Breite einer Schanze samt Reifen (m)
 
+    float cornerTime, cornerSlide;
+
+    float CornerSlide(float steer, float dt)
+    {
+        float demand = Sat((Abs(steer) - cfg.slideInput) / Max(.01f, 1 - cfg.slideInput));
+        if (demand <= 0 || bikeSpeed < cfg.bikeSlideMinimum || bikeAir || gateBraking || cornerTime * steer < 0)
+            cornerTime = cornerSlide = 0;
+        if (demand > 0 && bikeSpeed >= cfg.bikeSlideMinimum && !bikeAir && !gateBraking)
+            cornerTime += Mathf.Sign(steer) * demand * dt;
+        float target = demand * Smooth01(Sat((Abs(cornerTime) - cfg.slideDelay) / .38f));
+        cornerSlide = Mathf.MoveTowards(cornerSlide, Mathf.Sign(steer) * target, dt * 4);
+        return cornerSlide * steer > 0 ? Abs(cornerSlide) : 0;
+    }
+
     // ---------------------------------------------------------------- Kräfte
 
     /// <summary>
     /// Ein Schritt am Boden. top: Höchsttempo, width: halbe Breite der Spur, home: Richtung, in die sich das Motorrad ohne
     /// Lenken aufrichtet (Grad), assist: Stärke davon.
     /// </summary>
-    void BikeRoll(float gas, float brake, float steer, bool slide, float top, float width, float home, float assist, float dt)
+    void BikeRoll(float gas, float brake, float steer, float top, float width, float home, float assist, float dt)
     {
-        if (gateBraking) { gas=bikeGas=0; brake=1; slide=false; }
+        if (gateBraking) { gas=bikeGas=0; brake=1; }
+        float sliding = CornerSlide(steer, dt);
+        bool slide = sliding > .05f;
         BikeGround(bikeAt.x, bikeAt.z, out float slope, out float bow);
         float tilt = Mathf.Atan(slope * Cos(bikeTurn * Mathf.Deg2Rad)),
             speed = Abs(bikeSpeed),
             g = BikeGravity,
             load = Max(1, g * Cos(tilt) + bikeSpeed * bikeSpeed * bow), // Andruck, in der Senke höher
-            grip = cfg.bikeGrip * load,
+            grip = cfg.bikeGrip * load * (OnCourse ? cfg.raceTraction : 1),
             wheels = Max(.4f, cfg.bikeWheelbase),
             tall = Max(.1f, cfg.bikeMassHigh);
 
         // Hinterrad: Beim Beschleunigen drückt das Gewicht nach hinten und gibt ihm mehr Haftung
         bikeGas = Lerp(bikeGas, gas, Ease(cfg.bikeThrottleRate, dt));
         bool burns = TickBurnout(gas, dt);
-        float pull = bikeGas * cfg.bikePull * Min(1, Max(cfg.bikePowerFrom, OnCourse ? .8f * top : 0) / Max(1, speed)),
+        float pull = bikeGas * cfg.bikePull * (OnCourse ? cfg.racePower : 1) * Min(1, Max(cfg.bikePowerFrom, OnCourse ? .8f * top : 0) / Max(1, speed)),
             hold = .5f * grip / Max(.25f, 1 - cfg.bikeGrip * tall / wheels);
         bikeSpin = Lerp(bikeSpin, Sat((pull - hold) / Max(.5f, .35f * hold)), Ease(9, dt));
         pull = burns ? 0 : Min(pull, hold);
@@ -125,7 +141,7 @@ public sealed partial class Fernlicht
         if (burns)
             bikeSpin = 1;
         // Bremse: höchstens die Haftung und nie so stark, dass das Motorrad über das Vorderrad kippt
-        float stop = Min(brake * cfg.bikeBrake + (slide ? cfg.bikeSlideBrake : 0), Min(grip, .5f * load * wheels / tall));
+        float stop = Min(brake * cfg.bikeBrake + sliding * cfg.bikeSlideBrake, Min(grip, .5f * load * wheels / tall));
         if (bikeSpeed <= .05f)
             stop = 0; // im Stand schiebt die Figur mit den Füßen zurück, siehe TickPush
         float way = speed < .05f ? 0 : Mathf.Sign(bikeSpeed),
@@ -152,7 +168,7 @@ public sealed partial class Fernlicht
         BikeBrakeStep(stop, slope, dt);
 
         // Kammscher Kreis: Was Gas und Bremse verbrauchen, fehlt in der Kurve
-        float side = Sqrt(Max(.12f * grip * grip, grip * grip - force * force)) * (slide ? cfg.bikeSlideGrip : 1);
+        float side = Sqrt(Max(.12f * grip * grip, grip * grip - force * force)) * Lerp(1, cfg.bikeSlideGrip, sliding);
         float wish = Mathf.Sign(steer) * Mathf.Pow(Mathf.Clamp01(Abs(steer)), Max(.3f, cfg.bikeSteerCurve));
         wish += assist * (1 - Abs(wish)) * Mathf.Clamp(Mathf.DeltaAngle(bikeTurn, home) / 14, -1, 1) * Sat(cfg.bikeSelfRight);
         bikeSteerNow = Lerp(bikeSteerNow, Mathf.Clamp(wish, -1, 1), Ease(cfg.bikeSteerRate, dt));
@@ -168,7 +184,7 @@ public sealed partial class Fernlicht
             fast
         );
         if (slide)
-            turn *= cfg.bikeSlideTurn;
+            turn *= Lerp(1, cfg.bikeSlideTurn, sliding);
         if (bikePushing) // mit den Füßen: voller Lenkeinschlag im Schritttempo
             turn = bikeSpeed / wheels * Mathf.Tan(bikeSteerNow * cfg.pushLock * Mathf.Deg2Rad);
         float range = cfg.bikeTurnMost;
@@ -181,9 +197,9 @@ public sealed partial class Fernlicht
             bikeLeanSpeed -= bikeLean * 6 * dt;
         }
 
-        // Heck: mit der Hinterradbremse weit, beim Durchdrehen etwas
+        // Heck: bei langem Einlenken weit, beim Durchdrehen etwas
         float tail = speed < 3 ? 0
-            : slide ? bikeSteerNow * cfg.bikeSlideAngle
+            : slide ? sliding * bikeSteerNow * cfg.bikeSlideAngle
             : bikeSpin * bikeSteerNow * .3f * cfg.bikeSlideAngle;
         if (burns) // das Heck bricht leicht aus
             tail = cfg.burnSway * Sin(burnClock * 13);
@@ -290,6 +306,7 @@ public sealed partial class Fernlicht
     void BikeTakeOff(float slope)
     {
         float tilt = Mathf.Atan(slope);
+        cornerTime = cornerSlide = 0;
         bikeAir = true;
         bikeLeapt = false;
         bikeAirTime = 0;
@@ -397,8 +414,13 @@ public sealed partial class Fernlicht
         }
         float speed = Sat(Abs(bikeSpeed) / Max(5, cfg.highwayPace)),
             turns = Mathf.Max(.55f * bikeGas + .45f * speed, bikeSpin),
-            full = cfg.bikeHum * cfg.bikeVolume * effects,
+            full = cfg.bikeHum * cfg.bikeVolume * effects * (OnCourse ? cfg.raceEngine : 1),
             goal = 0;
+        if (OnCourse && !bikeAir)
+        {
+            float gear = Sat(Abs(bikeSpeed) / Max(1, BikeStreetTop)) * 4.99f;
+            turns = .5f * bikeGas + .23f * Sat(gear) + .27f * Mathf.Repeat(gear, 1);
+        }
         if (bikeAir)
             turns = Max(turns, bikeGas);
         if (runs && state == StatePlaying)

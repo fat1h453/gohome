@@ -42,6 +42,35 @@ public partial class Fernlicht
         yaw = dir = .6f;
         pitch = .12f;
         var end = new WaitForEndOfFrame();
+        if (pass == "west")
+        {
+            ChapterJump(23);
+            int index = 0;
+            foreach (float z0 in new[] { 14, 43, 96, 150, 185 })
+            foreach (float angle in new[] { -90, -65, -115 })
+            {
+                bikeAt = CitySpot(0, z0);
+                bikeTurn = bikeEyeTurn = 0;
+                for (int i = 0; i < 12; i++)
+                {
+                    Sim(1f / 60);
+                    lookTurn = angle;
+                    DrawScene(viewCamera.aspect);
+                    PaintShadows();
+                    yield return null;
+                }
+                DrawScene(viewCamera.aspect);
+                PaintShadows();
+                yield return end;
+                var shot = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+                shot.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+                File.WriteAllBytes(Path.Combine(folder, "playerWest_" + index++ + ".png"), shot.EncodeToPNG());
+                Destroy(shot);
+                yield return null;
+            }
+            Application.Quit();
+            yield break;
+        }
         int number = 0;
         bool failed = false;
 

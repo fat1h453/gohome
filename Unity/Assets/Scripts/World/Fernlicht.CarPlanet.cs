@@ -99,7 +99,7 @@ public sealed partial class Fernlicht
     {
         if (size <= 0)
             size = cfg.vehicleScale;
-        Cheer(at,ref turn,ref look,ref hop,seed);
+        Cheer(model,at,ref turn,ref look,ref hop,seed);
         RoadMotion motion=CarMotion(model,seed,at,turn,size,flat);
         roll+=motion.bank;
         // Bedrückte Wagen atmen schwer und langsam, ab und zu sinken sie mit einem Seufzer ein

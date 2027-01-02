@@ -20,20 +20,87 @@ public static partial class FernHolo
         Set("mountClock", 99f);
     }
 
+    // Vergleicht das Helligkeitsmuster der Aufnahme mit der sichtbaren Bildflaeche.
+    // Eine vorhandene Textur allein erkennt eine verdeckende Rahmenrueckwand nicht.
+    static void CheckPrint(Color32[] pixels, Vector3 center, Quaternion face, float w, float h, string key, string name)
+    {
+        var camera = (Camera)Get("viewCamera");
+        var source = (Texture2D)Get(key);
+        float a = 0, b = 0, aa = 0, bb = 0, ab = 0;
+        int n = 0;
+        for (int y = 1; y < 20; y++)
+            for (int x = 1; x < 20; x++)
+            {
+                float u = x / 20f, v = y / 20f;
+                Vector3 p = camera.WorldToViewportPoint(center + face * new Vector3((u - .5f) * w, (v - .5f) * h, -.04f));
+                if (p.z <= 0 || p.x < 0 || p.x >= 1 || p.y < 0 || p.y >= 1) continue;
+                float expected = source.GetPixelBilinear(u, v).grayscale;
+                Color sample = pixels[(int)(p.y * size.y) * size.x + (int)(p.x * size.x)];
+                float seen = sample.grayscale;
+                a += expected;
+                b += seen;
+                aa += expected * expected;
+                bb += seen * seen;
+                ab += expected * seen;
+                n++;
+            }
+        float score = (n * ab - a * b) / Mathf.Sqrt(Mathf.Max(.001f, (n * aa - a * a) * (n * bb - b * b)));
+        Expect(n > 300 && score > .55f, $"{name} zeigt {key}, Korrelation {score:0.00}");
+    }
+
+    public static void BikeBrowCheck() => Play(() =>
+    {
+        HubStart();
+        Place("City",0,96,0,0);
+        Set("clock",2f);
+        Set("champion",false);
+        Set("mild",true);
+        Vector3 eye = CityAt(0,96,1.04f);
+        LookFrom(eye + Vector3.forward * 1.65f,eye);
+        for (int i=0;i<=4;i++)
+        {
+            Set("bikeClean",i*.25f);
+            Set("bikePride",i*.25f);
+            Set("dirtClean",i*.25f);
+            Render("lid_"+i);
+        }
+        NoLook();
+        Set("bike",BikeStageNamed("Rusty"));
+        Set("bikeShake",1f);
+        Expect((float)Prop("BikePulse")==0,"Ruhige Kamera bei reduzierter Bewegung");
+        Set("mild",false);
+        float start=(float)Get("cy");
+        Call("MotorShake",1f);
+        Expect(Mathf.Abs((float)Get("cy")-start)>.001f,"Motor bewegt die Kamera");
+    });
+
     public static void MirrorCheck() => Play(() =>
     {
         HubStart();
+        Set("mild",false);
+        Set("flashes",true);
+        Expect(((System.Collections.IDictionary)Get("clips")).Contains("cameraClick"),"Kameraverschluss geladen");
         Set("bikeWashed",false);
         Place("City",-18,24,0,0);
         Ride(1,0,6);
         Render("wash_before");
+        Expect((float)Get("flashWhite")>0,"Fotoblitz before");
+        Set("flashWhite",0f);
         Expect((float)Prop("EyeStage")==0 && (float)Prop("DirtLeft")>.99f,"Vorher farblos und schmutzig");
         Ride(1,0,(float)Of(Get("cfg"),"washTime")+1);
         Render("wash_after");
+        Expect((float)Get("flashWhite")>0,"Fotoblitz after");
+        Set("flashWhite",0f);
         Expect((float)Prop("DirtLeft")<.5f && (float)Prop("BikeColour")>0,"Nachher mit gewaschenem Lack");
         float tint=(float)Prop("EyeStage");
         Ride(0,0,1.8f);
-        Render("wash_seen");
+        var held = Render("wash_seen");
+        foreach (string key in new[] { "dirtyPrint", "cleanPrint" })
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(Target,key+".png"), ((Texture2D)Get(key)).EncodeToPNG());
+        Vector3 picture = (Vector3)Prop("HeldPicture");
+        Quaternion direction = Quaternion.LookRotation(picture - (Vector3)Prop("ComparisonEye"));
+        float width = (float)Of(Get("cfg"), "photoSize");
+        CheckPrint(held, picture, direction, width, width * .786f, "dirtyPrint", "Kamerabot");
         Render("wash_focus");
         Expect((float)Prop("EyeStage")>tint,"Augenfarbe kehrt zurück");
         Expect((float)Prop("GlassAttention")>.99f && (float)Prop("WashAmazement")>.99f,"Spiegelblick und Staunen");
@@ -43,11 +110,24 @@ public static partial class FernHolo
         Ride(1,0,.2f);
         Ride(0,0,(float)Of(Get("cfg"),"placeTime")+.3f);
         Expect((bool)Prop("Posted"),"Fotopaar ausgestellt");
+        Vector3 gallery = (Vector3)Call("DisplaySlot", 0);
+        LookFrom(gallery + Vector3.right * 5, gallery);
+        void CheckPair(string name, Vector3 center, Quaternion face, float w)
+        {
+            Color32[] pixels = Render(name);
+            for (int side = -1; side <= 1; side += 2)
+                CheckPrint(pixels, center + face * Vector3.right * (side * w * .25f),
+                    face, w * .485f, w * .4f, side < 0 ? "dirtyPrint" : "cleanPrint", name);
+        }
+        float scale = (float)Prop("CityScale");
+        CheckPair("gallery_pair", gallery, Quaternion.Euler(0, -90, 0), 3.35f * scale);
         for (int face=0;face<4;face++)
         {
             Vector3 centre=CityAt(10,42,5.1f);
             LookFrom(centre+Quaternion.Euler(0,90*face+24,0)*new Vector3(0,-1,-9),centre);
-            Render("ad_"+face);
+            float side = (float)Of(Get("cfg"), "adWidth") * scale;
+            Quaternion orientation = Quaternion.Euler(0, face * 90, 0);
+            CheckPair("ad_" + face, centre + orientation * Vector3.back * (side * .54f), orientation, side);
         }
     });
 
@@ -68,6 +148,7 @@ public static partial class FernHolo
             Expect((float)Get("flashWhite")==0,"Blitz abgeschaltet");
             Ride(1,0,(float)Of(Get("cfg"),"washTime")+1);
             Render("after-wash");
+            Expect((float)Get("flashWhite")==0,"Auch zweiter Blitz abgeschaltet");
             Ride(1,0,12);
             Expect((bool)Prop("Album") && (float)Get("showClock")>=0,"Gehaltenes Gas überspringt den Vergleich nicht");
             Expect(!(bool)Prop("Posted"), "Bot behält das Bild bis zur Abfahrt");

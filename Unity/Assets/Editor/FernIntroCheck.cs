@@ -208,6 +208,16 @@ public static partial class FernGear
                     // Bei Gruß, Schuss und Ausfall gilt das Bild dem Roboter auf dem Dach
                     bool robot = t > (float)Property("FlightDoom") && t < (float)Property("FlightBlown") + 2;
                     Vector3 way = (robot ? shell.MultiplyPoint3x4(Vector3.up * 1.5f) : at) - eye;
+                    // Beim letzten Schuss ist die Waffe bzw. das Geschoss das Bildmotiv.
+                    float fire = (float)Property("CriticalFire");
+                    if (t >= fire - 1.35f && t < (float)Property("FlightDoom"))
+                    {
+                        Vector3 mouth = (Vector3)Call("MotherMouth", at, t);
+                        Vector3 shield = (Vector3)Call("ShieldPoint", Call("BotOnShip", plane));
+                        Vector3 bolt = Vector3.Lerp(mouth, shield, (float)Call("CriticalProgress", t));
+                        if (t >= fire - .15f || Vector3.Angle(bolt - eye, now[3]) < Vector3.Angle(way, now[3]))
+                            way = bolt - eye;
+                    }
                     if (Vector3.Angle(way, now[3]) > (robot ? .72f : .5f) * now[5].x) // quer ist das Bild breiter als hoch
                         hidden++;
                 }
@@ -332,7 +342,7 @@ public static partial class FernGear
         Span(9, gone - .2f, 1);
         Span(clouds - .7f, clouds + .9f, .2f);
         Span(boom - .8f, boom + 1.2f, .2f);
-        Span(doom - .6f, doom + 1.6f, .2f);
+        Span((float)Property("CriticalFire") - .3f, doom + 1.6f, .2f);
         Span(doom + .02f, doom + .4f, .04f); // hier wird aus dem heilen Flugzeug das Wrack
         Span(doom + 1.7f, (float)Property("FlightDive") + .6f, .3f); // Gruß, Überladung, Strahl, Ausfall
         Span(lands - .8f, gone, .2f);

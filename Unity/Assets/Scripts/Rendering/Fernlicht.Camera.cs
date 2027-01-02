@@ -166,6 +166,8 @@ public sealed partial class Fernlicht
         DazeCamera();
         FlingCamera();
         CrashCamera();
+        if (InYard && bike == Bike.Rusty && !mild)
+            MotorShake(.7f * Sat(1 - Vector3.Distance(HeroPoint, CarFloor + bikeAt) / 6));
         BlendBikeCamera();
         ProbeCamera();
     }
