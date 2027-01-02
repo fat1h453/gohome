@@ -9,6 +9,13 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## KI-Plan 06 · Arena-Inszenierung, Code (02.01.2027)
+
+- Neu: `World/Fernlicht.ArenaShow.cs` (Jubel, Snack-Wagen, Kameradrohnen, Moderator, Konfetti, Feuerwerk, Ton) und `World/Fernlicht.ShowScreen.cs` (Riesenbildschirm mit dem echten Rennen). Zwölf neue Klänge aus `Tools/generate_sounds.py`. Regler auf der Seite `Arena Show`.
+- Der Bildschirm steht zweimal: hinter der Tribüne am Ende der Zielgeraden und im Innenfeld, beide zeigen dasselbe Bild.
+- Bestanden: `FernHolo.ShowCheck`, `FernHolo.ArenaCheck`.
+- Offen: Die Modelle (`ArenaShow.bytes`) fehlen noch, bis dahin sind Snack-Wagen, Fanartikel, Kanzel und Bildschirmrahmen unsichtbar. Tonabnahme am Gerät und 60 fps auf dem Steam Deck von Hand prüfen.
+
 ## KI-Plan 05 · Riesenarena, Logik (02.01.2027)
 
 - Neu: Streckenplan `Resources/ArenaTrack.txt` aus `Tools/arena_track.py`, gelesen von `World/Fernlicht.ArenaPlan.cs`. Runde 1206 m im Uhrzeigersinn, acht Kurven über 40°, engster Radius 33 m, längste Gerade 250 m. Das alte Rund (`BuildOval`, `raceBowl`) ist entfernt.

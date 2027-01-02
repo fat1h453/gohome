@@ -208,7 +208,7 @@ public sealed partial class Fernlicht
 
     readonly List<CityVoice> cityVoices = new List<CityVoice>();
 
-    const int HumMotorA = 0, HumMotorB = 1, HumPolice = 2, HumNews = 3, HumZep = 4, HumStatic = 5, HumSpeaker = 6, HumCrowd = 7, HumCount = 8;
+    const int HumMotorA = 0, HumMotorB = 1, HumPolice = 2, HumNews = 3, HumZep = 4, HumStatic = 5, HumSpeaker = 6, HumCrowd = 7, HumArena = 8, HumChant = 9, HumDrone = 10, HumCount = 11;
 
     readonly AudioSource[] cityHums = new AudioSource[HumCount];
     readonly int[] motorCar = { -1, -1 };
@@ -269,7 +269,7 @@ public sealed partial class Fernlicht
         {
             if (goal <= 0)
                 return;
-            hum = cityHums[slot] = CitySource("City hum " + slot, slot != HumCrowd);
+            hum = cityHums[slot] = CitySource("City hum " + slot, slot != HumCrowd && slot != HumArena);
             hum.loop = slot != HumSpeaker;
         }
         if (hum.clip == null || hum.clip.name != id)
@@ -323,6 +323,7 @@ public sealed partial class Fernlicht
                 cfg.motorPitch * (.7f + .075f * pace), cfg.cityReach * .6f, dt);
         }
         CityHum(HumCrowd, "cityAmbience", CarFloor + bikeAt, cfg.cityCrowd * nature, 1, 50, dt, .5f);
+        MixShow(dt);
         MixRadio(dt);
         MixCityAir(dt);
     }

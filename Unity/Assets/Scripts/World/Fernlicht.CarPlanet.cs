@@ -59,7 +59,8 @@ public sealed partial class Fernlicht
             "kidBug" => new LiveBody(.29f, .52f, .93f, .74f),
             "kidVan" => new LiveBody(.3f, .62f, .98f, .74f),
             "kidRace" => new LiveBody(.3f, .44f, .98f, .7f),
-            "hostCar" => new LiveBody(.27f, 1.12f, .9f, .62f),
+            "hostCar" or "raceHost" => new LiveBody(.27f, 1.12f, .9f, .62f),
+            "snackCart0" or "snackCart1" or "snackCart2" => new LiveBody(.24f, .35f, 1.02f, .55f),
             "zeppelin" => new LiveBody(1.25f, .35f, 8.05f, 2.6f),
             _ => new LiveBody(.6f, .6f, 2.1f, .86f), // Sportwagen
         };

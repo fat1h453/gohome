@@ -59,6 +59,7 @@ public sealed partial class Fernlicht
                 "Rich Girl",
                 "Palace",
                 "Arena",
+                "Arena Show",
                 "Race",
                 "City Look",
                 "City Sight",

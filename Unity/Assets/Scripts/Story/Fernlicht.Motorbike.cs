@@ -740,7 +740,7 @@ public sealed partial class Fernlicht
         if (!YardWorld)
             return;
         wetActor = LocalShower && cfg.bikeRain>.5f;
-        drawingOwnBike=photoPending;
+        drawingOwnBike=photoPending || showTaking;
         DrawPlanetBike(
             BikeFrame,
             OnBikeSeat ? BikeLookPoint(floor) : HeroPoint + Vector3.up
@@ -835,6 +835,7 @@ public sealed partial class Fernlicht
     /// <summary>Hinweise zur Steuerung am Anfang der Fahrt.</summary>
     void DrawBikeOverlay()
     {
+        DrawCasterCaption();
         if (Wordless) return;
         DrawRadioCaption();
         ClubHints();

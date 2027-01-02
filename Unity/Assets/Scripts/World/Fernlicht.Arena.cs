@@ -42,7 +42,7 @@ public sealed partial class Fernlicht
         yield return Cfg("Arena", nameof(Tuning.raceHold), "Wait on grid", "s", 0.1f, 2f);
         yield return Cfg("Arena", nameof(Tuning.raceBeat), "Countdown", "s", 0.3f, 2f);
         yield return Cfg("Arena", nameof(Tuning.raceDirt), "Mud per puddle", "", 0f, 0.4f);
-        yield return Cfg("Arena", nameof(Tuning.raceCrowd), "Crowd", "", 0f, 1f);
+        yield return Cfg("Arena", nameof(Tuning.raceCrowd), "Crowd, overall volume", "", 0f, 1f);
         yield return Cfg("Arena", nameof(Tuning.raceShot), "Start pistol", "", 0f, 1f);
         yield return Cfg("Arena", nameof(Tuning.raceBeep), "Signal", "", 0f, 1f);
         yield return Cfg("Arena", nameof(Tuning.raceFlare), "Flare", "s", 0.3f, 4f);
@@ -79,7 +79,6 @@ public sealed partial class Fernlicht
                 BeginAwards();
                 raceWait = 4;
                 Remark("race.win", 4);
-                BikeSound("cheer", cfg.raceCrowd);
                 return;
             }
         }
@@ -93,7 +92,6 @@ public sealed partial class Fernlicht
             // Wer innen ist, hat die Barriere übersprungen
             if (v.x >= 0) return;
             raceState = Heat.Grid;
-            BikeSound("cheer", cfg.raceCrowd);
             Remark("race.grid", 4);
         }
         if (v.x > .6f)
@@ -169,16 +167,29 @@ public sealed partial class Fernlicht
     struct ArenaGuest
     {
         public Vector3 at; // relativ zu CarFloor
-        public float yaw;
+        public float yaw,
+            way; // auf der Strecke (m)
         public int row,
             rank;
         public string model,
             mid, // Fernmodell in derselben Farbe
-            fan; // einfachstes Modell
+            fan, // einfachstes Modell
+            joy; // jubelndes Modell samt Fanartikeln oder null
+    }
+
+    /// <summary>Besucher einer Tribüne. Der Ort gilt relativ zu CarFloor.</summary>
+    readonly struct GuestBlock
+    {
+        public readonly Vector3 mid;
+        public readonly float reach;
+        public readonly int from,
+            to;
+
+        public GuestBlock(Vector3 mid, float reach, int from, int to) => (this.mid, this.reach, this.from, this.to) = (mid, reach, from, to);
     }
 
     readonly List<ArenaGuest> arenaGuests = new List<ArenaGuest>();
-    readonly List<(Vector3 mid, float reach, int from, int to)> guestBlocks = new List<(Vector3, float, int, int)>(); // je Tribüne
+    readonly List<GuestBlock> guestBlocks = new List<GuestBlock>();
     (float, float, float, float) arenaGuestsFor;
 
     void SeatGuests()
@@ -216,8 +227,10 @@ public sealed partial class Fernlicht
                     {
                         at = CitySpot(city.x, city.y, high),
                         yaw = Mathf.Atan2(-stand.side * dir.y, stand.side * dir.x) * Mathf.Rad2Deg, // Blick zur Strecke
+                        way = way * ArenaSize * CityScale,
                         row = row,
                         model = model,
+                        joy = i % 10 == 7 && meshes.ContainsKey(JoyCars[i / 10 % 4]) ? JoyCars[i / 10 % 4] : null,
                         mid = mid,
                         fan = meshes.ContainsKey("fan_" + paint) ? "fan_" + paint : mid,
                     });
@@ -228,7 +241,7 @@ public sealed partial class Fernlicht
             var box = new Bounds(arenaGuests[from].at, Vector3.zero);
             for (int i = from; i < arenaGuests.Count; i++)
                 box.Encapsulate(arenaGuests[i].at);
-            guestBlocks.Add((box.center, box.extents.magnitude + 4, from, arenaGuests.Count));
+            guestBlocks.Add(new GuestBlock(box.center, box.extents.magnitude + 4, from, arenaGuests.Count));
         }
         var order = new List<int>();
         for (int i = 0; i < arenaGuests.Count; i++)
@@ -253,21 +266,25 @@ public sealed partial class Fernlicht
             solid = limit - cfg.sightFade,
             near = Sq(Min(30, cfg.arenaFans)),
             mid = Sq(cfg.arenaFans),
-            size = cfg.vehicleScale,
-            joy = mild ? 0 : raceCeremony >= 0 ? .42f : .07f;
+            gear = Sq(cfg.showGearFar),
+            size = cfg.vehicleScale;
         int count = Whole(cfg.arenaGuests),
             rows = Whole(cfg.standRows);
-        foreach (var (middle, reach, from, to) in guestBlocks)
+        foreach (GuestBlock block in guestBlocks)
         {
-            Vector3 centre = floor + middle;
-            if ((centre - eye).magnitude > limit + reach || !InView(centre.x, centre.z, reach))
+            Vector3 centre = floor + block.mid;
+            if ((centre - eye).magnitude > limit + block.reach || !InView(centre.x, centre.z, block.reach))
                 continue;
-            for (int i = from; i < to; i++)
-                DrawGuest(i);
+            float from = arenaGuests[block.from].way,
+                to = arenaGuests[block.to - 1].way,
+                joyFrom = JoyAt(from),
+                joyTo = JoyAt(to);
+            for (int i = block.from; i < block.to; i++)
+                DrawGuest(i, Lerp(joyFrom, joyTo, Mathf.InverseLerp(from, to, arenaGuests[i].way)));
         }
         FlushBatches();
 
-        void DrawGuest(int i)
+        void DrawGuest(int i, float joy)
         {
             ArenaGuest guest = arenaGuests[i];
             if (guest.rank >= count || guest.row >= rows)
@@ -276,7 +293,17 @@ public sealed partial class Fernlicht
             float away = (at - eye).sqrMagnitude;
             if (away > limit * limit || !InView(at.x, at.z, 4))
                 return;
-            float hop = joy * Max(0, Sin(clock * 3 + i * .72f));
+            float hop = GuestHop(guest.way, joy, i);
+            if (away < gear && guest.joy == null)
+                DrawFanGear(i, guest.model, at + Vector3.up * hop, guest.yaw, joy);
+            if (guest.joy != null && away < gear)
+            {
+                // Dieser Besucher tobt am meisten: Er wippt hin und her und hüpft höher
+                float rock = mild ? 0 : 7 * Min(1, joy) * Sin(clock * 6 + i);
+                StackUp(away > mid && meshes.ContainsKey(CarNames(guest.joy).far) ? CarNames(guest.joy).far : guest.joy,
+                    Matrix4x4.TRS(at + Vector3.up * (1.3f * hop + .012f * Abs(rock)), Quaternion.Euler(0, guest.yaw, rock), Vector3.one * size));
+                return;
+            }
             if (away < near)
             {
                 DrawLiveCar(guest.model, at, guest.yaw, 1, GuestSeed + i, floor + bikeAt, hop);
@@ -344,6 +371,7 @@ public sealed partial class Fernlicht
         ArenaPart("arenaGate", floor, cfg.standRise);
         for (int i = 0; i < ArenaTracks.Length && ArenaPart(ArenaTracks[i], floor); i++) { }
         for (int i = 0; i < ArenaStands.Length && ArenaPart(ArenaStands[i], floor, cfg.standRise); i++) { }
+        int mast = 0;
         foreach (Vector2 place in Plan.lights)
         {
             Vector2 spot = ArenaCity(Plan.Spot(place.x, place.y, out Vector2 dir));
@@ -352,7 +380,8 @@ public sealed partial class Fernlicht
             ExtraPiece(away > cfg.arenaDetail && meshes.ContainsKey("arenaLight~") ? "arenaLight~" : "arenaLight", at,
                 Quaternion.Euler(0, Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg, 0), Vector3.one * scale);
             if (cfg.arenaLight > 0 && InView(at.x, at.z, 8))
-                DrawGlow(at + new Vector3(-dir.y, 0, dir.x) * (1.2f * scale) + Vector3.up * (14.2f * scale), 9 * scale, .55f * cfg.arenaLight, new Color(1, .9f, .7f));
+                DrawGlow(at + new Vector3(-dir.y, 0, dir.x) * (1.2f * scale) + Vector3.up * (14.2f * scale), 9 * scale, .55f * cfg.arenaLight * LampPulse(mast), new Color(1, .9f, .7f));
+            mast++;
         }
         DrawGuests(floor);
         // Die Barriere bleibt immer unten. Das Modell ist 1 m hoch, cfg.hurdleHigh ist in Weltmetern
@@ -362,9 +391,12 @@ public sealed partial class Fernlicht
             ground = RoadRise * CityScale;
         // Startbrücke über der Ziellinie, in der Breite an die Strecke angepasst
         TrackPiece("arenaGantry", floor, GantryWay * scale, 0, 0, new Vector3(half / Plan.half, scale, scale));
+        DrawShow(floor);
         if (raceCeremony>=0) return;
         TrackPiece("raceBox", floor, BoxPlace.x, BoxPlace.y, ground, Vector3.one * CityScale);
+        showFilm = showTaking; // das Feld kommt auch auf den Großbildschirm
         DrawField(floor);
+        showFilm = false;
         foreach (Vector2 slot in Circuit.grid)
             TrackPiece("raceWhite", floor, slot.x + 2.7f * cfg.vehicleScale, slot.y, ground + .01f, new Vector3(2.3f, .04f, .3f) * CityScale);
         foreach (RaceTrack.Hazard mud in Circuit.hazards)

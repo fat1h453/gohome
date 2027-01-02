@@ -5515,6 +5515,79 @@ Seite **Arena**. Änderungen an Maßstab und Breite wirken sofort, ein laufendes
 | Arena view distance | 40 bis 1200 m | 700 | Dieselbe Sichtweite wie **Stadium and arena** auf City Sight |
 | Floodlights | 0 bis 2 x | 0,8 | Schein der Lichtmasten |
 
+### Arena Show (KI-Plan 06, 02.01.2027)
+
+Seite **Arena Show**. Die Vorstellung läuft ab der Barriere und liest das Rennen nur mit. Überholen, Sprünge, Dreher, Runden und Zieleinlauf heben den Jubel an dieser Stelle der Strecke. Knöpfe auf der Seite: Overtake, Jump, Spin, Win, Confetti, Fireworks, Host line, Next shot. **Crowd, overall volume** auf der Seite Arena regelt Raunen, Jubel, Sprechchor und Hupen gemeinsam.
+
+Reduzierte Bewegung: kein Hüpfen, kein Schwenken, ruhige Drohnen, weniger und langsameres Konfetti, halbe Funkenzahl. Ohne Blitzlicht: keine Fotoblitze, kein heller Schlag beim Feuerwerk, Flutlicht ohne Pulsieren.
+
+| Regler | Bereich | Vorgabe | Wirkung |
+|---|---|---|---|
+| Cheering strength | 0 bis 2 x | 1 | Stärke aller Reaktionen der Besucher |
+| Cheering fades within | 1 bis 20 s | 5 | Abklingen nach einem Ereignis |
+| Stadium wave | 0 bis 2 x | 0,8 | La Ola alle 40 s, dazu der Sprechchor |
+| Fans with flags, signs, foam hands | 0 bis 1 | 0,6 | Anteil der Besucher mit Fanartikeln |
+| Flags and signs visible within | 20 bis 200 m | 90 | Sichtweite der Fanartikel |
+| Floodlights react to cheering | 0 bis 1 x | 0,5 | Lichtmasten werden beim Jubel heller |
+| Camera flashes in the crowd | 0 bis 1 x | 0,6 | Fotoblitze im Publikum |
+| Snack vehicles | 0 bis 12 | 6 | Sie fahren an der Vorderkante der Reihen entlang |
+| Snack vehicle speed | 0,5 bis 6 m/s | 2,2 | Tempo der Verkäufer |
+| Snack sale every | 4 bis 60 s | 12 | Abstand der Verkäufe |
+| Camera drones | 0 bis 8 | 4 | Sie folgen Spitze, Motorrad und Zweikampf neben der Strecke |
+| Camera drone height | 7 bis 14 m | 8,5 | Flughöhe |
+| Giant screen (on/off) | 0 / 1 | 1 | Aus: Die Flächen sind schwarz, es wird nichts aufgenommen |
+| Screen changes shot every | 2 bis 20 s | 6 | Bildwechselzeit, Ereignisse schneiden früher um |
+| Screen pictures per second | 2 bis 30 | 12 | Bildrate der Aufnahme |
+| Screen brightness | 0,3 bis 2 x | 1,35 | Helligkeit des Bildes |
+| Host comments (0 = silent) | 0 bis 20 /min | 9 | Häufigkeit des Moderators |
+| Host subtitles (on/off) | 0 / 1 | 0 | Blendet den Text unten ein. Ab Werk aus, weil im Spiel Bilder statt Schrift gelten |
+| Confetti | 0 bis 2 x | 1 | Menge, 0 = aus |
+| Fireworks | 0 bis 2 x | 1 | Dichte der Raketen, 0 = aus |
+| Volume: murmur | 0 bis 1 | 0,35 | Raunen |
+| Volume: cheering | 0 bis 1 | 0,9 | Jubel |
+| Volume: chants | 0 bis 1 | 0,4 | Sprechchor |
+| Volume: horns | 0 bis 1 | 0,45 | Hupkonzert |
+| Volume: snack jingle | 0 bis 1 | 0,45 | Glocke der Verkäufer |
+| Volume: drones | 0 bis 1 | 0,2 | nächste Kameradrohne |
+| Volume: host | 0 bis 1 | 0,55 | Moderator |
+| Volume: confetti | 0 bis 1 | 0,6 | Konfettikanone |
+| Volume: fireworks | 0 bis 1 | 0,6 | Aufstieg und Schlag |
+
+Texte des Moderators: Seite Texts, Gruppe HUD. Ein leerer Text schaltet nur den Untertitel ab.
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Arena host: race start | Moderator der Arena | `show.start0` | And they are off! Tonight the boulevard belongs to speed! |
+| Arena host: race start | Moderator der Arena | `show.start1` | Lights out, engines roaring. What a start! |
+| Arena host: overtake | Moderator der Arena | `show.pass0` | Beautifully done! Right around the outside! |
+| Arena host: overtake | Moderator der Arena | `show.pass1` | What a move! He did not even signal! |
+| Arena host: new leader | Moderator der Arena | `show.lead0` | We have a new leader! |
+| Arena host: new leader | Moderator der Arena | `show.lead1` | The lead changes hands! Hold on to your hubcaps! |
+| Arena host: motorbike overtakes | Moderator der Arena | `show.up0` | The scrapyard bike flies past! Who let that one in? |
+| Arena host: motorbike overtakes | Moderator der Arena | `show.up1` | Unbelievable! Two wheels beat four! |
+| Arena host: motorbike is overtaken | Moderator der Arena | `show.down0` | Order is restored. The bike drops back. |
+| Arena host: motorbike is overtaken | Moderator der Arena | `show.down1` | Chrome passes rust. As it should be. |
+| Arena host: jump | Moderator der Arena | `show.jump0` | Airborne! Look at that hang time! |
+| Arena host: jump | Moderator der Arena | `show.jump1` | Did you see that? No wings, no shame! |
+| Arena host: spin | Moderator der Arena | `show.spin0` | He is facing the wrong way! Still looks expensive. |
+| Arena host: spin | Moderator der Arena | `show.spin1` | A pirouette! The judges say nine point five. |
+| Arena host: new lap | Moderator der Arena | `show.lap0` | Another lap gone. The snacks are still warm. |
+| Arena host: new lap | Moderator der Arena | `show.lap1` | Across the line they go, nose to tail! |
+| Arena host: last lap | Moderator der Arena | `show.last0` | This is it! The final lap! |
+| Arena host: last lap | Moderator der Arena | `show.last1` | One lap to go! Everybody up on their springs! |
+| Arena host: rival finishes | Moderator der Arena | `show.home0` | Home safe, without a single scratch. |
+| Arena host: rival finishes | Moderator der Arena | `show.home1` | Another one across the line! Splendid! |
+| Arena host: victory | Moderator der Arena | `show.win0` | I do not believe it! The bike wins! The bike wins! |
+| Arena host: victory | Moderator der Arena | `show.win1` | Ladies and limousines, your new champion! |
+| Arena host: defeat | Moderator der Arena | `show.lost0` | The favourite takes it. Champagne for the paintwork! |
+| Arena host: defeat | Moderator der Arena | `show.lost1` | Victory for the city! Better luck next time, little bike. |
+| Arena host: filler | Moderator der Arena | `show.idle0` | What an evening! Every seat is taken. |
+| Arena host: filler | Moderator der Arena | `show.idle1` | Popcorn is coming through the rows right now. |
+| Arena host: filler | Moderator der Arena | `show.idle2` | Wave to the drones, darlings. You are on the big screen. |
+| Arena host: filler | Moderator der Arena | `show.idle3` | Please remember: horns only when you feel like it. |
+
+Klänge: `py -3 Tools/generate_sounds.py` mit `crowdBed crowdRoar crowdChant crowdHonk hostTalk0 hostTalk1 hostTalk2 snackBell camHum showLift showBurst confettiPop`.
+
 ### Race (KI-Plan 03, 01.01.2027)
 
 Alle Werte wirken sofort, auch im laufenden Rennen. **Reset page** stellt die Vorgaben wieder her.

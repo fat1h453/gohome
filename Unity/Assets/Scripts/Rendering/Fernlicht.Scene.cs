@@ -82,6 +82,7 @@ public sealed partial class Fernlicht
         UpdateTurnBlur(blurAllowed);
         RetireVehicles();
         EndProps();
+        FinishShow();
         ExposeCity();
         DrawMenuProjection(); // Optionen als Hologramm, siehe UI/Fernlicht.MenuHologram.cs
     }
@@ -114,6 +115,7 @@ public sealed partial class Fernlicht
         Illuminate();
         View(cx, cy, cz, ang, pan, roll, fov);
         PrepareGlass();
+        PrepareShow(); // World/Fernlicht.ShowScreen.cs
         Obj("sky", cx, cy, cz, 0, 1);
         if (!BeyondCastle || YardWorld)
             DrawHeaven();
@@ -572,6 +574,7 @@ public sealed partial class Fernlicht
             null
         );
         if (photoPending) RecordPortrait(id,model,matrix,mat,block);
+        if (showTaking && (showFilm || renderingPlayer || drawingOwnBike)) showDraw.DrawMesh(model,matrix,mat,0,0,block);
         if (id != "clubCam" && id != "sea" && id != "seaGlobe") EchoMesh(model,matrix,mat,block);
         // DrawMesh kopiert den Block. Ein anderer Wagen darf ihn danach wiederverwenden.
         if (wetActor) block.SetFloat("_TravellerWet", 0);

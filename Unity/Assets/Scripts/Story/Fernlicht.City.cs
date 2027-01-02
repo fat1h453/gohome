@@ -191,6 +191,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < paradeAt.Length; i++)
             paradeAt[i] = ParadeLength * ParadeOrder[i] / paradeAt.Length;
         ResetCityLife();
+        ResetShow();
     }
 
     /// <summary>Ein Schritt in der Stadt: freie Fahrt, Stationen und Verkehr.</summary>
@@ -199,10 +200,10 @@ public sealed partial class Fernlicht
         if (bikeClock <= dt * 1.5f)
             EnterCity();
         Vector3 stood = bikeAt;
-        if (raceCeremony>=0) { TickAwards(dt); return; }
+        if (raceCeremony>=0) { TickAwards(dt); TickShow(dt); return; }
         if (departure>=0) { TickDeparture(dt); return; }
         if (leftBehind) { TickShoot(dt); TickErrands(dt); TickCityLife(dt); return; }
-        if (Staged) { jump = false; TickRace(dt); return; }
+        if (Staged) { jump = false; TickRace(dt); TickShow(dt); return; }
         BikeJump();
         if (showClock>=0 || approachTime>0 && !bikeWashed)
         {
@@ -244,6 +245,7 @@ public sealed partial class Fernlicht
         TickPlanet(me, dt);
         if (!LargeClub) TickParty(me, dt);
         TickRace(dt);
+        TickShow(dt);
         TickPalaceGate(dt);
         TickHub(me, dt);
         TickErrands(dt);

@@ -158,6 +158,9 @@ public sealed partial class Fernlicht
             case "Rooster":
                 DrawRoosterTools();
                 break;
+            case ShowPage:
+                DrawShowTools();
+                break;
             case "Car Life":
                 DrawErrandTools();
                 break;
