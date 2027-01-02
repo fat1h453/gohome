@@ -38,6 +38,7 @@ public sealed partial class Fernlicht
         public float cheerBlink = 1f; // schwaches Blinken
 
         // Wetter und Premisse des Schrottplatzes
+        public float yardLook = 1f; // 1 = trübes Wetter des Platzes an, 0 = aus
         public float yardRain = 1f; // 0 = trocken
         public float yardRainDrops = 1500;
         public float yardRainLength = .75f;
@@ -105,6 +106,7 @@ public sealed partial class Fernlicht
         yield return Cfg(Cars, nameof(Tuning.cheerRock), "Quiet joy: rocking", "°", 0, 4);
         yield return Cfg(Cars, nameof(Tuning.cheerBlink), "Quiet joy: blinking", "x", 0, 2);
 
+        yield return Cfg(Play, nameof(Tuning.yardLook), "Scrapyard look (on/off)", "", 0, 1, whole: true);
         yield return Cfg(Play, nameof(Tuning.yardRain), "Yard rain", "x", 0, 2);
         yield return Cfg(Play, nameof(Tuning.yardRainDrops), "Yard rain drops", "", 0, 1200, whole: true);
         yield return Cfg(Play, nameof(Tuning.yardRainLength), "Yard rain drop length", "m", .1f, 2);

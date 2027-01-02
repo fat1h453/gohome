@@ -386,7 +386,7 @@ public sealed partial class Fernlicht
             if (age >= 1 || age < 0)
                 continue;
             Vector3 at = floor + m.at;
-            if (Dist(at.x - cx, at.z - cz) > 90 || !InView(at.x, at.z, 2))
+            if (Dist(at.x - cx, at.z - cz) > SightRange(Sight.Effect) || !InView(at.x, at.z, 2))
                 continue;
             // Vier Modelle von frisch bis fast weg, am Ende wird die Spur schmal
             string id = "brakeMark" + Mathf.Clamp(Whole(age * 4), 0, 3);

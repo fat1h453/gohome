@@ -5,6 +5,7 @@ Shader "Fernlicht/Atmosphere" {
   _ScrapEye ("Scrap eye",Float) = 0
   _BikeFinish ("Bike paint",Float) = -1
   _TravellerWet ("Local rain", Float) = 0
+  _SightVanish ("City sight fade", Float) = 0
   _Sun ("Shadow", 2D) = "black" {}
   _Kind ("Surface",Float) = 0
   _Daylight ("Daylight",Range(0,1)) = 1
@@ -76,8 +77,7 @@ Shader "Fernlicht/Atmosphere" {
    float3 cloudTone(float3 mist){return lerp(lerp(mist*float3(.24,.34,.57)*_NightLight,mist,_Daylight),float3(.70,.76,.84),smoothstep(.25,.95,_CloudBank));}
    sampler2D _OrbitAtlas;
    float4 _AtlasControl;
-   float4 _StreetDistance;
-   float _StarDensity, _OrbitSeed, _TravellerWet, _BikeFinish, _BikeRust, _ScrapEye;
+   float _StarDensity, _OrbitSeed, _TravellerWet, _BikeFinish, _ScrapEye, _SightVanish;
    float _Space, _SpaceStars; // Vorspann: Anteil Weltraum im Himmel, siehe Rendering/Fernlicht.SpaceFlight.cs
 #ifdef FERN_LITE
  #define LIGHTS 4
@@ -189,19 +189,12 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
  return c*(.86+.14*sun)+.22*edge*edge*edge;
 }
    struct InputVertex { float4 vertex : POSITION; float4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-   struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; float led : TEXCOORD3; float skinMask : TEXCOORD4; float streetRange : TEXCOORD5; };
+   struct ToPixel { float4 vertex : SV_POSITION; float3 world : TEXCOORD0; float3 col : TEXCOORD1; float3 lensPos : TEXCOORD2; float led : TEXCOORD3; float skinMask : TEXCOORD4; };
    ToPixel vert(InputVertex v){
     ToPixel o;
     UNITY_SETUP_INSTANCE_ID(v);
     o.vertex=UnityObjectToClipPos(v.vertex);
     o.world=mul(unity_ObjectToWorld,v.vertex).xyz;
-    o.streetRange=_StreetDistance.x;
-    if(_StreetDistance.z>0){
-     // Gehweg durchgehend lassen. Lampen stehen bei z=9+10k, Palmen dazwischen.
-     if(v.vertex.y<.24)o.streetRange=10000;
-     else if(abs(v.vertex.x)<47.75)
-      o.streetRange=abs(frac((v.vertex.z-4)*.1)-.5)<.22?_StreetDistance.w:_StreetDistance.z;
-    }
     if(_Kind==3)o.world.x+=sin(_Phase*1.28+o.world.z*1.37+o.world.x*.68)*min(.126,max(0.0,v.vertex.y)*.075);
  float mirage=_Mood.y*smoothstep(7.0,38.0,length(o.world-_WorldSpaceCameraPos))*exp(-.094*max(0.0,o.world.y-_WorldSpaceCameraPos.y));
  o.world.x+=mirage*(.043*sin(6.7*o.world.y+_Phase*3.2+o.world.z*.85)+.021*sin(o.world.z*3.2-_Phase*4.3));
@@ -233,11 +226,8 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
     return o;
    }
    float4 frag(ToPixel i):SV_Target{
-    if(i.streetRange>0){
-     float remaining=i.streetRange-distance(i.world.xz,_WorldSpaceCameraPos.xz);
-     float noise=frac(52.982*frac(dot(floor(i.vertex.xy),float2(.06711056,.00583715))));
-     clip(remaining-_StreetDistance.y*noise);
-    }
+   // Einblenden an der Sichtgrenze der Stadt: ein wachsender Anteil der Bildpunkte, ohne Durchsichtigkeit
+   if(_SightVanish>0)clip(frac(52.9829189*frac(dot(floor(i.vertex.xy),float2(.06711056,.00583715))))-_SightVanish);
    if(_Beacon>.5){float h=saturate(_Health);float fade=_AnimalEye>.5?1.0-smoothstep(_EyeRange*.4,_EyeRange,distance(i.world.xz,_GlowFrom.xz)):1.0;return float4(lerp(float3(.65,.12,.08),float3(.18,.66,.28),h)*(.75+.12*h)*fade,1.0);}
     float3 pos=i.world; float3 col=i.col;
     // Grabende Tiere: Unter der Schnitthoehe steht der Bohrer, darueber glueht ein schmaler Rand
@@ -392,12 +382,7 @@ float3 chromeColor(float3 dir,float3 norm,float3 lightDir,float3 mist,float3 zen
    float3 enamel=float3(.10,.82,.88)*(.37+lum*1.6)+float3(.07,.34,.41)*edgeLight;
    float gloss=pow(saturate(dot(reflect(dir,norm),lightDir)),26.0);
    enamel+=float3(.94,.88,.69)*(.75*gloss+.07*edgeLight);
-   float3 localBike=mul(unity_WorldToObject,float4(pos,1)).xyz;
-   float3 grain=sin(localBike*float3(43,27,51)+sin(localBike.zxy*19)*2);
-   float pits=dot(grain,float3(.21,.17,.12))+.5;
-   float oxide=smoothstep(pits+.01,pits+.15,_BikeRust);
-   float3 patina=lerp(float3(.21,.054,.017),float3(.78,.29,.075),pits)*(.4+lum);
-   c=lerp(c,lerp(lerp(oldPaint,enamel,_BikeFinish),patina,oxide),paintMask);
+   c=lerp(c,lerp(oldPaint,enamel,_BikeFinish),paintMask);
   }
   if(_Chrome>.001){
    // Nur neutrales Hellgrau spiegelt, bunte und dunkle Teile desselben Modells behalten ihre Farbe

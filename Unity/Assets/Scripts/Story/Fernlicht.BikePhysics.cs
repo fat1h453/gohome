@@ -22,8 +22,6 @@ public sealed partial class Fernlicht
         bikeWobble, // Schlingern nach einer schrägen Landung, 0 bis 1
         bikeRumble, // Weg seit der letzten Fuge im Belag (m)
         bikeSmokeWait; // s bis zur nächsten Rauchwolke
-    float lateJump;
-    bool manualJump;
     bool bikeAir; // beide Räder in der Luft
     bool bikeScraping; // streift gerade den Rand der Spur
 
@@ -117,10 +115,13 @@ public sealed partial class Fernlicht
         // Hinterrad: Beim Beschleunigen drückt das Gewicht nach hinten und gibt ihm mehr Haftung
         bikeGas = Lerp(bikeGas, gas, Ease(cfg.bikeThrottleRate, dt));
         bool burns = TickBurnout(gas, dt);
-        float pull = bikeGas * cfg.bikePull * Min(1, cfg.bikePowerFrom / Max(1, speed)),
+        float pull = bikeGas * cfg.bikePull * Min(1, Max(cfg.bikePowerFrom, OnCourse ? .8f * top : 0) / Max(1, speed)),
             hold = .5f * grip / Max(.25f, 1 - cfg.bikeGrip * tall / wheels);
         bikeSpin = Lerp(bikeSpin, Sat((pull - hold) / Max(.5f, .35f * hold)), Ease(9, dt));
         pull = burns ? 0 : Min(pull, hold);
+        // Im Rennen regelt der Motor am Höchsttempo ab, sonst fehlte die Haftung für die Kurve
+        if (OnCourse && bikeSpeed > top - .5f)
+            pull = Min(pull, cfg.bikeRoll + cfg.bikeDrag * bikeSpeed * bikeSpeed + 2 * pull * Sat(top - bikeSpeed));
         if (burns)
             bikeSpin = 1;
         // Bremse: höchstens die Haftung und nie so stark, dass das Motorrad über das Vorderrad kippt
@@ -163,7 +164,7 @@ public sealed partial class Fernlicht
         bikeLean += bikeLeanSpeed * dt;
         float turn = Lerp(
             bikeSpeed / wheels * Mathf.Tan(bikeSteerNow * cfg.bikeLock * Mathf.Deg2Rad),
-            g * Mathf.Tan(bikeLean * Mathf.Deg2Rad) / Max(3, speed),
+            BikeRaceTurn * g * Mathf.Tan(bikeLean * Mathf.Deg2Rad) / Max(3, speed),
             fast
         );
         if (slide)
@@ -289,8 +290,9 @@ public sealed partial class Fernlicht
     void BikeTakeOff(float slope)
     {
         float tilt = Mathf.Atan(slope);
-        manualJump = false;
         bikeAir = true;
+        bikeLeapt = false;
+        bikeAirTime = 0;
         bikeRise = bikeSpeed * Sin(tilt);
         bikeSpeed *= Cos(tilt); // ab jetzt das waagerechte Tempo
         bikePitchSpeed = 0;
@@ -300,11 +302,13 @@ public sealed partial class Fernlicht
     bool BikeFly(float gas, float brake, float steer, float width, float dt)
     {
         if (gateBraking) gas=brake=0;
-        float g = BikeGravity,
+        // Beim eigenen Sprung wirken Schwerkraft und Weite aus den Sprungreglern, auf den Schanzen nicht
+        float g = BikeGravity * (bikeLeapt ? cfg.jumpGravity : 1),
+            reach = bikeLeapt ? cfg.jumpReach : 1,
             a = bikeTurn * Mathf.Deg2Rad;
-        float travel = bikeSpeed * dt * (manualJump ? cfg.jumpRange : 1);
-        bikeAt.x = Mathf.Clamp(bikeAt.x + Sin(a)*travel, cfg.bikeSpotX-width, cfg.bikeSpotX+width);
-        bikeAt.z += Cos(a)*travel;
+        bikeAirTime += dt;
+        bikeAt.x = Mathf.Clamp(bikeAt.x + Sin(a) * bikeSpeed * reach * dt, cfg.bikeSpotX - width, cfg.bikeSpotX + width);
+        bikeAt.z += Cos(a) * bikeSpeed * reach * dt;
         bikeAt.y += (bikeRise - .5f * g * dt) * dt; // genaue Wurfparabel, unabhängig von der Schrittweite
         bikeRise -= g * dt;
         // Der Bug folgt träge der Flugbahn. Gas dreht ihn über das Hinterrad hoch, die Bremse drückt ihn herunter
@@ -340,8 +344,6 @@ public sealed partial class Fernlicht
             crooked = Abs(bikePitch - tilt - 4) + .5f * Abs(bikeLean),
             rough = Sat((crooked - cfg.bikeLandClean) / 35);
         bikeAir = false;
-        manualJump = false;
-        lateJump = 0;
         bikeLandedUntil = clock + cfg.bikeLandTime;
         bikeSpeed *= 1 - cfg.bikeLandLoss * Sat(hit / 9) - .3f * rough;
         bikeSagSpeed += hit * cfg.bikeLandSag;
@@ -351,7 +353,8 @@ public sealed partial class Fernlicht
         bikePitch = tilt;
         bikeWobble = Max(bikeWobble, rough);
         shake = Max(shake, (mild ? .1f : .34f) * Sat(hit / 9));
-        BikeSound("magnetClang", cfg.landSound * Sat(hit / 7));
+        BikeSound("magnetClang", Sat(hit / 7) * cfg.jumpLandVolume);
+        bikeLeapt = false;
         if (rough > .15f && clock > bikeSquealNext)
         {
             bikeSquealNext = clock + .8f;

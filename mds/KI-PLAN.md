@@ -17,14 +17,14 @@ Die ursprünglichen Aufträge und Abnahmekriterien stehen unten. Die Unity-Prüf
 
 | Nr. | Im Spiel | Noch zu prüfen oder zu ergänzen |
 |---|---|---|
-| 01 | Zwei Wetterschalter, Stuntbetrieb mit Looping und Kollision entfernt | Rundfahrt und Tonvergleich |
-| 02 | Einblendzone für Stadtmodelle, Licht, Werbung, Verkehr und Zuschauer, auch in einfacher Grafik | Rundfahrt mit Höchsttempo |
-| 03 | Feste Rennschritte, Kurventempo, Überholen, Windschatten, Rempler und fünf einzeln einstellbare Gegner | Balance im selbst gefahrenen Rennen |
-| 04 | Schranke mit Rückstoß, Einfahrt aus drei Winkeln und Rücksprung nach dem Sieg geprüft | Kameraführung am Controller |
-| 05 | Verlängerte Strecke, Wechselkurven, Fernmodell und durchgängige Ausfahrt | Sichtprüfung der gesamten Runde |
-| 06 | Zuschauer, Fahnen, Schilder, Verkäufer, Kameradrohnen, Livebild, vier englische Ansagen, Stadionrufe und Feuerwerk | Tonmischung im laufenden Rennen |
-| 07 | Beide Szenen einzeln überspringbar, Helfer, Kinder, Bürsten, Feuerwehr mit Wasserstrahl, Schaum und Poliertücher | Abstände bei abweichenden Fahrzeuggrößen |
-| 08 | Reaktionen auch für andere Fahrzeugtypen, Rostmuster auf dem Lack getrennt von Schmutz | Dichter Verkehr und historische Speicherstände |
+| 01 | Zwei Wetterschalter (Scrapyard look, City rain), Stuntbetrieb mit Looping und Kollision entfernt | Rundfahrt und Tonvergleich |
+| 02 | Sichtweite je Gruppe mit gerasterter Einblendung (P → City Sight) | Rundfahrt mit Höchsttempo |
+| 03 | Eigene Rennphysik mit Ideallinie, Windschatten, Fehlern und Gummiband, fünf Gegnertempos einzeln (P → Race) | Balance im selbst gefahrenen Rennen |
+| 04 | Feste tiefe Barriere mit Rückprall, Sprung hinein und nach dem Sieg zurück | Gefühl und Ton am Controller |
+| 05 | Riesenarena mit 1206 m, Tribünen in Originalgröße, Einfahrt bis in die Startbox | Sichtprüfung der gesamten Runde |
+| 06 | Jubel, Snack-Wagen, Kameradrohnen, Riesenbildschirm, Moderator, Konfetti und Feuerwerk | Tonmischung im laufenden Rennen |
+| 07 | Siegerehrung und Luxuswäsche, beide Szenen einzeln überspringbar | Abstände bei abweichenden Fahrzeuggrößen |
+| 08 | Ekstase der Stadtfahrzeuge und Rost nach Story-Stand (P → Victory) | Dichter Verkehr und alte Speicherstände |
 | 09 | Fester Mittelpunkt, Abstand zur Roboterflugbahn vor dem Landeanflug, Landeort folgt Größe und Position | Sichtprüfung bei extremen Koordinaten |
 | 10 | Wartezeit, Müllhelikopter mit drei Hebemagneten und durchgehendem Rotorgeräusch, Abwurf und freie Steuerung | Lautstärke und Greifer im Spiel |
 | 11 | Aufstehen, Helfer mit seitlichem Abstand, bewegte Decke und Lampe | Alternative Landepositionen |
@@ -33,7 +33,7 @@ Die ursprünglichen Aufträge und Abnahmekriterien stehen unten. Die Unity-Prüf
 
 ### Ergänzungen aus dem Spieltest
 
-Unter **P → City life → Arena** lässt sich das Grundtempo jedes Gegners separat ändern. Nach dem Sieg führt die Fahrt vom Podest geradeaus zur festen Schranke. Mit Anlauf zurück in die Stadt springen. Unter **P → Motorcycle → Rider Height** gibt es für acht Fahrzustände je einen Höhenregler für Fahrer und Inuit. **Free ride** hält die Geradeausfahrt fest und **Auto** gibt die Steuerung wieder frei. Bedienung und Standardwerte stehen in [[Debugmenu]].
+Unter **P → Race** lässt sich das Grundtempo jedes Gegners separat ändern. Nach dem Sieg führt die Fahrt vom Podest zur festen Barriere, mit Anlauf zurück in die Stadt springen. Unter **P → Motorcycle → Rider Height** gibt es für acht Fahrzustände je einen Höhenregler für Fahrer und Inuit. **Free ride** hält die Geradeausfahrt fest und **Auto** gibt die Steuerung wieder frei. Bedienung und Standardwerte stehen in [[Debugmenu]].
 
 ## Ausführung
 

@@ -61,15 +61,15 @@ public sealed partial class Fernlicht
             page == PageAnimals
                 ? animalTunings[Mathf.Min(toolAnimal, animalTunings.Length - 1)]
                 : null;
-        (Tool rider, Tool inuit) = page=="Rider Height" ? SelectedSeatTools() : (null,null);
-        if (rider!=null && inuit!=null)
+        (Tool rider, Tool inuit) = page == "Rider Height" ? SelectedSeatTools() : (null, null);
+        if (rider != null && inuit != null)
         {
             DrawTool(rider);
             DrawTool(inuit);
         }
         foreach (Tool tool in Tools())
             if (
-                tool!=rider && tool!=inuit && tool.page == page
+                tool != rider && tool != inuit && tool.page == page
                 && tool.animal == animal
                 && (tool.group == null || tool.group == textGroups[textGroup])
             )
@@ -164,6 +164,9 @@ public sealed partial class Fernlicht
             case "Rooster":
                 DrawRoosterTools();
                 break;
+            case ShowPage:
+                DrawShowTools();
+                break;
             case "Car Life":
                 DrawErrandTools();
                 break;
@@ -185,15 +188,14 @@ public sealed partial class Fernlicht
             case "Rich Girl":
                 DrawGirlTools();
                 break;
-            case "Palace":
-                ToolNote("Replay is available after winning, in the city or back in the yard.");
-                DrawGrid(("Replay awards", false, () => ReplayFinale(false)));
-                break;
             case "Return":
                 ToolNote("Replay is available after winning, in the city or back in the yard.");
-                DrawGrid(("Replay pickup", false, () => ReplayFinale(true)));
+                DrawGrid(("Replay pickup", false, ReplayPickup));
                 break;
+            case "Palace":
+            case "Victory":
             case "City Look":
+            case "City Sight":
             case "City Sounds":
             case "City Radio":
             case "City Air":

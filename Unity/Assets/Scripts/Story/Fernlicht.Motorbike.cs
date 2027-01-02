@@ -91,8 +91,6 @@ public sealed partial class Fernlicht
     {
         bikeGas = bikeSteerNow = bikeLean = bikeLeanSpeed = bikeDip = bikeDipSpeed = bikeSag = bikeSagSpeed = 0;
         bikeSlip = bikeSpin = bikeRise = bikePitchSpeed = bikeWobble = bikeRumble = bikeSmokeWait = bikeSquealNext = 0;
-        manualJump = false;
-        lateJump = 0;
         bikeAir = bikeScraping = false;
         CalmRide();
     }
@@ -277,7 +275,8 @@ public sealed partial class Fernlicht
 
     void SitOnBike()
     {
-        Vector3 seat = SeatSpot(cfg.bikeSeatFront, cfg.bikeSeatHigh + cfg.rideSeatUp);
+        // Im Sprung hebt sich die Figur aus dem Sattel, beim Aufsetzen federt sie tief ein
+        Vector3 seat = SeatSpot(cfg.bikeSeatFront, cfg.bikeSeatHigh + cfg.rideSeatUp + JumpStance);
         float up = Sat(mountClock / Max(.1f, cfg.mountTime));
         if (up < 1) // Aufsprung im Bogen vom Standplatz in den Sitz
             seat = Vector3.Lerp(CarFloor + mountStart, seat, Smooth01(up)) + Vector3.up * (cfg.mountArc * Sin(up * Mathf.PI));
@@ -575,8 +574,6 @@ public sealed partial class Fernlicht
         float wide = Max(2, cfg.highwayWide);
         if (bikeAir)
         {
-            if (lateJump > 0) BikeJump();
-            lateJump = Max(0,lateJump-dt);
             Vector3 airStart = bikeAt;
             if (BikeFly(BikeGasInput(), BikeBrakeInput(), rudder, wide, dt))
                 BikeTouchDown();
@@ -609,7 +606,6 @@ public sealed partial class Fernlicht
             // Über die Kante: Der Boden fällt schneller weg als das Motorrad
             bikeAt.y = before.y;
             BikeTakeOff(slope);
-            lateJump = cfg.jumpGrace;
             return;
         }
         bikeAt.y = ground;
@@ -702,11 +698,14 @@ public sealed partial class Fernlicht
             for (int j=1;j<=24;j++)
             {
                 Vector3 test=(pivot+arm*(j/24f)-floor-CitySpot(0,0))/CityScale;
-                if (test.x < BowlX+49)
+                if (test.x < GateA)
                 {
-                    Vector2 radial=TrackLocal(new Vector2(test.x,test.z));
-                    if (Abs(test.x-BowlX-46)<.7f && Abs(radial.y)<5 && test.y<cfg.gateHeight+.2f || radial.magnitude<TrackInner+.2f || radial.magnitude>43.8f && (radial.x<40 || Abs(radial.y)>5))
+                    // Über den Banden ist bis kurz vor die Tribüne Platz, darunter und in der Einfahrt nicht
+                    Vector2 spot = new Vector2(test.x, test.z);
+                    KeepInside(Circuit, spot * CityScale, test.y * CityScale > 1.9f ? -4 * ArenaSize : .15f, ref camWay, out _, out float over);
+                    if (over > 0 && InLane(spot, .3f) != spot)
                     { room=Max(.16f,(j-1)/24f); break; }
+                    continue;
                 }
                 foreach (Vector4 box in CitySolids)
                     if (Abs(test.x-box.x)<box.z+.18f && Abs(test.z-box.y)<box.w+.18f)
@@ -731,7 +730,8 @@ public sealed partial class Fernlicht
         BikeCameraShake();
     }
 
-    float bikeEyeTurn, // Schwenk der Verfolgerkamera (Grad)
+    float camWay, // letzter Weg der Kamera auf der Rennstrecke
+        bikeEyeTurn, // Schwenk der Verfolgerkamera (Grad)
         bikeEyeClock; // clock im letzten Bild
 
     /// <summary>Motorrad, Rampe, Highway und Stadt.</summary>
@@ -741,7 +741,7 @@ public sealed partial class Fernlicht
             return;
         DrawHaul();
         wetActor = LocalShower && cfg.bikeRain>.5f;
-        drawingOwnBike=photoPending;
+        drawingOwnBike=photoPending || showTaking;
         DrawPlanetBike(
             BikeFrame,
             OnBikeSeat ? BikeLookPoint(floor) : HeroPoint + Vector3.up
@@ -836,6 +836,7 @@ public sealed partial class Fernlicht
     /// <summary>Hinweise zur Steuerung am Anfang der Fahrt.</summary>
     void DrawBikeOverlay()
     {
+        DrawCasterCaption();
         if (Wordless) return;
         DrawRadioCaption();
         ClubHints();

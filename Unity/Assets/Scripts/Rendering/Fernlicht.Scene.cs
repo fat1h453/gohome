@@ -82,6 +82,7 @@ public sealed partial class Fernlicht
         UpdateTurnBlur(blurAllowed);
         RetireVehicles();
         EndProps();
+        FinishShow();
         ExposeCity();
         DrawMenuProjection(); // Optionen als Hologramm, siehe UI/Fernlicht.MenuHologram.cs
     }
@@ -114,6 +115,7 @@ public sealed partial class Fernlicht
         Illuminate();
         View(cx, cy, cz, ang, pan, roll, fov);
         PrepareGlass();
+        PrepareShow(); // World/Fernlicht.ShowScreen.cs
         Obj("sky", cx, cy, cz, 0, 1);
         if (!BeyondCastle || YardWorld)
             DrawHeaven();
@@ -389,9 +391,6 @@ public sealed partial class Fernlicht
                 };
                 if (SeatShape(id))
                     seatShapes[id] = positions; // siehe Creatures/Fernlicht.LandSeats.cs
-                if (id is "raceBowl" or "raceBowlFar")
-                    for (int j=0;j<n;j++)
-                        positions[j].z += TrackBend(positions[j].x);
                 mesh.vertices = positions;
                 mesh.colors32 = colors;
                 mesh.triangles = triangles;
@@ -473,8 +472,6 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Zeichnet ein Modell mit freier Drehung und Größe und wählt das passende Material.</summary>
-    float vehicleReach;
-    MaterialPropertyBlock vehicleBlock;
     void Put(
         string id,
         float a,
@@ -526,6 +523,9 @@ public sealed partial class Fernlicht
         if (child)
             matrix = parent * matrix;
         if (collectingProps) TrackProp(id,model,matrix);
+        float vanish = sightGroup == Sight.None || renderingPlayer ? 0 : SightVanish(id, model, matrix);
+        if (vanish >= 1)
+            return;
 #if UNITY_EDITOR
         drawProbe?.Invoke(id, matrix);
 #endif
@@ -538,10 +538,11 @@ public sealed partial class Fernlicht
             );
         if (
             shadowTurn
+            && vanish < .5f
             && (
                 trait.land
                 || trait.shadow
-                    && Dist(matrix.m03 - cx, matrix.m23 - cz)
+                    && (trait.wide ? BoundsAway(model, matrix) : Dist(matrix.m03 - cx, matrix.m23 - cz))
                         < Reach(cfg.seeShadow, LiteShadow) + 10
             )
         )
@@ -553,17 +554,17 @@ public sealed partial class Fernlicht
                 : id is "sprayCanBody" or "paintOver" or "paintTuft" ? PaintBlock()
                 : id.StartsWith("beard", System.StringComparison.Ordinal) ? BeardBlock()
                 : PlanetBlock(id) ?? GlowBlock(id);
-        if (vehicleReach>0)
-        {
-            vehicleBlock ??= new MaterialPropertyBlock();
-            block ??= vehicleBlock;
-            block.SetVector(StreetDistance,new Vector4(vehicleReach*cfg.cityDrawFactor,cfg.cityBlend,0,0));
-        }
         if (wetActor)
         {
             wetBlock ??= new MaterialPropertyBlock();
             block ??= wetBlock;
             block.SetFloat("_TravellerWet", cfg.localGrey * (1 - yardSoak));
+        }
+        if (vanish > 0)
+        {
+            sightBlock ??= new MaterialPropertyBlock();
+            block ??= sightBlock;
+            block.SetFloat("_SightVanish", vanish);
         }
         Graphics.DrawMesh(
             model, matrix, mat, 0, viewCamera, 0, block,
@@ -574,9 +575,10 @@ public sealed partial class Fernlicht
             null
         );
         if (photoPending) RecordPortrait(id,model,matrix,mat,block);
+        if (showTaking && (showFilm || renderingPlayer || drawingOwnBike)) showDraw.DrawMesh(model,matrix,mat,0,0,block);
         if (id != "clubCam" && id != "sea" && id != "seaGlobe") EchoMesh(model,matrix,mat,block);
         // DrawMesh kopiert den Block. Ein anderer Wagen darf ihn danach wiederverwenden.
-        if (vehicleReach>0) block.SetVector(StreetDistance,Vector4.zero);
         if (wetActor) block.SetFloat("_TravellerWet", 0);
+        if (vanish > 0) block.SetFloat("_SightVanish", 0);
     }
 }

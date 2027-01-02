@@ -36,7 +36,6 @@ public sealed partial class Fernlicht
         {
             lacquerBlock ??= new MaterialPropertyBlock();
             lacquerBlock.SetFloat("_BikeFinish",BikeColour);
-            lacquerBlock.SetFloat("_BikeRust",StoryRust);
             return lacquerBlock;
         }
         if (id is "partyTilesA" or "partyTilesB")
@@ -122,6 +121,10 @@ public sealed partial class Fernlicht
         Dirt("bikeDirtSteer", steer);
         Dirt("bikeDirtWheel", front);
         Dirt("bikeDirtWheel", rear);
+        Rust("bikeDirt", body);
+        Rust("bikeDirtSteer", steer);
+        Rust("bikeDirtWheel", front);
+        Rust("bikeDirtWheel", rear);
 
         // Ein Auge: folgt dem Blickziel, blinzelt, vor der Wäsche trüb gesenkt
         float shock = Max(BikeShock, WashAmazement);
@@ -346,7 +349,7 @@ public sealed partial class Fernlicht
         DrawLift(floor);
         DrawMirrors(floor);
         DrawDrone(floor);
-        if (eye > 196 - cfg.airView)
+        if (eye > 196 - SightRange(Sight.Building))
             DrawAirfield(floor);
 
         // Klänge der Attraktionen, reihum

@@ -4,21 +4,17 @@ Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle 
 
 ## Bearbeitungsstand (02.01.2027)
 
-KI-Plan vom 02.01.2027 mit Rücksprung nach dem Sieg, fünf Gegnergeschwindigkeiten und Sitzhöhen für Fahrer und Inuit ergänzt. Prüfstand und offene Abnahme je Abschnitt unter [[KI-PLAN]] und [[BUGFIXES]].
-
-Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[KI-PLAN]] enthält die Aufträge 01 bis 13. Alte Pläne unter Lokal-vor-KD, Berichte im Projektstamm. FernHolo.Party und FernHolo.ArenaCheck sind im gemeinsamen Stand bestanden. Aktuelle Vorgabe für die Spielwelt sind Bilder und Umgebung statt Text. Keine kantigen Ersatzmodelle. Sichtprüfung und Steam-Deck-Abnahme bleiben offen.
-
-
+Branch `KD-KI-Entwickler`, Stand GitHub 9221a31 und lokaler Stand am 02.01.2027 zusammengeführt. [[KI-PLAN]] 01 bis 13 sind umgesetzt (Prüfungen: [[BUGFIXES]]). Für 01 bis 08 gilt die Fassung von GitHub, 09 bis 13 und die Ergänzungen aus dem Spieltest kommen vom lokalen Stand. Offen ist die Abnahme von Hand: Steam Deck mit 60 fps, Ton, Controller, alte Speicherstände. Aktuelle Vorgabe für die Spielwelt sind Bilder und Umgebung statt Text. Keine kantigen Ersatzmodelle.
 
 **Wünsche des Nutzers:**
 
-- Höchstens ein Subagent gleichzeitig. Laut [[KI-PLAN]] gehen offene Aufträge an Opus, Modelle an `blender-opus`.
+- Höchstens ein Subagent gleichzeitig. Token sparen: Subagenten nur, wenn nötig, Tests gezielt. Laut [[KI-PLAN]] gehen offene Aufträge an Opus, Modelle an `blender-opus`.
 - Beim Modellieren Blender **sichtbar** (abweichend von unten), stumm, keine Endlosschleife, Fenster danach schließen. Unity und Tests unsichtbar und stumm.
 
 **Pfade auf dem Rechner vom 31.12.2026**:
 
-- Unity: `E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe`
-- Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (Blender-MCP war nicht verfügbar, Direktaufruf)
+- Unity wird gesucht, siehe „Unity-Prüfungen“.
+- Blender wird gesucht, siehe „Blender-Aufruf“. Blender-MCP war nicht verfügbar, Direktaufruf.
 
 Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.
 
@@ -61,7 +57,7 @@ Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.
 
 ## Unity-Prüfungen
 
-- Editor `E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe`, Projektpfad `Unity`. Immer `-batchmode`, stumm.
+- Den Editor sucht der Aufruf unten selbst (Version aus `ProjectVersion.txt`), Projektpfad `Unity`. Immer `-batchmode`, stumm.
 - Einzeln nacheinander, nie parallel (gemeinsame Editor-PlayerPrefs, auch bei Projektkopien). Projekt darf nicht im Editor offen sein.
 - OHNE `-quit` (beenden sich selbst): `FernHolo.*`, `FernReload.Run`. Alle anderen MIT `-quit`.
 - `-nographics` nur, wenn keine Bilder gerendert werden (nicht bei `FernHolo`, `Show*`, `FernShot`, `FernUi`, `FernMenu`, `FernSky`, `FernPerf`; im Zweifel weglassen).
@@ -71,10 +67,36 @@ Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.
 Vom Projektstamm aus, Tool-Timeout mindestens 200000 ms:
 
 ```powershell
-$p = Start-Process "E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe" -ArgumentList '-batchmode -quit -nographics -projectPath Unity -executeMethod FernGear.CheckVoyageAlone -logFile Unity\Logs\check.log' -WindowStyle Hidden -PassThru
+# Editor passend zur Projektversion suchen: Hub-Standard, eigener Hub-Ordner, dann alle Laufwerke
+$v = (Select-String Unity\ProjectSettings\ProjectVersion.txt -Pattern '^m_EditorVersion: (.+)$').Matches[0].Groups[1].Value
+$roots = @("$env:ProgramFiles\Unity\Hub\Editor")
+$second = "$env:APPDATA\UnityHub\secondaryInstallPath.json"
+if (Test-Path $second) { $roots += Get-Content $second -Raw | ConvertFrom-Json }
+$roots += Get-PSDrive -PSProvider FileSystem | ForEach-Object { "$($_.Root)Unity\Hub\Editor"; "$($_.Root)Neuer Ordner" }
+$unity = $roots | Where-Object { $_ } | ForEach-Object { Join-Path $_ "$v\Editor\Unity.exe" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $unity) { throw "Unity $v nicht gefunden" }
+
+$p = Start-Process $unity -ArgumentList '-batchmode -quit -nographics -projectPath Unity -executeMethod FernGear.CheckVoyageAlone -logFile Unity\Logs\check.log' -WindowStyle Hidden -PassThru
 $null = $p.Handle
 if (-not $p.WaitForExit(180000)) { $p.Kill(); "TIMEOUT" } else { "Exit $($p.ExitCode)" }
 Select-String -Path Unity\Logs\check.log -Pattern "BESTANDEN|FEHLER|error CS|Exception:"
+```
+
+## Blender-Aufruf
+
+Gilt auch für `blender-opus`. Blender selbst suchen (Installer-Ordner und Steam-Bibliotheken, neueste Version):
+
+```powershell
+$roots = @("$env:ProgramFiles\Blender Foundation\Blender*")
+$steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
+if ($steam) {
+  $libs = @($steam)
+  $vdf = "$steam\steamapps\libraryfolders.vdf"
+  if (Test-Path $vdf) { $libs += (Select-String $vdf -Pattern '"path"\s+"(.+)"').Matches | ForEach-Object { $_.Groups[1].Value.Replace('\\','\') } }
+  $roots += $libs | ForEach-Object { "$_\steamapps\common\Blender" }
+}
+$blender = $roots | ForEach-Object { Get-Item "$_\blender.exe" -ErrorAction SilentlyContinue } | Sort-Object { $_.VersionInfo.FileVersion } -Descending | Select-Object -First 1 -ExpandProperty FullName
+if (-not $blender) { throw "Blender nicht gefunden" }
 ```
 
 ## Abschluss

@@ -321,6 +321,7 @@ public sealed partial class Fernlicht
         public bool star; // Respawnkanister
         public bool shadow;
         public bool land;
+        public bool wide; // großes Bauteil, dessen Ursprung weit weg liegen kann
         public int plain; // Material außerhalb von Figur und Tieren
     }
 
@@ -352,6 +353,7 @@ public sealed partial class Fernlicht
             star = Starts("star"),
             shadow = CastsShadow(id),
             land = Starts("land"),
+            wide = Starts("arenaTrack") || Starts("arenaStand") || Starts("arenaGate"),
             plain =
                 id == "sky" ? 1
                 : id == "sea" || id == "seaGlobe" ? 2

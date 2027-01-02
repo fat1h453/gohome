@@ -14,7 +14,7 @@ public sealed partial class Fernlicht
             int seed=i*17+side*7;
             Vector3 start=floor+new Vector3(middle,0,z0);
             ExtraPiece(dustStrips[(seed+8)&3],start,Quaternion.identity,new Vector3(side,1,length/12));
-            if(length<10 || Abs(z0-eye)>105) continue;
+            if(length<10 || Abs(z0-eye)>SightRange(Sight.Deco)) continue;
             Vector3 At(float x0,float dz)=>start+new Vector3(x0*side,.026f,dz);
             ExtraPiece(dryPlants[(seed+12)%3],At(16.8f+5*Scatter(seed),3+6*Scatter(seed+1)),
                 Quaternion.Euler(0,seed*33,0),Vector3.one*(.53f+.73f*Scatter(seed+3)));
@@ -42,7 +42,7 @@ public sealed partial class Fernlicht
     void DrawPursuit(Vector3 floor)
     {
         float origin=LandZ+.42f*cfg.highwayLong;
-        if(Abs(cz-floor.z-origin)>145 || origin+38>CityZ) return;
+        if(Abs(cz-floor.z-origin)>SightRange(Sight.Deco)+38 || origin+38>CityZ) return;
         float t=pursuitStarted<0?0:Max(0,clock-pursuitStarted);
         float progress=Sat(t/4), stopped=Smooth01(Sat((t-2.2f)/1.8f));
         float distance=32*(1-Sq(1-progress));

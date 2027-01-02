@@ -4494,6 +4494,147 @@ INTRO_MUSIC = [musicPeace, musicBattle, musicTragic]
 INTRO_SOUNDS = [sonicBoom, spaceBotShot, spaceRocket, alienShot, hullHit, spaceBlast0, spaceBlast1, spaceDoom, alienHorn, reentryRoar, botOverload, botBeam, botShutdown]
 
 
+# ---------------------------------------------------------------- Arena (KI-Plan 06)
+
+
+def crowdBed(r):  # Schleife: volles Stadion zwischen den Hoehepunkten, Raunen mit einzelnen Rufen
+    dur, more = 9.0, 1.0
+    n = int((dur + more) * SR)
+    out = mul(svf(noise(n, r), 520, 0.8, "bp"), wander(n, r, 1.1, 0.55, 1))
+    add(out, mul(svf(noise(n, r), 1250, 1.1, "bp"), wander(n, r, 0.7, 0.3, 1)), 0.55)
+    for _ in range(46):
+        long, hz = r.uniform(0.25, 0.7), r.uniform(150, 330)
+        add(out, voice(long, [(0, hz), (long * 0.3, hz * 1.25), (long, hz * 0.9)], [(620, 700, 5, 1), (1150, 1250, 7, 0.6)],
+                       [(0, 0), (0.06, 1), (long, 0)], r), r.uniform(0.05, 0.14), r.uniform(0, dur + more - 0.8))
+    return level(looped(reverb(out, 0.35, 0.85), dur, more), 0.55)
+
+
+def crowdRoar(r):  # Jubel brandet auf: Rauschen, Rufe, Pfiffe und Klatschen, langes Ausklingen
+    dur = 4.2
+    n = int(dur * SR)
+    swell = curve([(0, 0), (0.25, 0.7), (0.7, 1), (1.8, 0.75), (dur, 0)], n)
+    out = mul(svf(noise(n, r), curve([(0, 480), (0.7, 900), (dur, 520)], n), 0.9, "bp"), swell)
+    add(out, mul(svf(noise(n, r), 1900, 1.0, "bp"), swell), 0.45)
+    for _ in range(40):
+        long, hz = r.uniform(0.5, 1.4), r.uniform(190, 420)
+        add(out, voice(long, [(0, hz * 0.85), (long * 0.3, hz * 1.2), (long, hz)], [(700, 760, 5, 1), (1200, 1100, 7, 0.7)],
+                       [(0, 0), (0.1, 1), (long * 0.6, 0.8), (long, 0)], r), r.uniform(0.08, 0.2), r.uniform(0, 1.9))
+    for _ in range(5):
+        long, hz = r.uniform(0.25, 0.5), r.uniform(1900, 2700)
+        add(out, sweep(long, [(0, hz), (long * 0.5, hz * 1.25), (long, hz * 1.05)], [(0, 0), (0.05, 1), (long, 0)], (1, 0.1)), 0.09, r.uniform(0.3, 2.4))
+    add(out, mul(grains(n, r, 190, 900, 2600, (0.002, 0.007)), swell), 0.5)
+    return finish(reverb(out, 0.3, 0.84, tail=0.4), 0.85, 0.05, 1.5)
+
+
+def crowdChant(r):  # Schleife: Sprechchor ohne Worte, acht Schlaege mit Trommel und Klatschen
+    beat = 0.5
+    dur, more = 16 * beat, 0.5
+    out = [0.0] * int((dur + more) * SR)
+    tune = ((0, 1.5, 196), (1.5, 0.5, 220), (2, 1, 247), (3, 1, 196), (4, 1.5, 220), (5.5, 0.5, 247), (6, 1.6, 294),
+            (8, 1.5, 294), (9.5, 0.5, 262), (10, 1, 247), (11, 1, 220), (12, 1, 196), (13, 1, 220), (14, 1.6, 196))
+    for at, long, hz in tune:
+        for k in range(11):
+            d, f = long * beat * r.uniform(0.9, 1.02), hz * (0.5 if k % 2 else 1) * r.uniform(0.985, 1.015)
+            add(out, voice(d, [(0, f * 0.97), (0.06, f), (d, f * 0.99)], [(480, 420, 5, 1), (880, 800, 7, 0.6), (2500, 2500, 8, 0.15)],
+                           [(0, 0), (0.05, 1), (d * 0.8, 0.9), (d, 0)], r, 0.2, 0.05), 0.12, max(0, at * beat + r.uniform(0, 0.05)))
+    for k in range(16):
+        add(out, drum(74, 0.4, r, 0.5, 0.3), 0.55 if k % 4 == 0 else 0.25, k * beat)
+        if k % 2:
+            for _ in range(9):
+                add(out, burst(0.05, r, 1500, 1100, 0.9, [(0, 0), (0.002, 1), (0.05, 0)]), 0.16, k * beat + r.uniform(0, 0.04))
+    return level(looped(reverb(out, 0.34, 0.85), dur, more), 0.6)
+
+
+def crowdHonk(r):  # Hupkonzert: sieben verschiedene Hupen im Fanrhythmus
+    out = [0.0] * int(2.5 * SR)
+    for k in range(7):
+        low, lag = r.choice((277, 311, 349, 392, 440, 494)) * r.uniform(0.98, 1.02), r.uniform(0, 0.05)
+        for at, long in ((0, 0.2), (0.3, 0.2), (0.6, 0.12), (0.76, 0.12), (0.92, 0.3), (1.4, 0.12), (1.56, 0.5)):
+            add(out, mul(sweep(long, [(0, low), (long, low)], [(0, 0), (0.015, 1), (long - 0.03, 0.9), (long, 0)], (1, 0.8, 0.55, 0.4, 0.2)),
+                         [1] * int(long * SR)), 0.09 + 0.02 * (k % 3), at + lag)
+            add(out, sweep(long, [(0, low * 1.26), (long, low * 1.26)], [(0, 0), (0.015, 1), (long - 0.03, 0.9), (long, 0)], (1, 0.7, 0.4)), 0.08, at + lag)
+    return finish(reverb(svf(out, 2900, 0.7), 0.3, 0.82, tail=0.3), 0.7, 0.02, 1.3)
+
+
+def commentator(r, low, melody, dur):
+    """Stadionsprecher: aufgeregte Silben aus grossen Lautsprechern mit Hall, bewusst unverstaendlich."""
+    vowels = ((730, 1090), (530, 1840), (570, 840), (440, 1020), (660, 1720))
+    out, at, k = [0.0] * int((dur + 0.5) * SR), 0.03, 0
+    while at < dur - 0.25:
+        last = at > dur - 0.75
+        long = 0.55 if last else r.uniform(0.08, 0.15)
+        a, b = vowels[r.randrange(5)], vowels[r.randrange(5)]
+        hz = low * melody[k % len(melody)] * (1 + 0.25 * at / dur)
+        add(out, voice(long, [(0, hz), (long * 0.5, hz * 1.12), (long, hz * 0.94)], [(a[0], b[0], 6, 1), (a[1], b[1], 9, 0.8), (2700, 2600, 8, 0.35)],
+                       [(0, 0), (0.02, 1), (long * 0.7, 0.85), (long, 0)], r, 0.1, 0.12), 1, at)
+        if r.random() < 0.4:
+            add(out, burst(0.04, r, 4300, 3300, 1.2, [(0, 0), (0.008, 1), (0.04, 0)]), 0.3, at)
+        at += long * 0.95 + 0.012
+        k += 1
+        if last:
+            break
+    out = svf(svf([math.tanh(2.2 * v) for v in out], 300, 0.8, "hp"), 3600, 0.8)
+    echo = list(out)
+    add(echo, out, 0.3, 0.17)
+    return finish(reverb(echo, 0.25, 0.82, tail=0.5), 0.75, 0.02, 1.2)
+
+
+def hostTalk0(r):  # begeistert
+    return commentator(r, 165, (1, 1.15, 1.3, 1.1, 1.4, 1.2), 2.0)
+
+
+def hostTalk1(r):  # staunend
+    return commentator(r, 150, (1, 1, 1.25, 1.45, 1.3), 1.5)
+
+
+def hostTalk2(r):  # erzaehlend
+    return commentator(r, 138, (1.1, 1, 1.15, 0.95, 1.05, 1.2), 2.6)
+
+
+def snackBell(r):  # Verkaufswagen: kurze Glockenmelodie mit Doppelhupe
+    out = [0.0] * int(1.5 * SR)
+    for k, f in enumerate((1047, 1319, 1568, 1319, 2093)):
+        add(out, bell([f, f * 2.01, f * 3.02], 0.16, r), 0.5, 0.13 * k)
+    for at in (0.78, 0.96):
+        add(out, sweep(0.11, [(0, 520), (0.11, 540)], [(0, 0), (0.01, 1), (0.11, 0)], (1, 0.5, 0.3)), 0.25, at)
+    return finish(reverb(out, 0.18, tail=0.2), 0.6)
+
+
+def camHum(r):  # Schleife: vier kleine Rotoren einer Kameradrohne
+    dur, more = 2.0, 0.5
+    n = int((dur + more) * SR)
+    air = svf(noise(n, r), 2300, 0.9, "bp")
+    out = [0.16 * sum(math.sin(TAU * f * i / SR) + 0.4 * math.sin(TAU * 2 * f * i / SR) for f in (211, 214.5, 218, 223)) + 0.35 * air[i] * (0.7 + 0.3 * math.sin(TAU * 43 * i / SR)) for i in range(n)]
+    return level(looped(out, dur, more), 0.45)
+
+
+def showLift(r):  # Rakete steigt pfeifend auf
+    out = burst(1.1, r, 900, 3400, 1.2, [(0, 0), (0.05, 1), (0.8, 0.4), (1.1, 0)])
+    add(out, sweep(1.1, [(0, 700), (0.9, 2600), (1.1, 2700)], [(0, 0), (0.1, 0.5), (0.9, 0.3), (1.1, 0)], (1, 0.1)), 0.3)
+    return finish(reverb(out, 0.25, tail=0.2), 0.5, 0.03)
+
+
+def showBurst(r):  # Feuerwerk platzt: weicher Schlag, dann knisterndes Gold
+    out = [0.0] * int(2.6 * SR)
+    add(out, drum(58, 0.9, r, 1.2, 0.5), 1.3)
+    add(out, burst(0.5, r, 1600, 300, 0.6, [(0, 0), (0.002, 1), (0.1, 0.4), (0.5, 0)]), 0.9)
+    n = int(2.1 * SR)
+    add(out, grains(n, r, 150, 2200, 6500, (0.0008, 0.003), curve([(0, 0), (0.15, 1), (2.1, 0)], n)), 0.5, 0.25)
+    return finish(reverb(out, 0.4, 0.86, tail=0.5), 0.85, 0.05, 1.5)
+
+
+def confettiPop(r):  # Konfettikanone: Druckluft und flatterndes Papier
+    out = [0.0] * int(1.6 * SR)
+    add(out, drum(120, 0.25, r, 0.9, 0.6), 1.0)
+    add(out, burst(0.5, r, 3800, 900, 0.7, [(0, 0), (0.003, 1), (0.12, 0.35), (0.5, 0)]), 0.9)
+    n = int(1.3 * SR)
+    add(out, grains(n, r, 210, 2500, 5200, (0.001, 0.004), curve([(0, 0), (0.1, 1), (1.3, 0)], n)), 0.35, 0.1)
+    return finish(reverb(out, 0.2, tail=0.2), 0.75)
+
+
+ARENA_SOUNDS = [crowdBed, crowdRoar, crowdChant, crowdHonk, hostTalk0, hostTalk1, hostTalk2, snackBell, camHum, showLift, showBurst, confettiPop]
+
+
 def measure(path):
     """Spitze, Lautheit, Gleichanteil, Sprung am Schleifenpunkt im Verhaeltnis zum ueblichen Schritt, Klangschwerpunkt."""
     with wave.open(path) as w:
@@ -4529,7 +4670,7 @@ def main(args):
             for row in pool.imap(measure, sorted(glob.glob(os.path.join(folder, "*.wav")))):
                 print("%-20s %6.2f %6.3f %6.3f %8.4f %7.1f %6.0f %5d" % row)
             return
-        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS + CELL_SOUNDS + RESCUE_SOUNDS + HOLO_SOUNDS + CINE_SOUNDS + EDIT_SOUNDS + CITY_SOUNDS + INTRO_MUSIC + INTRO_SOUNDS] + list(LEAF_STEPS)
+        names = args or [f.__name__ for f in SOUNDS + NIGHT_SOUNDS + SAGA_SOUNDS + STORY_SOUNDS + TALE_SOUNDS + CELL_SOUNDS + RESCUE_SOUNDS + HOLO_SOUNDS + CINE_SOUNDS + EDIT_SOUNDS + CITY_SOUNDS + INTRO_MUSIC + INTRO_SOUNDS + ARENA_SOUNDS] + list(LEAF_STEPS)
         for name in pool.imap_unordered(write, [(n, folder) for n in names]):
             print("geschrieben:", name)
 

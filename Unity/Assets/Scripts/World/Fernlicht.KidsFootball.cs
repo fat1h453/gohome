@@ -392,7 +392,7 @@ public sealed partial class Fernlicht
     {
         Vector3 mid = floor + CitySpot(MatchSpot.x, MatchSpot.y);
         float away = Dist(mid.x - cx, mid.z - cz);
-        if (away > 190 || !InView(mid.x, mid.z, 18))
+        if (away > SightRange(Sight.Npc) + 20 || !InView(mid.x, mid.z, 18))
             return;
         float scale = MatchScale;
         ExtraPiece(away > 60 ? "ballField~" : "ballField", mid, Quaternion.identity, new Vector3(scale, 1, scale) * CityScale);

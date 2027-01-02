@@ -14,6 +14,9 @@ public sealed partial class Fernlicht
         public float[] angles;
         public string[] wheels;
         public string paint, shell, far;
+        // Rennwagen: Aufbau auf Federn über stehenden Rädern (Grad, m), sichtbarer Lenkeinschlag, siehe Fernlicht.RacePhysics.cs
+        public bool sprung;
+        public float steer, nose, lean, sag;
     }
     readonly Dictionary<(string,int),RoadMotion> roadFleet=new Dictionary<(string,int),RoadMotion>();
     int vehicleFrame;
@@ -121,13 +124,15 @@ public sealed partial class Fernlicht
         var wheels=AxleMap[model];
         float rear=wheels[0].z;
         foreach(var wheel in wheels) rear=Min(rear,wheel.z);
+        Matrix4x4 ground=m.sprung?Matrix4x4.TRS(m.last,Quaternion.Euler(0,m.heading,0),Vector3.one*size):body;
         for(int i=0;i<wheels.Length;i++)
         {
             Vector4 w=wheels[i];
             Vector3 pivot=new Vector3(w.x,w.y,w.z);
             float steer=w.z>0?Mathf.Clamp(Mathf.Atan2((w.z-rear)*size*m.curvature,1-w.x*size*m.curvature)*Mathf.Rad2Deg,-38,38):0;
+            if(m.sprung && w.z>0) steer=m.steer;
             var spin=Quaternion.AngleAxis(steer,Vector3.up)*Quaternion.AngleAxis(m.angles[i],Vector3.right);
-            Piece(m.wheels[i],body*Matrix4x4.TRS(pivot-spin*pivot,spin,Vector3.one));
+            Piece(m.wheels[i],ground*Matrix4x4.TRS(pivot-spin*pivot,spin,Vector3.one));
         }
         parent=body;
     }
@@ -184,7 +189,7 @@ public sealed partial class Fernlicht
             Vector4 bay=bays[i];
             Vector3 at=origin+q*new Vector3(bay.x*scale,bay.y*height,bay.z*scale);
             float dist=(at-viewCamera.transform.position).sqrMagnitude;
-            if(dist>Sq(Max(130,cfg.carDetail+12))) continue;
+            if(dist>Sq(Max(SightRange(Sight.Vehicle),cfg.carDetail+12))) continue;
             int seed=10000+group*2048+i;
             string model=RichCars[(seed+group)%3];
             Quaternion face=Quaternion.Euler(0,angle+bay.w,0);

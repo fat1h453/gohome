@@ -156,7 +156,7 @@ public sealed partial class Fernlicht
     bool Near(string id, Vector3 floor, float a, float c, float high, float turn, float reach = 60)
     {
         Vector3 at = floor + CitySpot(a, c, high);
-        if (Dist(at.x - cx, at.z - cz) > reach || !InView(at.x, at.z, 3))
+        if (Dist(at.x - cx, at.z - cz) > Max(reach, SightRange(Sight.Deco)) || !InView(at.x, at.z, 3))
             return false;
         CityPiece(id, floor, a, c, high, turn);
         return true;
@@ -166,7 +166,7 @@ public sealed partial class Fernlicht
     {
         PoiPiece("espBar", floor, CoffeeSpot.x, CoffeeSpot.y, 0);
         Vector3 mid = floor + CitySpot(CoffeeSpot.x, CoffeeSpot.y);
-        if (Dist(mid.x - cx, mid.z - cz) > 90 || !InView(mid.x, mid.z, 8))
+        if (Dist(mid.x - cx, mid.z - cz) > SightRange(Sight.Building) || !InView(mid.x, mid.z, 8))
             return;
         SignText(Txt("sign.coffee"), CityPose(floor, CoffeeSpot.x + 3.72f, CoffeeSpot.y, 4.6f, 90), 3.3f, .6f, cfg.signTextSize);
         Errand guest = GuestAt(GoalCoffee);
@@ -193,7 +193,7 @@ public sealed partial class Fernlicht
     {
         PoiPiece("hatShop", floor, HatSpot.x, HatSpot.y, 0);
         Vector3 mid = floor + CitySpot(HatSpot.x, HatSpot.y);
-        if (Dist(mid.x - cx, mid.z - cz) > 90 || !InView(mid.x, mid.z, 8))
+        if (Dist(mid.x - cx, mid.z - cz) > SightRange(Sight.Building) || !InView(mid.x, mid.z, 8))
             return;
         SignText(Txt("sign.hats"), CityPose(floor, HatSpot.x + 3.92f, HatSpot.y, 4.3f, 90), 3.3f, .6f, cfg.signTextSize);
         Errand guest = GuestAt(GoalHats);
@@ -223,7 +223,7 @@ public sealed partial class Fernlicht
     {
         PoiPiece("photoStand", floor, PhotoSpot.x, PhotoSpot.y, 0);
         Vector3 mid = floor + CitySpot(PhotoSpot.x, PhotoSpot.y);
-        if (Dist(mid.x - cx, mid.z - cz) > 90 || !InView(mid.x, mid.z, 8))
+        if (Dist(mid.x - cx, mid.z - cz) > SightRange(Sight.Building) || !InView(mid.x, mid.z, 8))
             return;
         SignText(Txt("sign.photo"), CityPose(floor, PhotoSpot.x, PhotoSpot.y - 4.88f, 3.7f, 0), 2.8f, .42f, cfg.signTextSize);
         Errand guest = GuestAt(GoalPhoto);
@@ -284,7 +284,7 @@ public sealed partial class Fernlicht
         float away = Dist(mid.x - cx, mid.z - cz);
         for (int s = -1; s <= 1; s += 2)
             CityCar(MixedCar(40 + s), floor, spot.x + 3.2f * s, spot.y, .05f + .04f * Sin(clock * 1.4f + s), s > 0 ? 0 : 180, 211 + s);
-        if (away > cfg.effectReach * cfg.cityDrawFactor || !InView(mid.x, mid.z, 9))
+        if (away > SightRange(Sight.Building) || !InView(mid.x, mid.z, 9))
             return;
         float thick = Mathf.Clamp(cfg.wellThick, .3f, 3),
             beat = clock * 2.2f / Sqrt(thick), // zäh schwingt langsam

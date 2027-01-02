@@ -60,8 +60,7 @@ public sealed partial class Fernlicht
         public float bikeJumpFar = 12; // Landung hinter dem Zaun (m)
         public float highwayLong = 260; // m
         public float highwayPace = 28; // m/s
-        public float highwayView = 140; // gezeichnete Strecke (m)
-        public float cityView = 190; // die Stadt taucht ab hier auf (m)
+        public float highwayView = 600; // gezeichnete Strecke (m)
         public float citySize = 1;
         public float bikeRunUp = 8; // Anlauf vor der Rampe (m)
         public float bikeHintTime = 7; // Steuerung eingeblendet (s), 0 = aus
@@ -155,8 +154,7 @@ public sealed partial class Fernlicht
         yield return Cfg(Road, nameof(Tuning.bikeJumpFar), "Lands behind the fence", "m", 6, 30);
         yield return Cfg(Road, nameof(Tuning.highwayLong), "Highway length", "m", 60, 600);
         yield return Cfg(Road, nameof(Tuning.highwayPace), "Highway speed", "m/s", 8, 45);
-        yield return Cfg(Road, nameof(Tuning.highwayView), "Road drawn ahead", "m", 40, 300);
-        yield return Cfg(Road, nameof(Tuning.cityView), "City appears within", "m", 40, 400);
+        yield return Cfg(Road, nameof(Tuning.highwayView), "Road drawn ahead", "m", 40, 900);
         yield return Cfg(Road, nameof(Tuning.citySize), "City size", "x", .4f, 2);
         yield return Cfg(Bikes, nameof(Tuning.bikeRunUp), "Run-up before the ramp", "m", 3, 8);
         yield return Cfg(Bikes, nameof(Tuning.bikeHintTime), "Controls shown for", "s", 0, 20);

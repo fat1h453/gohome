@@ -9,7 +9,17 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
-## KI-Plan vom 02.01.2027
+## Merge GitHub 9221a31 mit dem lokalen Stand (02.01.2027)
+
+- 01 bis 08 in der GitHub-Fassung. Übernommen vom lokalen Stand: 09 bis 13, fünf Gegnertempos, Sitzhöhenregler, Rücksprung nach dem Sieg und Replay pickup. Die lokale Fassung von 01 bis 08 liegt im Branch `sicherung/vor-merge-2027-01-02`.
+- `ArenaModels.bytes` mit `Tools/build_arena.js` neu erzeugt: GitHub-Modelle unverändert, dazu `scrapChopper`.
+- Bestanden: `FernHolo.ReturnCheck`, `.ArenaCheck`, `.RaceCheck`, `.CeremonyCheck`, `.VictoryCheck`, `.ShowCheck`, `.CitySight`, `.Heights`, `.Plan47`, `.MirrorCheck`, `.Stage`. `ArenaCheck` erwartet am Palast jetzt die Abholung zum Schrottplatz. Windows-Build erneuert.
+- Nicht ausgeführt: CSharpier (nicht installiert), `FernCheck`, `FernPerf`, `RaceStress`, `Hub`.
+- Offen: 60 fps auf dem Steam Deck, Controller, Ton und alte Speicherstände von Hand.
+
+## Lokaler Stand vor dem Merge · KI-Plan 01 bis 13 (02.01.2027)
+
+Historisch: Die Prüfungen zu 01 bis 08 betrafen die lokale Fassung, die beim Merge durch die GitHub-Fassung ersetzt wurde.
 
 - Unity 6000.3.10f1 unter Windows, Bildgröße 1280 × 800. FernHolo.ArenaCheck mit 132 Einzelprüfungen und FernHolo.MirrorCheck mit sechs Einzelprüfungen bestanden. Protokolle unter `Unity/Logs/FernHolo.ArenaCheck.log` und `Unity/Logs/FernHolo.MirrorCheck.log`.
 - Geprüft wurden unter anderem die vier Wetterkombinationen, der Sprung aus der Fahrt, Rückstoß, Start, Streckenkoordinaten, Sieg, Niederlage, Wiederholung, Abholung, Laufen nach der Landung, Sammeln, Pflanzen und Laden nach dem Speichern an der Lampe. Der Siegtest setzt das Bike schrittweise auf die Ideallinie. Die Gegner fahren selbstständig. Der Spiegeltest prüft den Rostanteil, die Wäsche, Augenfarbe, Spiegelblick und Fotos.
@@ -20,6 +30,59 @@ beschreibung: Prüfungen und offene Fehler
 - FernGear.CheckCapsuleAlone meldete 457 erfolgreiche Prüfungen und 0 Fehler. Der erste Batchlauf ohne `-quit` blieb danach offen und wurde vom Zeitlimit beendet. Der Wiederholungslauf mit `-quit` bestand alle 457 Prüfungen und endete mit Rückgabecode 0. Der Windows-Build unter `Game-Build/Fernlicht.exe` wurde erfolgreich aktualisiert. Die Schutzdistanz des Biomplaneten bezieht sich auf den Flug bis zum Landeanflug.
 - Die Aufnahmen liegen lokal unter `Unity/Logs/PlanShots`. Beim ersten Lauf ohne Grafikgerät stürzte der Editor beim Rendern ab. Die bestandenen Tests liefen mit Grafikgerät. Für FernHolo immer den Grafikmodus verwenden.
 - Offen bleiben insbesondere ein manueller Altspielstandvergleich, Spieltests mit Controller, Tonabnahme und Leistungsprüfung auf dem Steam Deck. Einzelheiten unter [[KI-PLAN]].
+
+## KI-Plan 07 und 08 · Siegerehrung, Wäsche, Siegerstatus (02.01.2027)
+
+- Bestanden: `FernHolo.CeremonyCheck`, `FernHolo.ArenaCheck`, `FernHolo.VictoryCheck`.
+- Rost ist von der Regen-Tönung der Reisenden ausgenommen, sonst erschien er blaugrau.
+- Offen: 60 fps auf dem Steam Deck, Ton, Controller und Laden eines alten Speicherstands von Hand.
+
+## KI-Plan 06 · Arena-Inszenierung, Code (02.01.2027)
+
+- Neu: `World/Fernlicht.ArenaShow.cs` (Jubel, Snack-Wagen, Kameradrohnen, Moderator, Konfetti, Feuerwerk, Ton) und `World/Fernlicht.ShowScreen.cs` (Riesenbildschirm mit dem echten Rennen). Zwölf neue Klänge aus `Tools/generate_sounds.py`. Regler auf der Seite `Arena Show`.
+- Der Bildschirm steht zweimal: hinter der Tribüne am Ende der Zielgeraden und im Innenfeld, beide zeigen dasselbe Bild.
+- Bestanden: `FernHolo.ShowCheck`, `FernHolo.ArenaCheck`.
+- Offen: Die Modelle (`ArenaShow.bytes`) fehlen noch, bis dahin sind Snack-Wagen, Fanartikel, Kanzel und Bildschirmrahmen unsichtbar. Tonabnahme am Gerät und 60 fps auf dem Steam Deck von Hand prüfen.
+
+## KI-Plan 05 · Riesenarena, Logik (02.01.2027)
+
+- Neu: Streckenplan `Resources/ArenaTrack.txt` aus `Tools/arena_track.py`, gelesen von `World/Fernlicht.ArenaPlan.cs`. Runde 1206 m im Uhrzeigersinn, acht Kurven über 40°, engster Radius 33 m, längste Gerade 250 m. Das alte Rund (`BuildOval`, `raceBowl`) ist entfernt.
+- Der Eingang führt geradeaus über die Barriere auf die Zielgerade und in die Startbox. Besucher stehen in Originalgröße auf 2166 Plätzen.
+- Heimwärts nimmt jeder Wagen den vordersten freien Startplatz. Vorher versperrten schon geparkte Wagen den Weg.
+- Behoben: `CarNoise` griff selten neben die Fahrzeugliste (`IndexOutOfRangeException`), weil `Scatter` durch Rundung knapp unter 0 liegen kann.
+- Bestanden: `FernHolo.ArenaCheck`, `FernHolo.RaceCheck`, `FernHolo.RaceStress`, `FernHolo.CitySight`. `FernHolo.Hub` meldet dieselben neun Fehler wie vorher.
+- Offen: Die Arenamodelle (`ArenaWorld.bytes`) fehlen noch, bis dahin sind Strecke, Tribünen und Eingang unsichtbar. 60 fps auf dem Steam Deck und die Fahrt am Controller von Hand prüfen.
+
+## KI-Plan 03 · Renntempo und Rennphysik (01.01.2027)
+
+- Neu: `World/Fernlicht.RaceTrack.cs` (Strecke aus Stützpunkten, daraus Krümmung und Ideallinie) und `World/Fernlicht.RacePhysics.cs` (Fahrer, Reifen, Windschatten, Überholen, Stöße, Fehler, Gummiband, Federung). Regler auf der Seite `Race`.
+- Das Feld fährt nach der Entscheidung zu Ende und danach sichtbar zurück auf die Startplätze, statt zu springen.
+- Im Rennen regelt der Motor des Motorrads am Höchsttempo ab. Vorher verbrauchte Vollgas die Haftung, die in der Kurve fehlte.
+- Bestanden: `FernHolo.RaceCheck` (sechs Rennen in der Arena, dazu eine 1269 m lange Probestrecke) und `FernHolo.ArenaCheck`.
+- `FernHolo.Hub` meldet neun Fehler (Flughafentor, freie Wege). Ohne diese Änderung sind es dieselben neun.
+- Offen: Rennen am Controller und 60 fps auf dem Steam Deck von Hand prüfen.
+
+## KI-Plan 04 · Bike-Sprung und tiefe Barriere (01.01.2027)
+
+- Das hochfahrende Arenator ist durch die feste Barriere `raceHurdle` ersetzt (`Blender/build_hurdle.py`).
+- Bestanden: `FernHolo.ArenaCheck` (Abprall, kein Hängenbleiben, sauberer Sprung mit 5 und 11 m/s Anlauf), `FernHolo.RaceCheck`.
+- Sprungtaste bleibt die vorhandene (`Jump button: 0 = A, 1 = RB`), ohne zweite Aktion auf dem Motorrad.
+- Offen: Gefühl und Ton am Controller von Hand prüfen. Der Polizeiwagen steht neben der Einfahrt nahe an der Barriere.
+
+## KI-Plan 02 · Sichtweiten in Car City (01.01.2027)
+
+- Ursache des Aufploppens: Mehr als 40 m vor der Stadt zeichnete das Spiel nur die Häuser; die ganze Stadt erschien erst ab 190 m.
+- Neu: eine Sichtweite je Gruppe mit gerasterter Einblendung (`_SightVanish` in `Island.shader`), Seite `City Sight`.
+- Bestanden: `FernHolo.CitySight` (Regler wirken, Anfahrt aus 250 m wächst stetig), `FernHolo.Stage`, `FernHolo.Plan47`.
+- Offen: Rundfahrt bei Höchsttempo und 60 fps auf dem Steam Deck von Hand prüfen.
+
+## KI-Plan 01 · Wetter-Schalter, Looping und Stadt-Bikes (01.01.2027)
+
+- Neu: Schalter `Scrapyard look (on/off)`. Der bestehende Regler `localRain` heißt jetzt `City rain (on/off)`. Beide unabhängig.
+- Looping und Stunt-Fahrer entfernt (Code, Kollision, Rauch, Regler, `Stunts.bytes`, `build_stunts.py`).
+- Bestanden: `FernHolo.Plan47` (alle vier Schalterkombinationen vor und nach dem Tor) und `FernHolo.Stage` (Stadt ohne Looping und fremde Bikes).
+- `FernHolo.Stage` scheiterte schon vorher an neun Stadtprüfungen, weil der Test das Tor nicht als durchbrochen setzte. Testaufbau berichtigt.
+- Offen: Laden eines alten Speicherstands, Controller-Bedienung und Bild auf dem Steam Deck von Hand.
 
 ## 05 · Windows-Abnahme am 01.01.2027
 

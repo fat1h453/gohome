@@ -13,8 +13,11 @@ public sealed partial class Fernlicht
     AudioSource yardRainSound;
 
     bool YardWorld => InYard || courtScene >= DescentScene;
-    bool YardGloom => cfg.yardLook >= .5f && YardWorld && (!InYard || !barrierBroken || backInYard || ReturningNearYard);
+    bool YardGloom => YardWorld && (!InYard || !barrierBroken || backInYard || ReturningNearYard);
     bool LocalShower => InYard && !backInYard && !ReturningNearYard && barrierBroken && cfg.localRain > .5f && (!OnBikeSeat || cfg.bikeRain>.5f);
+    // Der Schalter "Scrapyard look" blendet nur die Darstellung aus. yardSoak läuft weiter,
+    // damit Stadtlicht und Stadtregen unberührt bleiben.
+    float LookSoak => cfg.yardLook > .5f ? yardSoak : 0;
     bool wetActor;
     MaterialPropertyBlock wetBlock, showerBlock;
 
@@ -22,10 +25,8 @@ public sealed partial class Fernlicht
     {
         float step = dt / Max(.05f, cfg.gateFade);
         // Nach dem Laden ist der Durchbruch bereits abgeschlossen.
-        if (cfg.yardLook < .5f)
-            (yardSoak, cityGlow) = (0, InYard && barrierBroken ? 1 : 0);
-        else if (InYard && (backInYard || ReturningNearYard))
-            (yardSoak, cityGlow) = (Mathf.MoveTowards(yardSoak,1,step),0);
+        if (InYard && (backInYard || ReturningNearYard))
+            (yardSoak, cityGlow) = (Mathf.MoveTowards(yardSoak, 1, step), 0);
         else if (InYard && barrierBroken && (barrierClock > 900 || barrierClock < 0))
             (yardSoak, cityGlow) = (0, 1);
         else
@@ -37,8 +38,8 @@ public sealed partial class Fernlicht
                 yardSoak = Mathf.MoveTowards(yardSoak, YardGloom ? 1 : 0, YardGloom ? dt / Max(.1f, cfg.yardFadeIn) : step);
             cityGlow = InYard && barrierBroken ? 1 - yardSoak : 0;
         }
-        Shader.SetGlobalFloat("_Gloom", yardSoak * cfg.yardGrey);
-        Shader.SetGlobalFloat("_Haze", yardSoak * cfg.yardHaze);
+        Shader.SetGlobalFloat("_Gloom", LookSoak * cfg.yardGrey);
+        Shader.SetGlobalFloat("_Haze", LookSoak * cfg.yardHaze);
         Shader.SetGlobalFloat("_Warm", cityGlow * cfg.cityWarm);
         yardRainDrift += cfg.yardRainSpeed * dt;
         // Leise Freude, solange das Motorrad läuft und fährt
@@ -46,7 +47,7 @@ public sealed partial class Fernlicht
         carJoy = Mathf.MoveTowards(carJoy, hope ? 1 : 0, dt * (hope ? .8f : .35f));
 
         TickYardCreak();
-        float goal = state == StatePlaying ? (yardSoak * cfg.yardRain * cfg.yardRainVolume * QuietGain + (LocalShower && cfg.localDrops > 0 ? cityGlow * cfg.localVolume : 0)) * effects : 0;
+        float goal = state == StatePlaying ? (LookSoak * cfg.yardRain * cfg.yardRainVolume * QuietGain + (LocalShower && cfg.localDrops > 0 ? cityGlow * cfg.localVolume : 0)) * effects : 0;
         if (!yardRainSound)
         {
             if (goal <= 0 || !clips.TryGetValue("ambience_rainwater", out AudioClip clip))
@@ -84,7 +85,7 @@ public sealed partial class Fernlicht
 
     void DrawYardRain()
     {
-        float count = cfg.yardRainDrops * cfg.yardRain * yardSoak * (liteGraphics ? .6f : 1);
+        float count = cfg.yardRainDrops * cfg.yardRain * LookSoak * (liteGraphics ? .6f : 1);
         var shader = count < 1 && !LocalShower || yardRainMaterial ? null : Resources.Load<Shader>("Weather");
         if (shader)
         {
@@ -105,7 +106,7 @@ public sealed partial class Fernlicht
         m.SetFloat("_Fine", 1); // ferne Tropfen bleiben mindestens einen Bildpunkt breit
         m.SetFloat("_GlowRange", 0);
         m.SetFloat("_Count", Min(count, MaxWeatherParticles));
-        m.SetFloat("_Opacity", Sat(yardSoak));
+        m.SetFloat("_Opacity", Sat(LookSoak));
         m.SetFloat("_Phase", clock);
         m.SetFloat("_Daylight", 1);
         // Die Matrix verschiebt nur die Hüllbox mit: Der Platz liegt weit vom Ursprung, sonst blendete Unity alles aus
@@ -144,7 +145,7 @@ public sealed partial class Fernlicht
         for (int t = -1; t <= 1; t++)
             if (s != 0 || t != 0)
                 ExtraPiece("motorLand", floor + new Vector3(70 * s + .5f * (west + BorderX), -.55f - .04f * (s * 3 + t + 4), 70 * t + .5f * (south + north)), Quaternion.identity, Vector3.one);
-        int puddles = Whole(cfg.yardPuddles * Sat(yardSoak * 2));
+        int puddles = Whole(cfg.yardPuddles * Sat(LookSoak * 2));
         for (int i = 0; i < puddles; i++)
         {
             Vector3 at = floor + new Vector3(west + 2 + (wide - 4) * Scatter(i + 900), .035f, south + 2 + (deep - 4) * Scatter(i + 1300));

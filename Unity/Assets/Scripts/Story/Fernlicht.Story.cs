@@ -228,7 +228,7 @@ public sealed partial class Fernlicht
 
     /// <summary>Nebeldichte hinter der Burg. Im Anflug auf den Planeten bleibt die Sicht frei.</summary>
     float StoryFog =>
-        YardWorld ? cfg.yardFog : BeyondCastle ? 0 : story == StoryFlight ? cfg.fog * cfg.dragonFog
+        YardWorld ? (YardGloom && cfg.yardLook <= .5f ? 0 : cfg.yardFog) : BeyondCastle ? 0 : story == StoryFlight ? cfg.fog * cfg.dragonFog
         : StoryPlace == PlaceSea ? cfg.seaFog
         : StoryPlace == PlaceApes ? cfg.apeFog
         : cfg.shipFog;
@@ -244,8 +244,8 @@ public sealed partial class Fernlicht
         wet = StoryPlace == PlaceSea && story != StoryFlight ? 1 : 0;
         if (YardWorld)
         {
-            gold *= 1 - yardSoak;
-            wet = yardSoak * .85f * Sat(cfg.yardRain); // nasser Boden mit Pfützen und Regenringen
+            gold *= 1 - LookSoak;
+            wet = LookSoak * .85f * Sat(cfg.yardRain); // nasser Boden mit Pfützen und Regenringen
         }
     }
 

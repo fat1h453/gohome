@@ -191,7 +191,7 @@ public sealed partial class Fernlicht
             if (left > 0)
                 ExtraPiece("skidMark", floor + t.at, Quaternion.Euler(0, t.turn, 0), new Vector3(Sat(left * 3), 1, .5f));
         }
-        bool wet = InYard && (yardSoak * cfg.yardRain > 0 || LocalShower);
+        bool wet = InYard && cfg.yardRain > 0 && (barrierBroken || cfg.yardLook > .5f);
         for (int i = 0; i < burnPuffs.Count; i++)
         {
             Trace t = burnPuffs[i];

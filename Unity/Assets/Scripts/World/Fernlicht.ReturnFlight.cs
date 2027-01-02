@@ -1,7 +1,65 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed partial class Fernlicht
 {
+    partial class Tuning
+    {
+        public float biomeFixedX = 3f, biomeFixedY = 545f, biomeFixedZ = -551f, biomeSafe = 220f;
+        public float hopeSeeds = 3f, hopeTime = 60f, hopeLight = .8f, hopeVolume = .6f;
+        public float haulWait = 5f, haulApproach = 3f, haulSpeed = 48f, haulHeight = 32f, haulDrop = 2f;
+        public float haulRotor = .5f, haulGrab = .6f, haulWelcome = 1f, haulRest = 4f, haulHelpers = 2f, haulLamp = .7f;
+        public float haulBroadcast = 1f, haulMock = 24f, haulLaugh = .5f, haulDisplay = 6f, haulRefresh = 10f;
+        public float haulOffsetX, haulOffsetZ, haulWelcomeGain = .45f, haulHorn = .4f;
+    }
+
+    IEnumerable<Tool> ReturnTools()
+    {
+        const string biome = "Biome", page = "Return";
+        yield return Cfg(biome, nameof(Tuning.biomeFixedX), "Planet X", "m", -900f, 900f);
+        yield return Cfg(biome, nameof(Tuning.biomeFixedY), "Planet Y", "m", -900f, 900f);
+        yield return Cfg(biome, nameof(Tuning.biomeFixedZ), "Planet Z", "m", -900f, 900f);
+        yield return Cfg(biome, nameof(Tuning.biomeSafe), "Robot clearance", "m", 100f, 650f);
+        yield return Cfg(biome, nameof(Tuning.hopeSeeds), "Seeds", "", 1f, 5f, whole: true);
+        yield return Cfg(biome, nameof(Tuning.hopeTime), "Growth", "s", 2f, 300f);
+        yield return Cfg(biome, nameof(Tuning.hopeLight), "Seed glow", "x", 0f, 2f);
+        yield return Cfg(biome, nameof(Tuning.hopeVolume), "Planting sound", "", 0f, 1f);
+        yield return Cfg(page, nameof(Tuning.haulWait), "Rest after fall", "s", 0f, 15f);
+        yield return Cfg(page, nameof(Tuning.haulApproach), "Helicopter approach", "s", 1f, 8f);
+        yield return Cfg(page, nameof(Tuning.haulSpeed), "Return flight", "m/s", 10f, 100f);
+        yield return Cfg(page, nameof(Tuning.haulHeight), "Flight altitude", "m", 18f, 70f);
+        yield return Cfg(page, nameof(Tuning.haulDrop), "Drop height", "m", 1f, 6f);
+        yield return Cfg(page, nameof(Tuning.haulOffsetX), "Drop offset east", "m", -3f, 3f);
+        yield return Cfg(page, nameof(Tuning.haulOffsetZ), "Drop offset north", "m", -3f, 1f);
+        yield return Cfg(page, nameof(Tuning.haulRotor), "Rotor sound", "", 0f, 1f);
+        yield return Cfg(page, nameof(Tuning.haulGrab), "Grab sound", "", 0f, 1f);
+        yield return Cfg(page, nameof(Tuning.haulWelcome), "Welcome", "", 0f, 1f, whole: true);
+        yield return Cfg(page, nameof(Tuning.haulWelcomeGain), "Welcome sound", "", 0f, 1f);
+        yield return Cfg(page, nameof(Tuning.haulRest), "Welcome duration", "s", 1f, 10f);
+        yield return Cfg(page, nameof(Tuning.haulHelpers), "Helpers", "", 1f, 4f, whole: true);
+        yield return Cfg(page, nameof(Tuning.haulLamp), "Lantern", "x", 0f, 2f);
+        yield return Cfg(page, nameof(Tuning.haulBroadcast), "City screens", "", 0f, 1f, whole: true);
+        yield return Cfg(page, nameof(Tuning.haulDisplay), "Screen duration", "s", 1f, 15f);
+        yield return Cfg(page, nameof(Tuning.haulRefresh), "Screen picture", "Hz", 2f, 24f);
+        yield return Cfg(page, nameof(Tuning.haulMock), "Mockery radius", "m", 5f, 60f);
+        yield return Cfg(page, nameof(Tuning.haulLaugh), "Laughter", "", 0f, 1f);
+        yield return Cfg(page, nameof(Tuning.haulHorn), "Mocking horn", "", 0f, 1f);
+    }
+
+    void ReplayPickup()
+    {
+        if (!InYard || bike != Bike.City || !champion || PalaceScene) return;
+        if (debugOpen) BeginMovie(false);
+        backInYard = leftBehind = false;
+        CalmBike();
+        CalmPlanet();
+        bikeSpeed = bikeTurn = bikePitch = 0;
+        bikeWashed = bikeJumps = girlMet = true;
+        bikeClean = dirtClean = 1;
+        bikeAt = CitySpot(0, 166);
+        TickPalaceGate(0);
+    }
+
     bool backInYard;
     float HaulStart => cfg.wheelTime + .9f + cfg.haulWait;
     float HaulClock => departure - HaulStart - cfg.haulApproach;

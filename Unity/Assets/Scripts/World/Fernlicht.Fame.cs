@@ -8,14 +8,11 @@ public sealed partial class Fernlicht
         public float awardTime = 6f;
         public float awardCam = 7f;
         public float vipCheer = 0.7f;
-        public float vipWash = 4f;
         public float vipShine = 0.65f;
         public float sparkRate = 4f;
         public float vipWater = 0.7f;
-        public float fanRange = 15f;
         public float heartSize = 0.65f;
         public float heartRate = 1f;
-        public float fanTime = 3f;
         public float vipGuards = 4f;
         public float vipGate = 2f;
         public float vipCheck = 8f;
@@ -36,14 +33,21 @@ public sealed partial class Fernlicht
         yield return Cfg("Palace", nameof(Tuning.awardTime), "Podium", "s", 2f, 12f);
         yield return Cfg("Palace", nameof(Tuning.awardCam), "Podium camera", "m", 5f, 12f);
         yield return Cfg("Palace", nameof(Tuning.vipCheer), "Cheers", "", 0f, 1f);
-        yield return Cfg("Palace", nameof(Tuning.vipWash), "Gold wash", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.stepBrush), "Brush scrub", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.stepWater), "Fire truck water", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.stepPolish), "Polish", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.stepSign), "Autographs", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.waterAmount), "Water amount", "x", 0f, 3f);
+        yield return Cfg("Palace", nameof(Tuning.foamAmount), "Foam amount", "x", 0f, 3f);
+        yield return Cfg("Palace", nameof(Tuning.washHelpers), "Washing helpers", "", 1f, 5f, whole: true);
+        yield return Cfg("Palace", nameof(Tuning.washKids), "Autograph kids", "", 0f, 6f, whole: true);
+        yield return Cfg("Palace", nameof(Tuning.washBrushVolume), "Brush volume", "", 0f, 1f);
+        yield return Cfg("Palace", nameof(Tuning.washKidVolume), "Kids volume", "", 0f, 1f);
         yield return Cfg("Palace", nameof(Tuning.vipShine), "Shine", "", 0f, 1f);
         yield return Cfg("Palace", nameof(Tuning.sparkRate), "Spark speed", "", 1f, 8f);
         yield return Cfg("Palace", nameof(Tuning.vipWater), "Water", "", 0f, 1f);
-        yield return Cfg("Palace", nameof(Tuning.fanRange), "Admirers", "m", 4f, 30f);
         yield return Cfg("Palace", nameof(Tuning.heartSize), "Heart size", "", 0.2f, 1.3f);
         yield return Cfg("Palace", nameof(Tuning.heartRate), "Hearts per second", "", 0.5f, 3f);
-        yield return Cfg("Palace", nameof(Tuning.fanTime), "Reaction", "s", 1f, 8f);
         yield return Cfg("Palace", nameof(Tuning.vipGuards), "Guards", "", 2f, 6f, whole: true);
         yield return Cfg("Palace", nameof(Tuning.vipGate), "Gate", "s", 0.5f, 5f);
         yield return Cfg("Palace", nameof(Tuning.vipCheck), "Gate check", "m", 3f, 14f);
@@ -67,33 +71,16 @@ public sealed partial class Fernlicht
     bool Watching => leftBehind || Tossed;
     bool PalaceScene => departure >= 0 || raceCeremony >= 0;
     float GateLift => leftBehind ? 1 : departure < 0 ? 0 : Smooth01(Sat(departure/cfg.vipGate));
+    Vector2 AwardSpot => TrackSpot(Plan.award, out _); // Podest auf der Zielgeraden
     Vector3 Carpet => CitySpot(-1.6f,185);
     Vector3 LandingFoot => CarFloor + CitySpot(-1.4f,169-Min(5,cfg.throwFar));
-
-    void ReplayFinale(bool pickup)
-    {
-        if (!InYard || bike!=Bike.City || !champion || PalaceScene) return;
-        if (debugOpen) BeginMovie(false);
-        backInYard = leftBehind = false;
-        CalmBike();
-        CalmPlanet();
-        bikeSpeed = bikeTurn = bikePitch = 0;
-        bikeWashed = bikeJumps = girlMet = true;
-        bikeClean = dirtClean = 1;
-        bikeAt = pickup ? CitySpot(0,166) : CitySpot(TrackX(33),HubC);
-        if (!pickup) { raceCeremony=0; awardFrom=bikeAt; BikeSound("cheer",cfg.vipCheer); }
-        else
-        {
-            champion = true;
-            TickPalaceGate(0);
-        }
-    }
 
     void BeginAwards()
     {
         if(champion) return;
-        Sound("racePodium",cfg.commentatorGain);
         raceCeremony = 0;
+        washStep = 0;
+        fieldReady = false; // das Feld steht nach der Ehrung wieder am Start
         awardFrom = bikeAt;
         CalmBike();
         bikeSpeed = 0;
@@ -105,31 +92,22 @@ public sealed partial class Fernlicht
     {
         float before = raceCeremony;
         raceCeremony += dt;
-        float wash = Sat((raceCeremony-cfg.awardTime)/cfg.vipWash);
-        bikeAt = Vector3.Lerp(awardFrom, CitySpot(TrackX(33),HubC,.65f),Smooth01(Sat(raceCeremony)));
+        // Erstes Überspringen führt zur Wäsche, das zweite beendet sie
+        if(use && raceCeremony>.5f && raceCeremony < cfg.awardTime) { use = false; raceCeremony = cfg.awardTime; }
+        float wash = Sat((raceCeremony-cfg.awardTime)/WashSeconds);
+        bikeAt = Vector3.Lerp(awardFrom, CitySpot(AwardSpot.x,AwardSpot.y,.65f),Smooth01(Sat(raceCeremony)));
         bikeTurn = Mathf.MoveTowardsAngle(bikeTurn,0,180*dt);
-        if(before < cfg.awardTime && raceCeremony >= cfg.awardTime)
-        {
-            BikeSound("champFizz",cfg.vipWater);
-            Remark("vip.wash",cfg.vipWash);
-        }
+        SoundStep();
         if(wash>0) bikeClean = Max(bikeClean,wash);
-        if (use && raceCeremony>.5f && raceCeremony<cfg.awardTime)
-        {
-            use=false;
-            raceCeremony=cfg.awardTime;
-            BikeSound("champFizz",cfg.vipWater);
-            return;
-        }
-        if(wash < 1 && !(use && raceCeremony>cfg.awardTime+.35f)) return;
+        if(wash < 1 && !(use && raceCeremony > cfg.awardTime + .5f)) return;
         use = false;
         raceCeremony = -1;
         champion = true;
         bikeWashed = true;
         bikeFinishStage = 2;
         bikeClean = dirtClean = bikePride = 1;
-        bikeAt = CitySpot(TrackX(33),HubC);
-        bikeTurn = 90;
+        bikeAt = CitySpot(AwardSpot.x,AwardSpot.y);
+        bikeTurn = 90; // Blick zum Ausgang
         raceState = Heat.Grid;
         raceWait = 0;
         Remark("vip.palace",6);
@@ -141,9 +119,9 @@ public sealed partial class Fernlicht
         Vector2 me = BikeInCity;
         if (champion && cheerWait<=0)
             for(int i=0;i<ErrandCount;i++)
-                if ((errands[i].at-bikeAt/CityScale+CitySpot(0,0)/CityScale).sqrMagnitude<Sq(cfg.fanRange))
+                if (Lady(errands[i].model) && (errands[i].at-bikeAt/CityScale+CitySpot(0,0)/CityScale).sqrMagnitude<Sq(cfg.joyRadius))
                 {
-                    BikeSound("carHorn",cfg.fanVolume); cheerWait=cfg.fanTime+cfg.fanCooldown; break;
+                    BikeSound("carGiggle",cfg.vipCheer); cheerWait=cfg.joyRest; break;
                 }
         if (Abs(me.x)>4 || me.y < 172-cfg.vipCheck || me.y>172 || bikeAir || onDeck) return;
         if(!champion)
@@ -220,7 +198,7 @@ public sealed partial class Fernlicht
             heroMouth = friendMouth = 1;
             BikeSound("bootLand",cfg.throwSound);
         }
-        if (flight>=1) TickHaul(dt);
+        if (flight>=1) TickHaul(dt); // der Müllhelikopter holt beide ab
     }
 
     bool BesideSaveLamp => leftBehind && (HeroPoint-CarFloor-CitySpot(-6,168)).sqrMagnitude<Sq(2*CityScale);
@@ -278,28 +256,6 @@ public sealed partial class Fernlicht
         LookAt(focus.x,focus.y,focus.z);
     }
 
-    void AdmireBike(Vector3 at, ref float turn, ref Vector3 look, ref float hop, int seed)
-    {
-        if (Broadcasting && Dist(at.x-HeroPoint.x,at.z-HeroPoint.z)<cfg.haulMock)
-        {
-            turn += mild ? 15 : 45 + 8*Sin(clock*5+seed);
-            look = at + Quaternion.Euler(0,turn,0)*Vector3.forward*5;
-            return;
-        }
-        if(!champion || departure>=0 || bike!=Bike.City || leftBehind || (at-CarFloor-bikeAt).sqrMagnitude>Sq(cfg.fanRange)) return;
-        float t=Mathf.Repeat(clock+Scatter(seed)*3,cfg.fanTime+cfg.fanCooldown);
-        if (t >= cfg.fanTime) return;
-        float pulse = Sin(Mathf.PI*t/cfg.fanTime);
-        Vector3 target = CarFloor+bikeAt+Vector3.up;
-        look=Vector3.Lerp(look,target,pulse);
-        float face = Atan2(target.x-at.x,target.z-at.z)*Mathf.Rad2Deg;
-        turn += Mathf.Clamp(Mathf.DeltaAngle(turn,face),-cfg.fanTurn,cfg.fanTurn)*pulse*(mild ? .25f : 1);
-        if (!mild) hop+=Max(0,Sin(t*7))*pulse*.34f*cfg.fanPower;
-        DrawGlow(at+Vector3.up*.86f,1.3f,pulse*cfg.fanPower*.45f,Color.yellow);
-        float f=Mathf.Repeat(t*cfg.heartRate,1);
-        ExtraPiece("vipHeart",at+Vector3.up*(2+f*1.6f),Quaternion.Euler(0,Atan2(cx-at.x,cz-at.z)*Mathf.Rad2Deg,0),Vector3.one*(cfg.heartSize*Sin(f*Mathf.PI)*pulse*cfg.fanPower));
-    }
-
     void DrawFame(Vector3 floor)
     {
         Vector3 at=floor+bikeAt;
@@ -314,95 +270,8 @@ public sealed partial class Fernlicht
                 }
         }
         if(raceCeremony>=0)
-        {
-            float a=TrackX(33);
-            if (raceCeremony < 1) return;
-            if (flashes && !mild && cfg.skyBurst>0 && raceCeremony<cfg.awardTime)
-                for(int i=0;i<36;i++)
-                {
-                    float age = Mathf.Repeat(raceCeremony*.7f + i%3*.33f,1);
-                    Vector3 origin = floor+CitySpot(a-9,HubC+(i%3-1)*7,7);
-                    Vector3 ray = new Vector3(Sin(i*3),Cos(i*7),Sin(i*7));
-                    DrawGlow(origin+ray*age*4-Vector3.up*age*age*2,.7f,(1-age)*cfg.skyBurst,
-                        i%3==0 ? Color.cyan : Color.yellow);
-                }
-            DrawLiveCar("hostCar",floor+CitySpot(a-4,HubC+4),135,1,9790,at);
-            for(int i=0;i<Whole(cfg.raceDrones);i++)
-            {
-                float phase = i*2.4f + (mild ? 0 : clock*.4f);
-                Vector3 drone = at + new Vector3(6*Sin(phase),4+i,6*Cos(phase));
-                ExtraPiece("goldDrone",drone,Quaternion.LookRotation(at-drone),Vector3.one);
-            }
-            RacePart("raceGold",floor,a,HubC,.28f,4,.63f,4);
-            CityPiece("trophy",floor,a+1.55f,HubC,.65f,clock*60,.55f);
-            RacePart("raceRed",floor,a,HubC+2,.45f,4,.22f,.1f);
-            for(int i=0;i<Whole(cfg.washHelpers);i++)
-            {
-                float side=i%2==0?1:-1;
-                Vector3 p=floor+CitySpot(a+side*5.7f,HubC-8+i/2*4);
-                bool polish = raceCeremony>=cfg.awardTime && i/2==2;
-                float reach = polish ? Smooth01(Sat((raceCeremony-cfg.awardTime)*1.5f)) : 0;
-                p.x -= side*2.7f*CityScale*reach;
-                var helper = DrawLiveCar(i%2==0?"ladyBelle":"ladyMini",p,-90*side,1,8600+i,at,
-                    mild || polish ? 0 : Abs(Sin(clock*4+i))*.7f);
-                if (reach>0)
-                {
-                    float stroke = mild ? 0 : clock*6+i;
-                    Vector3 target = at+new Vector3(side*.62f,.96f+.2f*Sin(stroke),.55f*Cos(stroke));
-                    Vector3 hand = HostArm(helper,1,Vector3.Lerp(p+Vector3.up,target,reach));
-                    ExtraPiece("hostCloth",hand,Quaternion.Euler(0,90,25*Sin(stroke)),Vector3.one);
-                }
-                ExtraPiece("vipHeart",p+Vector3.up*(2.6f+.4f*Sin(clock*4+i)),Quaternion.identity,Vector3.one*.55f);
-            }
-            bool rinse=raceCeremony>=cfg.awardTime;
-            if (!rinse)
-            {
-                for (int i=0;i<Whole(cfg.autographKids);i++)
-                {
-                    float eager = mild ? 0 : Max(0,Sin(clock*5+i));
-                    Vector3 guest = floor+CitySpot(a-2.85f+1.9f*i,HubC-4.3f+.3f*eager);
-                    DrawLiveCar(KidShapes[i%KidShapes.Length],guest,0,1,9830+i,at,.13f*eager);
-                    Vector3 card = guest+Vector3.up*(1.15f+.22f*eager);
-                    ExtraPiece("raceWhite",card,Quaternion.Euler(-22,0,7*i-12),new Vector3(.69f,.43f,.04f));
-                    ExtraPiece("vipHeart",card+Vector3.forward*.06f,Quaternion.identity,Vector3.one*.19f);
-                }
-            }
-            if(rinse)
-            {
-                if (cfg.washJet>0)
-                {
-                    Vector3 engine = floor+CitySpot(a,HubC-7);
-                    Matrix4x4 truck = DrawLiveCar("fireTender",engine,0,1,9840,at);
-                    Vector3 nozzle = truck.MultiplyPoint3x4(new Vector3(0,3,2.2f));
-                    Bar("ashRail",nozzle-Vector3.forward*1.1f,nozzle,.21f);
-                    for (int i=0;i<Whole(cfg.washJet);i++)
-                    {
-                        float f = Mathf.Repeat(clock*(mild ? .7f : 1.6f)+i/cfg.washJet,1);
-                        Vector3 water = Vector3.Lerp(nozzle,at+Vector3.up*.62f,f)
-                            +new Vector3(.53f*f*Sin(i*13),3*f*(1-f),.7f*f*Sin(i*7));
-                        Vector3 tangent = at-nozzle+Vector3.up*(3.62f-6*f);
-                        float width = .13f+.17f*f;
-                        ExtraPiece("jetWater",water,Quaternion.LookRotation(tangent),new Vector3(width,width,.65f));
-                    }
-                }
-                for(int s=-1;s<=1;s+=2)
-                    CityPiece("washBrush",floor,a+s*1.35f,HubC-1.25f, .7f, mild ? 0 : clock*310*s,.65f);
-                for(int i=0;i<Whole(cfg.washBubbles);i++)
-                {
-                    float age = Mathf.Repeat(clock*.7f+Scatter(i),1);
-                    CityPiece("foam",floor,a+Sin(i*3)*.65f,HubC+Cos(i)*1.2f,.7f+1.6f*(1-age),i*40,.6f*Sin(age*Mathf.PI));
-                }
-                RacePart("raceMint",floor,a,HubC,4,4,.5f,1);
-                for(int s=-1;s<=1;s+=2) RacePart("raceDark",floor,a+s*2,HubC,2,.25f,4,1);
-            }
-            for(int i=0;i<Whole(rinse ? cfg.washSpray : cfg.awardPaper);i++)
-            {
-                float y0=Mathf.Repeat(i*.69f-clock*(rinse?6:2),4);
-                ExtraPiece(rinse?"raceMint":i%2==0?"raceGold":"raceRed",floor+CitySpot(a+Sin(i*8)*(rinse?1:3),HubC+Cos(i)*2,.65f+y0),
-                    Quaternion.Euler(0,i*35,rinse?0:clock*120),new Vector3(.06f,rinse?.4f:.14f,.07f));
-            }
-        }
-        if(BikeInCity.y<94)return;
+            DrawCeremony(floor);
+        if(178-BikeInCity.y>SightRange(Sight.Npc))return;
         for(int s=-1;s<=1;s+=2) for(int j=0;j<6;j++)
         {
             Vector3 lamp=floor+CitySpot(s*4.4f,178+j*5,1.1f);

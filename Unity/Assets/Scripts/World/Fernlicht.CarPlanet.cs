@@ -38,7 +38,7 @@ public sealed partial class Fernlicht
             "junkCar" or "towCar" or "beatCar" => new LiveBody(.55f, .76f, 1.78f, 1),
             "junkVan" or "beatVan" => new LiveBody(.6f, .97f, 2.03f, 1.05f),
             "littleCar" or "beatLittle" => new LiveBody(.55f, .74f, 1.92f, .95f),
-            "bigRig" or "fireTender" => new LiveBody(.76f, 1.24f, 3.02f, 1.25f),
+            "bigRig" => new LiveBody(.76f, 1.24f, 3.02f, 1.25f),
             "motorBike" => new LiveBody(0, 1.02f, .72f, .95f),
             "rideToy" => new LiveBody(.109f, .27f, .42f, .3f),
             "junkPlane" => new LiveBody(0, 1.02f, 1.98f, 1.6f),
@@ -59,7 +59,8 @@ public sealed partial class Fernlicht
             "kidBug" => new LiveBody(.29f, .52f, .93f, .74f),
             "kidVan" => new LiveBody(.3f, .62f, .98f, .74f),
             "kidRace" => new LiveBody(.3f, .44f, .98f, .7f),
-            "hostCar" => new LiveBody(.27f, 1.12f, .9f, .62f),
+            "hostCar" or "raceHost" => new LiveBody(.27f, 1.12f, .9f, .62f),
+            "snackCart0" or "snackCart1" or "snackCart2" => new LiveBody(.24f, .35f, 1.02f, .55f),
             "zeppelin" => new LiveBody(1.25f, .35f, 8.05f, 2.6f),
             _ => new LiveBody(.6f, .6f, 2.1f, .86f), // Sportwagen
         };
@@ -98,7 +99,7 @@ public sealed partial class Fernlicht
     {
         if (size <= 0)
             size = cfg.vehicleScale;
-        AdmireBike(at,ref turn,ref look,ref hop,seed);
+        Cheer(at,ref turn,ref look,ref hop,seed);
         RoadMotion motion=CarMotion(model,seed,at,turn,size,flat);
         roll+=motion.bank;
         // Bedrückte Wagen atmen schwer und langsam, ab und zu sinken sie mit einem Seufzer ein
@@ -146,6 +147,8 @@ public sealed partial class Fernlicht
             side_ = Mathf.Clamp(side_, -cfg.carLean, cfg.carLean);
         }
         nose += Mathf.Clamp(slope, -cfg.carSlopeMost, cfg.carSlopeMost);
+        if (motion.sprung)
+            (nose, side_, hop) = (motion.nose, motion.lean, -motion.sag);
         Matrix4x4 body = Matrix4x4.TRS(
             at + Vector3.up * hop,
             Quaternion.Euler(-nose, turn, side_),

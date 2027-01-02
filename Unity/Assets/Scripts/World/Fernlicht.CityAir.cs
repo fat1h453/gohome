@@ -224,7 +224,6 @@ public sealed partial class Fernlicht
             {
                 var (spot, turn, roll) = CityFlight(kind,i);
                 Vector3 at = floor + CitySpot(spot.x, spot.z, spot.y);
-                if (CityFade(Dist(at.x-cx,at.z-cz),cfg.trafficReach)<=0) continue;
                 if (kind == AirZep)
                     DrawZeppelin(at, turn, roll, me,i);
                 else

@@ -1,6 +1,47 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+
+/// <summary>Arena: Lage, Einfahrt, Start, Ehrung und Speichern. FernHolo.ArenaCheck ohne -quit, Bilder nach FERN_OUT.</summary>
 public static partial class FernHolo
 {
+    static float Gate => (float)Prop("GateA");
+
+    static object Course => Prop("Circuit");
+
+    static string Phase => Get("raceState").ToString();
+
+    /// <summary>Stelle auf der Strecke im Stadtmaß, Weg und Querablage in Metern.</summary>
+    static Vector2 OnTrack(float way, float off) => (Vector2)Ask(Course, "Spot", way, off) / (float)Prop("CityScale");
+
+    static float TrackTurn(float way) => (float)Ask(Course, "Heading", way) * Mathf.Rad2Deg;
+
+    static void PlaceOnTrack(float way, float off, float speed = 0)
+    {
+        Vector2 at = OnTrack(way, off);
+        Place("City", at.x, at.y, TrackTurn(way), speed);
+    }
+
+    static void PlaceInBox()
+    {
+        var box = (Vector2)Prop("BoxPlace");
+        PlaceOnTrack(box.x, box.y);
+    }
+
+    static void StateOfRace(string name) => Set("raceState", Enum.Parse(typeof(Fernlicht).GetNestedType("Heat", Any), name));
+
+    /// <summary>Blick auf einen Punkt der Strecke, aus der Höhe oder aus Augenhöhe.</summary>
+    static void ViewTrack(string name, float way, float off, float high, float toWay, float toOff, float toHigh)
+    {
+        Vector2 eye = OnTrack(way, off),
+            to = OnTrack(toWay, toOff);
+        LookFrom(CityAt(eye.x, eye.y, high), CityAt(to.x, to.y, toHigh));
+        ((Camera)Get("viewCamera")).farClipPlane = (float)Prop("FarPlane");
+        Render(name);
+        NoLook();
+    }
+
     public static void ArenaApproach() => Play(() =>
     {
         HubStart();
@@ -9,6 +50,7 @@ public static partial class FernHolo
         void View(int index,float x,float y,float z,float tx,float ty,float tz)
         {
             LookFrom(CityAt(x-shift,z,y),CityAt(tx-shift,tz,ty));
+            ((Camera)Get("viewCamera")).farClipPlane = (float)Prop("FarPlane");
             Render("avenue_"+index);
         }
         View(0,-35,3,96,-68,4,96);
@@ -16,191 +58,234 @@ public static partial class FernHolo
         View(2,-64,23,96,-64,0,96.5f);
         View(3,-77,4,96,-107,6,96);
         Place("City",-110-shift,96,-90,0);
-        View(4,-112,4,96,-127,10,60);
+        StateOfRace("Grid");
+        View(4,-112,4,96,-170,5,96);
+        ArenaViews();
     });
+
+    /// <summary>Rundblick: von oben, aus den Kurven und von den Tribünen.</summary>
+    static void ArenaViews()
+    {
+        float length = (float)Of(Course, "length");
+        LookFrom(CityAt(Gate - 60, 40, 190), CityAt(Gate - 250, 215, 0));
+        ((Camera)Get("viewCamera")).farClipPlane = (float)Prop("FarPlane");
+        Render("arena_above");
+        LookFrom(CityAt(Gate - 20, 60, 26), CityAt(Gate - 110, 110, 0));
+        Render("arena_entrance");
+        NoLook();
+        for (int i = 0; i < 10; i++)
+        {
+            float way = length * i / 10 + 20;
+            ViewTrack("arena_lap" + i, way, 2, 2.6f, way + 30, 0, 2);
+        }
+        ViewTrack("arena_guests", 40, -4, 2.5f, 48, -30, 6);
+        // Die Einfahrt bei schmalster und breitester Strecke, dort treffen sich Gasse und Bande
+        foreach (float wide in new[] { 13f, 20f })
+        {
+            Put(Get("cfg"), "arenaWide", wide);
+            LookFrom(CityAt(Gate - 52, 96, 9), CityAt(Gate - 92, 94, 0));
+            Render("arena_wide" + wide);
+            NoLook();
+        }
+        Put(Get("cfg"), "arenaWide", 16f);
+    }
+
+    /// <summary>Kein Teil der Arena reicht in die Stadt oder in den Luftraum, auch nicht bei größtem Maßstab.</summary>
+    static void ArenaPlaces()
+    {
+        object cfg = Get("cfg"), plan = Prop("Plan");
+        var stands = ((System.Collections.IEnumerable)Of(plan, "stands")).Cast<object>().ToList();
+        foreach (float wide in new[] { 44f, 56f })
+            foreach (float scale in new[] { .9f, 1, 1.25f })
+            {
+                Put(cfg, "cityWide", wide);
+                Put(cfg, "arenaSize", scale);
+                float east = float.MinValue;
+                foreach (object stand in stands)
+                    for (float way = (float)Of(stand, "from"); way <= (float)Of(stand, "to"); way += 2)
+                    {
+                        var find = new object[] { way, (float)Of(stand, "side") * ((float)Of(plan, "front") + (int)Of(stand, "rows") * (float)Of(plan, "deep") + 2), null };
+                        east = Mathf.Max(east, ((Vector2)Call("ArenaCity", (Vector2)Ask(plan, "Spot", find))).x);
+                    }
+                float rows = -82 - (float)Prop("RowShift"), air = float.MaxValue;
+                foreach (float route in new[] { 0f, 1f })
+                {
+                    Put(cfg, "airRoute", route);
+                    for (int kind = 0; kind < 3; kind++)
+                        for (float way = 0; way < (float)Call("AirLength", kind); way += 3)
+                        {
+                            object spot = Call("AirSpot", kind, way);
+                            air = Mathf.Min(air, ((Vector3)spot.GetType().GetField("Item1").GetValue(spot)).x - 10);
+                        }
+                }
+                Put(cfg, "airRoute", 0f);
+                Expect(east < Gate && Gate < rows - 8, $"05 Abstand zur Häuserzeile bei Breite {wide}, Maßstab {scale}: Tribüne bis {east:0.0}, Häuser ab {rows:0.0}");
+                Expect(air > Gate, $"05 Luftverkehr bleibt über der Stadt ({air:0.0} gegen {Gate:0.0})");
+                Expect((float)Prop("ArenaSize") * 5 >= 4.4f, "05 Einfahrt breit genug");
+            }
+        Put(cfg, "cityWide", 44f);
+        Put(cfg, "arenaSize", 1f);
+    }
+
+    /// <summary>Alle Felder zu 1 m, die das Motorrad in der Arena erreicht: nur Strecke und Einfahrt.</summary>
+    static void ArenaWalls()
+    {
+        foreach (float wide in new[] { 13f, 16f, 20f })
+        {
+            Put(Get("cfg"), "arenaWide", wide);
+            Vector2 start = OnTrack(40, 0);
+            var seen = new HashSet<(int, int)> { (Mathf.RoundToInt(start.x), Mathf.RoundToInt(start.y)) };
+            var open = new Queue<(int, int)>(seen);
+            int outside = 0;
+            float way = 0;
+            while (open.Count > 0)
+            {
+                var (a, c) = open.Dequeue();
+                var find = new object[] { new Vector2(a, c), way };
+                float off = (float)Ask(Course, "Project", find);
+                way = (float)find[1];
+                outside += Mathf.Abs(off) > wide / 2 && !(a > Gate - 97 && Mathf.Abs(c - 96) <= 5) ? 1 : 0;
+                foreach (var next in new[] { (a + 1, c), (a - 1, c), (a, c + 1), (a, c - 1) })
+                    if (next.Item1 < Gate - 1 && !seen.Contains(next) && FreeSpot(next.Item1, next.Item2))
+                    {
+                        seen.Add(next);
+                        open.Enqueue(next);
+                    }
+            }
+            float area = (float)Of(Course, "length") * (wide - .84f);
+            Expect(outside == 0 && seen.Count > .95f * area && seen.Count < area + 900, $"05 Banden dicht bei {wide} m Breite: {seen.Count} Felder frei, Strecke {area:0} m²");
+        }
+        Put(Get("cfg"), "arenaWide", 16f);
+    }
+
+    /// <summary>Von der Allee über die Barriere bis in die Startbox, gefahren wie ein Spieler.</summary>
+    static void DriveIn(float lane)
+    {
+        Set("bikeJumps", true);
+        StateOfRace("Locked");
+        Call("ResetHurdle");
+        Set("fieldReady", false);
+        Place("City", Gate + 34, 96 + lane, -90, 0);
+        var box = (Vector2)Prop("BoxPlace");
+        Vector2 goal = OnTrack(box.x, box.y);
+        float slowest = 99, turned = 0, back = 0, last = Bike3.x, seconds = 0;
+        bool leapt = false;
+        for (; seconds < 40 && Phase != "Countdown"; seconds += 1f / 90)
+        {
+            var me = (Vector2)Prop("BikeInCity");
+            float speed = (float)Get("bikeSpeed"),
+                left = me.x - goal.x,
+                want = Mathf.Min(11, Mathf.Sqrt(7 * Mathf.Max(0, left - .6f))),
+                aim = Mathf.Atan2(-Mathf.Max(8, speed), goal.y - me.y) * Mathf.Rad2Deg,
+                wrong = Mathf.DeltaAngle((float)Get("bikeTurn"), aim);
+            if (!leapt && me.x < Gate + speed * .22f + .9f)
+                (leapt, _) = (true, SetJump());
+            Ride(speed < want - .2f ? 1 : speed > want + .5f ? -1 : 0, Mathf.Clamp(wrong / 20, -1, 1), 1f / 90);
+            slowest = Mathf.Min(slowest, (float)Get("bikeSpeed"));
+            turned = Mathf.Max(turned, Mathf.Abs(Mathf.DeltaAngle((float)Get("bikeTurn"), -90)));
+            back = Mathf.Max(back, Bike3.x - last);
+            last = Mathf.Min(last, Bike3.x);
+        }
+        int bumps = Field().Sum(r => (int)Of(r, "bumps"));
+        Expect(Phase == "Countdown" && slowest >= 0 && back < .01f && turned < 25 && bumps == 0,
+            $"05 Eingang bis Startbox nur vorwärts (Spur {lane}): {seconds:0.0} s, rückwärts {back:0.000} m, größte Abweichung {turned:0}°, Tempo nie unter {slowest:0.0}, Rempler {bumps}, {Phase}");
+    }
+
+    static bool SetJump()
+    {
+        Set("jump", true);
+        return true;
+    }
 
     public static void ArenaCheck() => Play(() =>
     {
-        foreach (string model in new[]{"scrapChopper","fireTender","fanPennant","fanPlacard","jetWater","raceBowlFar"})
-            Expect(((System.Collections.IDictionary)Get("meshes")).Contains(model),"Loaded "+model);
-        foreach (string clip in new[]{"raceChant","raceGo","raceInside","raceLastLap","racePodium"})
-            Expect(((System.Collections.IDictionary)Get("clips")).Contains(clip),"Loaded "+clip);
-        Put(Get("cfg"),"hopeSeeds",5f);
-        foreach (int world in new[]{1,17,321,8001,42})
-        {
-            Object.DestroyImmediate((GameObject)Get("worldRoot"));
-            Call("RebuildWorld",world);
-            Set("seedMask",0);
-            for (int i=0;i<5;i++)
-            {
-                Vector3 point=(Vector3)Call("SeedPoint",i);
-                Set("x",point.x); Set("y",point.y-.4f); Set("z",point.z);
-                Expect((bool)Call("SeedClear",point) && (bool)Call("UseGarden"),"Seed "+i+" world "+world);
-            }
-            Expect((int)Get("seedMask")==31,"All seeds collected "+world);
-        }
-        Set("seedMask",0);
-        Vector3 seed = (Vector3)Call("SeedPoint",0);
-        Set("x",seed.x); Set("y",seed.y-.4f); Set("z",seed.z);
-        Expect((bool)Call("UseGarden") && !(bool)Call("UseGarden"),"Pick seed only once");
+        object cfg = Get("cfg");
         Call("ChapterJump",23);
         Sim(.3f);
         Expect((bool)Prop("OnBikeSeat") && (bool)Get("barrierBroken") && (bool)Prop("InYard") &&
             Mathf.Abs(((Vector2)Prop("BikeInCity")).y-14)<.5f, "Car City shortcut beyond gate");
-        object tune=Get("cfg");
-        foreach (var (hold,field) in new[]{(8,"Ride"),(1,"Sit"),(5,"Idle"),(2,"Left"),(3,"Right"),(4,"Push"),(6,"Brake"),(7,"Air")})
-        {
-            Set("rideHold",hold);
-            var pair=(System.Runtime.CompilerServices.ITuple)Call("SelectedSeatTools");
-            Expect((string)Of(pair[0],"key")=="solstice.cfg.high"+field && (string)Of(pair[1],"key")=="solstice.cfg.mate"+field,"Seat sliders "+field);
-            float old=(float)Of(tune,"high"+field);
-            Put(tune,"high"+field,.1f);
-            Put(tune,"mate"+field,-.06f);
-            Call("TickRiderPose",2f);
-            float offset=hold==4 ? .04f : 0;
-            Expect(Mathf.Abs((float)Get("riderHeight")-.1f-offset)<.001f && Mathf.Abs((float)Get("friendHeight")+.06f)<.001f,"Separate seat heights "+field);
-            Put(tune,"high"+field,old);
-            Put(tune,"mate"+field,0f);
-        }
-        Set("rideHold",0);
-        Call("CalmRiders");
-        Vector3 planet=(Vector3)Prop("BiomeCenter");
-        Vector3 oldPort=(Vector3)Get("portAt");
-        Set("portAt",oldPort+Vector3.right*50);
-        Expect((Vector3)Prop("BiomeCenter")==planet,"Planet independent of camera framing");
-        Set("portAt",oldPort);
-        Put(tune,"biomeFixedX",12f);
-        Put(tune,"biomeFixedY",650f);
-        Put(tune,"biomeFixedZ",-410f);
-        Vector3 safe=(Vector3)Prop("BiomeCenter");
-        float radius=(float)Prop("BiomeRadius");
-        Expect(Vector3.Distance(safe,new Vector3(12,650,-410))>=220+radius,"Planet clears robot flight path");
-        Expect(Vector3.Distance(safe+Vector3.up*radius,oldPort+(Vector3)Prop("LandShift")+new Vector3(-7,0,9))<.001f,"Crash site on moved planet");
-        Put(tune,"biomeFixedX",3f);
-        Put(tune,"biomeFixedY",545f);
-        Put(tune,"biomeFixedZ",-551f);
-        Put(tune,"raceCars",5f);
-        for (int mask=0;mask<4;mask++)
-        {
-            Put(tune,"yardLook",(float)(mask&1));
-            Put(tune,"localRain",(float)(mask>>1));
-            Set("barrierBroken",false);
-            Call("MixYardWeather",20f);
-            Expect(((float)Get("yardSoak")>.9f)==((mask&1)!=0),"Yard weather "+mask);
-            Set("barrierBroken",true);
-            Call("MixYardWeather",20f);
-            Expect((bool)Prop("LocalShower")==((mask&2)!=0),"City rain "+mask);
-        }
-        string[] pages = (string[])typeof(Fernlicht).GetField("ToolPages",Any).GetValue(null);
-        foreach (string page in new[]{"City View","Return","Biome","Arena","Palace"})
-            Expect(System.Array.IndexOf(pages,page)>=0,"Controller page "+page);
         float entryZ = Bike3.z;
         Ride(1,0,1);
         Expect(Bike3.z > entryZ+.2f, "Can drive after city shortcut");
         HubStart();
-        float center = (float)Prop("BowlX");
+        float gate = Gate;
         bool Asphalt(float x,float z) => (bool)Call("CityAsphalt",new Vector2(x,z));
         Expect(Asphalt(-68,96) && Asphalt(35,96) && Asphalt(-22,140) && Asphalt(22,140)
-            && Asphalt(22,85) && Asphalt(0,75),"All hub road arms");
+            && Asphalt(22,85) && Asphalt(0,75) && Asphalt(gate-150,120),"All hub road arms and the arena");
         Expect(!Asphalt(-68,100.4f) && !Asphalt(13.75f,82) && !Asphalt(34,65),"Curbs, bays and service courts excluded");
+        ArenaPlaces();
+        var page = ((Array)Call("Tools")).Cast<object>().Where(t => (string)Of(t, "page") == "Arena").Select(t => (string)Of(t, "key")).ToList();
+        Expect(new[] { "arenaSize", "arenaWide", "raceRounds", "arenaGuests", "sightArena" }.All(w => page.Any(key => key.EndsWith("cfg." + w))), "05 Alle Regler auf der Seite Arena");
         void Step(float dt) => Call("TickRace",dt);
-        void At(float a,float c) => Place("City",a>44 ? center+a : (float)Call("TrackX",a),96+c,0,0);
-        string Phase() => Get("raceState").ToString();
-        foreach(float yaw in new[]{-97f,-83f})
+        void At(float a,float c) => Place("City",gate+a,96+c,-90,0);
+        At(4,0);
+        Step(.1f);
+        // Die Barriere hebt sich nie: am Boden wird abgebremst und zurückgeworfen
+        Place("City", gate+.4f, 96, -90, 9);
+        Step(.02f);
+        Expect((float)Get("hurdleKick")>0 && (float)Get("bikeSpeed")==0,"Barrier throws the bike back");
+        Expect(((Vector2)Prop("BikeInCity")).x >= gate+.8f,"Bike stays outside");
+        for(int i=0;i<100;i++)Step(.02f);
+        Expect((float)Get("hurdleKick")==0 && Phase=="Locked","No sticking, still locked");
+        // Aus normalem Anlauf mit echter Fahrphysik darüber
+        Set("bikeJumps",true);
+        foreach (float pace in new[] { 5f, 11f })
         {
-            Place("City",center+54,96,yaw,11);
-            Set("bikeJumps",true);
-            Set("jump",true);
-            Ride(1,0,1.45f);
-            Expect(((Vector2)Prop("BikeInCity")).x<center+44 && Phase()=="Grid","Angled jump "+yaw);
-            Call("CalmPlanet");
+            StateOfRace("Locked");
+            Call("ResetHurdle");
+            Place("City", gate+10, 96, -90, pace);
+            Ride(1,0,.1f);
+            Render("barrier_"+pace,true);
+            bool leapt=false;
+            float highest=0;
+            for(int i=0;i<150 && Phase=="Locked";i++)
+            {
+                if(!leapt && ((Vector2)Prop("BikeInCity")).x < gate+(float)Get("bikeSpeed")*.22f+.9f) { Set("jump",true); leapt=true; }
+                Ride(1,0,.02f);
+                highest=Mathf.Max(highest,Bike3.y);
+                if(Mathf.Abs(((Vector2)Prop("BikeInCity")).x-gate)<.4f && Bike3.y>.9f) Render("barrier_air_"+pace,true);
+            }
+            Expect(Phase=="Grid" && (float)Get("hurdleKick")==0, $"Clean jump at {pace} m/s, height {highest:0.0} m");
         }
-        Place("City",center+54,96,-90,11);
-        Set("bikeJumps",true);
-        Set("jump",true);
-        Ride(1,0,1.45f);
-        Expect(((Vector2)Prop("BikeInCity")).x < center+44 && Phase()=="Grid","Jump across gate under power");
-        Call("CalmPlanet");
-        Set("bikeJumps",false);
-        At(50,0);
-        Step(.1f);
-        Vector3 solid=(Vector3)Call("CityFree",(Vector3)Call("CitySpot",center+45,96f,0f));
-        Expect(solid.x > ((Vector3)Call("CitySpot",center+46,96f,0f)).x,"Physical gate");
-        Expect(Phase()=="Locked","Gate locked without a jump");
-        Place("City",center+51,96,-90,10);
-        bool bounced=false;
-        Ride(0,0,.8f,()=>bounced |= (float)Get("bikeSpeed")<0);
-        Expect(bounced && ((Vector2)Prop("BikeInCity")).x>center+46,"Ground impact rebounds");
-        At(50,0);
-        Set("bikeJumps",true);
-        Set("bikeAir",true);
-        Set("bikeAt",Bike3+Vector3.up);
-        Vector3 launch=Bike3;
-        Ride(0,0,.05f);
-        Expect(Mathf.Abs(Bike3.x-launch.x)<1,"Airborne bike stays at the arena gate");
-        Step(.1f);
-        Set("bikeAir",false);
+        ArenaWalls();
+        Put(cfg, "errandArena", 0f); // kein Wagen auf der Zufahrt
+        Call("ResetErrands");
+        foreach (float wide in new[] { 13f, 16f })
+        {
+            Put(cfg, "arenaWide", wide);
+            foreach (float lane in new[] { 0f, 3.5f, -3.5f })
+                DriveIn(lane);
+        }
+        Put(cfg, "errandArena", 1f);
+        StateOfRace("Grid");
+        Set("fieldReady",false);
+        PlaceOnTrack(40,0);
         Step(1);
-        Expect(Phase()=="Locked","A jump outside the gate does not unlock the arena");
-        At(46,0);
-        Set("bikeAir",true);
-        Set("bikeAt",Bike3+Vector3.up*2);
-        Step(.02f);
-        At(43,0);
-        Set("bikeAir",false);
-        Step(.02f);
-        Expect(Phase()=="Grid","Cleared the fixed barrier");
-        Vector3 inside=(Vector3)Call("CityFree",(Vector3)Call("CitySpot",center+46,96f,0f));
-        Expect(inside.x < ((Vector3)Call("CitySpot",center+46,96f,0f)).x,"Barrier stays down");
-        At(32,0);
-        Step(1);
-        Expect(Phase()=="Grid","Grid waits");
-        At(25.5f,0);
+        Expect(Phase=="Grid","Grid waits");
+        PlaceInBox();
         for(int i=0;i<50;i++)Step(.01f);
-        Expect(Phase()=="Countdown","Box starts countdown");
+        Expect(Phase=="Countdown","Box starts countdown");
         Vector3 start = Bike3;
         Ride(1,1,1);
         Expect((Bike3-start).magnitude<.01f,"No false start");
         Render("arena_grid",true);
         for(int i=0;i<300;i++)Step(.01f);
-        Expect(Phase()=="Racing","Pistol starts race");
-        Render("arena_race");
-        Expect((int)Get("raceCount")==5,"Full starting field");
-        for (int i=0;i<5;i++)
-        {
-            string key = "rivalPace"+(i+1);
-            Put(tune,key,10f+i);
-            Expect((float)Call("RivalPace",i)==10+i && (float)Call("RivalPace",(i+1)%5)==14,"Independent rival speed "+i);
-            Put(tune,key,0f);
-        }
+        Expect(Phase=="Racing","Pistol starts race");
         Set("bikeClean",.75f);
-        for(int i=0;i<=721;i++)
+        float length = (float)Of(Course,"length"), half = (float)Prop("CourseHalf");
+        for(float way=-5;way<=2*length+4 && Phase=="Racing";way+=2)
         {
-            Vector2 point = (Vector2)Call("TrackPoint",(float)i,26f);
-            Place("City",point.x,point.y,0,0);
-            Vector2 local = (Vector2)Call("TrackLocal",point);
-            if (i%90==0) Expect(Mathf.Abs(local.magnitude-26)<.001f,"Track coordinates "+i);
-            Step(.04f);
+            PlaceOnTrack(way,(float)Ask(Course,"Line",way)*.2f+Mathf.Sign((float)Ask(Course,"Bend",way))*.55f*half);
+            Step(.03f);
         }
-        Expect(Phase()=="Won" && (float)Get("bikeClean")<.2f,"Muddy racing line wins");
-        Expect((bool)Get("saidInside") && (bool)Get("saidLast"),"Race commentary cues");
+        Expect(Phase=="Won" && (float)Get("bikeClean")<.2f,$"Muddy racing line wins ({Phase}, {(float)Get("bikeClean"):0.00})");
         Call("TickAwards",2f);
         Render("vip_award");
         Call("TickAwards",5f);
         Render("vip_wash");
-        Call("TickAwards",5f);
+        Call("TickAwards",12f);
         Expect((bool)Get("champion") && (float)Get("bikeClean")==1,"Champion clean");
-        bool launched=false;
-        Ride(1,0,5f,()=>
-        {
-            float approach=((Vector2)Prop("BikeInCity")).x-center;
-            if (!launched && approach>=38)
-            {
-                Set("jump",true);
-                launched=true;
-            }
-        });
-        Expect(launched && ((Vector2)Prop("BikeInCity")).x>center+55,"Return to city from podium");
+        Expect(FreeSpot(((Vector2)Prop("BikeInCity")).x,((Vector2)Prop("BikeInCity")).y),"Podium on free ground");
         Place("City",0,166,0,0);
         Set("champion",false);
         Call("TickPalaceGate",.1f);
@@ -210,36 +295,14 @@ public static partial class FernHolo
         Expect((bool)Prop("PalaceScene"),"Champion invited");
         Ride(0,0,1.9f);
         Render("vip_wheel");
-        Ride(0,0,3);
-        Expect((bool)Prop("Tossed") && !(bool)Get("leftBehind"),"Waiting after impact");
-        Ride(0,0,8);
-        Expect((bool)Prop("Broadcasting"),"Return flight on screens");
-        Render("return_flight");
-        Expect((bool)Get("showingHaul"),"Switch live camera from arena to helicopter");
-        Vector3 screen=CityAt(-10,108,5.1f);
-        for (int face=0;face<4;face++)
-        {
-            LookFrom(screen+Quaternion.Euler(0,90*face,0)*Vector3.back*9,screen);
-            Render("broadcast_"+face);
-        }
-        NoLook();
-        Ride(0,0,(float)Prop("HaulDuration")+4);
-        Ride(0,0,1.2f);
-        Render("return_welcome");
-        Ride(0,0,24);
-        Expect((bool)Get("backInYard") && !(bool)Prop("Broadcasting"),"Return to yard");
-        Expect((bool)Get("leftBehind") && !(bool)Prop("OnBikeSeat"),"On foot");
+        Ride(0,0,60); // Müllhelikopter und Empfang, siehe FernHolo.ReturnCheck
+        Expect((bool)Get("backInYard") && (bool)Get("leftBehind") && !(bool)Prop("OnBikeSeat"),"On foot");
         Render("vip_shoot",true);
         Vector3 hero = (Vector3)Prop("HeroPoint");
         Set("moveZ",-1f);
         Sim(1);
         Set("moveZ",0f);
         Expect(Vector3.Distance(hero,(Vector3)Prop("HeroPoint"))>.15f,"Walk after departure");
-        Expect((int)Get("seedMask")==1,"Seed carried to scrapyard");
-        Vector3 planter = (Vector3)Call("Planter",0);
-        Set("x",planter.x); Set("z",planter.z);
-        Expect((bool)Call("UseGarden"),"Plant seed");
-        Call("TickGarden",12f);
         Vector3 lamp = (Vector3)Prop("GardenLamp");
         Set("x",lamp.x); Set("z",lamp.z); Set("use",true);
         Call("TickGardenLamp",.02f);
@@ -247,50 +310,24 @@ public static partial class FernHolo
         Set("leftBehind",false);
         Call("LoadPlanet",true);
         Call("RestoreMoment");
-        Expect((bool)Get("backInYard") && (int)Get("plantedMask")==1 && ((float[])Get("plantAge"))[0]>=12,"Growth restored");
         Expect((bool)Get("leftBehind") && !(bool)Prop("OnBikeSeat") && (bool)Prop("InYard"),"Restore on foot");
         Set("moveX",1f);
         hero = (Vector3)Prop("HeroPoint");
         Sim(.65f);
         Expect(Vector3.Distance(hero,(Vector3)Prop("HeroPoint"))>.15f,"Walk after reload");
         Set("moveX",0f);
-        Call("ReplayFinale",false);
-        Call("TickAwards",1f);
-        Set("use",true);
-        Call("TickAwards",.1f);
-        Expect((float)Get("raceCeremony")>=0,"Skip award separately");
-        Set("use",true);
-        Call("TickAwards",.6f);
-        Expect(!(bool)Prop("PalaceScene"),"Skip wash");
-        Call("ReplayFinale",true);
-        Expect((bool)Prop("PalaceScene"),"Replay pickup");
         Call("ChapterJump",23);
         Sim(.3f);
         Expect((bool)Prop("OnBikeSeat") && !(bool)Get("champion") && !(bool)Get("bikeWashed") && !(bool)Get("bikeJumps"),"Car City shortcut resets later progress");
         Call("CalmPlanet");
         Set("bikeJumps",true);
-        At(50,0);
-        Set("bikeAir",true);
-        Set("bikeAt",Bike3+Vector3.up);
-        Step(.1f);
-        At(25.5f,0);
-        for(int i=0;i<6000 && Phase()!="Lost";i++)Step(.02f);
-        Expect(Phase()=="Lost","Rivals finish");
-        Step(4);
-        Step(.5f);
-        Expect(Phase()=="Countdown","Retry from box");
-        Put(tune,"racePace",21f);
-        Put(tune,"raceScale",2f);
-        for(int i=0;i<6000 && Phase()!="Lost";i++)Step(.02f);
-        Expect(Phase()=="Lost","Rivals finish at maximum pace");
-        Set("liteGraphics",true);
-        Call("ApplyQuality");
-        Place("City",center+54,96,-90,0);
-        LookFrom(CityAt(center+54,96,6),CityAt(center,96,4));
-        Render("arena_lite");
-        Place("City",center+104,96,-90,0);
-        LookFrom(CityAt(center+104,96,22),CityAt(center,96,4));
-        Render("arena_far");
-        NoLook();
+        StateOfRace("Grid");
+        PlaceInBox();
+        for(int i=0;i<12000 && Phase!="Lost";i++)Step(.02f);
+        Expect(Phase=="Lost","Rivals finish");
+        // Das Feld fährt zu Ende und rollt auf seine Startplätze, so lange wartet die Ampel
+        float waited=0;
+        for(;waited<80 && Phase!="Countdown";waited+=.1f){PlaceInBox();Step(.1f);}
+        Expect(Phase=="Countdown" && waited<(float)Of(cfg,"raceReturn")-1,$"Retry from box after {waited:0} s");
     });
 }

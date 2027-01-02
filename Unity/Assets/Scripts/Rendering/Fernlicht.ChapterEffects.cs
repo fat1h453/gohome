@@ -134,34 +134,11 @@ public sealed partial class Fernlicht
         }
     }
 
-    MaterialPropertyBlock streetBlock;
-    static readonly int StreetDistance = Shader.PropertyToID("_StreetDistance");
-
     void ExtraPiece(string id, Vector3 pos, Quaternion rotation, Vector3 scale)
     {
         Matrix4x4 old = parent;
         parent = Matrix4x4.TRS(pos,rotation,scale) * PropPose(id);
-        MaterialPropertyBlock style = null;
-        if (InYard && id.Length>=7 && id[0]=='c')
-        {
-            // Die Haeuserzeilen enthalten auch die Baum- und Laternenreihen.
-            bool row = id.StartsWith("cityRow", System.StringComparison.Ordinal);
-            float reach = row ? cfg.buildingReach : id switch
-            {
-                "cityDetail0L" or "cityDetail0R" or "cityDetail2L" or "cityDetail2R" => cfg.decorReach,
-                "cityDetail1L" or "cityDetail1R" => cfg.advertReach,
-                "cityLamp" => cfg.postReach,
-                "cityPalace" => cfg.buildingReach,
-                _ => 0
-            };
-            if (reach>0)
-            {
-                style = streetBlock ??= new MaterialPropertyBlock();
-                style.SetVector(StreetDistance,new Vector4(reach*cfg.cityDrawFactor,cfg.cityBlend,
-                    row ? cfg.treeReach*cfg.cityDrawFactor : 0, cfg.postReach*cfg.cityDrawFactor));
-            }
-        }
-        Put(id,0,0,0,0,0,0,1,1,1,true,style);
+        Put(id,0,0,0,0,0,0,1,1,1,true);
         parent = old;
     }
 

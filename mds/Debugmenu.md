@@ -946,7 +946,6 @@ Freie Fahrt auf dem Platz, Sprung über den Zaun, Highway und befahrbare Stadt. 
 | Joy hop height | 0 bis 1,5 m | 0,5 |
 | Joy hops | 0 bis 10 | 4 |
 | Cheer volume | 0 bis 1,5 × | 0,7 |
-| Bike jump power | 2 bis 12 m/s | 6 |
 | Jump cooldown | 0 bis 3 s | 0,5 |
 | Steering in the air | 0 bis 180 °/s | 70 |
 | Barrier breaks from | 3 bis 25 m/s | 14 |
@@ -1239,7 +1238,6 @@ Freie Fahrt auf dem Platz, Sprung über den Zaun, Highway und befahrbare Stadt. 
 | Joy hop height | 0 bis 1,5 m | 0,5 |
 | Joy hops | 0 bis 10 | 4 |
 | Cheer volume | 0 bis 1,5 × | 0,7 |
-| Bike jump power | 2 bis 12 m/s | 6 |
 | Jump cooldown | 0 bis 3 s | 0,5 |
 | Steering in the air | 0 bis 180 °/s | 70 |
 | Barrier breaks from | 3 bis 25 m/s | 14 |
@@ -5415,6 +5413,86 @@ Beim Blick in einen Spiegel ermittelt der mittlere Kamerastrahl die Blickstelle 
 - Sky Party → Party speed limit begrenzt beide Fahrtrichtungen auf dem Deck. Standard 4 m/s, einstellbar 1–15 m/s, höchstens das Stadtlimit. Scrapyard clown und Clown act interval regeln den Auftritt. Mocking guests und Laughter volume steuern die Reaktionen.
 - Die Zufahrten zu Landebahn und Helipads bleiben gesperrt. Die Schranken gehören nicht zur durchfahrbaren Stadtsperre.
 
+### Wetter-Schalter (KI-Plan 01, 01.01.2027)
+
+| Seite | Regler | Standard | Wirkung |
+|---|---|---|---|
+| Yard Play | City rain (on/off) | 1 | Nur der Regen in der Stadt samt Geräusch. Der Schrottplatz bleibt, wie er ist. |
+| Yard Play | Scrapyard look (on/off) | 1 | Grau, Dunst, Nebel, Regen und Pfützen des Schrottplatzes. Die Stadt bleibt, wie sie ist. |
+
+Looping und Stunt-Bikes sind entfernt, ihre Regler auf City Look ebenso.
+
+### City Sight (KI-Plan 02, 01.01.2027)
+
+Sichtweiten in Car City. Gemessen wird bis zum nächsten Punkt des Modells, davor rastert es in der Einblendzone ein. **Reset page** stellt die Vorgaben wieder her.
+
+| Regler | Standard | Gilt für |
+|---|---|---|
+| All city view distances | 1 | Faktor auf alle Gruppen |
+| Fade-in zone width | 30 m | Breite der Einblendung |
+| Stadium and arena | 700 m | Tribünen, Bahn, Galerien |
+| Characters | 220 m | Figuren-Fahrzeuge mit eigenem Ablauf, Fußball, Fest |
+| Vehicles | 280 m | geparkte Wagen, Parade, Luftverkehr |
+| Boards and signs | 400 m | Schilder, Portale, Tafeln |
+| Advertising banners | 700 m | Fotoreklame, Zeppelinwerbung |
+| Buildings | 900 m | Häuserzeilen, Palast, Läden, Boden |
+| Lamp posts | 450 m | Laternenmodelle |
+| Trees and street planting | 400 m | Gehweg-Ausstattung mit Bäumen und festen Bannern |
+| Decoration | 260 m | übrige Kleinteile, Randstreifen |
+| Light glows | 300 m | Lampen- und Lichtschein |
+| Effects | 160 m | Schaum, Konfetti, Rauch, Bremsspuren |
+| Simple building shells beyond | 220 m | Anfahrt: einfache Häuserfassung |
+
+Entfallen: `City appears within`, `Street lamps glow up to`, `Airfield view distance`. `Road drawn ahead` hat jetzt 600 m (bis 900).
+
+### Sprung und Barriere (KI-Plan 04, 01.01.2027)
+
+Seite **Road**. Die Arena-Barriere hebt sich nie; `Jump check`, `Gate` und `Bike jump power` entfallen.
+
+| Regler | Standard |
+|---|---|
+| Bike jump height | 1,8 m |
+| Bike jump length | 1 x |
+| Jump gravity | 1 x |
+| Late jump window | 0,15 s |
+| Nose lift at take-off | 45 °/s |
+| Rider stands up in the air | 0,14 m |
+| Take-off volume | 0,35 |
+| Landing volume | 1 |
+| Arena barrier height | 0,9 m |
+| Barrier recoil | 0,55 x |
+
+### Siegerehrung und Luxuswäsche (KI-Plan 07, 02.01.2027)
+
+Seite **Palace**. `Gold wash` entfällt. **Replay ceremony** spielt beide Szenen erneut; „Benutzen“ überspringt je eine.
+
+| Regler | Standard |
+|---|---|
+| Podium | 6 s |
+| Brush scrub | 3 s |
+| Fire truck water | 3,5 s |
+| Polish | 3 s |
+| Autographs | 2,5 s |
+| Water amount / Foam amount | 1 x |
+| Washing helpers / Autograph kids | 3 |
+| Brush volume | 0,5 |
+| Kids volume | 0,6 |
+
+### Siegerstatus (KI-Plan 08, 02.01.2027)
+
+Seite **Victory**. `Admirers` und `Reaction` (Palace) entfallen. Rost folgt nur dem Spielstand.
+
+| Regler | Standard |
+|---|---|
+| Cheering radius | 16 m |
+| Turn speed | 240 °/s |
+| Ecstasy lasts | 3 s |
+| Ecstasy strength | 1 x |
+| Cool down | 7 s |
+| Horn volume | 0,5 |
+| Rust: scrapyard / road / city / washed / party / champion | 1 / 0,75 / 0,55 / 0,3 / 0,15 / 0 |
+| Preview stage (-1 = story) | -1 |
+
 ## Erweiterte Grafik im Pausenmenü
 
 **ESC → Graphics → Advanced graphics** öffnet die sieben Schalter. Änderungen wirken sofort und werden auf dem Gerät gespeichert. **Back to graphics** führt zurück. **Reset graphics** auf der Unterseite stellt die acht Vorgaben wieder her. Auf der Hauptseite setzt die Schaltfläche zusätzlich die Bildschirmeinstellungen zurück.
@@ -5449,13 +5527,130 @@ Unter **P → Sky Party → Use large club deck** vor der Aufzugfahrt wählen. 0
 
 ## Arena
 
-Vom Hub nach links, vor der Wache springen und in der mintfarbenen Box halten. Nach dem Signal linksherum fahren. Innen durch den Schlamm ist der Weg kürzer. Nach einer Niederlage drei Sekunden warten und erneut in der Box halten. P → Arena regelt Einlass, Start, Gegner, Schlamm, Licht und Ton. Modelle mit node Tools/build_arena.js erzeugen.
+Vom Hub nach links, über die Barriere springen und geradeaus durch den Eingang in die mintfarbene Box fahren, ohne zu wenden. Nach dem Signal im Uhrzeigersinn fahren, eine Runde ist 1,2 km lang. Innen durch den Schlamm ist der Weg kürzer. Nach dem Rennen fahren alle eine Runde weiter bis auf ihre Startplätze. Steht das Feld dort, startet das Halten in der Box das nächste Rennen. P → Arena regelt Größe, Besucher, Start, Zahl der Gegner, Runden, Schlamm, Licht und Ton, P → Race Tempo und Fahrverhalten.
+
+Streckenplan: `py -3 Tools/arena_track.py` schreibt `Resources/ArenaTrack.txt`, daraus lesen Physik, Besucherplätze und `Blender/build_arena_world.py`. Kleinteile der Ehrung kommen weiter aus `node Tools/build_arena.js`.
+
+### Riesenarena (KI-Plan 05, 02.01.2027)
+
+Seite **Arena**. Änderungen an Maßstab und Breite wirken sofort, ein laufendes Rennen bricht dabei ab.
+
+| Regler | Bereich | Vorgabe | Wirkung |
+|---|---|---|---|
+| Arena scale | 0,9 bis 1,25 x | 1 | Größe der ganzen Anlage. Sie wächst vom Eingang weg, Besucher und Wagen behalten ihre Größe |
+| Track width (at scale 1) | 13 bis 20 m | 16 | Abstand der Banden. Belag, Randsteine, Banden und Startplätze folgen |
+| Laps | 1 bis 6 | 2 | Rundenzahl |
+| Spectators | 0 bis 2200 | 2000 | Zahl der Besucher, gleichmäßig verteilt. Es gibt 2166 Plätze |
+| Simple spectators beyond | 20 bis 200 m | 30 | Ab hier genügt das einfachste Besuchermodell |
+| Simple arena models beyond | 30 bis 400 m | 110 | Ab hier Fernmodelle von Strecke, Tribünen und Masten |
+| Arena view distance | 40 bis 1200 m | 700 | Dieselbe Sichtweite wie **Stadium and arena** auf City Sight |
+| Floodlights | 0 bis 2 x | 0,8 | Schein der Lichtmasten |
+
+### Arena Show (KI-Plan 06, 02.01.2027)
+
+Seite **Arena Show**. Die Vorstellung läuft ab der Barriere und liest das Rennen nur mit. Überholen, Sprünge, Dreher, Runden und Zieleinlauf heben den Jubel an dieser Stelle der Strecke. Knöpfe auf der Seite: Overtake, Jump, Spin, Win, Confetti, Fireworks, Host line, Next shot. **Crowd, overall volume** auf der Seite Arena regelt Raunen, Jubel, Sprechchor und Hupen gemeinsam.
+
+Reduzierte Bewegung: kein Hüpfen, kein Schwenken, ruhige Drohnen, weniger und langsameres Konfetti, halbe Funkenzahl. Ohne Blitzlicht: keine Fotoblitze, kein heller Schlag beim Feuerwerk, Flutlicht ohne Pulsieren.
+
+| Regler | Bereich | Vorgabe | Wirkung |
+|---|---|---|---|
+| Cheering strength | 0 bis 2 x | 1 | Stärke aller Reaktionen der Besucher |
+| Cheering fades within | 1 bis 20 s | 5 | Abklingen nach einem Ereignis |
+| Stadium wave | 0 bis 2 x | 0,8 | La Ola alle 40 s, dazu der Sprechchor |
+| Fans with flags, signs, foam hands | 0 bis 1 | 0,6 | Anteil der Besucher mit Fanartikeln |
+| Flags and signs visible within | 20 bis 200 m | 90 | Sichtweite der Fanartikel |
+| Floodlights react to cheering | 0 bis 1 x | 0,5 | Lichtmasten werden beim Jubel heller |
+| Camera flashes in the crowd | 0 bis 1 x | 0,6 | Fotoblitze im Publikum |
+| Snack vehicles | 0 bis 12 | 6 | Sie fahren an der Vorderkante der Reihen entlang |
+| Snack vehicle speed | 0,5 bis 6 m/s | 2,2 | Tempo der Verkäufer |
+| Snack sale every | 4 bis 60 s | 12 | Abstand der Verkäufe |
+| Camera drones | 0 bis 8 | 4 | Sie folgen Spitze, Motorrad und Zweikampf neben der Strecke |
+| Camera drone height | 7 bis 14 m | 8,5 | Flughöhe |
+| Giant screen (on/off) | 0 / 1 | 1 | Aus: Die Flächen sind schwarz, es wird nichts aufgenommen |
+| Screen changes shot every | 2 bis 20 s | 6 | Bildwechselzeit, Ereignisse schneiden früher um |
+| Screen pictures per second | 2 bis 30 | 12 | Bildrate der Aufnahme |
+| Screen brightness | 0,3 bis 2 x | 1,35 | Helligkeit des Bildes |
+| Host comments (0 = silent) | 0 bis 20 /min | 9 | Häufigkeit des Moderators |
+| Host subtitles (on/off) | 0 / 1 | 0 | Blendet den Text unten ein. Ab Werk aus, weil im Spiel Bilder statt Schrift gelten |
+| Confetti | 0 bis 2 x | 1 | Menge, 0 = aus |
+| Fireworks | 0 bis 2 x | 1 | Dichte der Raketen, 0 = aus |
+| Volume: murmur | 0 bis 1 | 0,35 | Raunen |
+| Volume: cheering | 0 bis 1 | 0,9 | Jubel |
+| Volume: chants | 0 bis 1 | 0,4 | Sprechchor |
+| Volume: horns | 0 bis 1 | 0,45 | Hupkonzert |
+| Volume: snack jingle | 0 bis 1 | 0,45 | Glocke der Verkäufer |
+| Volume: drones | 0 bis 1 | 0,2 | nächste Kameradrohne |
+| Volume: host | 0 bis 1 | 0,55 | Moderator |
+| Volume: confetti | 0 bis 1 | 0,6 | Konfettikanone |
+| Volume: fireworks | 0 bis 1 | 0,6 | Aufstieg und Schlag |
+
+Texte des Moderators: Seite Texts, Gruppe HUD. Ein leerer Text schaltet nur den Untertitel ab.
+
+| Name im Menü | Einsatz | Schlüssel | Vorgabe |
+|---|---|---|---|
+| Arena host: race start | Moderator der Arena | `show.start0` | And they are off! Tonight the boulevard belongs to speed! |
+| Arena host: race start | Moderator der Arena | `show.start1` | Lights out, engines roaring. What a start! |
+| Arena host: overtake | Moderator der Arena | `show.pass0` | Beautifully done! Right around the outside! |
+| Arena host: overtake | Moderator der Arena | `show.pass1` | What a move! He did not even signal! |
+| Arena host: new leader | Moderator der Arena | `show.lead0` | We have a new leader! |
+| Arena host: new leader | Moderator der Arena | `show.lead1` | The lead changes hands! Hold on to your hubcaps! |
+| Arena host: motorbike overtakes | Moderator der Arena | `show.up0` | The scrapyard bike flies past! Who let that one in? |
+| Arena host: motorbike overtakes | Moderator der Arena | `show.up1` | Unbelievable! Two wheels beat four! |
+| Arena host: motorbike is overtaken | Moderator der Arena | `show.down0` | Order is restored. The bike drops back. |
+| Arena host: motorbike is overtaken | Moderator der Arena | `show.down1` | Chrome passes rust. As it should be. |
+| Arena host: jump | Moderator der Arena | `show.jump0` | Airborne! Look at that hang time! |
+| Arena host: jump | Moderator der Arena | `show.jump1` | Did you see that? No wings, no shame! |
+| Arena host: spin | Moderator der Arena | `show.spin0` | He is facing the wrong way! Still looks expensive. |
+| Arena host: spin | Moderator der Arena | `show.spin1` | A pirouette! The judges say nine point five. |
+| Arena host: new lap | Moderator der Arena | `show.lap0` | Another lap gone. The snacks are still warm. |
+| Arena host: new lap | Moderator der Arena | `show.lap1` | Across the line they go, nose to tail! |
+| Arena host: last lap | Moderator der Arena | `show.last0` | This is it! The final lap! |
+| Arena host: last lap | Moderator der Arena | `show.last1` | One lap to go! Everybody up on their springs! |
+| Arena host: rival finishes | Moderator der Arena | `show.home0` | Home safe, without a single scratch. |
+| Arena host: rival finishes | Moderator der Arena | `show.home1` | Another one across the line! Splendid! |
+| Arena host: victory | Moderator der Arena | `show.win0` | I do not believe it! The bike wins! The bike wins! |
+| Arena host: victory | Moderator der Arena | `show.win1` | Ladies and limousines, your new champion! |
+| Arena host: defeat | Moderator der Arena | `show.lost0` | The favourite takes it. Champagne for the paintwork! |
+| Arena host: defeat | Moderator der Arena | `show.lost1` | Victory for the city! Better luck next time, little bike. |
+| Arena host: filler | Moderator der Arena | `show.idle0` | What an evening! Every seat is taken. |
+| Arena host: filler | Moderator der Arena | `show.idle1` | Popcorn is coming through the rows right now. |
+| Arena host: filler | Moderator der Arena | `show.idle2` | Wave to the drones, darlings. You are on the big screen. |
+| Arena host: filler | Moderator der Arena | `show.idle3` | Please remember: horns only when you feel like it. |
+
+Klänge: `py -3 Tools/generate_sounds.py` mit `crowdBed crowdRoar crowdChant crowdHonk hostTalk0 hostTalk1 hostTalk2 snackBell camHum showLift showBurst confettiPop`.
+
+### Race (KI-Plan 03, 01.01.2027)
+
+Alle Werte wirken sofort, auch im laufenden Rennen. **Reset page** stellt die Vorgaben wieder her.
+
+| Regler | Bereich | Vorgabe | Wirkung |
+|---|---|---|---|
+| Race tempo, everyone | 0,4 bis 2 x | 1 | Gesamtfaktor für Motorrad und Feld, das Kurventempo wächst mit |
+| Bike top speed | 5 bis 45 m/s | 25 | Höchsttempo des Motorrads in der Arena. Außerhalb gilt weiter City top speed |
+| Bike cornering | 0,7 bis 2 x | 1,25 | Kurventempo des Motorrads in der Arena |
+| Rivals top speed | 5 bis 45 m/s | 24 | Höchsttempo der Teilnehmer. In Kurven begrenzt die Haftung |
+| Rivals acceleration | 2 bis 20 m/s² | 8 | Beschleunigung, nimmt zum Höchsttempo hin ab |
+| Rivals braking | 4 bis 25 m/s² | 11 | Bremskraft, bestimmt auch, wie spät sie vor Kurven bremsen |
+| Rivals tyre grip | 0,5 bis 2,5 g | 1,2 | Haftung. Kurventempo = Wurzel aus Haftung mal Radius |
+| Drift angle | 0 bis 30° | 12 | So weit steht das Heck nahe der Haftgrenze quer, kostet etwas Tempo |
+| Slipstream | 0 bis 0,3 x | 0,08 | Zusätzliches Höchsttempo dicht hinter einem anderen, auch für das Motorrad |
+| Aggression | 0 bis 1 | 0,5 | Abstand, seitliche Lücke und wie früh sie überholen |
+| Driver mistakes | 0 bis 12 /min | 1,5 | Fehler je Fahrer: zu spät gebremst, zu weit, vom Gas, Heck kommt herum. Danach fahren sie kurz vorsichtig |
+| Skill spread | 0 bis 0,25 x | 0,06 | So viel langsamer ist der schwächste Fahrer. Die Rollen wechseln von Rennen zu Rennen |
+| Rubber band | 0 bis 0,3 x | 0,1 | Tempo zum Motorrad hin, voll ab 35 m Abstand. 0 = aus |
+| Collision recoil | 0 bis 2 x | 1 | Rückstoß für beide Seiten und an der Wand |
+| Spin after a hard hit | 0 bis 1 | 0,45 | Wahrscheinlichkeit eines Drehers (vorher Crash chance auf Arena) |
+| Swing around mud early | 4 bis 20 | 12 | Je größer, desto früher umfahren sie den Schlamm (vorher Avoidance auf Arena) |
+| Field back on the grid within | 0 bis 180 s | 75 | So lange wartet die Box höchstens auf das Feld, danach wird es hingestellt |
+| Body roll and suspension | 0 bis 2 x | 1 | Neigung, Nicken und Einfedern des Aufbaus. Reduzierte Bewegung dämpft auf 35 % |
+| Tyre squeal volume | 0 bis 1 x | 0,35 | Quietschen im Drift und Dreher |
+| Bump volume | 0 bis 1,5 x | 0,6 | Rempler und Wandkontakt |
 
 ## Präsidentenhof und Spiel ohne Schrift
 
 P → Palace steuert Podestdauer und Kamera, Jubel, Waschzeit, Wasser, Funkeln, Blickweite, Herzgröße, Herztempo, Reaktionszeit, Wachen, Tor, Wheelie, Abwurf, Landung, Posen, Blitz und Fotografen. Der globale Blitzschalter bleibt wirksam.
 
-Nach dem ersten Sieg folgen Podest und Wäsche. Die Aktionstaste überspringt jeweils den aktuellen Teil. Am Palast beginnt nach dem Abwurf die Rückreise. Das leuchtende Terminal links vom Landeplatz speichert auf Tastendruck. Alte Spielstände vor dem Palast behalten ihren bisherigen Aufenthaltsort.
+Nach der ersten gewonnenen Fahrt folgt die Ehrung. Interaktion überspringt sie ab einer halben Sekunde. Nach der Wäsche führt der Rückweg aus der Arena geradeaus vom Hub zur Krone. Die Wachen lassen nur das Bike in den Hof. Char und Inuit bleiben vor dem Tor. Am kleinen leuchtenden Speicherterminal links vom Tor speichert die Interaktion manuell. Der Spielstand setzt beide vor den Hof, das Bike ist beim Präsidenten.
 
 Kompass und Tag-/Nacht-Anzeige behalten die ursprüngliche Darstellung. Die Startampel an der Strecke gibt das Startsignal. Es gibt keine zusätzlichen Wetter-, Buff-, Runden- oder Hinweiszeichen im HUD. Entwickler-Vorspann und Hinweis zum fehlenden Autosave bleiben als Text erhalten.
 
@@ -5500,54 +5695,18 @@ Schrottfahrzeuge haben graue Augen. Die Iris des Bikes und ihr Leuchten folgen d
 
 **City Hub** — Arena road parking levels regelt die offenen Fahrzeuggalerien an beiden Seiten der Arenazufahrt. Zwei bis sechs Ebenen sind möglich, vier sind voreingestellt. Die Fahrbahn und die Gehwege bleiben frei.
 
-**Arena** — Grandstand height skaliert die Höhe von Tribünen und Dach von 0,9 bis 1,4, Vorgabe 1. Spectator rows belegt eine bis fünf Fahrzeugterrassen, Vorgabe fünf. Im Osten bleibt die niedrige Sprungbarriere unten. Die Innenfläche trägt die vier Bases.
+**Arena** — Grandstand height skaliert die Höhe von Tribünen und Dach von 0,9 bis 1,4, Vorgabe 1. Spectator rows belegt eine bis fünf Fahrzeugterrassen, Vorgabe fünf. Der Eingang im Osten bleibt offen zugänglich.
 
 **Yard Bike** — Der Inuit holt seitlich aus und trifft das Bike bei 52 % der Bewegung. Flipper slap duration regelt die Dauer von 0,28 bis 0,8 s (0,52 s), Flipper backswing den Bogen von 0,2 bis 0,52 m (0,42 m), Flipper slap volume die Lautstärke von 0 bis 1 (0,7). Der Treffer startet das Zeitfenster für den gemeinsamen Schlag.
 
-## KI-Plan vom 02.01.2027
+## KI-Plan 09 bis 13 und Ergänzungen aus dem Spieltest
 
-Im Menü P wechselt LB/RB die Seite. **Reset page** setzt die jeweilige Seite zurück. Ganze Schalterwerte 0 und 1 bedeuten aus und an.
-
-- **Yard Play** enthält **Scrapyard weather and tint** für Regen, Dunst und Farbgebung auf dem Platz sowie **City rain on travellers** für den lokalen Schauer in der Stadt. Der bisherige Schalter für die Nässe des Motorrads bleibt wirksam.
-- **City life → City View** enthält den Gesamtfaktor und die Einblendzone. Gebäude, Palmen und Straßenlaternen teilen sich die Stadtmodelle. Die Zuordnung erfolgt nach der lokalen Position in der Häuserzeile. Die Einblendzone wirkt auch in einfacher Grafik, bei Fahrzeugen und Zuschauern sowie bei der Helligkeit der Lichter und Werbung. **Highway → City appears within** und die Detailstufen unter **Living Cars** gelten weiterhin.
-- **City life → Arena** steuert die verlängerte Strecke mit Wechselkurven, die Breite der befahrbaren Spur, das Renntempo und die Fahrphysik. Das Osttor bleibt beim Streckenwechsel an der Allee. Vor der festen Schranke mit A oder Leertaste springen, bis zur mintfarbenen Box weiterfahren, dort halten. Die Sprungkraft steht beim bisherigen Sprungregler, die Schwerkraft unter **Bike Physics**. **Late jump** verlängert das Zeitfenster nach einer Rampenkante. **Race screen** schaltet die Übertragung im Innenfeld. Nach dem Sieg geradeaus beschleunigen und über die Schranke zurück in die Stadt springen.
-- **Rival 1 speed** bis **Rival 5 speed** ändern das Grundtempo in Startreihenfolge von innen nach außen, auch im laufenden Rennen. 0 übernimmt **Rival speed**. **Bike top speed** gilt für das eigene Motorrad. **Race pace** multipliziert alle Werte. Kurven, Windschatten und Verkehr beeinflussen das tatsächliche Tempo.
-- **Announcer voice** regelt die vier englischen Ansagen, **Crowd** die Stadionrufe. Zwischen zwei Streckenansagen liegen mindestens vier Sekunden.
-- **City life → Palace** steuert Ehrung, Wäsche und Reaktionen. **Rust stage** wählt automatisch (−1) oder zeigt Start (0), Stadttor (1), Wäsche (2), Party (3) oder Sieg (4). Das Rostmuster sitzt auf dem Lack und bleibt beim Fahren am Motorrad. Die Schmutzschichten werden getrennt berechnet.
-- **City life → Return** regelt die Abholung nach dem Rauswurf, die Übertragung und den Empfang. Die Wartezeit beginnt beim ersten Aufprall. Die Aktionstaste überspringt den Empfang. **Replay pickup** und **Replay awards** stehen nach einem Sieg zur Verfügung und starten den jeweiligen Ablauf erneut. Der gespeicherte Stand bleibt bis zum manuellen Speichern erhalten.
-- **Space flight → Biome** legt den Mittelpunkt des Planeten in Welteinheiten fest. Der Schutzabstand gilt für die Flugbahn bis zum Landeanflug. Bei zu kleinem Abstand wird der Mittelpunkt nach außen versetzt. Der Landeort folgt der Oberfläche. **Intro Flight → Biome planet size** steuert die Größe. Samen mit X oder E aufnehmen und an den Reifen neben dem Motorrad mit derselben Taste pflanzen. Wachstum und gesammelte Samen werden zusammen mit dem Spielstand gespeichert.
-
-### Neue Regler und Standardwerte
+- **Return** regelt die Abholung nach dem Rauswurf, die Übertragung auf den Stadttafeln und den Empfang. Die Wartezeit beginnt beim ersten Aufprall. Die Aktionstaste überspringt den Empfang. **Replay pickup** startet die Abholung nach einem Sieg erneut. Gespeichert wird nur an der Lampe.
+- **Space flight → Biome** legt den Mittelpunkt des Planeten in Welteinheiten fest. Bei zu kleinem Abstand zur Flugbahn wird er nach außen versetzt. Samen mit X oder E aufnehmen und an den Reifen neben dem Motorrad mit derselben Taste pflanzen.
+- **Race → Rival 1 speed** bis **Rival 5 speed** ändern das Grundtempo nach Startplatz, 0 übernimmt **Rivals top speed**. Bereich 0 bis 45 m/s, Vorgabe 0.
 
 | Seite | Regler | Bereich | Vorgabe |
 |---|---|---|---|
-| Arena | Camera change | 1 bis 12 s | 4 |
-| Arena | Live picture | 2 bis 24 Hz | 10 |
-| Arena | Race screen | 0 bis 1  | 1 |
-| Arena | Crowd movement | 0 bis 2 x | 1 |
-| Arena | Barrier height | 0,15 bis 1,5 m | 0,58 |
-| Arena | Barrier rebound | 1 bis 8 m/s | 3 |
-| Arena | Late jump | 0 bis 0,3 s | 0,12 |
-| Arena | Jump distance | 0,5 bis 2 x | 1 |
-| Arena | Takeoff volume | 0 bis 1  | 0,35 |
-| Arena | Landing volume | 0 bis 1  | 1 |
-| Arena | Acceleration | 1 bis 16 m/sÂ² | 6 |
-| Arena | Overtaking | 0 bis 1  | 0,65 |
-| Arena | Bike top speed | 5 bis 35 m/s | 18 |
-| Arena | Braking | 2 bis 24 m/sÂ² | 9 |
-| Arena | Catch up | 0 bis 0,2  | 0,08 |
-| Arena | Slipstream | 0 bis 0,4  | 0,12 |
-| Arena | Drift | 0 bis 1  | 0,4 |
-| Arena | Camera drones | 0 bis 5  | 2 |
-| Arena | Grip | 0,4 bis 2 x | 1 |
-| Arena | Rival speed | 5 bis 21 m/s | 14 |
-| Arena | Rival 1 speed bis Rival 5 speed | 0 bis 35 m/s je Gegner | 0 (automatisch) |
-| Arena | Race pace | 0,5 bis 2 x | 1 |
-| Arena | Driver variation | 0 bis 0,08  | 0,025 |
-| Arena | Snack cars | 0 bis 4  | 2 |
-| Arena | Victory fireworks | 0 bis 2 x | 1 |
-| Arena | Track length | 1 bis 4 x | 2,4 |
-| Arena | Usable track width | 0,85 bis 1 x | 1 |
 | Biome | Planet X | -900 bis 900 m | 3 |
 | Biome | Planet Y | -900 bis 900 m | 545 |
 | Biome | Planet Z | -900 bis 900 m | -551 |
@@ -5556,34 +5715,6 @@ Im Menü P wechselt LB/RB die Seite. **Reset page** setzt die jeweilige Seite zu
 | Biome | Seeds | 1 bis 5  | 3 |
 | Biome | Growth | 2 bis 300 s | 60 |
 | Biome | Planting sound | 0 bis 1  | 0,6 |
-| City View | Billboards | 30 bis 250 m | 115 |
-| City View | Stadium | 60 bis 400 m | 200 |
-| City View | Signs | 30 bis 250 m | 115 |
-| City View | Building rows | 100 bis 460 m | 260 |
-| City View | Fade zone | 2 bis 60 m | 18 |
-| City View | Overall range | 0,5 bis 3 x | 1 |
-| City View | Street furniture | 40 bis 260 m | 125 |
-| City View | Fountain effects | 30 bis 180 m | 110 |
-| City View | Exhaust | 8 bis 100 m | 45 |
-| City View | Spectators | 30 bis 260 m | 120 |
-| City View | Street lighting | 0,3 bis 2 x | 1 |
-| City View | Lamp posts | 35 bis 230 m | 110 |
-| City View | Vehicles | 40 bis 280 m | 140 |
-| City View | Avenue trees | 40 bis 320 m | 145 |
-| Palace | Confetti | 0 bis 120  | 48 |
-| Palace | Rest between reactions | 0 bis 15 s | 5 |
-| Palace | Fan excitement | 0 bis 2 x | 1 |
-| Palace | Fan turn | 0 bis 120 deg | 55 |
-| Palace | Fan horns | 0 bis 1  | 0,5 |
-| Palace | Rust after gate | 0 bis 1  | 0,8 |
-| Palace | Rust after victory | 0 bis 1  | 0 |
-| Palace | Rust after party | 0 bis 1  | 0,2 |
-| Palace | Rust stage (-1 automatic) | -1 bis 4  | -1 |
-| Palace | Rust at start | 0 bis 1  | 1 |
-| Palace | Rust after wash | 0 bis 1  | 0,45 |
-| Palace | Foam | 0 bis 60  | 20 |
-| Palace | Wash crew | 0 bis 8  | 6 |
-| Palace | Water jets | 0 bis 120  | 48 |
 | Return | Helicopter approach | 1 bis 8 s | 3 |
 | Return | City screens | 0 bis 1  | 1 |
 | Return | Screen duration | 1 bis 15 s | 6 |
@@ -5603,12 +5734,4 @@ Im Menü P wechselt LB/RB die Seite. **Reset page** setzt die jeweilige Seite zu
 | Return | Rest after fall | 0 bis 15 s | 5 |
 | Return | Welcome | 0 bis 1  | 1 |
 | Return | Welcome sound | 0 bis 1  | 0,45 |
-| Arena | Announcer interval | 3 bis 30 s | 8 |
-| Arena | Announcer voice | 0 bis 1 | 0,55 |
-| Arena | Crowd horns | 0 bis 1 | 0,4 |
-| Palace | Autograph seekers | 0 bis 4 | 3 |
-| Palace | Water spray | 0 bis 60 | 32 |
-| Yard Play | Scrapyard weather and tint | 0 bis 1 | 1 |
-| Yard Play | City rain on travellers | 0 bis 1 | 1 |
-
-Die Moderation verwendet die vorhandenen Fahrzeuglaute. Die englischen Hinweise sind unter **Texts** mit den Schlüsseln `race.live` und `race.finalLap` einstellbar. Leere Texte halten das Rennen nicht an.
+| Return | Screen picture | 2 bis 24 Hz | 10 |

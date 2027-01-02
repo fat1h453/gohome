@@ -85,7 +85,10 @@ public sealed partial class Fernlicht
             }
         }
         foreach (string shape in LadyShapes)
+        {
             Coat(shape, LadyPaint);
+            Coat("fan_" + shape, LadyPaint); // Besucher der Arena aus der Ferne
+        }
         foreach (string shape in KidShapes)
             Coat(shape, KidPaint);
     }

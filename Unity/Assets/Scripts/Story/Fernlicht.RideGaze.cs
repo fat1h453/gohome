@@ -114,30 +114,7 @@ public sealed partial class Fernlicht
     float PrideLid() => champion ? cfg.prideCleanLid+8 : CleanScale(bikePride, cfg.prideDirtyLid, cfg.prideCheerLid, cfg.prideChampagneLid, cfg.prideCleanLid);
 
     /// <summary>So viel vom Schmutz ist noch da, 1 = alles.</summary>
-    float StoryRust
-    {
-        get
-        {
-            int stage = cfg.rustPreview >= 0 ? Whole(cfg.rustPreview) :
-                champion ? 4 : bikeJumps ? 3 : bikeWashed ? 2 : barrierBroken ? 1 : 0;
-            return stage switch
-            {
-                1 => cfg.rustCity, 2 => cfg.rustWash, 3 => cfg.rustParty,
-                4 => cfg.rustFinal, _ => cfg.rustStart
-            };
-        }
-    }
-
-    float DirtLeft
-    {
-        get
-        {
-            float rust = StoryRust;
-            if (cfg.rustPreview >= 0 || champion) return rust;
-            float dirt = CleanScale(dirtClean < 0 ? bikeClean : dirtClean,1,cfg.washDirt,cfg.champDirt,0);
-            return Min(rust,dirt);
-        }
-    }
+    float DirtLeft => CleanScale(dirtClean < 0 ? bikeClean : dirtClean, 1, cfg.washDirt, cfg.champDirt, 0);
 
     float PrideNose => Lerp(cfg.prideDirtyNose, cfg.prideCleanNose, Max(0, bikePride));
 

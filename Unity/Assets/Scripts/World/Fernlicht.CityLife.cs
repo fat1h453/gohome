@@ -16,7 +16,6 @@ public sealed partial class Fernlicht
         public float lampRed = 1;
         public float lampGreen = .8f;
         public float lampBlue = .5f;
-        public float lampView = 80; // m
         public float cityCrowd = .35f; // Stimmengewirr, Brunnen und ferner Verkehr
 
         public float cityNoiseEvery = 5; // s
@@ -60,7 +59,6 @@ public sealed partial class Fernlicht
         yield return Cfg(look, nameof(Tuning.lampRed), "Street lamps: red", "", 0, 1);
         yield return Cfg(look, nameof(Tuning.lampGreen), "Street lamps: green", "", 0, 1);
         yield return Cfg(look, nameof(Tuning.lampBlue), "Street lamps: blue", "", 0, 1);
-        yield return Cfg(look, nameof(Tuning.lampView), "Street lamps glow up to", "m", 0, 200);
         yield return Cfg(look, nameof(Tuning.cityCrowd), "City ambience volume", "x", 0, 1.5f);
         yield return Cfg(page, nameof(Tuning.cityNoiseEvery), "Car noises every", "s", 1, 40);
         yield return Cfg(page, nameof(Tuning.cityReach), "Heard within", "m", 5, 120);
@@ -172,7 +170,7 @@ public sealed partial class Fernlicht
     /// <summary>Irgendein Fahrzeug in Hörweite dreht hoch, schaltet oder knallt aus dem Auspuff.</summary>
     void CarNoise()
     {
-        int from = Whole(Scatter(cityDraws * 7 + 1) * StreetCars);
+        int from = Mathf.Max(0, Whole(Scatter(cityDraws * 7 + 1) * StreetCars)); // Scatter liegt durch Rundung auch knapp unter 0
         for (int n = 0; n < StreetCars; n++)
         {
             int car = (from + n) % StreetCars;
@@ -210,7 +208,7 @@ public sealed partial class Fernlicht
 
     readonly List<CityVoice> cityVoices = new List<CityVoice>();
 
-    const int HumMotorA = 0, HumMotorB = 1, HumPolice = 2, HumNews = 3, HumZep = 4, HumStatic = 5, HumSpeaker = 6, HumCrowd = 7, HumHaul = 8, HumCount = 9;
+    const int HumMotorA = 0, HumMotorB = 1, HumPolice = 2, HumNews = 3, HumZep = 4, HumStatic = 5, HumSpeaker = 6, HumCrowd = 7, HumArena = 8, HumChant = 9, HumDrone = 10, HumHaul = 11, HumCount = 12;
 
     readonly AudioSource[] cityHums = new AudioSource[HumCount];
     readonly int[] motorCar = { -1, -1 };
@@ -266,12 +264,12 @@ public sealed partial class Fernlicht
     void CityHum(int slot, string id, Vector3 at, float goal, float pitch, float reach, float dt, float pace = 1.2f)
     {
         AudioSource hum = cityHums[slot];
-        goal = Sat(goal * (slot==HumHaul ? 1 : cityHear));
+        goal = Sat(goal * (slot == HumHaul ? 1 : cityHear));
         if (!hum)
         {
             if (goal <= 0)
                 return;
-            hum = cityHums[slot] = CitySource("City hum " + slot, slot != HumCrowd);
+            hum = cityHums[slot] = CitySource("City hum " + slot, slot != HumCrowd && slot != HumArena);
             hum.loop = slot != HumSpeaker;
         }
         if (hum.clip == null || hum.clip.name != id)
@@ -296,8 +294,8 @@ public sealed partial class Fernlicht
     void MixCityLife(float dt)
     {
         cityHear = Mathf.MoveTowards(cityHear, InRichTown && state == StatePlaying ? 1 : 0, dt * 3);
-        bool hauling = state==StatePlaying && Tossed && departure>=HaulStart && HaulClock<HaulDuration+4.75f;
-        CityHum(HumHaul,"cityRotor",HeroPoint+Vector3.up*6,hauling ? cfg.haulRotor*effects : 0,.86f,45,dt,2);
+        bool hauling = state == StatePlaying && Tossed && departure >= HaulStart && HaulClock < HaulDuration + 4.75f;
+        CityHum(HumHaul, "cityRotor", HeroPoint + Vector3.up * 6, hauling ? cfg.haulRotor * effects : 0, .86f, 45, dt, 2);
         if (cityHear <= 0 && !InRichTown && !cityHums[HumCrowd])
             return;
         foreach (CityVoice voice in cityVoices)
@@ -327,6 +325,7 @@ public sealed partial class Fernlicht
                 cfg.motorPitch * (.7f + .075f * pace), cfg.cityReach * .6f, dt);
         }
         CityHum(HumCrowd, "cityAmbience", CarFloor + bikeAt, cfg.cityCrowd * nature, 1, 50, dt, .5f);
+        MixShow(dt);
         MixRadio(dt);
         MixCityAir(dt);
     }
@@ -423,7 +422,7 @@ public sealed partial class Fernlicht
         {
             Vector2 spot = PhotoSpots[i];
             Vector3 at = floor + CitySpot(spot.x + Mathf.Sign(spot.x) * RowShift, spot.y, .262f);
-            if (InView(at.x, at.z, 3) && CityFade(Dist(at.x-cx,at.z-cz),cfg.advertReach)>0)
+            if (InView(at.x, at.z, 3))
                 PicturePiece(
                     PhotoShots[(Whole(clock / Max(.5f, cfg.photoTime)) + i) % 3],
                     Matrix4x4.TRS(at, Quaternion.Euler(0, spot.x < 0 ? 90 : -90, 0), Vector3.one * CityScale)
@@ -454,13 +453,14 @@ public sealed partial class Fernlicht
             {
                 Vector3 lamp = floor + CitySpot(row * s, 9 + 10 * k, 4.9f);
                 float away = Dist(lamp.x - cx, lamp.z - cz);
-                if (away > cfg.lampView * cfg.lightReach * cfg.cityDrawFactor || !InView(lamp.x, lamp.z, 2))
+                if (away > SightRange(Sight.Light) || !InView(lamp.x, lamp.z, 2))
                     continue;
-                float power = cfg.lampGlow * CityFade(away, cfg.lampView * cfg.lightReach);
+                float power = cfg.lampGlow; // DrawGlow blendet an der Sichtgrenze aus
                 DrawGlow(lamp, cfg.lampSize, power, tint);
-                if (away < 35 * cfg.cityDrawFactor)
+                float close = Sat((45 - away) * .1f); // die Seitenlampen kommen weich dazu
+                if (close > 0)
                     for (int e = -1; e <= 1; e += 2)
-                        DrawGlow(floor + CitySpot(row * s, 9 + 10 * k + .74f * e, 4.25f), .6f * cfg.lampSize, .8f * power, tint);
+                        DrawGlow(floor + CitySpot(row * s, 9 + 10 * k + .74f * e, 4.25f), .6f * cfg.lampSize, .8f * power * close, tint);
             }
     }
 
@@ -484,6 +484,9 @@ public sealed partial class Fernlicht
                             CarBang(NearestCar());
                     })
                 );
+                break;
+            case "Palace":
+                DrawGrid(("Replay ceremony", false, () => ReplayCeremony()));
                 break;
             case "City Look":
                 DrawGrid(("Test ambience", false, () => TestCitySound("cityAmbience", cfg.cityCrowd, 1)));

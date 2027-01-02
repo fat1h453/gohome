@@ -44,7 +44,16 @@ public sealed partial class Fernlicht
         public float joyHops = 2;
         public float joyVolume = .7f;
         public float bikeJumpPad = 0; // Controllertaste: 0 = A, 1 = RB
-        public float jumpPower = 6f; // m/s
+        public float bikeJumpHigh = 1.8f; // m
+        public float jumpReach = 1f; // Faktor auf das Tempo in der Luft
+        public float jumpGravity = 1f; // Faktor auf die Schwerkraft im Sprung
+        public float jumpGrace = .15f; // später Absprung (s)
+        public float jumpNose = 45f; // Bug hebt beim Absprung (°/s)
+        public float jumpStance = .14f; // Figur steht im Sprung auf (m)
+        public float jumpVolume = .35f;
+        public float jumpLandVolume = 1f;
+        public float hurdleHigh = .9f; // m
+        public float hurdleRecoil = .55f; // Anteil des Tempos, der zurückwirft
         public float jumpWait = .5f;
         public float jumpSteer = 70f; // Grad/s
 
@@ -72,7 +81,6 @@ public sealed partial class Fernlicht
 
         // 04 Flugverkehr
         public float airDensity = 1f;
-        public float airView = 220f;
         public float airBeat = 24f; // s je Start und Landung
         public float airVolume = .35f;
 
@@ -155,7 +163,16 @@ public sealed partial class Fernlicht
         yield return T(Road, nameof(Tuning.joyHigh), "Joy hop height", "m", 0, 1.5f);
         yield return T(Road, nameof(Tuning.joyHops), "Joy hops", "", 0, 10, true);
         yield return T(Road, nameof(Tuning.joyVolume), "Cheer volume", "x", 0, 1.5f);
-        yield return T(Road, nameof(Tuning.jumpPower), "Bike jump power", "m/s", 2, 12);
+        yield return T(Road, nameof(Tuning.bikeJumpHigh), "Bike jump height", "m", .5f, 5);
+        yield return T(Road, nameof(Tuning.jumpReach), "Bike jump length", "x", .5f, 2);
+        yield return T(Road, nameof(Tuning.jumpGravity), "Jump gravity", "x", .3f, 2.5f);
+        yield return T(Road, nameof(Tuning.jumpGrace), "Late jump window", "s", 0, .6f);
+        yield return T(Road, nameof(Tuning.jumpNose), "Nose lift at take-off", "°/s", 0, 150);
+        yield return T(Road, nameof(Tuning.jumpStance), "Rider stands up in the air", "m", 0, .3f);
+        yield return T(Road, nameof(Tuning.jumpVolume), "Take-off volume", "x", 0, 1);
+        yield return T(Road, nameof(Tuning.jumpLandVolume), "Landing volume", "x", 0, 2);
+        yield return T(Road, nameof(Tuning.hurdleHigh), "Arena barrier height", "m", .3f, 1.6f);
+        yield return T(Road, nameof(Tuning.hurdleRecoil), "Barrier recoil", "x", 0, 1.2f);
         yield return T(Road, nameof(Tuning.jumpWait), "Jump cooldown", "s", 0, 3);
         yield return T(Road, nameof(Tuning.bikeJumpPad), "Jump button: 0 = A, 1 = RB", "", 0, 1, true);
         yield return T(Road, nameof(Tuning.jumpSteer), "Steering in the air", "°/s", 0, 180);
@@ -176,7 +193,6 @@ public sealed partial class Fernlicht
         yield return T(Road, nameof(Tuning.signSize), "Sign size", "x", .5f, 2);
         yield return T(Road, nameof(Tuning.signGlow), "Sign glow", "x", 0, 1.5f);
         yield return T(Road, nameof(Tuning.airDensity), "Aircraft and garages", "x", 0, 1);
-        yield return T(Road, nameof(Tuning.airView), "Airfield view distance", "m", 60, 400);
         yield return T(Road, nameof(Tuning.airBeat), "Take off and landing every", "s", 8, 90);
         yield return T(Road, nameof(Tuning.airVolume), "Flight noise volume", "x", 0, 1.5f);
         yield return T(Road, nameof(Tuning.cafeOn), "Charging café", "", 0, 1, true);

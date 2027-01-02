@@ -27,7 +27,7 @@ public static partial class FernHolo
         Place("City",-18,24,0,0);
         Ride(1,0,6);
         Render("wash_before");
-        Expect((float)Prop("EyeStage")==0 && Mathf.Abs((float)Prop("DirtLeft")-(float)Of(Get("cfg"),"rustCity"))<.01f,"Rost nach dem Stadttor");
+        Expect((float)Prop("EyeStage")==0 && (float)Prop("DirtLeft")>.99f,"Vorher farblos und schmutzig");
         Ride(1,0,(float)Of(Get("cfg"),"washTime")+1);
         Render("wash_after");
         Expect((float)Prop("DirtLeft")<.5f && (float)Prop("BikeColour")>0,"Nachher mit gewaschenem Lack");
