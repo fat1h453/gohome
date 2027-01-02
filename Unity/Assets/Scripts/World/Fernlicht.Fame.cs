@@ -11,10 +11,8 @@ public sealed partial class Fernlicht
         public float vipShine = 0.65f;
         public float sparkRate = 4f;
         public float vipWater = 0.7f;
-        public float fanRange = 15f;
         public float heartSize = 0.65f;
         public float heartRate = 1f;
-        public float fanTime = 3f;
         public float vipGuards = 4f;
         public float vipGate = 2f;
         public float vipCheck = 8f;
@@ -48,10 +46,8 @@ public sealed partial class Fernlicht
         yield return Cfg("Palace", nameof(Tuning.vipShine), "Shine", "", 0f, 1f);
         yield return Cfg("Palace", nameof(Tuning.sparkRate), "Spark speed", "", 1f, 8f);
         yield return Cfg("Palace", nameof(Tuning.vipWater), "Water", "", 0f, 1f);
-        yield return Cfg("Palace", nameof(Tuning.fanRange), "Admirers", "m", 4f, 30f);
         yield return Cfg("Palace", nameof(Tuning.heartSize), "Heart size", "", 0.2f, 1.3f);
         yield return Cfg("Palace", nameof(Tuning.heartRate), "Hearts per second", "", 0.5f, 3f);
-        yield return Cfg("Palace", nameof(Tuning.fanTime), "Reaction", "s", 1f, 8f);
         yield return Cfg("Palace", nameof(Tuning.vipGuards), "Guards", "", 2f, 6f, whole: true);
         yield return Cfg("Palace", nameof(Tuning.vipGate), "Gate", "s", 0.5f, 5f);
         yield return Cfg("Palace", nameof(Tuning.vipCheck), "Gate check", "m", 3f, 14f);
@@ -123,9 +119,9 @@ public sealed partial class Fernlicht
         Vector2 me = BikeInCity;
         if (champion && cheerWait<=0)
             for(int i=0;i<ErrandCount;i++)
-                if (Lady(errands[i].model) && (errands[i].at-bikeAt/CityScale+CitySpot(0,0)/CityScale).sqrMagnitude<Sq(cfg.fanRange))
+                if (Lady(errands[i].model) && (errands[i].at-bikeAt/CityScale+CitySpot(0,0)/CityScale).sqrMagnitude<Sq(cfg.joyRadius))
                 {
-                    BikeSound("carGiggle",cfg.vipCheer); cheerWait=cfg.fanTime; break;
+                    BikeSound("carGiggle",cfg.vipCheer); cheerWait=cfg.joyRest; break;
                 }
         if (Abs(me.x)>4 || me.y < 172-cfg.vipCheck || me.y>172 || bikeAir || onDeck) return;
         if(!champion)
@@ -258,17 +254,6 @@ public sealed partial class Fernlicht
         if(departure>=0) focus=Vector3.Lerp(focus,HeroPoint+Vector3.up,.5f);
         (cx,cy,cz)=(eye.x,eye.y,eye.z);
         LookAt(focus.x,focus.y,focus.z);
-    }
-
-    void AdmireBike(string model, Vector3 at, ref Vector3 look, ref float hop, int seed)
-    {
-        if(!champion || bike!=Bike.City || leftBehind || (at-CarFloor-bikeAt).sqrMagnitude>Sq(cfg.fanRange)) return;
-        look=CarFloor+bikeAt+Vector3.up;
-        float t=Mathf.Repeat(clock+Scatter(seed)*3,cfg.fanTime);
-        hop+=Max(0,Sin(t*7))*Max(0,1-t)*.34f;
-        if(!Lady(model))return;
-        float f=Mathf.Repeat(t*cfg.heartRate,1);
-        ExtraPiece("vipHeart",at+Vector3.up*(2+f*1.6f),Quaternion.Euler(0,Atan2(cx-at.x,cz-at.z)*Mathf.Rad2Deg,0),Vector3.one*(cfg.heartSize*Sin(f*Mathf.PI)));
     }
 
     void DrawFame(Vector3 floor)

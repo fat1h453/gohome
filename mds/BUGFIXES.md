@@ -9,6 +9,12 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## KI-Plan 07 und 08 · Siegerehrung, Wäsche, Siegerstatus (02.01.2027)
+
+- Bestanden: `FernHolo.CeremonyCheck`, `FernHolo.ArenaCheck`, `FernHolo.VictoryCheck`.
+- Rost ist von der Regen-Tönung der Reisenden ausgenommen, sonst erschien er blaugrau.
+- Offen: 60 fps auf dem Steam Deck, Ton, Controller und Laden eines alten Speicherstands von Hand.
+
 ## KI-Plan 06 · Arena-Inszenierung, Code (02.01.2027)
 
 - Neu: `World/Fernlicht.ArenaShow.cs` (Jubel, Snack-Wagen, Kameradrohnen, Moderator, Konfetti, Feuerwerk, Ton) und `World/Fernlicht.ShowScreen.cs` (Riesenbildschirm mit dem echten Rennen). Zwölf neue Klänge aus `Tools/generate_sounds.py`. Regler auf der Seite `Arena Show`.

@@ -2,15 +2,13 @@
 
 Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle Auftragsanforderungen stehen direkt in `mds/KI-PLAN.md`; jede neue Etappe ersetzt den alten Inhalt. Pro Punkt nur den relevanten Abschnitt lesen (Überschrift per `Grep`, dann `offset`/`limit`). `mds/` ist zugleich Obsidian-Vault; Pfade beziehen sich auf den Ordner darüber. Beim KI-Plan: Quellstand prüfen, nur Neues oder Geändertes umsetzen. Frühere Funktionen bleiben, sofern ihre Entfernung nicht verlangt ist.
 
-## Bearbeitungsstand (01.01.2027)
+## Bearbeitungsstand (02.01.2027)
 
-Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[KI-PLAN]] gilt für die neue Etappe (01 bis 09 spielbar, siehe [[BUGFIXES]]). Alte Pläne unter Lokal-vor-KD, Berichte im Projektstamm. FernHolo.Party und FernHolo.ArenaCheck sind im gemeinsamen Stand bestanden. Aktuelle Vorgabe für die Spielwelt sind Bilder und Umgebung statt Text. Keine kantigen Ersatzmodelle. Sichtprüfung und Steam-Deck-Abnahme bleiben offen.
-
-
+Branch `KD-KI-Entwickler`. [[KI-PLAN]] 01 bis 08 sind umgesetzt (Prüfungen: [[BUGFIXES]]). Offen ist die Abnahme von Hand: Steam Deck mit 60 fps, Ton, Controller, alte Speicherstände.
 
 **Wünsche des Nutzers:**
 
-- Höchstens ein Subagent gleichzeitig. Laut [[KI-PLAN]] gehen offene Aufträge an Opus, Modelle an `blender-opus`.
+- Höchstens ein Subagent gleichzeitig. Token sparen: Subagenten nur, wenn nötig, Tests gezielt. Laut [[KI-PLAN]] gehen offene Aufträge an Opus, Modelle an `blender-opus`.
 - Beim Modellieren Blender **sichtbar** (abweichend von unten), stumm, keine Endlosschleife, Fenster danach schließen. Unity und Tests unsichtbar und stumm.
 
 **Pfade auf dem Rechner vom 31.12.2026**:

@@ -183,6 +183,7 @@ public sealed partial class Fernlicht
                 DrawGirlTools();
                 break;
             case "Palace":
+            case "Victory":
             case "City Look":
             case "City Sight":
             case "City Sounds":

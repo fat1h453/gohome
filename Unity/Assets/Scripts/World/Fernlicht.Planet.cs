@@ -121,6 +121,10 @@ public sealed partial class Fernlicht
         Dirt("bikeDirtSteer", steer);
         Dirt("bikeDirtWheel", front);
         Dirt("bikeDirtWheel", rear);
+        Rust("bikeDirt", body);
+        Rust("bikeDirtSteer", steer);
+        Rust("bikeDirtWheel", front);
+        Rust("bikeDirtWheel", rear);
 
         // Ein Auge: folgt dem Blickziel, blinzelt, vor der Wäsche trüb gesenkt
         float shock = Max(BikeShock, WashAmazement);

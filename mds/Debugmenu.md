@@ -5478,6 +5478,21 @@ Seite **Palace**. `Gold wash` entfällt. **Replay ceremony** spielt beide Szenen
 | Brush volume | 0,5 |
 | Kids volume | 0,6 |
 
+### Siegerstatus (KI-Plan 08, 02.01.2027)
+
+Seite **Victory**. `Admirers` und `Reaction` (Palace) entfallen. Rost folgt nur dem Spielstand.
+
+| Regler | Standard |
+|---|---|
+| Cheering radius | 16 m |
+| Turn speed | 240 °/s |
+| Ecstasy lasts | 3 s |
+| Ecstasy strength | 1 x |
+| Cool down | 7 s |
+| Horn volume | 0,5 |
+| Rust: scrapyard / road / city / washed / party / champion | 1 / 0,75 / 0,55 / 0,3 / 0,15 / 0 |
+| Preview stage (-1 = story) | -1 |
+
 ## Erweiterte Grafik im Pausenmenü
 
 **ESC → Graphics → Advanced graphics** öffnet die sieben Schalter. Änderungen wirken sofort und werden auf dem Gerät gespeichert. **Back to graphics** führt zurück. **Reset graphics** auf der Unterseite stellt die acht Vorgaben wieder her. Auf der Hauptseite setzt die Schaltfläche zusätzlich die Bildschirmeinstellungen zurück.
