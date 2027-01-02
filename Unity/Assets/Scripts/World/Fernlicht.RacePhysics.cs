@@ -16,8 +16,9 @@ public sealed partial class Fernlicht
     partial class Tuning
     {
         public float raceTempo = 1f; // Faktor auf das ganze Rennen
-        public float raceBike = 16f; // m/s
-        public float racePace = 16f; // m/s, Teilnehmer
+        public float raceBike = 25f; // m/s
+        public float raceBikeTurn = 1.25f; // Kurventempo des Motorrads
+        public float racePace = 24f; // m/s, Teilnehmer
         public float raceAccel = 8f; // m/s²
         public float raceBrake = 11f; // m/s²
         public float raceGrip = 1.2f; // g
@@ -26,11 +27,11 @@ public sealed partial class Fernlicht
         public float raceAggro = .5f;
         public float raceErrors = 1.5f; // je Minute und Fahrer
         public float raceSpread = .06f;
-        public float raceBand = .06f;
+        public float raceBand = .1f;
         public float raceRecoil = 1f;
         public float raceCrash = .45f;
         public float raceAvoid = 12f;
-        public float raceReturn = 25f; // s, danach steht das Feld auch ohne Heimfahrt am Start
+        public float raceReturn = 75f; // s, danach steht das Feld auch ohne Heimfahrt am Start
         public float raceLean = 1f;
         public float raceSkid = .35f;
         public float raceBump = .6f;
@@ -41,6 +42,7 @@ public sealed partial class Fernlicht
         const string page = "Race";
         yield return Cfg(page, nameof(Tuning.raceTempo), "Race tempo, everyone", "x", .4f, 2);
         yield return Cfg(page, nameof(Tuning.raceBike), "Bike top speed", "m/s", 5, 45);
+        yield return Cfg(page, nameof(Tuning.raceBikeTurn), "Bike cornering", "x", .7f, 2);
         yield return Cfg(page, nameof(Tuning.racePace), "Rivals top speed", "m/s", 5, 45);
         yield return Cfg(page, nameof(Tuning.raceAccel), "Rivals acceleration", "m/s²", 2, 20);
         yield return Cfg(page, nameof(Tuning.raceBrake), "Rivals braking", "m/s²", 4, 25);
@@ -54,13 +56,13 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.raceRecoil), "Collision recoil", "x", 0, 2);
         yield return Cfg(page, nameof(Tuning.raceCrash), "Spin after a hard hit", "", 0f, 1f);
         yield return Cfg(page, nameof(Tuning.raceAvoid), "Swing around mud early", "", 4f, 20f);
-        yield return Cfg(page, nameof(Tuning.raceReturn), "Field back on the grid within", "s", 0, 90);
+        yield return Cfg(page, nameof(Tuning.raceReturn), "Field back on the grid within", "s", 0, 180);
         yield return Cfg(page, nameof(Tuning.raceLean), "Body roll and suspension", "x", 0, 2);
         yield return Cfg(page, nameof(Tuning.raceSkid), "Tyre squeal volume", "x", 0, 1);
         yield return Cfg(page, nameof(Tuning.raceBump), "Bump volume", "x", 0, 1.5f);
     }
 
-    const int MostRivals = 5;
+    const int MostRivals = 5; // so viele Startplätze stehen im Streckenplan
     const float RaceStep = 1f / 90,
         SpinTime = 1.15f, // Dreher (s)
         BandWay = 35; // ab diesem Abstand zum Motorrad zieht das Gummiband voll (m)
@@ -100,7 +102,8 @@ public sealed partial class Fernlicht
             stuck,
             back; // setzt zurück (s)
         public Slip fault;
-        public int tries, // so oft schon zurückgesetzt
+        public int slot, // Startplatz, heimwärts erst kurz davor vergeben, -1 = noch keiner
+            tries, // so oft schon zurückgesetzt
             faults,
             bumps;
         public bool done, // im Ziel
@@ -151,11 +154,11 @@ public sealed partial class Fernlicht
 
     float RaceTempo => Mathf.Clamp(cfg.raceTempo, .2f, 3);
 
-    /// <summary>Höchsttempo des Motorrads: im Rennen der eigene Regler, sonst das der Stadt.</summary>
-    float BikeStreetTop => raceState == Heat.Racing ? cfg.raceBike * RaceTempo * (1 + cfg.raceDraft * bikeTow) : cfg.cityPace;
+    /// <summary>Höchsttempo des Motorrads: in der Arena der eigene Regler, sonst das der Stadt.</summary>
+    float BikeStreetTop => OnCourse ? cfg.raceBike * RaceTempo * (1 + cfg.raceDraft * bikeTow) : cfg.cityPace;
 
     /// <summary>Mit dem Gesamttempo wächst das Kurventempo mit, sonst käme niemand herum.</summary>
-    float BikeRaceTurn => raceState == Heat.Racing ? Max(1, Sq(RaceTempo)) : 1;
+    float BikeRaceTurn => OnCourse ? cfg.raceBikeTurn * Max(1, Sq(RaceTempo)) : 1;
 
     Vector2 BikeOnTrack
     {
@@ -177,7 +180,7 @@ public sealed partial class Fernlicht
         racers.Clear();
         for (int i = 0; i < raceCount; i++)
         {
-            var r = new Racer { model = RichCars[i % 3], parked = true, done = true };
+            var r = new Racer { model = RichCars[i % 3], slot = i, parked = true, done = true };
             r.half = new Vector2(1.06f, 2.34f) * cfg.vehicleScale;
             if (meshes.TryGetValue(r.model, out Mesh mesh))
             {
@@ -244,10 +247,25 @@ public sealed partial class Fernlicht
     void TickField(float dt)
     {
         if (!fieldReady || !fieldRacing && raceCount != Mathf.Clamp(Whole(cfg.raceCars), 1, MostRivals))
+        {
             PlaceField();
+            // Maßstab oder Breite mitten im Rennen verstellt: neuer Start aus der Box
+            if (raceState == Heat.Racing || Staged)
+                (raceState, raceWait) = (Heat.Grid, 0);
+        }
         int steps = Mathf.Max(1, Mathf.CeilToInt(dt / RaceStep - .01f));
         for (int i = 0; i < steps; i++)
             FieldStep(dt / steps);
+    }
+
+    /// <summary>Das Rennen des Felds ist vorbei: alle fahren weiter bis auf die Startplätze.</summary>
+    void SendHome()
+    {
+        if (!fieldRacing)
+            return;
+        fieldRacing = false;
+        foreach (Racer r in racers)
+            r.slot = -1;
     }
 
     void FieldStep(float dt)
@@ -273,7 +291,7 @@ public sealed partial class Fernlicht
             all &= r.done;
         }
         if (all)
-            fieldRacing = false; // alle im Ziel, zurück auf die Startplätze
+            SendHome();
     }
 
     /// <summary>Lage aller Wagen und des Motorrads zur Strecke, einmal je Schritt.</summary>
@@ -346,7 +364,11 @@ public sealed partial class Fernlicht
     {
         Racer r = racers[self];
         RaceBody me = raceBodies[self];
-        Vector2 slot = t.grid[self];
+        // Wer zuerst kommt, nimmt den vordersten freien Platz, sonst versperrten die hinteren den Weg
+        if (r.slot < 0 && Mathf.Repeat(t.grid[0].x - r.way, t.length) < 70)
+            for (r.slot = 0; racers.Exists(o => o != r && o.slot == r.slot);)
+                r.slot++;
+        Vector2 slot = t.grid[Mathf.Max(0, r.slot)];
         if (r.parked)
         {
             // Auf dem Startplatz: sanft ausgerichtet. Weggestoßen fährt er noch eine Runde
@@ -366,7 +388,7 @@ public sealed partial class Fernlicht
         }
         bool chase = fieldRacing && !r.done;
         float v = r.vel.magnitude,
-            tempo = fieldRacing ? RaceTempo : Max(1, RaceTempo), // heimwärts trödelt keiner
+            tempo = fieldRacing ? RaceTempo : Mathf.Clamp(RaceTempo, 1, 1.2f) * (raceState == Heat.Grid && raceWait > 0 ? 1.25f : 1), // heimwärts trödelt keiner, erst recht nicht, wenn das Motorrad schon wartet
             band = chase ? 1 + cfg.raceBand * Mathf.Clamp((bikeRaceWay - r.total) / BandWay, -1, 1) : 1,
             pace = tempo * band * (1 - cfg.raceSpread * r.rank),
             hold = Max(3, cfg.raceGrip * 9.81f * pace * pace),
@@ -852,7 +874,7 @@ public sealed partial class Fernlicht
         for (int i = 0; i < racers.Count; i++)
         {
             Racer r = racers[i];
-            Vector3 at = floor + CitySpot(r.at.x / CityScale, r.at.y / CityScale);
+            Vector3 at = floor + CitySpot(r.at.x / CityScale, r.at.y / CityScale, RoadRise);
             float turn = r.Body * Mathf.Rad2Deg;
             RoadMotion m = VehicleBox(r.model, 8510 + i, at, Quaternion.Euler(0, turn, 0), cfg.vehicleScale);
             m.sprung = true;

@@ -15,8 +15,8 @@ Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[
 
 **Pfade auf dem Rechner vom 31.12.2026**:
 
-- Unity: `E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe`
-- Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (Blender-MCP war nicht verfügbar, Direktaufruf)
+- Unity wird gesucht, siehe „Unity-Prüfungen“.
+- Blender wird gesucht, siehe „Blender-Aufruf“. Blender-MCP war nicht verfügbar, Direktaufruf.
 
 Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.
 
@@ -59,7 +59,7 @@ Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.
 
 ## Unity-Prüfungen
 
-- Editor `E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe`, Projektpfad `Unity`. Immer `-batchmode`, stumm.
+- Den Editor sucht der Aufruf unten selbst (Version aus `ProjectVersion.txt`), Projektpfad `Unity`. Immer `-batchmode`, stumm.
 - Einzeln nacheinander, nie parallel (gemeinsame Editor-PlayerPrefs, auch bei Projektkopien). Projekt darf nicht im Editor offen sein.
 - OHNE `-quit` (beenden sich selbst): `FernHolo.*`, `FernReload.Run`. Alle anderen MIT `-quit`.
 - `-nographics` nur, wenn keine Bilder gerendert werden (nicht bei `FernHolo`, `Show*`, `FernShot`, `FernUi`, `FernMenu`, `FernSky`, `FernPerf`; im Zweifel weglassen).
@@ -69,10 +69,36 @@ Diesen Abschnitt nach jeder Etappe aktualisieren, nach Abschluss entfernen.
 Vom Projektstamm aus, Tool-Timeout mindestens 200000 ms:
 
 ```powershell
-$p = Start-Process "E:\Neuer Ordner\6000.3.10f1\Editor\Unity.exe" -ArgumentList '-batchmode -quit -nographics -projectPath Unity -executeMethod FernGear.CheckVoyageAlone -logFile Unity\Logs\check.log' -WindowStyle Hidden -PassThru
+# Editor passend zur Projektversion suchen: Hub-Standard, eigener Hub-Ordner, dann alle Laufwerke
+$v = (Select-String Unity\ProjectSettings\ProjectVersion.txt -Pattern '^m_EditorVersion: (.+)$').Matches[0].Groups[1].Value
+$roots = @("$env:ProgramFiles\Unity\Hub\Editor")
+$second = "$env:APPDATA\UnityHub\secondaryInstallPath.json"
+if (Test-Path $second) { $roots += Get-Content $second -Raw | ConvertFrom-Json }
+$roots += Get-PSDrive -PSProvider FileSystem | ForEach-Object { "$($_.Root)Unity\Hub\Editor"; "$($_.Root)Neuer Ordner" }
+$unity = $roots | Where-Object { $_ } | ForEach-Object { Join-Path $_ "$v\Editor\Unity.exe" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $unity) { throw "Unity $v nicht gefunden" }
+
+$p = Start-Process $unity -ArgumentList '-batchmode -quit -nographics -projectPath Unity -executeMethod FernGear.CheckVoyageAlone -logFile Unity\Logs\check.log' -WindowStyle Hidden -PassThru
 $null = $p.Handle
 if (-not $p.WaitForExit(180000)) { $p.Kill(); "TIMEOUT" } else { "Exit $($p.ExitCode)" }
 Select-String -Path Unity\Logs\check.log -Pattern "BESTANDEN|FEHLER|error CS|Exception:"
+```
+
+## Blender-Aufruf
+
+Gilt auch für `blender-opus`. Blender selbst suchen (Installer-Ordner und Steam-Bibliotheken, neueste Version):
+
+```powershell
+$roots = @("$env:ProgramFiles\Blender Foundation\Blender*")
+$steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
+if ($steam) {
+  $libs = @($steam)
+  $vdf = "$steam\steamapps\libraryfolders.vdf"
+  if (Test-Path $vdf) { $libs += (Select-String $vdf -Pattern '"path"\s+"(.+)"').Matches | ForEach-Object { $_.Groups[1].Value.Replace('\\','\') } }
+  $roots += $libs | ForEach-Object { "$_\steamapps\common\Blender" }
+}
+$blender = $roots | ForEach-Object { Get-Item "$_\blender.exe" -ErrorAction SilentlyContinue } | Sort-Object { $_.VersionInfo.FileVersion } -Descending | Select-Object -First 1 -ExpandProperty FullName
+if (-not $blender) { throw "Blender nicht gefunden" }
 ```
 
 ## Abschluss

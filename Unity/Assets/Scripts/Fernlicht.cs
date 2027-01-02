@@ -518,6 +518,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "FluxDrive",
                 "ArenaModels",
                 "RaceHurdle",
+                "ArenaWorld", // Strecke, Tribünen, Eingang, Startbox und einfache Besucher der Arena
                 "HubModels", // Hub, Straßen, Schilder, Zaun und verbeulte Wagen der Stadt
                 "CityFunModels", // Damen, Kinder, Tankwart, Orte, Fußball, Schleuse und Benzinbrunnen der Stadt
                 "PartyModels", // Party auf dem Aussichtsdeck, Rich Girl, Champagner und das aufgerissene Auge
@@ -560,6 +561,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         LoadSavedAt();
         StartGame(resume);
         LoadTuning();
+        WarmArena();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         // Den Produktnamen für bestehende Spielstände und PlayerPrefs beibehalten.
         if (!Application.isBatchMode)
@@ -767,12 +769,7 @@ public sealed partial class Fernlicht : MonoBehaviour
                 orbLevelUpType = 0;
         }
         if (viewCamera)
-            viewCamera.farClipPlane = Mathf.Max(
-                cfg.cameraFar,
-                StationSight + 60,
-                cfg.seeSky + 60,
-                cfg.seeLand + 60
-            );
+            viewCamera.farClipPlane = FarPlane;
         WatchSpeed(dt);
         HandleMobileInput();
         ReadGamepad(dt);

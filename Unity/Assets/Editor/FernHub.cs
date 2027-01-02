@@ -236,9 +236,9 @@ public static partial class FernHolo
                 Expect(In(shut, a, c), $"01 {name} vom Hub erreichbar");
             int leaks = 0, inside = 0;
             foreach (var (a, c) in shut)
-                leaks += c > 489 ? 1 : 0;
+                leaks += a > -100 && c > 489 ? 1 : 0; // links davon liegt die Arena
             foreach (var (a, c) in open)
-                inside += c > 489 ? 1 : 0;
+                inside += a > -100 && c > 489 ? 1 : 0;
             Expect(leaks == 0 && inside > 20000, $"04 Schranke zu: {leaks} Felder im Flughafen erreichbar, offen: {inside}");
             int court = 0;
             foreach (var (a, c) in open)

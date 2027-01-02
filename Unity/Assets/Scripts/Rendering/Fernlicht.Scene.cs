@@ -539,7 +539,7 @@ public sealed partial class Fernlicht
             && (
                 trait.land
                 || trait.shadow
-                    && Dist(matrix.m03 - cx, matrix.m23 - cz)
+                    && (trait.wide ? BoundsAway(model, matrix) : Dist(matrix.m03 - cx, matrix.m23 - cz))
                         < Reach(cfg.seeShadow, LiteShadow) + 10
             )
         )

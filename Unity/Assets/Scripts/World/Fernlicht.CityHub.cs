@@ -83,15 +83,16 @@ public sealed partial class Fernlicht
             if (x0<=HubHalf && z0<=RoadHalf*HubScale) return true;
         }
         const float asphaltHalf=4.25f; // danach beginnt das goldene Bordband
-        if (x0>=HubHalf && p.x>=BowlX+44 && p.x<=44+RowShift && z0<=asphaltHalf) return true;
-        if (p.y>HubC+HubEnd && p.y<=(p.x<0 ? 244 : 184) && Abs(x0-SideRoad)<=asphaltHalf) return true;
-        float radius=(p-Bowl).sqrMagnitude;
-        return radius>=23*23 && radius<=44*44;
+        if (p.x<GateA) return true; // die ganze Arena
+        if (x0>=HubHalf && p.x<=44+RowShift && z0<=asphaltHalf) return true;
+        return p.y>HubC+HubEnd && p.y<=(p.x<0 ? 244 : 184) && Abs(x0-SideRoad)<=asphaltHalf;
     }
 
     /// <summary>Höhe der Fahrbahn über dem Stadtboden (Stadtmaß), am Rand abgeschrägt.</summary>
     float CityRise(float a, float c)
     {
+        if (a < GateA - 1)
+            return RoadRise; // Belag der Arena
         float s = RowShift,
             in_ = -1;
         void Slab(float a0, float a1, float c0, float c1) =>
@@ -172,11 +173,6 @@ public sealed partial class Fernlicht
     /// <summary>Hält einen Punkt in der Stadt: zwischen den Häusern, auf der Arenastraße und in der Nische gegenüber.</summary>
     void CityBounds(ref float a, ref float c, float round)
     {
-        if (a < BowlX + 49 && (raceState != Heat.Locked || Abs(c-HubC)<6))
-        {
-            RaceBounds(ref a,ref c,round);
-            return;
-        }
         float s = RowShift,
             edge = CityEdge - round;
         // Lücke in den Häuserzeilen, hinter der Stadt der schmalere Damm

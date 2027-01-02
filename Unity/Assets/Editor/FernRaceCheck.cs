@@ -115,64 +115,95 @@ public static partial class FernHolo
     /// <summary>Bringt das Motorrad in die Box und wartet auf das Startsignal.</summary>
     static void ToGreen()
     {
-        float center = (float)Prop("BowlX");
-        Place("City", center + 25.5f, 93, 0, 0);
-        for (int i = 0; i < 90 * 60 && Get("raceState").ToString() != "Racing"; i++)
+        PlaceInBox();
+        for (int i = 0; i < 90 * 60 && Phase != "Racing"; i++)
         {
             Set("throttle", 0f);
             Set("rudder", 0f);
             Call("Sim", 1f / 90);
         }
-        Expect(Get("raceState").ToString() == "Racing", "03 Startsignal");
+        Expect(Phase == "Racing", "03 Startsignal");
     }
 
     /// <summary>
-    /// Ein Rennen über die echte Fahrphysik: Ein einfacher Fahrer hält das Motorrad auf radius und fährt höchstens pace (m/s). Danach fährt das
-    /// Feld zu Ende und zurück auf die Startplätze.
+    /// Ein einfacher Fahrer: Er hält side Meter Abstand zur Ideallinie, fährt höchstens pace (m/s) und nutzt in Kurven skill der
+    /// Haftung. left: Weg bis zum Halt in der Box, sonst unendlich.
     /// </summary>
-    static RaceLog RunRace(float radius, float pace, Action<float> each = null)
+    static float pilotSide; // gerade gefahrener Abstand zur Ideallinie
+
+    static void Pilot(float side, float pace, float skill, float left = float.PositiveInfinity)
+    {
+        object track = Course;
+        float speed = (float)Get("bikeSpeed"),
+            grip = (float)Prop("BikeRaceTurn"),
+            look = Mathf.Max(6, .75f * speed),
+            goal = Mathf.Min(pace, Mathf.Sqrt(6 * Mathf.Max(0, left)));
+        Vector2 me = (Vector2)Prop("BikeOnTrack");
+        var find = new object[] { me, (float)Get("bikeWay") };
+        Ask(track, "Project", find);
+        float way = (float)find[1];
+        // Um Langsamere auf der freieren Seite herum
+        float want = (float)Ask(track, "Line", way + look) + side, mine = (float)Get("bikeOff");
+        foreach (object r in Field())
+        {
+            float gap = (float)Ask(track, "Ahead", way, (float)Of(r, "way")), off = (float)Of(r, "off");
+            if (gap > 0 && gap < 5 + .5f * speed && Mathf.Abs(off - want) < 2 && ((Vector2)Of(r, "vel")).magnitude < speed + .5f)
+            {
+                float pass = off + (mine < off ? -2.2f : 2.2f);
+                side += (Mathf.Abs(pass) < 6 ? pass : 2 * off - pass) - want;
+                break;
+            }
+        }
+        side = pilotSide = Mathf.MoveTowards(pilotSide, side, 5f / 90);
+        float Line(float at) => Mathf.Clamp((float)Ask(track, "Line", at) + side, (float)Ask(track, "WallLeft", at) + 1, (float)Ask(track, "WallRight", at) - 1);
+        for (float d = 0; d < 70; d += 4)
+        {
+            float curve = Mathf.Max(Mathf.Abs((float)Ask(track, "LineBend", way + d)), .0005f);
+            goal = Mathf.Min(goal, Mathf.Sqrt(skill * 8.8f * grip / curve + 2 * 8 * Mathf.Max(0, d - 4)));
+        }
+        var ahead = (Vector2)Ask(track, "Spot", way + look, left < 80 ? ((Vector2)Prop("BoxPlace")).y : Line(way + look));
+        float aim = Mathf.Atan2(ahead.x - me.x, ahead.y - me.y) * Mathf.Rad2Deg,
+            wrong = Mathf.DeltaAngle((float)Get("bikeTurn"), aim),
+            // Schräglage für den Bogen durch den Zielpunkt, im Schritttempo der Lenker
+            lean = Mathf.Atan(speed * speed * 2 * Mathf.Sin(wrong * Mathf.Deg2Rad) / look / 9.8f / grip) * Mathf.Rad2Deg / 41,
+            steer = speed < 5 ? Mathf.Clamp(wrong / 20, -1, 1) : Mathf.Sign(lean) * Mathf.Pow(Mathf.Clamp01(Mathf.Abs(lean)), 1 / 1.4f);
+        Set("throttle", speed < goal - .2f ? 1f : speed > goal + .8f || goal < .5f && speed > .2f ? -1f : 0f);
+        Set("rudder", steer);
+        Call("Sim", 1f / 90);
+        Set("life", 100f);
+    }
+
+    /// <summary>Ein Rennen über die echte Fahrphysik. Danach fahren Feld und Motorrad vorwärts weiter bis auf ihre Startplätze.</summary>
+    static RaceLog RunRace(float side, float pace, float skill, Action<float> each = null)
     {
         ToGreen();
         var log = new RaceLog();
         var last = new Dictionary<object, Vector2>();
         var still = new float[8];
-        float center = (float)Prop("BowlX");
-        for (int i = 0; i < 90 * 150; i++)
+        float length = (float)Of(Course, "length"),
+            box = ((Vector2)Prop("BoxPlace")).x;
+        for (int i = 0; i < 90 * 600; i++)
         {
-            string phase = Get("raceState").ToString();
-            if (log.phase == null && phase != "Racing")
+            if (log.phase == null && Phase != "Racing")
             {
-                log.phase = phase;
+                log.phase = Phase;
                 log.seconds = i / 90f;
                 log.early = Field().Sum(r => (int)Of(r, "bumps"));
             }
-            Vector2 me = (Vector2)Prop("BikeInCity") - new Vector2(center, 96);
-            float speed = (float)Get("bikeSpeed"),
-                goal = pace;
+            float left = float.PositiveInfinity;
             if (log.phase != null)
             {
-                // Nach dem Ziel innen weiter bis in die Startbox
-                radius = Mathf.MoveTowards(radius, 25.5f, 3f / 90);
-                float left = Mathf.Repeat(-6.7f - Mathf.Atan2(me.y, me.x) * Mathf.Rad2Deg, 360) * Mathf.Deg2Rad * radius;
-                goal = left < 1.2f || left > 155 && radius < 27 ? 0 : Mathf.Min(8, Mathf.Sqrt(6 * left));
+                left = Mathf.Repeat(box - (float)Get("bikeWay"), length);
+                if (left > length - 2)
+                    left = 0;
             }
-            if (i % 450 == 0 && log.phase == null)
-                Debug.Log($"FernHolo: 03 t {i / 90} Bike Weg {(float)Get("bikeRaceWay"):0} bei {me.magnitude:0.0} m mit {(float)Get("bikeSpeed"):0.0} m/s, Feld {string.Join(" ", Field().Select(r => $"{(float)Of(r, "total"):0}/{(float)Of(r, "off"):0.0}/{((Vector2)Of(r, "vel")).magnitude:0}"))}");
-            float look = Mathf.Max(5, .7f * speed),
-                ahead = Mathf.Atan2(me.y, me.x) + look / radius,
-                aim = Mathf.Atan2(radius * Mathf.Cos(ahead) - me.x, radius * Mathf.Sin(ahead) - me.y) * Mathf.Rad2Deg,
-                wrong = Mathf.DeltaAngle((float)Get("bikeTurn"), aim),
-                // Schräglage für den Bogen durch den Zielpunkt, im Schritttempo der Lenker
-                lean = Mathf.Atan(speed * speed * 2 * Mathf.Sin(wrong * Mathf.Deg2Rad) / look / 9.8f) * Mathf.Rad2Deg / 41,
-                steer = speed < 5 ? Mathf.Clamp(wrong / 20, -1, 1) : Mathf.Sign(lean) * Mathf.Pow(Mathf.Clamp01(Mathf.Abs(lean)), 1 / 1.4f);
-            Set("throttle", speed < goal - .2f ? 1f : speed > goal + 1 || goal == 0 && speed > .2f ? -1f : 0f);
-            Set("rudder", steer);
-            Call("Sim", 1f / 90);
-            Set("life", 100f);
+            if (i % 900 == 0 && log.phase == null)
+                Debug.Log($"FernHolo: 03 t {i / 90} Bike Weg {(float)Get("bikeRaceWay"):0} quer {(float)Get("bikeOff"):0.0} mit {(float)Get("bikeSpeed"):0.0} m/s, Feld {string.Join(" ", Field().Select(r => $"{(float)Of(r, "total"):0}/{(float)Of(r, "off"):0.0}/{((Vector2)Of(r, "vel")).magnitude:0}"))}");
+            Pilot(side, pace, skill, left);
             log.waited = Mathf.Max(log.waited, log.phase != null ? (float)Get("raceWait") : 0);
             Measure(log, last, still, true, 1f / 90);
             each?.Invoke(i / 90f);
-            if (log.phase != null && (Get("raceState").ToString() == "Countdown" || !(bool)Get("fieldRacing") && Field().All(r => (bool)Of(r, "parked"))))
+            if (log.phase != null && (Phase == "Countdown" || !(bool)Get("fieldRacing") && Field().All(r => (bool)Of(r, "parked"))))
             {
                 log.home = log.waited < (float)Of(Get("cfg"), "raceReturn") - .5f; // danach stellt das Spiel das Feld einfach hin
                 log.homeAfter = i / 90f - log.seconds;
@@ -180,7 +211,7 @@ public static partial class FernHolo
             }
         }
         if (!log.home)
-            Debug.Log($"FernHolo: 03 noch unterwegs, Motorrad {(Vector2)Prop("BikeInCity") - new Vector2(center, 96)}: " + string.Join(" | ", Field().Select(r => $"Ziel {Of(r, "done")} steht {Of(r, "parked")} Weg {Of(r, "way"):0.0} quer {Of(r, "off"):0.0} Tempo {((Vector2)Of(r, "vel")).magnitude:0.0}")));
+            Debug.Log($"FernHolo: 03 noch unterwegs, Motorrad {Get("bikeWay")}: " + string.Join(" | ", Field().Select(r => $"Ziel {Of(r, "done")} steht {Of(r, "parked")} Weg {Of(r, "way"):0.0} quer {Of(r, "off"):0.0} Tempo {((Vector2)Of(r, "vel")).magnitude:0.0}")));
         log.bumps = Field().Sum(r => (int)Of(r, "bumps"));
         return log;
     }
@@ -204,24 +235,35 @@ public static partial class FernHolo
             HubStart();
             Set("champion", true); // ohne Ehrung, damit das Feld sichtbar zu Ende fährt
             Set("bikeJumps", true);
-            Place("City", (float)Prop("BowlX") + 32, 96, 90, 0);
-            Set("raceState", Enum.Parse(typeof(Fernlicht).GetNestedType("Heat", Any), "Grid"));
-            object track = Prop("Circuit");
+            PlaceOnTrack(40, 0);
+            StateOfRace("Grid");
+            object track = Course;
             Debug.Log($"FernHolo: 03 Strecke {(float)Of(track, "length"):0.0} m, {(int)Of(track, "count")} Punkte");
 
             var page = ((Array)Call("Tools")).Cast<object>().Where(t => (string)Of(t, "page") == "Race").Select(t => (string)Of(t, "key")).ToList();
             string[] wanted = { "raceTempo", "raceBike", "racePace", "raceAccel", "raceBrake", "raceGrip", "raceDrift", "raceDraft", "raceAggro", "raceErrors", "raceSpread", "raceBand" };
             Expect(wanted.All(w => page.Any(key => key.EndsWith("cfg." + w))), $"03 Alle Regler auf der Seite Race ({page.Count})");
 
+            CourseShape(track);
+
             var shots = new List<Color32[]>();
             var paint = new Stopwatch();
             int painted = 0;
             bool flushed = false;
-            RaceLog good = RunRace(30, 14.6f, t =>
+            float slowest = 99, fastest = 0;
+            ((Camera)Get("viewCamera")).farClipPlane = (float)Prop("FarPlane");
+            RaceLog good = RunRace(0, 30, .85f, t =>
             {
-                if (Mathf.Abs(t - Mathf.Round(t / 4) * 4) < .004f && shots.Count < 6)
+                if (t > 8 && Phase == "Racing")
+                    foreach (object r in Field())
+                        if (!(bool)Of(r, "done") && (float)Of(r, "spin") <= 0)
+                        {
+                            float v = ((Vector2)Of(r, "vel")).magnitude;
+                            (slowest, fastest) = (Mathf.Min(slowest, v), Mathf.Max(fastest, v));
+                        }
+                if (Mathf.Abs(t - Mathf.Round(t / 9) * 9) < .004f && shots.Count < 8)
                     shots.Add(Render());
-                if (t < 23 || painted >= 90)
+                if (t < 40 || painted >= 90)
                 {
                     if (painted == 90 && !flushed)
                         flushed = Render() != null; // die gesammelten Zeichenaufrufe verbrauchen
@@ -232,7 +274,8 @@ public static partial class FernHolo
                 paint.Stop();
                 painted++;
             });
-            Debug.Log($"FernHolo: 03 Bildzeit im Feld: Zeichnen {paint.Elapsed.TotalMilliseconds / painted:0.00} ms");
+            Debug.Log($"FernHolo: 05 Bildzeit im Feld bei voller Tribüne: Zeichnen {paint.Elapsed.TotalMilliseconds / painted:0.00} ms, Tempo {slowest:0.0} bis {fastest:0.0} m/s");
+            Expect(fastest > 21 && slowest < .8f * fastest, "05 schnell auf der Geraden, gebremst in der Kurve");
             Judge("Guter Fahrer", good);
             Expect(good.phase == "Won", "03 Rennen ist gewinnbar");
             Expect(good.drift > 4 && good.lean > 2 && good.steer > 4, "03 Drift, Neigung und Lenkeinschlag sichtbar");
@@ -240,9 +283,9 @@ public static partial class FernHolo
 
             // Von vorn aus der Nähe: Einschlag, Neigung und Nicken
             var near = new List<Color32[]>();
-            RaceLog slow = RunRace(33, 11, t =>
+            RaceLog slow = RunRace(1.5f, 15, .7f, t =>
             {
-                if (near.Count >= 6 || Mathf.Abs(t - (2 + near.Count * 1.7f)) > .006f)
+                if (near.Count >= 6 || Mathf.Abs(t - (4 + near.Count * 6.3f)) > .006f)
                     return;
                 object car = Field()[near.Count % 4];
                 float yaw = BodyYaw(car);
@@ -258,26 +301,26 @@ public static partial class FernHolo
             Expect(slow.phase == "Lost", "03 Rennen ist verlierbar");
 
             // Regler im laufenden Rennen
-            Put(cfg, "raceReturn", 90f);
+            Put(cfg, "raceReturn", 180f);
             float before = 0, after = 0, half = 0, bikeBefore = 0, bikeAfter = 0;
-            RunRace(32, 99, t =>
+            RunRace(-1, 99, .9f, t =>
             {
-                if (Mathf.Abs(t - 7) < .004f)
+                if (Mathf.Abs(t - 9) < .004f)
                 {
                     (before, bikeBefore) = (Pace(), (float)Get("bikeSpeed"));
                     Put(cfg, "racePace", 9f);
                     Put(cfg, "raceBike", 8f);
                 }
-                if (Mathf.Abs(t - 11) < .004f)
+                if (Mathf.Abs(t - 13) < .004f)
                 {
                     (after, bikeAfter) = (Pace(), (float)Get("bikeSpeed"));
                     Put(cfg, "raceTempo", .5f);
                 }
-                if (Mathf.Abs(t - 14) < .004f)
+                if (Mathf.Abs(t - 16) < .004f)
                 {
                     half = Pace();
-                    Put(cfg, "racePace", 16f);
-                    Put(cfg, "raceBike", 16f);
+                    Put(cfg, "racePace", 24f);
+                    Put(cfg, "raceBike", 25f);
                     Put(cfg, "raceTempo", 1f);
                 }
             });
@@ -286,81 +329,64 @@ public static partial class FernHolo
             Expect(bikeBefore > 12 && bikeAfter < 9 && bikeAfter > 6, "03 Höchsttempo Bike wirkt im laufenden Rennen");
             Expect(half < .65f * after && half > 2, "03 Gesamtfaktor wirkt im laufenden Rennen");
 
+        });
+
+    /// <summary>Extreme Regler: rau, schnell, glatt, schmalste und breiteste Strecke. Aufruf wie RaceCheck.</summary>
+    public static void RaceStress() =>
+        Play(() =>
+        {
+            object cfg = Get("cfg");
+            HubStart();
+            Set("champion", true);
+            Set("bikeJumps", true);
+            PlaceOnTrack(40, 0);
+            Put(cfg, "raceReturn", 180f);
             // Rauer Umgang: fünf Fahrer, viele Fehler, harte Stöße, das Motorrad steht im Weg
             foreach (var (key, value) in new[] { ("raceCars", 5f), ("raceAggro", 1f), ("raceErrors", 12f), ("raceCrash", 1f), ("raceRecoil", 2f), ("raceSpread", .25f) })
                 Put(cfg, key, value);
-            Set("raceState", Enum.Parse(typeof(Fernlicht).GetNestedType("Heat", Any), "Grid"));
+            StateOfRace("Grid");
             Set("fieldReady", false);
-            Judge("Rau", RunRace(36, 12));
+            Put(cfg, "raceRounds", 1f);
+            Judge("Rau", RunRace(3, 16, .8f));
             Put(cfg, "raceTempo", 1.8f);
-            Judge("Rau und schnell", RunRace(31, 15));
-            Put(cfg, "raceTempo", .4f);
+            Judge("Rau und schnell", RunRace(-2, 22, .9f));
+            Put(cfg, "raceTempo", .5f);
             Put(cfg, "raceGrip", .5f);
-            Judge("Glatt und langsam", RunRace(31, 15));
-            foreach (var (key, value) in new[] { ("raceCars", 4f), ("raceAggro", .5f), ("raceErrors", 1.5f), ("raceCrash", .45f), ("raceRecoil", 1f), ("raceSpread", .06f), ("raceTempo", 1f), ("raceGrip", 1.2f) })
+            Judge("Glatt und langsam", RunRace(-2, 22, .6f), false);
+            foreach (var (key, value) in new[] { ("raceCars", 4f), ("raceAggro", .5f), ("raceErrors", 1.5f), ("raceCrash", .45f), ("raceRecoil", 1f), ("raceSpread", .06f), ("raceTempo", 1f), ("raceGrip", 1.2f), ("arenaWide", 13f) })
                 Put(cfg, key, value);
-            LongTrack(cfg);
+            // Schmalste und breiteste Strecke, kleinste und größte Arena
+            Judge("Schmal", RunRace(0, 22, .9f));
+            Put(cfg, "arenaWide", 20f);
+            Put(cfg, "arenaSize", 1.25f);
+            Judge("Breit und groß", RunRace(0, 24, .9f));
+            Put(cfg, "arenaWide", 16f);
+            Put(cfg, "arenaSize", 1f);
+            Put(cfg, "raceRounds", 2f);
         });
 
-    /// <summary>Dieselbe Physik auf einer langen Strecke mit Geraden und engen Kurven, als Probe für Abschnitt 05.</summary>
-    static void LongTrack(object cfg)
+    /// <summary>Mehrere lange Kurven, eine lange Gerade und kein Knick.</summary>
+    static void CourseShape(object track)
     {
-        Type kind = typeof(Fernlicht).GetNestedType("RaceTrack", Any),
-            knot = kind.GetNestedType("Knot"),
-            hazard = kind.GetNestedType("Hazard");
-        float[,] plan = { { 0, 0 }, { 0, 90 }, { 0, 180 }, { 12, 250 }, { 60, 290 }, { 130, 285 }, { 170, 240 }, { 150, 190 }, { 100, 165 }, { 95, 130 }, { 130, 105 }, { 200, 110 }, { 260, 90 }, { 285, 30 }, { 265, -40 }, { 200, -75 }, { 120, -70 }, { 50, -95 }, { 10, -70 } };
-        var knots = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(knot));
-        for (int i = 0; i < plan.GetLength(0); i++)
-            knots.Add(Activator.CreateInstance(knot, new Vector2(plan[i, 0] + 3000, plan[i, 1]), 8f, 8f));
-        var none = Activator.CreateInstance(typeof(List<>).MakeGenericType(hazard));
-        var grid = new Vector2[5];
-        for (int i = 0; i < 5; i++)
-            grid[i] = new Vector2(-6 - 5 * i, i % 2 == 0 ? -2.5f : 2.5f);
-        var watch = Stopwatch.StartNew();
-        object track = Activator.CreateInstance(kind, knots, none, grid, 1.5f, 3f);
-        Debug.Log($"FernHolo: 03 Lange Strecke {(float)Of(track, "length"):0} m in {watch.Elapsed.TotalMilliseconds:0} ms berechnet");
-        Set("raceTrack", track);
-        Set("raceTrackFor", new Vector4((float)Prop("CityScale"), (float)Prop("RowShift"), (float)Of(cfg, "raceAvoid"), (float)Of(cfg, "vehicleScale")));
-        Put(cfg, "racePace", 38f);
-        Put(cfg, "raceCars", 5f);
-        Set("raceLaps", 2);
-        Call("PlaceField");
-        Call("ArmField");
-        Set("raceState", Enum.Parse(typeof(Fernlicht).GetNestedType("Heat", Any), "Racing"));
-        var log = new RaceLog();
-        var last = new Dictionary<object, Vector2>();
-        var still = new float[8];
-        float slowest = 99, fastest = 0, clock = 0;
-        int steps = 0;
-        var cost = new Stopwatch();
-        var step = (Action<float>)Delegate.CreateDelegate(typeof(Action<float>), game, typeof(Fernlicht).GetMethod("FieldStep", Any));
-        var done = new Dictionary<object, float>();
-        for (; clock < 240 && done.Count < 5; clock += 1f / 90, steps++)
+        float length = (float)Of(track, "length"), run = 0, longest = 0, tightest = 999;
+        int corners = 0, lefts = 0;
+        float sign = 0, turned = 0;
+        for (float way = 0; way < length; way++)
         {
-            // Das Gummiband bleibt entspannt: Das Motorrad gilt als Mitfahrer in der Mitte des Felds
-            Set("bikeRaceWay", Field().Average(r => (float)Of(r, "total")));
-            cost.Start();
-            step(1f / 90);
-            cost.Stop();
-            Measure(log, last, still, false, 1f / 90);
-            foreach (object r in Field())
+            float bend = (float)Ask(track, "Bend", way);
+            tightest = Mathf.Min(tightest, 1 / Mathf.Max(.0001f, Mathf.Abs(bend)));
+            run = Mathf.Abs(bend) < .001f ? run + 1 : 0;
+            longest = Mathf.Max(longest, run);
+            float now = Mathf.Abs(bend) < .003f ? 0 : Mathf.Sign(bend);
+            if (now != sign)
             {
-                float v = ((Vector2)Of(r, "vel")).magnitude;
-                if (clock > 8 && !(bool)Of(r, "done") && (float)Of(r, "spin") <= 0)
-                {
-                    slowest = Mathf.Min(slowest, v);
-                    fastest = Mathf.Max(fastest, v);
-                }
-                if ((bool)Of(r, "done") && !done.ContainsKey(r))
-                    done[r] = clock;
+                if (turned * Mathf.Rad2Deg > 40)
+                    (corners, lefts) = (corners + 1, lefts + (sign < 0 ? 1 : 0));
+                (sign, turned) = (now, 0);
             }
+            turned += Mathf.Abs(bend);
         }
-        log.phase = "Ziel";
-        log.seconds = clock;
-        log.bumps = Field().Sum(r => (int)Of(r, "bumps"));
-        Judge("Lange Strecke", log, false);
-        Debug.Log($"FernHolo: 03 Zielzeiten {string.Join(", ", done.Values.Select(d => d.ToString("0.0")))} s, Tempo {slowest:0.0} bis {fastest:0.0} m/s, {cost.Elapsed.TotalMilliseconds / steps:0.000} ms je Schritt");
-        Expect(done.Count == 5, "03 Lange Strecke: alle fünf im Ziel");
-        Expect(fastest > 28 && slowest < .75f * fastest, "03 Lange Strecke: schnell auf der Geraden, gebremst in der Kurve");
+        Debug.Log($"FernHolo: 05 Runde {length:0} m, {corners} Kurven über 40°, davon {lefts} links, engster Radius {tightest:0} m, längste Gerade {longest:0} m");
+        Expect(length > 1000 && corners >= 6 && lefts >= 2 && tightest > 25 && longest > 150, "05 Runde mit langen Kurven und Geraden");
     }
 }

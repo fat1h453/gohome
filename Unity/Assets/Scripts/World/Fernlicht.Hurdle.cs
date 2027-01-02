@@ -4,8 +4,7 @@ using UnityEngine;
 // Man springt darüber, wer dagegen fährt, wird abgebremst und zurückgeworfen. Regler: Debug-Seite "Road".
 public sealed partial class Fernlicht
 {
-    const float HurdleOut = 46, // Abstand der Barriere vom Arenamittelpunkt (Stadtmaß)
-        HurdleHalf = .85f; // halbe Tiefe samt Motorrad
+    const float HurdleHalf = .85f; // halbe Tiefe samt Motorrad
 
     bool bikeLeapt; // in der Luft durch den eigenen Sprung
     float bikeAirTime, jumpPose, hurdleSide, hurdleKick;
@@ -18,9 +17,9 @@ public sealed partial class Fernlicht
     void TickHurdle(float dt)
     {
         jumpPose = Mathf.MoveTowards(jumpPose, bikeAir && bikeLeapt ? 1 : 0, dt * 6);
-        Vector2 v = BikeInCity - Bowl;
-        float d = v.x - HurdleOut;
-        if (Abs(v.y) > 6 || Abs(d) > 8)
+        Vector2 v = BikeInCity - new Vector2(GateA, HubC);
+        float d = v.x;
+        if (Abs(v.y) > 7 || Abs(d) > 8)
         {
             (hurdleSide, hurdleKick) = (0, 0);
             return;
@@ -38,7 +37,7 @@ public sealed partial class Fernlicht
             if (over || Abs(d) >= HurdleHalf)
                 return;
         }
-        bikeAt.x = cfg.bikeSpotX + (BowlX + HurdleOut + hurdleSide * HurdleHalf) * CityScale;
+        bikeAt.x = cfg.bikeSpotX + (GateA + hurdleSide * HurdleHalf) * CityScale;
         float into = -Sin(bikeTurn * Mathf.Deg2Rad) * bikeSpeed * hurdleSide; // Tempo in die Barriere hinein
         if (into <= .3f)
             return;

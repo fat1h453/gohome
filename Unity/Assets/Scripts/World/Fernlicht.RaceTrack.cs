@@ -3,8 +3,8 @@ using UnityEngine;
 
 // Allgemeine Beschreibung einer Rennstrecke. Die Rennphysik (Fernlicht.RacePhysics.cs) kennt nur diese Klasse.
 //
-// Eine neue Strecke braucht nur andere Stützpunkte (Mittellinie samt Breite), Hindernisse und Startplätze, siehe
-// BuildOval(). Daraus entstehen Bogenlänge, Krümmung, Ideallinie und deren Krümmung.
+// Stützpunkte (Mittellinie samt Breite), Hindernisse und Startplätze kommen aus dem Streckenplan der Arena, siehe
+// Fernlicht.ArenaPlan.cs. Daraus entstehen Bogenlänge, Krümmung, Ideallinie und deren Krümmung.
 //
 // Alle Längen in Metern, Ebene (x nach rechts, z in die Stadt) relativ zu CitySpot(0, 0). Querablage und Krümmung sind
 // nach rechts positiv, in Fahrtrichtung gesehen. Winkel wie überall: 0 = z, im Uhrzeigersinn.
@@ -277,42 +277,5 @@ public sealed partial class Fernlicht
                     return true;
             return false;
         }
-    }
-
-    RaceTrack raceTrack;
-    Vector4 raceTrackFor; // Werte, mit denen die Strecke gebaut ist
-    const float TrackMid = 34; // Radius der Mittellinie
-
-    /// <summary>Die Strecke des Rennens. Abschnitt 05 ersetzt nur BuildOval().</summary>
-    RaceTrack Circuit
-    {
-        get
-        {
-            var wanted = new Vector4(CityScale, RowShift, cfg.raceAvoid, cfg.vehicleScale);
-            if (raceTrack == null || raceTrackFor != wanted)
-            {
-                raceTrack = BuildOval();
-                raceTrackFor = wanted;
-            }
-            return raceTrack;
-        }
-    }
-
-    /// <summary>Das Rund der Arena, linksherum. Die Wände stehen bei 23 und 44, der Schlamm liegt innen.</summary>
-    RaceTrack BuildOval()
-    {
-        const int parts = 48;
-        float scale = CityScale;
-        var knots = new List<RaceTrack.Knot>();
-        for (int i = 0; i < parts; i++)
-            knots.Add(new RaceTrack.Knot(TrackPoint(360f * i / parts, TrackMid) * scale, (TrackMid - 23) * scale, (44 - TrackMid) * scale));
-        float degree = TrackMid * Mathf.Deg2Rad * scale;
-        var mud = new List<RaceTrack.Hazard>();
-        for (int i = 0; i < 6; i++)
-            mud.Add(new RaceTrack.Hazard((30 + 60 * i) * degree, -6 * scale, 9 * degree, 6 * scale));
-        var grid = new Vector2[MostRivals];
-        for (int i = 0; i < grid.Length; i++)
-            grid[i] = new Vector2(-5 * degree, (29 + 3.2f * i - TrackMid) * scale);
-        return new RaceTrack(knots, mud, grid, 1.5f * cfg.vehicleScale, .3f * cfg.raceAvoid);
     }
 }

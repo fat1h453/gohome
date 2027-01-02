@@ -698,11 +698,14 @@ public sealed partial class Fernlicht
             for (int j=1;j<=24;j++)
             {
                 Vector3 test=(pivot+arm*(j/24f)-floor-CitySpot(0,0))/CityScale;
-                if (test.x < BowlX+49 && raceState != Heat.Locked)
+                if (test.x < GateA)
                 {
-                    Vector2 radial=new Vector2(test.x-BowlX,test.z-HubC);
-                    if (radial.magnitude<23.2f || radial.magnitude>43.8f && (radial.x<40 || Abs(radial.y)>5))
+                    // Über den Banden ist bis kurz vor die Tribüne Platz, darunter und in der Einfahrt nicht
+                    Vector2 spot = new Vector2(test.x, test.z);
+                    KeepInside(Circuit, spot * CityScale, test.y * CityScale > 1.9f ? -4 * ArenaSize : .15f, ref camWay, out _, out float over);
+                    if (over > 0 && InLane(spot, .3f) != spot)
                     { room=Max(.16f,(j-1)/24f); break; }
+                    continue;
                 }
                 foreach (Vector4 box in CitySolids)
                     if (Abs(test.x-box.x)<box.z+.18f && Abs(test.z-box.y)<box.w+.18f)
@@ -727,7 +730,8 @@ public sealed partial class Fernlicht
         BikeCameraShake();
     }
 
-    float bikeEyeTurn, // Schwenk der Verfolgerkamera (Grad)
+    float camWay, // letzter Weg der Kamera auf der Rennstrecke
+        bikeEyeTurn, // Schwenk der Verfolgerkamera (Grad)
         bikeEyeClock; // clock im letzten Bild
 
     /// <summary>Motorrad, Rampe, Highway und Stadt.</summary>

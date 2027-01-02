@@ -170,7 +170,7 @@ public sealed partial class Fernlicht
     /// <summary>Irgendein Fahrzeug in Hörweite dreht hoch, schaltet oder knallt aus dem Auspuff.</summary>
     void CarNoise()
     {
-        int from = Whole(Scatter(cityDraws * 7 + 1) * StreetCars);
+        int from = Mathf.Max(0, Whole(Scatter(cityDraws * 7 + 1) * StreetCars)); // Scatter liegt durch Rundung auch knapp unter 0
         for (int n = 0; n < StreetCars; n++)
         {
             int car = (from + n) % StreetCars;

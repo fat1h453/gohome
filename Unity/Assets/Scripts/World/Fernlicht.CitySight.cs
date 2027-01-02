@@ -40,6 +40,14 @@ public sealed partial class Fernlicht
             _ => float.MaxValue,
         };
 
+    /// <summary>So weit zeichnet die Kamera. In der Stadt samt Arena enden erst die Sichtweiten der Gruppen das Bild.</summary>
+    float FarPlane => Mathf.Max(
+        Max(cfg.cameraFar, InYard && bike == Bike.City ? Min(1500, SightFarthest()) : 0),
+        StationSight + 60,
+        cfg.seeSky + 60,
+        cfg.seeLand + 60
+    );
+
     /// <summary>Weiteste Grenze aller Gruppen: davor wird die Stadt gar nicht erst durchlaufen.</summary>
     float SightFarthest()
     {
@@ -64,7 +72,7 @@ public sealed partial class Fernlicht
             return Sight.Board;
         if (Starts("photoShot") || Starts("zepAd"))
             return Sight.Banner;
-        if (Starts("race") || Starts("vipLamp") || Starts("vipCrown") || Starts("vipHeart"))
+        if (Starts("race") || Starts("arena") || Starts("fan_") || Starts("vipLamp") || Starts("vipCrown") || Starts("vipHeart"))
             return Sight.Arena;
         if (Starts("confetti") || Starts("foam") || Starts("exhaust") || Starts("fuelDrop") || Starts("fuelSpurt")
             || Starts("fuelSplash") || Starts("cafeSteam") || Starts("tyreSmoke") || Starts("rubberCrumb"))
@@ -77,13 +85,18 @@ public sealed partial class Fernlicht
     {
         if (!sightKinds.TryGetValue(id, out Sight kind))
             sightKinds[id] = kind = KindOf(id);
-        float limit = SightRange(kind == Sight.None ? sightGroup : kind);
+        return Faded(BoundsAway(model, matrix), SightRange(kind == Sight.None ? sightGroup : kind));
+    }
+
+    /// <summary>Abstand der Kamera zur nächsten Stelle der Hüllbox.</summary>
+    float BoundsAway(Mesh model, in Matrix4x4 matrix)
+    {
         Matrix4x4 back = default;
         if (!Matrix4x4.Inverse3DAffine(matrix, ref back))
             return 0;
         Vector3 eye = viewCamera.transform.position,
             near = matrix.MultiplyPoint3x4(model.bounds.ClosestPoint(back.MultiplyPoint3x4(eye)));
-        return Faded((near - eye).magnitude, limit);
+        return (near - eye).magnitude;
     }
 
     float Faded(float distance, float limit) => Sat(1 - (limit - distance) / Max(1, cfg.sightFade));

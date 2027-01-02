@@ -944,7 +944,6 @@ Freie Fahrt auf dem Platz, Sprung über den Zaun, Highway und befahrbare Stadt. 
 | Joy hop height | 0 bis 1,5 m | 0,5 |
 | Joy hops | 0 bis 10 | 4 |
 | Cheer volume | 0 bis 1,5 × | 0,7 |
-| Bike jump power | 2 bis 12 m/s | 6 |
 | Jump cooldown | 0 bis 3 s | 0,5 |
 | Steering in the air | 0 bis 180 °/s | 70 |
 | Barrier breaks from | 3 bis 25 m/s | 14 |
@@ -1237,7 +1236,6 @@ Freie Fahrt auf dem Platz, Sprung über den Zaun, Highway und befahrbare Stadt. 
 | Joy hop height | 0 bis 1,5 m | 0,5 |
 | Joy hops | 0 bis 10 | 4 |
 | Cheer volume | 0 bis 1,5 × | 0,7 |
-| Bike jump power | 2 bis 12 m/s | 6 |
 | Jump cooldown | 0 bis 3 s | 0,5 |
 | Steering in the air | 0 bis 180 °/s | 70 |
 | Barrier breaks from | 3 bis 25 m/s | 14 |
@@ -5498,7 +5496,24 @@ Unter **P → Sky Party → Use large club deck** vor der Aufzugfahrt wählen. 0
 
 ## Arena
 
-Vom Hub nach links, vor der Wache springen und in der mintfarbenen Box halten. Nach dem Signal linksherum fahren. Innen durch den Schlamm ist der Weg kürzer. Nach dem Rennen fährt das Feld zu Ende und zurück auf seine Startplätze. Steht es dort, startet das Halten in der Box das nächste Rennen. P → Arena regelt Einlass, Start, Zahl der Gegner, Runden, Schlamm, Licht und Ton, P → Race Tempo und Fahrverhalten. Modelle mit node Tools/build_arena.js erzeugen.
+Vom Hub nach links, über die Barriere springen und geradeaus durch den Eingang in die mintfarbene Box fahren, ohne zu wenden. Nach dem Signal im Uhrzeigersinn fahren, eine Runde ist 1,2 km lang. Innen durch den Schlamm ist der Weg kürzer. Nach dem Rennen fahren alle eine Runde weiter bis auf ihre Startplätze. Steht das Feld dort, startet das Halten in der Box das nächste Rennen. P → Arena regelt Größe, Besucher, Start, Zahl der Gegner, Runden, Schlamm, Licht und Ton, P → Race Tempo und Fahrverhalten.
+
+Streckenplan: `py -3 Tools/arena_track.py` schreibt `Resources/ArenaTrack.txt`, daraus lesen Physik, Besucherplätze und `Blender/build_arena_world.py`. Kleinteile der Ehrung kommen weiter aus `node Tools/build_arena.js`.
+
+### Riesenarena (KI-Plan 05, 02.01.2027)
+
+Seite **Arena**. Änderungen an Maßstab und Breite wirken sofort, ein laufendes Rennen bricht dabei ab.
+
+| Regler | Bereich | Vorgabe | Wirkung |
+|---|---|---|---|
+| Arena scale | 0,9 bis 1,25 x | 1 | Größe der ganzen Anlage. Sie wächst vom Eingang weg, Besucher und Wagen behalten ihre Größe |
+| Track width (at scale 1) | 13 bis 20 m | 16 | Abstand der Banden. Belag, Randsteine, Banden und Startplätze folgen |
+| Laps | 1 bis 6 | 2 | Rundenzahl |
+| Spectators | 0 bis 2200 | 2000 | Zahl der Besucher, gleichmäßig verteilt. Es gibt 2166 Plätze |
+| Simple spectators beyond | 20 bis 200 m | 30 | Ab hier genügt das einfachste Besuchermodell |
+| Simple arena models beyond | 30 bis 400 m | 110 | Ab hier Fernmodelle von Strecke, Tribünen und Masten |
+| Arena view distance | 40 bis 1200 m | 700 | Dieselbe Sichtweite wie **Stadium and arena** auf City Sight |
+| Floodlights | 0 bis 2 x | 0,8 | Schein der Lichtmasten |
 
 ### Race (KI-Plan 03, 01.01.2027)
 
@@ -5507,8 +5522,9 @@ Alle Werte wirken sofort, auch im laufenden Rennen. **Reset page** stellt die Vo
 | Regler | Bereich | Vorgabe | Wirkung |
 |---|---|---|---|
 | Race tempo, everyone | 0,4 bis 2 x | 1 | Gesamtfaktor für Motorrad und Feld, das Kurventempo wächst mit |
-| Bike top speed | 5 bis 45 m/s | 16 | Höchsttempo des Motorrads im Rennen. Außerhalb gilt weiter City top speed |
-| Rivals top speed | 5 bis 45 m/s | 16 | Höchsttempo der Teilnehmer. In Kurven begrenzt die Haftung, im Rund der Arena also ab etwa 20 |
+| Bike top speed | 5 bis 45 m/s | 25 | Höchsttempo des Motorrads in der Arena. Außerhalb gilt weiter City top speed |
+| Bike cornering | 0,7 bis 2 x | 1,25 | Kurventempo des Motorrads in der Arena |
+| Rivals top speed | 5 bis 45 m/s | 24 | Höchsttempo der Teilnehmer. In Kurven begrenzt die Haftung |
 | Rivals acceleration | 2 bis 20 m/s² | 8 | Beschleunigung, nimmt zum Höchsttempo hin ab |
 | Rivals braking | 4 bis 25 m/s² | 11 | Bremskraft, bestimmt auch, wie spät sie vor Kurven bremsen |
 | Rivals tyre grip | 0,5 bis 2,5 g | 1,2 | Haftung. Kurventempo = Wurzel aus Haftung mal Radius |
@@ -5517,11 +5533,11 @@ Alle Werte wirken sofort, auch im laufenden Rennen. **Reset page** stellt die Vo
 | Aggression | 0 bis 1 | 0,5 | Abstand, seitliche Lücke und wie früh sie überholen |
 | Driver mistakes | 0 bis 12 /min | 1,5 | Fehler je Fahrer: zu spät gebremst, zu weit, vom Gas, Heck kommt herum. Danach fahren sie kurz vorsichtig |
 | Skill spread | 0 bis 0,25 x | 0,06 | So viel langsamer ist der schwächste Fahrer. Die Rollen wechseln von Rennen zu Rennen |
-| Rubber band | 0 bis 0,3 x | 0,06 | Tempo zum Motorrad hin, voll ab 35 m Abstand. 0 = aus |
+| Rubber band | 0 bis 0,3 x | 0,1 | Tempo zum Motorrad hin, voll ab 35 m Abstand. 0 = aus |
 | Collision recoil | 0 bis 2 x | 1 | Rückstoß für beide Seiten und an der Wand |
 | Spin after a hard hit | 0 bis 1 | 0,45 | Wahrscheinlichkeit eines Drehers (vorher Crash chance auf Arena) |
 | Swing around mud early | 4 bis 20 | 12 | Je größer, desto früher umfahren sie den Schlamm (vorher Avoidance auf Arena) |
-| Field back on the grid within | 0 bis 90 s | 25 | So lange wartet die Box höchstens auf das Feld, danach wird es hingestellt |
+| Field back on the grid within | 0 bis 180 s | 75 | So lange wartet die Box höchstens auf das Feld, danach wird es hingestellt |
 | Body roll and suspension | 0 bis 2 x | 1 | Neigung, Nicken und Einfedern des Aufbaus. Reduzierte Bewegung dämpft auf 35 % |
 | Tyre squeal volume | 0 bis 1 x | 0,35 | Quietschen im Drift und Dreher |
 | Bump volume | 0 bis 1,5 x | 0,6 | Rempler und Wandkontakt |
@@ -5575,6 +5591,6 @@ Schrottfahrzeuge haben graue Augen. Die Iris des Bikes und ihr Leuchten folgen d
 
 **City Hub** — Arena road parking levels regelt die offenen Fahrzeuggalerien an beiden Seiten der Arenazufahrt. Zwei bis sechs Ebenen sind möglich, vier sind voreingestellt. Die Fahrbahn und die Gehwege bleiben frei.
 
-**Arena** — Grandstand height skaliert die Höhe von Tribünen und Dach von 0,9 bis 1,4, Vorgabe 1. Spectator rows belegt eine bis fünf Fahrzeugterrassen, Vorgabe fünf. Das Tor bleibt im Osten offen zugänglich. Die Innenfläche trägt die vier Bases.
+**Arena** — Grandstand height skaliert die Höhe von Tribünen und Dach von 0,9 bis 1,4, Vorgabe 1. Spectator rows belegt eine bis fünf Fahrzeugterrassen, Vorgabe fünf. Der Eingang im Osten bleibt offen zugänglich.
 
 **Yard Bike** — Der Inuit holt seitlich aus und trifft das Bike bei 52 % der Bewegung. Flipper slap duration regelt die Dauer von 0,28 bis 0,8 s (0,52 s), Flipper backswing den Bogen von 0,2 bis 0,52 m (0,42 m), Flipper slap volume die Lautstärke von 0 bis 1 (0,7). Der Treffer startet das Zeitfenster für den gemeinsamen Schlag.

@@ -67,6 +67,7 @@ public sealed partial class Fernlicht
     bool Watching => leftBehind || Tossed;
     bool PalaceScene => departure >= 0 || raceCeremony >= 0;
     float GateLift => leftBehind ? 1 : departure < 0 ? 0 : Smooth01(Sat(departure/cfg.vipGate));
+    Vector2 AwardSpot => TrackSpot(Plan.award, out _); // Podest auf der Zielgeraden
     Vector3 Carpet => CitySpot(-1.6f,185);
     Vector3 LandingFoot => CarFloor + CitySpot(-1.4f,169-Min(5,cfg.throwFar));
 
@@ -87,7 +88,7 @@ public sealed partial class Fernlicht
         float before = raceCeremony;
         raceCeremony += dt;
         float wash = Sat((raceCeremony-cfg.awardTime)/cfg.vipWash);
-        bikeAt = Vector3.Lerp(awardFrom, CitySpot(BowlX+33,HubC,.65f),Smooth01(Sat(raceCeremony)));
+        bikeAt = Vector3.Lerp(awardFrom, CitySpot(AwardSpot.x,AwardSpot.y,.65f),Smooth01(Sat(raceCeremony)));
         bikeTurn = Mathf.MoveTowardsAngle(bikeTurn,0,180*dt);
         if(before < cfg.awardTime && raceCeremony >= cfg.awardTime)
         {
@@ -102,8 +103,8 @@ public sealed partial class Fernlicht
         bikeWashed = true;
         bikeFinishStage = 2;
         bikeClean = dirtClean = bikePride = 1;
-        bikeAt = CitySpot(BowlX+33,HubC);
-        bikeTurn = 90;
+        bikeAt = CitySpot(AwardSpot.x,AwardSpot.y);
+        bikeTurn = 90; // Blick zum Ausgang
         raceState = Heat.Grid;
         raceWait = 0;
         Remark("vip.palace",6);
@@ -278,28 +279,28 @@ public sealed partial class Fernlicht
         }
         if(raceCeremony>=0)
         {
-            float a=BowlX+33;
+            (float a, float c0) = (AwardSpot.x, AwardSpot.y);
             if (raceCeremony < 1) return;
-            RacePart("raceGold",floor,a,HubC,.28f,4,.63f,4);
-            CityPiece("trophy",floor,a+1.55f,HubC,.65f,clock*60,.55f);
-            RacePart("raceRed",floor,a,HubC+2,.45f,4,.22f,.1f);
+            RacePart("raceGold",floor,a,c0,.28f,4,.63f,4);
+            CityPiece("trophy",floor,a+1.55f,c0,.65f,clock*60,.55f);
+            RacePart("raceRed",floor,a,c0+2,.45f,4,.22f,.1f);
             for(int i=0;i<6;i++)
             {
                 float side=i%2==0?1:-1;
-                Vector3 p=floor+CitySpot(a+side*5.7f,HubC-8+i/2*4);
+                Vector3 p=floor+CitySpot(a+side*5.7f,c0-5+i/2*4);
                 DrawLiveCar(i%2==0?"ladyBelle":"ladyMini",p,-90*side,1,8600+i,at,Abs(Sin(clock*4+i))*.7f);
                 ExtraPiece("vipHeart",p+Vector3.up*(2.6f+.4f*Sin(clock*4+i)),Quaternion.identity,Vector3.one*.55f);
             }
             bool rinse=raceCeremony>cfg.awardTime;
             if(rinse)
             {
-                RacePart("raceMint",floor,a,HubC,4,4,.5f,1);
-                for(int s=-1;s<=1;s+=2) RacePart("raceDark",floor,a+s*2,HubC,2,.25f,4,1);
+                RacePart("raceMint",floor,a,c0,4,4,.5f,1);
+                for(int s=-1;s<=1;s+=2) RacePart("raceDark",floor,a+s*2,c0,2,.25f,4,1);
             }
             for(int i=0;i<48;i++)
             {
                 float y0=Mathf.Repeat(i*.69f-clock*(rinse?6:2),4);
-                ExtraPiece(rinse?"raceMint":i%2==0?"raceGold":"raceRed",floor+CitySpot(a+Sin(i*8)*(rinse?1:3),HubC+Cos(i)*2,.65f+y0),
+                ExtraPiece(rinse?"raceMint":i%2==0?"raceGold":"raceRed",floor+CitySpot(a+Sin(i*8)*(rinse?1:3),c0+Cos(i)*2,.65f+y0),
                     Quaternion.Euler(0,i*35,rinse?0:clock*120),new Vector3(.06f,rinse?.4f:.14f,.07f));
             }
         }

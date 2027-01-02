@@ -98,7 +98,7 @@ Wracks a/c: A (30.5, 193.5), B (35.1, 191.8), C (31.6, 198.2), D (35.4, 197.4), 
 | 06 Kinderfußball | a -43 bis -28, c 202 bis 240 |
 | 06 Schrottfahrzeugpresse | Nische a 46 bis 59, c 89 bis 103 (weit weg vom Hof) |
 | 06 Benzinbrunnen | ersetzt den Brunnen (18, 40) |
-| 08 Arena | Tor (-96, 96), Gelände a -176 bis -96, c 36 bis 156, Türsteher (-93, 96). Eigener Boden nötig, `motorLand` endet bei a -138. Bis dahin Absperrung bei a -94 |
+| Arena (KI-Plan 05, 2027) | Barriere (-94, 96), Gelände a -597 bis -94, c 50 bis 406 (größter Maßstab 1,25: a -723 bis -94, c 38 bis 483), Türsteher (-92, 100). Eigener Boden `arenaLand`. Mittellinie, Tribünen und Plätze: `Unity/Assets/Resources/ArenaTrack.txt`. Mit breiterer Stadt rückt alles nach links |
 | 09 Präsidentenhof | a ±16.5, c 172 bis 240. Tor (0, 172), Springbrunnen (0, 190), Teppich und Fotos (0, 204), Palast ab c 217 |
 
 ## 3 · Fahrzeugrouten

@@ -111,6 +111,12 @@ public sealed partial class Fernlicht
             }
             return new Vector3(cfg.bikeSpotX + a * scale, spot.y, CityZ + c * scale);
         }
+        // Die Arena liegt ganz außerhalb der Stadt, dort gelten nur ihre Banden
+        if (a < GateA + 3)
+        {
+            RaceBounds(ref a, ref c, spot.y / scale, round);
+            return new Vector3(cfg.bikeSpotX + a * scale, spot.y, CityZ + c * scale);
+        }
         if (Posted)
             for(int i=0;i<Whole(cfg.adCount);i++)
             {

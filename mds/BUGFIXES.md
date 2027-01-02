@@ -9,6 +9,15 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## KI-Plan 05 · Riesenarena, Logik (02.01.2027)
+
+- Neu: Streckenplan `Resources/ArenaTrack.txt` aus `Tools/arena_track.py`, gelesen von `World/Fernlicht.ArenaPlan.cs`. Runde 1206 m im Uhrzeigersinn, acht Kurven über 40°, engster Radius 33 m, längste Gerade 250 m. Das alte Rund (`BuildOval`, `raceBowl`) ist entfernt.
+- Der Eingang führt geradeaus über die Barriere auf die Zielgerade und in die Startbox. Besucher stehen in Originalgröße auf 2166 Plätzen.
+- Heimwärts nimmt jeder Wagen den vordersten freien Startplatz. Vorher versperrten schon geparkte Wagen den Weg.
+- Behoben: `CarNoise` griff selten neben die Fahrzeugliste (`IndexOutOfRangeException`), weil `Scatter` durch Rundung knapp unter 0 liegen kann.
+- Bestanden: `FernHolo.ArenaCheck`, `FernHolo.RaceCheck`, `FernHolo.RaceStress`, `FernHolo.CitySight`. `FernHolo.Hub` meldet dieselben neun Fehler wie vorher.
+- Offen: Die Arenamodelle (`ArenaWorld.bytes`) fehlen noch, bis dahin sind Strecke, Tribünen und Eingang unsichtbar. 60 fps auf dem Steam Deck und die Fahrt am Controller von Hand prüfen.
+
 ## KI-Plan 03 · Renntempo und Rennphysik (01.01.2027)
 
 - Neu: `World/Fernlicht.RaceTrack.cs` (Strecke aus Stützpunkten, daraus Krümmung und Ideallinie) und `World/Fernlicht.RacePhysics.cs` (Fahrer, Reifen, Windschatten, Überholen, Stöße, Fehler, Gummiband, Federung). Regler auf der Seite `Race`.
