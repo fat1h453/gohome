@@ -283,7 +283,7 @@ public static partial class FernHolo
         Render("vip_award");
         Call("TickAwards",5f);
         Render("vip_wash");
-        Call("TickAwards",5f);
+        Call("TickAwards",12f);
         Expect((bool)Get("champion") && (float)Get("bikeClean")==1,"Champion clean");
         Expect(FreeSpot(((Vector2)Prop("BikeInCity")).x,((Vector2)Prop("BikeInCity")).y),"Podium on free ground");
         Place("City",0,166,0,0);

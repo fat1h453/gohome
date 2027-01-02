@@ -483,6 +483,9 @@ public sealed partial class Fernlicht
                     })
                 );
                 break;
+            case "Palace":
+                DrawGrid(("Replay ceremony", false, () => ReplayCeremony()));
+                break;
             case "City Look":
                 DrawGrid(("Test ambience", false, () => TestCitySound("cityAmbience", cfg.cityCrowd, 1)));
                 break;

@@ -8,7 +8,6 @@ public sealed partial class Fernlicht
         public float awardTime = 6f;
         public float awardCam = 7f;
         public float vipCheer = 0.7f;
-        public float vipWash = 4f;
         public float vipShine = 0.65f;
         public float sparkRate = 4f;
         public float vipWater = 0.7f;
@@ -36,7 +35,16 @@ public sealed partial class Fernlicht
         yield return Cfg("Palace", nameof(Tuning.awardTime), "Podium", "s", 2f, 12f);
         yield return Cfg("Palace", nameof(Tuning.awardCam), "Podium camera", "m", 5f, 12f);
         yield return Cfg("Palace", nameof(Tuning.vipCheer), "Cheers", "", 0f, 1f);
-        yield return Cfg("Palace", nameof(Tuning.vipWash), "Gold wash", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.stepBrush), "Brush scrub", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.stepWater), "Fire truck water", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.stepPolish), "Polish", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.stepSign), "Autographs", "s", 1f, 8f);
+        yield return Cfg("Palace", nameof(Tuning.waterAmount), "Water amount", "x", 0f, 3f);
+        yield return Cfg("Palace", nameof(Tuning.foamAmount), "Foam amount", "x", 0f, 3f);
+        yield return Cfg("Palace", nameof(Tuning.washHelpers), "Washing helpers", "", 1f, 5f, whole: true);
+        yield return Cfg("Palace", nameof(Tuning.washKids), "Autograph kids", "", 0f, 6f, whole: true);
+        yield return Cfg("Palace", nameof(Tuning.washBrushVolume), "Brush volume", "", 0f, 1f);
+        yield return Cfg("Palace", nameof(Tuning.washKidVolume), "Kids volume", "", 0f, 1f);
         yield return Cfg("Palace", nameof(Tuning.vipShine), "Shine", "", 0f, 1f);
         yield return Cfg("Palace", nameof(Tuning.sparkRate), "Spark speed", "", 1f, 8f);
         yield return Cfg("Palace", nameof(Tuning.vipWater), "Water", "", 0f, 1f);
@@ -75,6 +83,7 @@ public sealed partial class Fernlicht
     {
         if(champion) return;
         raceCeremony = 0;
+        washStep = 0;
         fieldReady = false; // das Feld steht nach der Ehrung wieder am Start
         awardFrom = bikeAt;
         CalmBike();
@@ -87,16 +96,14 @@ public sealed partial class Fernlicht
     {
         float before = raceCeremony;
         raceCeremony += dt;
-        float wash = Sat((raceCeremony-cfg.awardTime)/cfg.vipWash);
+        // Erstes Überspringen führt zur Wäsche, das zweite beendet sie
+        if(use && raceCeremony>.5f && raceCeremony < cfg.awardTime) { use = false; raceCeremony = cfg.awardTime; }
+        float wash = Sat((raceCeremony-cfg.awardTime)/WashSeconds);
         bikeAt = Vector3.Lerp(awardFrom, CitySpot(AwardSpot.x,AwardSpot.y,.65f),Smooth01(Sat(raceCeremony)));
         bikeTurn = Mathf.MoveTowardsAngle(bikeTurn,0,180*dt);
-        if(before < cfg.awardTime && raceCeremony >= cfg.awardTime)
-        {
-            BikeSound("champFizz",cfg.vipWater);
-            Remark("vip.wash",cfg.vipWash);
-        }
+        SoundStep();
         if(wash>0) bikeClean = Max(bikeClean,wash);
-        if(wash < 1 && !(use && raceCeremony>.5f)) return;
+        if(wash < 1 && !(use && raceCeremony > cfg.awardTime + .5f)) return;
         use = false;
         raceCeremony = -1;
         champion = true;
@@ -278,32 +285,7 @@ public sealed partial class Fernlicht
                 }
         }
         if(raceCeremony>=0)
-        {
-            (float a, float c0) = (AwardSpot.x, AwardSpot.y);
-            if (raceCeremony < 1) return;
-            RacePart("raceGold",floor,a,c0,.28f,4,.63f,4);
-            CityPiece("trophy",floor,a+1.55f,c0,.65f,clock*60,.55f);
-            RacePart("raceRed",floor,a,c0+2,.45f,4,.22f,.1f);
-            for(int i=0;i<6;i++)
-            {
-                float side=i%2==0?1:-1;
-                Vector3 p=floor+CitySpot(a+side*5.7f,c0-5+i/2*4);
-                DrawLiveCar(i%2==0?"ladyBelle":"ladyMini",p,-90*side,1,8600+i,at,Abs(Sin(clock*4+i))*.7f);
-                ExtraPiece("vipHeart",p+Vector3.up*(2.6f+.4f*Sin(clock*4+i)),Quaternion.identity,Vector3.one*.55f);
-            }
-            bool rinse=raceCeremony>cfg.awardTime;
-            if(rinse)
-            {
-                RacePart("raceMint",floor,a,c0,4,4,.5f,1);
-                for(int s=-1;s<=1;s+=2) RacePart("raceDark",floor,a+s*2,c0,2,.25f,4,1);
-            }
-            for(int i=0;i<48;i++)
-            {
-                float y0=Mathf.Repeat(i*.69f-clock*(rinse?6:2),4);
-                ExtraPiece(rinse?"raceMint":i%2==0?"raceGold":"raceRed",floor+CitySpot(a+Sin(i*8)*(rinse?1:3),c0+Cos(i)*2,.65f+y0),
-                    Quaternion.Euler(0,i*35,rinse?0:clock*120),new Vector3(.06f,rinse?.4f:.14f,.07f));
-            }
-        }
+            DrawCeremony(floor);
         if(178-BikeInCity.y>SightRange(Sight.Npc))return;
         for(int s=-1;s<=1;s+=2) for(int j=0;j<6;j++)
         {

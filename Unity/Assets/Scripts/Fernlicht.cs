@@ -519,7 +519,8 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "ArenaModels",
                 "RaceHurdle",
                 "ArenaWorld", // Strecke, Tribünen, Eingang, Startbox und einfache Besucher der Arena
-                "ArenaShow", // Fans, Snack-Wagen, Drohnen, Großbildschirm und Moderator der Arena
+                "ArenaShow",
+                "Ceremony", // Fans, Snack-Wagen, Drohnen, Großbildschirm und Moderator der Arena
                 "HubModels", // Hub, Straßen, Schilder, Zaun und verbeulte Wagen der Stadt
                 "CityFunModels", // Damen, Kinder, Tankwart, Orte, Fußball, Schleuse und Benzinbrunnen der Stadt
                 "PartyModels", // Party auf dem Aussichtsdeck, Rich Girl, Champagner und das aufgerissene Auge
