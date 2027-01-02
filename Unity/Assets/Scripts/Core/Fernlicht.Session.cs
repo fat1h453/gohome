@@ -58,6 +58,9 @@ public sealed partial class Fernlicht
         public bool bananaOwned;
         public bool bananaDropped;
         public Vector3 bananaDrop;
+        public int seedMask, plantedMask;
+        public float[] plantAge;
+        public bool backInYard;
         public bool bananaGift; // der Königstintenfisch kniet damit
         public bool apeIce;
         public bool antennaOwned;
@@ -148,6 +151,10 @@ public sealed partial class Fernlicht
             bananaOwned = bananaOwned || apeEating >= 0 && !apeIce,
             bananaDropped = bananaDropped,
             bananaDrop = bananaDrop,
+            seedMask = seedMask,
+            plantedMask = plantedMask,
+            plantAge = (float[])plantAge.Clone(),
+            backInYard = backInYard,
             bananaGift = bananaDropped && bananaGiver != null,
             apeIce = apeIce,
             antennaOwned = antennaOwned,
@@ -278,6 +285,11 @@ public sealed partial class Fernlicht
         petAt = PetPlace();
         RestoreAnimals(data.animals);
         RestoreContinuation(data);
+        seedMask = data.seedMask & 31;
+        plantedMask = data.plantedMask & seedMask;
+        if (data.plantAge != null)
+            Array.Copy(data.plantAge, plantAge, Math.Min(plantAge.Length, data.plantAge.Length));
+        backInYard = data.backInYard;
         if (data.returnStage == YardFree) ResumeChampion();
         RestoreGift(data.bananaGift);
         Nearby();

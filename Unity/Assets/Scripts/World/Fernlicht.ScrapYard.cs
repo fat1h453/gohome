@@ -259,7 +259,7 @@ public sealed partial class Fernlicht
     {
         if (!InYard)
             return -60;
-        if (leftBehind)
+        if (leftBehind && !backInYard)
         {
             float localZ = (c-CarFloor.z-CityZ)/CityScale;
             return Max(Abs((a-CarFloor.x-cfg.bikeSpotX)/CityScale)-11,Abs(localZ-166)-4.5f)*CityScale;

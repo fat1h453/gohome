@@ -135,6 +135,7 @@ public sealed partial class Fernlicht
             DrawRealm();
         else
             DrawHomeland();
+        DrawGarden();
         DrawCourse();
         DrawStation();
         DrawDragon();
@@ -388,6 +389,9 @@ public sealed partial class Fernlicht
                 };
                 if (SeatShape(id))
                     seatShapes[id] = positions; // siehe Creatures/Fernlicht.LandSeats.cs
+                if (id is "raceBowl" or "raceBowlFar")
+                    for (int j=0;j<n;j++)
+                        positions[j].z += TrackBend(positions[j].x);
                 mesh.vertices = positions;
                 mesh.colors32 = colors;
                 mesh.triangles = triangles;
@@ -469,6 +473,8 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Zeichnet ein Modell mit freier Drehung und Größe und wählt das passende Material.</summary>
+    float vehicleReach;
+    MaterialPropertyBlock vehicleBlock;
     void Put(
         string id,
         float a,
@@ -547,6 +553,12 @@ public sealed partial class Fernlicht
                 : id is "sprayCanBody" or "paintOver" or "paintTuft" ? PaintBlock()
                 : id.StartsWith("beard", System.StringComparison.Ordinal) ? BeardBlock()
                 : PlanetBlock(id) ?? GlowBlock(id);
+        if (vehicleReach>0)
+        {
+            vehicleBlock ??= new MaterialPropertyBlock();
+            block ??= vehicleBlock;
+            block.SetVector(StreetDistance,new Vector4(vehicleReach*cfg.cityDrawFactor,cfg.cityBlend,0,0));
+        }
         if (wetActor)
         {
             wetBlock ??= new MaterialPropertyBlock();
@@ -564,6 +576,7 @@ public sealed partial class Fernlicht
         if (photoPending) RecordPortrait(id,model,matrix,mat,block);
         if (id != "clubCam" && id != "sea" && id != "seaGlobe") EchoMesh(model,matrix,mat,block);
         // DrawMesh kopiert den Block. Ein anderer Wagen darf ihn danach wiederverwenden.
+        if (vehicleReach>0) block.SetVector(StreetDistance,Vector4.zero);
         if (wetActor) block.SetFloat("_TravellerWet", 0);
     }
 }

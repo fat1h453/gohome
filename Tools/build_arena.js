@@ -146,5 +146,91 @@ for(let i=0;i<120;i++){
 save('vipCrown')
 oval(0,0,0,.5,.5,.5,0xffdb94)
 save('vipLamp')
+// Einsatzfahrzeuge im gleichen Koordinatensystem wie die Stadtmodelle.
+const scarlet=0xe53e32, rubber=0x202437, steel=0xaac6cc, glass=0x264763, cream=0xffefcf, olive=0x4c826d, amber=0xff982a
+function wheel(x,y,z,r,color){
+ const side=Math.sign(x)
+ for(const [offset,width,radius,tint] of [[0,.32,r,rubber],[.165,.04,r*.64,steel],[.19,.04,r*.4,color]]){
+  const pt=(i,d)=>[x+side*(offset+d),y+radius*Math.cos(i*Math.PI/12),z+radius*Math.sin(i*Math.PI/12)]
+  for(let i=0;i<24;i++){
+   quad(pt(i,-width/2),pt(i+1,-width/2),pt(i+1,width/2),pt(i,width/2),tint)
+   quad(pt(i,width/2),pt(i+1,width/2),[x+side*(offset+width/2),y,z],[x+side*(offset+width/2),y,z],tint)
+  }
+ }
+}
+enamel(0,.68,0,2.2,.46,5.95,rubber)
+enamel(0,1.56,1.92,2.32,2.13,2.14,scarlet)
+enamel(0,1.49,-1.15,2.24,1.91,3.8,scarlet)
+enamel(0,2.03,2.02,2.36,.74,2.02,glass)
+enamel(0,1.52,1.93,2.36,.14,2.18,cream)
+enamel(0,.59,3,2.38,.26,.26,steel)
+for(let j=0;j<4;j++)box(0,.86+.083*j,3,.94,.045,.09,ink)
+for(const s of [-1,1]){
+ for(const z of [-2.26,-1.14,1.96])wheel(s*1.07,.51,z,.51,scarlet)
+ for(let j=0;j<12;j++)box(s*1.13,1.13+j*.09,-1.2,.05,.077,3.2,j===5||j===6?gold:steel)
+ for(const z of [-2.81,-1.18,.4])box(s*1.17,1.61,z,.08,1.21,.08,cream)
+ oval(s*.82,2.72,2.14,.24,.18,.23,0x55cdff,16)
+ oval(s*.83,.83,3.02,.16,.13,.09,white,16)
+ for(let j=0;j<2;j++)box(s*(.55+j*.33),2.57,-1.08,.06,.085,3.6,steel)
+ for(let j=0;j<12;j++)box(s*.71,2.58,-2.7+j*.29,.37,.05,.06,steel)
+}
+enamel(0,2.77,1.15,.59,.56,.63,ink)
+enamel(0,3,1.52,.32,.32,1.45,scarlet)
+enamel(0,3,2.19,.41,.41,.2,steel)
+save('fireTender')
+// Bergungshubschrauber mit genieteten Schiebetueren, Winde und Warnstreifen.
+oval(0,1.32,0,1.12,1.02,1.87,olive,28)
+oval(0,1.59,.78,1.05,.72,1.08,glass,24)
+enamel(0,.98,1.52,1.49,.5,.5,amber)
+enamel(0,1.6,-2.63,.32,.37,3.25,olive)
+enamel(0,1.96,-4.05,.15,1.25,.56,amber)
+enamel(0,2.27,-.32,1.26,.49,1.66,olive)
+enamel(0,2.58,-.1,.23,.44,.23,rubber)
+enamel(0,.33,0,1.23,.48,1.42,ink)
+for(const s of [-1,1]){
+ enamel(s*.88,.09,.04,.16,.16,3.36,steel)
+ for(const z of [-.84,.85])enamel(s*.88,.52,z,.12,.87,.13,rubber)
+ enamel(s*1.02,1.31,-.27,.14,1.31,1.48,olive)
+ enamel(s*1.1,1.59,-.24,.06,.59,1.12,glass)
+ for(let j=0;j<6;j++)box(s*1.104,.92,-.82+j*.22,.06,.21,.2,j%2?amber:ink)
+ for(let j=0;j<5;j++)oval(s*1.11,1.17,-.76+j*.26,.036,.035,.035,steel,8)
+ oval(s*.6,2.37,-.75,.12,.13,.13,amber,12)
+}
+for(let j=0;j<6;j++)box(0,1.6,-3.69+j*.26,.34,.39,.14,amber)
+save('scrapChopper')
+for(let i=0;i<6;i++)for(let j=0;j<4;j++){
+ const p=(u,v)=>[u*.22,v*.2+.22,Math.sin(u*1.36)*.12]
+ quad(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1),(i+j)%2?white:ink)
+}
+box(0,.08,0,.043,2,.043,gold)
+save('fanPennant')
+enamel(0,0,0,1.44,.95,.12,ink)
+for(const s of [-1,1])box(s*.55,-.56,0,.045,.4,.045,steel)
+for(let j=0;j<3;j++)enamel((j-1)*.39,.02,.08,.23,.52,.06,j===1?gold:mint)
+save('fanPlacard')
+oval(0,0,0,.5,.5,.5,0x91e5ff,10)
+save('jetWater')
+// Fernsilhouette, der Sitzbereich bleibt auch bei niedriger Detailstufe geschlossen.
+ring(0,46,-.05,0x596c74,96)
+ring(23,45,0,0x404963,96)
+ring(0,21.5,.015,i=>i%8<4?0x478566:0x518f69,96)
+ring(13.9,17,.025,0xb9784d,96)
+for(const radius of [23,44])ring(radius,radius+1,.014,i=>i%2?white:red,96)
+for(const radius of [29,36])ring(radius,radius+.12,.018,white,96,i=>i%2)
+for(let i=3;i<93;i++){
+ const strip=(a,b,c,d,col)=>quad(polar(i*2,a,b),polar(i*2+2,a,b),polar(i*2+2,c,d),polar(i*2,c,d),col)
+ strip(45,0,45,2,i%2?ink:gold)
+ for(let row=0;row<5;row++){
+  const r=45.4+row*2.35,y=2.2+row*3.1
+  strip(r,y-.5,r,y,row%2?gold:mint)
+  strip(r,y,r+2.35,y,0x405472)
+  strip(r+2.35,y,r+2.35,y+2.6,ink)
+  strip(r+.5,y+.2,r+1.4,y+1.2,[red,gold,0x108da1,0x62a053,ink][(i*7+row*3)%5])
+ }
+ strip(57,0,57,16,ink)
+ strip(57,16,57,16.4,gold)
+ if(i>=19&&i<77)strip(57,19,44,21,i%6<3?0xa63351:0xc34252)
+}
+save('raceBowlFar')
 const header=Buffer.alloc(4);header.writeInt32LE(models.length)
 fs.writeFileSync('Unity/Assets/Resources/ArenaModels.bytes',Buffer.concat([header,...models]))

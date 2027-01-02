@@ -82,7 +82,7 @@ public sealed partial class Fernlicht
                 roll = .096f * Sin(clock * 38) * Sat(4.5f - sceneTime);
             return;
         }
-        if (InYard && OnBikeSeat)
+        if (InYard && (OnBikeSeat || Tossed))
         {
             BikeCamera();
             BlendBikeCamera();

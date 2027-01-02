@@ -819,7 +819,7 @@ Fahrphysik von Motorrad und Kamera, für Rampe und Highway. Aufbau: `Story/Fernl
 
 ### Rider Pose
 
-Haltung und Neigen von Figur und Inuit auf dem Motorrad. Knöpfe zum Festhalten: **Free**, **Sit**, **Idle**, **Lean left**, **Lean right**, **Push**, **Brake**, **Jump**. Umsetzung: `Story/Fernlicht.Rider.cs`. Neigewinkel und -tempo (Lean at most, Lean speed) stehen auf **Yard Bike**, Sitzplätze ebenso (Seat: traveler, Seat: Inuit).
+Haltung und Neigen von Figur und Inuit auf dem Motorrad. Mit **Auto** folgt die Haltung wieder der Fahrt. Zum Festhalten einer Pose gibt es **Free ride**, **Sit**, **Idle**, **Lean left**, **Lean right**, **Push**, **Brake**, **Jump**. Umsetzung: `Story/Fernlicht.Rider.cs`. Neigewinkel und -tempo (Lean at most, Lean speed) stehen auf **Yard Bike**, Sitzplätze ebenso (Seat: traveler, Seat: Inuit).
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
@@ -846,7 +846,9 @@ Haltung und Neigen von Figur und Inuit auf dem Motorrad. Knöpfe zum Festhalten:
 
 ### Rider Height
 
-Sitzhöhe je Fahrzustand, für Figur (character) und Inuit getrennt, bezogen auf die Grundstellung. Dieselben Knöpfe zum Festhalten wie auf **Rider Pose**.
+Unter **P → Motorcycle → Rider Height** eine Pose wählen. Direkt darunter stehen **rider seat** für den Fahrer und **Inuit seat** für den Beifahrer. Beide Werte sind unabhängig und beziehen sich auf die Grundstellung unter **Yard Bike**. Positive Werte heben die Figur, negative senken sie. **Reset** stellt nur den jeweiligen Wert zurück.
+
+**Free ride** hält die Geradeausfahrt auch im Stand fest. **Auto** gibt die Fahrt wieder frei. Beim Festhalten von **Lean left** oder **Lean right** gilt der vollständige Höhenwert, während der Fahrt hängt die Mischung vom Neigungswinkel ab. Zwischen **Rider Pose** und **Rider Height** lässt sich direkt wechseln. Die gespeicherten Werte früherer Versionen gelten weiter.
 
 | Zustand | Wann | Vorgabe Figur | Vorgabe Inuit |
 |---|---|---|---|
@@ -858,7 +860,7 @@ Sitzhöhe je Fahrzustand, für Figur (character) und Inuit getrennt, bezogen auf
 | Brake | Bremsen in Fahrt | 0 | 0 |
 | Jump | beide Räder in der Luft | 0 | 0 |
 
-Bereich jeweils -0,3 bis 0,3 m.
+Bereich jeweils -0,3 bis 0,3 m. Beim Schieben kommt für den Fahrer **Reverse: seat height** hinzu (Vorgabe 0,04 m).
 
 | Regler | Beschreibung | Bereich | Vorgabe |
 |---|---|---|---|
@@ -3259,8 +3261,6 @@ Vorspann von der Abfahrt am Weltraumbahnhof bis zur Bruchlandung. Die Seite nenn
 | Earth shift sideways | Erde seitlich verschieben | -90 bis 90 deg | 0 |
 | Earth shift up and down | Erde hoch und runter verschieben | -90 bis 90 deg | 0 |
 | Biome planet size | Größe des Biomplaneten, Ziel der Bruchlandung | 0,2 bis 3 x | 1 |
-| Biome planet shift sideways | Biomplanet seitlich verschieben | -90 bis 90 deg | 0 |
-| Biome planet shift up and down | Biomplanet hoch und runter verschieben | -90 bis 90 deg | 0 |
 | Planets turn | Drehgeschwindigkeit beider Planeten | 0 bis 5 x | 1 |
 
 ### Intro Battle
@@ -5413,9 +5413,7 @@ Beim Blick in einen Spiegel ermittelt der mittlere Kamerastrahl die Blickstelle 
 ### Nachträge zu 08 und 09
 
 - Sky Party → Party speed limit begrenzt beide Fahrtrichtungen auf dem Deck. Standard 4 m/s, einstellbar 1–15 m/s, höchstens das Stadtlimit. Scrapyard clown und Clown act interval regeln den Auftritt. Mocking guests und Laughter volume steuern die Reaktionen.
-- City Look → Stunt bikes incl. loop schaltet die Show in Stufen von 0 bis 3. Zuerst fährt ein Motorrad im Looping, dann kommen bis zu zwei Wheelie-Fahrer dazu. Wheelie straight, Loop lap und Burnout smoke regeln Geschwindigkeit, Umlaufzeit und Rauch.
 - Die Zufahrten zu Landebahn und Helipads bleiben gesperrt. Die Schranken gehören nicht zur durchfahrbaren Stadtsperre.
-- City Look → Stunt jump height regelt die Sprunghöhe (0 deaktiviert die Sprünge). Air spin chance steuert die Wahrscheinlichkeit für eine 360°-Drehung pro Sprung. Standard 2,1 m und 45 %. Unter 0,5 m bleiben die Bikes gerade.
 
 ## Erweiterte Grafik im Pausenmenü
 
@@ -5457,7 +5455,7 @@ Vom Hub nach links, vor der Wache springen und in der mintfarbenen Box halten. N
 
 P → Palace steuert Podestdauer und Kamera, Jubel, Waschzeit, Wasser, Funkeln, Blickweite, Herzgröße, Herztempo, Reaktionszeit, Wachen, Tor, Wheelie, Abwurf, Landung, Posen, Blitz und Fotografen. Der globale Blitzschalter bleibt wirksam.
 
-Nach der ersten gewonnenen Fahrt folgt die Ehrung. Interaktion überspringt sie ab einer halben Sekunde. Nach der Wäsche führt der Rückweg aus der Arena geradeaus vom Hub zur Krone. Die Wachen lassen nur das Bike in den Hof. Char und Inuit bleiben vor dem Tor. Am kleinen leuchtenden Speicherterminal links vom Tor speichert die Interaktion manuell. Der Spielstand setzt beide vor den Hof, das Bike ist beim Präsidenten.
+Nach dem ersten Sieg folgen Podest und Wäsche. Die Aktionstaste überspringt jeweils den aktuellen Teil. Am Palast beginnt nach dem Abwurf die Rückreise. Das leuchtende Terminal links vom Landeplatz speichert auf Tastendruck. Alte Spielstände vor dem Palast behalten ihren bisherigen Aufenthaltsort.
 
 Kompass und Tag-/Nacht-Anzeige behalten die ursprüngliche Darstellung. Die Startampel an der Strecke gibt das Startsignal. Es gibt keine zusätzlichen Wetter-, Buff-, Runden- oder Hinweiszeichen im HUD. Entwickler-Vorspann und Hinweis zum fehlenden Autosave bleiben als Text erhalten.
 
@@ -5502,6 +5500,115 @@ Schrottfahrzeuge haben graue Augen. Die Iris des Bikes und ihr Leuchten folgen d
 
 **City Hub** — Arena road parking levels regelt die offenen Fahrzeuggalerien an beiden Seiten der Arenazufahrt. Zwei bis sechs Ebenen sind möglich, vier sind voreingestellt. Die Fahrbahn und die Gehwege bleiben frei.
 
-**Arena** — Grandstand height skaliert die Höhe von Tribünen und Dach von 0,9 bis 1,4, Vorgabe 1. Spectator rows belegt eine bis fünf Fahrzeugterrassen, Vorgabe fünf. Das Tor bleibt im Osten offen zugänglich. Die Innenfläche trägt die vier Bases.
+**Arena** — Grandstand height skaliert die Höhe von Tribünen und Dach von 0,9 bis 1,4, Vorgabe 1. Spectator rows belegt eine bis fünf Fahrzeugterrassen, Vorgabe fünf. Im Osten bleibt die niedrige Sprungbarriere unten. Die Innenfläche trägt die vier Bases.
 
 **Yard Bike** — Der Inuit holt seitlich aus und trifft das Bike bei 52 % der Bewegung. Flipper slap duration regelt die Dauer von 0,28 bis 0,8 s (0,52 s), Flipper backswing den Bogen von 0,2 bis 0,52 m (0,42 m), Flipper slap volume die Lautstärke von 0 bis 1 (0,7). Der Treffer startet das Zeitfenster für den gemeinsamen Schlag.
+
+## KI-Plan vom 02.01.2027
+
+Im Menü P wechselt LB/RB die Seite. **Reset page** setzt die jeweilige Seite zurück. Ganze Schalterwerte 0 und 1 bedeuten aus und an.
+
+- **Yard Play** enthält **Scrapyard weather and tint** für Regen, Dunst und Farbgebung auf dem Platz sowie **City rain on travellers** für den lokalen Schauer in der Stadt. Der bisherige Schalter für die Nässe des Motorrads bleibt wirksam.
+- **City life → City View** enthält den Gesamtfaktor und die Einblendzone. Gebäude, Palmen und Straßenlaternen teilen sich die Stadtmodelle. Die Zuordnung erfolgt nach der lokalen Position in der Häuserzeile. Die Einblendzone wirkt auch in einfacher Grafik, bei Fahrzeugen und Zuschauern sowie bei der Helligkeit der Lichter und Werbung. **Highway → City appears within** und die Detailstufen unter **Living Cars** gelten weiterhin.
+- **City life → Arena** steuert die verlängerte Strecke mit Wechselkurven, die Breite der befahrbaren Spur, das Renntempo und die Fahrphysik. Das Osttor bleibt beim Streckenwechsel an der Allee. Vor der festen Schranke mit A oder Leertaste springen, bis zur mintfarbenen Box weiterfahren, dort halten. Die Sprungkraft steht beim bisherigen Sprungregler, die Schwerkraft unter **Bike Physics**. **Late jump** verlängert das Zeitfenster nach einer Rampenkante. **Race screen** schaltet die Übertragung im Innenfeld. Nach dem Sieg geradeaus beschleunigen und über die Schranke zurück in die Stadt springen.
+- **Rival 1 speed** bis **Rival 5 speed** ändern das Grundtempo in Startreihenfolge von innen nach außen, auch im laufenden Rennen. 0 übernimmt **Rival speed**. **Bike top speed** gilt für das eigene Motorrad. **Race pace** multipliziert alle Werte. Kurven, Windschatten und Verkehr beeinflussen das tatsächliche Tempo.
+- **Announcer voice** regelt die vier englischen Ansagen, **Crowd** die Stadionrufe. Zwischen zwei Streckenansagen liegen mindestens vier Sekunden.
+- **City life → Palace** steuert Ehrung, Wäsche und Reaktionen. **Rust stage** wählt automatisch (−1) oder zeigt Start (0), Stadttor (1), Wäsche (2), Party (3) oder Sieg (4). Das Rostmuster sitzt auf dem Lack und bleibt beim Fahren am Motorrad. Die Schmutzschichten werden getrennt berechnet.
+- **City life → Return** regelt die Abholung nach dem Rauswurf, die Übertragung und den Empfang. Die Wartezeit beginnt beim ersten Aufprall. Die Aktionstaste überspringt den Empfang. **Replay pickup** und **Replay awards** stehen nach einem Sieg zur Verfügung und starten den jeweiligen Ablauf erneut. Der gespeicherte Stand bleibt bis zum manuellen Speichern erhalten.
+- **Space flight → Biome** legt den Mittelpunkt des Planeten in Welteinheiten fest. Der Schutzabstand gilt für die Flugbahn bis zum Landeanflug. Bei zu kleinem Abstand wird der Mittelpunkt nach außen versetzt. Der Landeort folgt der Oberfläche. **Intro Flight → Biome planet size** steuert die Größe. Samen mit X oder E aufnehmen und an den Reifen neben dem Motorrad mit derselben Taste pflanzen. Wachstum und gesammelte Samen werden zusammen mit dem Spielstand gespeichert.
+
+### Neue Regler und Standardwerte
+
+| Seite | Regler | Bereich | Vorgabe |
+|---|---|---|---|
+| Arena | Camera change | 1 bis 12 s | 4 |
+| Arena | Live picture | 2 bis 24 Hz | 10 |
+| Arena | Race screen | 0 bis 1  | 1 |
+| Arena | Crowd movement | 0 bis 2 x | 1 |
+| Arena | Barrier height | 0,15 bis 1,5 m | 0,58 |
+| Arena | Barrier rebound | 1 bis 8 m/s | 3 |
+| Arena | Late jump | 0 bis 0,3 s | 0,12 |
+| Arena | Jump distance | 0,5 bis 2 x | 1 |
+| Arena | Takeoff volume | 0 bis 1  | 0,35 |
+| Arena | Landing volume | 0 bis 1  | 1 |
+| Arena | Acceleration | 1 bis 16 m/sÂ² | 6 |
+| Arena | Overtaking | 0 bis 1  | 0,65 |
+| Arena | Bike top speed | 5 bis 35 m/s | 18 |
+| Arena | Braking | 2 bis 24 m/sÂ² | 9 |
+| Arena | Catch up | 0 bis 0,2  | 0,08 |
+| Arena | Slipstream | 0 bis 0,4  | 0,12 |
+| Arena | Drift | 0 bis 1  | 0,4 |
+| Arena | Camera drones | 0 bis 5  | 2 |
+| Arena | Grip | 0,4 bis 2 x | 1 |
+| Arena | Rival speed | 5 bis 21 m/s | 14 |
+| Arena | Rival 1 speed bis Rival 5 speed | 0 bis 35 m/s je Gegner | 0 (automatisch) |
+| Arena | Race pace | 0,5 bis 2 x | 1 |
+| Arena | Driver variation | 0 bis 0,08  | 0,025 |
+| Arena | Snack cars | 0 bis 4  | 2 |
+| Arena | Victory fireworks | 0 bis 2 x | 1 |
+| Arena | Track length | 1 bis 4 x | 2,4 |
+| Arena | Usable track width | 0,85 bis 1 x | 1 |
+| Biome | Planet X | -900 bis 900 m | 3 |
+| Biome | Planet Y | -900 bis 900 m | 545 |
+| Biome | Planet Z | -900 bis 900 m | -551 |
+| Biome | Robot clearance | 100 bis 650 m | 220 |
+| Biome | Seed glow | 0 bis 2 x | 0,8 |
+| Biome | Seeds | 1 bis 5  | 3 |
+| Biome | Growth | 2 bis 300 s | 60 |
+| Biome | Planting sound | 0 bis 1  | 0,6 |
+| City View | Billboards | 30 bis 250 m | 115 |
+| City View | Stadium | 60 bis 400 m | 200 |
+| City View | Signs | 30 bis 250 m | 115 |
+| City View | Building rows | 100 bis 460 m | 260 |
+| City View | Fade zone | 2 bis 60 m | 18 |
+| City View | Overall range | 0,5 bis 3 x | 1 |
+| City View | Street furniture | 40 bis 260 m | 125 |
+| City View | Fountain effects | 30 bis 180 m | 110 |
+| City View | Exhaust | 8 bis 100 m | 45 |
+| City View | Spectators | 30 bis 260 m | 120 |
+| City View | Street lighting | 0,3 bis 2 x | 1 |
+| City View | Lamp posts | 35 bis 230 m | 110 |
+| City View | Vehicles | 40 bis 280 m | 140 |
+| City View | Avenue trees | 40 bis 320 m | 145 |
+| Palace | Confetti | 0 bis 120  | 48 |
+| Palace | Rest between reactions | 0 bis 15 s | 5 |
+| Palace | Fan excitement | 0 bis 2 x | 1 |
+| Palace | Fan turn | 0 bis 120 deg | 55 |
+| Palace | Fan horns | 0 bis 1  | 0,5 |
+| Palace | Rust after gate | 0 bis 1  | 0,8 |
+| Palace | Rust after victory | 0 bis 1  | 0 |
+| Palace | Rust after party | 0 bis 1  | 0,2 |
+| Palace | Rust stage (-1 automatic) | -1 bis 4  | -1 |
+| Palace | Rust at start | 0 bis 1  | 1 |
+| Palace | Rust after wash | 0 bis 1  | 0,45 |
+| Palace | Foam | 0 bis 60  | 20 |
+| Palace | Wash crew | 0 bis 8  | 6 |
+| Palace | Water jets | 0 bis 120  | 48 |
+| Return | Helicopter approach | 1 bis 8 s | 3 |
+| Return | City screens | 0 bis 1  | 1 |
+| Return | Screen duration | 1 bis 15 s | 6 |
+| Return | Drop height | 1 bis 6 m | 2 |
+| Return | Grab sound | 0 bis 1  | 0,6 |
+| Return | Flight altitude | 18 bis 70 m | 32 |
+| Return | Helpers | 1 bis 4  | 2 |
+| Return | Mocking horn | 0 bis 1  | 0,4 |
+| Return | Lantern | 0 bis 2 x | 0,7 |
+| Return | Laughter | 0 bis 1  | 0,5 |
+| Return | Mockery radius | 5 bis 60 m | 24 |
+| Return | Drop offset east | -3 bis 3 m | 0 |
+| Return | Drop offset north | -3 bis 1 m | 0 |
+| Return | Welcome duration | 1 bis 10 s | 4 |
+| Return | Rotor sound | 0 bis 1  | 0,5 |
+| Return | Return flight | 10 bis 100 m/s | 48 |
+| Return | Rest after fall | 0 bis 15 s | 5 |
+| Return | Welcome | 0 bis 1  | 1 |
+| Return | Welcome sound | 0 bis 1  | 0,45 |
+| Arena | Announcer interval | 3 bis 30 s | 8 |
+| Arena | Announcer voice | 0 bis 1 | 0,55 |
+| Arena | Crowd horns | 0 bis 1 | 0,4 |
+| Palace | Autograph seekers | 0 bis 4 | 3 |
+| Palace | Water spray | 0 bis 60 | 32 |
+| Yard Play | Scrapyard weather and tint | 0 bis 1 | 1 |
+| Yard Play | City rain on travellers | 0 bis 1 | 1 |
+
+Die Moderation verwendet die vorhandenen Fahrzeuglaute. Die englischen Hinweise sind unter **Texts** mit den Schlüsseln `race.live` und `race.finalLap` einstellbar. Leere Texte halten das Rennen nicht an.

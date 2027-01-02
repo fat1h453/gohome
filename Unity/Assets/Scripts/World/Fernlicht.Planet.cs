@@ -36,6 +36,7 @@ public sealed partial class Fernlicht
         {
             lacquerBlock ??= new MaterialPropertyBlock();
             lacquerBlock.SetFloat("_BikeFinish",BikeColour);
+            lacquerBlock.SetFloat("_BikeRust",StoryRust);
             return lacquerBlock;
         }
         if (id is "partyTilesA" or "partyTilesB")

@@ -148,7 +148,7 @@ public static partial class FernGear
             if (id == "botShell")
                 shell = at;
         };
-        var shift = (Vector3)Get("LandShift");
+
         typeof(Fernlicht).GetField("drawProbe", Any).SetValue(null, probe);
         Set("mild", calm);
         Put(cfg, "introShake", 0f);
@@ -191,7 +191,7 @@ public static partial class FernGear
                 string intact = (float)Of(cfg, "deckDetail") >= .5f ? "flightHull" : "flightSimple";
                 if (shown != (wreck ? "plane" : intact) || burnt && !wreck)
                     wrong++;
-                Vector3 home = t >= lands ? shift : -(Vector3)Get("portAt"),
+                Vector3 home = t >= lands ? (Vector3)Property("LandShift") : -(Vector3)Get("portAt"),
                     at = plane.GetColumn(3);
                 var eye = new Vector3((float)Get("cx"), (float)Get("cy"), (float)Get("cz"));
                 float ang = (float)Get("ang"),

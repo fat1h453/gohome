@@ -59,6 +59,8 @@ public sealed partial class Fernlicht
                 "Rich Girl",
                 "Palace",
                 "Arena",
+                "City View",
+                "Return",
                 "City Look",
                 "City Sounds",
                 "City Radio",
@@ -196,6 +198,7 @@ public sealed partial class Fernlicht
             new[]
             {
                 "Intro Flight",
+                "Biome",
                 "Intro Battle",
                 "Intro Sound",
                 "Quiet shots",

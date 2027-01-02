@@ -329,6 +329,7 @@ public sealed partial class Fernlicht
     void BuildWorldBodies()
     {
         SettleIgloo();
+        LocateSeeds();
         worldRoot = new GameObject("Seed " + worldSeed);
         worldRoot.transform.SetParent(transform, false);
         ShapeLand();

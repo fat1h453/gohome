@@ -65,6 +65,9 @@ public sealed partial class Fernlicht
 
     void LoadPlanet(bool resume)
     {
+        seedMask = plantedMask = 0;
+        System.Array.Clear(plantAge,0,plantAge.Length);
+        backInYard = false;
         int fame = resume ? PlayerPrefs.GetInt(FameKey,0) : 0;
         leftBehind = fame == 2;
         champion = fame > 0;
@@ -89,7 +92,7 @@ public sealed partial class Fernlicht
     {
         raceCeremony = departure = -1;
         raceState = Heat.Locked;
-        raceGate = raceWait = mudTimer = crashTimer = 0;
+        raceWait = mudTimer = crashTimer = 0;
         washClock = jumpCool = barrierShake = bouncerClock = ropeOpen = planetTalk = lookTurn = lookLift = 0;
         CalmRiders();
         CalmDrone();
@@ -222,13 +225,15 @@ public sealed partial class Fernlicht
         if (!jump)
             return;
         jump = false;
-        if (gateBraking || !bikeJumps || bikeAir || jumpCool > 0 || BikeBusy)
+        if (gateBraking || !bikeJumps || bikeAir && lateJump<=0 || jumpCool > 0 || BikeBusy)
             return;
         BikeTakeOff(0);
         bikeRise = cfg.jumpPower;
+        manualJump = true;
+        lateJump = 0;
         bikeSagSpeed -= 2;
         jumpCool = cfg.jumpWait;
-        BikeSound("jet", .35f);
+        BikeSound("jet", cfg.jumpSound);
         BikeSmoke("coal", 6, .07f);
     }
 

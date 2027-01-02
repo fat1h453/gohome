@@ -29,6 +29,7 @@ public sealed partial class Fernlicht
         public float signalGap = 3.3f;
         public float gateFade = 2.5f;
         public float bikeRain = 1f;
+        public float yardLook = 1f;
         public float localRain = 1f;
         public float localGrey = 0.88f;
         public float localRadius = 0.78f;
@@ -124,7 +125,8 @@ public sealed partial class Fernlicht
         yield return Cfg("Intro Sound", nameof(Tuning.signalGap), "Time between signals", "s", 2.2f, 12f);
         yield return Cfg("Yard Play", nameof(Tuning.gateFade), "Gate: weather, colour and music blend", "s", 0.1f, 10f);
         yield return Cfg("Yard Play", nameof(Tuning.bikeRain), "City rain on motorcycle", "", 0f, 1f, whole: true);
-        yield return Cfg("Yard Play", nameof(Tuning.localRain), "Rain follows the three travellers", "", 0f, 1f, whole: true);
+        yield return Cfg("Yard Play", nameof(Tuning.yardLook), "Scrapyard weather and tint", "", 0, 1, whole: true);
+        yield return Cfg("Yard Play", nameof(Tuning.localRain), "City rain on travellers", "", 0f, 1f, whole: true);
         yield return Cfg("Yard Play", nameof(Tuning.localGrey), "Traveller grading", "x", 0f, 1f);
         yield return Cfg("Yard Play", nameof(Tuning.localRadius), "Rain radius", "m", 0.3f, 1.8f);
         yield return Cfg("Yard Play", nameof(Tuning.localDrops), "Drops per traveller", "", 0f, 220f, whole: true);
@@ -152,8 +154,6 @@ public sealed partial class Fernlicht
         yield return Cfg(flight, nameof(Tuning.introEarthYaw), "Earth shift sideways", "deg", -90, 90);
         yield return Cfg(flight, nameof(Tuning.introEarthPitch), "Earth shift up and down", "deg", -90, 90);
         yield return Cfg(flight, nameof(Tuning.introBioSize), "Biome planet size", "x", .2f, 3);
-        yield return Cfg(flight, nameof(Tuning.introBioYaw), "Biome planet shift sideways", "deg", -90, 90);
-        yield return Cfg(flight, nameof(Tuning.introBioPitch), "Biome planet shift up and down", "deg", -90, 90);
         yield return Cfg(flight, nameof(Tuning.introPlanetSpin), "Planets turn", "x", 0, 5);
         yield return Cfg(flight, nameof(Tuning.introEntry), "Re-entry lasts", "s", 4, 14);
         yield return Cfg(flight, nameof(Tuning.introTumble), "Rolls while falling", "", 0, 5, whole: true);

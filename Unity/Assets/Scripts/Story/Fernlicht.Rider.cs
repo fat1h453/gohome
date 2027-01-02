@@ -81,9 +81,11 @@ public sealed partial class Fernlicht
     RideState RideNow() =>
         rideHold switch
         {
+            HoldRide => RideState.Ride,
             HoldSit => RideState.Sit,
             HoldIdle => RideState.Idle,
-            HoldLeft or HoldRight => RideState.Ride, // die Schräglage blendet von selbst über
+            HoldLeft => RideState.Left,
+            HoldRight => RideState.Right,
             HoldPush => RideState.Push,
             HoldBrake => RideState.Brake,
             HoldJump => RideState.Air,
@@ -105,7 +107,7 @@ public sealed partial class Fernlicht
         pushNow = Mathf.MoveTowards(pushNow, now == RideState.Push ? 1 : 0, step);
         // Sitzhöhe: erst der Zustand, darüber die Schräglage
         (float me, float friend) = SeatHeight(now);
-        if (now == RideState.Ride || now == RideState.Brake)
+        if (rideHold==0 && (now == RideState.Ride || now == RideState.Brake))
         {
             (float meLean, float friendLean) = SeatHeight(bikeLean < 0 ? RideState.Left : RideState.Right);
             float part = Smooth01(Sat(Abs(bikeLean) / 25));

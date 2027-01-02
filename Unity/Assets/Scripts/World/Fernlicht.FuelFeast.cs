@@ -49,7 +49,7 @@ public sealed partial class Fernlicht
         float s=CityScale, scale=cfg.vehicleScale;
         Vector3 Pos(Vector3 p)=>floor+CitySpot(p.x,p.z,p.y);
         Vector3 pool=floor+CitySpot(18,40,.34f);
-        if((pool-viewCamera.transform.position).sqrMagnitude>Sq(72*s)) return;
+        if((pool-viewCamera.transform.position).sqrMagnitude>Sq(cfg.guestReach*cfg.cityDrawFactor*s)) return;
         Vector3 patrol=Pos(new Vector3(15,0,47));
         DrawLiveCar("policeCar",patrol,202,1,746,Pos(thirstRow[0])+Vector3.up);
         DrawGlow(patrol+Vector3.up*1.76f*scale,1.8f,.42f*cfg.blueLight,new Color(.2f,.4f,1));

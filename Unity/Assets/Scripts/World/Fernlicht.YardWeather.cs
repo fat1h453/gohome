@@ -13,8 +13,8 @@ public sealed partial class Fernlicht
     AudioSource yardRainSound;
 
     bool YardWorld => InYard || courtScene >= DescentScene;
-    bool YardGloom => YardWorld && (!InYard || !barrierBroken);
-    bool LocalShower => InYard && barrierBroken && cfg.localRain > .5f && (!OnBikeSeat || cfg.bikeRain>.5f);
+    bool YardGloom => cfg.yardLook >= .5f && YardWorld && (!InYard || !barrierBroken || backInYard || ReturningNearYard);
+    bool LocalShower => InYard && !backInYard && !ReturningNearYard && barrierBroken && cfg.localRain > .5f && (!OnBikeSeat || cfg.bikeRain>.5f);
     bool wetActor;
     MaterialPropertyBlock wetBlock, showerBlock;
 
@@ -22,7 +22,11 @@ public sealed partial class Fernlicht
     {
         float step = dt / Max(.05f, cfg.gateFade);
         // Nach dem Laden ist der Durchbruch bereits abgeschlossen.
-        if (InYard && barrierBroken && (barrierClock > 900 || barrierClock < 0))
+        if (cfg.yardLook < .5f)
+            (yardSoak, cityGlow) = (0, InYard && barrierBroken ? 1 : 0);
+        else if (InYard && (backInYard || ReturningNearYard))
+            (yardSoak, cityGlow) = (Mathf.MoveTowards(yardSoak,1,step),0);
+        else if (InYard && barrierBroken && (barrierClock > 900 || barrierClock < 0))
             (yardSoak, cityGlow) = (0, 1);
         else
         {

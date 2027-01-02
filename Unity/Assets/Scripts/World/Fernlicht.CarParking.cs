@@ -204,7 +204,9 @@ public sealed partial class Fernlicht
         lots.Add(new Lot(PalaceAt.x, PalaceAt.z, 200, 3.9f, 3));
 
         // Platz für das Motorrad, seine Rampe und den Anlauf
-        lots.Add(new Lot(cfg.bikeSpotX, cfg.bikeSpotZ, 2.8f));
+        // Landeplatz, Helfer, Speicherlampe und Pflanzreifen bleiben frei.
+        lots.Add(new Lot(cfg.bikeSpotX+1, cfg.bikeSpotZ-4, 0, 7.5f, 5.5f));
+        lots.Add(new Lot(cfg.bikeSpotX+3.2f, cfg.bikeSpotZ+2.5f, 0, 1, 3.5f));
         lots.Add(new Lot(cfg.bikeSpotX, .5f * (cfg.bikeSpotZ + cfg.yardBack), 0, 2.2f, .5f * (cfg.yardBack - cfg.bikeSpotZ)));
         for (int i = 0; i < Whole(cfg.beggarCount); i++)
         {

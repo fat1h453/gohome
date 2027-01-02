@@ -261,8 +261,24 @@ public sealed partial class Fernlicht
     }
 
     float BiomeRadius => 55f * cfg.introBioSize;
-    Vector3 BiomeCenter => portAt + LandShift + new Vector3(-7,0,9)
-        + Quaternion.Euler(cfg.introBioPitch,0,cfg.introBioYaw) * (Vector3.down * BiomeRadius);
+    // Weltkoordinaten, unabhaengig vom Bildausschnitt des Roboter-Editors.
+    Vector3 BiomeCenter
+    {
+        get
+        {
+            Vector3 point = new Vector3(cfg.biomeFixedX, cfg.biomeFixedY, cfg.biomeFixedZ);
+            // Feste Hülle der Roboterbahn bis zum Beginn des Landeanflugs.
+            // Nie das aktuelle Kamerabild oder die aktuelle Flugzeit einbeziehen.
+            Vector3 nearest = new Vector3(Mathf.Clamp(point.x,-40,60),
+                Mathf.Clamp(point.y,-30,680),Mathf.Clamp(point.z,-505,80));
+            float clearance = cfg.biomeSafe + BiomeRadius;
+            Vector3 delta = point-nearest;
+            if (delta.sqrMagnitude >= clearance*clearance) return point;
+            if (delta.sqrMagnitude < .001f)
+                return new Vector3(point.x,point.y,-505-clearance);
+            return nearest+delta.normalized*clearance;
+        }
+    }
 
     void DrawFlightSky(float t)
     {

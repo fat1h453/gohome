@@ -43,12 +43,6 @@ public sealed partial class Fernlicht
     {
         const string look = "City Look",
             page = "City Sounds";
-        yield return Cfg(look,nameof(Tuning.stuntCount),"Stunt bikes incl. loop","",0,3,whole:true);
-        yield return Cfg(look,nameof(Tuning.stuntSpeed),"Wheelie straight","m/s",4,14);
-        yield return Cfg(look,nameof(Tuning.loopTime),"Loop lap","s",1.6f,4);
-        yield return Cfg(look,nameof(Tuning.stuntHeight),"Stunt jump height","m",0,4);
-        yield return Cfg(look,nameof(Tuning.stuntTrick),"Air spin chance","",0,1);
-        yield return Cfg(look,nameof(Tuning.stuntSmoke),"Burnout smoke","",0,2);
         yield return Cfg(look,nameof(Tuning.dogPatrols),"K9 patrol vehicles","",0,2,whole:true);
         yield return Cfg(look,nameof(Tuning.dogVoice),"K9 bark and sniff volume","",0,1.5f);
         yield return Cfg(look,nameof(Tuning.dogRange),"K9 alert range","m",3,24);
@@ -173,7 +167,6 @@ public sealed partial class Fernlicht
         TickJuniors(dt);
         TickFeast(dt);
         TickDogs(dt);
-        TickStunts(dt);
     }
 
     /// <summary>Irgendein Fahrzeug in Hörweite dreht hoch, schaltet oder knallt aus dem Auspuff.</summary>
@@ -217,7 +210,7 @@ public sealed partial class Fernlicht
 
     readonly List<CityVoice> cityVoices = new List<CityVoice>();
 
-    const int HumMotorA = 0, HumMotorB = 1, HumPolice = 2, HumNews = 3, HumZep = 4, HumStatic = 5, HumSpeaker = 6, HumCrowd = 7, HumCount = 8;
+    const int HumMotorA = 0, HumMotorB = 1, HumPolice = 2, HumNews = 3, HumZep = 4, HumStatic = 5, HumSpeaker = 6, HumCrowd = 7, HumHaul = 8, HumCount = 9;
 
     readonly AudioSource[] cityHums = new AudioSource[HumCount];
     readonly int[] motorCar = { -1, -1 };
@@ -273,7 +266,7 @@ public sealed partial class Fernlicht
     void CityHum(int slot, string id, Vector3 at, float goal, float pitch, float reach, float dt, float pace = 1.2f)
     {
         AudioSource hum = cityHums[slot];
-        goal = Sat(goal * cityHear);
+        goal = Sat(goal * (slot==HumHaul ? 1 : cityHear));
         if (!hum)
         {
             if (goal <= 0)
@@ -303,6 +296,8 @@ public sealed partial class Fernlicht
     void MixCityLife(float dt)
     {
         cityHear = Mathf.MoveTowards(cityHear, InRichTown && state == StatePlaying ? 1 : 0, dt * 3);
+        bool hauling = state==StatePlaying && Tossed && departure>=HaulStart && HaulClock<HaulDuration+4.75f;
+        CityHum(HumHaul,"cityRotor",HeroPoint+Vector3.up*6,hauling ? cfg.haulRotor*effects : 0,.86f,45,dt,2);
         if (cityHear <= 0 && !InRichTown && !cityHums[HumCrowd])
             return;
         foreach (CityVoice voice in cityVoices)
@@ -428,7 +423,7 @@ public sealed partial class Fernlicht
         {
             Vector2 spot = PhotoSpots[i];
             Vector3 at = floor + CitySpot(spot.x + Mathf.Sign(spot.x) * RowShift, spot.y, .262f);
-            if (InView(at.x, at.z, 3))
+            if (InView(at.x, at.z, 3) && CityFade(Dist(at.x-cx,at.z-cz),cfg.advertReach)>0)
                 PicturePiece(
                     PhotoShots[(Whole(clock / Max(.5f, cfg.photoTime)) + i) % 3],
                     Matrix4x4.TRS(at, Quaternion.Euler(0, spot.x < 0 ? 90 : -90, 0), Vector3.one * CityScale)
@@ -459,11 +454,11 @@ public sealed partial class Fernlicht
             {
                 Vector3 lamp = floor + CitySpot(row * s, 9 + 10 * k, 4.9f);
                 float away = Dist(lamp.x - cx, lamp.z - cz);
-                if (away > cfg.lampView || !InView(lamp.x, lamp.z, 2))
+                if (away > cfg.lampView * cfg.lightReach * cfg.cityDrawFactor || !InView(lamp.x, lamp.z, 2))
                     continue;
-                float power = cfg.lampGlow * Sat((cfg.lampView - away) * .1f);
+                float power = cfg.lampGlow * CityFade(away, cfg.lampView * cfg.lightReach);
                 DrawGlow(lamp, cfg.lampSize, power, tint);
-                if (away < 35)
+                if (away < 35 * cfg.cityDrawFactor)
                     for (int e = -1; e <= 1; e += 2)
                         DrawGlow(floor + CitySpot(row * s, 9 + 10 * k + .74f * e, 4.25f), .6f * cfg.lampSize, .8f * power, tint);
             }

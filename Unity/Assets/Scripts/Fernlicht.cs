@@ -199,6 +199,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         bool beforeGround = grounded;
         TickHost(dt);
         TickDragon(dt);
+        TickGarden(dt);
         TickStory(dt);
         TickShield(dt);
         TickWreckSound();
@@ -209,7 +210,7 @@ public sealed partial class Fernlicht : MonoBehaviour
             TickVisit(dt);
         else
             Travel(dt);
-        if(InYard && leftBehind) PalaceFootBounds();
+        if(InYard && leftBehind && !backInYard) PalaceFootBounds();
         TickLava(dt);
         if (!InRealm && !Carried && !Visiting) TryBoard();
         if (OnShell || ejecting)
@@ -238,7 +239,7 @@ public sealed partial class Fernlicht : MonoBehaviour
         }
         if (use && !OnShell && !ejecting)
         {
-            Interact();
+            if (!UseGarden()) Interact();
             Nearby();
         }
         if (state == StatePlaying)
@@ -503,7 +504,6 @@ public sealed partial class Fernlicht : MonoBehaviour
                 "Juniors",
                 "PressLine",
                 "K9Models",
-                "Stunts",
                 "AirFence",
                 "Pierrot",
                 "PlanetModels", // neues Motorrad, Flugplatz, Attraktionen, Polizei, Aufzug

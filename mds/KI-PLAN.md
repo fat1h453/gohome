@@ -2,21 +2,45 @@
 tags:
   - ki-auftrag
   - go-home
-status: 01 bis 08 offen
-stand: 2027-01-01
+status: 01 bis 13 in Arbeit, Unity-Tests bestanden, Abnahme offen
+stand: 2027-01-02
 ziel: Steam Deck, 1280 × 800, 60 Bilder/s, Controller
 ---
 
 # KI-Plan · Go Home
 
-Stand 01.01.2027. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Alle Aufträge der Etappe stehen in diesem Dokument.
+Stand 02.01.2027. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Alle Aufträge der Etappe stehen in diesem Dokument.
+
+## Umsetzungsstand vom 02.01.2027
+
+Die ursprünglichen Aufträge und Abnahmekriterien stehen unten. Die Unity-Prüfungen sind in [[BUGFIXES]] beschrieben, die Regler in [[Debugmenu]]. Die Abnahme auf dem Steam Deck mit Controller und 60 Bildern/s steht für alle Punkte aus.
+
+| Nr. | Im Spiel | Noch zu prüfen oder zu ergänzen |
+|---|---|---|
+| 01 | Zwei Wetterschalter, Stuntbetrieb mit Looping und Kollision entfernt | Rundfahrt und Tonvergleich |
+| 02 | Einblendzone für Stadtmodelle, Licht, Werbung, Verkehr und Zuschauer, auch in einfacher Grafik | Rundfahrt mit Höchsttempo |
+| 03 | Feste Rennschritte, Kurventempo, Überholen, Windschatten, Rempler und fünf einzeln einstellbare Gegner | Balance im selbst gefahrenen Rennen |
+| 04 | Schranke mit Rückstoß, Einfahrt aus drei Winkeln und Rücksprung nach dem Sieg geprüft | Kameraführung am Controller |
+| 05 | Verlängerte Strecke, Wechselkurven, Fernmodell und durchgängige Ausfahrt | Sichtprüfung der gesamten Runde |
+| 06 | Zuschauer, Fahnen, Schilder, Verkäufer, Kameradrohnen, Livebild, vier englische Ansagen, Stadionrufe und Feuerwerk | Tonmischung im laufenden Rennen |
+| 07 | Beide Szenen einzeln überspringbar, Helfer, Kinder, Bürsten, Feuerwehr mit Wasserstrahl, Schaum und Poliertücher | Abstände bei abweichenden Fahrzeuggrößen |
+| 08 | Reaktionen auch für andere Fahrzeugtypen, Rostmuster auf dem Lack getrennt von Schmutz | Dichter Verkehr und historische Speicherstände |
+| 09 | Fester Mittelpunkt, Abstand zur Roboterflugbahn vor dem Landeanflug, Landeort folgt Größe und Position | Sichtprüfung bei extremen Koordinaten |
+| 10 | Wartezeit, Müllhelikopter mit drei Hebemagneten und durchgehendem Rotorgeräusch, Abwurf und freie Steuerung | Lautstärke und Greifer im Spiel |
+| 11 | Aufstehen, Helfer mit seitlichem Abstand, bewegte Decke und Lampe | Alternative Landepositionen |
+| 12 | Vier Bildschirmseiten, Wechsel zur Flugkamera ohne altes Rennbild, Spottreaktion mit Ton | Blickwinkel aus fahrenden Fahrzeugen |
+| 13 | Freie Saatplätze beim Weltaufbau, Sammeln, Pflanzen, drei Wachstumsstufen und Speicherstand | Fußwege in weiteren Welten |
+
+### Ergänzungen aus dem Spieltest
+
+Unter **P → City life → Arena** lässt sich das Grundtempo jedes Gegners separat ändern. Nach dem Sieg führt die Fahrt vom Podest geradeaus zur festen Schranke. Mit Anlauf zurück in die Stadt springen. Unter **P → Motorcycle → Rider Height** gibt es für acht Fahrzustände je einen Höhenregler für Fahrer und Inuit. **Free ride** hält die Geradeausfahrt fest und **Auto** gibt die Steuerung wieder frei. Bedienung und Standardwerte stehen in [[Debugmenu]].
 
 ## Ausführung
 
 - Logik und Abläufe: Sonnet (Sonnet 5.6)
 - Komplexe Konzipierungen (Rennphysik, Arena-Layout, Inszenierungen): an Opus (Opus 5.6) übergeben
 - Modelle und Modellierung: `blender-opus`
-- Reihenfolge: 01 → 02 (Stadt), dann 03 → 04 → 05 → 06 → 07 → 08 (Physik, Sprung, Arena, Show, Sieg, Status).
+- Reihenfolge: 01 → 02 (Stadt), dann 03 → 04 → 05 → 06 → 07 → 08 (Physik, Sprung, Arena, Show, Sieg, Status), danach 09 → 10 → 11 → 12 → 13 (Planet, Abholung, Ideen).
 - Jeder Abschnitt wird einzeln umgesetzt und geprüft.
 
 | Nr. | Auftrag | Nutzerpunkte | Baut auf |
@@ -29,6 +53,11 @@ Stand 01.01.2027. Vor der Umsetzung den Kontext [[CLAUDE]] lesen. Alle Aufträge
 | 06 | Arena-Inszenierung | 9 | 05 |
 | 07 | Siegerehrung und Luxuswäsche | 10 | 06 |
 | 08 | Siegerstatus: Ekstase und Rost | 7, 11 | 07 |
+| 09 | Biomplanet mit festem Standort | Neu 1 | keine |
+| 10 | Rauswurf und Müllhelikopter | Neu 2 | keine |
+| 11 | Schrottplatz-Empfang nach dem Rauswurf | Neu 3 (Idee) | 10 |
+| 12 | Stadtbildschirme zeigen den Rauswurf | Neu 3 (Idee) | 10 |
+| 13 | Fundstücke vom Biomplaneten | Neu 3 (Idee) | 09 |
 
 ## Rahmen
 
@@ -102,3 +131,38 @@ Gilt für jeden Auftrag, der einen dieser Orte berührt: Modelle, Farben, Licht,
 - **Modelle (Opus):** Rost-Stufen für das Bike; Ekstase-Bewegungen der Stadtfahrzeuge.
 - **Regler (Debug-Menü P):** Reaktionsradius, Drehtempo, Dauer und Stärke der Ekstase, Abklingzeit, Lautstärke; Rostanteil je Story-Stufe, Stufe zum Testen wählen.
 - **Abnahme:** Ekstase nur nach dem Sieg, ohne Staus oder versperrte Wege. Rost folgt dem Story-Stand, auch nach dem Laden eines alten Speicherstands. 60 fps bei vielen reagierenden Fahrzeugen (1280 × 800).
+
+## 09 · Biomplanet mit festem Standort
+
+- **Was:** Der Biomplanet hat einen festen Platz im Universum. Er wandert nicht mit und rückt nie neben den Roboter, auch nicht nach Reise, Neustart oder Laden.
+- **Modelle (Opus):** keine
+- **Regler (Debug-Menü P):** Position des Planeten (X, Y, Z), Mindestabstand zum Roboter, sichtbare Größe aus der Ferne.
+- **Abnahme:** Position vor und nach Reise, Neustart und altem Speicherstand identisch; Mindestabstand zum Roboter immer eingehalten. Planet bleibt erreichbar. Weltdaten-Reihenfolge und `Rand`-Aufrufe unverändert. Sichtprüfung bei 1280 × 800, Anflug per Controller.
+
+## 10 · Rauswurf und Müllhelikopter
+
+- **Was:** Nachdem Bike-Char und Inuit abgeworfen wurden, liegen sie X Sekunden da. Dann kommt ein Müllhelikopter, greift beide und wirft sie über dem Schrottplatz ab. Danach ist die Steuerung wieder frei.
+- **Modelle (Opus):** Müllhelikopter mit drehendem Rotor und Greifer; Animationen für Liegen, Hochheben, Baumeln und Aufprall.
+- **Regler (Debug-Menü P):** Wartezeit X (Standard 5 s), Anflug- und Flugtempo, Flughöhe, Abwurfpunkt, Abwurfhöhe, Lautstärke Rotor, Greifer und Aufprall, Szene erneut abspielen.
+- **Abnahme:** Beide werden immer abgeholt und landen begehbar auf dem Schrottplatz, Bike inklusive. Keine Durchdringungen, kein Hängenbleiben, Optionen für Blitzlicht und reduzierte Bewegung wirken. 60 fps bei 1280 × 800, keine neue Pflichteingabe ohne Controller-Belegung.
+
+## 11 · Schrottplatz-Empfang nach dem Rauswurf
+
+- **Was:** Nach dem Aufprall rappeln sich beide langsam auf. Rostige Fahrzeuge heben den Kopf, eines schiebt ihnen wortlos eine Decke und eine flackernde Lampe zu.
+- **Modelle (Opus):** Decke, Flackerlampe, Aufsteh- und Tröstbewegungen.
+- **Regler (Debug-Menü P):** An/aus, Dauer, Zahl der Helfer, Lampenhelligkeit, Lautstärke.
+- **Abnahme:** Läuft nur nach 10, überspringbar per Controller, blockiert keine Wege. 60 fps bei 1280 × 800.
+
+## 12 · Stadtbildschirme zeigen den Rauswurf
+
+- **Was:** Während des Helikopterflugs zeigen Werbetafeln der Stadt das Bild der beiden, Passanten-Fahrzeuge drehen sich spöttisch weg. Rein bildlich, ohne Schrift.
+- **Modelle (Opus):** Kopfschütteln und Wegdrehen der Stadtfahrzeuge.
+- **Regler (Debug-Menü P):** An/aus, Reaktionsradius, Anzeigedauer, Lautstärke Gelächter und Hupen.
+- **Abnahme:** Nur während des Rauswurfs, danach normaler Bildwechsel, keine Staus. 60 fps bei 1280 × 800.
+
+## 13 · Fundstücke vom Biomplaneten
+
+- **Was:** Auf dem Biomplaneten liegen wenige leuchtende Samen. Auf dem Schrottplatz eingepflanzt, wächst daraus dauerhaft etwas Grün als Zeichen der Hoffnung.
+- **Modelle (Opus):** Leuchtsamen, drei Wachstumsstufen, Pflanzstelle aus Altreifen.
+- **Regler (Debug-Menü P):** Zahl der Samen, Wachstumszeit, Leuchtstärke, Lautstärke.
+- **Abnahme:** Aufheben und Pflanzen mit vorhandener Aktionstaste des Controllers. Pflanzstand bleibt nach Speichern am Terminal, alte Speicherstände laden. 60 fps bei 1280 × 800.

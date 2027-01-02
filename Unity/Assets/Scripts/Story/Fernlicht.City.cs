@@ -137,12 +137,6 @@ public sealed partial class Fernlicht
         }
         if(PoliceThere)
             for(int j=0;j<DogCount;j++) VehicleContact(ref a,ref c,spot.y/scale,round,dogs[j].at,dogs[j].turn,"policeCar",.86f*Min(cfg.vehicleScale,CityScale));
-        if(StuntCount>0)
-        {
-            PushOut(ref a,ref c,23,130,1.85f+round,5.45f+round);
-            for(int j=0;j<StuntCount-1;j++)
-                VehicleContact(ref a,ref c,spot.y/scale,round,starsOnWheels[j].at,starsOnWheels[j].yaw,"bikeBody",StuntSize);
-        }
         FeastContacts(ref a,ref c,spot.y/scale,round);
         JuniorContacts(ref a,ref c,spot.y/scale,round);
         RecoveryContact(ref a,ref c,spot.y/scale,round);
@@ -153,7 +147,7 @@ public sealed partial class Fernlicht
         if (c < 6)
             a = Mathf.Clamp(a, -7.6f + round, 7.6f - round);
         else
-            CityBounds(ref a, ref c, round);
+            CityBounds(ref a, ref c, round, spot.y / scale);
         // Die Sperre schiebt nie nach vorn, sie lässt nur nicht mehr zurück
         float back = PoliceThere ? Mathf.Clamp(BikeInCity.y - .02f, -14, BlockLine) : -14;
         c = Mathf.Clamp(c, back, AirBack - 1);
@@ -201,6 +195,7 @@ public sealed partial class Fernlicht
         Vector3 stood = bikeAt;
         if (raceCeremony>=0) { TickAwards(dt); return; }
         if (departure>=0) { TickDeparture(dt); return; }
+        if (backInYard) { TickGardenLamp(dt); return; }
         if (leftBehind) { TickShoot(dt); TickErrands(dt); TickCityLife(dt); return; }
         if (Staged) { jump = false; TickRace(dt); return; }
         BikeJump();
@@ -228,7 +223,7 @@ public sealed partial class Fernlicht
         else
         {
             bool held = BikeBusy;
-            float limit=onDeck?Min(cfg.cityPace,Max(1,cfg.partyPace)):cfg.cityPace;
+            float limit=raceState == Heat.Racing ? cfg.raceBike * cfg.raceScale : onDeck?Min(cfg.cityPace,Max(1,cfg.partyPace)):cfg.cityPace;
             if(onDeck) bikeSpeed=Mathf.Clamp(bikeSpeed,-limit,limit);
             BikeRoll(held ? 0 : BikeGasInput(), held ? 0 : BikeBrakeInput(), held ? 0 : rudder, !held && BikeSlides, limit, 99, bikeTurn, 0, dt);
             if(onDeck) bikeSpeed=Mathf.Clamp(bikeSpeed,-limit,limit);
@@ -292,7 +287,7 @@ public sealed partial class Fernlicht
     void CityCar(string model, Vector3 floor, float a, float c, float high, float turn, int seed, int car = -1)
     {
         Vector3 at = floor + CitySpot(a, c, high);
-        if (!meshes.ContainsKey(model))
+        if (!meshes.ContainsKey(model) || CityFade(Dist(at.x-cx, at.z-cz), cfg.trafficReach) <= 0)
             return;
         Vector3 bike_ = floor + bikeAt + Vector3.up;
         Vector3 look = at + Quaternion.Euler(0, turn, 0) * new Vector3(0, 1, 12);
@@ -302,22 +297,27 @@ public sealed partial class Fernlicht
             for (int i = 0; i < MirrorSpots.Length; i++) // im Vorbeifahren ein Blick in den Spiegel
                 if ((MirrorWorld(i, floor) - at).sqrMagnitude < 200)
                     look = MirrorWorld(i, floor) + Vector3.up * (1.2f * CityScale);
+        vehicleReach = cfg.trafficReach;
         Matrix4x4 body = DrawLiveCar(model, at, turn, 1, seed, look);
+        vehicleReach = 0;
         if (car < 0)
             return;
-        DrawExhaust(car, body, model);
+        if (CityFade(Dist(at.x-cx, at.z-cz), cfg.fumesReach) > 0) DrawExhaust(car, body, model);
         DrawRoofRadio(car, body, model);
     }
+
+    float CityFade(float distance, float range) =>
+        Smooth01(Sat((range * cfg.cityDrawFactor - distance) / Max(1, cfg.cityBlend)));
 
     void DrawCity(Vector3 floor, float eye)
     {
         float away = CityZ - eye;
-        if (away >= cfg.cityView)
+        if (away >= cfg.cityView * cfg.cityDrawFactor)
             return;
         Vector3 gate = floor + CitySpot(0, 0);
         // Boden unter der Stadt, sonst schwebte sie über dem Rand des Platzes
         // Nah liegt der Boden mit dem Loch für die Tiefgarage darunter
-        if (away > cfg.carDetail * 2)
+        if (away > cfg.carDetail * 2 * cfg.cityDrawFactor)
             for (int i = 0; i < 3; i++)
                 ExtraPiece("motorLand", gate + new Vector3(0, -.7f, (25 + 75 * i) * CityScale), Quaternion.identity, Vector3.one);
         else
@@ -327,9 +327,9 @@ public sealed partial class Fernlicht
             DrawBarrier(floor);
             return;
         }
-        DrawCityShell(gate, away > cfg.carDetail * 2);
+        DrawCityShell(gate, away > cfg.carDetail * 2 * cfg.cityDrawFactor);
         DrawCityAir(floor);
-        if (away > cfg.carDetail * 2)
+        if (away > cfg.carDetail * 2 * cfg.cityDrawFactor)
             return;
         DrawCityLook(floor);
         DrawHub(floor);
@@ -338,7 +338,6 @@ public sealed partial class Fernlicht
         DrawCityFuel(floor);
         DrawFeast(floor);
         DrawDogs(floor);
-        DrawStunts(floor);
         DrawCityShop(floor);
         DrawCitySpa(floor);
         DrawCityPark(floor);

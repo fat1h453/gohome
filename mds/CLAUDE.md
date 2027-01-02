@@ -2,9 +2,11 @@
 
 Gilt für jede Spielanforderung, aus [[KI-PLAN]] oder direkt aus dem Chat. Alle Auftragsanforderungen stehen direkt in `mds/KI-PLAN.md`; jede neue Etappe ersetzt den alten Inhalt. Pro Punkt nur den relevanten Abschnitt lesen (Überschrift per `Grep`, dann `offset`/`limit`). `mds/` ist zugleich Obsidian-Vault; Pfade beziehen sich auf den Ordner darüber. Beim KI-Plan: Quellstand prüfen, nur Neues oder Geändertes umsetzen. Frühere Funktionen bleiben, sofern ihre Entfernung nicht verlangt ist.
 
-## Bearbeitungsstand (01.01.2027)
+## Bearbeitungsstand (02.01.2027)
 
-Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[KI-PLAN]] gilt für die neue Etappe (01 bis 09 spielbar, siehe [[BUGFIXES]]). Alte Pläne unter Lokal-vor-KD, Berichte im Projektstamm. FernHolo.Party und FernHolo.ArenaCheck sind im gemeinsamen Stand bestanden. Aktuelle Vorgabe für die Spielwelt sind Bilder und Umgebung statt Text. Keine kantigen Ersatzmodelle. Sichtprüfung und Steam-Deck-Abnahme bleiben offen.
+KI-Plan vom 02.01.2027 mit Rücksprung nach dem Sieg, fünf Gegnergeschwindigkeiten und Sitzhöhen für Fahrer und Inuit ergänzt. Prüfstand und offene Abnahme je Abschnitt unter [[KI-PLAN]] und [[BUGFIXES]].
+
+Branch `KD-KI-Entwickler`. Lokaler Stand und GitHub 94cc6df zusammengeführt. [[KI-PLAN]] enthält die Aufträge 01 bis 13. Alte Pläne unter Lokal-vor-KD, Berichte im Projektstamm. FernHolo.Party und FernHolo.ArenaCheck sind im gemeinsamen Stand bestanden. Aktuelle Vorgabe für die Spielwelt sind Bilder und Umgebung statt Text. Keine kantigen Ersatzmodelle. Sichtprüfung und Steam-Deck-Abnahme bleiben offen.
 
 
 

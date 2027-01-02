@@ -40,6 +40,7 @@ public sealed partial class Fernlicht
         if (seated >= 1)
             bodyFace = face; // kein Nachlauf gegen die Sitzbank
         TurnFigure(a, h, c);
+        if (InYard && Tossed) HaulPose(new Vector3(a,h,c));
         float hip = h + SolveLegs(h);
         if (Mounted)
         {
@@ -273,6 +274,7 @@ public sealed partial class Fernlicht
             figureMoved = true;
             figureTurn = Matrix4x4.Translate(pivot) * Matrix4x4.Rotate(Quaternion.Slerp(Quaternion.identity, BikeTilt, friendHold)) * Matrix4x4.Translate(-pivot);
         }
+        if (friendFree && Tossed) HaulPose(friendAt);
         Root(a, hip, c, face, 0, -lean, 1);
         DrawInuitLegs();
         float ache = BellyAche(),
@@ -406,8 +408,7 @@ public sealed partial class Fernlicht
             if (s == 1 && !inPodNpc && !friendFree && (!inuitRides || RescueBlend <= 0) && (hostSeat <= .5f || inuitRides)) // im Iglu lehnt sie an der Wand
                 DrawInuitWeapon(joint, arm + elbow, side, aiming);
         }
-        if (rides)
-            figureMoved = false;
+        if (rides || friendFree && Tossed) figureMoved = false;
     }
 
     /// <summary>Waffe in der rechten Hand des Inuit samt Mündungsfeuer.</summary>

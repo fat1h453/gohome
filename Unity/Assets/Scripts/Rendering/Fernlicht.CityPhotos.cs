@@ -15,7 +15,27 @@ public sealed partial class Fernlicht
     }
     readonly CityLens[] glass = new CityLens[7];
     readonly CityLens shutter = new CityLens();
-    readonly CityLens[] exposures = new CityLens[8];
+    readonly CityLens[] exposures = new CityLens[9];
+    readonly CityLens liveFeed = new CityLens();
+    bool showingHaul;
+    bool RaceFeed => cfg.arenaVideo>.5f && raceState==Heat.Racing;
+
+    void PrepareLiveFeed()
+    {
+        if (!Broadcasting && !RaceFeed) return;
+        float now=Time.unscaledTime;
+        int width=liteGraphics ? 192 : 384;
+        if (liveFeed.image && liveFeed.image.width==width && showingHaul==Broadcasting && now<liveFeed.next) return;
+        showingHaul=Broadcasting;
+        liveFeed.next=now+1/Max(1,cfg.arenaRefresh);
+        Vector3 focus = Broadcasting ? HeroPoint+new Vector3(1.35f,3.8f,0) : CarFloor+bikeAt+Vector3.up;
+        float side = mild || Mathf.Repeat(clock/cfg.arenaCut,2)<1 ? 1 : -1;
+        Vector3 offset = Broadcasting ? new Vector3(5,1,10) :
+            Quaternion.Euler(0,bikeTurn,0)*new Vector3(side*3,3,-6);
+        Camera eye = OpenEye(liveFeed,width,focus+offset,-offset);
+        eye.fieldOfView=52;
+        eye.farClipPlane=65;
+    }
     int exposureCount;
     Texture2D dirtyPrint, cleanPrint;
     Material printMat;
@@ -212,6 +232,7 @@ public sealed partial class Fernlicht
         ClearPrints();
         ReleaseReflections();
         ReleaseEye(shutter);
+        ReleaseEye(liveFeed);
         portraitDraw?.Release();
         portraitDraw=null;
         foreach (var lens in studio) ReleaseEye(lens);
@@ -410,6 +431,7 @@ public sealed partial class Fernlicht
         int hitMirror=-1;
         Vector3 hitAt=Vector3.zero;
         PrepareCameraBotPortrait();
+        PrepareLiveFeed();
         bool compare=showClock>=0;
         float now=Time.unscaledTime;
         int chosen=-1;
@@ -677,12 +699,13 @@ public sealed partial class Fernlicht
                 ExtraPiece("clubCam",podium+Vector3.up*(width*.22f+.27f+up*up*13),Quaternion.Euler(0,90,0),Vector3.one*(1-Smooth01(up)));
             }
         }
-        if (!Posted) return;
+        if (!Posted && !Broadcasting) return;
         for (int i=0;i<Whole(cfg.adCount);i++)
         {
             Vector2 site=AdSite(i);
             Vector3 p=floor+CitySpot(site.x,site.y,cfg.adHeight);
-            if ((p-viewCamera.transform.position).sqrMagnitude>4900) continue;
+            float fade = CityFade((p-viewCamera.transform.position).magnitude, cfg.advertReach);
+            if (fade <= 0) continue;
             float side=cfg.adWidth*CityScale;
             ExtraPiece("clubPlinth",floor+CitySpot(site.x,site.y),Quaternion.identity,
                 new Vector3(1.65f,cfg.adHeight,1.65f)*CityScale);
@@ -690,7 +713,9 @@ public sealed partial class Fernlicht
             {
                 Quaternion turn=Quaternion.Euler(0,face*90,0);
                 Vector3 panel=p+turn*Vector3.back*(side*.54f);
-                PhotoPair(panel,turn,side,-1,cfg.adLight);
+                if (Broadcasting)
+                    PrintQuad(liveFeed.image,panel,turn,side,side*.78f,cfg.adLight*fade);
+                else PhotoPair(panel,turn,side,-1,cfg.adLight * fade);
             }
         }
     }

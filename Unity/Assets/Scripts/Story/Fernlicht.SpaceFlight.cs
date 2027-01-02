@@ -21,7 +21,8 @@ public sealed partial class Fernlicht
 
     const float CloudHold = .15f, // so lange ist das Bild vor und nach der Wolkenmitte ganz weiß
         CloudFade = .42f;
-    static readonly Vector3 LandShift = new Vector3(10, 600, -560); // Absturzwelt in den Koordinaten des Bahnhofs
+    Vector3 LandShift => BiomeCenter - portAt - new Vector3(-7,-BiomeRadius,9);
+    Vector3 plannedLanding;
 
     /// <summary>Ab hier fliegt das Wrack statt des heilen Flugzeugs. Der Feuerball des Treffers ist dann am größten und verdeckt den Wechsel.</summary>
     float PlaneBreaks => FlightDoom + .14f;
@@ -132,8 +133,9 @@ public sealed partial class Fernlicht
     void PlanFlight()
     {
         float key = BotDocked * 1.7f + FlightSpace * 3.1f + FlightFight * 5.3f + FlightDoom * 7.9f + FlightDive * 11.3f + BotGone * 13.7f + cfg.botPace * 17.9f + FlightSalute * 19.3f + FlightBeam * 23.9f + FlightBlown * 29.3f + (mild ? 1e4f : 0);
-        if (key == trackKey)
+        if (key == trackKey && plannedLanding == LandShift)
             return;
+        plannedLanding = LandShift;
         trackKey = key;
         const float back = 3.141593f; // Flugrichtung -z
         float roll = FlightRolls,

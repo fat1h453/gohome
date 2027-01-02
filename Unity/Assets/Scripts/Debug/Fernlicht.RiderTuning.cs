@@ -68,7 +68,8 @@ public sealed partial class Fernlicht
         HoldPush = 4,
         HoldIdle = 5,
         HoldBrake = 6,
-        HoldJump = 7;
+        HoldJump = 7,
+        HoldRide = 8;
 
     float riderHeight, // nachgeführte Sitzhöhe des Zustands (m)
         friendHeight,
@@ -110,21 +111,10 @@ public sealed partial class Fernlicht
         yield return Cfg(page, nameof(Tuning.pushToes), "Push: toes at the ends of a step", "°", 0, 80);
 
         yield return Cfg(heights, nameof(Tuning.rideStateTime), "Change between states takes", "s", .05f, 1.5f);
-        (string state, string me, string mate)[] rows =
+        foreach (var (state, _, me, mate) in RiderRows)
         {
-            ("Free ride", nameof(Tuning.highRide), nameof(Tuning.mateRide)),
-            ("Sit", nameof(Tuning.highSit), nameof(Tuning.mateSit)),
-            ("Idle", nameof(Tuning.highIdle), nameof(Tuning.mateIdle)),
-            ("Lean left", nameof(Tuning.highLeft), nameof(Tuning.mateLeft)),
-            ("Lean right", nameof(Tuning.highRight), nameof(Tuning.mateRight)),
-            ("Push", nameof(Tuning.highPush), nameof(Tuning.matePush)),
-            ("Brake", nameof(Tuning.highBrake), nameof(Tuning.mateBrake)),
-            ("Jump", nameof(Tuning.highAir), nameof(Tuning.mateAir)),
-        };
-        foreach (var (state, me, mate) in rows)
-        {
-            yield return Cfg(heights, me, state + ": character height", "m", -.3f, .3f);
-            yield return Cfg(heights, mate, state + ": Inuit height", "m", -.3f, .3f);
+            yield return Cfg(heights, me, state + ": rider seat", "m", -.3f, .3f);
+            yield return Cfg(heights, mate, state + ": Inuit seat", "m", -.3f, .3f);
         }
         yield return Cfg(heights, nameof(Tuning.ridePushDrop), "Hip drops while pushing", "m", 0, .45f);
         yield return Cfg(heights, nameof(Tuning.rideHaltDrop), "Hip drops at a standstill", "m", 0, .45f);
@@ -163,23 +153,42 @@ public sealed partial class Fernlicht
         holdNose,
         holdRise;
 
+    static readonly (string state, int hold, string me, string mate)[] RiderRows =
+    {
+        ("Free ride", HoldRide, nameof(Tuning.highRide), nameof(Tuning.mateRide)),
+        ("Sit", HoldSit, nameof(Tuning.highSit), nameof(Tuning.mateSit)),
+        ("Idle", HoldIdle, nameof(Tuning.highIdle), nameof(Tuning.mateIdle)),
+        ("Lean left", HoldLeft, nameof(Tuning.highLeft), nameof(Tuning.mateLeft)),
+        ("Lean right", HoldRight, nameof(Tuning.highRight), nameof(Tuning.mateRight)),
+        ("Push", HoldPush, nameof(Tuning.highPush), nameof(Tuning.matePush)),
+        ("Brake", HoldBrake, nameof(Tuning.highBrake), nameof(Tuning.mateBrake)),
+        ("Jump", HoldJump, nameof(Tuning.highAir), nameof(Tuning.mateAir)),
+    };
+
+    (Tool rider, Tool inuit) SelectedSeatTools()
+    {
+        foreach (var row in RiderRows)
+        {
+            if (row.hold != rideHold) continue;
+            string riderKey = "solstice.cfg."+row.me, inuitKey = "solstice.cfg."+row.mate;
+            return (System.Array.Find(Tools(), t => t.key == riderKey),
+                System.Array.Find(Tools(), t => t.key == inuitKey));
+        }
+        return (null,null);
+    }
+
     void DrawRiderTools()
     {
-        ToolNote("Sit on the motorbike, then hold a pose and close the menu to look at it.");
-        (string name, int hold)[] poses =
+        ToolNote("Choose a pose to adjust both seats. Auto returns to normal riding.");
+        if (GridButton(0,"Auto",rideHold==0)) rideHold=0;
+        for (int i=0;i<RiderRows.Length;i++)
         {
-            ("Free", 0),
-            ("Sit", HoldSit),
-            ("Idle", HoldIdle),
-            ("Lean left", HoldLeft),
-            ("Lean right", HoldRight),
-            ("Push", HoldPush),
-            ("Brake", HoldBrake),
-            ("Jump", HoldJump),
-        };
-        for (int i = 0; i < poses.Length; i++)
-            if (GridButton(i, poses[i].name, rideHold == poses[i].hold))
-                rideHold = poses[i].hold;
-        EndGrid(poses.Length);
+            var row=RiderRows[i];
+            if (GridButton(i+1,row.state,rideHold==row.hold)) rideHold=row.hold;
+        }
+        string other = ToolPages[toolPage]=="Rider Pose" ? "Rider Height" : "Rider Pose";
+        if (GridButton(RiderRows.Length+1,other,false))
+            OpenToolPage(System.Array.IndexOf(ToolPages,other));
+        EndGrid(RiderRows.Length+2);
     }
 }

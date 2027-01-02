@@ -85,8 +85,8 @@ public sealed partial class Fernlicht
         const float asphaltHalf=4.25f; // danach beginnt das goldene Bordband
         if (x0>=HubHalf && p.x>=BowlX+44 && p.x<=44+RowShift && z0<=asphaltHalf) return true;
         if (p.y>HubC+HubEnd && p.y<=(p.x<0 ? 244 : 184) && Abs(x0-SideRoad)<=asphaltHalf) return true;
-        float radius=(p-Bowl).sqrMagnitude;
-        return radius>=23*23 && radius<=44*44;
+        float radius=TrackLocal(p).sqrMagnitude;
+        return radius>=Sq(TrackInner) && radius<=44*44;
     }
 
     /// <summary>Höhe der Fahrbahn über dem Stadtboden (Stadtmaß), am Rand abgeschrägt.</summary>
@@ -170,11 +170,11 @@ public sealed partial class Fernlicht
     }
 
     /// <summary>Hält einen Punkt in der Stadt: zwischen den Häusern, auf der Arenastraße und in der Nische gegenüber.</summary>
-    void CityBounds(ref float a, ref float c, float round)
+    void CityBounds(ref float a, ref float c, float round, float height)
     {
-        if (a < BowlX + 49 && (raceGate >= .95f || Abs(c-HubC)<6))
+        if (a < BowlX + 49 && (a < BowlX + 44 || Abs(c-HubC)<6))
         {
-            RaceBounds(ref a,ref c,round);
+            RaceBounds(ref a,ref c,round,height);
             return;
         }
         float s = RowShift,
@@ -266,7 +266,7 @@ public sealed partial class Fernlicht
     // Die Mauerkante der Zeilen beginnt 7,8 m ab der Straßenmitte.
     void DrawArenaFrontages(Vector3 floor)
     {
-        if (BikeInCity.x > -12) return;
+        if (CityFade((BikeInCity - new Vector2(-70-RowShift, HubC)).magnitude * CityScale, cfg.cityView) <= 0) return;
         float x0=-70-RowShift;
         for(int side=-1;side<=1;side+=2)
         {
@@ -313,10 +313,10 @@ public sealed partial class Fernlicht
         {
             Vector3 at = floor + CitySpot(lamp.x, lamp.y);
             float away = Dist(at.x - cx, at.z - cz);
-            if (!InView(at.x, at.z, 4))
+            if (!InView(at.x, at.z, 4) || CityFade(away, cfg.postReach) <= 0)
                 continue;
             CityPiece("cityLamp", floor, lamp.x, lamp.y, 0, lamp.z);
-            float power = cfg.hubLampGlow * Sat((cfg.lampView - away) * .1f);
+            float power = cfg.hubLampGlow * CityFade(away, cfg.lampView * cfg.lightReach);
             if (power > 0)
                 DrawGlow(CityPose(floor, lamp.x, lamp.y, 0, lamp.z).MultiplyPoint3x4(new Vector3(1.4f, 4.6f, 0)), cfg.hubLampSize, power, tint);
         }
@@ -331,27 +331,31 @@ public sealed partial class Fernlicht
     void DrawSignposts(Vector3 floor)
     {
         var gold = new Color(1, .85f, .5f);
-        CityPiece("hubGantry", floor, 0, 76, 0, 180);
-        Matrix4x4 gantry = CityPose(floor, 0, 76, 0, 180);
-        for (int i = 0; i < 4; i++)
+        Vector3 sign = floor+CitySpot(0,76);
+        if (CityFade(Dist(sign.x-cx,sign.z-cz),cfg.boardReach)>0)
         {
-            var board = new Vector3(6.9f - 4.6f * i, 6.6f, .18f);
-            string text = i switch
+            CityPiece("hubGantry", floor, 0, 76, 0, 180);
+            Matrix4x4 gantry = CityPose(floor, 0, 76, 0, 180);
+            for (int i = 0; i < 4; i++)
             {
-                0 => SignWay("sign.arena", "< "),
-                1 => SignWay("sign.airport", "< "),
-                2 => SignWay("sign.palace", "^ "),
-                _ => SignWay("sign.lift", "", " >"),
-            };
-            SignText(text, gantry * Matrix4x4.Translate(board), 3.9f, .68f, cfg.signTextSize); // gleich große Schrift auf allen Tafeln
-            if (cfg.signHalo > 0)
-                DrawGlow(gantry.MultiplyPoint3x4(board + new Vector3(0, 0, .3f)), 3.4f, cfg.signHalo * .6f, gold);
+                var board = new Vector3(6.9f - 4.6f * i, 6.6f, .18f);
+                string text = i switch
+                {
+                    0 => SignWay("sign.arena", "< "),
+                    1 => SignWay("sign.airport", "< "),
+                    2 => SignWay("sign.palace", "^ "),
+                    _ => SignWay("sign.lift", "", " >"),
+                };
+                SignText(text, gantry * Matrix4x4.Translate(board), 3.9f, .68f, cfg.signTextSize); // gleich große Schrift auf allen Tafeln
+                if (cfg.signHalo > 0)
+                    DrawGlow(gantry.MultiplyPoint3x4(board + new Vector3(0, 0, .3f)), 3.4f, cfg.signHalo * .6f, gold);
+            }
         }
         for (int i = 0; i < HubPosts.Length; i++)
         {
             Vector3 post = HubPosts[i];
             Vector3 at = floor + CitySpot(post.x, post.y);
-            if (!InView(at.x, at.z, 3))
+            if (!InView(at.x, at.z, 3) || CityFade(Dist(at.x-cx,at.z-cz), cfg.boardReach) <= 0)
                 continue;
             CityPiece("hubSign", floor, post.x, post.y, 0, post.z);
             SignText(SignWay(HubPostTexts[i], "^ "), CityPose(floor, post.x, post.y, 2.7f, post.z) * Matrix4x4.Translate(new Vector3(0, 0, .12f)), 2.5f, .62f, cfg.signTextSize);

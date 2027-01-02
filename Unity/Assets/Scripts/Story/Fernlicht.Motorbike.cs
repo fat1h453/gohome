@@ -91,6 +91,8 @@ public sealed partial class Fernlicht
     {
         bikeGas = bikeSteerNow = bikeLean = bikeLeanSpeed = bikeDip = bikeDipSpeed = bikeSag = bikeSagSpeed = 0;
         bikeSlip = bikeSpin = bikeRise = bikePitchSpeed = bikeWobble = bikeRumble = bikeSmokeWait = bikeSquealNext = 0;
+        manualJump = false;
+        lateJump = 0;
         bikeAir = bikeScraping = false;
         CalmRide();
     }
@@ -573,6 +575,8 @@ public sealed partial class Fernlicht
         float wide = Max(2, cfg.highwayWide);
         if (bikeAir)
         {
+            if (lateJump > 0) BikeJump();
+            lateJump = Max(0,lateJump-dt);
             Vector3 airStart = bikeAt;
             if (BikeFly(BikeGasInput(), BikeBrakeInput(), rudder, wide, dt))
                 BikeTouchDown();
@@ -605,6 +609,7 @@ public sealed partial class Fernlicht
             // Über die Kante: Der Boden fällt schneller weg als das Motorrad
             bikeAt.y = before.y;
             BikeTakeOff(slope);
+            lateJump = cfg.jumpGrace;
             return;
         }
         bikeAt.y = ground;
@@ -697,10 +702,10 @@ public sealed partial class Fernlicht
             for (int j=1;j<=24;j++)
             {
                 Vector3 test=(pivot+arm*(j/24f)-floor-CitySpot(0,0))/CityScale;
-                if (test.x < BowlX+49 && raceGate>.95f)
+                if (test.x < BowlX+49)
                 {
-                    Vector2 radial=new Vector2(test.x-BowlX,test.z-HubC);
-                    if (radial.magnitude<23.2f || radial.magnitude>43.8f && (radial.x<40 || Abs(radial.y)>5))
+                    Vector2 radial=TrackLocal(new Vector2(test.x,test.z));
+                    if (Abs(test.x-BowlX-46)<.7f && Abs(radial.y)<5 && test.y<cfg.gateHeight+.2f || radial.magnitude<TrackInner+.2f || radial.magnitude>43.8f && (radial.x<40 || Abs(radial.y)>5))
                     { room=Max(.16f,(j-1)/24f); break; }
                 }
                 foreach (Vector4 box in CitySolids)
@@ -734,6 +739,7 @@ public sealed partial class Fernlicht
     {
         if (!YardWorld)
             return;
+        DrawHaul();
         wetActor = LocalShower && cfg.bikeRain>.5f;
         drawingOwnBike=photoPending;
         DrawPlanetBike(

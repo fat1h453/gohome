@@ -38,7 +38,7 @@ public sealed partial class Fernlicht
             "junkCar" or "towCar" or "beatCar" => new LiveBody(.55f, .76f, 1.78f, 1),
             "junkVan" or "beatVan" => new LiveBody(.6f, .97f, 2.03f, 1.05f),
             "littleCar" or "beatLittle" => new LiveBody(.55f, .74f, 1.92f, .95f),
-            "bigRig" => new LiveBody(.76f, 1.24f, 3.02f, 1.25f),
+            "bigRig" or "fireTender" => new LiveBody(.76f, 1.24f, 3.02f, 1.25f),
             "motorBike" => new LiveBody(0, 1.02f, .72f, .95f),
             "rideToy" => new LiveBody(.109f, .27f, .42f, .3f),
             "junkPlane" => new LiveBody(0, 1.02f, 1.98f, 1.6f),
@@ -53,7 +53,7 @@ public sealed partial class Fernlicht
             "helicopter" => new LiveBody(.42f, 1.06f, 1.62f, .95f),
             "jetPlane" => new LiveBody(0, 1.02f, 2.36f, 1.45f),
             "policeHeli" => new LiveBody(.42f, 1.06f, 1.62f, .95f),
-            "newsHeli" => new LiveBody(.46f, 1.02f, 1.78f, .95f),
+            "newsHeli" or "scrapChopper" => new LiveBody(.46f, 1.02f, 1.78f, .95f),
             "ladyBelle" => new LiveBody(.58f, .66f, 2.05f, .9f),
             "ladyMini" => new LiveBody(.54f, .78f, 1.62f, 1),
             "kidBug" => new LiveBody(.29f, .52f, .93f, .74f),
@@ -98,7 +98,7 @@ public sealed partial class Fernlicht
     {
         if (size <= 0)
             size = cfg.vehicleScale;
-        AdmireBike(model,at,ref look,ref hop,seed);
+        AdmireBike(at,ref turn,ref look,ref hop,seed);
         RoadMotion motion=CarMotion(model,seed,at,turn,size,flat);
         roll+=motion.bank;
         // Bedrückte Wagen atmen schwer und langsam, ab und zu sinken sie mit einem Seufzer ein
@@ -269,7 +269,7 @@ public sealed partial class Fernlicht
         }
         ParkVehicles();
         if (YardWorld) DrawMill(floor);
-        if (InYard && bike == Bike.City)
+        if (InYard && bike == Bike.City && !backInYard && !ReturningNearYard)
         {
             DrawBike(floor); // der Platz liegt weit hinter der Stadt
             return;

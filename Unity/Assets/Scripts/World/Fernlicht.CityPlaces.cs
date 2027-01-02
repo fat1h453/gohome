@@ -284,7 +284,7 @@ public sealed partial class Fernlicht
         float away = Dist(mid.x - cx, mid.z - cz);
         for (int s = -1; s <= 1; s += 2)
             CityCar(MixedCar(40 + s), floor, spot.x + 3.2f * s, spot.y, .05f + .04f * Sin(clock * 1.4f + s), s > 0 ? 0 : 180, 211 + s);
-        if (away > 110 || !InView(mid.x, mid.z, 9))
+        if (away > cfg.effectReach * cfg.cityDrawFactor || !InView(mid.x, mid.z, 9))
             return;
         float thick = Mathf.Clamp(cfg.wellThick, .3f, 3),
             beat = clock * 2.2f / Sqrt(thick), // zäh schwingt langsam

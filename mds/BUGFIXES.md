@@ -9,6 +9,18 @@ beschreibung: Prüfungen und offene Fehler
 
 [[CLAUDE|Kontext]] · [[ENTWICKLER|Testumgebung]] · [[POTENZIELLE-PROBLEME|Risiken]]
 
+## KI-Plan vom 02.01.2027
+
+- Unity 6000.3.10f1 unter Windows, Bildgröße 1280 × 800. FernHolo.ArenaCheck mit 132 Einzelprüfungen und FernHolo.MirrorCheck mit sechs Einzelprüfungen bestanden. Protokolle unter `Unity/Logs/FernHolo.ArenaCheck.log` und `Unity/Logs/FernHolo.MirrorCheck.log`.
+- Geprüft wurden unter anderem die vier Wetterkombinationen, der Sprung aus der Fahrt, Rückstoß, Start, Streckenkoordinaten, Sieg, Niederlage, Wiederholung, Abholung, Laufen nach der Landung, Sammeln, Pflanzen und Laden nach dem Speichern an der Lampe. Der Siegtest setzt das Bike schrittweise auf die Ideallinie. Die Gegner fahren selbstständig. Der Spiegeltest prüft den Rostanteil, die Wäsche, Augenfarbe, Spiegelblick und Fotos.
+- Die Ausfahrt war durch den unterschiedlich skalierten Rand der Rennstrecke und der Zufahrt blockiert. Die Zufahrt beginnt jetzt vor dem Kollisionsrand. Im Test fährt das Bike nach der Ehrung vom Podest über die Schranke zurück auf die Stadtstraße. Geprüft sind auch die Einfahrt bei −97°, −90° und −83°, fünf getrennte Gegnerwerte und das maximale gemeinsame Tempo.
+- Alle acht Sitzhöhenpaare wurden mit unterschiedlichen Fahrer- und Inuitwerten geprüft. FernHolo.Heights hat fünf weitere Prüfungen bestanden, darunter das Abstützen und die Übergänge beim Anfahren, Schieben und Anhalten. Der größte gemessene Bewegung der Hüfte zwischen den festgehaltenen Posen betrug 0,6 cm pro Bild.
+- Das Rennbild konnte beim Kamerawechsel auf den Werbetafeln stehen bleiben. Die Rückflugkamera aktualisiert das Bild beim Wechsel sofort. Aufnahmen aller vier Seiten liegen unter `broadcast_0.png` bis `broadcast_3.png`. Weitere Bilder zeigen die einfache Grafik, die Fernansicht, die Feuerwehr, den Müllhelikopter und die Begrüßung.
+- Die fünf Samen wurden in Welt 1, 17, 321, 8001 und 42 auf trockenem, freiem Boden geprüft. Der Test setzt die Figur jeweils direkt an die Fundstelle. Die Platzsuche läuft einmal beim Weltaufbau ohne zusätzliche Zufallsaufrufe.
+- FernGear.CheckCapsuleAlone meldete 457 erfolgreiche Prüfungen und 0 Fehler. Der erste Batchlauf ohne `-quit` blieb danach offen und wurde vom Zeitlimit beendet. Der Wiederholungslauf mit `-quit` bestand alle 457 Prüfungen und endete mit Rückgabecode 0. Der Windows-Build unter `Game-Build/Fernlicht.exe` wurde erfolgreich aktualisiert. Die Schutzdistanz des Biomplaneten bezieht sich auf den Flug bis zum Landeanflug.
+- Die Aufnahmen liegen lokal unter `Unity/Logs/PlanShots`. Beim ersten Lauf ohne Grafikgerät stürzte der Editor beim Rendern ab. Die bestandenen Tests liefen mit Grafikgerät. Für FernHolo immer den Grafikmodus verwenden.
+- Offen bleiben insbesondere ein manueller Altspielstandvergleich, Spieltests mit Controller, Tonabnahme und Leistungsprüfung auf dem Steam Deck. Einzelheiten unter [[KI-PLAN]].
+
 ## 05 · Windows-Abnahme am 01.01.2027
 
 **Bestanden im normal gestarteten Windows-Testplayer.** Unity 6000.3.10f1, Windows 11, Direct3D 12, RTX 5080, Desktop 3840 × 2160. Der separate Build mit `FernBuild.Shot` und eigenem Profil lief auf einem separaten Windows-Desktop. Der Test ruft die Menüfunktionen `SwitchFullscreen` und `TakeResolution` direkt auf. Das ausgelieferte Spiel und dessen Einstellungen blieben unverändert. Kein Eingabetest der Menüknöpfe.

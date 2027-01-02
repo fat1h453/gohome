@@ -153,7 +153,7 @@ public sealed partial class Fernlicht
         if (id==23)
         {
             // Start beyond the police line, as on a normal return to the city.
-            champion = leftBehind = girlMet = bikeWashed = bikeJumps = false;
+            backInYard = champion = leftBehind = girlMet = bikeWashed = bikeJumps = false;
             bikeFinishStage = 0;
             bikeClean = dirtClean = bikePride = 0;
             barrierBroken = true;
